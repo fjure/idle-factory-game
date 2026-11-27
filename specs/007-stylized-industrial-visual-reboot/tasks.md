@@ -432,6 +432,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
      - checks `BuildReport.packedAssets` by path and GUID;
      - fails on `Art/F007/Prototype/`, any `LookProfile` with `isPrototype`, any `UniversalRendererData`, and prototype atlas names in the built data;
      - positive control: the dev build must contain the holder scene;
+     - the shipped default is named in the shipped presentation settings (contract rule 4): wire a serialized `LookProfile` reference to `Art/F007/Profiles/F006.asset` on the bootstrap through Unity tooling, fail closed when it is missing, and drop `LookProfile.CreateF006()` from the start-up path (deferred from T609, architect finding N1, 2026-11-27);
      - asserts the release variant count is unchanged (490);
      - an Edit Mode guard `Tests/EditMode/F007/PrototypeReferenceGuardTests.cs` checks that no asset or assembly outside DevTools references prototype paths, and that none are under `Resources/` or `StreamingAssets/`.
 
