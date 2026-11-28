@@ -1,0 +1,89 @@
+{
+  "family": "f007-indicators",
+  "sprites": [
+    {
+      "assetId": "f007-ind-waiting",
+      "file": "f007-ind-waiting/f007-ind-waiting_00.png",
+      "fill": "cue_info",
+      "heightPx": 26,
+      "key": "F007-IND-WAITING",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "waiting",
+      "widthPx": 26
+    },
+    {
+      "assetId": "f007-ind-missing-input",
+      "file": "f007-ind-missing-input/f007-ind-missing-input_00.png",
+      "fill": "cue_alert",
+      "heightPx": 26,
+      "key": "F007-IND-MISSING-INPUT",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "missing-input",
+      "widthPx": 26
+    },
+    {
+      "assetId": "f007-ind-storage-full",
+      "file": "f007-ind-storage-full/f007-ind-storage-full_00.png",
+      "fill": "cue_warn",
+      "heightPx": 26,
+      "key": "F007-IND-STORAGE-FULL",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "storage-full",
+      "widthPx": 26
+    },
+    {
+      "assetId": "f007-ind-paused",
+      "file": "f007-ind-paused/f007-ind-paused_00.png",
+      "fill": "cue_neutral",
+      "heightPx": 26,
+      "key": "F007-IND-PAUSED",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "paused",
+      "widthPx": 26
+    },
+    {
+      "assetId": "f007-ind-inactive",
+      "file": "f007-ind-inactive/f007-ind-inactive_00.png",
+      "fill": "cue_dim",
+      "heightPx": 26,
+      "key": "F007-IND-INACTIVE",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "inactive",
+      "widthPx": 26
+    },
+    {
+      "assetId": "f007-ind-upgrade",
+      "file": "f007-ind-upgrade/f007-ind-upgrade_00.png",
+      "fill": "cue_ok",
+      "heightPx": 26,
+      "key": "F007-IND-UPGRADE",
+      "pivotPx": [
+        13,
+        13
+      ],
+      "ppu": 24,
+      "state": "upgrade",
+      "widthPx": 26
+    }
+  ]
+}

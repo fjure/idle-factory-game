@@ -112,6 +112,12 @@ namespace IdleFactory.Unity.Presentation
                 throw new ArgumentNullException(nameof(layout));
             }
 
+            if (!layout.IsF006Lattice)
+            {
+                // Fail closed (T610 review F2): the link tiles, trunk lanes and pip paths are placed on the F006 whole-pixel lattice.
+                throw new NotSupportedException(FactoryWorldLayout.F006LatticeOnlyCode + ": the depot links support the F006 lattice pitch only.");
+            }
+
             var tiles = new List<LinkTile>();
             var depotColumn = layout.DepotCell.x;
             var locationOfCell = new Dictionary<Vector2Int, int>(layout.LocationCount);
@@ -170,14 +176,14 @@ namespace IdleFactory.Unity.Presentation
             return new DepotLinkPlan(tiles, x, y0, y1);
         }
 
-        /// <summary>The world art pixel of a tile's centre: 12 px above the cell pivot.</summary>
+        /// <summary>The world art pixel of a tile's centre: 12 px above the cell pivot. <b>F006 lattice only</b> (<see cref="DeckPlanner.CellPivot"/>).</summary>
         public static Vector2Int TileCentre(Vector2Int cell)
         {
             var pivot = DeckPlanner.CellPivot(cell);
             return new Vector2Int(pivot.x, pivot.y + TileCentreAbovePivotPixels);
         }
 
-        /// <summary>The world art pixel row of the lane centre of the trunk tile on a cell.</summary>
+        /// <summary>The world art pixel row of the lane centre of the trunk tile on a cell. <b>F006 lattice only</b>.</summary>
         public static int LaneRowOf(Vector2Int cell) => DeckPlanner.CellPivot(cell).y + TrunkCentreAbovePivotPixels;
 
         public static string TileKey(LinkTileKind kind) => kind == LinkTileKind.Junction ? "F006-LINK-JUNCTION" : "F006-LINK-TRUNK";

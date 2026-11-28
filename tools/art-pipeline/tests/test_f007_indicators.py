@@ -1,0 +1,134 @@
+"""T611 (F007): the plated indicator glyph family. UX-1 (size and stroke), UX-3 (glyph against plate, per direction), AD-1 (one plate family),
+determinism and the committed outputs of `art-source/f007/prototype/indicators/`."""
+import json
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from art_pipeline import indicators_f007 as ind
+from art_pipeline.color import contrast_ratio
+from art_pipeline.palette import PALETTE_V1_PATH, load_palette
+
+REPO = Path(__file__).resolve().parents[3]
+OUT = REPO / "art-source" / "f007" / "prototype" / "indicators"
+
+# Screen classes (research R09): name -> pixels per point. n_min = ceil(24 * ppp / 24 - 0.01), at least 1 (CameraScaleModel.MinScale).
+CLASSES = {"emuP": 2.625, "emuL": 2.625, "tabL": 2.0, "phoneP-card 720x1280": 2.0, "phoneL 640x360": 1.0, "phone 2.0046": 2.0046}
+GLYPH_FLOOR_POINTS = 24.0
+MAX_THIN_FRACTION = 0.10
+
+
+@pytest.fixture(scope="module")
+def pal():
+    return load_palette(PALETTE_V1_PATH)
+
+
+@pytest.fixture(scope="module")
+def sprites(pal):
+    return ind.build_all(pal)
+
+
+def n_min(pixels_per_point: float, readable_cell_points: float = 24.0, art_px_per_cell: int = 24) -> int:
+    import math
+    return max(1, math.ceil(readable_cell_points * pixels_per_point / art_px_per_cell - 0.01))
+
+
+def test_the_family_is_five_states_and_one_upgrade_glyph_on_one_plate():
+    assert len(ind.STATE_KEYS) == 5
+    assert ind.UPGRADE_KEY in ind.SPECS and len(ind.SPECS) == 6
+    assert len({s[1] for s in ind.SPECS.values()}) == 6, "every glyph has its own plate fill"
+
+
+def test_every_sprite_is_the_declared_size_with_an_ink_outline(sprites, pal):
+    ink = pal.rgb(ind.INK_ID) + (255,)
+    for key, img in sprites.items():
+        assert img.size == (ind.SIZE, ind.SIZE), key
+        px = img.load()
+        # The outline is on the silhouette edge: every opaque pixel with a transparent 4-neighbour (or the border) is ink.
+        for y in range(img.height):
+            for x in range(img.width):
+                if px[x, y][3] != 255:
+                    continue
+                edge = any(not (0 <= x + dx < img.width and 0 <= y + dy < img.height) or px[x + dx, y + dy][3] != 255
+                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if edge:
+                    assert px[x, y] == ink, f"{key} edge pixel {x},{y}"
+
+
+@pytest.mark.parametrize("name,ppp", list(CLASSES.items()))
+def test_the_plated_glyph_is_at_least_24_pt_at_n_min_on_every_class(name, ppp):
+    n = n_min(ppp)
+    points = ind.SIZE * n / ppp
+    assert points >= GLYPH_FLOOR_POINTS, f"{name}: n_min {n}, {points:.2f} pt"
+
+
+def test_strokes_are_at_least_2_art_px(pal):
+    for key in ind.SPECS:
+        mask = ind.glyph_mask(key)
+        assert ind.thin_fraction(mask) <= MAX_THIN_FRACTION, f"{key}: more than {MAX_THIN_FRACTION:.0%} of the glyph is thinner than {ind.MIN_STROKE_PX} px"
+    # The simple strokes (bars, stems, rings) have no thin pixel at all.
+    for key in ("F007-IND-MISSING-INPUT", "F007-IND-STORAGE-FULL", "F007-IND-PAUSED", "F007-IND-INACTIVE"):
+        assert ind.thin_fraction(ind.glyph_mask(key)) == 0.0, key
+
+
+@pytest.mark.parametrize("direction", ind.DIRECTIONS)
+def test_glyph_against_plate_contrast_is_at_least_3_to_1_in_every_direction(pal, direction):
+    for key in ind.SPECS:
+        ratio = ind.contrast_in_direction(key, pal, direction)
+        assert ratio >= ind.MIN_CONTRAST, f"{key} {direction}: {ratio:.2f}:1"
+
+
+def test_the_rendered_pixels_carry_that_contrast(sprites, pal):
+    # Measure on the sprite itself: the dominant glyph colour against the dominant plate colour.
+    for key, img in sprites.items():
+        colours = {}
+        for px in img.getdata():
+            if px[3] == 255:
+                colours[px[:3]] = colours.get(px[:3], 0) + 1
+        fill = pal.rgb(ind.SPECS[key][1])
+        assert fill in colours, key
+        ink = pal.rgb(ind.INK_ID)
+        assert set(colours) == {fill, ink}, f"{key}: only the plate fill and ink_0 are used"
+        assert contrast_ratio(ink, fill) >= ind.MIN_CONTRAST, key
+
+
+def test_the_glyphs_are_distinct_by_shape_not_only_by_colour():
+    masks = {k: ind.glyph_mask(k) for k in ind.SPECS}
+    keys = list(masks)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            union = sum(1 for y in range(ind.INNER) for x in range(ind.INNER) if masks[a][y][x] or masks[b][y][x])
+            inter = sum(1 for y in range(ind.INNER) for x in range(ind.INNER) if masks[a][y][x] and masks[b][y][x])
+            assert inter / union < 0.6, f"{a} and {b} share more than 60 % of their ink"
+
+
+def test_the_glyph_sits_inside_the_plate_with_a_margin(pal):
+    for key in ind.SPECS:
+        x0, y0, x1, y1 = ind.ink_bbox(ind.glyph_mask(key))
+        assert x0 >= 2 and y0 >= 2 and x1 <= ind.INNER - 2 and y1 <= ind.INNER - 2, key
+
+
+def test_a_rerun_is_byte_identical(pal):
+    first = ind.build_outputs(pal)
+    second = ind.build_outputs(pal)
+    assert first == second
+
+
+def test_the_committed_outputs_match_a_fresh_build(pal):
+    """The files under art-source/f007/prototype/indicators equal what the generator writes now (rerun `python -m art_pipeline.indicators_f007`)."""
+    expected = ind.build_outputs(pal)
+    on_disk = {p.relative_to(OUT).as_posix() for p in OUT.rglob("*") if p.is_file()}
+    assert on_disk == set(expected), "the committed file set differs from the generator's"
+    for rel, data in expected.items():
+        assert (OUT / rel).read_bytes() == data, rel
+
+
+def test_the_manifest_names_every_sprite_with_its_size():
+    manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
+    assert [s["key"] for s in manifest["sprites"]] == list(ind.SPECS)
+    for s in manifest["sprites"]:
+        img = Image.open(BytesIO((OUT / s["file"]).read_bytes()))
+        assert img.size == (s["widthPx"], s["heightPx"]) == (ind.SIZE, ind.SIZE)
+        assert s["pivotPx"] == [ind.SIZE // 2, ind.SIZE // 2]

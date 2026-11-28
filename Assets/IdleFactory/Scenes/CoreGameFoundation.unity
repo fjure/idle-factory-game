@@ -1564,6 +1564,7 @@ MonoBehaviour:
       placement: 0
     requireRegistryRows: 1
   worldComposition: {fileID: 11400000, guid: c70216016266fbe40b02272f321a860b, type: 2}
+  shippedLookProfile: {fileID: 11400000, guid: 8e4d8f35a6dda9e4f8517983301acde0, type: 2}
   runShellTree: {fileID: 9197481963319205126, guid: 83cbf95f57853aa43b4feb0b73683728, type: 3}
   runShellStyles: {fileID: 7433441132597879392, guid: 8686205c67cd0e646ae0642f57a84642, type: 3}
   zoomSettings:

@@ -43,6 +43,8 @@ namespace IdleFactory.Unity.Presentation
         private SlotCondition[] conditions = Array.Empty<SlotCondition>();
         private DeckPlan plan;
         private bool dirty;
+        private bool pitchUnsupported;
+        private bool pitchReported;
 
         private Grid grid;
         private Tilemap baseTilemap;
@@ -110,7 +112,13 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>True when the catalog has the base and deck tiles, so the deck draws (a smaller development catalog draws nothing, without error).</summary>
         public bool HasArt => sprites != null && sprites.TryGetEntry(BaseTileKey, out _) && sprites.TryGetEntry(DeckTileKey, out _) && sprites.TryGetEntry(HatchTileKey, out _);
 
-        /// <summary>The cell size of the grid in world units.</summary>
+        /// <summary>
+        /// True while the layout has a pitch other than the F006 one (T610 review F2): the deck is built on the F006 lattice (this view's cell size, the planner's edges
+        /// and pivots), so it draws nothing for such a layout and logged <see cref="FactoryWorldLayout.F006LatticeOnlyCode"/> once, rather than draw misaligned.
+        /// </summary>
+        public bool PitchUnsupported => pitchUnsupported;
+
+        /// <summary>The cell size of the grid in world units. <b>F006 lattice only</b>: this view refuses a layout of another pitch.</summary>
         public static Vector3 CellSize => new Vector3(SlotGridLayout.PitchX, SlotGridLayout.PitchY, 0f);
 
         /// <summary>
@@ -168,6 +176,22 @@ namespace IdleFactory.Unity.Presentation
             }
 
             layout = newLayout;
+            pitchUnsupported = !newLayout.IsF006Lattice;
+            if (pitchUnsupported)
+            {
+                // Fail closed: log once, clear what the F006 layout drew, and draw nothing until a layout of the F006 pitch comes back.
+                if (!pitchReported)
+                {
+                    pitchReported = true;
+                    Debug.LogError(FactoryWorldLayout.F006LatticeOnlyCode + ": FactoryDeckView draws the F006 lattice only; layout " + newLayout.LayoutId + " has another pitch, so the deck is not drawn.");
+                }
+
+                dirty = false;
+                plan = null;
+                ClearAll();
+                return;
+            }
+
             dirty = true;
             Refresh();
         }
@@ -387,7 +411,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Re-plans and redraws when the layout, stage or a condition changed since the last call. Allocation-free otherwise.</summary>
         public void Refresh()
         {
-            if (!dirty || sprites == null || layout == null || grid == null)
+            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported)
             {
                 return;
             }
