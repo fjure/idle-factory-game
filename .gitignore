@@ -130,3 +130,6 @@ temp/
 # Feature 004 art pipeline: rejected candidates and artifact archive stay local
 art-source/_rejected/
 art-source/_archive/
+
+# Android build CMake intermediates written to the project root by Unity 6.6 APK builds (F007 B1)
+/.utmp/
