@@ -55,7 +55,7 @@ description: "Dependency-ordered work for the Visual Direction Reboot, milestone
 - Blender and ComfyUI work needs `gpu`. Interactive MCP work also takes the `gpu` lease, under the session name.
 - Issues carry the matching `resource:*` labels.
 
-**Task IDs**: T600–T699 are reserved for F007. No `maqa` Issue title uses T6xx (checked 2026-11-27). This file uses T600–T644. M4–M6 continue after T644.
+**Task IDs**: T600–T699 are reserved for F007. No `maqa` Issue title uses T6xx (checked 2026-11-27). This file uses T600–T645 (T645 added 2026-11-27 after the T610 review). M4–M6 continue after T645.
 
 **Scene and settings rule**:
 - Scenes, prefabs, `.asset` files, URP assets and `ProjectSettings/` change only through Unity tooling (MCP, the Inspector, or a temporary `-executeMethod` editor script). They are never edited as hand-written YAML.
@@ -437,6 +437,16 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
      - an Edit Mode guard `Tests/EditMode/F007/PrototypeReferenceGuardTests.cs` checks that no asset or assembly outside DevTools references prototype paths, and that none are under `Resources/` or `StreamingAssets/`.
 
   **Tests**: pytest for the sheet generator. A release-build check run on a release APK and the Windows build, plus the dev-build control. **Resources**: unity. **Covers**: FR-009, FR-011, FR-011a, FR-012, FR-013; SC-012; look-profile rule 4; QA-3, QA-9; ARCH-1, ARCH-2.
+- [ ] T645 Gameplay Developer (Software Architect and Test/QA lenses, UI/UX Reviewer; Medium, high reasoning), after T610 and T611 and before T617. Overhang tap selection by depth (owner decision 2026-11-27, option b, from the T610 architect review).
+  - **Rule**: the registered hit shapes stay disjoint and at least 44 pt (contract rule 6). A tap on overlapping, layout-owned body envelopes (`MachineRectOf`, art-independent) selects the front row (highest `SortKeyOf`). A visible attention-marker icon still beats the machine. The rule is gated per profile, so F006 stays bit-identical, and `WorldTapPriorityTests` and `LayoutIndependenceTests` run unchanged.
+  - **Where**: `WorldTapResolver`, `FactoryWorldLayout` and the profile or `LayoutPitch` flag. Closed form over at most 3 rows, with 0 allocations.
+  - **Tests**: the real rule-7 test (a tap on an opaque pixel of the front-most machine selects that machine) per class (emuP, emuL, tabL, phoneP-card, 640×360) at 100 % and 200 % text. Every machine keeps at least one pitch of vertical hit extent, at least 44 pt at `n_min`. It replaces the plate-footprint-only test from T610 (architect finding F1).
+  - **Contract**: amend `contracts/look-profile.md` rule 7 with "selection of overlapping art resolves by depth".
+  - **Resources**: unity. **Covers**: UX-4; look-profile rule 7; FR-005, FR-026.
+  - Carry-overs from the T610 review for later tasks:
+    - T611 makes the indicator, marker and badge anchors and keep-outs per-look and pitch-aware (F3: the F006 markers at +28 px fall into the neighbour's cell at a 46 px pitch).
+    - T619, T623 and T628 migrate `FactoryDeckView.CellSize`, `DepotLinkModel` and the `DeckPlan` pivots and edges to the layout pitch before a prototype ships a non-F006 pitch (F2; T610 only adds a fail-closed guard).
+    - A whole-art-pixel check of pitch × PPU for point-filtered profiles is deferred (F4).
 - [ ] T639 *Owner* Checkpoint 1 (O-2), after T607, T616, T620 and T624. The owner reviews World Bible v0.3 and the three briefs, and gives go or adjust per direction. This is not a ranking. A brief changes only on the owner's explicit word. Record it in `specs/007-stylized-industrial-visual-reboot/reviews/owner-checkpoints.md`. **Covers**: FR-016a; OD7-14.
 
 ## Phase 4: M2 — Three directions in the real game (US2, P1)
@@ -474,7 +484,7 @@ Rules that apply to every direction task:
   - stage legibility.
 
   **Resources**: gpu, only if concepts are generated. **Covers**: FR-007, FR-008, FR-020, FR-021; AD-3, TA-9.
-- [ ] T617 [US2] Asset Artist (Art Director, Technical Artist and Test/QA lenses; Medium), after T609, T611, T613, T616 and T639. The **first machine** in A (Miner, stage 0, run loop, indicator anchor), produced on the pixel route at D48, imported and wired into the `F007-A` profile. It is the input for checkpoint 2. **Tests**: profile resolution for the A keys present; flash ≤ 3/s; pipeline checks. **Resources**: unity, gpu. **Covers**: FR-008, FR-020, FR-021.
+- [ ] T617 [US2] Asset Artist (Art Director, Technical Artist and Test/QA lenses; Medium), after T609, T611, T613, T645, T616 and T639. The **first machine** in A (Miner, stage 0, run loop, indicator anchor), produced on the pixel route at D48, imported and wired into the `F007-A` profile. It is the input for checkpoint 2. **Tests**: profile resolution for the A keys present; flash ≤ 3/s; pipeline checks. **Resources**: unity, gpu. **Covers**: FR-008, FR-020, FR-021.
 - [ ] T618 [US2] Asset Artist (same lenses; Medium), after T617 and T642. The remaining A machines (Smelter, Press, Assembler), the Depot with fill states EMPTY/LOW/HIGH/FULL, and stage 1 plus finish tier 1 of one machine type. **Tests**:
   - silhouette IoU ≤ 0.70 for every pair at every stage;
   - `LookProfileResolutionTests` covers all A machine keys.

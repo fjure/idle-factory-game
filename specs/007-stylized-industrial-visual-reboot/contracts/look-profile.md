@@ -28,7 +28,7 @@ A look profile selects which art set, environment, indicator family, layout pitc
    - The location ids and unlock order come from content. The shipped count is the constant 12 in `SlotGridLayout` (ARCH-9).
    - A profile may set the pitch and arrangement (`LayoutPitchSettings`). Hit areas MUST NOT overlap and MUST be at least 44 pt.
    - The layout-independence tests (6, 12, 20 and L layouts) run for every profile.
-7. **Overhang.** Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
+7. **Overhang.** (Amendment pending in T645, owner decision 2026-11-27: the registered hit shapes stay disjoint, and selection of overlapping art resolves by depth, front row first.) Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
    - A tap on an opaque pixel of the front-most machine selects that machine.
    - The selection frame stays fully visible.
    - Hit shapes are separated in pt at `n_min` (UX-4).
