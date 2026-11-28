@@ -23,12 +23,12 @@ A look profile selects which art set, environment, indicator family, layout pitc
    - Prototype profiles (`isPrototype = true`) and their assets are referenced only by a dev-only scene with a DevTools holder. `PlatformBuildCommands.Run` adds that scene only for `IDLEFACTORY_DEV` builds. There are no `Resources/` paths (ARCH-1). The release check inspects `BuildReport.packedAssets`, with a positive control on the dev build (QA-3).
    - A release build MUST contain no prototype asset. This is verified by the build report in M2.
    - The shipped default is named in the shipped presentation settings and is never a prototype.
-5. **Switching.** The bootstrap owns a single `LookProfileResolver` and passes it to the views, the camera and the effect pool. DevTools only injects an `ILookProfileSource` at `BeforeSceneLoad` (ARCH-6). In a development build, switching a profile triggers the existing world rebuild path (layout change). An unknown persisted id falls back to the shipped default with a log entry, and release builds ignore the key (ARCH-11). The selection, card state and camera follow the F006 rules: selection identity comes from the location id, never from the screen position. A switch while the card is open keeps the card and re-frames the camera.
+5. **Switching.** The bootstrap owns a single `LookProfileResolver`. It hands the resolved catalog (`ActiveCatalog`) to the views and the effect pool through their existing `Configure(catalog)` calls, and the camera reads the profile's scale through `ZoomFor()` on its single writer (T609, architect review 2026-11-27). DevTools only injects an `ILookProfileSource` at `BeforeSceneLoad` (ARCH-6). In a development build, switching a profile triggers the existing world rebuild path (layout change). An unknown persisted id falls back to the shipped default with a log entry, and release builds ignore the key (ARCH-11). The selection, card state and camera follow the F006 rules: selection identity comes from the location id, never from the screen position. A switch while the card is open keeps the card and re-frames the camera.
 6. **Layout.**
    - The location ids and unlock order come from content. The shipped count is the constant 12 in `SlotGridLayout` (ARCH-9).
    - A profile may set the pitch and arrangement (`LayoutPitchSettings`). Hit areas MUST NOT overlap and MUST be at least 44 pt.
    - The layout-independence tests (6, 12, 20 and L layouts) run for every profile.
-7. **Overhang.** Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
+7. **Overhang.** (Amendment pending in T645, owner decision 2026-11-27: the registered hit shapes stay disjoint, and selection of overlapping art resolves by depth, front row first.) Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
    - A tap on an opaque pixel of the front-most machine selects that machine.
    - The selection frame stays fully visible.
    - Hit shapes are separated in pt at `n_min` (UX-4).
@@ -47,7 +47,7 @@ A look profile selects which art set, environment, indicator family, layout pitc
 | Machine passes | Shadow, plus an emissive mask (B, C) |
 | Depot | Depot, plus the fill states EMPTY, LOW, HIGH, FULL |
 | Environment | Floor, foundations, infrastructure set, world boundary |
-| Indicators | Indicator glyphs for the six non-running states, plus the upgrade-available glyph |
+| Indicators | Indicator glyphs for the five non-running states (every `MachineVisualState` except Running), plus the upgrade-available glyph: six sprites (corrected 2026-11-28, T611 QA) |
 | Selection | The selection frame and the build preview (ghost) |
 | Effects | The completion effect, plus one process effect per machine type |
 

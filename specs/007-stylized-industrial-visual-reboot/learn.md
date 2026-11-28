@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0)
-**Scope**: Batch B0 (T600, T602, T638; T603 blocked; T601 and T604 deferred until the physical Pixel is connected)
-**Implementation status**: 3/45 tasks completed (T600, T602, T638 merged; T603 blocked, not merged)
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1
+**Scope**: Batches B0 and B1 (B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
+**Implementation status**: 10/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -56,6 +56,70 @@
 
 ---
 
+### 4. Look profile as a seam, tuning as ScriptableObjects, rules as pure functions
+
+**What we did**: Per-look differences (pitch, cue anchors, keep-outs, shipped default) are instance data on `LookProfile` (T609-T611, #805/#806/#807). Build-out stages and finish tiers (T612, #808) are pure functions over existing state (machine level, `PrestigeCount`) with thresholds in ScriptableObject assets under `Art/F007/Settings/`. `LookProfile` and both SO types sit in the `JsonContentAuthorityTests` exemption, guarded by a reflective no-simulation-type check.
+
+**Why**: Presentation must change without touching simulation or saves; a pure function reading one value and writing nothing cannot leak into the economy, and the guard makes that a test, not a promise. The owner chose this on 2026-11-28 as "Unity best practice".
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Thresholds in the content JSON | JSON is the gameplay-content authority; presentation tuning there blurs ownership |
+| Hard-coded constants | Not retunable per look; the 25 vs 50 second threshold stays a one-value asset change |
+| Static `LookProfile.CreateF006()` at start-up | Contract rule 4 says the shipped default is named in settings; T615 replaced it with a serialized reference that fails closed |
+
+**When you'd choose differently**: If a presentation value must ever change gameplay (a reward, an unlock), it is no longer presentation and belongs in content JSON with Edit Mode economy tests.
+
+---
+
+### 5. Fail closed on layouts the art does not support yet
+
+**What we did**: Switching to a dense pitch draws no deck or links and logs guard errors until the dense art exists (T610); a null `shippedLookProfile` raises `presentation.lookprofile.missing` (T615).
+
+**Why**: A silent fallback shows a wrong-looking game that passes tests; a loud refusal is found immediately.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Fall back to the F006 profile | Hides a missing wiring and makes captures lie |
+| Draw degraded deck and links | Misleading evidence in direction comparisons |
+
+**When you'd choose differently**: In a shipped player build you may prefer a safe fallback with telemetry; the refusal fits a pre-release prototype phase.
+
+---
+
+### 6. A contract route must be invocable end to end
+
+**What we did**: T613 (#809) failed QA once because the mesh-export route and the per-family atlas existed only as library helpers. Round 2 added the `mesh-export` CLI, sidecar and `CreateFamilyAtlas`.
+
+**Why**: Unit-tested helpers prove pieces, not that an artist can run the route the contract names.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Accept helpers now, wire later | Leaves a gate looking green with no usable route; `CreateFamilyAtlas` is still not called by a build step, a known warning |
+
+**When you'd choose differently**: For a purely internal library with a later scheduled consumer, a recorded deferral is fine; here the contract named the route.
+
+---
+
+### 7. Accepting a known residual risk explicitly
+
+**What we did**: The owner accepted T603 (#800) on 2026-11-27 although the third QA verdict failed on job-order-dependent framing (about 41 px), and accepted editor Play Mode for classes larger than the display. The FAIL stays on record.
+
+**Why**: The baseline is a reference for human-eyed direction comparison, where 41 px on one cell is cheaper to caveat than to chase.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| One more fix round with per-job framing reset | Cost judged higher than the risk for this use |
+| Add a tolerance | Hides the cause; comparisons stay caveated instead |
+
+**When you'd choose differently**: If a pixel-diff gate (not a human) consumes the baseline, the offset would cause false failures and the reset is mandatory.
+
+---
+
 ## Concepts to Know
 
 ### Determinism of pixel baselines
@@ -78,15 +142,41 @@
 
 **What it is**: A Windows player window cannot exceed the 1920x1080 display, so tabL 2560x1600 and emuP 1080x2400 need editor Play Mode with `PlayModeWindow.SetCustomRenderingResolution` (`buildKind` `editor-playmode`).
 
-**Where we used it**: T603 capture route; not yet confirmed by the owner.
+**Where we used it**: T603 capture route; accepted by the owner on 2026-11-27.
 
 **Why it matters**: Evidence from a different build kind may not be comparable with device captures.
 
 ---
 
+### Independent review conditions as a carry-over ledger
+
+**What it is**: Approve-with-conditions findings (architect N1-N6 and F1-F4, UI/UX and Art Director C1-C5, Art Director N1-N6, Game Systems cost corrections) are assigned to a named later task instead of blocking the merge.
+
+**Where we used it**: tasks.md (T645 carry-over list, T617, T615 N1) and the Issue comments for #805-#811; see the B1 wiki page on gates and owner decisions.
+
+**Why it matters**: Findings kept in comments get lost; findings attached to a task with an owner get done. A reviewer's corrected numbers (Game Systems cost table) also replace the worker's figures rather than coexisting.
+
+### Per-API baselines instead of one number
+
+**What it is**: The shader variant count differs by graphics API (GLES3x 356, Vulkan 352, D3D11 329, D3D12 329), so each is pinned and checked against the 490 bound.
+
+**Where we used it**: `check-release-build.ps1` with BuildReport (T615, #811).
+
+**Why it matters**: One cross-API number would let a regression hide inside the slack of a cheaper API.
+
+### Environment failures that look like code failures
+
+**What it is**: Long worktree paths broke 22 urtshader imports and produced a fatal LogError that failed unrelated tests (35 Play Mode failures in #811, a runner exit 1 in #808).
+
+**Where we used it**: Parent verification on a moved short-path worktree reproduced the failure on the base commit and then passed 3323/3323 and 3659/3659.
+
+**Why it matters**: Reproduce on the base commit before blaming the change. Recorded in `docs/agents/workstation-pitfalls.md`.
+
+---
+
 ## Architecture Overview
 
-B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, unmerged). Look-profile and art work come in later batches.
+B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, accepted). B1 adds the presentation seam: `LookProfile` (pitch, cue anchors, shipped default), `MachineIndicatorView`, pure build-out and finish-tier functions with SO settings, art pipeline v2 (mesh export, per-family atlas), and the capture matrix with release isolation. Prototype art comes in later batches; overhang tap selection (T645) is still unissued.
 
 ## Glossary
 
@@ -95,3 +185,5 @@ B0 adds tooling around the visual work, not product code: gates record (`reviews
 | Rebaseline map | `reviews/rebaseline-map.md`: candidates that excuse a missing test id |
 | buildKind | Capture metadata naming the route, here `editor-playmode` |
 | OD7-n | F007 owner decision numbers in plan.md |
+| Plate | The small backing shape behind an indicator glyph, 26 px at the dense pitch |
+| Depth decides | Owner rule UX-4 option (b): a tap on overlapping body envelopes selects the front row (T645) |

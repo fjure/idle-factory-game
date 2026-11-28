@@ -1,8 +1,8 @@
 ---
 title: Feature 007 plan overview (planned)
 type: decision
-sources: [S064]
-updated: 2026-11-27
+sources: [S064, S065]
+updated: 2026-11-28
 ---
 
 # Feature 007 plan overview (planned): stylized industrial visual reboot
@@ -34,4 +34,4 @@ See [directions and measurement plan](./f007-directions-and-measurement-plan.md)
 
 ## Batch B0 status (2026-11-27)
 
-Gates re-verified, T602 and T638 merged, T603 blocked, T601/T604 await the Pixel. See [batch B0 gates and tooling](./f007-batch-0-gates-and-tooling.md) and [baseline capture lessons](./f007-baseline-capture-lessons.md). (S064)
+Gates re-verified, T602 and T638 merged, T603 accepted by the owner 2026-11-27 (S065); B1 merged T609-T613 and T615 (see [B1 gates and owner decisions](./f007-batch-1-gates-and-owner-decisions.md)), T601/T604 await the Pixel. See [batch B0 gates and tooling](./f007-batch-0-gates-and-tooling.md) and [baseline capture lessons](./f007-baseline-capture-lessons.md). (S064)
