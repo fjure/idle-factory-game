@@ -8,6 +8,7 @@ using IdleFactory.Run.Application;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Persistence;
 using IdleFactory.Unity.Presentation;
+using IdleFactory.Unity.Presentation.Look;
 using IdleFactory.Unity.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -42,6 +43,8 @@ namespace IdleFactory.Tests.PlayMode.F007
         private const string FixtureResource = "W005PlayerFixtures/01-w005-l";
         private const string SpecVariable = "IDLEFACTORY_T603_SPEC";
         private const string OutVariable = "IDLEFACTORY_T603_OUT";
+        private const string CaptureSpecVariable = "IDLEFACTORY_CAPTURE_SPEC";
+        private const string CaptureOutVariable = "IDLEFACTORY_CAPTURE_OUT";
         private static readonly Color32 KeyColour = new Color32(0, 255, 0, 255); // metrics.common.KEY_COLOUR
 
         [Serializable]
@@ -161,13 +164,23 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [UnityTest]
-        public IEnumerator TheF006BaselineIsCapturedPerClassAndFactoryState()
+        public IEnumerator TheF006BaselineIsCapturedPerClassAndFactoryState() => CaptureAll(SpecVariable, OutVariable);
+
+        /// <summary>
+        /// T615: the comparison-matrix driver, the same machinery with the plan's look and geometry applied per job (<see cref="ApplyLook"/>). Variables
+        /// IDLEFACTORY_CAPTURE_SPEC (plan from <c>tools/art-pipeline/metrics/capture_plan.py --matrix</c>) and IDLEFACTORY_CAPTURE_OUT. A look other than F006 needs a build with the
+        /// IDLEFACTORY_DEV define (the resolver ignores every look source otherwise, ARCH-11), for example <c>scripts/test-unity.ps1 -DevTools</c>-style editor runs.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheComparisonMatrixIsCapturedPerLookGeometryClassAndFactoryState() => CaptureAll(CaptureSpecVariable, CaptureOutVariable);
+
+        private static IEnumerator CaptureAll(string specVariable, string outVariable)
         {
-            var specPath = Environment.GetEnvironmentVariable(SpecVariable);
-            var outDir = Environment.GetEnvironmentVariable(OutVariable);
+            var specPath = Environment.GetEnvironmentVariable(specVariable);
+            var outDir = Environment.GetEnvironmentVariable(outVariable);
             if (string.IsNullOrEmpty(specPath) || string.IsNullOrEmpty(outDir))
             {
-                Log("T603 capture driver: " + SpecVariable + " and " + OutVariable + " are not set; nothing captured.");
+                Log("T603 capture driver: " + specVariable + " and " + outVariable + " are not set; nothing captured.");
                 yield break;
             }
 
@@ -201,6 +214,17 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             // Text raster must not depend on which glyphs earlier jobs or sessions asked for first: a throw-away scene load creates the dynamic font assets, then their atlases are
             // cleared and refilled from one fixed, sorted character set (runtime data only; no asset on disk is written).
+            // T615: a plan with a look other than F006, or the proposed geometry, selects its look through a capture-only look source (installed before the scene composes).
+            var previousSource = CoreGameFoundationBootstrap.DefaultLookProfileSource;
+            CaptureLookSource lookSource = null;
+            if (spec.jobs.Any(j => j.look != "F006" || j.geometry != "same"))
+            {
+                lookSource = new CaptureLookSource();
+                yield return lookSource.Collect();
+                CoreGameFoundationBootstrap.DefaultLookProfileSource = lookSource;
+            }
+
+            CaptureSource = lookSource;
             yield return PrewarmFonts();
 
             foreach (var group in spec.jobs.GroupBy(j => j.w + "x" + j.h))
@@ -270,6 +294,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             MoveBack(backup1, checkpoints);
             MoveBack(backup2, runCheckpoints);
             Time.timeScale = previousTimeScale;
+            CoreGameFoundationBootstrap.DefaultLookProfileSource = previousSource;
+            CaptureSource = null;
+            lookSource?.Dispose();
             if (failure != null) throw failure;
         }
 
@@ -369,6 +396,7 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             // The class: a touch profile with the class's dpi gives the device's own panel scale (the 7 mm rule), then the text scale.
             var profile = job.input == "pointer" ? ShellDeviceProfile.Pointer(job.w, job.h, job.dpi) : ShellDeviceProfile.Touch(job.w, job.h, job.dpi);
+            yield return ApplyLook(bootstrap, job);
             var decision = shell.ApplyDeviceProfile(profile);
             shell.ApplyTextScale(job.textScale / 100f);
             for (var i = 0; i < 40; i++) yield return null;
@@ -512,7 +540,129 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
         }
 
-        // ---- layout dump -----------------------------------------------------------------------------------------------------------------
+        // ---- look and geometry (T615) ---------------------------------------------------------------------------------------------------
+
+        private static CaptureLookSource CaptureSource;
+
+        private static string ProfileIdOf(string look)
+        {
+            switch (look)
+            {
+                case "F006": return LookProfile.F006Id;
+                case "A": return LookProfile.PrototypeAId;
+                case "B": return LookProfile.PrototypeBId;
+                case "C": return LookProfile.PrototypeCId;
+                default: throw new ArgumentException("unknown look '" + look + "' (F006, A, B or C)");
+            }
+        }
+
+        /// <summary>
+        /// Puts the job's look and geometry in place through the one resolver (ARCH-6): F006 in the same geometry is the shipped default (no source selection). Another look selects its
+        /// profile; "same" geometry draws it on the F006 lattice, "proposed" on the profile's own lattice (research R08). Fails the job, never falls back, when the look does not become active.
+        /// </summary>
+        private static IEnumerator ApplyLook(CoreGameFoundationBootstrap bootstrap, Job job)
+        {
+            var id = ProfileIdOf(job.look);
+            var shipped = job.look == "F006";
+            Assert.That(job.geometry, Is.EqualTo("same").Or.EqualTo("proposed"), job.stem + ": geometry");
+            if (shipped) Assert.That(job.geometry, Is.EqualTo("same"), job.stem + ": F006 has one geometry (the same-geometry column is its only cell)");
+            if (CaptureSource == null)
+            {
+                Assert.That(shipped, Is.True, job.stem + ": the plan has a prototype look but no look source was installed");
+                yield break;
+            }
+
+            Assert.That(shipped || LookProfileResolver.DevelopmentBuild, Is.True,
+                job.stem + ": a look other than F006 needs a build with the IDLEFACTORY_DEV define (the resolver ignores look sources otherwise, ARCH-11)");
+            Assert.That(shipped || CaptureSource.Has(id), Is.True, job.stem + ": no profile '" + id + "' was found (the dev holder scene or Assets/IdleFactory/Art/F007)");
+            CaptureSource.Select(shipped ? string.Empty : id, job.geometry);
+            for (var i = 0; i < 40; i++) yield return null;
+
+            var resolver = bootstrap.LookProfiles;
+            Assert.That(resolver, Is.Not.Null, job.stem);
+            Assert.That(resolver.Active, Is.Not.Null, job.stem + ": " + resolver.Error);
+            Assert.That(resolver.Active.Id, Is.EqualTo(id), job.stem + ": the look is active (" + resolver.Error + ")");
+            if (job.geometry == "same") Assert.That(resolver.LayoutPitch.Equals(LayoutPitch.F006), Is.True, job.stem + ": the same geometry is the F006 lattice");
+        }
+
+        /// <summary>
+        /// The capture-only look source (installed before the scene composes): the profiles come from the project (editor: the LookProfile assets; player: the dev holder scene), and each
+        /// is offered twice, as the asset ("proposed" geometry, its own lattice) and as a runtime copy on the F006 lattice ("same" geometry). Nothing is written to disk.
+        /// </summary>
+        private sealed class CaptureLookSource : ILookProfileSource, IDisposable
+        {
+            private readonly Dictionary<string, LookProfile> proposed = new Dictionary<string, LookProfile>(StringComparer.Ordinal);
+            private readonly Dictionary<string, LookProfile> same = new Dictionary<string, LookProfile>(StringComparer.Ordinal);
+            private string geometry = "same";
+
+            public event Action Changed;
+
+            public bool IsReady => true;
+
+            public string SelectedProfileId { get; private set; } = string.Empty;
+
+            public bool Has(string id) => proposed.ContainsKey(id);
+
+            public bool TryGetProfile(string id, out LookProfile profile) =>
+                (geometry == "same" ? same : proposed).TryGetValue(id, out profile);
+
+            public void Select(string id, string geometryKey)
+            {
+                geometry = geometryKey;
+                SelectedProfileId = id;
+                Changed?.Invoke();
+            }
+
+            public IEnumerator Collect()
+            {
+                var found = new List<LookProfile>();
+#if UNITY_EDITOR
+                foreach (var guid in AssetDatabase.FindAssets("t:LookProfile", new[] { "Assets/IdleFactory" }))
+                {
+                    var profile = AssetDatabase.LoadAssetAtPath<LookProfile>(AssetDatabase.GUIDToAssetPath(guid));
+                    if (profile != null) found.Add(profile);
+                }
+
+#else
+                // The development player holds the prototype profiles in the dev-only holder scene; loading it keeps its profile assets alive.
+                if (Application.CanStreamedLevelBeLoaded("F007LookProfiles"))
+                {
+                    var load = SceneManager.LoadSceneAsync("F007LookProfiles", LoadSceneMode.Additive);
+                    while (load != null && !load.isDone) yield return null;
+                }
+
+                found.AddRange(Resources.FindObjectsOfTypeAll<LookProfile>());
+#endif
+                Register(found);
+                yield break;
+            }
+
+            public void Register(List<LookProfile> profiles)
+            {
+                foreach (var profile in profiles)
+                {
+                    if (profile == null || profile.IsPrototype == false && profile.Id == LookProfile.F006Id || proposed.ContainsKey(profile.Id)) continue;
+                    proposed[profile.Id] = profile;
+                    var copy = UnityEngine.Object.Instantiate(profile);
+                    copy.name = profile.name + "-same-geometry";
+                    copy.ConfigureLayoutPitch(LayoutPitchSettings.F006());
+                    same[profile.Id] = copy;
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var copy in same.Values)
+                {
+                    if (copy != null) UnityEngine.Object.Destroy(copy);
+                }
+
+                same.Clear();
+                proposed.Clear();
+            }
+        }
+
+        // ---- layout dump-----------------------------------------------------------------------------------------------------------------
 
         private static R TopLeft(Rect bottomLeft, int height, string name = null) =>
             new R { x = bottomLeft.xMin, y = height - bottomLeft.yMax, w = bottomLeft.width, h = bottomLeft.height, name = name };

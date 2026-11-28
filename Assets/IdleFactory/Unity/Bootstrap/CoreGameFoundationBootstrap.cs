@@ -40,6 +40,8 @@ namespace IdleFactory.Unity.Bootstrap
         [Header("World (Feature 006)")]
         [Tooltip("The authored world composition values (WorldCompositionSettings, presentation tuning, not gameplay content). Validated at start-up; an invalid or missing asset keeps the F004-reproducing defaults.")]
         [SerializeField] private WorldCompositionSettings worldComposition;
+        [Tooltip("The shipped default look profile (F007 T615, look-profile rule 4): Art/F007/Profiles/F006.asset. Presentation tuning, not gameplay content. A missing reference fails start-up closed (presentation.lookprofile.missing).")]
+        [SerializeField] private LookProfile shippedLookProfile;
 
         [Header("Run shell (Feature 003)")]
         [SerializeField] private VisualTreeAsset runShellTree;
@@ -187,7 +189,6 @@ namespace IdleFactory.Unity.Bootstrap
         public PresentationSpriteCatalog ActiveSpriteCatalog => lookResolver != null && lookResolver.ActiveCatalog != null ? lookResolver.ActiveCatalog : spriteCatalog;
 
         private LookProfileResolver lookResolver;
-        private LookProfile inMemoryShippedProfile;
         private LookProfileWorldViews lookViews;
         /// <summary>The Feature 003 run session, or null when start-up failed before one was created.</summary>
         public RunSession RunSession => runSession;
@@ -376,6 +377,12 @@ namespace IdleFactory.Unity.Bootstrap
                 return DisableWithCode(
                     "content.unavailable",
                     $"Packaged gameplay content could not be read ({exception.GetType().Name}).");
+            }
+
+            if (lookResolver == null && shippedLookProfile == null)
+            {
+                // Fail closed (T615, ARCH N1): the shipped default look is named by the shipped presentation settings, never composed in memory.
+                return DisableWithCode("presentation.lookprofile.missing", "The shipped look profile (shippedLookProfile) is not assigned on the bootstrap.");
             }
 
             if (!ResolveLookProfile())
@@ -750,12 +757,8 @@ namespace IdleFactory.Unity.Bootstrap
         {
             if (lookResolver == null)
             {
-                // The shipped default is F006, composed in memory over the scene catalog: exactly the profile that Art/F007/Profiles/F006.asset stores.
-                // The bootstrap serializes no profile reference, because JsonContentAuthorityTests keeps ScriptableObject inputs off it.
-                inMemoryShippedProfile = LookProfile.CreateF006();
-                var shipped = inMemoryShippedProfile;
-
-                lookResolver = new LookProfileResolver(shipped, spriteCatalog, DefaultLookProfileSource, LookProfileResolver.DevelopmentBuild);
+                // The shipped default is the serialized profile asset (Art/F007/Profiles/F006.asset, T615): it composes over the scene catalog. The caller has checked it is set.
+                lookResolver = new LookProfileResolver(shippedLookProfile, spriteCatalog, DefaultLookProfileSource, LookProfileResolver.DevelopmentBuild);
                 lookResolver.Applied += HandleLookProfileApplied;
             }
 
@@ -1732,12 +1735,6 @@ namespace IdleFactory.Unity.Bootstrap
                 lookResolver.Applied -= HandleLookProfileApplied;
                 lookResolver.Dispose();
                 lookResolver = null;
-            }
-
-            if (inMemoryShippedProfile != null)
-            {
-                Destroy(inMemoryShippedProfile);
-                inMemoryShippedProfile = null;
             }
 
             LatticeLayoutBuilder.UsePitch(null);

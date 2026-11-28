@@ -1,6 +1,7 @@
 """Capture plan of the F006 baseline cells (research R08, FR-011, FR-011a, FR-012) for the T603 capture driver.
 
     python -m metrics.capture_plan <fixtures.json> <plan.json> [--repeat <stem>]
+    python -m metrics.capture_plan <fixtures.json> <plan.json> --matrix --commit <sha> [--looks F006,A,B,C] [--repeat <stem>]
 
 The plan is the driver's input (`F007BaselineCapturePlayerTests`, environment variable IDLEFACTORY_T603_SPEC). One job per class variant and factory state:
 emuP, emuL, tabL, phoneP-card at 100 % and 200 % text (machine card open), phoneL640 at 100 % and 200 % text. `--repeat` adds a second capture of one cell
@@ -28,6 +29,52 @@ CLASSES = {
 
 def stem_of(cls: str, text: int, state: str) -> str:
     return f"{LOOK}-{GEOMETRY}-{cls}-t{text}-{state}"
+
+
+MATRIX_LOOKS = ("F006", "A", "B", "C")
+DIRECTIONS = ("A", "B", "C")
+REDUCED_CLASS = "phoneL640"
+
+
+def matrix_variants() -> list[tuple[str, str, str, int, str]]:
+    """(look, geometry, class, text scale, state) of every cell of the R08 matrix and its 640 x 360 reduced check: F006 in the same geometry only, each
+    direction in both geometries over the four FR-011 classes (phoneP-card at 100 % and 200 %) and both states (70 cells), plus per direction the reduced
+    check (dense state, 100 % and 200 % text, proposed geometry)."""
+    cells = []
+    for look in MATRIX_LOOKS:
+        for geometry in (("same",) if look == "F006" else ("same", "proposed")):
+            for cls, spec in CLASSES.items():
+                if cls == REDUCED_CLASS:
+                    continue
+                for text in spec[4]:
+                    for state in ("partial", "dense"):
+                        cells.append((look, geometry, cls, text, state))
+    for look in DIRECTIONS:
+        for text in CLASSES[REDUCED_CLASS][4]:
+            cells.append((look, "proposed", REDUCED_CLASS, text, "dense"))
+    return cells
+
+
+def build_matrix_plan(fixtures: dict, commit: str, looks: tuple[str, ...] = MATRIX_LOOKS, repeat: str | None = None) -> dict:
+    """The T615 plan: one job per cell of `matrix_variants()` for the wanted looks. `commit` is the commit under capture (the F006 cells keep the commit pinned in fixtures.json
+    only when they are re-captured from it; pass the F006 baseline commit for those with `--looks F006`)."""
+    base = build_plan(fixtures)
+    template = {(j["cls"], j["textScale"], j["state"]): j for j in base["jobs"]}
+    wanted = set() if not repeat else ({"all"} if repeat == "all" else {r for r in repeat.split(",") if r})
+    jobs = []
+    for look, geometry, cls, text, state in matrix_variants():
+        if look not in looks:
+            continue
+        job = {**template[(cls, text, state)]}
+        job.update(look=look, geometry=geometry, commit=commit, stem=f"{look}-{geometry}-{cls}-t{text}-{state}")
+        job["profile"] = f"{look} look, {geometry} geometry; " + job["profile"]
+        jobs.append(job)
+        if "all" in wanted or job["stem"] in wanted:
+            jobs.append({**job, "stem": job["stem"] + "-repeat"})
+    missing = wanted - {"all"} - {j["stem"] for j in jobs}
+    if missing:
+        raise SystemExit(f"--repeat names no cell of the plan: {sorted(missing)}")
+    return {"schema": 1, "jobs": jobs}
 
 
 def build_plan(fixtures: dict, repeat: str | None = None) -> dict:
@@ -60,9 +107,21 @@ def main(argv: list[str]) -> int:
     p.add_argument("fixtures")
     p.add_argument("plan")
     p.add_argument("--repeat")
+    p.add_argument("--matrix", action="store_true", help="the T615 comparison matrix (all looks and geometries) instead of the F006 baseline")
+    p.add_argument("--commit", help="with --matrix: the commit under capture (a 40-character sha)")
+    p.add_argument("--looks", default=",".join(MATRIX_LOOKS), help="with --matrix: the looks to plan")
     args = p.parse_args(argv)
     fixtures = json.loads(Path(args.fixtures).read_text(encoding="utf-8"))
-    plan = build_plan(fixtures, args.repeat)
+    if args.matrix:
+        if not args.commit or len(args.commit) != 40:
+            raise SystemExit("--matrix needs --commit <40-character sha>")
+        looks = tuple(x for x in args.looks.split(",") if x)
+        unknown = [x for x in looks if x not in MATRIX_LOOKS]
+        if unknown:
+            raise SystemExit(f"unknown looks {unknown}; use {MATRIX_LOOKS}")
+        plan = build_matrix_plan(fixtures, args.commit, looks, args.repeat)
+    else:
+        plan = build_plan(fixtures, args.repeat)
     Path(args.plan).write_text(json.dumps(plan, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(plan['jobs'])} jobs")
     return 0

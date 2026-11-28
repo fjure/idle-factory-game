@@ -1,6 +1,8 @@
 """Turns the raw output of the T603 capture driver into evidence: measures every capture, writes the sidecars and freezes the baseline values.
 
-    python -m metrics.finalize_captures <scratch-dir> <destination-dir> <fixtures.json> [<other-session-dir> ...]
+    python -m metrics.finalize_captures <scratch-dir> <destination-dir> <fixtures.json> [<other-session-dir> ...] [--matrix]
+
+`--matrix` (T615) finalizes comparison-matrix captures of any look and geometry (plan from `capture_plan --matrix`): sidecars only, no `baseline-metrics.json`.
 
 For every `<stem>-raw.json` in the scratch directory this copies `<stem>.png`, `<stem>-bodymask.png` and `<stem>-layout.json` to the destination, writes the sidecar
 `<stem>.json` (the driver's fields plus deadAreaShare, medianMachineAreaPx and the metrics version) and validates it. A `-repeat` capture is compared with its original
@@ -63,7 +65,9 @@ def compare_sessions(scratch: Path, others: list[Path]) -> list[dict]:
     return out
 
 
-def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | None = None) -> dict:
+def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | None = None, matrix: bool = False) -> dict:
+    """`matrix=True` (T615): the captures of any look and geometry; the sidecars are validated against the seeds of fixtures.json and carry their own capture
+    commit, and the F006 `baseline-metrics.json` is neither written nor overwritten."""
     dest.mkdir(parents=True, exist_ok=True)
     cells = {}
     cross = compare_sessions(scratch, others or [])
@@ -90,7 +94,8 @@ def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | Non
         side["deadAreaShare"] = round(dead["deadAreaShare"], 6)
         side["medianMachineAreaPx"] = area["medianBodyAreaPx"]
         side["metricsVersion"] = METRICS_VERSION
-        problems = validate_sidecar(side, f"{stem}.png", fixtures)
+        pinned = {**fixtures, "captureCommit": side.get("commit")} if matrix and side.get("look") != "F006" else fixtures
+        problems = validate_sidecar(side, f"{stem}.png", pinned)
         if problems:
             raise SystemExit(f"{stem}: " + "; ".join(problems))
         for name in (f"{stem}.png", f"{stem}-bodymask.png", f"{stem}-layout.json"):
@@ -103,6 +108,8 @@ def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | Non
             "machineAreasPx": {str(m["slot"]): m["bodyAreaPx"] for m in area["machines"]}, "emptyBodies": area["emptyBodies"],
             "silhouetteWorstIou": iou["worst"], "silhouetteTypes": iou["types"],
         }
+    if matrix:
+        return {"cells": cells, "determinism": determinism, "crossSession": cross}
     here = Path(__file__).resolve().parent
     frozen = {
         "schema": 1,
@@ -133,8 +140,10 @@ def main(argv: list[str]) -> int:
     if len(argv) < 3:
         print(__doc__)
         return 2
+    matrix = "--matrix" in argv
+    argv = [a for a in argv if a != "--matrix"]
     fixtures = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
-    frozen = finalize(Path(argv[0]), Path(argv[1]), fixtures, [Path(a) for a in argv[3:]])
+    frozen = finalize(Path(argv[0]), Path(argv[1]), fixtures, [Path(a) for a in argv[3:]], matrix)
     print(f"{len(frozen['cells'])} cells, repeat checks: {len(frozen['determinism'])}, other sessions compared: {len(frozen['crossSession'])}, all identical")
     return 0
 
