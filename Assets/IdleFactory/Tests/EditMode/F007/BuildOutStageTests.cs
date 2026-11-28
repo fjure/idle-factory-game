@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using IdleFactory.Unity.Presentation;
+using NUnit.Framework;
+
+namespace IdleFactory.Tests.EditMode.F007
+{
+    /// <summary>T612 (FR-027a, R11, GS-1 to GS-3, OD7-15): the build-out stage is a pure function of the current machine level.</summary>
+    public sealed class BuildOutStageTests
+    {
+        private const string ContentPath = "Assets/IdleFactory/Content/Iron/iron-factory-content.json";
+        private const string SourcePath = "Assets/IdleFactory/Unity/Presentation/World/MachineBuildOutStages.cs";
+
+        [Test]
+        public void TheDefaultsAreTenAndTwentyFiveAndGiveThreeStages()
+        {
+            var stages = MachineBuildOutStages.Default;
+            Assert.That(stages.FirstLevel, Is.EqualTo(10));
+            Assert.That(stages.SecondLevel, Is.EqualTo(25));
+            Assert.That(MachineBuildOutStages.ThresholdCount, Is.EqualTo(2));
+            Assert.That(MachineBuildOutStages.StageCount, Is.EqualTo(3));
+        }
+
+        [TestCase(int.MinValue, 0)]
+        [TestCase(-1, 0)]
+        [TestCase(0, 0)]
+        [TestCase(1, 0)]
+        [TestCase(9, 0)]
+        [TestCase(10, 1)]
+        [TestCase(11, 1)]
+        [TestCase(24, 1)]
+        [TestCase(25, 2)]
+        [TestCase(26, 2)]
+        [TestCase(50, 2)]
+        [TestCase(100, 2)]
+        [TestCase(int.MaxValue, 2)]
+        public void TheStageChangesExactlyAtTheThresholds(int level, int expected)
+        {
+            Assert.That(MachineBuildOutStages.Default.StageFor(level), Is.EqualTo(expected));
+            Assert.That(MachineBuildOutStages.Default.StageFor("machine.press", level), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TheStageNeverDecreasesAsTheLevelRises()
+        {
+            var previous = 0;
+            for (var level = 0; level <= 100; level++)
+            {
+                var stage = MachineBuildOutStages.Default.StageFor(level);
+                Assert.That(stage, Is.GreaterThanOrEqualTo(previous), "level " + level);
+                Assert.That(stage, Is.InRange(0, 2));
+                previous = stage;
+            }
+        }
+
+        [Test]
+        public void AMovedSecondThresholdOfFiftyGivesTheSameThreeStages()
+        {
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 50 }, null, out var stages, out var error), Is.True, error);
+            Assert.That(stages.StageFor(25), Is.EqualTo(1));
+            Assert.That(stages.StageFor(49), Is.EqualTo(1));
+            Assert.That(stages.StageFor(50), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void TheStageDropsBackWhenTheLevelsResetAfterAPrestige()
+        {
+            // A prestige resets the machine levels (F005); the stage is derived from the current level, so it follows them down.
+            var beforePrestige = MachineBuildOutStages.Default.StageFor("machine.miner", 30);
+            var afterPrestige = MachineBuildOutStages.Default.StageFor("machine.miner", 1);
+            var regrown = MachineBuildOutStages.Default.StageFor("machine.miner", 10);
+            Assert.That(beforePrestige, Is.EqualTo(2));
+            Assert.That(afterPrestige, Is.EqualTo(0));
+            Assert.That(regrown, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ADefinitionOverrideKeysTheThresholdsByMachineDefinitionId()
+        {
+            var overrides = new Dictionary<string, int[]> { { "machine.smelter", new[] { 5, 15 } } };
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, overrides, out var stages, out var error), Is.True, error);
+            Assert.That(stages.StageFor("machine.smelter", 5), Is.EqualTo(1));
+            Assert.That(stages.StageFor("machine.smelter", 15), Is.EqualTo(2));
+            Assert.That(stages.StageFor("machine.miner", 5), Is.EqualTo(0));
+            Assert.That(stages.StageFor("machine.miner", 15), Is.EqualTo(1));
+            Assert.That(stages.StageFor(null, 15), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ValidationRejectsTheWrongCountAndNonAscendingOrNonPositiveThresholds()
+        {
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25 }), Is.Null);
+            Assert.That(MachineBuildOutStages.Validate(null), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new int[0]), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25, 50 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 25, 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 0, 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { -5, 10 }), Is.Not.Null);
+
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 25, 10 }, null, out var rejected, out var error), Is.False);
+            Assert.That(rejected, Is.Null);
+            Assert.That(error, Is.Not.Null.And.Not.Empty);
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, new Dictionary<string, int[]> { { "machine.press", new[] { 9, 3 } } }, out _, out error), Is.False);
+            Assert.That(error, Does.StartWith("machine.press"));
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, new Dictionary<string, int[]> { { "", new[] { 1, 2 } } }, out _, out _), Is.False);
+        }
+
+        [Test]
+        public void TheDefaultsAreTheFirstTwoExistingSpeedMilestonesOfEveryMachine()
+        {
+            var json = File.ReadAllText(ContentPath);
+            var blocks = Regex.Matches(json, "\"milestones\":\\s*\\[(.*?)\\]", RegexOptions.Singleline)
+                .Cast<Match>()
+                .Select(block => Regex.Matches(block.Groups[1].Value, "\"level\":\\s*(\\d+)").Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).ToArray())
+                .Where(levels => levels.Length > 0)
+                .ToArray();
+            Assert.That(blocks.Length, Is.GreaterThan(0), "the machine speed milestones");
+            foreach (var levels in blocks)
+            {
+                Assert.That(levels.Take(2), Is.EqualTo(new[] { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel }));
+                Assert.That(levels, Does.Contain(50), "the O-3 alternative second threshold is an existing milestone too");
+            }
+        }
+
+        [Test]
+        public void TheFixtureLevelsAreReachableWithinTheMachineMaxLevel()
+        {
+            // GS-3: the M2 fixture shows stage 1 at level 10 and stage 2 at level 25; both are below every machine's maxLevel (100).
+            var json = File.ReadAllText(ContentPath);
+            var maxLevels = Regex.Matches(json, "\"maxLevel\":\\s*(\\d+)").Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).ToArray();
+            Assert.That(maxLevels, Is.Not.Empty);
+            Assert.That(maxLevels.Where(max => max >= 50), Is.Not.Empty);
+            Assert.That(MachineBuildOutStages.Default.SecondLevel, Is.LessThan(maxLevels.Where(max => max >= 50).Min()));
+        }
+
+        [Test]
+        public void TheLookupAllocatesNothing()
+        {
+            var stages = MachineBuildOutStages.Default;
+            var sum = 0;
+            for (var warm = 0; warm < 100; warm++)
+            {
+                sum += stages.StageFor("machine.press", warm) + stages.StageFor(warm);
+            }
+
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            for (var level = 0; level < 10000; level++)
+            {
+                sum += stages.StageFor("machine.press", level % 120) + stages.StageFor(level % 120);
+            }
+
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(allocated, Is.Zero);
+            Assert.That(sum, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void TheFunctionCannotWriteSimulationState()
+        {
+            // FR-001: the type's public surface and fields only mention primitives, strings and BCL collections, never a type of the Core assembly.
+            AssertNoSimulationTypes(typeof(MachineBuildOutStages));
+            var source = File.ReadAllText(SourcePath);
+            Assert.That(source, Does.Not.Contain("using IdleFactory.Run"));
+            Assert.That(source, Does.Not.Contain("using IdleFactory.Core"));
+            Assert.That(source, Does.Not.Contain("using IdleFactory.Domain"));
+            Assert.That(source, Does.Not.Contain("PermanentState"));
+            Assert.That(source, Does.Not.Contain("RunSession"));
+        }
+
+        internal static void AssertNoSimulationTypes(Type type)
+        {
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            var used = new List<Type>();
+            used.AddRange(type.GetFields(all).Select(field => field.FieldType));
+            used.AddRange(type.GetProperties(all).Select(property => property.PropertyType));
+            foreach (var method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
+            {
+                used.AddRange(method.GetParameters().Select(parameter => parameter.ParameterType));
+                if (method is MethodInfo info)
+                {
+                    used.Add(info.ReturnType);
+                }
+            }
+
+            foreach (var used1 in used)
+            {
+                foreach (var leaf in Leaves(used1))
+                {
+                    Assert.That(leaf.Assembly.GetName().Name, Is.Not.EqualTo("IdleFactory.Core"), type.Name + " reaches " + leaf.FullName);
+                    Assert.That(leaf.Namespace ?? string.Empty, Does.Not.StartWith("IdleFactory.Run").And.Not.StartWith("IdleFactory.Domain"), type.Name + " reaches " + leaf.FullName);
+                }
+            }
+        }
+
+        private static IEnumerable<Type> Leaves(Type type)
+        {
+            if (type.HasElementType)
+            {
+                return Leaves(type.GetElementType());
+            }
+
+            if (type.IsGenericType)
+            {
+                return type.GetGenericArguments().SelectMany(Leaves).Concat(new[] { type });
+            }
+
+            return new[] { type };
+        }
+    }
+}
