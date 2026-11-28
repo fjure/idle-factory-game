@@ -1,6 +1,9 @@
+#pragma warning disable CS0618 // the F006-only static helpers are compared with the instance ones on purpose
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using IdleFactory.Unity.Presentation;
+using IdleFactory.Unity.Presentation.Look;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -385,6 +388,53 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(settings.Validate().Any(p => p.StartsWith("layoutPitch:")), Is.True, "the settings asset rejects it");
             settings.layoutPitch = new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = 44f };
             Assert.That(settings.Validate(), Is.Empty);
+        }
+
+        // T610 review F4: the hit width is checked too, and the readable floor comes from the zoom settings where the caller has them.
+        [Test]
+        public void ACellTooNarrowForA44PointHitWidthFailsValidationAndTheReadableFloorIsTheCallers()
+        {
+            var narrow = new LayoutPitch(new Vector2(40f / Art, 3f), string.Empty, LayoutPitch.HitPointsFloor);
+            Assert.That(narrow.HitWidthWorld, Is.EqualTo(40f / Art).Within(1e-6f));
+            Assert.That(narrow.Problems().Any(p => p.Contains("too narrow")), Is.True, "a 40 px cell reaches only 39.6 pt of width at the minimum zoom");
+            Assert.That(narrow.Problems().Any(p => p.Contains("too tight")), Is.False, "its height is fine: the failure is the width");
+            Assert.That(new LayoutPitch(new Vector2(45f / Art, 3f), string.Empty, LayoutPitch.HitPointsFloor).Problems(), Is.Empty, "45 px is the narrowest cell that reaches 44 pt");
+            Assert.That(LayoutPitch.F006.HitWidthWorld, Is.EqualTo(70f / Art));
+            Assert.That(Dense.HitWidthWorld, Is.EqualTo(70f / Art), "the plate width caps the hit width");
+
+            // A layout reports it through Validate, with the floor the caller passes.
+            Assert.That(Shipped(3, narrow).Validate().Any(p => p.StartsWith("pitch:") && p.Contains("too narrow")), Is.True);
+
+            // The readable floor of the zoom settings, not the hard-coded 24: with a floor of 20 points per cell the dense rows reach only 37 pt.
+            Assert.That(Dense.Problems(), Is.Empty);
+            Assert.That(Dense.Problems(new ArtScaleSettings(Art, 24, 6)), Is.Empty);
+            Assert.That(Dense.Problems(new ArtScaleSettings(Art, 20, 6)), Is.Not.Empty);
+            Assert.That(Dense.Problems(30f), Is.Empty, "a larger floor only helps");
+            Assert.That(Shipped(3, Dense).Validate(20f), Is.Not.Empty);
+            Assert.That(Shipped(3, Dense).Validate(), Is.Empty);
+
+            var profile = LookProfile.Create(LookProfile.PrototypeAId, true, new PresentationSpriteCatalog(), LookProfileRequirementTable.F006());
+            owned.Add(profile);
+            profile.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = LayoutPitch.HitPointsFloor });
+            Assert.That(profile.FirstProblem(), Is.Null);
+            Assert.That(profile.FirstProblem(20f), Does.StartWith("layoutPitch:"));
+        }
+
+        // T610 review F2: the F006-lattice planners fail closed for another pitch.
+        [Test]
+        public void TheDeckPlannerAndTheDepotLinkPlannerRefuseALayoutOfAnotherPitchAndStillBuildTheF006One()
+        {
+            var f006 = Shipped(3);
+            Assert.That(f006.IsF006Lattice, Is.True);
+            Assert.That(() => DeckPlanner.Build(f006, null, 0, null), Throws.Nothing);
+            Assert.That(() => DepotLinkGeometry.Build(f006), Throws.Nothing);
+
+            var dense = Shipped(3, Dense);
+            Assert.That(dense.IsF006Lattice, Is.False);
+            Assert.That(() => DeckPlanner.Build(dense, null, 0, null), Throws.TypeOf<NotSupportedException>().With.Message.StartsWith(FactoryWorldLayout.F006LatticeOnlyCode));
+            Assert.That(() => DepotLinkGeometry.Build(dense), Throws.TypeOf<NotSupportedException>().With.Message.StartsWith(FactoryWorldLayout.F006LatticeOnlyCode));
+            Assert.That(Shipped(3, new LayoutPitch(Dense.PitchWorld, string.Empty, 48f)).IsF006Lattice, Is.False);
+            Assert.That(Shipped(3, new LayoutPitch(LayoutPitch.F006.PitchWorld, LayoutPitch.BaysRule, 48f)).IsF006Lattice, Is.True, "only the cell decides");
         }
 
         // ---------------------------------------------------------------------------------------------- layout independence per pitch (rule 6)

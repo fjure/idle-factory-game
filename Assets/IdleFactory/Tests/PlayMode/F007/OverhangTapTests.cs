@@ -8,19 +8,22 @@ using UnityEngine;
 namespace IdleFactory.Tests.PlayMode.F007
 {
     /// <summary>
-    /// T610 (F007, UX-4, research R19 amendment, contracts/look-profile.md rule 7): art may exceed the location cell, and a tap still resolves through
-    /// <see cref="WorldTapResolver"/> on the location hit shapes. On the dense layout (the 12 shipped locations at the F007 dense pitch, with and without bays)
-    /// and for each required screen class at 100 % and 200 % text, the real slot view and the integer camera model, at the scale the model chooses, prove:
+    /// T610 (F007, UX-4, research R19 amendment, contracts/look-profile.md rule 7). <b>Rule 7 / UX-4 overhang selection is NOT proven here: it is pending the follow-up
+    /// task</b> that implements the owner's rule "depth decides" (registered hit shapes stay disjoint and at least 44 pt, and a tap on overlapping layout-owned body
+    /// envelopes selects the front row, gated per profile). Today a tap on a front machine's art that lies over a <i>neighbour's</i> hit shape resolves to that
+    /// neighbour (art above the footprint never captures a tap, F004 T456). What this class does prove, on the dense layout (the 12 shipped locations at the F007 dense
+    /// pitch, with and without bays) for each required screen class at 100 % and 200 % text, through the real slot view and the integer camera model at the scale the
+    /// model chooses:
     /// <list type="bullet">
-    /// <item><description>a tap on an opaque pixel of a machine (the plate diamond inside its footprint, which every machine paints) selects that machine, through the
-    /// screen-pixel round trip of the camera, and a tap on a cell corner outside the diamond selects nothing;</description></item>
+    /// <item><description>a tap on the plate footprint of a machine (the plate diamond, which lies inside the hit shape by construction) selects that machine, through the
+    /// screen-pixel round trip of the camera, and a tap on a cell corner outside the hit diamond selects nothing;</description></item>
     /// <item><description>the selection frame draws above every machine, and its footprint stays inside the visible rectangle (above the open card on phoneP-card);</description></item>
     /// <item><description>the hit shapes are disjoint, their separation measured in points at <c>n_min</c> is not negative, and each is at least 44 pt;</description></item>
-    /// <item><description>the cue anchor of each machine, also inside a bay, maps back to its owner and never to a neighbour.</description></item>
+    /// <item><description>the <b>badge</b> anchor of each machine, also inside a bay, maps back to its owner and never to a neighbour. The F006 marker anchors are not
+    /// claimed: at the dense pitch they leave the own cell (see the extent log), and T611 owns the indicator anchors.</description></item>
     /// </list>
-    /// What the test does not claim: a tap on a pixel of a front machine's art that lies over a <i>neighbour's</i> hit shape resolves to that neighbour (art above the
-    /// footprint never captures a tap, F004 T456). The depth of that overlap is measured in points at <c>n_min</c> and written to the test log (the last test), because the
-    /// contract rule needs an owner decision on overhang art, not a guess in the resolver.
+    /// The depth of the overhang over a neighbour's hit shape, and the extents of the badge and the markers against the own cell, are measured in points at
+    /// <c>n_min</c> and written to the test log (the last two tests): they are the input of the follow-up task.
     /// </summary>
     public sealed class OverhangTapTests
     {
@@ -110,7 +113,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             return model.ScreenToWorld(new Vector2(Mathf.Round(screen.x), Mathf.Round(screen.y)), model.Position, model.Scale);
         }
 
-        private static IEnumerable<Vector2> OpaqueFootprintPoints(Rect footprint)
+        private static IEnumerable<Vector2> PlateFootprintPoints(Rect footprint)
         {
             // The plate diamond of the footprint (70 x 35 art px): its centre, four points halfway to the apexes and four points inside the quadrants.
             var centre = footprint.center;
@@ -132,7 +135,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         // ---------------------------------------------------------------------------------------------- the tap
 
         [TestCaseSource(nameof(Cases))]
-        public void ATapOnAnOpaquePixelOfAMachineSelectsThatMachineAndACellCornerSelectsNothing(ScreenClass screen, int text, bool bays)
+        public void ATapOnThePlateFootprintOfAMachineSelectsThatMachineAndACellCornerSelectsNothing(ScreenClass screen, int text, bool bays)
         {
             var layout = DenseLayout(screen, bays);
             var model = Fitted(screen, text, layout, out _);
@@ -140,7 +143,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             for (var i = 0; i < layout.LocationCount; i++)
             {
                 var id = new BuildingLocationId(i);
-                foreach (var point in OpaqueFootprintPoints(layout.FootprintOf(id)))
+                foreach (var point in PlateFootprintPoints(layout.FootprintOf(id)))
                 {
                     var tap = Tapped(model, point, screen, out var onScreen);
                     if (!onScreen)
@@ -295,7 +298,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         // ---------------------------------------------------------------------------------------------- cue anchors
 
         [TestCaseSource(nameof(Cases))]
-        public void TheCueAnchorOfEveryMachineMapsToItsOwnerAlsoInsideABay(ScreenClass screen, int text, bool bays)
+        public void TheBadgeAnchorOfEveryMachineMapsToItsOwnerAlsoInsideABay(ScreenClass screen, int text, bool bays)
         {
             var layout = DenseLayout(screen, bays);
             var model = Fitted(screen, text, layout, out _);
@@ -347,6 +350,52 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             TestContext.WriteLine(string.Join("\n", lines));
             Assert.That(lines, Is.Not.Empty);
+        }
+
+        // T610 review F3: where the F006 cue boxes sit against the own lattice cell. The badge anchor stays in its own cell at the dense pitch; the marker and upgrade
+        // anchors (28 px above the pivot) do not. T611 owns the indicator anchors; the numbers below are its input.
+        [Test]
+        public void TheExtentsOfTheBadgeAndTheMarkersAgainstTheOwnCellAreLoggedAtTheDensePitch()
+        {
+            var lines = new List<string>();
+            var markerCentresInCell = new Dictionary<float, bool>();
+            foreach (var pitch in new[] { LayoutPitch.F006, DenseLayouts.Dense })
+            {
+                var layout = DenseLayouts.Shipped(3, pitch);
+                var id = new BuildingLocationId(layout.LocationCount - 1);
+                var pivot = layout.AnchorOf(id);
+                var cell = layout.LocationCellRectOf(id);
+                var cellLow = (cell.yMin - pivot.y) * Art;
+                var cellHigh = (cell.yMax - pivot.y) * Art;
+                var markerSize = StateCueGeometry.MarkerSizeWorld;
+                var boxes = new[]
+                {
+                    ("badge (box + tail)", StateCueGeometry.BadgeExtentBox(), StateCueGeometry.BadgeAnchorOffset),
+                    ("marker M1", StateCueGeometry.MarkerBox(0), StateCueGeometry.Marker1Offset),
+                    ("marker M2", StateCueGeometry.MarkerBox(1), StateCueGeometry.Marker2Offset),
+                    ("upgrade marker (11 px box)", new Rect(StateCueGeometry.UpgradeMarkerOffset - new Vector2(markerSize, markerSize) * 0.5f, new Vector2(markerSize, markerSize)), StateCueGeometry.UpgradeMarkerOffset),
+                };
+
+                foreach (var (name, box, anchor) in boxes)
+                {
+                    var low = box.yMin * Art;
+                    var high = box.yMax * Art;
+                    var anchorInCell = anchor.y * Art >= cellLow && anchor.y * Art < cellHigh;
+                    lines.Add($"pitch {pitch.PitchWorld.y * Art:0} px, {name}: y {low:0.0}..{high:0.0} px above the pivot, own cell {cellLow:0.0}..{cellHigh:0.0}; reaches {Mathf.Max(0f, high - cellHigh):0.0} px into the cell behind; anchor at {anchor.y * Art:0.0} px is {(anchorInCell ? "inside" : "OUTSIDE")} the own cell");
+                    if (name.StartsWith("marker M1"))
+                    {
+                        markerCentresInCell[pitch.PitchWorld.y] = anchorInCell;
+                    }
+
+                    if (name.StartsWith("badge"))
+                    {
+                        Assert.That(anchorInCell, Is.True, $"pitch {pitch.PitchWorld.y * Art:0} px: the badge anchor stays in its own cell");
+                    }
+                }
+            }
+
+            TestContext.WriteLine(string.Join("\n", lines));
+            Assert.That(markerCentresInCell[LayoutPitch.F006.PitchWorld.y], Is.True, "at the F006 pitch the marker anchors lie inside the own cell (29.5 px above the pivot)");
         }
     }
 }

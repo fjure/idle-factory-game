@@ -249,6 +249,16 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The lattice pitch of this layout (world units, arrangement key, hit floor).</summary>
         public LayoutPitch Pitch => pitch;
 
+        /// <summary>
+        /// The code that the F006-lattice world views log, once, when they are given a layout of another pitch (T610 review F2). The deck, the depot links and their planners
+        /// are built on the F006 whole-pixel lattice; until a profile ships its own art and plan for a denser pitch (T619) they refuse such a layout instead of
+        /// drawing it misaligned.
+        /// </summary>
+        public const string F006LatticeOnlyCode = "world.layout.pitch.f006only";
+
+        /// <summary>True when the cell is the F006 one (70 x 54 art px): the layouts that the F006-lattice deck and link views can draw.</summary>
+        public bool IsF006Lattice => pitch.HasF006Cell;
+
         /// <summary>The lattice cell width in world units (the horizontal pitch).</summary>
         public float CellWidth => cellWidth;
 
@@ -519,7 +529,8 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>
         /// The arrangement group of a location (a shared slab, <see cref="LayoutPitch.BaysRule"/>). Without a group rule every location is its own group (its id).
         /// With <c>bays</c>, the two locations that sit side by side in a row share a group. The group depends only on the lattice cell, never on the
-        /// location id order or on the machine type, and so never follows the production chain (WD-4).
+        /// location id order or on the machine type, and so never follows the production chain (WD-4). The values are only comparable within one layout: they are not
+        /// stable across layouts of another shape or pitch.
         /// </summary>
         public int GroupOf(BuildingLocationId id)
         {
@@ -544,9 +555,11 @@ namespace IdleFactory.Unity.Presentation
         public Vector2 PlateCentreAt(Vector2Int cell) => PivotOfCell(cell) + new Vector2(0f, SlotGridLayout.PlateCentreAbovePivot);
 
         /// <summary>
-        /// The plate centre of a lattice cell on the F006 lattice (the default pitch), kept static because the F006 layout-independence tests call it that way and
-        /// T610 does not change them. Code that has a layout asks <see cref="PlateCentreAt"/>, which follows the layout's pitch.
+        /// <b>F006 lattice only.</b> The plate centre of a lattice cell on the F006 lattice (the default pitch), kept static because the F006 layout-independence tests
+        /// call it that way and T610 does not change them. It is wrong for a layout of another pitch: code that has a layout asks <see cref="PlateCentreAt"/>, which
+        /// follows the layout's pitch.
         /// </summary>
+        [Obsolete("F006 lattice only: use layout.PlateCentreAt(cell), which follows the layout's pitch.")]
         public static Vector2 PlateCentreOfCell(Vector2Int cell) => new Vector2(
             (SlotGridLayout.PlateWidthPixels / 2 + cell.x * SlotGridLayout.PitchXPixels) / Density,
             (SlotGridLayout.PivotAbovePlateBottomPixels + cell.y * SlotGridLayout.PitchYPixels) / Density + SlotGridLayout.PlateCentreAbovePivot);
@@ -589,10 +602,10 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>The problems of the layout against the contract rules; empty when the layout is valid (data-model.md FactoryWorldLayout validation).</summary>
-        public IReadOnlyList<string> Validate()
+        public IReadOnlyList<string> Validate(float readableCellPoints = LayoutPitch.DefaultReadableCellPoints)
         {
             var problems = new List<string>();
-            foreach (var pitchProblem in pitch.Problems())
+            foreach (var pitchProblem in pitch.Problems(readableCellPoints))
             {
                 problems.Add("pitch: " + pitchProblem);
             }

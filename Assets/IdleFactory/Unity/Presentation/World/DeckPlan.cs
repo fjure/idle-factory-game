@@ -303,16 +303,17 @@ namespace IdleFactory.Unity.Presentation
         public static PixelRect CellRect(FactoryWorldLayout layout, Vector2Int cell) => PixelRect.FromWorld(layout.DeckTileRect(cell));
 
         /// <summary>
-        /// The cell rectangle (70 x 54 art px) of a lattice cell on the F006 lattice, in world art pixels. The deck planner's whole-pixel grid (edges, lane rows,
-        /// pivots) is the F006 lattice; a layout with another pitch asks <see cref="CellRect(FactoryWorldLayout, Vector2Int)"/>.
+        /// <b>F006 lattice only.</b> The cell rectangle (70 x 54 art px) of a lattice cell on the F006 lattice, in world art pixels. The deck planner's whole-pixel grid
+        /// (edges, lane rows, pivots) is the F006 lattice; a layout with another pitch asks <see cref="CellRect(FactoryWorldLayout, Vector2Int)"/>.
         /// </summary>
+        [Obsolete("F006 lattice only: use CellRect(layout, cell), which follows the layout's pitch.")]
         public static PixelRect CellRect(Vector2Int cell) => new PixelRect(
             cell.x * SlotGridLayout.PitchXPixels,
             SlotGridLayout.PivotAbovePlateBottomPixels + cell.y * SlotGridLayout.PitchYPixels - SlotGridLayout.FloorTilePivotYPixels,
             SlotGridLayout.PitchXPixels,
             SlotGridLayout.PitchYPixels);
 
-        /// <summary>The whole-pixel footprint pivot of a lattice cell (the centre of its deck tile).</summary>
+        /// <summary>The whole-pixel footprint pivot of a lattice cell (the centre of its deck tile). <b>F006 lattice only</b>: the planner, the edges and the link planner use it.</summary>
         public static Vector2Int CellPivot(Vector2Int cell) => new Vector2Int(
             SlotGridLayout.PlateWidthPixels / 2 + cell.x * SlotGridLayout.PitchXPixels,
             SlotGridLayout.PivotAbovePlateBottomPixels + cell.y * SlotGridLayout.PitchYPixels);
@@ -333,6 +334,12 @@ namespace IdleFactory.Unity.Presentation
             if (layout == null)
             {
                 throw new ArgumentNullException(nameof(layout));
+            }
+
+            if (!layout.IsF006Lattice)
+            {
+                // Fail closed (T610 review F2): the plan, its edges (apex, quiet railing) and its pivots are the F006 whole-pixel lattice.
+                throw new NotSupportedException(FactoryWorldLayout.F006LatticeOnlyCode + ": the deck planner supports the F006 lattice pitch only.");
             }
 
             stage = Mathf.Clamp(stage, 0, WorldCompositionSettings.StageCount - 1);

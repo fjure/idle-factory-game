@@ -32,6 +32,8 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         private static void AssertSame(ParityOutcome expected, ParityOutcome actual, string what)
         {
+            // The only error a run may log is the F006-lattice refusal of the deck and link views for a dense profile (T610 review F2): nothing else is swallowed.
+            Assert.That(actual.Errors.Where(e => !e.StartsWith(IdleFactory.Unity.Presentation.FactoryWorldLayout.F006LatticeOnlyCode)), Is.Empty, what + ": unexpected errors");
             Assert.That(actual.TickHashes, Has.Count.EqualTo(expected.TickHashes.Count), what);
             for (var tick = 0; tick < expected.TickHashes.Count; tick++)
             {
@@ -96,6 +98,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(b.TapScreens, Is.Not.EqualTo(a.TapScreens));
             Assert.That(a.TapScreens, Has.Count.EqualTo(baseline.TapScreens.Count));
 
+            Assert.That(baseline.Errors, Is.Empty, "F006 draws everything");
+            Assert.That(a.Errors, Has.Count.EqualTo(2), "the deck and the link view each refuse the dense lattice once: " + string.Join(" | ", a.Errors));
+            Assert.That(b.Errors, Has.Count.EqualTo(2));
             AssertSame(baseline, a, "F007-A (48 pixels per unit, dense pitch)");
             AssertSame(baseline, b, "F007-B (64 pixels per unit, dense pitch with bays)");
         }

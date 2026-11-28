@@ -26,6 +26,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly bool honorSource;
         private readonly Action<string> log;
         private readonly HashSet<string> reportedUnknown = new HashSet<string>(StringComparer.Ordinal);
+        private float readableCellPoints = LayoutPitch.DefaultReadableCellPoints;
         private LookProfile active;
         private PresentationSpriteCatalog activeCatalog;
         private Func<PresentationSpriteCatalog, string> contentKeyCheck;
@@ -179,6 +180,8 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(authored));
             }
 
+            // The authored readable floor is what a profile's pitch has to meet (hit area of at least 44 pt at the minimum zoom): later validation uses it.
+            readableCellPoints = authored.readableCellPoints > 0 ? authored.readableCellPoints : LayoutPitch.DefaultReadableCellPoints;
             var pixelsPerUnit = ArtPixelsPerCell;
             if (authored.artPixelsPerCell == pixelsPerUnit)
             {
@@ -246,7 +249,7 @@ namespace IdleFactory.Unity.Presentation.Look
                 return ShippedPrototypeCode + ": " + Printable(profile.Id);
             }
 
-            var problem = profile.FirstProblem();
+            var problem = profile.FirstProblem(readableCellPoints);
             if (problem != null)
             {
                 return InvalidProfileCode + ": " + Printable(profile.Id) + ": " + problem;

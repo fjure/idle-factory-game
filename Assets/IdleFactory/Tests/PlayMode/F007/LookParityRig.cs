@@ -62,6 +62,9 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         /// <summary>The id of the world layout, the pixels per unit and the camera scale of the active profile at the end of the run.</summary>
         public string LayoutIdAtEnd;
+
+        /// <summary>The errors the run logged: only the F006-lattice guard of a dense profile (one per refusing view) is expected.</summary>
+        public readonly List<string> Errors = new List<string>();
         public int PixelsPerUnitAtEnd;
         public int CameraScaleAtEnd;
         public Vector2 FirstAnchorAtEnd;
@@ -106,6 +109,18 @@ namespace IdleFactory.Tests.PlayMode.F007
         /// active profile's id: the detector-sensitivity control uses it to play a "profile" that changes the simulation, to show that the hashes would notice.
         /// </summary>
         public ParityOutcome Run(string startProfile, int switchTick, string switchTo, Action<int, string, RunSession, RunCommands> planted)
+        {
+            // A dense profile binds the F006-lattice deck and link views to a layout of another pitch. They refuse it with one coded error each (T610 review F2); the run
+            // keeps those errors in the outcome so that the test can assert on exactly them, and every other error still fails the test through the assertion below.
+            using (var captured = new CapturedLog())
+            {
+                var result = RunCore(startProfile, switchTick, switchTo, planted);
+                result.Errors.AddRange(captured.Errors);
+                return result;
+            }
+        }
+
+        private ParityOutcome RunCore(string startProfile, int switchTick, string switchTo, Action<int, string, RunSession, RunCommands> planted)
         {
             var outcome = new ParityOutcome();
             var table = LookProfileRequirementTable.F006();

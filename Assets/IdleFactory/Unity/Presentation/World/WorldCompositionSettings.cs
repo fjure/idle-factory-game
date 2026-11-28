@@ -124,12 +124,21 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The height of the tap shape in world units: the 45 art px hit diamond, clipped to the cell height.</summary>
         public float HitHeightWorld => Mathf.Min(SlotGridLayout.HitHeightPixels / (float)SlotGridLayout.Density, PitchWorld.y);
 
+        /// <summary>The width of the tap shape in world units: the 70 art px plate, or the cell width when that is narrower (the 90 px diamond is clipped to the cell).</summary>
+        public float HitWidthWorld => Mathf.Min(SlotGridLayout.PlateWidthPixels / (float)SlotGridLayout.Density, PitchWorld.x);
+
+        /// <summary>The readable floor of the shipped zoom settings (<c>RunZoomSettings.readableCellPoints</c>): one world unit spans at least this many points at the minimum zoom.</summary>
+        public const float DefaultReadableCellPoints = 24f;
+
+        /// <summary>The violations of the pitch rules for the readable floor of <paramref name="zoom"/> (see <see cref="Problems(float)"/>).</summary>
+        public IReadOnlyList<string> Problems(ArtScaleSettings zoom) => Problems(zoom.ReadableCellPoints);
+
         /// <summary>
-        /// The violations of the pitch rules; empty when the pitch is valid. The hit area has to reach <see cref="MinHitPoints"/> at the minimum zoom, where
-        /// one world unit spans at least <paramref name="readableCellPoints"/> points less the 1 % tolerance of the minimum-scale rule (the readable
-        /// floor, 24 points per cell in the shipped zoom settings).
+        /// The violations of the pitch rules; empty when the pitch is valid. The hit area, in height and in width, has to reach <see cref="MinHitPoints"/> at the minimum
+        /// zoom, where one world unit spans at least <paramref name="readableCellPoints"/> points less the 1 % tolerance of the minimum-scale rule. Callers that have the
+        /// authored zoom settings pass their readable floor; the default is <see cref="DefaultReadableCellPoints"/>, the shipped value.
         /// </summary>
-        public IReadOnlyList<string> Problems(float readableCellPoints = 24f)
+        public IReadOnlyList<string> Problems(float readableCellPoints = DefaultReadableCellPoints)
         {
             var problems = new List<string>();
             if (float.IsNaN(PitchWorld.x) || float.IsNaN(PitchWorld.y) || float.IsInfinity(PitchWorld.x) || float.IsInfinity(PitchWorld.y) || PitchWorld.x <= 0f || PitchWorld.y <= 0f)
@@ -142,9 +151,18 @@ namespace IdleFactory.Unity.Presentation
             {
                 problems.Add("minHitPoints must be at least " + HitPointsFloor + ".");
             }
-            else if (HitHeightWorld * readableCellPoints * (1f - CameraScaleModel.MinScaleTolerance) < MinHitPoints)
+            else
             {
-                problems.Add("the pitch is too tight: its hit area is under " + MinHitPoints + " points at the minimum zoom.");
+                var floor = readableCellPoints * (1f - CameraScaleModel.MinScaleTolerance);
+                if (HitHeightWorld * floor < MinHitPoints)
+                {
+                    problems.Add("the pitch is too tight: its hit height is under " + MinHitPoints + " points at the minimum zoom.");
+                }
+
+                if (HitWidthWorld * floor < MinHitPoints)
+                {
+                    problems.Add("the pitch is too narrow: its hit width is under " + MinHitPoints + " points at the minimum zoom.");
+                }
             }
 
             if (GroupRule.Length > 0 && GroupRule != BaysRule)

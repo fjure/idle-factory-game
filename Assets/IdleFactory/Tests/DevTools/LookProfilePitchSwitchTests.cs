@@ -52,6 +52,31 @@ namespace IdleFactory.Tests.DevTools
             }
         }
 
+        // Takes over the log handler and keeps the errors (they do not reach the editor log), so that the expected, coded refusals can be asserted.
+        private sealed class ErrorCapture : ILogHandler, IDisposable
+        {
+            private readonly ILogHandler original = Debug.unityLogger.logHandler;
+
+            public ErrorCapture() => Debug.unityLogger.logHandler = this;
+
+            public List<string> Errors { get; } = new List<string>();
+
+            public void LogFormat(LogType logType, Object context, string format, params object[] args)
+            {
+                if (logType == LogType.Error || logType == LogType.Assert)
+                {
+                    Errors.Add(args == null || args.Length == 0 ? format : string.Format(format, args));
+                    return;
+                }
+
+                original.LogFormat(logType, context, format, args);
+            }
+
+            public void LogException(Exception exception, Object context) => original.LogException(exception, context);
+
+            public void Dispose() => Debug.unityLogger.logHandler = original;
+        }
+
         private readonly List<Object> owned = new List<Object>();
         private IDisposable compositionOverride;
         private ILookProfileSource previousSource;
@@ -161,7 +186,14 @@ namespace IdleFactory.Tests.DevTools
             dense.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(70f / SlotGridLayout.Density, 46f / SlotGridLayout.Density), groupRule = string.Empty, minHitPoints = LayoutPitch.HitPointsFloor });
             source.Hold(dense);
             source.MarkReady();
-            source.Select(LookProfile.PrototypeAId);
+            using (var captured = new ErrorCapture())
+            {
+                source.Select(LookProfile.PrototypeAId);
+
+                // The F006-lattice deck and link views of the bootstrap refuse the dense layout, one coded error each (T610 review F2); nothing else may be logged.
+                Assert.That(captured.Errors, Has.Count.EqualTo(2), string.Join(" | ", captured.Errors));
+                Assert.That(captured.Errors, Has.All.StartWith(FactoryWorldLayout.F006LatticeOnlyCode));
+            }
 
             // The bootstrap's switch handler has run synchronously: the active profile, the builder pitch and the world layout follow.
             Assert.That(resolver.Active.Id, Is.EqualTo(LookProfile.PrototypeAId), resolver.Error);

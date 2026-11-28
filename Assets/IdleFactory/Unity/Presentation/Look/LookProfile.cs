@@ -136,8 +136,11 @@ namespace IdleFactory.Unity.Presentation.Look
             filtering = filter;
         }
 
-        /// <summary>Checks the fields that need no catalog. Returns the first problem, or null when the profile is sound.</summary>
-        public string FirstProblem()
+        /// <summary>
+        /// Checks the fields that need no catalog. Returns the first problem, or null when the profile is sound. The pitch is checked against
+        /// <paramref name="readableCellPoints"/>, the authored readable floor (the resolver passes the one it learned from <c>ZoomFor</c>).
+        /// </summary>
+        public string FirstProblem(float readableCellPoints = global::IdleFactory.Unity.Presentation.LayoutPitch.DefaultReadableCellPoints)
         {
             if (!IsKnownId(id))
             {
@@ -170,7 +173,7 @@ namespace IdleFactory.Unity.Presentation.Look
                 return tableProblem;
             }
 
-            var pitchProblems = LayoutPitch.Problems();
+            var pitchProblems = LayoutPitch.Problems(readableCellPoints);
             if (pitchProblems.Count > 0)
             {
                 return "layoutPitch: " + pitchProblems[0];
