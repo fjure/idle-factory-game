@@ -81,6 +81,26 @@ shipped build. Checks:
     -ManifestPath checks an explicit merged manifest (XML or an aapt2 xmltree dump) with
     -RulesRoot as the folder of the referenced XML files; it is also a test hook.
 
+  F007 prototype isolation (T615; research R07 amendments, look-profile rule 4, ARCH-1, ARCH-2, QA-3)
+    -BuildReport reads the JSON that `IdleFactory.Editor.F007BuildReportExport.DumpLatest` writes from the latest BuildReport
+    (every packedAssets content by source path, GUID and type, plus the shader variant count of the same build). Produce it right after the
+    build, with the same F007_SHADER_LOG (deleted before the build) and F007_REPORT_OUT variables:
+        Unity -batchmode -quit -projectPath . -buildTarget <t> -executeMethod IdleFactory.Editor.PlatformBuildCommands.<Build...> -buildOutput <out>
+        Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest
+    -BuildKind Release (default) fails on:
+        - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
+        - any UniversalRendererData
+        - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
+        - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
+        - a shader variant count above -ShaderVariantBudget (default 490, the F004 B1 budget; every graphics API the build compiles for is checked
+          on its own) or, for an API named in -ShaderVariantBaseline (default GLES3x=356, Vulkan=352 for the release APK and D3D11=329, D3D12=329 for the Windows player: what the release builds compiled when T615 measured
+          it, the figure that research R07 calls unchanged), a count that differs from the baseline; with -RequireVariantCount a report without a
+          count fails too. The counts are the variants that Unity hands to the shader compiler after its own stripping, per snippet vertex stage
+          (the F004 B1 method), taken by `ShaderVariantCounter` while F007_SHADER_LOG is set.
+    -BuildKind Dev is the positive control: the build must contain the holder scene (path or GUID), which proves that the report check can see
+    what a dev build adds. The prototype findings above do not apply to it.
+    A report that is not a successful build, or whose platform or development flag does not match -BuildKind, is a finding.
+
 Output: one line per finding, prefixed `FINDING [<code>]`, then a summary line.
 Exit codes: 0 no findings, 1 one or more findings (including a missing path or an
 unknown layout).
@@ -121,7 +141,13 @@ param(
     [string]$AndroidSdkPath,
     [string]$GradleOutPath,
     [string]$ManifestPath,
-    [string]$RulesRoot
+    [string]$RulesRoot,
+    [string]$BuildReport,
+    [ValidateSet('Release', 'Dev')]
+    [string]$BuildKind = 'Release',
+    [int]$ShaderVariantBudget = 490,
+    [string[]]$ShaderVariantBaseline = @('GLES3x=356', 'Vulkan=352', 'D3D11=329', 'D3D12=329'),
+    [switch]$RequireVariantCount
 )
 
 $ErrorActionPreference = 'Stop'
@@ -136,6 +162,134 @@ function Add-Finding {
     param([string]$Code, [string]$Message)
     $findings.Add($Message) | Out-Null
     Write-Output ("FINDING [{0}] {1}" -f $Code, $Message)
+}
+
+$HolderScenePath = 'Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity'
+$PrototypeArtMarker = 'Art/F007/Prototype'
+$LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
+
+function Get-MetaGuid {
+    param([string]$AssetOrMetaPath)
+    $meta = if ($AssetOrMetaPath.EndsWith('.meta')) { $AssetOrMetaPath } else { $AssetOrMetaPath + '.meta' }
+    if (-not (Test-Path -LiteralPath $meta -PathType Leaf)) { return $null }
+    $m = [regex]::Match((Get-Content -LiteralPath $meta -Raw), '(?m)^guid:\s*([0-9a-f]{32})')
+    if ($m.Success) { return $m.Groups[1].Value }
+    return $null
+}
+
+# The prototype side of the repository: GUIDs of every file under Art/F007/Prototype and of every LookProfile asset with isPrototype: 1, the
+# names of the SpriteAtlas files under Art/F007/Prototype. Read from the checked-out sources, so it needs no Unity.
+function Get-PrototypeIdentity {
+    $guids = @{}
+    $atlasNames = New-Object System.Collections.Generic.List[string]
+    $protoDir = Join-Path $repoRoot 'Assets/IdleFactory/Art/F007/Prototype'
+    if (Test-Path -LiteralPath $protoDir) {
+        foreach ($f in @(Get-ChildItem -LiteralPath $protoDir -File -Recurse -Filter '*.meta')) {
+            $g = Get-MetaGuid $f.FullName
+            if ($g) { $guids[$g] = $f.FullName.Substring($repoRoot.TrimEnd([char]92, [char]47).Length).TrimStart([char]92, [char]47).Replace([string][char]92, '/') }
+        }
+        foreach ($f in @(Get-ChildItem -LiteralPath $protoDir -File -Recurse | Where-Object { $_.Extension -ieq '.spriteatlas' -or $_.Extension -ieq '.spriteatlasv2' })) {
+            $atlasNames.Add([System.IO.Path]::GetFileNameWithoutExtension($f.Name)) | Out-Null
+        }
+    }
+    $assetsDir = Join-Path $repoRoot 'Assets'
+    if (Test-Path -LiteralPath $assetsDir) {
+        foreach ($f in @(Get-ChildItem -LiteralPath $assetsDir -File -Recurse -Filter '*.asset')) {
+            if ($f.Length -gt 1MB) { continue }
+            $text = Get-Content -LiteralPath $f.FullName -Raw
+            if ($text -match $LookProfileScriptGuid -and $text -match '(?m)^\s*isPrototype:\s*1\s*$') {
+                $g = Get-MetaGuid $f.FullName
+                if ($g) { $guids[$g] = $f.FullName.Substring($repoRoot.TrimEnd([char]92, [char]47).Length).TrimStart([char]92, [char]47).Replace([string][char]92, '/') }
+            }
+        }
+    }
+    return [pscustomobject]@{ Guids = $guids; AtlasNames = @($atlasNames | Select-Object -Unique) }
+}
+
+# BuildReport.packedAssets, by path and by GUID (the JSON of F007BuildReportExport.DumpLatest).
+function Test-PackedAssetsReport {
+    param([string]$ReportFile, [string]$Kind)
+    if (-not (Test-Path -LiteralPath $ReportFile -PathType Leaf)) { Add-Finding 'build-report' ("Build report not found: {0}" -f $ReportFile); return }
+    $report = Get-Content -LiteralPath $ReportFile -Raw | ConvertFrom-Json
+    if ($report.result -ne 'Succeeded') { Add-Finding 'build-report' ("The build report is not a successful build (result {0})" -f $report.result) }
+    $packed = @($report.packed)
+    if ($packed.Count -eq 0) { Add-Finding 'build-report' 'The build report lists no packed asset; the check could not run'; return }
+    $isDevReport = [bool]$report.development
+    $holderGuid = Get-MetaGuid (Join-Path $repoRoot $HolderScenePath)
+    $holderHits = @($packed | Where-Object { $_.path -eq $HolderScenePath -or ($holderGuid -and $_.guid -eq $holderGuid) })
+    if ($Kind -eq 'Dev') {
+        # Positive control: the report check must see what a dev build adds.
+        if ($holderHits.Count -eq 0) { Add-Finding 'holder-scene-missing' ("The dev build does not contain the holder scene {0}; the report check cannot be trusted" -f $HolderScenePath) }
+        else { Write-Output ("INFO   positive control: the dev build contains the holder scene ({0} packed item(s))" -f $holderHits.Count) }
+        return
+    }
+    if ($isDevReport) { Add-Finding 'build-report' 'The build report is of a Development build; -BuildKind Release needs a release build' }
+    if ($holderHits.Count -gt 0) { Add-Finding 'holder-scene-in-release' ("The release build contains the dev-only holder scene {0}" -f $HolderScenePath) }
+    $identity = Get-PrototypeIdentity
+    foreach ($item in $packed) {
+        $path = [string]$item.path
+        if ($path.Contains($PrototypeArtMarker + '/')) { Add-Finding 'prototype-art' ("packed asset under {0}/: {1} ({2})" -f $PrototypeArtMarker, $path, $item.type) }
+        elseif ($item.guid -and $identity.Guids.ContainsKey([string]$item.guid)) {
+            Add-Finding 'prototype-guid' ("packed asset {0} ({1}) has the GUID of the prototype asset {2}" -f $path, $item.type, $identity.Guids[[string]$item.guid])
+        }
+        if ($item.type -eq 'UniversalRendererData') { Add-Finding 'universal-renderer' ("packed UniversalRendererData: {0}" -f $path) }
+    }
+    if ($report.variantCount -ge 0) {
+        $byPlatform = @{}
+        foreach ($entry in @($report.variantsByPlatform)) {
+            $pair = ([string]$entry).Split('=')
+            if ($pair.Count -eq 2) { $byPlatform[$pair[0]] = [int]$pair[1] }
+        }
+        if ($byPlatform.Count -eq 0) { $byPlatform['all'] = [int]$report.variantCount }
+        foreach ($name in @($byPlatform.Keys | Sort-Object)) {
+            $count = $byPlatform[$name]
+            if ($count -gt $ShaderVariantBudget) { Add-Finding 'shader-variants' ("{0} shader variants for {1} exceed the budget of {2}" -f $count, $name, $ShaderVariantBudget) }
+        }
+        foreach ($b in @($ShaderVariantBaseline)) {
+            $pair = ([string]$b).Split('=')
+            if ($pair.Count -ne 2 -or -not $byPlatform.ContainsKey($pair[0])) { continue }
+            if ($byPlatform[$pair[0]] -ne [int]$pair[1]) {
+                Add-Finding 'shader-variants' ("shader variants for {0} are {1}; the release baseline is {2} (a deliberate change updates the baseline)" -f $pair[0], $byPlatform[$pair[0]], $pair[1])
+            }
+        }
+        Write-Output ("INFO   shader variants {0} from {1} shaders ({2}); budget {3}" -f $report.variantCount, $report.shaderCount, (($byPlatform.Keys | Sort-Object | ForEach-Object { "{0}={1}" -f $_, $byPlatform[$_] }) -join ', '), $ShaderVariantBudget)
+    } elseif ($RequireVariantCount) {
+        Add-Finding 'shader-variants' 'The build report carries no shader variant count (build without F007_SHADER_LOG)'
+    }
+}
+
+# The built data files, as bytes: the prototype path marker and prototype atlas names must not occur (research R07 amendment).
+function Test-PrototypeNamesInData {
+    param([string]$Path)
+    $identity = Get-PrototypeIdentity
+    $needles = @($PrototypeArtMarker) + @($identity.AtlasNames)
+    $scan = {
+        param([byte[]]$Bytes, [string]$Where)
+        $text = [System.Text.Encoding]::GetEncoding(28591).GetString($Bytes)
+        foreach ($n in $needles) {
+            if ($n.Length -ge 3 -and $text.IndexOf($n, [System.StringComparison]::Ordinal) -ge 0) { Add-Finding 'prototype-name' ("built data {0} contains the prototype name '{1}'" -f $Where, $n) }
+        }
+    }
+    $item = Get-Item -LiteralPath $Path
+    if (-not $item.PSIsContainer) {
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($item.FullName)
+        try {
+            foreach ($e in @($zip.Entries | Where-Object { $_.FullName.StartsWith('assets/bin/Data/') -and $_.Length -gt 0 -and $_.Length -lt 400MB -and $_.FullName -notmatch '\.(so|dll)$' })) {
+                $ms = New-Object System.IO.MemoryStream
+                $s = $e.Open()
+                try { $s.CopyTo($ms) } finally { $s.Dispose() }
+                & $scan $ms.ToArray() $e.FullName
+            }
+        } finally { $zip.Dispose() }
+    } else {
+        $dataDirs = @()
+        if ($item.Name -like '*_Data') { $dataDirs += $item } else { $dataDirs += @(Get-ChildItem -LiteralPath $item.FullName -Directory -Filter '*_Data') }
+        foreach ($d in $dataDirs) {
+            foreach ($f in @(Get-ChildItem -LiteralPath $d.FullName -File -Recurse | Where-Object { $_.Length -gt 0 -and $_.Length -lt 400MB -and $_.FullName -notmatch '\\(Managed|il2cpp_data|Mono)\\' -and $_.Extension -notin @('.dll', '.so') })) {
+                & $scan ([System.IO.File]::ReadAllBytes($f.FullName)) $f.FullName
+            }
+        }
+    }
 }
 
 function Get-DevToolsNames {
@@ -443,6 +597,14 @@ foreach ($f in $candidates) {
 # ---- Android backup, explicit merged manifest (also the test hook) -------------
 if (-not [string]::IsNullOrWhiteSpace($ManifestPath)) {
     Test-AndroidBackupManifest -ManifestFile $ManifestPath -SdkPath $AndroidSdkPath -GradleOut $GradleOutPath -RulesRoot $RulesRoot
+}
+
+# ---- F007 prototype isolation (T615) ----------------------------------------------
+if (-not [string]::IsNullOrWhiteSpace($BuildReport)) {
+    Test-PackedAssetsReport -ReportFile $BuildReport -Kind $BuildKind
+}
+if (-not $ProjectSettingsOnly -and $BuildKind -eq 'Release' -and -not [string]::IsNullOrWhiteSpace($BuildPath) -and (Test-Path -LiteralPath $BuildPath)) {
+    Test-PrototypeNamesInData -Path $BuildPath
 }
 
 # ---- Build scan --------------------------------------------------------------

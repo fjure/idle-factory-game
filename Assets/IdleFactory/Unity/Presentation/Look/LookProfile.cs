@@ -112,7 +112,7 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>
         /// The F006 profile exactly as <c>Assets/IdleFactory/Art/F007/Profiles/F006.asset</c> stores it: the scene's catalog, the static registry as its
         /// requirement table, 24 pixels per unit, point filtering, the integer camera and the 2D renderer. It reproduces today's look, so nothing about
-        /// it is new. The bootstrap creates it in memory when the scene names no profile asset.
+        /// it is new. The bootstrap no longer creates it (T615): it reads the serialized asset and fails closed when none is assigned; tests use this factory.
         /// </summary>
         public static LookProfile CreateF006()
         {
