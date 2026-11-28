@@ -455,6 +455,10 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
     - C3: record the `cue_ok` upgrade-plate decision in the Art Bible.
     - C4: add the up/down arrow pair to the SC-008 naming trial.
     - C5: fill `reviewedBy` in the indicator provenance.
+  - Carry-overs from the T645 Software Architect and UI/UX review (2026-11-29), for later tasks:
+    - D1 (T619, which authors the first dense `F007-A` pitch): set `depthSelectsOverlap` on that pitch. Add the `LayoutPitch` Validate problem "pitch height below the 54 px body envelope without `DepthSelectsOverlap`", and update the dense-pitch tests that build an unflagged pitch. Until then, contract rule 7's "MUST set the flag" is not enforced.
+    - D2 (T617): when the indicators are wired at the dense pitch, re-check that the markers and touch circles of a machine behind stay tappable where they lie inside a front envelope. The icon itself still wins.
+    - D3 (T634, M2 UX check): record that "front wins" is decided by the layout-owned envelope, not by the painted silhouette. Check front, back and edge selection per direction.
 - [ ] T639 *Owner* Checkpoint 1 (O-2), after T607, T616, T620 and T624. The owner reviews World Bible v0.3 and the three briefs, and gives go or adjust per direction. This is not a ranking. A brief changes only on the owner's explicit word. Record it in `specs/007-stylized-industrial-visual-reboot/reviews/owner-checkpoints.md`. **Covers**: FR-016a; OD7-14.
 
 ## Phase 4: M2 — Three directions in the real game (US2, P1)
