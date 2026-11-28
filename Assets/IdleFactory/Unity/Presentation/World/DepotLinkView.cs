@@ -45,6 +45,8 @@ namespace IdleFactory.Unity.Presentation
         private DepotLinkPlan plan;
         private int stage;
         private bool dirty;
+        private bool pitchUnsupported;
+        private bool pitchReported;
 
         private Grid grid;
         private Tilemap tilemap;
@@ -63,6 +65,13 @@ namespace IdleFactory.Unity.Presentation
         private bool hasPipArt;
 
         public DepotLinkPlan Plan => plan;
+
+        /// <summary>
+        /// True while the layout has a pitch other than the F006 one (T610 review F2): the links are built on the F006 lattice, so the view draws nothing for such a layout
+        /// and logged <see cref="FactoryWorldLayout.F006LatticeOnlyCode"/> once, rather than draw misaligned.
+        /// </summary>
+        public bool PitchUnsupported => pitchUnsupported;
+
         public int Stage => stage;
         public Grid Grid => grid;
         public Tilemap Tilemap => tilemap;
@@ -138,6 +147,37 @@ namespace IdleFactory.Unity.Presentation
             }
 
             layout = newLayout;
+            pitchUnsupported = !newLayout.IsF006Lattice;
+            if (pitchUnsupported)
+            {
+                // Fail closed: log once, clear the F006 links, hide the depot and the pips, and draw nothing until a layout of the F006 pitch comes back.
+                if (!pitchReported)
+                {
+                    pitchReported = true;
+                    Debug.LogError(FactoryWorldLayout.F006LatticeOnlyCode + ": DepotLinkView draws the F006 lattice only; layout " + newLayout.LayoutId + " has another pitch, so the links are not drawn.");
+                }
+
+                dirty = false;
+                plan = null;
+                shownDepotKey = null;
+                if (tilemap != null)
+                {
+                    tilemap.ClearAllTiles();
+                }
+
+                if (depotRenderer != null)
+                {
+                    depotRenderer.enabled = false;
+                }
+
+                foreach (var pip in pips)
+                {
+                    pip.enabled = false;
+                }
+
+                return;
+            }
+
             dirty = true;
             Refresh();
         }
@@ -158,7 +198,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Re-plans and redraws the static link layer when the layout changed. Allocation-free otherwise.</summary>
         public void Refresh()
         {
-            if (!dirty || sprites == null || layout == null || grid == null)
+            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported)
             {
                 return;
             }

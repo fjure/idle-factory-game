@@ -26,6 +26,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly bool honorSource;
         private readonly Action<string> log;
         private readonly HashSet<string> reportedUnknown = new HashSet<string>(StringComparer.Ordinal);
+        private float readableCellPoints = LayoutPitch.DefaultReadableCellPoints;
         private LookProfile active;
         private PresentationSpriteCatalog activeCatalog;
         private Func<PresentationSpriteCatalog, string> contentKeyCheck;
@@ -86,6 +87,12 @@ namespace IdleFactory.Unity.Presentation.Look
 
         /// <summary>The art pixels per world unit of the active profile (the shipped default's before resolution). The camera model reads it.</summary>
         public int ArtPixelsPerCell => (active != null ? active : shippedDefault).PixelsPerUnit;
+
+        /// <summary>
+        /// The lattice pitch of the active profile (the shipped default's before resolution): F006 for the shipped default. The world rebuild that follows a
+        /// profile switch builds its layout from it, which refits the camera (the pitch is part of the layout identity, ARCH-4).
+        /// </summary>
+        public LayoutPitch LayoutPitch => (active != null ? active : shippedDefault).LayoutPitch;
 
         /// <summary>Raised after a later switch made another profile active. The bootstrap answers with the existing world rebuild path.</summary>
         public event Action<LookProfile> Applied;
@@ -173,6 +180,8 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(authored));
             }
 
+            // The authored readable floor is what a profile's pitch has to meet (hit area of at least 44 pt at the minimum zoom): later validation uses it.
+            readableCellPoints = authored.readableCellPoints > 0 ? authored.readableCellPoints : LayoutPitch.DefaultReadableCellPoints;
             var pixelsPerUnit = ArtPixelsPerCell;
             if (authored.artPixelsPerCell == pixelsPerUnit)
             {
@@ -240,7 +249,7 @@ namespace IdleFactory.Unity.Presentation.Look
                 return ShippedPrototypeCode + ": " + Printable(profile.Id);
             }
 
-            var problem = profile.FirstProblem();
+            var problem = profile.FirstProblem(readableCellPoints);
             if (problem != null)
             {
                 return InvalidProfileCode + ": " + Printable(profile.Id) + ": " + problem;
