@@ -278,7 +278,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
 
 **Independent test**: open `reviews/audit-f007.md`. It has captures for every class and state, the frozen baseline metrics, a disposition per F004 rule and direction, and a ranked problem register that includes AD-1, AD-4 and AD-7.
 
-- [ ] T603 [US1] Technical Artist (Test/QA lens; Medium), after T602. Five deliverables:
+- [X] T603 [US1] Technical Artist (Test/QA lens; Medium), after T602. Five deliverables:
   1. **Metric scripts** in `tools/art-pipeline/metrics/`, each with pytest known-answer fixtures in `tools/art-pipeline/tests/metrics/`:
      - `dead_area.py`: the SC-006 share of key-colour pixels inside the safe area outside the UI rectangles. The UI rectangles come from a JSON layout dump; areas hidden by the card count as UI.
      - `machine_area.py`: the SC-004 median body area, excluding the shadow, with overhang reported separately.
@@ -340,7 +340,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - the JSON schema for `reviews/rubric/*.json` per `data-model.md` RubricScore.
 
   The owner approves before any score is taken (OD7-11). **Resources**: none. **Covers**: SC-002, FR-037; AD-4, AD-5, AD-6, PO-4.
-- [ ] T609 Gameplay Developer (Software Architect High review, Test/QA lens; Medium, high reasoning), after T602 and T638. The look-profile seam per `contracts/look-profile.md`.
+- [X] T609 Gameplay Developer (Software Architect High review, Test/QA lens; Medium, high reasoning), after T602 and T638. The look-profile seam per `contracts/look-profile.md`.
   - **Runtime types** in `Assets/IdleFactory/Unity/Presentation/Look/`: `LookProfile.cs` (fields per `data-model.md`, including `requirementTable`), `LookProfileResolver.cs`, `ILookProfileSource.cs` and `LookProfileRequirementTable.cs`.
     - The bootstrap (`Assets/IdleFactory/Unity/Bootstrap/CoreGameFoundationBootstrap.cs`) owns one resolver instance and passes it to the world views, the camera settings and the effect pool. No new statics (ARCH-6).
     - The existing static registry in `PresentationSpriteCatalog.cs` becomes the `F006` profile's table (ARCH-5).
@@ -370,7 +370,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
     - the release build check from T615, once it lands, passes on this commit.
   - **Resources**: unity.
   - **Covers**: FR-001, FR-009, FR-035a; SC-012; look-profile rules 1–5; ARCH-1, ARCH-5, ARCH-6, ARCH-7, ARCH-11; QA-1, QA-2, QA-4.
-- [ ] T610 Gameplay Developer (Software Architect and Test/QA lenses; Medium, high reasoning), after T609. Pitch as instance data.
+- [X] T610 Gameplay Developer (Software Architect and Test/QA lenses; Medium, high reasoning), after T609. Pitch as instance data.
   - **Pitch conversion**: move `PivotOfCell` and `DeckTileRect` from static with `const` pitch (`Assets/IdleFactory/Unity/Presentation/World/SlotLattice.cs:20-41`, `FactoryWorldLayout.cs:477-493`) to instance methods of `FactoryWorldLayout`. Migrate all 16 call sites.
   - **`LayoutPitchSettings`**: add it to `WorldCompositionSettings.cs` with `pitchWorld` in world units, an optional `groupRule` and `minHitPoints` ≥ 44. Include the pitch in `LayoutComposition` equality and `IdentitySuffix` (`WorldCompositionSettings.cs:84-110`), so the camera refits (ARCH-4).
   - **Hit size**: make `CameraScaleModel.cs:281` profile-aware, keeping the single camera writer (ARCH-10).
@@ -380,7 +380,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
     - The existing `F006/LayoutIndependenceTests`, `WorldLayoutParityTests` and `WorldTapPriorityTests` run unchanged.
   - **Resources**: unity.
   - **Covers**: FR-005, FR-026; look-profile rules 6–7; ARCH-4, ARCH-9, ARCH-10; UX-4; QA-12.
-- [ ] T611 [P] Gameplay Developer for the view, plus Asset Artist on the scripted route for the glyphs (UI/UX Reviewer, Art Director and Test/QA lenses; Medium), after T609.
+- [X] T611 [P] Gameplay Developer for the view, plus Asset Artist on the scripted route for the glyphs (UI/UX Reviewer, Art Director and Test/QA lenses; Medium), after T609.
   - **View**: an indicator view at `indicatorAnchor` (`Assets/IdleFactory/Unity/Presentation/World/MachineIndicatorView.cs`). It is driven only by the existing badge precedence (no second precedence rule) and shows no indicator on running machines.
   - **Glyph family**: plated or outlined, adapted from the S3 = b shapes, under `tools/art-pipeline/` on the scripted route, with the upgrade glyph on the same plate family (AD-1).
   - **Glyph rules**:
@@ -394,7 +394,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
     - `Tests/PlayMode/F007/IndicatorAnchorTests.cs` (anchor inside the body and the hit area; no overlap with a neighbour's indicator on the dense layout).
   - **Resources**: unity.
   - **Covers**: FR-027, FR-027b, FR-028, FR-029; R10; UX-1, UX-2, UX-3, AD-7, AD-8.
-- [ ] T612 [P] Gameplay Developer (Game Systems/Economy Low review, Test/QA lens; Medium), after T609. Two pure presentation functions.
+- [X] T612 [P] Gameplay Developer (Game Systems/Economy Low review, Test/QA lens; Medium), after T609. Two pure presentation functions.
   - **`MachineBuildOutStages`** (`Assets/IdleFactory/Unity/Presentation/World/MachineBuildOutStages.cs` plus its asset): "Exactly 2 ascending machine levels (default 10 and 25; the second may move to 50 after Game Systems review), giving stages 0–2". It follows the current level and drops back on prestige.
   - **`FacilityFinishTiers`** (`FacilityFinishTiers.cs` plus its asset): "1–3 ascending prestige counts, giving 2–4 tiers including tier 0". It reads the persisted `PrestigeCount` only, never writes it, and survives resets.
   - **Composition**: stage × tier combine orthogonally (FR-027a, FR-027c).
@@ -402,7 +402,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - **Tests**: `Tests/EditMode/F007/BuildOutStageTests.cs` and `FacilityFinishTierTests.cs` (boundaries; the drop-back after prestige for stages; persistence of tiers across prestige; no write to state).
   - **Resources**: unity.
   - **Covers**: FR-027a, FR-027c; R11; GS-1, GS-2, GS-3; OD7-15.
-- [ ] T613 Technical Artist with 3D and Render Artist (Art Director and Test/QA lenses; Medium), after T602. Art pipeline v2 prototype per `contracts/art-pipeline-v2.md`.
+- [X] T613 Technical Artist with 3D and Render Artist (Art Director and Test/QA lenses; Medium), after T602. Art pipeline v2 prototype per `contracts/art-pipeline-v2.md`.
   - **Rig and route**:
     - `tools/art-pipeline/blender/rig-v3.blend`, derived from `rig-v2.blend`, with the same camera and a three-light dusk set from the WB v0.3 anchors (it may start before T607 merges, then retunes);
     - `render.py` parameters;
@@ -422,7 +422,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - record whether the emulator supports ASTC natively.
 
   Record it in `specs/007-stylized-industrial-visual-reboot/reviews/page-cap-astc.md` with a pass or fail verdict per size. `AtlasPageBudgetTests` stays at 1 MiB unless the Pixel passes and the owner accepts a change at M4. **Resources**: unity, emulator, gpu. **Covers**: FR-032; R13; TA-1, TA-3, PERF-2, QA-11.
-- [ ] T615 [P] Technical Artist with DevOps (Test/QA lens; Medium), after T609. Three deliverables:
+- [X] T615 [P] Technical Artist with DevOps (Test/QA lens; Medium), after T609. Three deliverables:
   1. **Capture driver**: drives the look, geometry, class, text scale, state and seed, and writes PNGs plus JSON sidecars (fields per research R08 amendment).
   2. **Sheet generator** `tools/art-pipeline/comparison/make_sheets.py`:
      - rows F006, A, B, C; columns *same* and *proposed* geometry;
