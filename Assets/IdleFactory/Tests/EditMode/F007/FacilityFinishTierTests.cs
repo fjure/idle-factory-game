@@ -155,6 +155,65 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(source, Does.Not.Contain("TryIncrementPrestige"));
         }
 
+        [Test]
+        public void TheShippedAssetLoadsAndEqualsTheDefault()
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<FacilityFinishTierSettings>(FacilityFinishTierSettings.AssetPath);
+            Assert.That(asset, Is.Not.Null);
+            Assert.That(FacilityFinishTierSettings.AssetPath, Does.Not.Contain("/Resources/"));
+            Assert.That(asset.TryCreate(out var tiers, out var problem), Is.True, problem);
+            Assert.That(tiers.TierCount, Is.EqualTo(FacilityFinishTiers.Default.TierCount));
+            for (var i = 0; i < tiers.ThresholdCount; i++)
+            {
+                Assert.That(tiers.ThresholdAt(i), Is.EqualTo(FacilityFinishTiers.Default.ThresholdAt(i)));
+            }
+        }
+
+        [Test]
+        public void InvalidSerializedThresholdsFailClosedAndTheAssetIsNotChanged()
+        {
+            var asset = UnityEngine.ScriptableObject.CreateInstance<FacilityFinishTierSettings>();
+            try
+            {
+                var serialized = new UnityEditor.SerializedObject(asset);
+                var thresholds = serialized.FindProperty("thresholds");
+                void Set(params long[] values)
+                {
+                    thresholds.arraySize = values.Length;
+                    for (var i = 0; i < values.Length; i++)
+                    {
+                        thresholds.GetArrayElementAtIndex(i).longValue = values[i];
+                    }
+
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                Set(3, 1);
+                Assert.That(asset.TryCreate(out var tiers, out var problem), Is.False);
+                Assert.That(tiers, Is.Null);
+                Assert.That(problem, Is.Not.Null.And.Not.Empty);
+                Set();
+                Assert.That(asset.TryCreate(out _, out _), Is.False, "no thresholds");
+                Set(1, 2, 3, 4);
+                Assert.That(asset.TryCreate(out _, out _), Is.False, "too many thresholds");
+                Set(0, 2);
+                Assert.That(asset.TryCreate(out _, out _), Is.False, "a threshold below 1");
+                Set(2, 2);
+                Assert.That(asset.TryCreate(out _, out _), Is.False, "equal thresholds");
+                Set(2, 5);
+                Assert.That(asset.TryCreate(out var ok, out problem), Is.True, problem);
+                Assert.That(ok.TierFor(5), Is.EqualTo(2));
+
+                var before = UnityEngine.JsonUtility.ToJson(asset);
+                asset.TryCreate(out _, out _);
+                Assert.That(UnityEngine.JsonUtility.ToJson(asset), Is.EqualTo(before), "TryCreate does not change the asset");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(asset);
+            }
+        }
+
         private static void AssertNoSimulationTypes(Type type) => BuildOutStageTests.AssertNoSimulationTypes(type);
     }
 }

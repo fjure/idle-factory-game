@@ -173,6 +173,84 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(source, Does.Not.Contain("RunSession"));
         }
 
+        [Test]
+        public void TheShippedAssetLoadsAndEqualsTheDefault()
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<MachineBuildOutStageSettings>(MachineBuildOutStageSettings.AssetPath);
+            Assert.That(asset, Is.Not.Null);
+            Assert.That(MachineBuildOutStageSettings.AssetPath, Does.Not.Contain("/Resources/"));
+            Assert.That(asset.TryCreate(out var stages, out var problem), Is.True, problem);
+            Assert.That(stages.FirstLevel, Is.EqualTo(MachineBuildOutStages.Default.FirstLevel));
+            Assert.That(stages.SecondLevel, Is.EqualTo(MachineBuildOutStages.Default.SecondLevel));
+            for (var level = 0; level <= 100; level++)
+            {
+                Assert.That(stages.StageFor("machine.press", level), Is.EqualTo(MachineBuildOutStages.Default.StageFor("machine.press", level)));
+            }
+        }
+
+        [Test]
+        public void InvalidSerializedThresholdsFailClosedAndTheAssetIsNotChanged()
+        {
+            var asset = UnityEngine.ScriptableObject.CreateInstance<MachineBuildOutStageSettings>();
+            try
+            {
+                var serialized = new UnityEditor.SerializedObject(asset);
+                var thresholds = serialized.FindProperty("thresholds");
+                thresholds.arraySize = 2;
+                thresholds.GetArrayElementAtIndex(0).intValue = 25;
+                thresholds.GetArrayElementAtIndex(1).intValue = 10;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out var stages, out var problem), Is.False);
+                Assert.That(stages, Is.Null);
+                Assert.That(problem, Is.Not.Null.And.Not.Empty);
+
+                thresholds.arraySize = 3;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out _, out _), Is.False, "wrong count");
+
+                thresholds.arraySize = 2;
+                thresholds.GetArrayElementAtIndex(0).intValue = 10;
+                thresholds.GetArrayElementAtIndex(1).intValue = 25;
+                var overrides = serialized.FindProperty("overrides");
+                overrides.arraySize = 1;
+                overrides.GetArrayElementAtIndex(0).FindPropertyRelative("machineDefinitionId").stringValue = "";
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out _, out problem), Is.False, "an override without an id");
+
+                overrides.GetArrayElementAtIndex(0).FindPropertyRelative("machineDefinitionId").stringValue = "machine.press";
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out _, out problem), Is.False, "an override without thresholds");
+
+                SetOverrideThresholds(overrides.GetArrayElementAtIndex(0), 5, 15);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out var withOverride, out problem), Is.True, problem);
+                Assert.That(withOverride.StageFor("machine.press", 5), Is.EqualTo(1));
+                Assert.That(withOverride.StageFor("machine.miner", 5), Is.EqualTo(0));
+
+                overrides.arraySize = 2;
+                overrides.GetArrayElementAtIndex(1).FindPropertyRelative("machineDefinitionId").stringValue = "machine.press";
+                SetOverrideThresholds(overrides.GetArrayElementAtIndex(1), 5, 15);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(asset.TryCreate(out _, out problem), Is.False, "duplicate override id");
+
+                var before = UnityEngine.JsonUtility.ToJson(asset);
+                asset.TryCreate(out _, out _);
+                Assert.That(UnityEngine.JsonUtility.ToJson(asset), Is.EqualTo(before), "TryCreate does not change the asset");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(asset);
+            }
+        }
+
+        private static void SetOverrideThresholds(UnityEditor.SerializedProperty entry, int first, int second)
+        {
+            var list = entry.FindPropertyRelative("thresholds");
+            list.arraySize = 2;
+            list.GetArrayElementAtIndex(0).intValue = first;
+            list.GetArrayElementAtIndex(1).intValue = second;
+        }
+
         internal static void AssertNoSimulationTypes(Type type)
         {
             const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
