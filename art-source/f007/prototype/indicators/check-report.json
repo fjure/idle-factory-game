@@ -1,0 +1,57 @@
+{
+  "contrast": {
+    "F007-IND-INACTIVE": {
+      "deuteranopia": 5.966,
+      "grayscale": 6.048,
+      "normal": 6.014,
+      "protanopia": 6.128,
+      "tritanopia": 6.0
+    },
+    "F007-IND-MISSING-INPUT": {
+      "deuteranopia": 6.01,
+      "grayscale": 3.975,
+      "normal": 5.168,
+      "protanopia": 3.908,
+      "tritanopia": 5.127
+    },
+    "F007-IND-PAUSED": {
+      "deuteranopia": 13.543,
+      "grayscale": 13.679,
+      "normal": 13.623,
+      "protanopia": 13.663,
+      "tritanopia": 13.629
+    },
+    "F007-IND-STORAGE-FULL": {
+      "deuteranopia": 10.44,
+      "grayscale": 9.162,
+      "normal": 9.809,
+      "protanopia": 8.813,
+      "tritanopia": 9.389
+    },
+    "F007-IND-UPGRADE": {
+      "deuteranopia": 9.627,
+      "grayscale": 9.574,
+      "normal": 9.999,
+      "protanopia": 10.497,
+      "tritanopia": 9.887
+    },
+    "F007-IND-WAITING": {
+      "deuteranopia": 8.924,
+      "grayscale": 8.961,
+      "normal": 9.475,
+      "protanopia": 10.409,
+      "tritanopia": 9.672
+    }
+  },
+  "minContrast": 3.0,
+  "minStrokePx": 2,
+  "scriptVersion": "t611-1",
+  "thinFraction": {
+    "F007-IND-INACTIVE": 0.0,
+    "F007-IND-MISSING-INPUT": 0.0,
+    "F007-IND-PAUSED": 0.0,
+    "F007-IND-STORAGE-FULL": 0.0,
+    "F007-IND-UPGRADE": 0.0141,
+    "F007-IND-WAITING": 0.0693
+  }
+}
