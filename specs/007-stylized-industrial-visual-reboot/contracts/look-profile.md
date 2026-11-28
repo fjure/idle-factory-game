@@ -28,8 +28,11 @@ A look profile selects which art set, environment, indicator family, layout pitc
    - The location ids and unlock order come from content. The shipped count is the constant 12 in `SlotGridLayout` (ARCH-9).
    - A profile may set the pitch and arrangement (`LayoutPitchSettings`). Hit areas MUST NOT overlap and MUST be at least 44 pt.
    - The layout-independence tests (6, 12, 20 and L layouts) run for every profile.
-7. **Overhang.** (Amendment pending in T645, owner decision 2026-11-27: the registered hit shapes stay disjoint, and selection of overlapping art resolves by depth, front row first.) Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
-   - A tap on an opaque pixel of the front-most machine selects that machine.
+7. **Overhang.** Selection of overlapping art resolves by depth, front row first (owner decision 2026-11-27, option b "depth decides"; implemented in T645). The registered hit shapes stay disjoint and at least 44 pt (rule 6). Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
+   - A tap on overlapping, layout-owned body envelopes (`FactoryWorldLayout.MachineRectOf`, independent of the art) selects the front row, the envelope with the highest `SortKeyOf`. A tap on an opaque pixel of the front-most machine therefore selects that machine. A visible attention-marker icon still beats the machine (the F006 priority order is unchanged).
+   - The rule is gated per profile by `LayoutPitch.DepthSelectsOverlap` (`LayoutPitchSettings.depthSelectsOverlap`, default off). A pitch without the flag, including F006, resolves taps through the hit shapes exactly as before. A profile whose pitch is tighter than the envelope height (54 art px) MUST set the flag.
+   - The resolution is a closed form over at most 3 rows of one column with 0 allocations (`FactoryWorldLayout.TryHitByDepth`). A point outside every envelope falls back to the hit shape.
+   - Every machine keeps at least one pitch of vertical hit extent, and that extent is at least 44 pt at `n_min`.
    - The selection frame stays fully visible.
    - Hit shapes are separated in pt at `n_min` (UX-4).
    - Indicators anchor to their own machine and do not overlap a neighbour's indicator.

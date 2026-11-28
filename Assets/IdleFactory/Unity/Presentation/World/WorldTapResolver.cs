@@ -23,7 +23,7 @@ namespace IdleFactory.Unity.Presentation
     /// least 48 points across (UI/UX C4) and so can reach into a machine's shape on a small zoom. The rule, in order:
     /// <list type="number">
     /// <item><description>the <b>visible icon</b> of a marker wins over everything under it: a tap the player aimed at a drawn marker never selects the machine behind it;</description></item>
-    /// <item><description>otherwise a <b>machine shape</b> wins: the invisible padding of a marker never steals a tap from a visible machine;</description></item>
+    /// <item><description>otherwise a <b>machine</b> wins (its tap shape, or, in a layout whose profile sets <see cref="LayoutPitch.DepthSelectsOverlap"/>, the front-most body envelope at the point, T645): the invisible padding of a marker never steals a tap from a visible machine;</description></item>
     /// <item><description>otherwise the <b>marker's touch circle</b> catches the tap (the padding exists for exactly this: a finger beside a small icon);</description></item>
     /// <item><description>otherwise the world is empty. The deposit, the depot, the links and the deck are scenery: they are never hit targets.</description></item>
     /// </list>
@@ -38,7 +38,8 @@ namespace IdleFactory.Unity.Presentation
                 return WorldTapSource.MarkerIcon;
             }
 
-            if (layout != null && layout.TryHit(world, out target))
+            // T645: a profile that sets the depth flag resolves overlapping body envelopes front row first; every other layout (F006) keeps the diamond hit test.
+            if (layout != null && (layout.DepthSelectsOverlap ? layout.TryHitByDepth(world, out target) : layout.TryHit(world, out target)))
             {
                 return WorldTapSource.Machine;
             }

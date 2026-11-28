@@ -96,12 +96,21 @@ namespace IdleFactory.Unity.Presentation
 
         private readonly string groupRule;
 
-        public LayoutPitch(Vector2 pitchWorld, string groupRule, float minHitPoints)
+        public LayoutPitch(Vector2 pitchWorld, string groupRule, float minHitPoints, bool depthSelectsOverlap = false)
         {
             PitchWorld = pitchWorld;
             this.groupRule = groupRule ?? string.Empty;
             MinHitPoints = minHitPoints;
+            DepthSelectsOverlap = depthSelectsOverlap;
         }
+
+        /// <summary>
+        /// F007 T645 (owner decision 2026-11-27, option b "depth decides"; contracts/look-profile.md rule 7): when true, a tap on overlapping, layout-owned body envelopes
+        /// (<see cref="FactoryWorldLayout.MachineRectOf"/>) selects the front row (the highest <see cref="FactoryWorldLayout.SortKeyOf"/>). The flag lives on the pitch because
+        /// the overlap exists only where a profile sets a pitch tighter than the envelope height; the F006 pitch and every pitch that leaves the flag false resolve taps exactly
+        /// as before. The registered hit shapes stay disjoint either way.
+        /// </summary>
+        public bool DepthSelectsOverlap { get; }
 
         /// <summary>The lattice cell size in world units (cells of one unit; 24 F006 art pixels).</summary>
         public Vector2 PitchWorld { get; }
@@ -175,7 +184,7 @@ namespace IdleFactory.Unity.Presentation
 
         public bool Equals(LayoutPitch other) =>
             PitchWorld.x.Equals(other.PitchWorld.x) && PitchWorld.y.Equals(other.PitchWorld.y) &&
-            string.Equals(GroupRule, other.GroupRule, StringComparison.Ordinal) && MinHitPoints.Equals(other.MinHitPoints);
+            string.Equals(GroupRule, other.GroupRule, StringComparison.Ordinal) && MinHitPoints.Equals(other.MinHitPoints) && DepthSelectsOverlap == other.DepthSelectsOverlap;
 
         public override bool Equals(object obj) => obj is LayoutPitch other && Equals(other);
 
@@ -186,6 +195,12 @@ namespace IdleFactory.Unity.Presentation
                 var hash = PitchWorld.x.GetHashCode();
                 hash = hash * 31 + PitchWorld.y.GetHashCode();
                 hash = hash * 31 + MinHitPoints.GetHashCode();
+                if (DepthSelectsOverlap)
+                {
+                    // Only a set flag enters the hash, so the identity of every pitch without it is unchanged.
+                    hash = hash * 31 + 1;
+                }
+
                 for (var i = 0; i < GroupRule.Length; i++)
                 {
                     hash = hash * 31 + GroupRule[i];
@@ -213,11 +228,14 @@ namespace IdleFactory.Unity.Presentation
         [Tooltip("The least height of a hit area in points at the minimum zoom. At least 44.")]
         public float minHitPoints = LayoutPitch.HitPointsFloor;
 
+        [Tooltip("A tap on overlapping body envelopes selects the front row (T645, look-profile rule 7). Leave off for F006; set it for a profile whose pitch is tighter than the 54 px envelope height.")]
+        public bool depthSelectsOverlap;
+
         /// <summary>The F006 values.</summary>
         public static LayoutPitchSettings F006() => new LayoutPitchSettings();
 
         /// <summary>The immutable value: a pitch that was never set (zero values) reads as F006.</summary>
-        public LayoutPitch ToPitch() => new LayoutPitch(pitchWorld, groupRule, minHitPoints).OrDefault;
+        public LayoutPitch ToPitch() => new LayoutPitch(pitchWorld, groupRule, minHitPoints, depthSelectsOverlap).OrDefault;
     }
 
     /// <summary>
