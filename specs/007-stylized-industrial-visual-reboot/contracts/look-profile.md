@@ -47,7 +47,7 @@ A look profile selects which art set, environment, indicator family, layout pitc
 | Machine passes | Shadow, plus an emissive mask (B, C) |
 | Depot | Depot, plus the fill states EMPTY, LOW, HIGH, FULL |
 | Environment | Floor, foundations, infrastructure set, world boundary |
-| Indicators | Indicator glyphs for the six non-running states, plus the upgrade-available glyph |
+| Indicators | Indicator glyphs for the five non-running states (every `MachineVisualState` except Running), plus the upgrade-available glyph: six sprites (corrected 2026-11-28, T611 QA) |
 | Selection | The selection frame and the build preview (ghost) |
 | Effects | The completion effect, plus one process effect per machine type |
 
