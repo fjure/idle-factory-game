@@ -72,15 +72,17 @@ namespace IdleFactory.Tests.EditMode
             Assert.That(retiredTypes, Is.Empty);
         }
 
-        // T512 (Feature 006, R22) and T609 (Feature 007): presentation tuning assets are not gameplay content (FR-001 holds). WorldCompositionSettings holds
+        // T512 (Feature 006, R22), T609 and T612 (Feature 007): presentation tuning assets are not gameplay content (FR-001 holds). WorldCompositionSettings holds
         // the world layout margin, the depot and deposit cell rules and prop weights and density. LookProfile (T609) holds the art set, requirement table,
-        // camera policy and renderer choice of a look. Neither reaches simulation, economy or save data. Each type listed here must live in one of the
+        // camera policy and renderer choice of a look. MachineBuildOutStageSettings and FacilityFinishTierSettings (T612) hold the build-out stage and facility finish tier thresholds. None reaches simulation, economy or save data. Each type listed here must live in one of the
         // allowed presentation namespaces (checked below, as an explicit set and not a prefix), and PresentationTuningAssetsReachNoSimulationContentOrPersistenceType
         // walks their serialized fields, so a gameplay definition cannot hide behind this list.
         private static readonly Type[] PresentationTuningAssets =
         {
             typeof(IdleFactory.Unity.Presentation.WorldCompositionSettings),
             typeof(IdleFactory.Unity.Presentation.Look.LookProfile),
+            typeof(IdleFactory.Unity.Presentation.MachineBuildOutStageSettings),
+            typeof(IdleFactory.Unity.Presentation.FacilityFinishTierSettings),
         };
 
         private static readonly string[] AllowedPresentationNamespaces = { "IdleFactory.Unity.Presentation", "IdleFactory.Unity.Presentation.Look" };
@@ -94,7 +96,7 @@ namespace IdleFactory.Tests.EditMode
         [Test]
         public void NoScriptableObjectInTheUnityAssemblyCarriesSerializedGameplayFields()
         {
-            Assert.That(PresentationTuningAssets.Select(type => type.Namespace), Is.SubsetOf(AllowedPresentationNamespaces),
+            Assert.That(PresentationTuningAssets.Select(type => type.Namespace).Distinct(), Is.SubsetOf(AllowedPresentationNamespaces),
                 "only presentation tuning assets may be exempt");
             var offenders = typeof(GameplayContentLoader).Assembly.GetTypes()
                 .Where(type => typeof(ScriptableObject).IsAssignableFrom(type) && !PresentationTuningAssets.Contains(type))
