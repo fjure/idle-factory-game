@@ -83,6 +83,7 @@ description: "Dependency-ordered work for the Visual Direction Reboot, milestone
 | T608 | new | none | Rubric anchors |
 | T609–T613, T615, T638 | new | unity (T613: gpu) | Foundations |
 | T614 | new | unity, emulator, gpu | ASTC page-cap sweep |
+| T645 | #843 | unity | Overhang taps resolve by depth (owner decision b, 2026-11-27) |
 | T616, T620, T624 | new | gpu (concepts only) | Direction briefs |
 | T617–T619, T621–T623, T625–T628 | new | unity, gpu | Prototype art and integration |
 | T629 | new | unity, emulator | Capture matrix |
