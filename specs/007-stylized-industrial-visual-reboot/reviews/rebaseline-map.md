@@ -26,6 +26,7 @@ has a row below. `scripts/test-unity.ps1 -CheckTestIds` runs it before Unity sta
 
 | Old id | New id or removed | Reason | Task | Status |
 |---|---|---|---|---|
+| `IdleFactory.Tests.PlayMode.F007.OverhangTapTests.ATapOnThePlateFootprintOfAMachineSelectsThatMachineAndACellCornerSelectsNothing` | `IdleFactory.Tests.PlayMode.F007.OverhangTapTests.ATapOnTheBodyOfAMachineSelectsTheFrontMostMachineAtThatPoint` | T610 plate-footprint-only test replaced by the real rule-7 depth test (architect finding F1); reviewer: pending Test/QA | T645 | moved |
 | `CameraScaleModelTests.*` | - | QA-5 candidate (research.md R19); class moves with the F007 camera/scale model | T6xx (TBD) | not yet moved |
 | `SlotGridLatticeTests.*` | - | QA-5 candidate; lattice geometry under the new look profile | T6xx (TBD) | not yet moved |
 | `PixelCrispnessTests.*` | - | QA-5 candidate; pixel crispness rules under the new art direction | T6xx (TBD) | not yet moved |
