@@ -1,0 +1,65 @@
+{
+  "artBibleVersion": "F004-PAB v1.1.0 (shapes); F007 prototype brief placeholder",
+  "assetId": "f007-ind-inactive",
+  "briefVersion": "F007-T611 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10)",
+  "candidateSelection": "none: a single deterministic render, no candidates, no seed",
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/indicators/f007-ind-inactive/f007-ind-inactive_00.png",
+      "sha256": "1c1cf4f9430ae6462f0b99b1cb8067eaf42ea1647cd78cd6ba77f689e98ddbdd"
+    }
+  ],
+  "parameters": {
+    "fill": "cue_dim",
+    "glyph": "ring_dash",
+    "glyphScale": 0.7,
+    "innerPx": 24,
+    "key": "F007-IND-INACTIVE",
+    "plate": "rounded square, radius 0.22 (the S3 = b plate)",
+    "ppu": 24,
+    "randomness": "none",
+    "scriptVersion": "t611-1",
+    "seed": null,
+    "sizePx": 26,
+    "state": "inactive"
+  },
+  "pixelPass": {
+    "paletteId": "f004-palette",
+    "paletteVersion": "1.0.0",
+    "steps": [
+      "scripted drawing (unit-square predicates)",
+      "add_outline(ink_0)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route), MAQA T611",
+  "reviewedBy": {},
+  "revision": 1,
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "tools/art-pipeline/art_pipeline/cues.py",
+      "sha256": "16de4b1be14f195da650f8d9aa4f50d0fd581eb596d0574409281546f65295b4"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
+      "sha256": "c014a3470657bbd1c57458e9ec263f4efb3ba15ec0d9e1adceb497e97e28f401"
+    }
+  ],
+  "tools": [
+    {
+      "name": "art_pipeline.indicators_f007",
+      "version": "t611-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

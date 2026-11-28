@@ -93,6 +93,18 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public string IndicatorSet => indicatorSet;
 
+        /// <summary>The <see cref="IndicatorSet"/> value of a look that draws the F007 plated indicator family (<see cref="IndicatorGlyphs"/>) through <c>MachineIndicatorView</c>.</summary>
+        public const string PlatedIndicatorSet = "f007-plated";
+
+        /// <summary>True when the look draws the plated indicator family instead of the F006 badge.</summary>
+        public bool UsesPlatedIndicators => indicatorSet == PlatedIndicatorSet;
+
+        /// <summary>
+        /// The cue anchors and keep-outs of this look (T611, AD-7): the F006 constants at the F006 pitch, otherwise derived from this profile's own
+        /// <see cref="LayoutPitch"/> so that the indicator, the markers and the badge stay inside their own cell. Instance data, never a static.
+        /// </summary>
+        public CueAnchors CueAnchors => CueAnchors.For(LayoutPitch);
+
         public string LightingMood => lightingMood;
 
         public static bool IsKnownId(string candidate) => Array.IndexOf(KnownIds, candidate) >= 0;

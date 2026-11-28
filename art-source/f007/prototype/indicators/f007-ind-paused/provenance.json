@@ -1,0 +1,65 @@
+{
+  "artBibleVersion": "F004-PAB v1.1.0 (shapes); F007 prototype brief placeholder",
+  "assetId": "f007-ind-paused",
+  "briefVersion": "F007-T611 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10)",
+  "candidateSelection": "none: a single deterministic render, no candidates, no seed",
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/indicators/f007-ind-paused/f007-ind-paused_00.png",
+      "sha256": "368c25a2cf106704c7c9de83b0f5a8a2bffe971192609da3fe2fa39cc6992258"
+    }
+  ],
+  "parameters": {
+    "fill": "cue_neutral",
+    "glyph": "pause",
+    "glyphScale": 0.62,
+    "innerPx": 24,
+    "key": "F007-IND-PAUSED",
+    "plate": "rounded square, radius 0.22 (the S3 = b plate)",
+    "ppu": 24,
+    "randomness": "none",
+    "scriptVersion": "t611-1",
+    "seed": null,
+    "sizePx": 26,
+    "state": "paused"
+  },
+  "pixelPass": {
+    "paletteId": "f004-palette",
+    "paletteVersion": "1.0.0",
+    "steps": [
+      "scripted drawing (unit-square predicates)",
+      "add_outline(ink_0)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route), MAQA T611",
+  "reviewedBy": {},
+  "revision": 1,
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "tools/art-pipeline/art_pipeline/cues.py",
+      "sha256": "16de4b1be14f195da650f8d9aa4f50d0fd581eb596d0574409281546f65295b4"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
+      "sha256": "c014a3470657bbd1c57458e9ec263f4efb3ba15ec0d9e1adceb497e97e28f401"
+    }
+  ],
+  "tools": [
+    {
+      "name": "art_pipeline.indicators_f007",
+      "version": "t611-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

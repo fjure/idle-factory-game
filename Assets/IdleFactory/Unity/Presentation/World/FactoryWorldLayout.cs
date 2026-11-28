@@ -249,6 +249,9 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The lattice pitch of this layout (world units, arrangement key, hit floor).</summary>
         public LayoutPitch Pitch => pitch;
 
+        /// <summary>The cue anchors and keep-outs derived for this layout's pitch (T611): the F006 values at the F006 pitch.</summary>
+        public global::IdleFactory.Unity.Presentation.Look.CueAnchors CueAnchors => global::IdleFactory.Unity.Presentation.Look.CueAnchors.For(pitch);
+
         /// <summary>
         /// The code that the F006-lattice world views log, once, when they are given a layout of another pitch (T610 review F2). The deck, the depot links and their planners
         /// are built on the F006 whole-pixel lattice; until a profile ships its own art and plan for a denser pitch (T619) they refuse such a layout instead of
@@ -475,7 +478,8 @@ namespace IdleFactory.Unity.Presentation
                 throw new ArgumentOutOfRangeException(nameof(index));
             }
 
-            var box = index == 0 ? StateCueGeometry.BadgeExtentBox() : StateCueGeometry.MarkerBox(index - 1);
+            // T611 (AD-7, F3): derived per look. The F006 pitch returns the StateCueGeometry boxes bit for bit; a denser pitch moves them inside the own cell.
+            var box = CueAnchors.KeepOutBox(index);
             return new Rect(AnchorOf(id) + box.position, box.size);
         }
 

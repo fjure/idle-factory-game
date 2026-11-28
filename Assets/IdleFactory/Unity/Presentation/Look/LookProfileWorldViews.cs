@@ -19,6 +19,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly DepositView deposit;
         private readonly AttentionMarkerView markers;
         private readonly Func<string, string> resourceKeyOf;
+        private readonly MachineIndicatorView indicators;
 
         public LookProfileWorldViews(
             SlotGridView grid,
@@ -29,8 +30,10 @@ namespace IdleFactory.Unity.Presentation.Look
             DepotLinkView links,
             DepositView deposit,
             AttentionMarkerView markers,
-            Func<string, string> resourceKeyOf)
+            Func<string, string> resourceKeyOf,
+            MachineIndicatorView indicators = null)
         {
+            this.indicators = indicators;
             this.grid = grid ?? throw new ArgumentNullException(nameof(grid));
             this.deck = deck;
             this.composition = composition;
@@ -43,7 +46,13 @@ namespace IdleFactory.Unity.Presentation.Look
         }
 
         /// <summary>Configures every view with <paramref name="catalog"/> and binds it to the grid again. The next render shows the new art.</summary>
-        public void Apply(PresentationSpriteCatalog catalog)
+        public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006);
+
+        /// <summary>
+        /// As <see cref="Apply(PresentationSpriteCatalog)"/>, and gives the optional <see cref="MachineIndicatorView"/> the cue anchors of the active look
+        /// (<c>LookProfile.CueAnchors</c>, T611). Without an indicator view the anchors are unused and the F006 draw path is untouched.
+        /// </summary>
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors)
         {
             if (catalog == null)
             {
@@ -79,6 +88,12 @@ namespace IdleFactory.Unity.Presentation.Look
             {
                 markers.Configure(catalog, resourceKeyOf);
                 markers.Bind(grid);
+            }
+
+            if (indicators != null)
+            {
+                indicators.Configure(catalog, cueAnchors);
+                indicators.Bind(grid);
             }
         }
     }
