@@ -307,7 +307,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - an emulator control run in a separate lease window.
 
   Record it in `specs/007-stylized-industrial-visual-reboot/reviews/baseline-device.md`, with every number labelled "dev build" and its method. This closes F006 PERF-9; F006's parent cites it. **Resources**: unity, emulator, gpu. **Covers**: FR-014, FR-032; SC-011; PERF-1, PERF-7, PERF-9; OD7-1.
-- [ ] T605 [US1] Art Director (author) with Technical Artist and UI/UX co-signing their rows (Medium), after T603. Write `specs/007-stylized-industrial-visual-reboot/reviews/audit-f007.md`:
+- [X] T605 [US1] Art Director (author) with Technical Artist and UI/UX co-signing their rows (Medium), after T603. Write `specs/007-stylized-industrial-visual-reboot/reviews/audit-f007.md`:
   - **Index**: the baseline captures and metrics from T603 and T604.
   - **Render inventory**: rendering settings (URP 2D, Gamma, Unlit sprites, HDR and post off, integer camera) and scene composition.
   - **Asset inventory**: per family, with texture memory from the Android build report.
@@ -316,13 +316,13 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - **Problem register**: ranked, with evidence links, including AD-1, AD-4 and AD-7 and the six problems in the spec's "Current visual state".
 
   **Validation**: every F004 rule id appears in the table; every problem links a capture or record. **Resources**: none. **Covers**: FR-006; US1 scenarios 1–3.
-- [ ] T606 *Parent* Audit review: independent read-only Art Director (second session), Technical Artist, UI/UX Reviewer and Performance Engineer on the T605 commit. Findings go to `reviews/audit-review.md` and are fixed by the T605 author. **Covers**: constitution IX.
+- [X] T606 *Parent* Audit review: independent read-only Art Director (second session), Technical Artist, UI/UX Reviewer and Performance Engineer on the T605 commit. Findings go to `reviews/audit-review.md` and are fixed by the T605 author. **Covers**: constitution IX.
 
 ## Phase 3: M2 foundations (blocking for US2)
 
 **Purpose**: shared seams, tooling, rules and measurements that all three directions need. No direction asset is produced before T609, T610, T611, T613 and T615 are merged and T639 has passed.
 
-- [ ] T607 World Designer (Art Director lens; Medium), after T605. Author `docs/world/world-bible-v0.3.md` per research R21 and its amendments:
+- [X] T607 World Designer (Art Director lens; Medium), after T605. Author `docs/world/world-bible-v0.3.md` per research R21 and its amendments:
   - **Mood**: the shared dusk mood with new §3 mood words, plus measurable anchors (ground, sky and lamp swatches, key and fill hues, a ground luminance band, a minimum void luminance).
   - **Dark base**: remove "dark base" from §1 and §5, with a migration table for the existing ground family.
   - **Unchanged**: state that the site name, tagline and all strings stay as they are.
@@ -334,7 +334,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - **Version**: record MINOR (non-additive) or MAJOR with the reason, and add the §7 clarification.
 
   The Art Director confirms in writing that the mood is renderable in A, B and C. Owner approval (OD7-10) is recorded in the document before T631 scores. **Resources**: none. **Covers**: FR-007a, FR-023, FR-024; SC-007; WD-1 to WD-8, AD-2; OD7-4, OD7-10.
-- [ ] T608 [P] Art Director with UI/UX Reviewer (High tier for the Art Director), after T605. Write `specs/007-stylized-industrial-visual-reboot/reviews/rubric-anchors.md`:
+- [X] T608 [P] Art Director with UI/UX Reviewer (High tier for the Art Director), after T605. Write `specs/007-stylized-industrial-visual-reboot/reviews/rubric-anchors.md`:
   - anchors 1, 3 and 5 for each of the 8 visual dimensions (silhouettes, materials, environment coherence, composition, density and clutter, state readability, animation, consistency across classes), written from reference criteria;
   - F006 is not an anchor;
   - calibration on two sample captures;
@@ -494,7 +494,7 @@ Rules that apply to every direction task:
 
 ### Direction A — Enhanced Pixel Art
 
-- [ ] T616 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md` per research R04 and its amendment:
+- [X] T616 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md` per research R04 and its amendment:
   - D48, at most 96 colours, ramps of 5–6 tones, selective outlines, limited ordered dither on large flat areas;
   - L2 Light2D capped at 12 per screen, palette ramp first and then the additive accent;
   - page plan of 9 frames per 512² page;
@@ -525,7 +525,7 @@ Rules that apply to every direction task:
 
 ### Direction B — Stylized 3D-to-2D
 
-- [ ] T620 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `reviews/directions/B.md` per research R05 and its amendments:
+- [X] T620 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `reviews/directions/B.md` per research R05 and its amendments:
   - 128 px per world unit, canvas about 427×341;
   - stylized PBR, edge wear and AO;
   - soft shadows in R8 with multiply blend;
@@ -542,7 +542,7 @@ Rules that apply to every direction task:
 
 ### Direction C — Hybrid 2.5D
 
-- [ ] T624 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `reviews/directions/C.md` per research R06 and its amendments, making it a fair brief (AD-1):
+- [X] T624 [P] [US2] Art Director (World Designer lens; Medium), after T605 and T607. Write `reviews/directions/C.md` per research R06 and its amendments, making it a fair brief (AD-1):
   - a ramp or toon shader with 3 bands and a rim;
   - a contact-shadow blob;
   - at most 4 warm real-time lamp lights, or emissive plus probes;
