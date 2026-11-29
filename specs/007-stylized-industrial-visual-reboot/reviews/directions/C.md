@@ -2,6 +2,7 @@
 
 **Status**: Draft brief for owner checkpoint 1 (T639). It governs the C prototype; nothing here ships (FR-016). It changes only on the owner's explicit word.
 **Author**: Art Director (World Designer lens), Medium tier. **Independent review**: required before T639; the author does not review this document.
+**Look id**: `F007-C` (data-model `LookProfile.id`). **World Bible**: OD7-10 (`F006-WB v0.3`) was approved by the owner on 2026-11-29; sections 9, 10, 13 and 14 below cite the approved text.
 **Source of intent**: research R06 and its plan-review amendments (ARCH-2, ARCH-3, AD-1, PERF-6, OPS-5); spec FR-007, FR-008, FR-010, FR-020, FR-021, US2; [World Bible v0.3](../../../../docs/world/world-bible-v0.3.md) sections 9, 10, 13, 14; [audit](../audit-f007.md) section 5 (C column) and 5.9; [look-profile contract](../../contracts/look-profile.md) rules 7 and 9; [art-pipeline-v2 contract](../../contracts/art-pipeline-v2.md) (`mesh-export`).
 **No gameplay numbers.** Every figure below is a presentation target. Labels: **E-def** (defined in a source), **E-meas** (measured in a record), **H** (hypothesis, measured in the C1 spike or in M2).
 
@@ -41,22 +42,32 @@ The site is Meridian Works: a neutral starter industrial platform at a calm dusk
 | Lamp separation | Lamp core over ground field at least 6:1, sampled outside the glow radius. |
 | Void floor | At least 99.5 % of ground, boundary, background and sky pixels at Y 0.028 or more. Mesh shading never darkens the floor below this; blob shadows are exempt by WB §9. |
 | Mood caps | No mean Y above 0.30 in ground, sky, haze, boundary or background regions. Only lamps and emissives are bright. |
+| Separation | The shade band's darkest step (Y 0.045 floor) is **darker than the ground field** (Y 0.070), so a machine's shade side does not separate from the ground by value. Separation there relies on the **rim**: target a rim step of at least **1.3:1** over the ground field behind it (rim about Y 0.12 over 0.070 gives 1.42:1, derived, H), and the blob shadow grounds the base. Measured in the spike capture. |
 | No post | No bloom, lens flare or grade as a mood device (AD-9). Emissive glow comes from the emissive texture and the lamp light, not from post. |
 
 ## 3. Shading: the C shader
 
 A single custom ramp (toon) shader for all meshes, SRP-Batcher compatible (H: confirmed in the spike), Forward, no depth or opaque texture dependency.
 
-**Three bands.** The diffuse term (N dot L from the key, plus the capped lamp lights) is quantised into three steps looked up in a small ramp texture shared by every mesh:
-- **light band**: surfaces facing the key and lamps; the machine's base colour at full value;
-- **mid band**: the broad body of every form; base colour stepped down in value, nudged cool;
-- **shade band**: undersides and the side turned away from the key; base colour stepped further down in value and pushed toward cool fill, never to black. Its floor is set so the mesh stays distinguishable from the ground behind it (a measured value step, set in the spike capture; H).
+**Three bands.** The diffuse term (N dot L from the key, plus the capped lamp lights) is quantised into three steps looked up in a ramp texture shared by every mesh:
+- **light band**: surfaces facing the key and lamps; the material's base value at full;
+- **mid band**: the broad body of forms turned partly from the key; value stepped down, nudged cool;
+- **shade band**: faces turned away from the key; value stepped further down and pushed toward the cool fill, never to black. Its darkest step is at or above **Y 0.045** (WB §14).
 
-Band edges sit at fixed N dot L thresholds (starting values 0.15 and 0.55, H, tuned by the Art Director on the first machine). Edges are hard but anti-aliased with a narrow smoothstep so they hold at the phone's fit-all scale without shimmer. The point-light contribution passes through the same ramp, so lamp light reads as a band shift, not as a smooth gradient that breaks the style.
+Band thresholds (N dot L): **0.15 and 0.55** (H, tuned by the Art Director on the first machine). With the key geometry of section 5, the top face lands in the light band, the screen-left face in the mid band, and the screen-right face in the shade band, which matches the F004 upper-left-lit convention and the 2D floor. Edges are hard but anti-aliased with a narrow smoothstep so they hold at the phone's fit-all scale without shimmer. The point-light contribution passes through the same ramp, so lamp light reads as a band shift, not as a smooth gradient that breaks the style.
 
-**Rim.** A thin cool rim (fresnel term, hue 218 +/- 12, hue per WB fill) on the silhouette edge facing away from the key. Its job is to separate a machine's outline from the floor and from neighbours at fit-all scale. Rim width is capped so it never reads as an outline policy or a halo (H: width set in the first machine; at most about 2 device px at fit-all on the reference phone). The rim is not a state cue and never changes with state.
+**Rim.** A thin cool rim (fresnel term, hue 218 +/- 12, the WB fill hue) on the silhouette edge away from the key, most visible on the screen-right and back edges where the shade band meets the ground. Its job is to separate a machine's outline from the floor and from neighbours at fit-all scale; it carries the machine-over-ground separation on the shade side (target step in section 2). Rim width is capped so it never reads as an outline policy or a halo (H: set on the first machine, at most about 2 device px at fit-all on the reference phone). The rim is not a state cue and never changes with state.
 
-**Material read.** Matte painted steel, edge wear in the albedo, one hand-painted accent per machine. Roughness is not simulated; no specular highlight. Emissive: one emissive mask texture per machine (lamps, furnace mouth). State drives its intensity (lights off when stopped, dimmed when paused, FR-027); it must keep SRP Batcher compatibility (a per-material instance or a child emissive mesh instead of a property block that breaks batching; the spike chooses).
+**Material read: per-material ramp rows (not albedo hue alone).** Materials are separated by their **value structure through the three bands**, so they stay distinguishable in greyscale. The ramp texture holds one row per material; a mesh selects its row by UV region (one texture, one material, one draw, SRP Batcher intact). Step ratios are value ratios between adjacent bands (H, set on the first machine and checked in a greyscale capture):
+
+| Row | Reads as | Band structure through the 3 bands | Rim weight | Edge wear (in the albedo mask, on edges only) |
+|---|---|---|---|---|
+| Painted steel (`steel_*`) | Painted plate | Even steps, about 1.3:1 between adjacent bands | Normal | Paint chipped to a lighter bare-steel edge, cool in tone, 1 to 2 art px, where hands and parts touch |
+| Copper (`copper_*`) | Pipework, bearings, cylinder | **Steep** light-to-mid step (about 1.6:1) and a narrow bright sheen strip inside the light band; the shade band stays warm-dark | Slightly stronger, tinted toward cool | Edges polish brighter; verdigris patches sit in crevices in the mid band only |
+| Concrete (`dim_*` and `plate_*` neutrals) | Parapet, foundations, hopper skirt | **Compressed** steps, about 1.12:1, so it reads flat and heavy | Weak | Chipped corners show a lighter fresh face; one stain streak per face at most |
+| Cast iron (`steel_0`, `dim_*`) | Furnace shell, press posts and crown, drill head | **Dark, narrow** steps, about 1.15:1, the whole body in the low values; separation from neighbours comes from the rim and one lifted edge in the light band | Strongest of the four | Wear polishes the edge to a lighter, slightly warm grey; no paint chips |
+
+Roughness is not simulated and there is no specular highlight; the sheen strip is a ramp feature, not a light model. One hand-painted accent per machine. **Emissive:** one emissive mask texture per machine (lamps, furnace mouth). State drives its intensity (lights off when stopped, dimmed when paused, FR-027); it must keep SRP Batcher compatibility (a per-material instance or a child emissive mesh instead of a property block that breaks batching; the spike chooses).
 
 **Mesh budget (H, checked by `mesh-export` and reported in the spike).** Machine at most 3,000 triangles; depot at most 6,000; one opaque material per mesh plus the shared ramp; at most 2 shader variants in total for the C asset (variant delta against the 490 baseline reported). Unit: 1 world unit = 24 F006 art px (`ARCH-8`); pivot at the plate centre; shadow-caster flag off (blobs only, unless the spike keeps one cascade).
 
@@ -73,7 +84,19 @@ If the spike keeps one shadow cascade, real shadows may replace the blob on at m
 
 ## 5. Lighting and the C1 spike
 
-**Key light.** One directional light in the dusk direction: low, from the upper left behind the scene (azimuth about 215 degrees, elevation about 25 degrees, H), colour **neutral to cool**, hue held in 206 to 230 so it never warms the ground (WB §9, §14). Constant intensity, no animation, no day cycle. Ambient: a baked cool gradient (flat ambient colour, no probes in the prototype unless the spike shows a need). Real-time shadows off by default.
+**Key light.** One directional light in the dusk direction, **colour neutral to cool**, hue held in 206 to 230 so it never warms the ground (WB §9, §14). Constant intensity, no animation, no day cycle. All geometry below is **H until the C1 spike measures it**.
+
+- **Azimuth relative to the camera**: measure azimuth from the direction toward the camera (screen-down) as 0 degrees, screen-right as +90 and screen-left as -90. The key comes from **-100 degrees**: from the screen left, slightly behind the scene (the upper-left-lit convention of F004 and the 2D floor).
+- **Elevation**: **40 degrees** (sin 40 = 0.643, cos 40 = 0.766).
+- **Visible face normals**: the two visible side faces of a box face the camera at **-45 degrees (screen-left face)** and **+45 degrees (screen-right face)**; the top face points up.
+
+| Visible face | N dot L (derived) | Band with thresholds 0.15 / 0.55 |
+|---|---|---|
+| Top | sin 40 = 0.64 | **Light** |
+| Screen-left side | cos 40 x cos 55 = 0.77 x 0.57 = 0.44 | **Mid** |
+| Screen-right side | cos 40 x cos 145: negative, clamped to 0 | **Shade** |
+
+Every visible surface lands in a band and none sits at a terminator: top light, left mid, right shade. Shadows fall toward the screen right and front, which is where the blob sits. If the spike capture shows the left face drifting toward a band edge (0.44 is 0.11 below the 0.55 threshold), the Art Director adjusts the elevation within 35 to 45 degrees or the thresholds, and records the change. Ambient: a baked cool gradient (flat ambient colour; no probes in the prototype unless the spike shows a need). Real-time shadows are off by default.
 
 **Lamp lights.** At most **4 warm real-time point lights** (hue 42 +/- 12) in the whole scene (WB §14). Allocation is deterministic so lights never flicker or swap by chance:
 1. the depot lamp, always;
@@ -96,6 +119,8 @@ Every other lamp is **emissive only** (emissive mask plus the ramp's light band)
 | Sorting | Correct order, section 8 (`C1SortingTests`) |
 | Hit-testing and cue overlay | Unchanged results (look-profile rule 7 path) |
 | Isolation | Release build has no `UniversalRendererData`; variant count stays 490 |
+| Silhouette aliasing (H) | With MSAA off, mesh silhouettes alias against the floor. The spike measures an edge stair-step and crawl metric on a still and a 2 s idle capture at fit-all scale on the Pixel, with the shader's smoothstep edge and rim fade as the first remedy (no post). A fail is reported to the owner with the gate (rubric D8 3(b)) |
+| Texture sampling policy (H) | Mesh textures: mipmaps on, trilinear, anisotropic filtering 1 (an orthographic 2:1 view has no grazing planes; the spike checks it). 2D floor and environment: bilinear with mipmaps for zoom-out, anisotropy 1. Both policies are reported with the capture |
 | Hand review | The URP and quality-settings diff is reviewed by hand (OPS-5): `check-settings-noise.ps1` does not cover them |
 | Pixel gate (hypothesis thresholds) | Frame p95 at most 16.7 ms and GPU time at most 8 ms at 60 Hz. For orientation, the F006 baseline GPU is 1.73 ms mean and 2.5 to 2.6 ms p95 (audit 1.2); the spike also reports a frame time within 2x the F006 baseline (R06). Variant and SetPass deltas reported |
 
@@ -111,21 +136,37 @@ The floor and environment are 2D sprites in the shared stylized material languag
 - **Trunks**: the existing trunk lane look, static; machines link only to the depot.
 - **Grouping**: neutral site logic only (an even distribution on the layout lattice); never by production chain (WB §12). A shared slab carries no line between machines.
 
-## 7. Model reuse and the flaw-attribution rule (AD-1)
+## 6a. Memory (derived, all H until the M2 build report)
 
-**Reuse.** C uses the same stylized machine models as Direction B's `rig-v3` source models where practical: same silhouette, proportion and part layout, so the three machine sketches in section 10 describe one set of forms. C adapts them for real time, and only for real-time reasons: triangle budget, a shared ramp UV layout instead of baked lighting, an emissive mask, a footprint blob. These adaptations belong to C.
+Scope follows the shared M2 scope (X-2): stage 0 of four machines, the depot, the environment, and stage 1 of one machine. Formats: ASTC 6x6 = 0.444 B/px, ASTC 4x4 = 1.0 B/px (the pipeline constants of R05).
 
-**The rule: telling a model flaw from a rendering flaw.** A weak shared model must not count against C's rendering, and a weak C renderer must not hide behind the model. Every defect found in a C capture is tagged by an observable test, not by opinion:
+| Item | Basis | Size (before mips) |
+|---|---|---|
+| 5 mesh albedo textures (four machines and the depot) | 512 x 512 at ASTC 6x6, 0.12 MB each (0.155 MB with mips) | about 0.60 MB |
+| 5 emissive masks | 256 x 256 at ASTC 4x4, 0.07 MB each | about 0.35 MB |
+| Mesh data | at most 3,000 triangles per machine and 6,000 for the depot; vertex and index buffers | about 0.4 MB |
+| Shared ramp texture | one small LUT, a few rows | negligible |
+| 2D floor and environment | 64 to 96 px per world unit against 128: 0.25 to 0.56 times the 1.84 MB environment planning figure (R05 scope) | 0.46 to 1.03 MB |
+| Stage 1 of one machine | extra mesh parts on the same prefab, no new frames | under 0.05 MB |
+| **Total** | | **about 1.8 to 2.4 MB** (about 2.0 to 2.7 MB with mips on the textures) |
 
-1. **Clay frame.** For each machine, produce one reference render of the exact exported mesh in the **same pose, camera and scale**, with a neutral grey unlit-clay shader: one flat colour, no ramp, no rim, no emissive, no lamps, no shadow. This is the **model reference**. It is rendered in the Unity C scene (same renderer), and stored with the capture's evidence.
+There are no per-frame sprites. The **2D floor and environment atlas obeys the 1 MiB page cap** (ASTC, pages of at most 1 MiB, `page-cap-astc.md`), so it takes one or two pages. Mesh textures are each far below the cap. The figure is below the 8 MB world-art budget; whether the extra shader variants, SetPass batches and renderers cost more than the memory saves is what the spike and M2 report.
+
+## 7. Model reuse and the flaw tag (AD-1)
+
+**Reuse.** C uses the same stylized machine models as Direction B's `rig-v3` source models where practical: the same silhouette types, proportions and part layout, so section 10 describes one set of forms. C adapts them for real time, and only for real-time reasons: triangle budget, a ramp UV layout instead of baked lighting, an emissive mask, a footprint blob. These adaptations belong to C.
+
+**The flaw tag: a diagnostic for the decision record.** The approved scoring rubric has no model-versus-render split, and fresh scorers rate all eight dimensions on what they see. This tag **does not change any rubric score**. It is a diagnostic note in the decision record, so that a shared model weakness is not misread as a rendering weakness (and the reverse). Every defect noted in a C capture is tagged by an observable test, not by opinion:
+
+1. **Clay frame (kept as evidence).** For each machine, produce one reference render of the exact exported mesh in the **same pose, camera and scale**, with a neutral grey unlit-clay shader: one flat colour, no ramp, no rim, no emissive, no lamps, no shadow. This is the **model reference**. It is rendered in the Unity C scene (same renderer) and stored with the capture's evidence.
 2. **Disappears-under-clay test.** Put the defect next to the clay frame.
-   - **Model flaw (tag M)**: the defect is **also visible** in the clay frame. Examples: a wrong or muddy silhouette, a missing part, bad proportion, overlapping forms that read as one lump, stretched or broken geometry, a feature too thin at fit-all scale.
-   - **Rendering flaw (tag R)**: the defect is **absent** in the clay frame and appears only under the C shader and lights. Examples: banding that eats a form, a rim that halos or does not separate the outline, wrong band edges, a lamp pool that washes a face, a blob shadow that is too dark or too large, a ground-hue shift from the key, emissive that vanishes, shimmer or crawl on a band edge.
-3. **Adaptation flaw (tag R)**: a defect present in C's adapted mesh but absent from the shared source model's own clay render (decimation artefact, bad ramp UV, wrong pivot) counts as R.
-4. **Scoring.** M findings are logged against the model line and are shared by every direction that uses that model; they are not scored in C's rendering dimensions. R findings are scored in C's rendering dimensions (materials, lighting, shadow, depth and readability, mood). A finding that cannot be placed by step 2 is recorded as **undetermined** and goes to the Art Director with both frames; it is not scored until resolved.
-5. **Evidence per finding**: capture id, machine, the clay frame id, the C frame id, tag (M, R or undetermined), one line why.
+   - **Model flaw (tag M)**: the defect is **also visible** in the clay frame. Examples: a muddy silhouette, a missing part, bad proportion, forms that read as one lump, stretched geometry, a feature too thin at fit-all scale.
+   - **Rendering flaw (tag R)**: the defect is **absent** in the clay frame and appears only under the C shader and lights. Examples: banding that eats a form, a rim that halos or fails to separate the outline, wrong band edges, a lamp pool that washes a face, a blob that is too dark or too large, a ground-hue shift from the key, vanishing emissive, edge crawl.
+3. **Adaptation flaw (tag R)**: a defect in C's adapted mesh but absent from the source model's own clay render (decimation artefact, bad ramp UV, wrong pivot).
+4. **Use.** The tag annotates the decision record next to the scores; the scores stay what the scorers gave. A defect that cannot be placed by step 2 is recorded **undetermined** with both frames, for the Art Director.
+5. **Evidence per note**: capture id, machine, clay frame id, C frame id, tag (M, R or undetermined), one line why.
 
-This test is symmetric: a flaw the clay frame shows is the model's whatever the renderer, and a flaw the clay frame does not show is the renderer's whatever the model.
+The test is symmetric: a flaw the clay frame shows is the model's whatever the renderer, and a flaw it does not show is the renderer's whatever the model. **The owner may extend the same tag to the other directions at checkpoint 1** (open question 5); C does not require it.
 
 ## 8. Sorting of meshes and sprites (ARCH-3)
 
@@ -157,49 +198,59 @@ Audit cells for C marked H (lamp radius and intensity, sorting layers, renderer 
 
 ## 10. Purpose sketches (FR-020, FR-021)
 
-Written sketches only; the models come from B's set and C renders them. The four types must read as four different things at fit-all scale on the reference phone, by silhouette alone, before colour. Heights are ratios of the plate width (H, set by the models). The descriptions are artistic guidance and create no mechanics (FR-021).
+Written sketches only; the models come from the shared stylized set and C renders them. The four types must read as four different things at fit-all scale on the reference phone, by silhouette alone, before colour. Heights are in units of the Miner's body height `H` (a relative scale, not a gameplay number; H until the models exist). The descriptions are artistic guidance and create no mechanics (FR-021).
 
 | | **Miner** | **Smelter** | **Press** | **Assembler** |
 |---|---|---|---|---|
 | Purpose read | Extracts | Applies heat | Presses with a moving assembly | Builds with tooling or arms |
-| Silhouette | Low wedge: a sloped hood rising from the front corner to the back, with a diagonal drill boom projecting out and down; asymmetric, leaning | Wide furnace block topped by one tall, narrow chimney stack; the only vertical mass in the set | Portal: two uprights, a crown beam and a heavy ram head above a base; symmetric, open in the middle | Broad, low, horizontal body on a work table with two jointed arms folded above it |
-| Height profile | Lowest: about 0.6 of plate width, boom reaching about 0.9 | Highest: body about 0.8, stack to about 1.6 | Tall but narrow: about 1.2 | Medium: about 0.7, arms to about 1.0 |
-| Proportion | Wide and long, shallow | Square block, one thin tower offset to the rear | Narrow footprint, tall | Widest footprint, shallow |
-| Moving part | Drill head on the boom | Stack haze and the furnace-mouth glow (the shutter lifts) | Ram head | Arms pivoting on the table |
-| Animation beat | The drill head travels down the boom, turns, and returns in a steady cycle | The mouth glow rises and settles as the shutter lifts; haze lifts from the stack | The ram rises slowly, pauses, then drops with a short hold at the bottom | The two arms swing in alternation between table and tool, with a brief dwell at each point |
-| Accent | Wedge stripes, one amber lamp on the hood | Amber furnace mouth, the strongest warm patch | One amber lamp on the crown beam | Teal accent panel (palette carry-over), one lamp on the arm mast |
-| Reads when stopped | Boom parked up, lamp off | Mouth dark, no haze | Ram held up, lamp off | Arms folded, lamp off |
+| Silhouette | **Wedge**: a long, low ramp-shaped body rising toward the rear, a slanted boom with a drill head angled forward and down; reads as a diagonal | **Block and chimney**: a wide squat furnace mass with one tall off-centre stack at the rear; a plateau with a single spike | **Portal**: two tall posts and a crown beam over a narrow open throat. The **ram** (the central stem) descends through the throat onto a bed plate; it is the only central member and the throat stays open around it | **Platform and arm**: a wide, low toothed turntable base with **one** jointed arm folding over it; a flat base with an angular reach |
+| Height profile | Ramp, about 0.35 H at the front rising to 1.0 H at the boom mast | Plateau about 0.8 H, one stack to about 1.6 H | Two verticals about 1.5 H joined by the crown; low bed plate | Low base about 0.5 H; arm peaks at about 1.2 H on one side |
+| Proportion | Long and narrow along one isometric axis | Square and heavy | Narrow and tall | Wide and low, spread sideways by the arm |
+| Moving part | Drill head on its feed boom | Hatch shutter, glow swell, and a ladle arm tilting over the mould | The ram | The single arm with its tool tip over the workpiece |
+| Animation beat (continuous on the shared clock, H) | Feed down, short dwell, retract: a slow bite and a fast release | Hatch lifts, the glow swells while the body holds still, the ladle swings and pours, rest | Slow lift with a pause, a fast drop and a short hold at the bottom, return | A smooth arc out, a short touch, an arc back |
+| Material rows (section 3) | Painted steel, copper accents, cast iron drill head | Cast iron shell, copper furnace body, warm mouth | Painted steel, cast iron posts and crown, copper cylinder | Teal painted steel body, steel arm |
+| Reads when stopped (frame 0, reduced motion) | Drill lowered at the vein, lamp off | Ladle over the mould, mouth dark | Ram raised over the bed plate, lamp off | Arm over the workpiece, lamp off |
 
-**Distinctness (FR-020).** The four are separated on four independent axes: *wedge/lean* (Miner), *tower* (Smelter), *open portal* (Press), *wide and low with arms* (Assembler); on height profile (lowest, highest, tall-narrow, medium-wide); on moving part (rotating boom head, glow and haze, vertical ram, swinging arms); and on beat (continuous cycle, slow rise-and-settle, rise-pause-drop, alternating swing). Evidence: the silhouette IoU on the rendered body masks at phone fit-all scale, at most 0.70 for every pair (Art Bible §7 rule, run through the Unity render step for C), with the shadow blob, indicators and markers excluded.
+**C-owned differences.** None in form. The moving parts are real meshes translating and rotating in true depth rather than a fixed frame strip. Reduced motion shows the frame-0 pose. (The concept prompts C-P3 and C-P4 in section 14 are rough drafts; these sketches govern where they differ.)
+
+**Distinctness (FR-020).** Four silhouette types (wedge, plateau with a spike, portal with a hole, flat base with a reach), four height profiles, four moving parts, four beats. Evidence: silhouette IoU on the rendered body masks at phone fit-all scale, at most 0.70 for every pair and every stage (Art Bible §7 rule, run through the Unity render step for C), with the blob, indicators and markers excluded. Aim: 0.60 or less.
+
+**Stage 1 and finish tiers on a mesh.** Stage parts (hood, second stack, guard rail) are extra child meshes on the same prefab switched on by stage, so the base silhouette, pivot, hit envelope and indicator anchor stay fixed. Finish tiers act through the **ramp row or tint and a trim mesh**, with no new materials and no new frames.
 
 **Depot.** A broad storage housing with a hopper and a lamp, larger and heavier than any machine, with a readable fill level. When the Store is full the depot shows full (WB §1). It is the only place trunks end.
 
 ## 11. Infrastructure (WB §10)
 
-Every element carries one purpose line and passes the trace test (**"Can this be traced from machine X to machine Y?" must be no**). Cosmetic runs are wall or frame mounted, never flat between locations, never parallel to a trunk, no flow marks or motion. Only trunks end at the depot.
+Every element carries one purpose line and passes the trace test (**"Can this be traced from machine X to machine Y?" must be no**). Cosmetic runs are wall or frame mounted, never flat between locations, never parallel to a trunk, no flow marks, arrows or motion. Only trunks end at the depot.
 
-| Element | Purpose line | Form in C | Trace test |
-|---|---|---|---|
-| Walkway support posts | Hold the walkway above the yard | 2D sprite (mesh only if it must interleave with a machine) | No: ends at ground and walkway |
-| Process-water tank | Stores process water for the whole site | Mesh if tall enough to overlap machines, else sprite | No: one end at ground; no run to any machine |
-| Wall bracing | Braces the yard wall | 2D sprite on the wall | No: wall to ground |
-| Gantry frame (stage 3) | Carries the overhead walkway over the yard | Mesh where it interleaves with machines, else sprite | No: rests on boundary supports, touches no machine as input |
-| Drainage grate | Carries rain off the deck | 2D floor detail, short and local | No: does not span two locations |
-| Site boundary parapet | Marks the edge of the platform | 2D sprite | No |
-| Depot housing detail (service ladder, lamp bracket) | Lets crews reach the depot lamp and hopper | Part of the depot mesh | No: a support, never an input |
-| Wall-mounted cable tray | Carries site wiring along the wall | 2D sprite, thin, own tone, no arrows or marks | No: one end at the wall, the other at the boundary |
+| # | Element | Purpose line | Ends at | Mount | Form in C | Trace test |
+|---|---|---|---|---|---|---|
+| I1 | Walkway support posts with cross-bracing | Hold the walkway above the yard | Deck | Deck rim | 2D sprite (mesh only if it must interleave with a machine) | No |
+| I2 | Handrail and kick plate along the rim | Keep people off the deck edge | Posts | Deck rim | 2D sprite | No |
+| I3 | Process-water tank with a ladder | Stores process water for the whole site | Ground | Free-standing at the boundary | Mesh if tall enough to overlap machines, else sprite | No |
+| I4 | Wall-mounted pipe bundle (thin, copper tone) | Feeds the tank and the yard from the ground main | Tank and ground | Boundary wall, never on the deck | 2D sprite | No |
+| I5 | Wall bracing buttresses | Brace the boundary wall | Ground | Boundary wall | 2D sprite | No |
+| I6 | Wall-mounted cable tray with junction boxes | Carries site cabling to the yard lamps along the wall | Wall lamp and ground | Wall or frame | 2D sprite, thin, own tone, no arrows or marks | No |
+| I7 | Yard lamp masts (cool housing, warm lamp) | Light the walkway and deck at dusk | Ground | Frame or wall | Emissive only; none counts toward the 4 real lights | No |
+| I8 | Drainage channel and grate at the deck edge | Drains surface water to the boundary | Ground | Deck edge | 2D floor detail, short and local | No |
+| I9 | Gantry frame (stage 3) | Carries the lamp row and walkway above the yard | Ground posts | Frame | Mesh where it interleaves with machines, else sprite | No |
+| I10 | Depot housing detail (service ladder, vent, lamp bracket) | Houses the depot's lamp and access | Depot | Depot body | Part of the depot mesh | No |
+| I11 | Machine surroundings (apron, guard rail, work stand) | Floor wear, a guard or a stand beside one machine | The same machine or ground | Machine-local | 2D sprite | No |
+| I12 | Boundary silhouette plant and yard shapes | Anonymous distant mass for the world edge | Horizon | Background | Flat unlit silhouette at `dusk_far_0` | No |
 
-An element with no purpose line is cut. None covers a machine, cue, marker or hit area (FR-026). The trace test is checked by the World Designer in the SC-007 review on every class.
+Cables and pipes are never routed between machines; I4 and I6 sit behind the deck on the boundary wall. Nothing runs parallel to a trunk; a crossing exists only as a clearly higher overhead member (the walkway I1) with visible clearance. Nothing in the background is lit, signed, vehicular, a pylon, a cooling tower, a gate or a road (WB §11). An element with no purpose line is cut. None covers a machine, cue, marker or hit area (FR-026). The World Designer checks the trace test in the SC-007 review on every class.
 
 ## 12. Stage legibility at dusk (WB §13)
 
-| Stage | How C renders it | Legibility check |
-|---|---|---|
-| 1 Open deck | Flat working deck, no walls. `plate_1` tops (Y 0.185) read against the ground field (Y 0.070); `plate_2` rim (Y 0.318) permitted. Machines stand on it with blobs | Deck edge and ground tell apart by the ground band, not by outline |
-| 2 Walled yard | The deck enclosed by a wall sprite whose top edge and face are authored for separation. The key's cool light is baked into the wall face, so the wall reads as a structure rather than a ground extension | Wall top over sky band and wall face over ground each at least 1.3:1 (WB §13, provisional); measured, not by outline alone |
-| 3 Gantry line | A gantry frame above the yard, a mesh where it must pass in depth, carrying its purpose lines; the cool rim lifts its outline against the sky zenith | The frame reads against the sky and does not merge with the `dusk_far_0` silhouette |
+Contrast figures are WCAG ratios, (L1 + 0.05) / (L2 + 0.05), derived from the WB swatches; all H until M2 captures measure them. The requirement is at least 1.3:1 for each pair (WB §13, provisional).
 
-A stage that cannot be told from another in the captures is a finding.
+| Stage | How C renders it | Dusk legibility measure (derived) |
+|---|---|---|
+| 1 Open deck | Flat working deck, no walls, a chamfered slab lip with a lit top edge near `plate_2` (Y 0.318, permitted) and a soft occlusion crease below. Plate tops near `plate_1` (Y 0.185) against the ground field (`floor_2`, Y 0.070). Machines stand on it with blobs | Deck against ground: 1.96:1 |
+| 2 Walled yard | A parapet wall of bolted steel and concrete panels with buttresses, as 2D sprites in the shared floor style. **Face** about Y 0.12 (cool fill baked in), **top cap** about Y 0.19 (rim-lit), mid-value between the sky zenith (Y 0.124) and the haze (Y 0.279) so the cap reads against either | Face over ground field **1.42:1**; cap over zenith **1.38:1** and over haze **1.37:1** |
+| 3 Gantry line | A dark steel gantry frame over the yard, a mesh where it must pass in depth. Members read against the cool zenith; the cool rim lifts a lit top edge so the frame stays apart from the background silhouette. It carries purpose lines I1, I6, I7 and I9 | Lit edge over `dusk_far_0` (Y 0.056) about **2.3:1**; members over zenith at least 1.3:1. **The gantry rim must hold against the dusk silhouette**: if the measured edge falls under 1.3:1 the stage fails, and the rim width and edge value are adjusted before any other change |
+
+The base silhouette, pivot and indicator anchor of each machine stay fixed across stages (section 10). A stage that cannot be told from another in the captures is a finding.
 
 ## 13. References (textual criteria)
 
@@ -215,20 +266,25 @@ No game, studio or artist names (AD-10). The references are criteria a reviewer 
 
 ## 14. Optional concept prompts
 
-These are drafts for a mood or form check only. **CONCEPT — not in-engine evidence.** They are not generated under this task, and any generation needs the T639 go and the R14 provenance route. No reference image, no img2img. Lint: each passed `art_pipeline.checks_v2.check_prompt_lint` against `tools/art-pipeline/prompt-denylist.json` (run via `uv run`, no problems; seeds logged).
+Drafts for a mood or form check only. Each is **CONCEPT — not in-engine evidence**. None is generated under this task; any generation needs the T639 go and the R14 provenance route. No reference image, no img2img. Lint: each passed `art_pipeline.checks_v2.check_prompt_lint` against `tools/art-pipeline/prompt-denylist.json` (run via `uv run` with `PYTHONPATH=.`, no problems; seeds logged).
 
-| Id | Seed | Prompt |
-|---|---|---|
-| C-P1 | 6241 | stylized industrial ore miner machine on a steel plate, low wedge body with a diagonal drill boom, matte painted metal with worn edges, three-tone cel shading with a thin cool rim light, soft blob contact shadow, dusk, warm lamp on a cool blue-grey yard, isometric 2:1 view, plain background |
-| C-P2 | 6242 | stylized industrial smelter, wide furnace block with one tall chimney stack, glowing amber furnace mouth, matte painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
-| C-P3 | 6243 | stylized industrial press, symmetric portal frame with a narrow central stem and a heavy ram above a base, matte painted steel, three-band toon shading, thin cool rim, soft blob shadow, dusk, isometric 2:1 view, plain background |
-| C-P4 | 6244 | stylized industrial assembler, broad low body with a work table and two articulated arms, teal accents on painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
+| Id | Label | Subject | Seed | Prompt |
+|---|---|---|---|---|
+| C-P1 | CONCEPT — not in-engine evidence | Miner | 6241 | stylized industrial ore miner machine on a steel plate, low wedge body with a diagonal drill boom, matte painted metal with worn edges, three-tone cel shading with a thin cool rim light, soft blob contact shadow, dusk, warm lamp on a cool blue-grey yard, isometric 2:1 view, plain background |
+| C-P2 | CONCEPT — not in-engine evidence | Smelter | 6242 | stylized industrial smelter, wide furnace block with one tall chimney stack, glowing amber furnace mouth, matte painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
+| C-P3 | CONCEPT — not in-engine evidence | Press | 6243 | stylized industrial press, symmetric portal frame with a narrow central stem and a heavy ram above a base, matte painted steel, three-band toon shading, thin cool rim, soft blob shadow, dusk, isometric 2:1 view, plain background |
+| C-P4 | CONCEPT — not in-engine evidence | Assembler | 6244 | stylized industrial assembler, broad low body with a work table and two articulated arms, teal accents on painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
+| C-P5 | CONCEPT — not in-engine evidence | Environment and floor | 6245 | stylized industrial work deck seen from an isometric 2:1 view, flat painted steel plates on a cool blue-grey ground, drainage grate, low kerb, soft ambient occlusion, matte materials, dusk light, no machines, no text, plain background |
+| C-P6 | CONCEPT — not in-engine evidence | Stage 1, open deck | 6246 | stylized open industrial deck at dusk, isometric 2:1 view, chamfered slab edge, lit plate tops against cool blue-grey ground, no walls, a few small warm lamps, matte painted steel, no text |
+| C-P7 | CONCEPT — not in-engine evidence | Stage 2, walled yard | 6247 | stylized walled industrial yard at dusk, isometric 2:1 view, bolted steel and concrete parapet wall with buttresses, wall face and top cap clearly separate from ground and sky, cool blue-grey light, matte materials, no text |
+| C-P8 | CONCEPT — not in-engine evidence | Stage 3, gantry line | 6248 | stylized industrial gantry frame over a work yard at dusk, isometric 2:1 view, dark steel members with a lit top edge against a cool blue sky band, walkway and small warm lamps, matte materials, no text |
 
 ## 15. Production route and provenance
 
-- Models: B's `rig-v3` source models, adapted for real time (section 7), exported through the **`mesh-export`** route of `contracts/art-pipeline-v2.md` (FBX or glTF), with `mesh-export` checks: unit and scale, pivot, triangle count, material and variant counts, shadow-caster flag. Silhouette IoU runs through a Unity render step. Flash, indicator-anchor and contrast checks per the contract table.
-- Later asset paths: `art-source/f007/prototype/C/` and `Assets/IdleFactory/Art/F007/Prototype/C/`. This task writes none.
-- Provenance per `art-pipeline-v2.md`: `look: C`, `pipeline: v2-prototype`, `route: mesh-export`, `artDirectionBrief: specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md` (this version), `artBibleVersion: "none (prototype brief)"`, `reviewedBy` written in its own commit by an independent reviewer. Generated textures need a commercial-use licence and a logged prompt and seed.
+- **Machines and depot**: the shared `rig-v3` source models, adapted for real time (section 7), exported through the **`mesh-export`** route of `contracts/art-pipeline-v2.md` (FBX or glTF). Checks: unit and scale, pivot, triangle count, material and variant counts, shadow-caster flag. Silhouette IoU runs through a Unity render step. Flash, indicator-anchor and contrast checks per the contract table.
+- **Floor and environment sprites**: the **`render-hd`** route (Blender, headless batch) at the lower C density. Checks from the contract table that apply: canvas, pivot and frames; pass alignment (union bbox, one pivot) where a pass is used; silhouette IoU for stage parts; indicator anchor and keep-out where the floor carries cue anchors; texture-memory estimate against the 1 MiB page cap and the budget (section 6a); key-colour absence; reproducibility (re-render diff within the contract tolerance; CPU, fixed seed, denoiser off, pinned versions); and the prompt lint for any generated texture input. The flash check does not apply to static floor sprites.
+- **Later asset paths**: `art-source/f007/prototype/C/` and `Assets/IdleFactory/Art/F007/Prototype/C/`. This task writes none.
+- **Provenance** per `art-pipeline-v2.md`: `look: F007-C`, `pipeline: v2-prototype`, `route: mesh-export` or `render-hd`, `artDirectionBrief: specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md` (this version), `artBibleVersion: "none (prototype brief)"`, `reviewedBy` written in its own commit by an independent reviewer. Generated textures need a commercial-use licence and a logged prompt and seed.
 - Blender and ComfyUI MCP are used only after a verified tool call; final pixels come only from the headless batch.
 - The brief governs; nothing ships. Production waits for T639; the first C machine (T626) also waits for T625 and the owner gate T643.
 
@@ -236,11 +292,13 @@ These are drafts for a mood or form check only. **CONCEPT — not in-engine evid
 
 | AD-1 requirement | Where |
 |---|---|
-| Defined ramp or toon shader, 3 bands and a rim | Section 3 |
+| Defined ramp or toon shader, 3 bands and a rim, with per-material rows | Section 3 |
+| Key geometry that puts a visible face in every band | Section 5 |
 | Contact-shadow blob per machine | Section 4 |
-| At most 4 warm real-time lamp lights, or emissive plus probes | Section 5 (4 point lights, others emissive only, deterministic allocation) |
+| At most 4 warm real-time lamp lights, or emissive plus probes | Section 5 |
 | Directional key in the dusk direction | Section 5 |
-| Reuses the shared models; rule separating model flaws from rendering flaws | Section 7 (clay-frame test with M, R and undetermined tags) |
+| Reuses the shared models; a rule separating model flaws from rendering flaws | Section 7 (clay-frame diagnostic tag; no effect on rubric scores) |
+| Memory, floor, infrastructure, stages and prompts at parity with the other briefs | Sections 6a, 10 to 14 |
 
 ## 17. Traceability
 
@@ -279,10 +337,25 @@ These are drafts for a mood or form check only. **CONCEPT — not in-engine evid
 | Look-profile rule 9 (renderer) | 5 |
 | Art-pipeline-v2 `mesh-export`, provenance | 3, 15 |
 | Prompt lint (AD-10) | 14 |
+| Independent review C-1 (key geometry) | 5 |
+| C-2 (memory table, page cap) | 6a |
+| C-3 (stage contrast figures, gantry rim) | 12 |
+| C-4, X-4 (per-material ramp rows, iron) | 3 |
+| C-5 (sketch alignment, ram) | 10 |
+| C-6 (aliasing, texture sampling policy) | 5 |
+| C-7 (`render-hd` route) | 15 |
+| C-8 (infrastructure parity, prompts, stage and finish policy) | 10, 11, 14 |
+| C-9 (site cabling) | 11 |
+| C-10 (shade band against ground, rim step) | 2, 3 |
+| X-1 (flaw tag, no rubric effect) | 7 |
+| X-3 (look id `F007-C`) | header, 15 |
+| X-5 (OD7-10 approved 2026-11-29) | header |
 
 ## 18. Open questions for owner checkpoint 1 (T639)
 
 1. Does the brief's default of **blob shadows only** suit, or should one real shadow cascade be allowed on the selected machine if the spike permits?
-2. Lamp allocation: depot, selected machine, then running machines nearest the camera. Is that the right priority, or should the depot lamp share a slot?
+2. Lamp allocation: depot, selected machine, then running machines nearest the camera centre. Is that the right priority, or should the depot lamp share a slot?
 3. The gantry frame and tall tanks as meshes only where they must interleave with machines: accept, or keep all environment 2D?
 4. Floor sprites **unlit** by default (mood anchors easy to measure): accept, or ask the spike to test a lit floor?
+5. Extend the clay-frame diagnostic tag to the other directions' decision records, or keep it for C only?
+
