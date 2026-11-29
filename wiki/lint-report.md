@@ -1,6 +1,6 @@
-# Wiki Lint Report — 2026-11-29 (full pass)
+# Wiki Lint Report — 2026-11-29 (full pass, after F007 batch B3 ingest)
 
-Scope: full pass after the F007 batch B2 ingest (S066, commit ac9ce0b7). Config: stale_after_days 90, auto_fix index-and-links. Corpus: 144 pages, 66 sources (S001-S066). Stale cutoff: 2026-08-31.
+Scope: full pass after the F007 batch B3 ingest (S067, T646, commit 5b67f9cb). Config: stale_after_days 90, auto_fix index-and-links. Corpus: 145 pages, 67 sources (S001-S067). Stale cutoff: 2026-08-31.
 
 Mechanical checks: index-drift 0 (all 144 pages listed in INDEX.md once, no dead index lines; INDEX.md already in sync, so it was not rewritten), links 0 (the `BLAST` target in android-emulator-profiling.md line 26 sits inside a double-backtick code span, so it is text, not a link; no edit), orphans 0 (every page has an inbound link), unknown source IDs 0, frontmatter complete on all pages, every page cites at least one source ID. Contradictions: 0 unresolved `> ⚠ conflict:` markers; shared-source conflict pairs were not assessed in prose, only the marker check was run mechanically. Stale over 90 days: 0. Source re-ingested after page update: 30 pages (rows 1 to 30; the B2 pages from S066 are current). Citations: heuristic only (see rows 31 to 38). Mechanical fixes applied: 0. Suggested fixes: 38 (30 stale, 8 citation). Not a lint check, noted only: 28 pages exceed the 600-word split rule in SCHEMA.md; not actioned.
 
@@ -44,3 +44,8 @@ Mechanical checks: index-drift 0 (all 144 pages listed in INDEX.md once, no dead
 | 36 | citations | semantic | f007-plan-overview.md | Heuristic: 8 prose lines of 8+ words with no S-id | add the source ID to each synthesized claim, or confirm the lines are not claims |
 | 37 | citations | semantic | run-economy-and-prestige.md | Heuristic: 7 prose lines of 8+ words with no S-id | add the source ID to each synthesized claim, or confirm the lines are not claims |
 | 38 | citations | semantic | unity-test-and-maqa-readiness.md | Heuristic: 7 prose lines of 8+ words with no S-id | add the source ID to each synthesized claim, or confirm the lines are not claims |
+
+
+## B3 pass (S067)
+
+Mechanical checks on 145 pages: index-drift 0 (new page f007-batch-3-four-buildout-looks.md listed once), dead index lines 0, broken links 0, orphans 0, unknown source IDs 0, frontmatter complete, every page cites a source. New page is 469 words (under 600). Two intentional `> ⚠ conflict:` markers were added where OD7-16 (S067) supersedes earlier claims: f007-batch-1-indicators-and-buildout.md (stages 0-2 at 10/25) and f007-plan-overview.md (second threshold may move to 50). Both point to the B3 page, which is current. Findings 20-30 above that cite S064 are unchanged and still suggested, not actioned. Mechanical fixes applied: 0.
