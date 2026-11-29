@@ -505,6 +505,50 @@ namespace IdleFactory.Unity.Presentation
             return true;
         }
 
+        /// <summary>True when this layout resolves a tap on overlapping body envelopes by depth (<see cref="LayoutPitch.DepthSelectsOverlap"/>, T645).</summary>
+        public bool DepthSelectsOverlap => pitch.DepthSelectsOverlap;
+
+        /// <summary>The most lattice rows a body envelope may reach over: the row of the point and the two in front of it (T645).</summary>
+        private const int DepthRows = 3;
+
+        /// <summary>
+        /// The tap of a layout whose profile sets <see cref="LayoutPitch.DepthSelectsOverlap"/> (T645, contracts/look-profile.md rule 7, owner decision 2026-11-27 "depth decides").
+        /// A point that lies in the body envelope (<see cref="MachineRectOf"/>, layout-owned and independent of the art) of one or more locations selects the one in the front-most
+        /// row (the highest <see cref="SortKeyOf"/>), so a front machine's body wins over the neighbour behind it where the two overlap, and the neighbour keeps the rest of its
+        /// envelope: at least one pitch of height. A point in no envelope falls back to <see cref="TryHit"/>. The registered hit shapes are unchanged and disjoint.
+        /// Closed form over at most <see cref="DepthRows"/> rows of one column, no loop over locations, no allocation. Layouts without the flag never call it.
+        /// Preconditions, enforced fail-closed by <see cref="LayoutPitch.Problems(float)"/> for a flagged pitch only: the pitch width is at least the plate width (70 art px), so the
+        /// envelopes of neighbouring columns never overlap and one column is enough; and the pitch height is at least <see cref="LayoutPitch.DepthMinPitchHeightPixels"/> (35 art px),
+        /// so an envelope never reaches beyond the row of the point and the two rows in front of it.
+        /// </summary>
+        public bool TryHitByDepth(Vector2 world, out BuildingLocationId id)
+        {
+            var first = PlateCentreAt(Vector2Int.zero);
+            var column = Mathf.FloorToInt((world.x - first.x) / cellWidth + 0.5f);
+            if (column >= 0 && column < columnCount)
+            {
+                // The row whose cell holds the point; an envelope reaches up into the cells behind its own, so the candidates are this row and the rows in front of it (below).
+                var row = Mathf.FloorToInt((world.y - first.y) / cellHeight + 0.5f);
+                for (var step = DepthRows - 1; step >= 0; step--)
+                {
+                    var candidate = row - step;
+                    if (candidate < 0 || candidate >= rowCount)
+                    {
+                        continue;
+                    }
+
+                    var location = gridToLocation[candidate * columnCount + column];
+                    if (location >= 0 && MachineRectOf(new BuildingLocationId(location)).Contains(world))
+                    {
+                        id = new BuildingLocationId(location);
+                        return true;
+                    }
+                }
+            }
+
+            return TryHit(world, out id);
+        }
+
         /// <summary>
         /// The location whose lattice cell holds a world point, or false (outside the lattice or on an empty cell). Unlike <see cref="TryHit"/> the cell
         /// corners count too: this is the ownership of a point, such as a cue anchor, not a tap. Closed form, no allocation.
