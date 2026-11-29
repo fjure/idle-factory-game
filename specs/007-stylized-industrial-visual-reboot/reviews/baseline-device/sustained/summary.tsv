@@ -1,0 +1,11 @@
+file	frames	dropped	avg_fps	intervals	p50_ms	p95_ms	p99_ms	ge_33ms	ge_50ms
+sustained-min01-timestats.txt	3489	0	62.488	3489	16	16	16	0	0
+sustained-min02-timestats.txt	1651	1	62.609	1651	16	16	16	0	0
+sustained-min03-timestats.txt	3171	1	61.220	3171	16	16	16	5	1
+sustained-min04-timestats.txt	3505	0	62.499	3505	16	16	16	0	0
+sustained-min05-timestats.txt	3234	0	62.494	3234	16	16	16	0	0
+sustained-min06-timestats.txt	3441	0	62.467	3441	16	16	16	1	0
+sustained-min07-timestats.txt	3410	0	62.499	3410	16	16	16	0	0
+sustained-min08-timestats.txt	3445	0	62.469	3445	16	16	16	1	0
+sustained-min09-timestats.txt	3167	1	61.281	3167	16	16	16	2	1
+sustained-min10-timestats.txt	3501	0	62.500	3501	16	16	16	0	0

@@ -1,0 +1,14 @@
+host cpu% samples before: 
+
+QuantumEngine 79880
+audiodg       27164
+Discord       12040
+iCUE          11627
+Wow           11299
+Battle.net     8197
+CurseForge     7148
+chrome         6396
+
+
+
+10 %, 1965 MHz, 49.85 W
