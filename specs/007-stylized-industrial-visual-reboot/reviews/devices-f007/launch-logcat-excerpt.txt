@@ -1,0 +1,10 @@
+11-29 15:58:38.678 28150 28178 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: -2, quality: -1
+11-29 15:58:38.686 28150 28178 I Unity   : ApplicationInfo 'com.DefaultCompany.idlefactorygame', Version '1.0', Min API Level '26', Target API Level '36'
+11-29 15:58:38.686 28150 28178 I Unity   : Built from '6000.6/respin/6000.6.0f1-fa21a270ab12' branch, Version '6000.6.0f1 (f7f8ed4d1e24)', Build type 'Development', Scripting Backend 'il2cpp', CPU 'arm64-v8a', Stripping 'Enabled'
+11-29 15:58:38.827 28150 28178 D Unity   : Renderer: ANGLE (Imagination Technologies, Vulkan 1.4.317 (PowerVR C-Series CXTP-48-1536 MC1 (0x70061042)), PowerVR C-Series Vulkan Driver-1.662.3024)
+11-29 15:58:38.827 28150 28178 D Unity   : Version:  OpenGL ES 3.2 (ANGLE 2.1 git hash: 8d8796935e4faeaf19e67ac0a5949e71a5252e7f)
+11-29 15:58:38.830 28150 28178 D Unity   : OPENGL LOG: Creating OpenGL ES 3.2 graphics device ; Context level  <OpenGL ES 3.2> ; Context handle -284946384
+11-29 15:58:38.919 28150 28178 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: -1, quality: 2
+11-29 15:58:38.951 28150 28178 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: 0, quality: 2
+11-29 15:58:41.228 28150 28178 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: 0, quality: 2
+GL_KHR_texture_compression_astc_ldr
