@@ -22,8 +22,8 @@ Co-sign tags: `[TA]` rows the Technical Artist checks, `[UX]` rows the UI/UX Rev
 | Pixel and emulator baseline (T604) | [`baseline-device.md`](baseline-device.md), [`baseline-device/`](baseline-device/) | frame pacing, GPU time, overdraw proxy, PSS, cold load, 10-minute sustained run, emulator control |
 | Device record (T601) | [`devices-f007.md`](devices-f007.md), [`devices-f007/pixel-launch-main-9f9ab331.png`](devices-f007/pixel-launch-main-9f9ab331.png) | Pixel 11 Pro, Android 17, PowerVR on ANGLE over Vulkan, ASTC LDR supported |
 | ASTC page-cap sweep (T614) | [`page-cap-astc.md`](page-cap-astc.md), [`page-cap-astc/`](page-cap-astc/) | both ASTC sizes loaded without a hang; probe not hang-sensitive |
-| Plan reviews | [`plan-reviews.md`](plan-reviews.md) | AD-1 to AD-10 of the F007 plan review |
-| F006 acceptance and captures cited by the spec | [`../../006-world-first-factory-experience/reviews/final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md), [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`j-tablet-G12.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/j-tablet-G12.png) | F006 carries AD-1, AD-4, AD-7 |
+| Plan reviews | [`plan-reviews.md`](plan-reviews.md) | PR-AD-1 to PR-AD-10 of the F007 plan review |
+| F006 acceptance and captures cited by the spec | [`../../006-world-first-factory-experience/reviews/final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md), [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`j-tablet-G12.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/j-tablet-G12.png) | F006 carries F006-AD-1, F006-AD-4, F006-AD-7 |
 
 ### 1.1 Baseline metrics (T603, F006 look, editor Play Mode capture, `metricsVersion` 1.0.0)
 
@@ -73,14 +73,14 @@ Every claim is read from the repository at this worktree (`main` at `ff51ea4b`).
 | Post-processing off | `IdleFactory2DRenderer.asset` `m_PostProcessData: {fileID: 0}`; camera `m_RenderPostProcessing: 0`, `m_Antialiasing: 0` (`CoreGameFoundation.unity` lines 361-362) | confirmed |
 | MSAA off, render scale 1 | `IdleFactoryURP.asset` `m_MSAA: 1`, `m_RenderScale: 1` | confirmed (1 = disabled) |
 | No depth or opaque texture | `IdleFactoryURP.asset` `m_RequireDepthTexture: 0`, `m_RequireOpaqueTexture: 0` | confirmed |
-| 2D lights present but unused | `IdleFactory2DRenderer.asset`: four light blend styles, `m_LightRenderTextureScale: 0.5`; `UniversalRenderPipelineGlobalSettings.asset` `m_Strip2DUnusedVariants` is 0 in one block and 1 in another (lines 25 and 176) | the 2D light machinery is configured; the Art Bible states 0 Light2D objects (section 2.1). Which block the build reads was not traced (open) |
-| Unlit default sprite material | `IdleFactory2DRenderer.asset` `m_DefaultMaterialType: 1`, `m_DefaultCustomMaterial` guid `a97c1056...` (the built-in Sprite-Unlit-Default guid; hypothesis, the asset is a built-in and not in the repo); `UniversalRenderPipelineGlobalSettings.asset` line 207 `m_DefaultUnlitMaterial` | confirmed for the type; guid identity is a hypothesis |
+| 2D lights present but stripped from the build | `IdleFactory2DRenderer.asset`: four light blend styles, `m_LightRenderTextureScale: 0.5`; `UniversalRenderPipelineGlobalSettings.asset` line 176 `m_Strip2DUnusedVariants: 1` in the managed `URPShaderStrippingSetting` block (asserted by `RenderPipelineConfigurationTests.cs` lines 251-283); the 0 at line 25 is an ignored legacy remnant | the 2D light shader variants are stripped from the build, so Light2D does not render on device until the managed value is set to 0. Direction A needs that deliberate flip plus the written variant-budget explanation of bible 2.2 item 11 (H: effect of the flip on variants not measured). The Art Bible states 0 Light2D objects (section 2.1) |
+| Unlit default sprite material | `IdleFactory2DRenderer.asset` `m_DefaultMaterialType: 1`, `m_DefaultCustomMaterial` guid `a97c1056...` (the URP package's Sprite-Unlit-Default material, a package asset not in `Assets/`); `UniversalRenderPipelineGlobalSettings.asset` line 207 `m_DefaultUnlitMaterial` | confirmed for the type; guid identity per the TA co-sign |
 | Depth-stencil buffer on | `IdleFactory2DRenderer.asset` `m_UseDepthStencilBuffer: 1` | observed, not used by any F007 claim |
 | Transparency sort by y | `IdleFactory2DRenderer.asset` `m_TransparencySortMode: 0`, `m_TransparencySortAxis` (0, 1, 0) | observed; the sorting layers below carry the order |
 | Orthographic camera, integer scale | `FactoryCameraController.cs` (single writer, line 8): `orthographic = true`; `CameraScaleModel.cs` rule 1 `orthographicSize = pixelHeight / (2 * n * D)`, rule 2 `n_min = ceil(readableCellPoints * pxPerPoint / D - 0.01)`, `SnapCoordinate` snaps the camera to the device pixel grid | confirmed |
 | Sorting layers | `ProjectSettings/TagManager.asset`: WorldBase, WorldDeck, WorldLinks, Default, Overlay, Effects | confirmed |
-| Atlases point filtered, no mipmaps, PPU 24 | sprite importer meta of an F004 machine frame (`filterMode: 0`, `enableMipMap: 0`, `spritePixelsToUnits: 24`); `world.spriteatlasv2` packs 7 sprite folders | confirmed for the sampled importer; the atlas packing settings block was not read in full |
-| Camera clear colour | `CoreGameFoundation.unity` lines 296-297: `m_ClearFlags: 2` (solid), background (0.035, 0.047, 0.055) = about `#090C0E` | **differs from the Art Bible**, which states the camera clears to `ui_bg` `#1b1f2a` (section 5 "World background", section 11). A grep of non-test C# for `backgroundColor` finds no runtime writer of the world camera colour, so the scene value is what the captures show. See PR-08 |
+| Atlases point filtered, no mipmaps, PPU 24 | the six `Assets/IdleFactory/Art/{F004,F006}/Atlases/*.spriteatlasv2.meta` files: padding 2, no rotation, no tight packing, no alpha dilation, point filter, no mipmaps, sRGB, anisotropic 0; one packable folder each except `world` (7); sprite importer meta of an F004 machine frame (`filterMode: 0`, `enableMipMap: 0`, `spritePixelsToUnits: 24`) | confirmed; matches the bible 6.5 Atlas row |
+| Camera clear colour | `CoreGameFoundation.unity` lines 296-297: `m_ClearFlags: 2` (solid), background (0.035, 0.047, 0.055) = about `#090C0E` | **differs from the Art Bible**, which states the camera clears to `ui_bg` `#1b1f2a` (section 5 "World background", section 11). A grep of non-test C# for `backgroundColor` finds no runtime writer of the world camera colour, so the scene value is what the captures show. See PROB-08 |
 | Look-profile seam exists | `Assets/IdleFactory/Unity/Presentation/Look/` (`LookProfile`, `LookProfileResolver`, `ILookProfileSource`, `LookProfileRequirementTable`) and `Assets/IdleFactory/Art/F007/Profiles/F006.asset` | confirmed: the F006 look is already a profile on `main` |
 
 ### 2.1 Scene composition (F006 look, real scene `CoreGameFoundation`)
@@ -95,7 +95,7 @@ Every claim is read from the repository at this worktree (`main` at `ff51ea4b`).
 
 ## 3. Asset inventory
 
-Texture memory comes from the Unity Android build report of the F006 final QA build (T542), `Build Report` block at lines 4878-4898 of [`apk-build.log`](../../006-world-first-factory-experience/reviews/final-test-evidence/apk-build.log) (Release, IL2CPP; the F006 B4b table reports the same totals, build report 3.54 MB, F004 pages 2.23 and F006 world and FX 1.31, [`performance-b4.md`](../../006-world-first-factory-experience/reviews/performance-b4.md) row 6). The report lists uncompressed size per used asset. It is the F006 look on `main` before F007; `main` at `ff51ea4b` adds no world art (`Assets/IdleFactory/Art/F007/` holds only profile and settings assets), so the figures stand for the current state. No F007 build report exists yet.
+Texture memory comes from the Unity Android build report of the F006 final QA build (T542), `Build Report` block at lines 4878-4898 of [`apk-build.log`](../../006-world-first-factory-experience/reviews/final-test-evidence/apk-build.log) (Release, IL2CPP). The report lists uncompressed size per used asset, in 1024-based units (the "mb" and "kb" of the log are MiB and KiB). The 3.54 MB world-art total (F004 pages 2.23, F006 world and FX 1.31) is not printed in the log; it comes from [`performance-b4.md`](../../006-world-first-factory-experience/reviews/performance-b4.md) row 6. It is the F006 look on `main` before F007; `main` at `ff51ea4b` adds no world art (`Assets/IdleFactory/Art/F007/` holds only profile and settings assets), so the figures stand for the current state. No F007 build report exists yet.
 
 | Family | Source files (png count in `Assets/IdleFactory/Art/...`) | Atlas and pages | Texture memory (build report) | Notes |
 |---|---|---|---|---|
@@ -105,15 +105,15 @@ Texture memory comes from the Unity Android build report of the F006 final QA bu
 | F004 markers (boosted, Overdrive) | 2 (`F004/markers`) | `markers`, 1 page | 129.2 kB | |
 | F006 world (ground, foundation, edge, depot, link, prop, deposit) | 3 + 2 + 11 + 12 + 4 + 4 + 4 = 40 | `world`, 1 page | 1.0 MB | planned 512 x 512 page, 1 MiB (Art Bible 21.4) |
 | F006 FX | 43 (`F006/fx`) | `fx`, 1 page | 279.7 kB | planned 256 x 256 page |
-| F004 resources, items, UI icons | 4 + 6 + 50 | unatlased | listed file sizes 14.5 kB, 21.7 kB and 146.0 kB (sums of the per-file lines of the same report) | the report does not say whether the listed size is texture bytes; for a 24 x 24 icon the listed 3.0 kB is close to 24 x 24 x 4 B = 2.3 kB (derived), so texture bytes are plausible (hypothesis) |
+| F004 resources, items, UI icons | 4 + 6 + 50 | unatlased | listed file sizes 14.5 kB, 21.7 kB and 146.0 kB (sums of the per-file lines of the same report) | the report does not say whether the listed size is texture bytes; for a 24 x 24 icon the listed 2.9 to 3.0 kB is close to 24 x 24 x 4 B = 2.3 kB (derived), so texture bytes are plausible (hypothesis) |
 | F006 UI (`f006-ui-office`) | 1 | unatlased | 2.9 kB listed | |
-| F003 upgrade icon used as world marker | 1 (`F004/ui-icons/f003-ui-icon-upgrade_00.png`, 24 x 24) | unatlased | no separate figure found; its own texture per F006 B4b | adds +4.4 to +4.7 SetPass with markers forced on (`performance-b4.md` line 46) |
+| F003 upgrade icon used as world marker | 1 (`F004/ui-icons/f003-ui-icon-upgrade_00.png`, 24 x 24) | unatlased | 2.9 kB listed (`apk-build.log` line 5002), already counted inside the 50 F004 UI-icon files (146.0 kB), not additional; its own texture per F006 B4b | adds +4.4 to +4.7 SetPass with markers forced on (`performance-b4.md` line 46) |
 | Splash and Development/F001 | Unity logo 2.7 MB; 21 F001 dev PNGs 508.6 kB | | not world art | included in the 7.2 MB "Textures" total of the report |
 
-Aggregates, all measured in the same report:
+Aggregates:
 
-- F004 atlases 1.3 MB + 517.6 kB + 258.6 kB + 129.2 kB = about 2.2 MB (F006 B4b: 2.23). F006 atlases 1.0 MB + 279.7 kB = about 1.3 MB (F006 B4b: 1.31). World-art total 3.54 MB against the 8 MB budget.
-- Seven atlas pages in total (log lines 3511-3516: markers 1, machines 2, cues 1, slots 1, fx 1, world 1); every page is at most 512 x 512 RGBA32.
+- The six printed atlas lines (4892-4898) sum to about 3.49 MiB, give or take 0.1 because two of them carry one decimal. F004 atlases 1.3 MB + 517.6 kB + 258.6 kB + 129.2 kB = about 2.2 MiB; F006 atlases 1.0 MB + 279.7 kB = about 1.3 MiB. The 3.54 MB total against the 8 MB budget is the `performance-b4.md` row 6 figure (F004 2.23 + F006 1.31), not a line of the log.
+- Seven atlas pages in total (log lines 3511-3516 count them: markers 1, machines 2, cues 1, slots 1, fx 1, world 1). The 512 x 512 RGBA32 cap on every page is a setting, not a per-page measurement: the six `Assets/IdleFactory/Art/{F004,F006}/Atlases/*.spriteatlasv2.meta` files override `maxTextureSize` 512 and `textureFormat` 4 (RGBA32, uncompressed) for Default, Standalone and Android. The machines atlas is one 1.0 MiB page plus one 0.25 MiB page (wiki `f006-android-load-hang-atlas-page-cap`).
 - The per-PNG lines of packed sprites (for example 48 machine frames at 27.5 kB in total) are source-asset entries, not additional memory (hypothesis: they are far below one RGBA32 frame of 80 x 64 = 20.5 kB each).
 - Not available: a build-report figure per sprite family inside an atlas (for example depot versus edge). The Art Bible 21.4 gives a derived upper bound only: world atlas 190,956 padded px = 0.73 MiB of 1.00 MiB page, FX 57,144 padded px of a 0.25 MiB page. Family bytes inside a page are not reported by Unity and none is invented here.
 
@@ -137,11 +137,11 @@ Per `plan.md` "Dependencies" and `spec.md` "What exists and is reused". Status w
 | `FactoryCameraController` and `CameraScaleModel` | `.../Presentation/` | exist; single camera writer, panel-aware framing | per-look scale policy (R15) |
 | UI Toolkit shell, machine card, hub, display-preferences store with reduced motion | `Assets/IdleFactory/Unity/UI/` | exist | unchanged |
 | `IdleFactory.DevTools` (`IDLEFACTORY_DEV`) | `Assets/IdleFactory/DevTools/` | exists | hosts the profile switch (R07) |
-| `tools/art-pipeline`, `rig-v2.blend`, `F004ArtIntegration`, `F006SpriteImportPostprocessor`, `AtlasPageBudgetTests` | repo | exist | extended (R14) |
-| `scripts/test-unity.ps1` and the hook gate art-path triggers | repo | cover F004; F006 and F007 triggers are a DevOps task (plan) | not audited here |
-| Blender, ComfyUI, Unity MCP | `docs/integrations/mcp-readiness.md` | no real tool call verified at plan time; Unity MCP refused the connection (ECONNREFUSED) | per-assignment verification |
+| `tools/art-pipeline`, `rig-v2.blend`, `F004ArtIntegration`, `F006SpriteImportPostprocessor`, `AtlasPageBudgetTests` | repo | exist; T613 (`41fa0fda`, `0633eb26`) already added `rig-v3.blend`, the `render-hd` route, `F007SpriteImportPostprocessor` and the F007 atlas entry point; `AtlasPageBudgetTests` lines 44-45 assert `MaxPageBytes` = 1 MiB for F004 and F007 `[TA]` | extended (R14) |
+| `scripts/test-unity.ps1` and the hook gate art-path triggers | repo | exist; the triggers already cover the F004, F006 and F007 art paths (`test-unity.ps1` lines 30-31, `check-after-implement-hooks.ps1` line 157) `[TA]` | not audited further here |
+| Blender, ComfyUI, Unity MCP | `docs/integrations/mcp-readiness.md` | no real tool call verified at plan time; Unity MCP refused the connection (ECONNREFUSED) | per-assignment verification `[TA]` |
 
-`[TA]` rows 2, 3, 8 and 11.
+`[TA]` rows 2, 3, 8, 11, 12 and 13.
 
 ## 5. Constraint dispositions
 
@@ -154,22 +154,22 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | Rule (bible) | A | B | C | Reason and basis | Tag |
 |---|---|---|---|---|---|
 | 2 Projection | P | P | X | A and B keep the 2:1 isometric orthographic camera (`rig-v3` derived from `rig-v2`, same camera; E: R05). C keeps the screen projection but meshes can in principle rotate and are drawn by a different renderer; sprite sorting against meshes is open (H: R06 ARCH-3 spike) | |
-| 2 Rendering | X | R | R | A re-parameterises the existing pixel pass (E: R04). B moves to `rig-v3` with AO, contact shadows and more light; Standard view transform kept (E: R05, AD-9). C renders machines in real time, no Cycles frame for them (E: R06) | [TA] |
+| 2 Rendering | X | R | R | A re-parameterises the existing pixel pass (E: R04). B moves to `rig-v3` with AO, contact shadows and more light; Standard view transform kept (E: R05, PR-AD-9). C renders machines in real time, no Cycles frame for them (E: R06) | [TA] |
 | 2 Light direction | P | X | X | A keeps ramp order top-left, lightest on top. B adds warm key, cool fill and rim; key direction not stated in R05 (H: stays upper left). C uses a real directional key "in the dusk direction" (E: R06) | |
 | 2 Machine slot lattice | X | X | X | Pitch densifies for FR-005 and the 70 x 54 lattice becomes instance data (E: R09, ARCH-4); spec problem 3 | |
 | 2.1 L1 limit (accent sprite model) | X | R | R | A keeps accents but adds a Light2D accent (E: R04). B replaces the accent sprite by an emissive mask sprite (E: R05). C replaces it by lit materials and lamp lights (E: R06) | |
-| 2.1 Accent sprites on screen | P | X | D | A keeps at most 12 (E: R04 AD-3 cap 12). B: one emissive mask per machine, state-driven, count stays at 12 or fewer (H). C has no accent sprite | |
+| 2.1 Accent sprites on screen | P | X | D | A keeps at most 12 (E: R04 PR-AD-3 cap 12). B: one emissive mask per machine, state-driven, count stays at 12 or fewer (H). C has no accent sprite | |
 | 2.1 Blend | X | R | R | Alpha 0 or 255 ends for B (bilinear, soft shadow sprite; E: R05) and C. A adds an additive Light2D accent (E: R04) | [TA] |
 | 2.1 Light2D objects | R | P | P | A adopts L2 (at most 12 Point Light2D; E: R04). B uses none (emissive by mask, no bloom; E: R05). C uses real-time lights in the Universal Renderer, where Light2D does not apply (E: R06) | [TA] |
 | 2.1 Frames | X | R | R | 6 frames at 8 fps is a limit of the baseline (spec problem 6). B uses 12 to 16 frames (E: R05); C animates meshes continuously on the shared clock (H); A frame count not fixed in R04 (H) | |
 | 2.1 Flash metric | P | X | X | Photosensitivity rule stays (constitution, FR-020). B and C must measure the composite including emissive or lights, a new measurement (H) | [UX] |
 | 2.1 L-1 | X | R | R | Lit tones leave the palette-id form: A has the extended palette; B uses an emissive mask; C uses lamp lights | |
-| 2.1 L-2 | P | X | X | Frame 0 lights-on stays for A. B and C must define the reduced-motion still; with state-driven emissive a stopped machine's lights go off (E: R10) | [UX] |
-| 2.1 L-3 | X | R | R | "Lit lamp on a stalled machine is accepted" conflicts with FR-027 (state built into the machine); R10 turns lights off when stopped and dims them when paused (E: R10) | [UX] |
+| 2.1 L-2 | P | X | X | Frame 0 lights-on stays for A. B and C must define the reduced-motion still; with state-driven emissive a stopped machine's lights go off (E: R10); lights-off is a secondary carrier only, the glyph is the normative carrier (UX-2, FR-027b) | [UX] |
+| 2.1 L-3 | X | R | R | "Lit lamp on a stalled machine is accepted" conflicts with FR-027 (state built into the machine); R10 turns lights off when stopped and dims them when paused (E: R10); lights-off is a secondary carrier only, the glyph is the normative carrier (UX-2, FR-027b) | [UX] |
 | 2.1 L-4 | P | X | D | Accent subset of body mask keeps for A; B applies it to the emissive mask; C has no accent | |
 | 2.1 L-5 | P | P | X | Floor never lit: A and B keep it (E: R04, R05). C: floor sprites sit in the Universal Renderer; their lighting is an open spike item (H: R06 ARCH-3) | |
 | 2.1 L2 limit per screen (all 12 slots in view) | P | P | R | The reserved envelope becomes active for A (E: R04) and stays unused for B. C lights are real-time (E: R06) | |
-| 2.1 Point Light2D | P | P | R | At most 12 for A; none for B; C: at most 4 warm point lights (E: R06 AD-1) | |
+| 2.1 Point Light2D | P | P | R | At most 12 for A; none for B; C: at most 4 warm point lights (E: R06 PR-AD-1) | |
 | 2.1 Blend style | P | P | R | A keeps the single Additive style; B none; C leaves the 2D light blend styles | |
 | 2.1 Shadows, normal maps, volumetrics | P | P | X | Off for A and B (B bakes shadows into a sprite; E: R05). C allows a contact-shadow blob and at most 1 cascade or blob shadows only (E: R06 PERF-6) | |
 | 2.1 Outer radius | P | P | X | At most one cell for A. C lamp radius not specified (H) | |
@@ -210,22 +210,22 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 3.2 UI glyph icons | P | P | P | Same | [UX] |
 | 3.2 Overlay (cue geometry table) | X | R | R | Indicator is built in at the machine's `indicatorAnchor` (E: R10); A may keep the overlay anchor (H) | [UX] |
 | 3.2 Badge, 23 x 23 | X | R | R | The 24 pt floor at `n_min` stays for the glyph; carrier becomes the plated glyph on the machine (E: R10, UX-1) | [UX] |
-| 3.2 Marker 1, 11 x 11 | X | R | R | Upgrade marker becomes an outlined glyph in the indicator family (E: R10 AD-1); 11 px is below 24 pt (DEV-3, bible 4.3) | [UX] |
+| 3.2 Marker 1, 11 x 11 | X | R | R | Upgrade marker becomes an outlined glyph in the indicator family (E: R10 upgrade marker, F006-AD-1); 11 px is below 24 pt (DEV-3, bible 4.3) | [UX] |
 | 3.2 Marker 2, 11 x 11 | X | R | R | Same | [UX] |
 | 3.2a Name | P | P | P | Header | |
 | 3.2a Footprint box | X | X | X | Rendered at the new density and pitch; still not a drawn shape | |
 | 3.2a Plate diamond | X | X | X | 70 x 35 changes with pitch and density (E: R09) | |
-| 3.2a Hit-test shape (T456) | X | X | X | Hit-size formula becomes profile-aware, single writer kept (E: R15 ARCH-10); touch target of 44 pt stays | [UX] |
-| 3.2a OD-3 (plates flat, no wall) | X | R | R | Flat plates are part of spec problem 3; B and C may model depth (hypothesis: hit and selection shape stay the diamond) | |
+| 3.2a Hit-test shape (T456) | X | X | X | Hit-size formula becomes profile-aware, single writer kept (E: R15 ARCH-10); touch target of 44 pt stays; overhang selection resolves by depth (front row wins) via the profile flag `LayoutPitch.DepthSelectsOverlap` (`FactoryWorldLayout.cs` line 509), with registered hit shapes disjoint and at least 44 pt, `contracts/look-profile.md` rules 6-7, UX-4 | [UX] |
+| 3.2a OD-3 (plates flat, no wall) | X | R | R | Flat plates are part of spec problem 3; B and C may model depth (registered hit shapes stay disjoint and at least 44 pt; in an overlap the front-most body envelope selects, look-profile rule 7) | |
 | 3.3 P1 (even canvas, footprint) | P | X | D | Whole-pixel pivots remain meaningful for A. B at 128 px per unit and bilinear: no art-pixel grid (H). C: no sprite for machines | |
 | 3.3 P2 (overlay pivot floor(w/2)) | P | X | D | Same reason | |
 | 3.3 P3 (placement on whole art pixels) | P | X | X | B and C may use continuous zoom with bounds (E: R15 M4 decides); M2 keeps the integer camera for all looks | [TA] |
 | 3.4 Rule | P | P | P | Header | |
-| 3.4 Machine body overhang above the footprint top (0 px) | X | R | R | Taller bodies are the purpose of FR-022; the indicator keep-out has to be re-derived per look (E: R10 AD-7 amendment) | [UX] |
+| 3.4 Machine body overhang above the footprint top (0 px) | X | R | R | Taller bodies are the purpose of FR-022; the indicator keep-out has to be re-derived per look (E: R10 keep-out per look, PR-AD-7) | [UX] |
 | 3.4 Plate and selection-frame overhang | X | X | X | At most 12 px; changes with pitch (H) | |
 | 3.4 Overlay keep-out | X | R | R | The rows 0..33 keep-out assumes overhang 0 (E: R10 "Keep-out per look") | [UX] |
 | 3.4 Badge height above the footprint top | X | R | R | Indicator sits on the machine, off its top silhouette (E: R10) | [UX] |
-| 3.5 Lattice constraints (T456 result: 70 x 54 pitch) | R | R | R | Pitch is replaced for FR-005; spec problem 3 and the dead area (PR-01) | |
+| 3.5 Lattice constraints (T456 result: 70 x 54 pitch) | R | R | R | Pitch is replaced for FR-005; spec problem 3 and the dead area (PROB-01) | |
 
 ### 5.3 Section 5: palette v1
 
@@ -242,7 +242,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 5 Cap 48 and palette versioning | R | D | D | A: up to 96 colours (E: R04). B and C: no palette quantisation (H); needs the Art Bible v2 (E: R22) | |
 | 5 Licence (authored) | P | P | P | Provenance rule, tool pins (see 5.8) | |
 | 5 Family allowances | R | D | D | Per-family palette checks apply only to A (H) | |
-| 5 World background (camera clears to `ui_bg`; amended for F006) | R | R | R | The black void goes for authored boundary art (E: R15). Note: the scene does not clear to `ui_bg` today (PR-08) | |
+| 5 World background (camera clears to `ui_bg`; amended for F006) | R | R | R | The black void goes for authored boundary art (E: R15). Note: the scene does not clear to `ui_bg` today (PROB-08) | |
 
 ### 5.4 Section 6: rendering rules
 
@@ -254,7 +254,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 6.3 Dithering and anti-aliasing (none) | X | R | R | A: ordered dithering on large flat surfaces only (E: R04). B and C: bilinear and mips (E: R05) | [TA] |
 | 6.4 Rule | P | P | P | Header | |
 | 6.4 Running machine (6 frames at 8 fps) | X | R | R | Spec problem 6 (little sense of process). B 12 to 16 frames plus overlay parts (E: R05) | |
-| 6.4 Other machine states | X | R | R | Stopped: lights off by mask; paused: dimmed (E: R10) | [UX] |
+| 6.4 Other machine states | X | R | R | Stopped: lights off by mask; paused: dimmed (E: R10); lights-off is a secondary carrier only, the glyph is the normative carrier (UX-2, FR-027b); a static and reduced-motion naming check is required (UX-2) | [UX] |
 | 6.4 Frame 0 | P | X | X | Lights-on still for A; B and C define the still (H) | |
 | 6.4 Flash rule (at most 3 per second) | P | P | P | Safety rule; applies to composite incl. emissive and lights | [UX] |
 | 6.4 Measured at D24 | P | P | P | Evidence row: Assembler at 3 per second, requirement 2 or fewer for composites | |
@@ -268,7 +268,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 6.5 Colours per sprite | R | D | D | Follows the palette cap row | |
 | 6.5 Palette cap | R | D | D | Follows the palette cap row | |
 | 6.5 Silhouette IoU, machine bodies, any pair | P | P | P | Distinguishability of the four machines is a readability rule (E: bible 6.5 measured 0.651 and 0.672 at D24; new bodies re-measured, H) | [UX] |
-| 6.5 Cue icon | X | X | X | At least 12 x 12 art px becomes an absolute pt floor (E: R10 UX-1, plan review AD-7) | [UX] |
+| 6.5 Cue icon | X | X | X | At least 12 x 12 art px becomes an absolute pt floor (E: R10 UX-1, plan review PR-AD-7) | [UX] |
 | 6.5 Sprite layers per slot | X | X | R | At most 5 plus 1 selection; shadow, emissive and indicator parts added (E: R05, R10) | [TA] |
 | 6.5 Text in art | P | X | X | Authored bitmap digits; HD looks need a new digit form (H) | [UX] |
 | 6.5 Atlas (RGBA32, point, no mips, pages at most 512 x 512) | X | R | R | Page cap stays 1 MiB for all (E: `page-cap-astc.md`). A keeps RGBA32 point and packs 9 frames per page (E: R04). B and C use ASTC, bilinear and mips (E: R13); ASTC 1448 with mips about 1.19 MiB (derived, `page-cap-astc.md`) | [TA] |
@@ -299,7 +299,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 8.1 `F003-BADGE-RUNNING` | P | P | P | Read by absence of an indicator stays (hypothesis: R10 keeps running = animated, lights on) | [UX] |
 | 8.1 `F003-BADGE-WAITING` | X | R | R | Same state, new carrier (plated glyph at the indicator anchor; E: R10); hourglass shape carried over | [UX] |
 | 8.1 `F003-BADGE-MISSING-INPUT` | X | R | R | Same | [UX] |
-| 8.1 `F003-BADGE-STORAGE-FULL` | X | R | R | Per-machine state shown by the indicator; the depot carries store-full (E: R10 AD-7) | [UX] |
+| 8.1 `F003-BADGE-STORAGE-FULL` | X | R | R | Per-machine state shown by the indicator; the depot carries store-full (E: R10 store-full marker, F006-AD-7) | [UX] |
 | 8.1 `F003-BADGE-PAUSED` | X | R | R | Lights dimmed plus indicator (E: R10) | [UX] |
 | 8.1 `F003-BADGE-INACTIVE` | X | R | R | Same carrier change | [UX] |
 | 8.1 Running badge (owner decision R8, `intentionallyEmpty`) | P | P | P | No renderer for running stays | |
@@ -307,17 +307,17 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 8.2 Grayscale luma of the fills | P | P | P | Shape is the primary carrier, colour supplemental (FR-010, FR-028) | [UX] |
 | 8.2 Smallest pairwise CIELAB distance between the five fills | P | P | P | Fills kept (see `state_cues`) | [UX] |
 | 8.2 Blind naming of the S3 winner | P | P | P | Re-run on M2 dense captures for each look (E: R10 Evaluation) | [UX] |
-| 8.3 Salience rule (carried by the badge, not the body) | R | R | R | Direct cause of spec problem 5: indicators outweigh machinery (F006 AD-1). Salience moves toward the machine with a plated indicator at about 60 % of the badge area (H: R10, to measure in M2) | [UX] |
+| 8.3 Salience rule (carried by the badge, not the body) | R | R | R | Direct cause of spec problem 5: indicators outweigh machinery (F006-AD-1). Salience moves toward the machine with a plated indicator at about 60 % of the badge area (H: R10, to measure in M2) | [UX] |
 | 8.4 Item | P | P | P | Header | |
 | 8.4 Badge | X | R | R | 24 pt glyph floor stays (E: R10 UX-1); carrier changes | [UX] |
-| 8.4 Marker | X | R | R | Outlined and in the indicator family (E: R10 AD-1) | [UX] |
+| 8.4 Marker | X | R | R | Outlined and in the indicator family (E: R10 upgrade marker, F006-AD-1) | [UX] |
 | 8.4 Label threshold (research R06): 12 pt cap height | P | P | P | Readability rule | [UX] |
-| 8.4 Locked-plate digit (cap 15 art px) | X | X | X | Authored 3 x 5 bitmap font at D24 scale 3; density change (H) | [UX] |
+| 8.4 Locked-plate digit (cap 15 art px) | X | X | X | Authored 3 x 5 bitmap font at D24 scale 3; density change (H); the frame and digit stay fully visible under overhang (UX-4, look-profile rule 7) | [UX] |
 | 8.5 Slot condition | P | P | P | Header; a bare plate is never a state | [UX] |
 | 8.5 Empty (buildable) | P | P | P | Condition must remain legible (E: bible 8.5, S3 sets named it 9/9) | [UX] |
 | 8.5 Locked (level n) | P | P | P | Padlock and digit overlay stay | [UX] |
 | 8.5 Occupied | P | P | P | No bare occupied plate | [UX] |
-| 8.5 Selected | P | P | P | Selection frame stays; frame band check re-run (H) | [UX] |
+| 8.5 Selected | P | P | P | Selection frame stays; frame band check re-run (H); the frame stays fully visible under overhang (UX-4, look-profile rule 7) | [UX] |
 | 8.6 Markers (boosted, Overdrive) | X | R | R | Markers join the indicator family; blind naming blocking (E: bible 8.6) | [UX] |
 
 ### 5.7 Section 10: crisp rendering and shimmer
@@ -327,7 +327,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 | 10 Check | P | P | P | Header | |
 | 10 Horizontal runs | P | D | D | Run-length test is for whole-pixel art. B and C use bilinear (E: R05); replace by a sharpness metric (H) | [TA] |
 | 10 Vertical edges on the grid | P | D | D | Same | [TA] |
-| 10 Shimmer under pan | P | X | X | Still required, defined differently for HD and meshes (H); F006 left it unmeasured on the device (F006 AD-7) | [TA] |
+| 10 Shimmer under pan | P | X | X | Still required, defined differently for HD and meshes (H); F006 left it unmeasured on the device (F006-AD-7) | [TA] |
 | 10 Fallback frames | P | P | P | FR-024 fails closed; no fallback frames | |
 
 ### 5.8 Sections 14 and 16: tool pins and versioning
@@ -336,7 +336,7 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 |---|---|---|---|---|---|
 | 14 Tool | P | P | P | Header | |
 | 14 Blender (5.2.1 LTS) | P | P | P | Pin carried by the plan (E: plan "Primary Dependencies") | [TA] |
-| 14 Rig (`rig-v2.blend`) | X | R | X | B derives `rig-v3` (E: R05). A re-parameterises (E: R04). C reuses B's models (E: R06) | [TA] |
+| 14 Rig (`rig-v2.blend`) | X | R | X | B derives `rig-v3` (E: R05); `rig-v3.blend` is already in the repo from T613 (`41fa0fda`, `0633eb26`). A re-parameterises (E: R04). C reuses B's models (E: R06) | [TA] |
 | 14 Python | P | P | P | `tools/art-pipeline/pyproject.toml` | |
 | 14 Pillow | P | P | P | Same | |
 | 14 pytest | P | P | P | Same | |
@@ -357,22 +357,22 @@ Evidence basis in the reason column: `E:` cites a record, `H:` is a hypothesis (
 
 Ranked by the Art Director's judgment of the gap to the F007 goal (readable, richer, larger machines; no void; see `spec.md` US1 and SC-004, SC-006). The ranking is an opinion; every entry's evidence is a capture, a measurement or a record.
 
-Two ID families are used. `F006-AD-n` is the F006 final-acceptance carry named in `spec.md` problems 1 and 5 ([`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) lines 339-347). `PR-AD-n` is the F007 plan review finding of the same number ([`plan-reviews.md`](plan-reviews.md) lines 52-58), which concerns the comparison method, not the F006 look. Both families are requested by R03; they have different meanings and are kept apart.
+Two ID families are used. `F006-AD-n` is the F006 final-acceptance carry named in `spec.md` problems 1 and 5 ([`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) lines 339-347). `PR-AD-n` is the F007 plan review finding of the same number ([`plan-reviews.md`](plan-reviews.md) lines 52-58), which concerns the comparison method, not the F006 look. Both families are requested by R03; they have different meanings and are kept apart. Every AD-n in this file is prefixed `F006-AD-n` or `PR-AD-n`, and the problem ranks `PROB-nn` are unrelated to `PR-AD-n`.
 
 | Rank | ID | Problem | Evidence | Tag |
 |---|---|---|---|---|
-| 1 | PR-01 (spec problem 1, `F006-AD-4`) | Large unused screen areas and a hard deck edge against the void. Portrait emulator: dead-area share 0.4236; the deck spans roughly the middle half of the screen height with near-black above and below. Other classes 0.044 to 0.153. Owner decision in F006: art task after P4 | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (void shown in key green), [`F006-same-emuP-t100-dense.json`](comparison/F006/F006-same-emuP-t100-dense.json), [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`j-tablet-G12.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/j-tablet-G12.png), [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row AD-4, [`baseline-metrics.json`](comparison/F006/baseline-metrics.json) | |
-| 2 | PR-02 (spec problem 2) | Machines read as small icons: median body area 4,111.5 px on `emuP` dense (0.16 % of the screen), 1,852 px on 720x1280, 509.5 px on 640x360. All four machines share one plate, one height band and a three-tone ramp | [`F006-same-emuP-t100-dense-bodymask.png`](comparison/F006/F006-same-emuP-t100-dense-bodymask.png), [`F006-same-phoneP-card-t100-dense-bodymask.png`](comparison/F006/F006-same-phoneP-card-t100-dense-bodymask.png), [`F006-same-phoneL640-t100-dense-bodymask.png`](comparison/F006/F006-same-phoneL640-t100-dense-bodymask.png), per-cell JSON `medianMachineAreaPx`; bible 3.2 | [UX] |
-| 3 | PR-03 (spec problem 5, `F006-AD-1`) | Indicators outweigh machinery. The white upgrade chevrons above 12 locations are the highest-contrast shapes in the 12-machine capture. The reused `F003-UI-ICON-UPGRADE` glyph has no `ink_0` outline and no Art Bible entry; its contrast against `plate_2`, `steel_2`, `copper_2` and `steel_3` is 2.6, 2.8, 2.6 and 1.5 (the F006 record), against 3:1 required, and whether those tones lie under it is unproven | [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (red, amber and white badges against small bodies), [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row AD-1 | [UX] |
-| 4 | PR-04 (spec problem 3) | A grid of identical diamond plates in a rectangular lattice with straight dashed trunks to one depot; few props; no height or depth. The deck reads as a table, the wall below the lattice as a separate object | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png), [`F006-same-tabL-t100-dense.png`](comparison/F006/F006-same-tabL-t100-dense.png), [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) rows AD-3 and AD-4, bible 3.5 and 21.4 | |
-| 5 | PR-05 (spec problem 4) | Flat materials and flat light: one tone per face, no gradients, no AO, no cast shadows, palette cap 48; steel, copper and concrete barely differ | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (compare the steel plates and the grey floor), bible 2.1, 6.2, 6.3, 6.5, 5 | |
-| 6 | PR-06 (spec problem 6) | Little sense of process: 6-frame loops at 8 fps inside the body silhouette; no part moves in a way that explains the machine's job | bible 6.4 (loop rule), [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (frame 0 stills; motion not visible in a still, so the claim rests on the rule and on the spec) | |
-| 7 | PR-07 (`F006-AD-7`) | The store-full marker draws the 24 px storage icon at 22 px (0.917x, not an integer): shimmer on pan or zoom was not testable by adb and is unmeasured; the crispness metric excludes the marker band | [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row AD-7, [`c04-shortage-marker-tap.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/c04-shortage-marker-tap.png) | [UX] |
-| 8 | PR-08 (new observation of this audit) | The world camera clears to about `#090C0E` in the scene, not to `ui_bg` `#1b1f2a` as the Art Bible states; the void is therefore darker than the documented backing. No runtime writer of the colour was found by grep, so this is a scene-versus-document mismatch, not a rendering defect | `Assets/IdleFactory/Scenes/CoreGameFoundation.unity` lines 296-297, bible section 5 "World background" and section 11 background seam note, [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png) | [TA] |
-| 9 | PR-09 (T604) | Layered flat sprites cost overdraw: factory floor reads 6 to 9 layers, mean 1.65 per screen pixel, max 15 (Editor proxy only; PowerVR HSR will shade fewer opaque fragments, not measured). Not a visual defect now, but a constraint that new art with more layers per location must be measured against | [`baseline-device/overdraw/overdraw-falsecolour.png`](baseline-device/overdraw/overdraw-falsecolour.png), [`baseline-device/overdraw/world-plain.png`](baseline-device/overdraw/world-plain.png), [`baseline-device.md`](baseline-device.md) 3.3 | [TA] |
-| 10 | PR-AD-7 (plan review AD-7) | Risk to the indicator design: the F004 overlay keep-out assumes zero machine overhang; taller bodies break it, and the relative-size rule needs an absolute pt floor. Addressed by R10 (UX-1, per-look keep-out, dense-cluster test); open until M2 measures it | [`plan-reviews.md`](plan-reviews.md) line 58, `research.md` R10, [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (badge band over the neighbour row today) | [UX] |
-| 11 | PR-AD-1 (plan review AD-1) | Risk to the comparison: direction C is under-defined and weaker than B by construction; amended with a fair C brief (toon ramp, contact-shadow blob, capped lamp lights) and a rule to separate model flaws from rendering flaws. The audit dispositions for C therefore rest on hypotheses (R06) | [`plan-reviews.md`](plan-reviews.md) line 52, `research.md` R06 | |
-| 12 | PR-AD-4 (plan review AD-4) | Risk to the rubric: an anchor of "F006-like" would be circular. Amended: anchors are per-dimension reference criteria and F006 is scored, not used as an anchor. The T603 captures are scored, not used as anchors | [`plan-reviews.md`](plan-reviews.md) line 55, `research.md` R18, [`comparison/F006/`](comparison/F006/) | |
+| 1 | PROB-01 (spec problem 1, `F006-AD-4`) | Large unused screen areas and a hard deck edge against the void. Portrait emulator: dead-area share 0.4236; the deck spans about 47 % of the screen height, with near-black bands of about 22 % above and about 20 % below (spec: 22 % / 18 %; read from the capture, not metered). Other classes 0.044 to 0.153. Owner decision in F006: art task after P4 | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (void shown in key green), [`F006-same-emuP-t100-dense.json`](comparison/F006/F006-same-emuP-t100-dense.json), [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`j-tablet-G12.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/j-tablet-G12.png), [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row F006-AD-4, [`baseline-metrics.json`](comparison/F006/baseline-metrics.json) | |
+| 2 | PROB-02 (spec problem 2) | Machines read as small icons: median body area 4,111.5 px on `emuP` dense (0.16 % of the screen), 1,852 px on 720x1280, 509.5 px on 640x360. All four machines share one plate, one height band and a three-tone ramp | [`F006-same-emuP-t100-dense-bodymask.png`](comparison/F006/F006-same-emuP-t100-dense-bodymask.png), [`F006-same-phoneP-card-t100-dense-bodymask.png`](comparison/F006/F006-same-phoneP-card-t100-dense-bodymask.png), [`F006-same-phoneL640-t100-dense-bodymask.png`](comparison/F006/F006-same-phoneL640-t100-dense-bodymask.png), per-cell JSON `medianMachineAreaPx`; bible 3.2 | [UX] |
+| 3 | PROB-03 (spec problem 5, `F006-AD-1`) | Indicators outweigh machinery. The white upgrade chevrons above 12 locations are the highest-contrast shapes in the 12-machine capture. The reused `F003-UI-ICON-UPGRADE` glyph has no `ink_0` outline and no Art Bible entry; its contrast against `plate_2`, `steel_2`, `copper_2` and `steel_3` is 2.6, 2.8, 2.6 and 1.55 (the F006 record, `final-acceptance.md` line 341; `plate_1` at 4.1 passes), against 3:1 required, and whether those tones lie under it is unproven | [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png), [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (2 chevrons, 1 white pause badge, 2 red and 2 amber badges; chevrons per location are only in `f01-grid12`). The F006 captures are frozen and reduced-motion (JSON notes `markersHidden=true`, `reducedMotion=on`, `timeScale=0`), so they cannot show running or stopped motion or lights-off; this bounds the FR-027 readability evidence, [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row F006-AD-1 | [UX] |
+| 4 | PROB-04 (spec problem 3) | A grid of identical diamond plates in a rectangular lattice with straight dashed trunks to one depot; few props; no height or depth. The deck reads as a table, the wall below the lattice as a separate object | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png), [`F006-same-tabL-t100-dense.png`](comparison/F006/F006-same-tabL-t100-dense.png), [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) rows F006-AD-3 and F006-AD-4, bible 3.5 and 21.4 | |
+| 5 | PROB-05 (spec problem 4) | Flat materials and flat light: one tone per face, no gradients, no AO, no cast shadows, palette cap 48; steel, copper and concrete barely differ | [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (compare the steel plates and the grey floor), bible 2.1, 6.2, 6.3, 6.5, 5 | |
+| 6 | PROB-06 (spec problem 6) | Little sense of process: 6-frame loops at 8 fps inside the body silhouette; no part moves in a way that explains the machine's job | bible 6.4 (loop rule), [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (frame 0 stills; motion not visible in a still, so the claim rests on the rule and on the spec) | |
+| 7 | PROB-07 (`F006-AD-7`) | The store-full marker draws the 24 px storage icon at 22 px (0.917x, not an integer): shimmer on pan or zoom was not testable by adb and is unmeasured; the crispness metric excludes the marker band | [`final-acceptance.md`](../../006-world-first-factory-experience/reviews/final-acceptance.md) row F006-AD-7, [`c04-shortage-marker-tap.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/c04-shortage-marker-tap.png) | [UX] |
+| 8 | PROB-08 (new observation of this audit) | The world camera clears to about `#090C0E` in the scene, not to `ui_bg` `#1b1f2a` as the Art Bible states; the void is therefore darker than the documented backing. No runtime writer of the colour was found by grep, so this is a scene-versus-document mismatch, not a rendering defect | `Assets/IdleFactory/Scenes/CoreGameFoundation.unity` lines 296-297, bible section 5 "World background" and section 11 background seam note, [`f01-grid12-p100.png`](../../006-world-first-factory-experience/reviews/uiux-f006-final/f01-grid12-p100.png) | [TA] |
+| 9 | PROB-09 (T604) | Layered flat sprites cost overdraw: factory floor reads 6 to 9 layers, mean 1.65 per screen pixel, max 15 (Editor proxy only; PowerVR HSR will shade fewer opaque fragments, not measured). Not a visual defect now, but a constraint that new art with more layers per location must be measured against | [`baseline-device/overdraw/overdraw-falsecolour.png`](baseline-device/overdraw/overdraw-falsecolour.png), [`baseline-device/overdraw/world-plain.png`](baseline-device/overdraw/world-plain.png), [`baseline-device.md`](baseline-device.md) 3.3 | [TA] |
+| 10 | PR-AD-7 (plan review PR-AD-7) | Risk to the indicator design: the F004 overlay keep-out assumes zero machine overhang; taller bodies break it, and the relative-size rule needs an absolute pt floor. Addressed by R10 (UX-1, per-look keep-out, dense-cluster test); open until M2 measures it | [`plan-reviews.md`](plan-reviews.md) line 58, `research.md` R10, [`F006-same-emuP-t100-dense.png`](comparison/F006/F006-same-emuP-t100-dense.png) (badge band over the trunk lane between rows today) | [UX] |
+| 11 | PR-AD-1 (plan review PR-AD-1) | Risk to the comparison: direction C is under-defined and weaker than B by construction; amended with a fair C brief (toon ramp, contact-shadow blob, capped lamp lights) and a rule to separate model flaws from rendering flaws. The audit dispositions for C therefore rest on hypotheses (R06) | [`plan-reviews.md`](plan-reviews.md) line 52, `research.md` R06 | |
+| 12 | PR-AD-4 (plan review PR-AD-4) | Risk to the rubric: an anchor of "F006-like" would be circular. Amended: anchors are per-dimension reference criteria and F006 is scored, not used as an anchor. The T603 captures are scored, not used as anchors | [`plan-reviews.md`](plan-reviews.md) line 55, `research.md` R18, [`comparison/F006/`](comparison/F006/) | |
 
 ### 6.1 Evidence limits of the baseline (not visual problems)
 
@@ -395,9 +395,9 @@ Run before the commit (the commands are in the commit report). Result recorded a
 
 ## Co-signatures
 
-Pending. The author (Art Director) does not approve this document. Each co-signer reviews only the rows tagged for them and returns findings in a separate session.
+The author (Art Director) does not approve this document. Each co-signer reviews only the rows tagged for them and returns findings in a separate session.
 
 | Role | Rows to check | Verdict | Session and date |
 |---|---|---|---|
-| Technical Artist | Section 2 (render inventory), section 3 (asset inventory), the `[TA]` rows of sections 4 and 5 (budgets 6 to 8 and 11, texture and atlas rules, shading and filtering, crispness, tool pins), PR-08, PR-09, L-E5 | PENDING | not yet reviewed |
-| UI/UX Reviewer | The `[UX]` rows of section 5 (state readability, section 8 cue model, markers, flash and reduced motion, hit shape, resource and UI rows), PR-02, PR-03, PR-07, PR-AD-7, touch and readability dispositions | PENDING | not yet reviewed |
+| Technical Artist | Section 2 (render inventory), section 3 (asset inventory), the `[TA]` rows of sections 4 and 5 (budgets 6 to 8 and 11, texture and atlas rules, shading and filtering, crispness, tool pins), PROB-08, PROB-09, L-E5 | Signed with corrections, 2026-11-29, corrections applied in the commit that follows 8fb8e3ac (C1 to C6) | Technical Artist session, 2026-11-29 |
+| UI/UX Reviewer | The `[UX]` rows of section 5 (state readability, section 8 cue model, markers, flash and reduced motion, hit shape, resource and UI rows), PROB-02, PROB-03, PROB-07, PR-AD-7, touch and readability dispositions | Signed with corrections, 2026-11-29, corrections applied in the commit that follows 8fb8e3ac (U1 to U10) | UI/UX Reviewer session, 2026-11-29 |
