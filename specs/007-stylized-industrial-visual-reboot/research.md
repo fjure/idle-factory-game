@@ -115,7 +115,7 @@ The physical-device baseline (R16) is part of M1.
 | Shadow, 1 still per machine, R8 | 0.58 M | 0.58 MB (R8) | — |
 | Total with mips (+33 %) | | **≈ 10.4 MB** | ≈ 88 MB |
 
-M2 adds the depot, the environment and one stage-1 machine, for roughly 13–16 MB. M5 with 2–3 stages per machine lands at roughly 25–30 MB.
+M2 adds the depot, the environment and one stage-1 machine, for roughly 13–16 MB. M5 with 2–3 stages per machine lands at roughly 25–30 MB. With 4 looks (OD7-16) this holds only if the stages are part layers on one animated base loop; a full loop per stage adds about 6–7 pages per stage (Art Director review 2026-11-29, to be measured in M2).
 
 Levers, each to be measured in M2:
 
@@ -333,7 +333,7 @@ The M3 decision fixes the production pitch and arrangement.
 
 **Decision.**
 
-- Each machine type has 3 stages (0–2; refined by O-3), selected by `level ≥ threshold`. The thresholds live in an authored presentation asset (`MachineBuildOutStages`), keyed by machine definition id.
+- Each machine type has 4 stages (0–3; refined by O-3 and OD7-16), selected by `level ≥ threshold`. The thresholds live in an authored presentation asset (`MachineBuildOutStages`), keyed by machine definition id.
 - Threshold values come from the existing level data. Defaults are proposed by Game Systems/Economy (Low tier), for example the levels at which a machine's batch factor or rate tier changes, if such breakpoints exist in content. The proposal is reviewed for "no pacing change".
 - The stage is a pure function of `(definition id, level)`. It is not persisted and not part of the simulation.
 - The art adds parts on a fixed base silhouette, so the hit area and indicator anchor stay stable across stages. Silhouette identity across types is checked for every stage (SC-003).
@@ -343,7 +343,7 @@ The M3 decision fixes the production pitch and arrangement.
 
 - **Fixture (GS-3).** The M2 stage-1 fixture uses a level that a real player can reach.
 - **Owner decision O-3 (hybrid, 2026-11-27).**
-  - **Levels.** Build-out stages 0–2 use thresholds 10 and 25 (Game Systems may move the second threshold to 50) from the existing speed milestones (`Assets/IdleFactory/Content/Iron/iron-factory-content.json`, `milestones`). They follow the current level and drop back with prestige.
+  - **Levels.** Build-out stages use thresholds 10 and 25 (extended to 10, 25 and 50 by OD7-16, 2026-11-29: one stage per reachable speed milestone, stage 3 fully built, level 100 unreachable before prestige) from the existing speed milestones (`Assets/IdleFactory/Content/Iron/iron-factory-content.json`, `milestones`). They follow the current level and drop back with prestige.
   - **Prestige.** A **facility finish tier** comes from `PrestigeCount`, which is already persisted in the permanent state (`Core/Run/Application/PrestigeThreshold.cs:10`). It has 2–4 steps, for example at 1, 3 and 6 prestiges (to be confirmed by Game Systems). It survives resets and shows refined materials and paint, trim and structure on machines, and more site and depot build-out, within the World Bible rules.
   - **Combination.** Both functions combine orthogonally (stage × tier). Asset growth is limited because tiers act mostly through material, trim overlays and site props, not full re-renders per combination. This is a hypothesis; the M2 memory figure includes it.
   - **No reward.** Neither function creates a value, currency or unlock.

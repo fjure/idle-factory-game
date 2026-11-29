@@ -55,7 +55,7 @@ Defined in [contracts/look-profile.md](./contracts/look-profile.md).
 | Field | Rule |
 |---|---|
 | `machineDefinitionId` | Existing content id. No new ids. |
-| `look`, `stage` | Profile id; stage 0–2. |
+| `look`, `stage` | Profile id; stage 0–3 (OD7-16). |
 | `canvas`, `pivot` | In art px. The pivot is a whole art px for A. |
 | `footprint` | Visual footprint; may exceed the location cell (FR-005, FR-026). |
 | `hitShape` | Unchanged per location. It is owned by the layout, not by the art. The check is that the hit shape does not change with the art. |
@@ -78,7 +78,7 @@ Defined in [contracts/look-profile.md](./contracts/look-profile.md).
 | Field | Rule |
 |---|---|
 | `machineDefinitionId` | Existing id. |
-| `thresholds[]` | Exactly 2 ascending machine levels (default 10 and 25; the second may move to 50 after Game Systems review), giving stages 0–2 (R11, FR-027a). |
+| `thresholds[]` | Exactly 3 ascending machine levels (default 10, 25 and 50, the reachable speed milestones), giving stages 0–3 (R11, FR-027a, OD7-16). A feature that makes a further milestone reachable raises the count. |
 
 `stage(level) = count(thresholds where level ≥ t)`. The function is pure, total for level ≥ 1, and never persisted.
 
