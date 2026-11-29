@@ -1,0 +1,7 @@
+         1795977985.486  5050  5072 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: -2, quality: -1
+         1795977985.571  5050  5072 D Unity   : Renderer: ANGLE (Imagination Technologies, Vulkan 1.4.317 (PowerVR C-Series CXTP-48-1536 MC1 (0x70061042)), PowerVR C-Series Vulkan Driver-1.662.3024)
+         1795977985.571  5050  5072 D Unity   : Version:  OpenGL ES 3.2 (ANGLE 2.1 git hash: 8d8796935e4faeaf19e67ac0a5949e71a5252e7f)
+         1795977985.572  5050  5072 D Unity   : OPENGL LOG: Creating OpenGL ES 3.2 graphics device ; Context level  <OpenGL ES 3.2> ; Context handle -284916864
+         1795977985.665  5050  5072 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: -1, quality: 2
+         1795977985.690  5050  5072 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: 0, quality: 2
+         1795977987.814  5050  5072 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: 0, quality: 2

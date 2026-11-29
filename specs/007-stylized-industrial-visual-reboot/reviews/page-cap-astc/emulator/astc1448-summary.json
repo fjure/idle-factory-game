@@ -1,0 +1,32 @@
+﻿[
+    {
+        "Variant":  "astc1448",
+        "Run":  1,
+        "AmStartTotalMs":  1377,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  1.53,
+        "GateS":  5.43,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "astc1448",
+        "Run":  2,
+        "AmStartTotalMs":  985,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  1.18,
+        "GateS":  4.86,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "astc1448",
+        "Run":  3,
+        "AmStartTotalMs":  1077,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  1.26,
+        "GateS":  5.03,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    }
+]
