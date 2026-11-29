@@ -54,9 +54,17 @@ The pacing is a flat 60 Hz: the p95 bucket is the 16 ms bucket (a 16.67 ms inter
 
 GPU frequency stayed at 460 MHz in the 60 s traces. The producing factory costs about 0.15 ms more GPU time per frame than an empty run. Limits: this is driver-attributed GPU busy time for the app, not a per-pass or per-draw trace, and the bins are not frame boundaries. GPU counter data sources (`gpu.counters`, render stages) do not exist on this device's Perfetto (only `gpu_work_period` and `gpu_mem`), so a finer breakdown was not possible.
 
-### 3.3 Overdraw (PERF-1): **not measured**
+### 3.3 Overdraw (PERF-1): **not measured. AGI 3.3.3 does not support GPU counters on this device**
 
-Attempted: Perfetto data sources on the device (`perfetto --query-raw`) offer no GPU counter producer, so no pixels-drawn counter exists; AGI, RenderDoc and PVRTune are not installed; Unity's overdraw view is an Editor-only mode that needs Editor code outside this task's write scope (no production code, scenes or Assets edits). No number is given and none is estimated. Follow-up for the owner: an Editor/Frame Debugger overdraw capture of W005-L (or W007-D at M2 Play Mode) as a labelled non-device proxy, or installing a PowerVR capture tool.
+Attempt 1 (first pass): Perfetto data sources on the device (`perfetto --query-raw`) list no GPU counter producer (only `gpu_work_period` and `gpu_mem`); Unity's overdraw view is an Editor-only mode that needs Editor code outside this task's write scope. No number or estimate was given.
+
+Attempt 2 (owner decision, Android GPU Inspector 3.3.3 from `%LOCALAPPDATA%\idle-factory-toolsgi-3.3.3gi\`, not in the repo):
+- `gapit validate_gpu_profiling -serial adb-69220DLKX003DQ-c9I7Bf._adb-tls-connect._tcp` (the phone's mDNS serial; the IP:port entry had dropped). The first call could not install `gapid-arm64-v8a.apk` itself (`adb install` exit 1; `overdraw/gapit-validate-gpu-profiling` attempt 1); installing the same APK with `adb install -r -d` succeeded and the validator then ran. Run twice more with the screen awake. Both runs gave the same verdict.
+- **Verdict (exit 1): "Device validation failed: Passed 0 checks out of 62, expected to pass 1 check(s)."** The validator identified the GPU as the PowerVR counter set (counter ids `0x1407540e0`) but the trace holds only a subset: 48 expected counters missing, 14 present with 0 samples ("Expected 100 number of samples ... but got: 0"). Missing include `Fragments`, `Fragment Shader Load`, `Fragment Active`, `Triangles In`, `HSR Efficiency`, `GPU Utilization`, `GPU Clock Speed`; present but empty include `ISP Pixel Load`, `ISP Throughput`, `USC Active`, `USC Occupancy`. Full output: `baseline-device/overdraw/gapit-validate-gpu-profiling.txt`.
+- Consequence: no fragment or pixel counter exists on this device/driver (Pixel 11 Pro, Android 17, PowerVR driver 25.3), so no AGI system-profiler capture was taken and no overdraw formula (fragments per frame / 1080 x 2410) can be evaluated. The AGI frame profiler is Vulkan-only and the app is GLES on ANGLE, so it does not apply either.
+- Cleanup: the AGI agent package `com.google.android.gapid.arm64v8a` (the only AGI package installed) was uninstalled from the phone and verified absent. No phone setting was changed for this attempt (originals in `overdraw/phone-original-agi.txt`: `low_power` 0, brightness 6, mode 1, refresh unset; unchanged afterwards).
+
+Open for the owner: a waiver for the device overdraw number, or a Windows/Editor overdraw proxy (a different measurement, not done here).
 
 ### 3.4 PSS (method: `dumpsys meminfo` TOTAL PSS after the capture window, outside it, because it forces a GC)
 
@@ -97,7 +105,7 @@ Median 3.62 s. Source: `coldload-protocol.txt`.
 | 9 | 3167 | 1 | 16 / 16 ms | 2 | 1 |
 | 10 | 3501 | 0 | 16 / 16 ms | 0 | 0 |
 
-- **Open observation.** The ten windows hold 32,014 frames against about 35,000 at 60 Hz; minute 2 has 1,651. Frame counts below 3,500 mean the layer presented nothing for part of those windows. The cause is not identified (thermal status stayed 0 and the pid did not change, so it is not a throttle or a crash; display timeout or dimming between my 60 s wake keys is the likely candidate but was not recorded). The pacing figures above describe the delivered frames only. Treat minutes 2, 3, 5 and 9 as degraded evidence, not as a stability finding, and re-run if the sustained number matters for a decision.
+- **Open observation.** The ten windows hold 32,014 frames against about 35,000 at 60 Hz; minute 2 has 1,651. Frame counts below 3,500 mean the layer presented nothing for part of those windows. The cause is not identified (thermal status stayed 0 and the pid did not change, so it is not a throttle or a crash; display timeout or dimming between my 60 s wake keys is the likely candidate but was not recorded). The pacing figures above describe the delivered frames only. Treat minutes 2, 3, 5 and 9 as degraded evidence, not as a stability finding. **Owner decision (2026-11-29): caveat only, no re-run.** Those four minutes lost about 8 % of the expected frames in total (the likely cause is a screen timeout); every statement in this record that the sustained run is within budget excludes minutes 2, 3, 5 and 9.
 - **Thermal.** Thermal status 0 at every sample, start and end. Skin 32.8 C at the start, 34.0 C at the end; battery 30.2 to 31.7 C; BIG/MID 31 to 37 C; GPU 31 to 33 C; battery 90 % to 89 %. GPU frequency mostly 460 MHz, with short bursts at 825 MHz (926 of about 69,000 frequency events) in the 600 s trace. Same process at the end.
 - **GPU.** 600 s trace: GPU busy 10.6 %, mean 1.76 ms per 16.667 ms bin, p95 2.56 ms, p99 3.74 ms, max 5.22 ms (`sustained/sustained-gpu.json`).
 
@@ -119,7 +127,7 @@ Playable first frame on the emulator: 5.55 to 6.76 s (ResumeAndReconcile 804 to 
 | Budget | Phone reading | Status |
 |---|---|---|
 | Present-interval p95 19 ms | 16 ms bucket (16.67 ms), 4 of 4 ABAB runs | within |
-| Intervals >= 50 ms | 0 in ABAB; 2 in 10 sustained minutes (minutes 3 and 9, both also with fewer frames, see 3.6) | within in ABAB; see 3.6 |
+| Intervals >= 50 ms | 0 in ABAB; sustained: 0 in minutes 1, 4, 6, 7, 8, 10 (the minutes counted), 1 each in minutes 3 and 9 | within budget for the ABAB runs and sustained minutes 1, 4, 6, 7, 8, 10; **the statement excludes the degraded sustained minutes 2, 3, 5 and 9** (about 8 % of the frames missing, likely a screen timeout; owner accepted a caveat, no re-run) |
 | Emulator FPS 60 | n/a for the phone; emulator 61.4 this session | informational |
 | World-art texture 8 MB, atlas page 1 MiB, SetPass, variants, APK 150 MB | not re-measured here (build-time and player figures are in the F006 B4b record; APK 46.8 MB) | carried from F006 |
 | Steady-state allocations 0 | not measured on the device | open |
@@ -130,9 +138,13 @@ Originals read at resume (`phone-settings-original.txt`): `low_power` 0, brightn
 
 ## 7. Risks and open items
 
-- Overdraw is not measured (3.3).
+- Overdraw is not measured; AGI 3.3.3 validation failed on this device (3.3). Waiver or Windows proxy is the owner's call.
 - Sustained run has frame-count gaps and ran on battery (3.6, section 2).
 - Percentiles are 1 ms bucket lower bounds; the true p95 of a 16.67 ms interval is 16.67 ms.
 - Cold load is a process start with a warm page cache, not a reboot.
 - Steady-state allocation and SetPass were not measured on the device.
 - Numbers are one device, one session, dev build; release spot check (R16) is not part of T604.
+
+## 8. Lease windows
+
+All phone, AGI and emulator work ran under the `unity,emulator,gpu` leases held by owner `issue-801` (the parent releases them). Status at the end of the AGI attempt: held since 2026-11-29T15:01:51Z (latest renewal), expiring 2026-11-29T21:33:42Z. The phone windows and the emulator window never overlapped: the emulator control ran after the sustained phone run with the phone idle (no phone adb call), and the AGI validation ran afterwards with the emulator stopped. Per-run device epochs are in the protocol files (`abab-protocol.txt`, `sustained/sustained-protocol.txt`, `emulator/abab-protocol.txt`).

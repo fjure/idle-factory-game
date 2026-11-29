@@ -1,0 +1,31 @@
+19:14:32.208 I: <gapit> Exec: C:\Users\Domenik\AppData\Local\idle-factory-tools\agi-3.3.3\agi\gapis.exe --enable-local-files --idle-timeout 1m --log-level Info --log-style brief --gapis-auth-token 11Cu9ezX
+19:14:32.413 I: <gapis.exe> 19:14:32.359 W: <gapis> FUCHSIA_FFX_PATH is not set, disabling Fuchsia device monitoring.
+19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> Adding new device
+19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> New scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8
+19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> New trace scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8 DESKTOP-P15P0HA
+19:14:32.629 I: <gapis.exe> 
+19:14:32.629 I: <gapis.exe> Bound on port '61148'
+19:14:32.629 I: <gapis.exe> 19:14:32.629 I: <gapis> Starting grpc server
+19:14:33.571 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Examining gapid.apk on host...
+19:14:33.574 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Looking for gapid.apk...
+19:14:33.673 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Installing gapid.apk...
+19:14:51.931 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Installing gapid.apk
+   Cause: Process returned error
+   Cause: exit status 1
+19:14:51.931 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Examining gapid.apk on host...
+19:14:51.934 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Looking for gapid.apk...
+19:14:51.979 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Installing gapid.apk...
+19:14:57.633 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Installing gapid.apk
+   Cause: Process returned error
+   Cause: exit status 1
+19:14:57.633 W: <gapis> Couldn't find gapid.apk for device. Error: Unable to install AGI's APK
+19:15:02.329 I: <gapis> Adding new device
+19:15:02.329 I: <gapis> Adding new device
+19:15:02.330 I: <gapis> New scheduler for device: 00ec4915a8629fdf2642e99916cd6e3d12c81b18
+19:15:02.330 I: <gapis> New trace scheduler for device: 00ec4915a8629fdf2642e99916cd6e3d12c81b18 grizzly
+-- Device 0: 00ec4915a8629fdf2642e99916cd6e3d12c81b18 --
+19:15:02.333 I: [ValidateDevice] <gapis> Validating device () with (GENERIC) validator
+Failed to start device validation: Internal error: Package com.google.android.gapid.arm64v8a not found.
+   Cause: Internal error: Package com.google.android.gapid.arm64v8a not found.
+19:15:03.485 E: <gapit> Main failed
+Error: Some device failed validation
