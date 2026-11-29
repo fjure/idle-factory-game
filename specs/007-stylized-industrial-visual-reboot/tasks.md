@@ -297,7 +297,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - `scripts/test-art-pipeline.ps1` exits 0.
 
   **Resources**: unity, emulator. **Covers**: FR-006, FR-011, FR-011a, FR-012, FR-013; SC-003, SC-004, SC-006; QA-8, QA-9.
-- [ ] T604 [P] [US1] Performance Engineer (Test/QA lens; Medium), after T601 and T602. Pixel baseline of the F006 look under the device protocol from research R16 (cool-down start, fixed refresh rate, charging state, brightness, Game Mode, battery saver off; ABAB order):
+- [X] T604 [P] [US1] Performance Engineer (Test/QA lens; Medium), after T601 and T602. Pixel baseline of the F006 look under the device protocol from research R16 (cool-down start, fixed refresh rate, charging state, brightness, Game Mode, battery saver off; ABAB order):
   - frame pacing (p95, p99, intervals ≥ 33 ms and ≥ 50 ms);
   - GPU frame time;
   - one overdraw capture;
@@ -418,7 +418,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - **Validation**: `scripts/test-art-pipeline.ps1` exits 0. A re-render of the reference asset reproduces within tolerance.
   - **Resources**: unity, gpu.
   - **Covers**: FR-019, FR-034; R05, R14; TA-4 to TA-8, AD-9, AD-10.
-- [ ] T614 [P] Performance Engineer with Technical Artist (Test/QA lens; Medium), after T601 and T613. ASTC page-cap sweep per research R13 and its amendment:
+- [X] T614 [P] Performance Engineer with Technical Artist (Test/QA lens; Medium), after T601 and T613. ASTC page-cap sweep per research R13 and its amendment:
   - an isolated dev APK with test atlases;
   - byte-matched ASTC 6×6 pages of 1448² (≈ 0.9 MiB) and 2048² (≈ 1.8 MiB), plus a texel-matched RGBA32 versus ASTC control;
   - 3 cold loads each on the **Pixel** (authoritative) and on the emulator, reporting the maximum, with the `isLoading` gate;
