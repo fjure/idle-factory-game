@@ -4,8 +4,8 @@
 **Author lens**: Art Director (author), World Designer lens. The Art Director reviews independently in another session; the author does not review this brief.
 **Task**: T616, Issue #812. **Covers**: FR-007, FR-008, FR-020, FR-021; AD-3, TA-9 (`reviews/plan-reviews.md`).
 **Governing inputs**: research R04 and its amendment, R13, R10; `reviews/audit-f007.md` section 5 (dispositions for A, including 5.9); `docs/world/world-bible-v0.3.md` (WB) sections 9 to 14; `contracts/art-pipeline-v2.md`; `contracts/look-profile.md`; `docs/art/F004-art-bible-v1.md` (F004 AB).
-**World Bible state**: WB v0.3 owner approval (OD7-10) is PENDING. This brief is written against its text; captures are not scored until it is approved.
-**Provenance**: when assets are produced later, `artBibleVersion: "none (prototype brief)"`, `look: A` (profile `F007-A`), `artDirectionBrief: specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md`. Assets go only to `art-source/f007/prototype/A/` and `Assets/IdleFactory/Art/F007/Prototype/A/`.
+**World Bible state**: WB v0.3 was approved by the owner on 2026-11-29 (OD7-10, recorded in the batch closeout). This brief is written against its text.
+**Provenance**: when assets are produced later, `artBibleVersion: "none (prototype brief)"`, `look: F007-A`, `artDirectionBrief: specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md`. Assets go only to `art-source/f007/prototype/A/` and `Assets/IdleFactory/Art/F007/Prototype/A/`.
 **Not in scope here**: the state indicators. Indicator glyphs, anchors and the plated-glyph carrier are look-independent (R10, `contracts/look-profile.md`, T611) and are not redesigned by this brief. A only has to leave their keep-out clear (section 9).
 
 ## 1. Intent
@@ -103,11 +103,24 @@ The noise limit is: no more than one dithered transition per surface, and dither
 
 Indicator glyphs are a separate look-independent asset (T611) and are not counted.
 
-**Memory plan against the budget.** The audit puts A at a uniform 4x texel count at about 14 MiB (the F006 world atlas is about 3.49 MiB, times 4), over the 8 MB world-art budget, and at about 7.2 MiB if only the machines scale (the machines atlas of 1.25 MiB becomes 5 MiB). This brief's plan is **about 10 MiB** for the M2 content, which includes the stage-1, finish-tier and depot-state content that F006 did not have. That is a derived estimate: it is above 8 MB, and it is replaced by the figure from the M2 Android build report. The decision on a budget for A belongs to the Technical Artist and owner at M2 (FR-032). If A must come under 8 MB, the levers, in order of preference:
-1. Carry stage-1 and finish-tier changes as **overlay part sprites** (a part is a fraction of a frame) instead of full loops, which could remove one to two pages.
-2. Size pages to content: a 512 x 256 page is 0.5 MiB, so the depot and effects need not take a full page.
-3. Reduce the loop of the quieter machines from 8 to 6 frames (still one beat per loop).
-4. Reduce environment variety (fewer foundation variants).
+**Memory table (X-2; every figure derived, H until the M2 Android build report).** Scope, shared with B and C: 4 machines at stage 0, the depot, the environment, one stage-1 machine, finish tier 1, selection and effects. Indicator glyphs are excluded (look-independent, T611).
+
+| Item | Value |
+|---|---|
+| Format | RGBA32 (4 B/px) **by choice**: A keeps the crisp point-filtered 96-colour ramps. B's figure relies on ASTC 6x6 (0.444 B/px), so the two are not the same format. |
+| Mip policy | None (point filtering) |
+| Page cap | 1 MiB per page holds (512 x 512 RGBA32 = 1,048,576 B) |
+| **Unlevered** | **10 pages = 10 MiB** (table above) |
+| **Levered, lever 1 only** | **9 pages = 9 MiB**: stage-1 and finish-tier changes carried as overlay part sprites on one shared page instead of two full pages (H) |
+| **Levered, lever 1 plus content-sized pages** | **about 6.7 MiB** (H): a 9-frame set fits 488 x 392 px = 0.73 MiB, about 70 % of 1 MiB; machines 4 x 0.73, parts 0.73, depot 0.85 (454 x 488 px), selection and effects 0.73, environment 2 x 0.73. Marked H: whether the Sprite Atlas setup allows non-square, non-power-of-two page sizes is unverified. |
+
+The audit's figures for comparison: about 14 MiB at a uniform 4x texel count and about 7.2 MiB if only the machines scale. The F006 budget is 8 MB. The unlevered and lever-1 figures exceed it. The budget decision for A belongs to the Technical Artist and owner at M2 (FR-032).
+
+The levers, in order of preference. Only lever 1 is a real saving in page count; the others depend on the H items noted:
+1. **Overlay part sprites** for stage-1 and finish-tier changes (a part is a fraction of a frame): saves one page (10 to 9).
+2. **Content-sized pages**, per the table above (H). A 512 x 256 page holds one row of 160 x 128 frames, so only 3 frames; it suits the depot and part sheets, not a 9-frame machine set.
+3. A loop of 6 frames saves no page: 6 loop frames plus the lamps-off still are 7 frames, which still needs one page per machine (9-frame capacity). It is not a lever for page count.
+4. Fewer foundation variants (small, inside the environment pages).
 5. A format change (for example a palette-indexed or 16-bit page) is **not** taken in the prototype, because it adds a shader or loses the 96-colour ramps; it is listed only as an owner-level option.
 
 Memory is reported from the build report per family, by the audit's method.
@@ -123,7 +136,7 @@ These are written sketches of artistic intent. They create no mechanic (FR-021).
 | Proportion | Wide, about 4:3 | Widest, near the full 160 px canvas width, about 3:2 | Narrowest and tallest, about 3:4 | About square, 1:1 |
 | Ramps | Steel with copper boom and drill | Brick and furnace liner with steel stack, amber mouth | Steel with copper platen face | Teal enamel with steel arm |
 | Moving part | Drill bit (spiral flutes advance) and boom | Furnace-mouth glow and the stack plume | Platen (vertical ram) | Arm (shoulder and elbow), tool tip and gear wheel |
-| Animation beat (8 frames, 1 s loop) | The boom lunges forward on frames 2 to 3 and the bit bites; it withdraws on 5 to 6; the flutes advance on every frame | A slow glow swell, one amber ramp step per frame at most; the plume rises 6 px per frame and resets | The platen holds at the top (frames 0 to 1), drops (2 to 3), strikes on 4 with a 2-frame dust puff, and rises (5 to 7) | The arm sweeps to the table (frames 0 to 3), the tool tip sparks on 4 and 5, and returns (6 to 7); the gear turns one tooth per frame |
+| Animation beat (8 frames, 1 s loop) | The boom lunges forward on frames 2 to 3 and the bit bites; it withdraws on 5 to 6; the flutes advance on every frame | A slow glow swell, one amber ramp step per frame at most; the glow ramp step is small enough to stay under the flash threshold, checked in the composite; the plume rises 6 px per frame and resets | The platen holds at the top (frames 0 to 1), drops (2 to 3), strikes on 4 with a 2-frame dust puff, and rises (5 to 7) | The arm sweeps to the table (frames 0 to 3), the tool tip sparks on 4 and 5, and returns (6 to 7); the gear turns one tooth per frame |
 | Purpose it conveys | A drill cutting into ground | A furnace with heat and a flue | A ram pressing into a bed | Tooling placing work on a table |
 
 Rules for all four:
@@ -170,7 +183,7 @@ All three stages stay distinguishable in the dusk look. Contrast ratios below ar
 | Stage | A renders it as | Dusk legibility |
 |---|---|---|
 | 1 Open deck | Deck plating in the field tone `floor_2` (Y 0.070); machines on `plate_1` foundations (Y 0.185); a deck-edge kerb with a lit `plate_2` rim (Y 0.318) on the upper-left edge and ink on the shadow side; ground beyond the deck in the same ground family | The kerb and foundation tops separate from the field by a ramp step, and the field from the boundary by a distinct tone. No walls, no frame. |
-| 2 Walled yard | A concrete wall on the outer margin: face in mid-to-light concrete (Y about 0.11 to 0.16), a lit coping rim of about Y 0.40 along the top (a 2 px rim, with a 1 px ink line under it), buttresses (item 4) and a wall-side walkway | Wall face over ground: a face at Y 0.106 or more gives at least 1.3:1 over the field. Wall top over sky and silhouette: a coping at Y about 0.40 gives about 1.37 over the haze (Y 0.279), 2.6 over the zenith (Y 0.124) and 3.3 over `dusk_far_0` (Y 0.056). The rim is thin, so the boundary-region mean stays at or below 0.30 (WB section 9); the Art Director confirms it with the mood checker. |
+| 2 Walled yard | A concrete wall on the outer margin: face in mid-to-light concrete (Y about 0.11 to 0.16), a lit coping rim of about Y 0.40 along the top (a 2 px rim, with a 1 px ink line under it), buttresses (item 4) and a wall-side walkway | Wall face over ground: a face at Y 0.106 or more gives at least 1.3:1 over the field. Wall top over sky and silhouette: a coping at Y about 0.40 gives about 1.37 over the haze (Y 0.279), 2.6 over the zenith (Y 0.124) and 4.2 over `dusk_far_0` (Y 0.056, (0.40 + 0.05) / (0.056 + 0.05)). The rim is thin, so the boundary-region mean stays at or below 0.30 (WB section 9); the Art Director confirms it with the mood checker. |
 | 3 Gantry line | A gantry frame above the yard: uprights and a truss in `steel_0` body with a continuous `steel_2`/`steel_3` lit edge on the upper left, carrying purpose lines 9 and 10 | Frame body `steel_0` (Y 0.055) gives about 1.7:1 over the zenith but about 1.0 over `dusk_far_0`, so the **lit edge is continuous** (`steel_2`, Y 0.29, gives about 3.2:1 over `dusk_far_0`) and the frame does not merge with the background silhouette. |
 
 The background is anonymous flat silhouettes in `dusk_far_0`, unlit, with no lit windows, lamps, signage, power hardware, vehicles, people, landmarks, roads or gates (WB section 11). The sky is a 6-tone band from `dusk_sky_0` to `dusk_sky_1` with ordered dither between steps. There is no sun, moon, stars or bloom. A stage that cannot be told from another in the captures is a finding.
@@ -190,7 +203,7 @@ The background is anonymous flat silhouettes in `dusk_far_0`, unlit, with no lit
 
 | Reference | Criteria |
 |---|---|
-| Material | Brushed steel plate with bevelled edges and a visible rivet row; oxidised copper with a darker patina in recesses; matt furnace brick with joint lines; enamelled teal housings; poured concrete with a pale coping; cast ground plating with broken seams. Each material reads from its 5 to 6 tone ramp alone, with no texture noise. |
+| Material | Brushed steel plate with bevelled edges and a visible rivet row; cast iron (press columns, drum housings, grating): a heavy matt dark neutral from the steel ramp's `steel_0`/`steel_1` tones, coarse chunky bevels, a mottled 2-tone surface (one dither-free speckle row, no texture noise) and short lit upper-left edge runs, so it reads heavier and rougher than the brighter brushed steel; oxidised copper with a darker patina in recesses; matt furnace brick with joint lines; enamelled teal housings; poured concrete with a pale coping; cast ground plating with broken seams. Each material reads from its 5 to 6 tone ramp alone, with no texture noise. |
 | Lighting | Late-afternoon dusk, cool ambient fill from the upper left, warm work lamps few and local; lit sides carry the lightest ramp tones; creases take one darker step. No bloom, no flare, no cast shadows beyond a contact-shadow step in the ramp. |
 | Colour | Cool steel-blue ground and fill, hue about 218; warm amber only at lamps and lit mouths, hue about 42; muted brick and copper as the warm materials; teal for one machine; no hazard-yellow or alert-red material. |
 | Shape language | Chunky, readable silhouettes; one dominant feature per machine; bevels no smaller than 2 art px; no detail finer than 2 art px. |
@@ -277,4 +290,3 @@ Result: 6 of 6 prompts PASS (seeds 7616001 to 7616006; no denylist term, prompt 
 2. Light route: confirm that the prototype build may relax `m_Strip2DUnusedVariants` to 0 (Route 1), with Route 2 as the fallback if M2 measurements fail.
 3. The provisional palette ids, the per-sprite maximum of 28 colours and the 8-frame loop are brief proposals, ratified only if A is taken forward.
 4. The concept images in 12.2 need a separate generation approval (model, `gpu` lease, output path).
-5. WB v0.3 approval (OD7-10) is still PENDING; captures are not scored until it is recorded.
