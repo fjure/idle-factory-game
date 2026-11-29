@@ -4,11 +4,11 @@
 **Status**: Draft v0.3 for Feature 007. It supersedes `F006-WB v0.2` sections 1, 3 and 5 and extends sections 4 and 7. Everything else in v0.2 carries over unchanged. It is not frozen until the Art Director renderability note (section 14) is filled and the owner approves it (OD7-10, section 15), both before the M2 captures are scored.
 **Owner**: World Designer. Visual style, palette, shape language and readability rules stay with the Art Director ([F004 Art Bible](../art/F004-art-bible-v1.md)); UI flows and string fit stay with UI/UX; numbers (yields, pacing) stay with Game Systems/Economy. This document fixes intent, names and rules. It sets no gameplay number.
 **Scope**: Feature 007 ([spec](../../specs/007-stylized-industrial-visual-reboot/spec.md) FR-007a, FR-023, FR-024, SC-007, A-6, A-7; [research](../../specs/007-stylized-industrial-visual-reboot/research.md) R21, R15, R09; [plan](../../specs/007-stylized-industrial-visual-reboot/plan.md) OD7-4, OD7-10; [plan reviews](../../specs/007-stylized-industrial-visual-reboot/reviews/plan-reviews.md) WD-1 to WD-8, AD-2; [audit](../../specs/007-stylized-industrial-visual-reboot/reviews/audit-f007.md) PROB-01, PROB-02, PROB-04, PROB-08). Base document: [World Bible v0.2](world-bible-v0.2.md), left unchanged under its freeze.
-**Unchanged by this version**: the site name, the tagline, every player-facing string, the naming rules, the tone vocabulary, the stage names, the hub label, the depot/trunk/no-machine-link rule (OD-2) and the Store/Depot wording. No string, asset or mechanic is renamed.
+**Unchanged by this version** (wording condensed in places, meaning unchanged; naming rule 3 and section 6 are restored from v0.2): the site name, the tagline, every player-facing string, the naming rules, the tone vocabulary, the stage names, the hub label, the depot/trunk/no-machine-link rule (OD-2) and the Store/Depot wording. No string, asset or mechanic is renamed.
 
 ## 1. Site concept
 
-The player runs one **neutral starter industrial platform**: a flat working deck where machines sit at their locations and feed one central **depot**. It is a place of work, not a story. It names no company, no planet, no people and no history. Nothing here may be read as a promise about later regions, power, expeditions or lore.
+The player runs one **neutral starter industrial platform**: a flat working deck where machines sit at their locations and feed one central **depot**. It is a place of work, not a story. v0.1, v0.2 and this version name no company, no planet, no people and no history. Nothing here may be read as a promise about later regions, power, expeditions or lore.
 
 - The platform grows with the factory: open deck, then walled yard, then gantry line (the three development stages, R15). Section 13 fixes how each stays legible.
 - Machines send output to the depot along **trunks** (static lanes, R07). Machines do not link to each other (OD-2). The depot holds the factory's **Store**; when the Store is full, the depot shows full.
@@ -39,7 +39,7 @@ This mood is **shared by directions A, B and C** in the F007 prototype (FR-007a)
 **Naming rules.** *(Unchanged from v0.2.)*
 1. World nouns are singular, concrete and physical: Depot, Ore vein, Deck.
 2. Existing game terms stay unchanged: Factory Sale, Contracts, Market, Research, Overdrive, Items, Mining, Store. v0.3 renames no mechanic.
-3. One thing, one word. The central structure on the deck is always the **Depot**, never "warehouse", "store" or "hub" for that structure. Its capacity is the **Store**. A string that names the structure says "Depot"; a string that names the capacity says "Store". ("Hub" stays an internal term for the menu entry.)
+3. One thing, one word. The central structure on the deck is always the **Depot**, never "warehouse", "store" or "hub" for that structure. Its capacity is the **Store**: the HUD pill, "Store is full", "Store full" and "Store 9% full" name the capacity, and the Depot is where the Store is shown in the world. The Depot's fill is the Store's fill. A string that names the structure says "Depot"; a string that names the capacity says "Store". ("Hub" stays an internal term for the menu entry.)
 4. Stages are named by what the deck looks like, not by rank or praise.
 5. A banner states what changed and what it unlocks. It carries no numbers beyond the level and unlock count.
 6. "Plate" is an item word ("Iron Plate") and is never used for a machine location; a machine stands on a **location**.
@@ -70,8 +70,8 @@ Ground, deck and base art is a **family keyed by region id**. Exactly one region
 |---|---|---|---|
 | Field tone `floor_0` #2a2f3a | Field | **Retired as a field tone.** Allowed only as a seam or shadow tone inside the ground, never as a region larger than a plate | Y 0.028 sits at the void floor (section 9); a field at this value reads as the black void |
 | Field tone `floor_1` #363c4a | Field | **Kept**, lower edge of the ground band, for seams and the area under shadows | Y 0.045 is in the band |
-| `floor_2` #444b5a | 1 px tile highlight | **Promoted to the field swatch** | Y 0.070 is the centre of the ground band |
-| `plate_0` #566070 | Plate base | **Kept**, upper edge of the ground band and the plate base | Y 0.115, in the band |
+| `floor_2` #444b5a | 1 px tile highlight | **Promoted to the field swatch** | Y 0.070 is the centre of the ground band. Re-run F004 rule C1 on the new field in the F007 captures. Until F007-AB v2.0 re-derives the allowed backdrop set, `cue_alert` and `cue_dim` do not lie over `floor_2` (2.44 and 2.84, below 3:1) |
+| `plate_0` #566070 | Unused in F006 | **Role: unused in F006; upper band edge.** Y 0.115. Plate base over the field is only about 1.4:1 | In the band |
 | `plate_1` #6c788a, `plate_2` #8d9aae | Plate top, rim | **Unchanged** | Plates stay brighter than the ground so machines keep their seat |
 | `ui_bg` #1b1f2a | Camera clear (Art Bible section 5) | **Not a world colour.** UI backing only. The camera clear is replaced by authored boundary and background art (section 11) | The scene clears to about #090C0E (PROB-08), not `ui_bg`; both are below the void floor |
 | Wall below the lattice (stage 2), trunks, depot, vein, machines | Region-neutral | **Unchanged in form.** Rechecked for readability on the new ground in the F007 captures | Region-neutral rule above |
@@ -81,7 +81,7 @@ Existing F006 assets stay valid as shipped until `F007-AB v2.0` migrates each fa
 
 ## 6. Deposit notes for later regions
 
-*(Unchanged from v0.2.)* Later regions own real deposit placement. v0.3 fixes only this: in F006 and F007 deposits are margin-ring or empty-cell scenery, never a hit target and never a pacing change. Yields, sizes and any placement that affects progression need Game Systems/Economy review. Vein dressing varies by stage only. A deposit kind (ore today) is a ground-independent sprite family; a region may restyle it through its ground family but may not rename it without a new version.
+*(Unchanged from v0.2, verbatim.)* Later regions own real deposit placement. v0.1 fixes only this: in F006 deposits are margin-ring or empty-cell scenery, never a hit target and never a pacing change. Yields, sizes and any placement that affects progression need Game Systems/Economy review. Vein dressing varies by stage only. A deposit kind (ore today) is a ground-independent sprite family; a region may restyle it through its ground family but may not rename it without a new version.
 
 ## 7. Version and semver rules
 
@@ -124,27 +124,28 @@ The shared dusk mood is measured, not only described. The anchors below apply to
 | Ground field | `floor_2` #444b5a | 0.070 | 221 | Field of the ground |
 | Ground band | `floor_1` #363c4a to `plate_0` #566070 | **0.045 to 0.115** | 215 to 225 | Mean Y of ground pixels (not plates, machines or shadows) lies in the band |
 | Sky zenith (mood band) | `dusk_sky_0` #4f6483 | 0.124 | 216 | Cool, mid-value |
-| Sky horizon haze (mood band) | `dusk_sky_1` #a08a98 | 0.279 | 322 | Muted warm-mauve haze; the sky is never brighter than **Y 0.30** |
+| Sky horizon haze (mood band) | `dusk_sky_1` #a08a98 | 0.279 | 322 | Muted warm-mauve haze: hue 300 to 340, HSL saturation at most 0.15, Y at most 0.30 (the sky is never brighter), exempt from the fill tolerance; hue is taken from the mean RGB of the region |
 | Background silhouette | `dusk_far_0` #3a4358 | 0.056 | 222 | Flat silhouette fill; Y stays within 0.04 to 0.09 |
 | Lamp (key) | `lit_0` #ffd36b | 0.689 | 42 | Work lamps only; palette emissive. `lit_1` #fff0b0 (Y 0.867) for the lamp core |
 | Key hue | warm amber | | **42 deg, tolerance 12** (30 to 54) | Hue of the work-light key and its glow |
 | Fill hue | cool steel blue | | **218 deg, tolerance 12** (206 to 230) | Hue of ambient fill, ground and sky zenith |
-| Lamp separation | lamp over ground field | contrast ratio **at least 6:1** | | `lit_0` over `floor_2` is 6.2; keeps lamps the warmest and brightest points |
-| Void floor | | **no pixel below Y 0.028** | | See rule below |
+| Lamp separation | lamp over ground field | contrast ratio **at least 6:1** | | Lamp-core mean over mean ground field, sampled outside the lamp glow radius, on the final frame, is at least 6:1 (`lit_0` over `floor_2` is 6.2 flat) |
+| Void floor | | **at least 99.5 % of pixels at Y 0.028 or more** | | See rule below |
 
-`dusk_sky_0`, `dusk_sky_1` and `dusk_far_0` are **mood swatches of this version**, not `F004-palette` ids. They stay outside the 48-colour palette until `F007-AB v2.0` assigns them ids or replaces them within the anchor bands. `floor_*`, `plate_*` and `lit_*` are existing palette ids with unchanged hex values. The sky haze hue (322) is deliberately outside the fill tolerance: it is the one warm-leaning tone of the sky and is bounded by its Y cap.
+`dusk_sky_0`, `dusk_sky_1` and `dusk_far_0` are **mood swatches of this version**, not `F004-palette` ids. They stay outside the 48-colour palette until `F007-AB v2.0` assigns them ids or replaces them within the anchor bands. `dusk_far_0` #3a4358 is nearly `steel_0` #3c4256 (Y 0.056 vs about 0.057) and could alias it. `floor_*`, `plate_*` and `lit_*` are existing palette ids with unchanged hex values. The sky haze hue (322) is deliberately outside the fill tolerance: it is the one warm-leaning tone of the sky and is bounded by its Y cap.
 
-**Void floor (minimum void luminance).** In every capture, no pixel of ground, boundary, background or sky has **Y below 0.028** (the value of `floor_0` #2a2f3a). This removes the black void. Evidence: PROB-01 and PROB-08 of the F007 audit record the world camera clearing to about #090C0E (Y 0.004) behind a hard deck edge, with a dead-area share of 0.4236 on the portrait emulator capture, against a documented `ui_bg` #1b1f2a (Y 0.014) that is also below this floor. The floor is not applied to:
+**Void floor (minimum void luminance).** In every capture, **at least 99.5 % of pixels in each of the ground, boundary, background and sky regions have Y of at least 0.028** (the value of `floor_0` #2a2f3a). Pixels within 1 px of an excluded outline or shadow are ignored. This removes the black void. Evidence: PROB-01 and PROB-08 of the F007 audit record the world camera clearing to about #090C0E (Y 0.004) behind a hard deck edge, with a dead-area share of 0.4236 on the portrait emulator capture, against a documented `ui_bg` #1b1f2a (Y 0.014) that is also below this floor. The floor is not applied to:
 - ink outlines (`ink_0`, `ink_1`) and contact or drop shadows of objects, which have their own rules;
 - pixels covered by the HUD (the dead-area metric of R18 counts only pixels that are neither world art nor UI).
 
 **Shared-mood rules.**
-- Warm lights are **few and local**: lamps on machines, the depot and a small number of frames. They carry the key hue. Cool fill carries everything else.
-- Only lamps and emissive accents are above Y 0.30. No sky, ground, haze or silhouette exceeds it.
+- Warm lights are **few and local**: lamps on machines, the depot and a small number of frames. They carry the key hue. Cool fill carries everything else. Depot and frame lamps are new emissive uses that need an F007-AB v2.0 rule; Art Bible rule L-1 stands until then.
+- In ground, sky, haze, boundary and background regions no mean Y exceeds 0.30. Of the world light sources only lamps and emissives are bright. Machine tones, plate rims and UI are not subject.
+- A directional key light must not push ground hue outside 206 to 230; warm key hue comes from lamps.
 - No sun, moon, stars or day cycle (section 11). No bloom or lens flare as a mood device (AD-9: emissive via the mask).
 - A capture that fails a numeric anchor fails the mood gate for its direction. The finding is on the render, not on the swatch, unless the same anchor fails in all three directions.
 
-**How it is checked.** The Art Director names the checker. At minimum, one masked mean-Y, hue and min-Y measurement per capture over the region masks above, reported in the capture's evidence file. The anchors are stated so a script can implement them; this version does not specify the script.
+**How it is checked.** Checker named in section 14. At minimum, one masked mean-Y, hue and min-Y measurement per capture over the region masks above, reported in the capture's evidence file. The anchors are stated so a script can implement them; this version does not specify the script.
 
 ## 10. Infrastructure rules (FR-023, FR-024, A-6)
 
@@ -197,23 +198,25 @@ The three development stages (R15) must stay legible in the dusk look, in every 
 
 | Stage | Must read as | Dusk legibility rule |
 |---|---|---|
-| 1 Open deck | A flat working deck, no walls | Deck edge and ground are distinguishable by the ground band (section 9): plate tops (Y 0.115 to 0.185) read against the field (Y 0.070) |
-| 2 Walled yard | The deck enclosed by a wall | The wall reads as a separate structure from ground and sky: its top edge is distinguishable from the sky band and its face from the ground, by a value or hue step, not by outline alone |
+| 1 Open deck | A flat working deck, no walls | Deck edge and ground are distinguishable by the ground band (section 9): `plate_1` tops (Y 0.185) read against the field (Y 0.070); `plate_2` rim (Y 0.318) permitted |
+| 2 Walled yard | The deck enclosed by a wall | The wall reads as a separate structure from ground and sky: its top edge is distinguishable from the sky band and its face from the ground, by a measurable step, not by outline alone: contrast of at least 1.3:1 between wall top and sky, and between wall face and ground (the Art Director's provisional value) |
 | 3 Gantry line | A gantry frame above the yard | The frame reads against the sky band (cool zenith) and does not merge with the background silhouette; it carries its purpose lines (section 10, rule 6) |
 
 Each direction brief states how it renders the three stages at dusk. The World Designer checks them in the SC-007 review against the stage names, not against a count of elements. A stage that cannot be told from another in the captures is a finding.
 
 ## 14. Art Director renderability note
 
-**Status: PENDING.** The Art Director confirms in writing, before this text is frozen, that the mood (sections 3 and 9) is renderable in directions **A, B and C** and that the anchors in section 9 are measurable on a capture.
-
-*To be filled by the Art Director session; the parent records the text here. Required content: per direction (A, B, C), renderable yes or no; if no, which anchor is the blocker and the proposed adjustment; confirmation of the checker for the section 9 anchors; date and name of the reviewer.*
+**Status: CONFIRMED WITH CONDITIONS, 2026-11-29.** Reviewer: Art Director session (independent, read-only; did not author this document). Checked against research R04, R05, R06, R21 and the F004 palette. The conditions apply to the section 9 text as corrected by the review findings.
 
 | Direction | Renderable | Anchors measurable | Blocker / adjustment |
 |---|---|---|---|
-| A | PENDING | PENDING | PENDING |
-| B | PENDING | PENDING | PENDING |
-| C | PENDING | PENDING | PENDING |
+| A | Yes, with conditions | Yes | Ground, sky and silhouette are unlit palette sprites in Gamma; Global Light2D stays 1.0. Colour count including the 3 mood swatches stays within 96. The Light2D accent is at most 12 and additive. The build strips 2D-light variants (m_Strip2DUnusedVariants = 1), so Light2D glow needs the strip relaxed (AD-3 variant delta in performance-m2.md) or baked lit_0/lit_1 accent sprites. |
+| B | Yes, with conditions | Yes | Emissive lamps without bloom; Standard view transform (no AgX, Filmic or ACES) so lit_0 keeps its Y and hue; ambient fill keeps ground pixels at or above Y 0.028 outside contact shadows. |
+| C | Yes, with conditions | Yes | The toon ramp's darkest ground step is at or above Y 0.045. At most 4 lamp point lights, the other lamps emissive-only. The dusk key light is neutral or cool and must not warm the ground (hue 206 to 230); warm hue comes from lamps only. |
+
+- **Measurement.** All Y and hue values are measured in sRGB on the final frame, after the view transform and any grade, never on swatches or linear buffers. Regions are masked per capture: ground, sky, haze, background silhouette, lamp core.
+- **Checker.** A new `tools/art-pipeline/metrics/mood_anchors.py`, built on `art_pipeline.color.relative_luminance` and the `metrics/common.py` masks, reports masked mean Y, circular mean hue and 0.5th-percentile minimum Y. The T6xx task that builds it must be named by the Art Director. It exists in no tool today.
+- **Palette.** `dusk_sky_0`, `dusk_sky_1` and `dusk_far_0` stay mood swatches outside the 48 ids; `F007-AB v2.0` assigns ids before M3. The haze (hue 322, saturation about 0.10) is exempt from the 218 +/- 12 fill tolerance and bounded by hue 300 to 340, saturation at most 0.15, Y at most 0.30.
 
 ## 15. Owner approval (OD7-10)
 
