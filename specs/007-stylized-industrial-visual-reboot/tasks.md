@@ -251,7 +251,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
   - the orchestration ledger validates for `specs/007-stylized-industrial-visual-reboot/tasks.md`.
 
   Record the result in `specs/007-stylized-industrial-visual-reboot/reviews/gates.md`. **Covers**: constitution VIII; plan "Implementation lane".
-- [ ] T601 *Parent* Record the Pixel 11 Pro in `specs/007-stylized-industrial-visual-reboot/reviews/devices-f007.md`, reading the values through `adb -s <serial>`:
+- [X] T601 *Parent* Record the Pixel 11 Pro in `specs/007-stylized-industrial-visual-reboot/reviews/devices-f007.md`, reading the values through `adb -s <serial>`:
   - model, SoC and GPU, Android 17 build;
   - resolution, density and refresh-rate modes;
   - whether ASTC is supported (`GL_KHR_texture_compression_astc_ldr`).
