@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1
-**Scope**: Batches B0 and B1 (B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
-**Implementation status**: 10/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batch B2
+**Scope**: Batches B0, B1 and B2 (B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
+**Implementation status**: 11/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -120,6 +120,22 @@
 
 ---
 
+### 8. Depth decides overlapping taps, by layout envelope, behind a per-profile flag (B2, T645)
+
+**What we did**: A tap resolves marker icon first, then the front-most machine whose layout-owned body envelope (`MachineRectOf`) contains it, then the registered hit shape. The depth path runs only when `LayoutPitch.DepthSelectsOverlap` is set, so F006 stays bit-identical. A flagged pitch fails closed in `Problems` when width is below the 70 px plate or height below 35 px.
+
+**Why**: Dense pitches make art overlap; the owner chose "front row wins" (UX-4 option b). The envelope is independent of the art, so selection is deterministic and allocation-free (closed form over at most 3 rows). The Architect also made the contract say "envelope", not "opaque pixel", because the envelope only approximates the painted silhouette.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Pixel-accurate opaque hit testing | Couples input to art and needs per-sprite reads; deferred as a possible later refinement |
+| Keep registered hit shapes only | Leaves the front machine untappable where a back machine's shape lies under its art |
+
+**When you'd choose differently**: If a direction's silhouettes differ strongly from the envelope; D3 (T634) checks this per direction. Carry-overs: D1 (T619) enforce the flag on dense pitches, D2 (T617) keep markers behind a front envelope tappable.
+
+---
+
 ## Concepts to Know
 
 ### Determinism of pixel baselines
@@ -172,11 +188,19 @@
 
 **Why it matters**: Reproduce on the base commit before blaming the change. Recorded in `docs/agents/workstation-pitfalls.md`.
 
+### Process lessons from B2
+
+**What it is**: Three small workflow facts: the full PlayMode suite needs `-TimeoutSeconds` of at least 3000, a QA run stopped mid-run leaves `.unity-test-runner.lock` that blocks the next run, and independent reviewer conditions caught a contract sentence that over-claimed.
+
+**Where we used it**: T645 (#843): QA was stopped once and rerun on the remediated commit b7f7f037; the worker fixed rule 7 wording and added the fail-closed preconditions.
+
+**Why it matters**: Remove the stale lock before rerunning; give long suites an explicit timeout; let a contract claim only what the code proves.
+
 ---
 
 ## Architecture Overview
 
-B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, accepted). B1 adds the presentation seam: `LookProfile` (pitch, cue anchors, shipped default), `MachineIndicatorView`, pure build-out and finish-tier functions with SO settings, art pipeline v2 (mesh export, per-family atlas), and the capture matrix with release isolation. Prototype art comes in later batches; overhang tap selection (T645) is still unissued.
+B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, accepted). B1 adds the presentation seam: `LookProfile` (pitch, cue anchors, shipped default), `MachineIndicatorView`, pure build-out and finish-tier functions with SO settings, art pipeline v2 (mesh export, per-family atlas), and the capture matrix with release isolation. Prototype art comes in later batches; B2 adds overhang tap selection by depth (T645), gated per profile; no shipped look profile sets the flag yet.
 
 ## Glossary
 

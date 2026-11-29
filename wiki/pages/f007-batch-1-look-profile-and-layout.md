@@ -1,8 +1,8 @@
 ---
 title: F007 batch B1 look-profile seam and layout pitch
 type: decision
-sources: [S065]
-updated: 2026-11-28
+sources: [S065, S066]
+updated: 2026-11-29
 ---
 
 # F007 B1: look-profile seam (T609) and pitch as instance data (T610)
@@ -22,4 +22,4 @@ Part of F007 batch B1 (main 16a49455). Plan context: [F007 plan overview](./f007
 - Tests at merge: EditMode 3256, PlayMode 3620, DevTools 79, missing ids 0. (S065)
 
 ## Overhang tap selection (UX-4) moves to T645
-Owner decision 2026-11-27, option (b) "depth decides": registered hit shapes stay disjoint and at least 44 pt, and a tap on overlapping layout-owned body envelopes selects the front row, gated per profile so F006 stays bit-identical. T610 merged without claiming rule 7 / UX-4. T645 is in tasks.md (before T617) but has no Issue yet: it needs a ledger refresh and an owner-approved maqa-sync. (S065)
+Owner decision 2026-11-27, option (b) "depth decides": registered hit shapes stay disjoint and at least 44 pt, and a tap on overlapping layout-owned body envelopes selects the front row, gated per profile so F006 stays bit-identical. T610 merged without claiming rule 7 / UX-4. T645 (#843) was later implemented in batch B2: see [F007 B2 overhang depth selection](./f007-batch-2-overhang-depth-selection.md). (S066)
