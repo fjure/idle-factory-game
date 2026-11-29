@@ -439,7 +439,7 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
      - an Edit Mode guard `Tests/EditMode/F007/PrototypeReferenceGuardTests.cs` checks that no asset or assembly outside DevTools references prototype paths, and that none are under `Resources/` or `StreamingAssets/`.
 
   **Tests**: pytest for the sheet generator. A release-build check run on a release APK and the Windows build, plus the dev-build control. **Resources**: unity. **Covers**: FR-009, FR-011, FR-011a, FR-012, FR-013; SC-012; look-profile rule 4; QA-3, QA-9; ARCH-1, ARCH-2.
-- [ ] T645 Gameplay Developer (Software Architect and Test/QA lenses, UI/UX Reviewer; Medium, high reasoning), after T610 and T611 and before T617. Overhang tap selection by depth (owner decision 2026-11-27, option b, from the T610 architect review).
+- [X] T645 Gameplay Developer (Software Architect and Test/QA lenses, UI/UX Reviewer; Medium, high reasoning), after T610 and T611 and before T617. Overhang tap selection by depth (owner decision 2026-11-27, option b, from the T610 architect review).
   - **Rule**: the registered hit shapes stay disjoint and at least 44 pt (contract rule 6). A tap on overlapping, layout-owned body envelopes (`MachineRectOf`, art-independent) selects the front row (highest `SortKeyOf`). A visible attention-marker icon still beats the machine. The rule is gated per profile, so F006 stays bit-identical, and `WorldTapPriorityTests` and `LayoutIndependenceTests` run unchanged.
   - **Where**: `WorldTapResolver`, `FactoryWorldLayout` and the profile or `LayoutPitch` flag. Closed form over at most 3 rows, with 0 allocations.
   - **Tests**: the real rule-7 test (a tap on an opaque pixel of the front-most machine selects that machine) per class (emuP, emuL, tabL, phoneP-card, 640×360) at 100 % and 200 % text. Every machine keeps at least one pitch of vertical hit extent, at least 44 pt at `n_min`. It replaces the plate-footprint-only test from T610 (architect finding F1).
@@ -455,6 +455,10 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
     - C3: record the `cue_ok` upgrade-plate decision in the Art Bible.
     - C4: add the up/down arrow pair to the SC-008 naming trial.
     - C5: fill `reviewedBy` in the indicator provenance.
+  - Carry-overs from the T645 Software Architect and UI/UX review (2026-11-29), for later tasks:
+    - D1 (T619, which authors the first dense `F007-A` pitch): set `depthSelectsOverlap` on that pitch. Add the `LayoutPitch` Validate problem "pitch height below the 54 px body envelope without `DepthSelectsOverlap`", and update the dense-pitch tests that build an unflagged pitch. Until then, contract rule 7's "MUST set the flag" is not enforced.
+    - D2 (T617): when the indicators are wired at the dense pitch, re-check that the markers and touch circles of a machine behind stay tappable where they lie inside a front envelope. The icon itself still wins.
+    - D3 (T634, M2 UX check): record that "front wins" is decided by the layout-owned envelope, not by the painted silhouette. Check front, back and edge selection per direction.
 - [ ] T639 *Owner* Checkpoint 1 (O-2), after T607, T616, T620 and T624. The owner reviews World Bible v0.3 and the three briefs, and gives go or adjust per direction. This is not a ranking. A brief changes only on the owner's explicit word. Record it in `specs/007-stylized-industrial-visual-reboot/reviews/owner-checkpoints.md`. **Covers**: FR-016a; OD7-14.
 
 ## Phase 4: M2 — Three directions in the real game (US2, P1)
