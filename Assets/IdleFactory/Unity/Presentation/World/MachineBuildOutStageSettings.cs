@@ -9,7 +9,7 @@ namespace IdleFactory.Unity.Presentation
     public sealed class MachineBuildOutStageOverride
     {
         public string machineDefinitionId;
-        public int[] thresholds = { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel };
+        public int[] thresholds = { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel, MachineBuildOutStages.DefaultThirdLevel };
     }
 
     /// <summary>
@@ -21,8 +21,8 @@ namespace IdleFactory.Unity.Presentation
     {
         public const string AssetPath = "Assets/IdleFactory/Art/F007/Settings/MachineBuildOutStageSettings.asset";
 
-        [Tooltip("Exactly 2 strictly ascending machine levels (default 10 and 25) that give stages 0 to 2.")]
-        [SerializeField] private int[] thresholds = { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel };
+        [Tooltip("Exactly 3 strictly ascending machine levels (default 10, 25 and 50) that give stages 0 to 3; stage 3 is the fully built look.")]
+        [SerializeField] private int[] thresholds = { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel, MachineBuildOutStages.DefaultThirdLevel };
         [Tooltip("Optional thresholds of one machine definition id, instead of the defaults above.")]
         [SerializeField] private MachineBuildOutStageOverride[] overrides = Array.Empty<MachineBuildOutStageOverride>();
 

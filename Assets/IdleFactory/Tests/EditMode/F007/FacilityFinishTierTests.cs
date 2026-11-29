@@ -78,7 +78,7 @@ namespace IdleFactory.Tests.EditMode.F007
             var stages = MachineBuildOutStages.Default;
             var tiers = FacilityFinishTiers.Default;
             var seen = new System.Collections.Generic.HashSet<MachineFinish>();
-            foreach (var level in new[] { 1, 10, 25 })
+            foreach (var level in new[] { 1, 10, 25, 50 })
             {
                 foreach (var prestiges in new long[] { 0, 1, 3, 6 })
                 {
