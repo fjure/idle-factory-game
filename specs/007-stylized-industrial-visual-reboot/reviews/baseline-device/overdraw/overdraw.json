@@ -1,0 +1,9 @@
+{
+  "resolution": "1080x2410", "screen": "1080x2410", "cameraPixelRect": "(x:0.00, y:0.00, width:1080.00, height:2410.00)",
+  "renderers": 65, "kinds": "SpriteRenderer=62,TilemapRenderer=3",
+  "totalFragments": 4301550, "coveredPixels": 1170306, "screenPixels": 2602800,
+  "meanOverdrawScreen": 1.6527, "meanOverdrawCovered": 3.6756,
+  "meanOverdrawCameraRect": 1.6527, "cameraRectPixels": 2602800, "cameraRectCovered": 1170306,
+  "max": 15, "p50Covered": 3, "p95Covered": 9, "p99Covered": 9, "nonIntegerSamples": 0,
+  "histogram": "0x=1432494 1x=322875 2x=222651 3x=166005 4x=36117 5x=19917 6x=243396 7x=67095 8x=3780 9x=80676 10x=2394 15x=5400"
+}

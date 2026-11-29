@@ -54,17 +54,43 @@ The pacing is a flat 60 Hz: the p95 bucket is the 16 ms bucket (a 16.67 ms inter
 
 GPU frequency stayed at 460 MHz in the 60 s traces. The producing factory costs about 0.15 ms more GPU time per frame than an empty run. Limits: this is driver-attributed GPU busy time for the app, not a per-pass or per-draw trace, and the bins are not frame boundaries. GPU counter data sources (`gpu.counters`, render stages) do not exist on this device's Perfetto (only `gpu_work_period` and `gpu_mem`), so a finer breakdown was not possible.
 
-### 3.3 Overdraw (PERF-1): **not measured. AGI 3.3.3 does not support GPU counters on this device**
+### 3.3 Overdraw (PERF-1)
 
-Attempt 1 (first pass): Perfetto data sources on the device (`perfetto --query-raw`) list no GPU counter producer (only `gpu_work_period` and `gpu_mem`); Unity's overdraw view is an Editor-only mode that needs Editor code outside this task's write scope. No number or estimate was given.
+**Result (dev build/Editor, proxy, not device): mean 1.65 layers per screen pixel, 3.68 per covered pixel, maximum 15, on W005-L at 1080 x 2410.** The device measurement failed with AGI (below); the owner chose a Windows/Editor proxy, and then asked for one more device attempt (section 3.3.3).
+
+#### 3.3.1 Windows/Editor proxy (dev build/Editor, proxy, not device)
+
+Workload: W005-L in the packaged scene `CoreGameFoundation` (the same committed device checkpoint, Welcome-back sheet dismissed, reduced motion on, simulation stopped, time scale 0), so it is the same factory state as the device runs. W006-V is not used: its forced presentation is a Player seam, and the Editor capture of the natural W005-L is the closest match to the device workload.
+
+Method: Unity 6000.6.0f1 Editor Play Mode (D3D12 on the Windows host, not the Pixel), URP 2D renderer. The Game view is set to the phone resolution **1080 x 2410** with `PlayModeWindow.SetCustomRenderingResolution`; the shipped touch device profile (420 dpi) and text scale 100 % are applied. The URP Rendering Debugger has no overdraw mode for the 2D renderer, so a replacement-material count was used: every enabled world renderer in the camera's culling mask (65: 62 SpriteRenderer, 3 TilemapRenderer) gets a material whose shader is additive (`Blend One One`, `ZTest Always`, `ZWrite Off`, `Cull Off`) and adds exactly 1 per rasterised fragment; the world camera renders once into a 1080 x 2410 `RFloat` target (cleared to 0), which is read back; each pixel's value is its layer count. A plain frame of the same camera is saved for reference. The capture driver and shader are temporary and were not committed; their source is in `baseline-device/overdraw/T604OverdrawProxyTests.cs.txt` and `T604OverdrawCount.shader.txt`. The run is `scripts/test-unity.ps1 -TestFile` with `IDLEFACTORY_T604_OUT` set (1 test, passed; deterministic: three runs gave identical counts).
+
+| Measure (1080 x 2410 = 2,602,800 pixels) | Value |
+|---|---|
+| Fragments in total | 4,301,550 |
+| Pixels covered by at least one fragment | 1,170,306 (45.0 %); the rest is the black void and the area under the HUD |
+| Mean overdraw over the whole screen | **1.65** layers per pixel |
+| Mean overdraw over covered pixels | **3.68** |
+| Median / p95 / p99 over covered pixels | 3 / 9 / 9 |
+| Maximum | **15** (5,400 pixels) |
+| Histogram (layers x pixels) | 0 x 1,432,494; 1 x 322,875; 2 x 222,651; 3 x 166,005; 4 x 36,117; 5 x 19,917; 6 x 243,396; 7 x 67,095; 8 x 3,780; 9 x 80,676; 10 x 2,394; 15 x 5,400 |
+
+False-colour image: `baseline-device/overdraw/overdraw-falsecolour.png` (black 0, blue 1, green 2, yellow 3, orange 4, red 5, magenta 6 to 7, purple 8 to 9, violet 10 to 11, dark violet 12 to 14, white 15). The factory floor reads 6 to 9 layers (ground tilemaps, plates, deck, machines); plain reference: `world-plain.png`.
+
+Limits of the proxy: it counts rasterised fragments of each sprite or tilemap mesh and does not test alpha, so transparent texels inside a mesh count, as in an overdraw view; it is the world camera only (the UI Toolkit overlay, HUD and sheets are not counted); 2D light passes and post-processing are not part of it (the replacement shader is unlit, one draw per renderer). **It does not represent PowerVR tiling or HSR behaviour on the Pixel.** A tile-based deferred GPU with hidden surface removal shades fewer fragments than this count for opaque layers and none for fully occluded ones; blended sprites are still shaded in full, so the device cost lies between a count over the visible layers and this upper bound. Dev build/Editor only.
+
+#### 3.3.2 AGI 3.3.3 on the Pixel: does not support GPU counters on this device
+
+Attempt 1: Perfetto data sources on the device (`perfetto --query-raw`) list no GPU counter producer (only `gpu_work_period` and `gpu_mem`).
 
 Attempt 2 (owner decision, Android GPU Inspector 3.3.3 from `%LOCALAPPDATA%\idle-factory-toolsgi-3.3.3gi\`, not in the repo):
-- `gapit validate_gpu_profiling -serial adb-69220DLKX003DQ-c9I7Bf._adb-tls-connect._tcp` (the phone's mDNS serial; the IP:port entry had dropped). The first call could not install `gapid-arm64-v8a.apk` itself (`adb install` exit 1; `overdraw/gapit-validate-gpu-profiling` attempt 1); installing the same APK with `adb install -r -d` succeeded and the validator then ran. Run twice more with the screen awake. Both runs gave the same verdict.
-- **Verdict (exit 1): "Device validation failed: Passed 0 checks out of 62, expected to pass 1 check(s)."** The validator identified the GPU as the PowerVR counter set (counter ids `0x1407540e0`) but the trace holds only a subset: 48 expected counters missing, 14 present with 0 samples ("Expected 100 number of samples ... but got: 0"). Missing include `Fragments`, `Fragment Shader Load`, `Fragment Active`, `Triangles In`, `HSR Efficiency`, `GPU Utilization`, `GPU Clock Speed`; present but empty include `ISP Pixel Load`, `ISP Throughput`, `USC Active`, `USC Occupancy`. Full output: `baseline-device/overdraw/gapit-validate-gpu-profiling.txt`.
-- Consequence: no fragment or pixel counter exists on this device/driver (Pixel 11 Pro, Android 17, PowerVR driver 25.3), so no AGI system-profiler capture was taken and no overdraw formula (fragments per frame / 1080 x 2410) can be evaluated. The AGI frame profiler is Vulkan-only and the app is GLES on ANGLE, so it does not apply either.
-- Cleanup: the AGI agent package `com.google.android.gapid.arm64v8a` (the only AGI package installed) was uninstalled from the phone and verified absent. No phone setting was changed for this attempt (originals in `overdraw/phone-original-agi.txt`: `low_power` 0, brightness 6, mode 1, refresh unset; unchanged afterwards).
+- `gapit validate_gpu_profiling -serial adb-69220DLKX003DQ-c9I7Bf._adb-tls-connect._tcp` (the phone's mDNS serial). The first call could not install `gapid-arm64-v8a.apk` itself (`adb install` exit 1); installing it with `adb install -r -d` succeeded and the validator then ran twice more with the screen awake, with the same verdict.
+- **Verdict (exit 1): "Device validation failed: Passed 0 checks out of 62, expected to pass 1 check(s)."** The validator identified the PowerVR counter set (counter ids `0x1407540e0`) but the trace held only a subset: 48 expected counters missing (including `Fragments`, `Fragment Shader Load`, `Fragment Active`, `Triangles In`, `HSR Efficiency`, `GPU Utilization`, `GPU Clock Speed`) and 14 present with 0 samples (`ISP Pixel Load`, `ISP Throughput`, `USC Active`, `USC Occupancy`, ...). Full output: `baseline-device/overdraw/gapit-validate-gpu-profiling.txt`. The AGI frame profiler is Vulkan-only and the app is GLES on ANGLE, so it does not apply.
+- Cleanup: the AGI agent package `com.google.android.gapid.arm64v8a` was uninstalled by me. At the owner's request the parent later removed the remaining AGI leftovers from the phone: `/data/local/tmp/agi_launch_producer` (26,800 B) and `agi_launch_producer.pid` (the producer, pid 26591, was not running). Verified afterwards by the parent: `/data/local/tmp` empty, no gapid package, `gpu_debug_app` and `gpu_debug_layers` null, `debug.graphics.gpu.profiler.perfetto` empty. The owner then turned on "allow GPU debug layers" (`enable_gpu_debug_layers=1`, previously null) themself; it stays as the owner set it.
+- Phone settings were not changed for the AGI attempt (originals in `overdraw/phone-original-agi.txt`).
 
-Open for the owner: a waiver for the device overdraw number, or a Windows/Editor overdraw proxy (a different measurement, not done here).
+#### 3.3.3 Device retry with the driver's own Perfetto GPU counters
+
+(Result below in the same section once run; see the end of this subsection.)
 
 ### 3.4 PSS (method: `dumpsys meminfo` TOTAL PSS after the capture window, outside it, because it forces a GC)
 
