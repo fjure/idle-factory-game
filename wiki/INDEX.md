@@ -72,6 +72,7 @@ page files, not here.
 - [F007 baseline capture lessons](pages/f007-baseline-capture-lessons.md) — Deterministic editor Play Mode captures: frozen HUD, font pre-warm, camera reset, resolution route (T603 accepted by owner 2026-11-27).
 - [F007 B1 look profile and layout](pages/f007-batch-1-look-profile-and-layout.md) — T609 seam, T610 pitch as instance data, fail-closed guards, UX-4 moved to T645 (done in B2).
 - [F007 B2 overhang depth selection](pages/f007-batch-2-overhang-depth-selection.md) — T645 envelope-based front-row tap selection, per-profile flag, fail-closed preconditions, D1-D3 carry-overs.
+- [F007 B3 four build-out looks](pages/f007-batch-3-four-buildout-looks.md) — T646 OD7-16 stages 0-3 at 10/25/50, standing rule for further speed milestones, carry-overs for T617/T618/M5.
 - [F007 B1 indicators and build-out](pages/f007-batch-1-indicators-and-buildout.md) — T611 MachineIndicatorView and review conditions; T612 stage/tier pure functions, SO settings, corrected costs.
 - [F007 B1 art pipeline v2 and release check](pages/f007-batch-1-art-pipeline-v2-and-release-check.md) — T613 mesh-export and per-family atlas, T615 capture matrix, release isolation, per-API variant baselines.
 - [F007 B1 gates and owner decisions](pages/f007-batch-1-gates-and-owner-decisions.md) — Merged Issues, owner decisions, review carry-overs, pitfalls pointer.

@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batch B2
-**Scope**: Batches B0, B1 and B2 (B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
-**Implementation status**: 11/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2 and B3
+**Scope**: Batches B0, B1, B2 and B3 (B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
+**Implementation status**: 12/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -134,6 +134,20 @@
 
 **When you'd choose differently**: If a direction's silhouettes differ strongly from the envelope; D3 (T634) checks this per direction. Carry-overs: D1 (T619) enforce the flag on dense pitches, D2 (T617) keep markers behind a front envelope tappable.
 
+### 9. Four build-out looks at the compounding speed milestones (B3, T646)
+
+**What we did**: `MachineBuildOutStages` now has `ThresholdCount` 3 and `StageCount` 4: stages 0-3 at machine levels 10, 25 and 50. `Validate` loops over strictly ascending thresholds and `StageFor` is the sum of three `>=` comparisons, so it stays pure, total and allocation-free. The shipped asset was edited through a temporary `-executeMethod` editor script with `SerializedObject`, then the script was deleted.
+
+**Why**: The speed milestones compound x2, x4, x12 and x60 (OD7-16, owner 2026-11-29), so level 25 and level 50 are both real power steps; showing only 25 would hide the x12 jump. Stage 3 is the fully built look and no look implies level 100 or "maxed". `FacilityFinishTiers` (prestige 1/3/6) is unchanged.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Move the second threshold from 25 to 50 (withdrawn proposal) | Leaves the x4 milestone at 25 without a visible payoff |
+| Store thresholds in an `int[]` now | Three fixed fields are simpler for one more stage; reviewers suggest `int[]` when a further stage arrives |
+
+**When you'd choose differently**: Standing rule (owner 2026-11-29): a later feature that makes a further speed milestone reachable (for example level 100) adds the matching build-out stage for every machine type in that feature. That change touches `ThresholdCount`, the fields, `StageFor`, constructors, the asset, defaults and tests. Carry-overs for T617, T618 and M5: art ships stage-3 parts for every type, art lookups use `StageCount` and not a literal 3, presentation reads `StageFor` only and never derives "maxed", and stages are built as part layers on one animated base loop where M2 shows that is feasible.
+
 ---
 
 ## Concepts to Know
@@ -196,6 +210,14 @@
 
 **Why it matters**: Remove the stale lock before rerunning; give long suites an explicit timeout; let a contract claim only what the code proves.
 
+### Process lessons from B3
+
+**What it is**: Unity runs leave an untracked `Assets/UI Toolkit/` folder and ProjectSettings iOS-icon noise that must be cleaned before commit. Six test ids moved with the level-50 cases and are mapped in `reviews/rebaseline-map.md`; `StageAndTierComposeOrthogonally` needed level 50 to cover all 4x4 combinations. Issue sync created only T646 (#847); Parent and Owner tasks get no issue by practice.
+
+**Where we used it**: T646 (#847, PR #848, merge 30724031): QA PASS with Edit Mode 3326/3326 and Play Mode 3700/3700; Game Systems and Architect review APPROVE_WITH_NOTES. The pixel gate (T601, T604, T614, T605) stays closed until the owner confirms the Pixel 11 Pro is connected.
+
+**Why it matters**: Clean generated noise before committing, map renamed tests by exact id, and treat missing issues for Parent tasks as expected.
+
 ---
 
 ## Architecture Overview
@@ -210,4 +232,5 @@ B0 adds tooling around the visual work, not product code: gates record (`reviews
 | buildKind | Capture metadata naming the route, here `editor-playmode` |
 | OD7-n | F007 owner decision numbers in plan.md |
 | Plate | The small backing shape behind an indicator glyph, 26 px at the dense pitch |
+| Four looks | OD7-16: build-out stages 0-3 at speed milestones 10, 25 and 50 (T646) |
 | Depth decides | Owner rule UX-4 option (b): a tap on overlapping body envelopes selects the front row (T645) |
