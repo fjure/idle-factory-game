@@ -1,8 +1,8 @@
 ---
 title: Mobile performance targets
 type: decision
-sources: [S001, S018, S048, S062, S063]
-updated: 2026-11-26
+sources: [S001, S018, S048, S062, S063, S068]
+updated: 2026-11-29
 ---
 
 # Mobile performance targets
@@ -49,3 +49,7 @@ The B2/B3 SetPass reading of about one pass per render came from an Editor probe
 ## F006 B4b (2026-11-26)
 
 On a quiet host with a cold-booted emulator the F006 build reads 46 to 47 FPS, the same as the B4a-era build and the fresh-run controls in an ABA, so B4a's 61.4 is not reproducible and no F006 code regression is shown. Budget 8 passes on the same-state delta (+8.5 to +11.4 over the F004-only value). The owner accepted SC-008 as a deviation (about 15 to 21 allocations per steady real-scene frame; no physical-device, battery or thermal data). See [B4b](./f006-batch-6b-fixes-captures-and-performance.md) and [final gates](./f006-final-gates-and-acceptance.md). (S063)
+
+## F007 Pixel 11 Pro baseline (2026-11-29)
+
+The first physical-device baseline (dev build, W005-L): p50/p95/p99 16 ms, GPU about 1.73 ms (about 10 % busy), PSS about 404 MB, cold load median 3.62 s, thermal status 0 over 10 minutes (minutes 2/3/5/9 degraded by frame gaps, likely screen timeout, kept as a caveat). Emulator control about 61.4 FPS. Device overdraw counters are unavailable (AGI 3.3.3 does not support the device); the owner accepted a Windows/Editor proxy of 1.65 layers per pixel, p95 9, max 15. Details: [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)

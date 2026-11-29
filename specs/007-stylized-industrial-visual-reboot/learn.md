@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2 and B3
-**Scope**: Batches B0, B1, B2 and B3 (B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615; T601 and T604 deferred until the physical Pixel is connected)
-**Implementation status**: 12/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2, B3 and B4
+**Scope**: Batches B0, B1, B2, B3 and B4 (B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Implementation status**: 15/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -150,6 +150,37 @@
 
 ---
 
+### 10. Measure with a proxy when the device cannot, and say so (B4, T604)
+
+**What we did**: The Pixel baseline reports frame times, GPU busy time, PSS and cold load from the device, but overdraw from a Windows/Editor proxy: a replacement-material fragment count at 1080x2410 (1.65 layers per pixel, p95 9, max 15). AGI 3.3.3 does not support the Tensor G6/PowerVR device (0/62 counters) and the driver Perfetto `gpu.counters` producer is absent. QA loop 1 failed until the measurement existed; the owner chose the proxy and a caveat for the degraded minutes 2/3/5/9 of the 10-minute run instead of a re-run.
+
+**Why**: A missing metric is a gate failure, not a free pass, but an unobtainable counter should not block forever. The proxy is labelled as a proxy in `reviews/baseline-device.md`, so later batches compare like with like.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| URP Rendering Debugger overdraw view | It has no 2D overdraw mode |
+| Re-run the sustained test | Owner accepted a caveat; the gaps look like screen timeout, thermal status stayed 0 |
+
+**When you'd choose differently**: When a vendor tool supports the device, use its counters and keep the proxy only as a cross-check.
+
+---
+
+### 11. A probe must be able to fail (B4, T614)
+
+**What we did**: The ASTC 6x6 sweep loaded 1448x1448 (937,024 B) and 2048x2048 (1,871,424 B) on the Pixel (max 2.72 / 2.71 s) and the emulator (5.43 / 5.37 s). The RGBA32 controls loaded too, including the 2 MiB size where F006 hung. So the 1 MiB cap stays and `AtlasPageBudgetTests` is unchanged.
+
+**Why**: A probe that passes for the known-bad case proves nothing about the good case. Mipmaps were excluded (ASTC 1448x1448 with mips is about 1.19 MiB) and the emulator's ASTC decode path is unknown.
+
+**Alternatives considered**:
+| Approach | Why it wasn't chosen |
+|----------|---------------------|
+| Raise the cap on the passing sweep | The control shows the sweep cannot detect the hang |
+
+**When you'd choose differently**: Add a positive control that hangs, or exercise the real atlas load path, before trusting a pass.
+
+---
+
 ## Concepts to Know
 
 ### Determinism of pixel baselines
@@ -218,6 +249,14 @@
 
 **Why it matters**: Clean generated noise before committing, map renamed tests by exact id, and treat missing issues for Parent tasks as expected.
 
+### Process lessons from B4
+
+**What it is**: Phone measurement facts. Sustained runs need a screen-on hold (`svc power stayon`). The WiFi adb port changes and Unity CLI kills the ADB server, so reconnect afterwards; if the IP:port entry drops, use the mDNS serial. The dev APK needs the `BuildAndroidArm64DevelopmentGles3` method for `-noProfilerAutoconnect`. Gapis auth tokens, host names and user paths in tool logs must be redacted before committing evidence.
+
+**Where we used it**: T601 (PR #850), T604 #801 (PR #851, redaction follow-up e293d630) and T614 #810 (PR #852, 70ad1396).
+
+**Why it matters**: Without the screen-on hold the run shows frame gaps that look like performance problems; leaked tokens in committed logs are a security finding.
+
 ---
 
 ## Architecture Overview
@@ -233,4 +272,5 @@ B0 adds tooling around the visual work, not product code: gates record (`reviews
 | OD7-n | F007 owner decision numbers in plan.md |
 | Plate | The small backing shape behind an indicator glyph, 26 px at the dense pitch |
 | Four looks | OD7-16: build-out stages 0-3 at speed milestones 10, 25 and 50 (T646) |
+| AGI | Android GPU Inspector; 3.3.3 does not support the Pixel 11 Pro counters |
 | Depth decides | Owner rule UX-4 option (b): a tap on overlapping body envelopes selects the front row (T645) |

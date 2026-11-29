@@ -1,8 +1,8 @@
 ---
 title: F006 Android load hang and the atlas page cap
 type: decision
-sources: [S064, S060]
-updated: 2026-11-27
+sources: [S064, S060, S068]
+updated: 2026-11-29
 ---
 
 # F006 Android load hang and the atlas page cap (T552)
@@ -18,3 +18,5 @@ updated: 2026-11-27
 Related: [Android emulator validation](./android-emulator-validation.md), [F004 batch 10 per-page atlas memory](./f004-batch-10-lattice-zoom-ore-vein-art-import.md), [gate and decisions](./f006-p3a-gate-and-owner-decisions.md).
 
 **F007 plan (hypothesis).** F007 re-measures the cap for ASTC pages on the Pixel 11 Pro and the emulator: byte-matched and texel-matched sweeps, 3 cold loads, maximum reported, with the hang assumed to follow byte size. The cap stays at 1 MiB until the phone passes. See [F007 directions and measurement plan](./f007-directions-and-measurement-plan.md). (S064)
+
+**F007 result (T614, 2026-11-29).** ASTC 6x6 pages of 1448 x 1448 (937,024 B) and 2048 x 2048 (1,871,424 B) load on the Pixel 11 Pro (max 2.72 / 2.71 s) and the emulator (5.43 / 5.37 s). RGBA32 controls, including 2 MiB, also loaded, so the single-sprite probe cannot reproduce the hang; it needs a positive control or the real load path. The 1 MiB cap stays and `AtlasPageBudgetTests` is unchanged. See [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)
