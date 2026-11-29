@@ -1,0 +1,12 @@
+global low_power=0
+system peak_refresh_rate=null
+system min_refresh_rate=null
+system screen_brightness=6
+system screen_brightness_mode=1
+  AC powered: false
+  USB powered: false
+  level: 87
+  Capacity level: 2
+package:com.google.android.apps.messaging
+package:com.google.android.overlay.messagingreadrestrictionallowlist
+package:com.google.android.apps.magicportrait

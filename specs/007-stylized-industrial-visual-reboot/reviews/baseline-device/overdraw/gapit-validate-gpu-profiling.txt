@@ -1,0 +1,137 @@
+19:15:56.490 I: <gapit> Exec: %LOCALAPPDATA%\idle-factory-tools\agi-3.3.3\agi\gapis.exe --enable-local-files --idle-timeout 1m --log-level Info --log-style brief --gapis-auth-token <redacted>
+19:15:56.569 I: <gapis.exe> 19:15:56.515 W: <gapis> FUCHSIA_FFX_PATH is not set, disabling Fuchsia device monitoring.
+19:15:56.769 I: <gapis.exe> 19:15:56.768 I: <gapis> Adding new device
+19:15:56.769 I: <gapis.exe> 19:15:56.768 I: <gapis> New scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8
+19:15:56.769 I: <gapis.exe> 19:15:56.768 I: <gapis> New trace scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8 <host>
+19:15:56.772 I: <gapis.exe> 
+19:15:56.772 I: <gapis.exe> Bound on port '57050'
+19:15:56.772 I: <gapis.exe> 19:15:56.772 I: <gapis> Starting grpc server
+19:15:57.702 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Examining gapid.apk on host...
+19:15:57.706 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Looking for gapid.apk...
+19:15:57.998 I: [Try ABI: arm64-v8a⇒gapidapk.EnsureInstalled] <gapis> Found gapid package...
+19:15:58.278 I: <gapis> No developer driver found, attempting to use GPU profiling libraries in system image.
+19:15:58.967 I: <gapis> [launch producer] I: Trying libgpudataproducer.so
+19:15:58.971 I: <gapis> [launch producer] I: Calling start at 0x79ff98dcc0
+19:15:59.969 I: [startDevInfoService] <gapis> Attempt to start service: com.google.android.gapid.DeviceInfoService
+19:16:09.114 I: <gapis> Adding new device
+19:16:09.114 I: <gapis> Adding new device
+19:16:09.114 I: <gapis> New scheduler for device: 9daefd5fa85772ca5ecf029c8397aa588e877e60
+19:16:09.114 I: <gapis> New trace scheduler for device: 9daefd5fa85772ca5ecf029c8397aa588e877e60 Google Pixel 11 Pro
+-- Device 0: 9daefd5fa85772ca5ecf029c8397aa588e877e60 --
+19:16:09.118 I: [ValidateDevice] <gapis> Validating device (PowerVR C-Series CXTP-48-1536 MC1) with (POWER_VR) validator
+19:16:11.246 I: [start⇒ValidateDevice] <gapis> No developer driver found, attempting to use GPU profiling libraries in system image.
+19:16:11.956 I: [start⇒ValidateDevice] <gapis> Unlocking device screen
+19:16:12.651 I: <gapis> [launch producer] W: Producer has exited.
+19:16:12.661 I: <gapis> [launch producer] Exit.
+19:16:13.012 I: [start⇒ValidateDevice] <gapis> [launch producer] I: Trying libgpudataproducer.so
+19:16:13.016 I: [start⇒ValidateDevice] <gapis> [launch producer] I: Calling start at 0x76dc110cc0
+19:16:23.707 I: [ValidateDevice] <gapis> Perfetto trace size 3386885 bytes
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=0, name=Triangles In)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=1, name=Triangles Out)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=2, name=Triangle Ratio)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=3, name=Vertex Sharing)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=4, name=HSR Efficiency)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=9, name=USC PIP Utilization)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=10, name=USC SAP Utilization)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=12, name=USC MOV Utilization)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=13, name=USC Utilization)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=14, name=Vertex Shader Load)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=15, name=Fragment Shader Load)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=17, name=Shaded Vertices)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=18, name=Shaded Fragments)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=20, name=Cycles per Vertex)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=21, name=Cycles per Fragment)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=28, name=Texture Unit Active)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=29, name=Texture Samples per Fragment)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=30, name=Cycles per Texture Sample)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=31, name=Texture Read Stall)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=32, name=GPU Memory Interface Load)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=35, name=GPU External Memory Read Command Stalls)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=36, name=GPU External Memory Write Command Stalls)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=37, name=GPU External Memory Read ID Stall)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=38, name=GPU External Memory Write ID Stall)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=39, name=GPU External Memory Write Data Stalls)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=40, name=SLC Read Burst Size 1)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=41, name=SLC Read Burst Size 2)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=42, name=SLC Read Burst Size 3)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=43, name=SLC Read Burst Size 4)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=44, name=SLC Write Burst Size 1)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=48, name=SLC DCE Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=50, name=SLC IPP Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=51, name=SLC PM Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=52, name=SLC Tiling Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=53, name=SLC MCU Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=54, name=SLC PDS Read Requests)
+19:16:23.751 E: <gapis.exe> [057.417] gpu_event_parser.cc:187 Duplicated counter spec found. (counter_id=55, name=SLC IPF Read Requests)
+19:16:23.755 I: [ValidateDevice] <gapis> Writing trace size 3386885 bytes to %LOCALAPPDATA%\Temp\validation2235063520.perfetto
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {0 Triangles In 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {1 Triangles Out 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {2 Triangle Ratio 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {3 Vertex Sharing 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {4 HSR Efficiency 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {5 ISP Pixel Load 0x1407540e0} but got: 0
+19:16:23.755 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {6 ISP Throughput 0x1407540e0} but got: 0
+19:16:23.755 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {7 USC Active 0x1407540e0} but got: 0
+19:16:23.755 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {8 USC Occupancy 0x1407540e0} but got: 0
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {9 USC PIP Utilization 0x1407540e0}
+19:16:23.755 E: [ValidateDevice] <gapis> Trace does not contain expected counter {10 USC SAP Utilization 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {11 USC DMA Utilization 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {12 USC MOV Utilization 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {13 USC Utilization 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {14 Vertex Shader Load 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {15 Fragment Shader Load 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {16 Compute Shader Load 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {17 Shaded Vertices 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {18 Shaded Fragments 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {19 Processed Kernels 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {20 Cycles per Vertex 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {21 Cycles per Fragment 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {22 Cycles per Kernel 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {28 Texture Unit Active 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {29 Texture Samples per Fragment 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {30 Cycles per Texture Sample 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {31 Texture Read Stall 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {32 GPU Memory Interface Load 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {33 GPU External Memory Read/s 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {34 GPU External Memory Write/s 0x1407540e0} but got: 0
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {35 GPU External Memory Read Command Stalls 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {36 GPU External Memory Write Command Stalls 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {37 GPU External Memory Read ID Stall 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {38 GPU External Memory Write ID Stall 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {39 GPU External Memory Write Data Stalls 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {40 SLC Read Burst Size 1 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {41 SLC Read Burst Size 2 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {42 SLC Read Burst Size 3 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {43 SLC Read Burst Size 4 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {44 SLC Write Burst Size 1 0x1407540e0}
+19:16:23.756 E: [ValidateDevice] <gapis> Trace does not contain expected counter {48 SLC DCE Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {49 SLC CDM Read Requests 0x1407540e0} but got: 0
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {50 SLC IPP Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {51 SLC PM Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {52 SLC Tiling Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {53 SLC MCU Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {54 SLC PDS Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {55 SLC IPF Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {56 SLC ISP Read Requests 0x1407540e0} but got: 0
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {57 SLC TPF Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {58 SLC USCS Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {59 SLC Meta DMA Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {64 SLC PDSRW Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {65 SLC Geom Read Requests 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {77 GPU Clock Speed 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {78 GPU Utilization 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {79 Geometry Active 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {80 Fragment Active 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {81 Compute Active 0x1407540e0} but got: 0
+19:16:23.757 E: [ValidateDevice] <gapis> Expected 100 number of samples for counter {82 TDM Active 0x1407540e0} but got: 0
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {84 MCU L0 to L1 0x1407540e0}
+19:16:23.757 E: [ValidateDevice] <gapis> Trace does not contain expected counter {85 MCU L1 to SLC 0x1407540e0}
+Device validation failed: Passed 0 checks out of 62, expected to pass 1 check(s). Missing 48 counter(s): [{0 Triangles In 0x1407540e0} {1 Triangles Out 0x1407540e0} {2 Triangle Ratio 0x1407540e0} {3 Vertex Sharing 0x1407540e0} {4 HSR Efficiency 0x1407540e0} {9 USC PIP Utilization 0x1407540e0} {10 USC SAP Utilization 0x1407540e0} {12 USC MOV Utilization 0x1407540e0} {13 USC Utilization 0x1407540e0} {14 Vertex Shader Load 0x1407540e0} {15 Fragment Shader Load 0x1407540e0} {17 Shaded Vertices 0x1407540e0} {18 Shaded Fragments 0x1407540e0} {20 Cycles per Vertex 0x1407540e0} {21 Cycles per Fragment 0x1407540e0} {28 Texture Unit Active 0x1407540e0} {29 Texture Samples per Fragment 0x1407540e0} {30 Cycles per Texture Sample 0x1407540e0} {31 Texture Read Stall 0x1407540e0} {32 GPU Memory Interface Load 0x1407540e0} {35 GPU External Memory Read Command Stalls 0x1407540e0} {36 GPU External Memory Write Command Stalls 0x1407540e0} {37 GPU External Memory Read ID Stall 0x1407540e0} {38 GPU External Memory Write ID Stall 0x1407540e0} {39 GPU External Memory Write Data Stalls 0x1407540e0} {40 SLC Read Burst Size 1 0x1407540e0} {41 SLC Read Burst Size 2 0x1407540e0} {42 SLC Read Burst Size 3 0x1407540e0} {43 SLC Read Burst Size 4 0x1407540e0} {44 SLC Write Burst Size 1 0x1407540e0} {48 SLC DCE Read Requests 0x1407540e0} {50 SLC IPP Read Requests 0x1407540e0} {51 SLC PM Read Requests 0x1407540e0} {52 SLC Tiling Read Requests 0x1407540e0} {53 SLC MCU Read Requests 0x1407540e0} {54 SLC PDS Read Requests 0x1407540e0} {55 SLC IPF Read Requests 0x1407540e0} {57 SLC TPF Read Requests 0x1407540e0} {58 SLC USCS Read Requests 0x1407540e0} {59 SLC Meta DMA Read Requests 0x1407540e0} {64 SLC PDSRW Read Requests 0x1407540e0} {65 SLC Geom Read Requests 0x1407540e0} {77 GPU Clock Speed 0x1407540e0} {78 GPU Utilization 0x1407540e0} {79 Geometry Active 0x1407540e0} {80 Fragment Active 0x1407540e0} {84 MCU L0 to L1 0x1407540e0} {85 MCU L1 to SLC 0x1407540e0}]
+Failed check for 14 counter(s): [{5 ISP Pixel Load 0x1407540e0} {6 ISP Throughput 0x1407540e0} {7 USC Active 0x1407540e0} {8 USC Occupancy 0x1407540e0} {11 USC DMA Utilization 0x1407540e0} {16 Compute Shader Load 0x1407540e0} {19 Processed Kernels 0x1407540e0} {22 Cycles per Kernel 0x1407540e0} {33 GPU External Memory Read/s 0x1407540e0} {34 GPU External Memory Write/s 0x1407540e0} {49 SLC CDM Read Requests 0x1407540e0} {56 SLC ISP Read Requests 0x1407540e0} {81 Compute Active 0x1407540e0} {82 TDM Active 0x1407540e0}], trace file: %LOCALAPPDATA%\Temp\validation2235063520.perfetto
+19:16:24.148 I: [ValidateDevice] <gapis> Device validation failed with error code (3) and reason: Passed 0 checks out of 62, expected to pass 1 check(s). Missing 48 counter(s): [{0 Triangles In 0x1407540e0} {1 Triangles Out 0x1407540e0} {2 Triangle Ratio 0x1407540e0} {3 Vertex Sharing 0x1407540e0} {4 HSR Efficiency 0x1407540e0} {9 USC PIP Utilization 0x1407540e0} {10 USC SAP Utilization 0x1407540e0} {12 USC MOV Utilization 0x1407540e0} {13 USC Utilization 0x1407540e0} {14 Vertex Shader Load 0x1407540e0} {15 Fragment Shader Load 0x1407540e0} {17 Shaded Vertices 0x1407540e0} {18 Shaded Fragments 0x1407540e0} {20 Cycles per Vertex 0x1407540e0} {21 Cycles per Fragment 0x1407540e0} {28 Texture Unit Active 0x1407540e0} {29 Texture Samples per Fragment 0x1407540e0} {30 Cycles per Texture Sample 0x1407540e0} {31 Texture Read Stall 0x1407540e0} {32 GPU Memory Interface Load 0x1407540e0} {35 GPU External Memory Read Command Stalls 0x1407540e0} {36 GPU External Memory Write Command Stalls 0x1407540e0} {37 GPU External Memory Read ID Stall 0x1407540e0} {38 GPU External Memory Write ID Stall 0x1407540e0} {39 GPU External Memory Write Data Stalls 0x1407540e0} {40 SLC Read Burst Size 1 0x1407540e0} {41 SLC Read Burst Size 2 0x1407540e0} {42 SLC Read Burst Size 3 0x1407540e0} {43 SLC Read Burst Size 4 0x1407540e0} {44 SLC Write Burst Size 1 0x1407540e0} {48 SLC DCE Read Requests 0x1407540e0} {50 SLC IPP Read Requests 0x1407540e0} {51 SLC PM Read Requests 0x1407540e0} {52 SLC Tiling Read Requests 0x1407540e0} {53 SLC MCU Read Requests 0x1407540e0} {54 SLC PDS Read Requests 0x1407540e0} {55 SLC IPF Read Requests 0x1407540e0} {57 SLC TPF Read Requests 0x1407540e0} {58 SLC USCS Read Requests 0x1407540e0} {59 SLC Meta DMA Read Requests 0x1407540e0} {64 SLC PDSRW Read Requests 0x1407540e0} {65 SLC Geom Read Requests 0x1407540e0} {77 GPU Clock Speed 0x1407540e0} {78 GPU Utilization 0x1407540e0} {79 Geometry Active 0x1407540e0} {80 Fragment Active 0x1407540e0} {84 MCU L0 to L1 0x1407540e0} {85 MCU L1 to SLC 0x1407540e0}]
+Failed check for 14 counter(s): [{5 ISP Pixel Load 0x1407540e0} {6 ISP Throughput 0x1407540e0} {7 USC Active 0x1407540e0} {8 USC Occupancy 0x1407540e0} {11 USC DMA Utilization 0x1407540e0} {16 Compute Shader Load 0x1407540e0} {19 Processed Kernels 0x1407540e0} {22 Cycles per Kernel 0x1407540e0} {33 GPU External Memory Read/s 0x1407540e0} {34 GPU External Memory Write/s 0x1407540e0} {49 SLC CDM Read Requests 0x1407540e0} {56 SLC ISP Read Requests 0x1407540e0} {81 Compute Active 0x1407540e0} {82 TDM Active 0x1407540e0}]
+19:16:24.148 W: [start⇒ValidateDevice] <gapis> Killing %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe (context cancelled)
+19:16:24.148 I: [start⇒ValidateDevice] <gapis> [launch producer] Exit.
+19:16:24.148 E: [start⇒ValidateDevice] <gapis> [EnsurePerfettoProducerLaunched] error: context canceled
+19:16:24.148 E: <gapit> Main failed
+Error: Some device failed validation

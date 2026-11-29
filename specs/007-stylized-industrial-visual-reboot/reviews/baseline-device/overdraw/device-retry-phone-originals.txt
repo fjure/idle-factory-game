@@ -1,0 +1,20 @@
+global low_power=0
+system peak_refresh_rate=null
+system min_refresh_rate=null
+system screen_brightness=9
+system screen_brightness_mode=1
+global enable_gpu_debug_layers=1
+prop debug.graphics.gpu.profiler.perfetto=[]
+  AC powered: false
+  USB powered: false
+  level: 86
+  Capacity level: 2
+[debug.graphics.gpu.profiler.perfetto]: []
+[graphics.gpu.profiler.support]: [true]
+[graphics.gpu.profiler.support.gpu_counters]: [true]
+[graphics.gpu.profiler.support.gpu_counters.groups]: [true]
+[graphics.gpu.profiler.support.gpu_counters.period]: [true]
+[graphics.gpu.profiler.support.gpu_counters.zeroes_optimization]: [true]
+[graphics.gpu.profiler.support.gpu_frequency]: [true]
+[graphics.gpu.profiler.support.render_stages]: [true]
+[graphics.gpu.profiler.support.render_stages.queue_submit]: [true]

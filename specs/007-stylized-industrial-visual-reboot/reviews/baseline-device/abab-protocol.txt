@@ -1,0 +1,12 @@
+﻿run1-A start: epoch=1795967411 battery=77% ac=true usb=false batt_c=35.4 thermal_status=0 BIG=40 MID=42 GPU=40 soc=38.4 skin=36.8 gpu_hz=460000000 cpu0/4/6_khz=614000/533000/788000 brightness=128/mode0 saver=0 render_hz=60.000004
+run1-A launch: pid=20317 loaded_after_s=3.45 reconcile_ms=180
+run1-A end: epoch=1795967514 battery=78% ac=true usb=false batt_c=35.2 thermal_status=0 BIG=38 MID=39 GPU=38 soc=39 skin=37.2 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 brightness=128/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58.2 | same_pid=True
+run2-B start: epoch=1795967641 battery=80% ac=true usb=false batt_c=34.7 thermal_status=0 BIG=39 MID=44 GPU=39 soc=37.7 skin=36.3 gpu_hz=460000000 cpu0/4/6_khz=533000/614000/788000 brightness=128/mode0 saver=0 render_hz=60.000004
+run2-B launch: pid=21096 loaded_after_s=3.3 reconcile_ms=0
+run2-B end: epoch=1795967740 battery=81% ac=true usb=false batt_c=34.7 thermal_status=0 BIG=37 MID=39 GPU=37 soc=38.4 skin=36.8 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 brightness=128/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58.2 | same_pid=True
+run3-A start: epoch=1795967866 battery=83% ac=true usb=false batt_c=34.5 thermal_status=0 BIG=39 MID=42 GPU=39 soc=37.5 skin=36 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000 brightness=128/mode0 saver=0 render_hz=60.000004
+run3-A launch: pid=22074 loaded_after_s=3.48 reconcile_ms=186
+run3-A end: epoch=1795967968 battery=84% ac=true usb=false batt_c=34.5 thermal_status=0 BIG=37 MID=39 GPU=38 soc=38.4 skin=36.7 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 brightness=128/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58.3 | same_pid=True
+run4-B start: epoch=1795968094 battery=86% ac=true usb=false batt_c=34.3 thermal_status=0 BIG=39 MID=41 GPU=39 soc=37.5 skin=36 gpu_hz=460000000 cpu0/4/6_khz=533000/691000/788000 brightness=128/mode0 saver=0 render_hz=60.000004
+run4-B launch: pid=23260 loaded_after_s=3.26 reconcile_ms=1
+run4-B end: epoch=1795968190 battery=87% ac=true usb=false batt_c=34.5 thermal_status=0 BIG=37 MID=38 GPU=37 soc=38.4 skin=36.7 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 brightness=128/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | same_pid=True

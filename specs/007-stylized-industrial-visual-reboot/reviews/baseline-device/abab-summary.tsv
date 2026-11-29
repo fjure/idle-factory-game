@@ -1,0 +1,5 @@
+file	frames	dropped	avg_fps	intervals	p50_ms	p95_ms	p99_ms	ge_33ms	ge_50ms
+run1-A-timestats.txt	3500	0	62.498	3500	16	16	16	0	0
+run2-B-timestats.txt	3497	1	62.455	3497	16	16	16	1	0
+run3-A-timestats.txt	3504	0	62.497	3504	16	16	16	0	0
+run4-B-timestats.txt	3494	0	62.489	3494	16	16	16	0	0

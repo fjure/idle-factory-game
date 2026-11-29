@@ -1,0 +1,9 @@
+global low_power=0
+system peak_refresh_rate=null
+system min_refresh_rate=null
+system screen_brightness=9
+system screen_brightness_mode=1
+  AC powered: false
+  USB powered: false
+  level: 90
+  Capacity level: 2
