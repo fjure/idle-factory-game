@@ -1,0 +1,13 @@
+global low_power=0
+system peak_refresh_rate=null
+system min_refresh_rate=null
+system screen_brightness=7
+system screen_brightness_mode=1
+global enable_gpu_debug_layers=1
+prop debug.graphics.gpu.profiler.perfetto=[]
+pid=[]
+/data/local/tmp:
+
+/data/misc/perfetto-traces:
+bugreport
+profiling

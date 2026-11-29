@@ -56,7 +56,7 @@ GPU frequency stayed at 460 MHz in the 60 s traces. The producing factory costs 
 
 ### 3.3 Overdraw (PERF-1)
 
-**Result (dev build/Editor, proxy, not device): mean 1.65 layers per screen pixel, 3.68 per covered pixel, maximum 15, on W005-L at 1080 x 2410.** The device measurement failed with AGI (below); the owner chose a Windows/Editor proxy, and then asked for one more device attempt (section 3.3.3).
+**Result (dev build/Editor, proxy, not device): mean 1.65 layers per screen pixel, 3.68 per covered pixel, maximum 15, on W005-L at 1080 x 2410.** The device measurement failed twice (AGI 3.3.3 in 3.3.2, then the driver's own Perfetto producer in 3.3.3: no GPU counter data source exists on this phone); the owner chose the Windows/Editor proxy as the value.
 
 #### 3.3.1 Windows/Editor proxy (dev build/Editor, proxy, not device)
 
@@ -90,7 +90,11 @@ Attempt 2 (owner decision, Android GPU Inspector 3.3.3 from `%LOCALAPPDATA%\idle
 
 #### 3.3.3 Device retry with the driver's own Perfetto GPU counters
 
-(Result below in the same section once run; see the end of this subsection.)
+Owner decision: try once more on the real device with the driver's own Perfetto GPU producer. Phone state before: `enable_gpu_debug_layers=1` (turned on by the owner, previously null), vendor properties `graphics.gpu.profiler.support`, `.gpu_counters`, `.gpu_counters.groups`, `.gpu_counters.period`, `.gpu_counters.zeroes_optimization`, `.gpu_frequency`, `.render_stages` and `.render_stages.queue_submit` all `true`; `debug.graphics.gpu.profiler.perfetto` empty (`device-retry-phone-originals.txt`). Steps: the phone's settings were set as for the other runs (brightness manual 128, refresh 60.0, `low_power` 0); `setprop debug.graphics.gpu.profiler.perfetto 1` (read back 1); the app was force-stopped and started afterwards so its process saw the property (it ran, pid present); then `perfetto --query` and `--query-raw`.
+
+**Result: no `gpu.counters` and no `gpu.renderstages` data source is registered, and no GPU-driver producer process connected.** The 44 registered data source names contain only one GPU-related entry, `android.gpu.memory` (from `gpuservice`); the dev app itself registered only `android.inputmethod` and `android.protolog`. The raw `--query-raw` string scan found only Chrome/Skia/Dawn trace categories (`gpu.angle`, `gpu.angle.texture_metrics`, `disabled-by-default-gpu.*`), which are trace-event categories, not counter producers. The list is `baseline-device/overdraw/device-retry-perfetto-datasources.txt` (names only: the full producer list names third-party apps on the phone and is not stored). So the properties advertise counter support, but nothing exposes the counters to Perfetto on this build with the owner's settings; no trace was recorded and no device overdraw number exists. **The Windows/Editor proxy of 3.3.1 stands as the overdraw value.** Relation to the device: the proxy counts every rasterised fragment of every layer; PowerVR's tile-based hidden surface removal shades fewer opaque fragments, so the device's pixels shaded per frame are expected to be at or below the proxy's 4.30 M fragments per frame (1.65 per pixel), but this was not measured.
+
+After the retry: `debug.graphics.gpu.profiler.perfetto` reset to empty (read back empty), battery saver 0, refresh rates unset, brightness mode 1 (auto; the auto value drifts, read 7 after) and the original manual value was 9, `enable_gpu_debug_layers` left at 1 as the owner set it, app stopped, `/data/local/tmp` empty, no trace file left on the phone (none was written) (`device-retry-phone-restored.txt`). Run with the Windows host's adb server restarted after the Unity runs killed it.
 
 ### 3.4 PSS (method: `dumpsys meminfo` TOTAL PSS after the capture window, outside it, because it forces a GC)
 
@@ -164,7 +168,7 @@ Originals read at resume (`phone-settings-original.txt`): `low_power` 0, brightn
 
 ## 7. Risks and open items
 
-- Overdraw is not measured; AGI 3.3.3 validation failed on this device (3.3). Waiver or Windows proxy is the owner's call.
+- Overdraw is a Windows/Editor proxy, not a device measurement: AGI and the driver Perfetto producer expose no GPU counters on this phone (3.3).
 - Sustained run has frame-count gaps and ran on battery (3.6, section 2).
 - Percentiles are 1 ms bucket lower bounds; the true p95 of a 16.67 ms interval is 16.67 ms.
 - Cold load is a process start with a warm page cache, not a reboot.
