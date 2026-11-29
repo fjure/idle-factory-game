@@ -1,0 +1,44 @@
+# F007 owner checkpoints (O-2, FR-016a, OD7-14)
+
+These checkpoints are go/adjust decisions per direction, not a ranking and not an elimination (OD7-2 full parity stands). A brief changes only on the owner's explicit word. The owner's answers are quoted verbatim.
+
+## Checkpoint 1 (T639): World Bible v0.3 and the three direction briefs
+
+- **Date**: 2026-11-29
+- **Owner**: project owner, answering in a Claude Code session (structured questions in the parent orchestrator session, Opus)
+- **Base**: `origin/main` 551fc6c9
+- **Inputs reviewed**: [World Bible v0.3](../../../docs/world/world-bible-v0.3.md) (approved earlier as OD7-10); briefs [A](directions/A.md) (T616), [B](directions/B.md) (T620) and [C](directions/C.md) (T624). The open questions are A §14, B §18 (OQ-1 to OQ-7) and C §18, deduplicated in `wiki/pages/f007-batch-5-direction-briefs.md`.
+
+### Answers to the open questions
+
+| # | Question (short form) | Source | Owner's answer (verbatim) | Effect |
+|---|---|---|---|---|
+| Q1 | Texture budget: M2 measures against 8 MB with the levers, or against a stated higher figure? What applies if the M5 projection exceeds 8 MB? | A §14.1, B OQ-1 | "Raise budget for M2" | M2 measures A and B against a raised budget, not 8 MB. |
+| Q1a | Which figure should M2 use? | follow-up to Q1 | "16 MB" | The M2 texture budget for A and B is **16 MB**. The production budget and the M5 rule are not decided here; they are decided from the M2 measurements (M3 or later). |
+| Q2 | A light route: relax `m_Strip2DUnusedVariants` to 0 in the prototype build (Route 1), with Route 2 as fallback? | A §14.2 | "Yes, Route 1" | Route 1 is approved for the A prototype build only. Route 2 is the fallback if the M2 measurements fail. |
+| Q3 | B renderer ceiling: six renderers per machine across 12 locations exceed the F006 worst case of 61. | B OQ-4 | "Measure, no fixed cap" | B has no fixed renderer cap in M2. The renderer count and the Pixel frame time are measured and reported. |
+| Q4 | ComfyUI concept run for the prepared prompts? | A §14.4, B OQ-6 | "Yes, A and B" | A concept run is approved in principle for A and B. The model, the download, the output path and the `gpu` lease still need their own confirmation before any generation (AGENTS.md external-provider rule). |
+| Q5 | Subject of B's one-machine 192 px test. | B OQ-2 | "Miner" | The 192 px test uses the Miner, inside T621. |
+| Q6 | C shadows: blob only, or one real cascade on the selected machine if the spike allows it? | C §18.1 | "Blob only" | C uses contact-shadow blobs only. There is no real-time shadow cascade. |
+| Q7 | C lamp allocation: depot, selected machine, then running machines nearest the camera centre? | C §18.2 | "Accept priority" | The brief's lamp priority stands. |
+| Q8 | C environment: gantry frame and tall tanks as meshes only where they must interleave with machines, or all 2D? | C §18.3 | "Meshes where needed" | The brief stands. The C1 spike's sorting result decides which pieces are meshes. |
+| Q9 | C floor: unlit by default, or should the spike also test a lit floor? | C §18.4 | "Spike tests lit floor" | **T625 adds a lit-floor variant** to its measurements. The unlit floor stays the default until T643. |
+| Q10 | Clay-frame diagnostic tag: C only, or all directions? | C §18.5 | "All directions" | The model-flaw versus render-flaw tag is added to the A and B decision records too. It stays diagnostic only and does not affect any score. |
+
+Not put to the owner, because the briefs mark them as no owner decision or as decided by measurement: A §14.3 (provisional palette, colour and frame figures are ratified only if A is taken forward), B OQ-3 (closed by review B-1), B OQ-5 (pass alignment, owned by the T613 contract and T621), B OQ-7 (sample count, decided in T621).
+
+### Verdict per direction
+
+| Direction | Owner's verdict (verbatim) | Adjustment (verbatim answer to "What should change in the briefs?") |
+|---|---|---|
+| A Enhanced Pixel Art | "Adjust" | "Just apply my answers" |
+| B Stylized 3D-to-2D | "Adjust" | "Just apply my answers" |
+| C Hybrid 2.5D | "Adjust" | "Just apply my answers" |
+
+The adjustment is exactly the answers above, folded into each brief's open-questions section. Once those edits are applied, each direction proceeds. No other change to any brief was asked for.
+
+### Consequences
+
+- T617 (A first machine, #815) and T621 (B first machine, #816) are free to start once this record and the brief edits are merged.
+- T625 (C1 spike, #817) includes the lit-floor variant (Q9). C machine art still waits for T643.
+- No ranking was made. All three directions remain in M2 (OD7-2).
