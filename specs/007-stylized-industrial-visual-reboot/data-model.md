@@ -119,6 +119,6 @@ Defined in [contracts/look-profile.md](./contracts/look-profile.md).
 
 ## RubricScore
 
-`reviewer` (role, session, date) · `look` · `captureSet` · `scores` (10 FR-037 dimensions, 1–5 each, with a one-line justification) · `anchorsVersion`.
+`reviewer` (role, session, date) · `look` · `captureSet` · `scores` (the 8 visual FR-037 dimensions of SC-002, 1–5 each, with a one-line justification) · `anchorsVersion`.
 
 A reviewer never scores a look they produced (constitution IX).

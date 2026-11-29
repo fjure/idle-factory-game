@@ -575,7 +575,8 @@ Rules that apply to every direction task:
 - [ ] T629 [US2] Technical Artist (Test/QA lens; Medium), after T619, T623 and T628, or after T619 and T623 if T643 recorded "C stopped". Run the full capture matrix with the T615 driver:
   - 5 class variants × 2 states × 7 look and geometry columns (70 cells);
   - the 640×360 reduced check per direction (dense state, 100 % and 200 % text, proposed geometry);
-  - one APNG strip per direction of the animated process.
+  - one APNG strip per direction of the animated process;
+  - the rubric D7 motion evidence per look (owner decision 2026-11-29, T608 §10 Q2): a 10 s clip or a frame sequence of at least 30 fps from the same rig, fixture and commit, with reduced motion off, plus the SC-010 reduced-motion capture with one stopped machine among running machines.
 
   Output goes to `reviews/comparison/`. **Validation**: the sheet generator reports 0 missing cells; one cell re-captured is identical. **Resources**: unity, emulator. **Covers**: FR-011, FR-011a, FR-012, FR-013, FR-022; SC-004, SC-006 measurements; QA-9.
 - [ ] T630 [P] [US2] Independent trial sessions (Test/QA lens; Medium), after T629, plus *Owner* for the timed trial. Precondition: F006 `reviews/readability-f006.md` (T546) is on `main`; otherwise T641 runs first.
