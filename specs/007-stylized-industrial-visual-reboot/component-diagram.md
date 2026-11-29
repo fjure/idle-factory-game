@@ -67,7 +67,7 @@ Checkpoints 1 to 3 sit inside M2 (O-2); there is no elimination of a direction w
 
 ```mermaid
 flowchart LR
-    LV[Machine level] --> ST[stage = MachineBuildOutStages<br/>thresholds 10/25, opt. 50<br/>drops back with prestige]
+    LV[Machine level] --> ST[stage = MachineBuildOutStages<br/>thresholds 10/25/50, stages 0-3<br/>drops back with prestige]
     PC[Persisted PrestigeCount] --> TI[tier = FacilityFinishTiers<br/>survives resets, never written]
     ST --> ART[Machine art variant<br/>stage x tier, orthogonal]
     TI --> ART
