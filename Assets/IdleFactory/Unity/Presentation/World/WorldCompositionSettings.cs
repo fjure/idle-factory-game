@@ -112,6 +112,13 @@ namespace IdleFactory.Unity.Presentation
         /// </summary>
         public bool DepthSelectsOverlap { get; }
 
+        /// <summary>
+        /// The least pitch height in art px a flagged pitch may have: twice the reach of a body envelope below the plate centre (the pivot sits 15 px above the plate bottom
+        /// and the plate centre 2.5 px above the pivot, so 17.5 px), which keeps the envelope of every location within the three rows that
+        /// <see cref="FactoryWorldLayout.TryHitByDepth"/> inspects. At the F007 dense pitch of 46 px the bound holds with room to spare.
+        /// </summary>
+        public const float DepthMinPitchHeightPixels = 2f * (SlotGridLayout.PivotAbovePlateBottomPixels + SlotGridLayout.PlateCentreAbovePivot * SlotGridLayout.Density);
+
         /// <summary>The lattice cell size in world units (cells of one unit; 24 F006 art pixels).</summary>
         public Vector2 PitchWorld { get; }
 
@@ -177,6 +184,22 @@ namespace IdleFactory.Unity.Presentation
             if (GroupRule.Length > 0 && GroupRule != BaysRule)
             {
                 problems.Add("groupRule must be empty or '" + BaysRule + "'.");
+            }
+
+            if (DepthSelectsOverlap)
+            {
+                // T645: the closed form of FactoryWorldLayout.TryHitByDepth needs both. Checked only for a flagged pitch, so no other pitch (F006 included) changes.
+                var widthPixels = PitchWorld.x * SlotGridLayout.Density;
+                if (widthPixels < SlotGridLayout.PlateWidthPixels - 1e-3f)
+                {
+                    problems.Add("depthSelectsOverlap needs a pitch width of at least the plate width (" + SlotGridLayout.PlateWidthPixels + " art px): the body envelopes of neighbouring columns must not overlap.");
+                }
+
+                var heightPixels = PitchWorld.y * SlotGridLayout.Density;
+                if (heightPixels < DepthMinPitchHeightPixels - 1e-3f)
+                {
+                    problems.Add("depthSelectsOverlap needs a pitch height of at least " + DepthMinPitchHeightPixels + " art px (twice the reach of the envelope below the plate centre): the resolver looks at three rows.");
+                }
             }
 
             return problems;

@@ -29,10 +29,12 @@ A look profile selects which art set, environment, indicator family, layout pitc
    - A profile may set the pitch and arrangement (`LayoutPitchSettings`). Hit areas MUST NOT overlap and MUST be at least 44 pt.
    - The layout-independence tests (6, 12, 20 and L layouts) run for every profile.
 7. **Overhang.** Selection of overlapping art resolves by depth, front row first (owner decision 2026-11-27, option b "depth decides"; implemented in T645). The registered hit shapes stay disjoint and at least 44 pt (rule 6). Art may exceed the location cell. A tap resolves through `WorldTapResolver` on location hit shapes and markers. These are the requirements:
-   - A tap on overlapping, layout-owned body envelopes (`FactoryWorldLayout.MachineRectOf`, independent of the art) selects the front row, the envelope with the highest `SortKeyOf`. A tap on an opaque pixel of the front-most machine therefore selects that machine. A visible attention-marker icon still beats the machine (the F006 priority order is unchanged).
+   - A tap inside the front-most machine's body envelope (`FactoryWorldLayout.MachineRectOf`, layout-owned and independent of the art) selects that machine; art outside the envelope is not hit-tested. Where envelopes overlap, the front row (the envelope with the highest `SortKeyOf`) wins. A visible attention-marker icon still beats the machine (the F006 priority order is unchanged).
+   - Inside an overlap, the selection no longer equals the registered hit shape of the machine behind. Rule 6 still holds for the registered hit shapes: they stay disjoint and at least 44 pt.
    - The rule is gated per profile by `LayoutPitch.DepthSelectsOverlap` (`LayoutPitchSettings.depthSelectsOverlap`, default off). A pitch without the flag, including F006, resolves taps through the hit shapes exactly as before. A profile whose pitch is tighter than the envelope height (54 art px) MUST set the flag.
+   - Preconditions of the closed form, validated fail-closed by `LayoutPitch.Problems` for a flagged pitch only: the pitch width is at least the plate width (70 art px), and the pitch height is at least 35 art px (twice the reach of the envelope below the plate centre, `LayoutPitch.DepthMinPitchHeightPixels`).
    - The resolution is a closed form over at most 3 rows of one column with 0 allocations (`FactoryWorldLayout.TryHitByDepth`). A point outside every envelope falls back to the hit shape.
-   - Every machine keeps at least one pitch of vertical hit extent, and that extent is at least 44 pt at `n_min`.
+   - For a pitch height up to the 54 px envelope height, and under the preconditions above, every machine keeps at least one pitch of vertical hit extent, and that extent is at least 44 pt at `n_min`.
    - The selection frame stays fully visible.
    - Hit shapes are separated in pt at `n_min` (UX-4).
    - Indicators anchor to their own machine and do not overlap a neighbour's indicator.

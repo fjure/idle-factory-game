@@ -517,6 +517,9 @@ namespace IdleFactory.Unity.Presentation
         /// row (the highest <see cref="SortKeyOf"/>), so a front machine's body wins over the neighbour behind it where the two overlap, and the neighbour keeps the rest of its
         /// envelope: at least one pitch of height. A point in no envelope falls back to <see cref="TryHit"/>. The registered hit shapes are unchanged and disjoint.
         /// Closed form over at most <see cref="DepthRows"/> rows of one column, no loop over locations, no allocation. Layouts without the flag never call it.
+        /// Preconditions, enforced fail-closed by <see cref="LayoutPitch.Problems(float)"/> for a flagged pitch only: the pitch width is at least the plate width (70 art px), so the
+        /// envelopes of neighbouring columns never overlap and one column is enough; and the pitch height is at least <see cref="LayoutPitch.DepthMinPitchHeightPixels"/> (35 art px),
+        /// so an envelope never reaches beyond the row of the point and the two rows in front of it.
         /// </summary>
         public bool TryHitByDepth(Vector2 world, out BuildingLocationId id)
         {

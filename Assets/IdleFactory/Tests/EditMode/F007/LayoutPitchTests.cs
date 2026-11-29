@@ -108,6 +108,31 @@ namespace IdleFactory.Tests.EditMode.F007
             }
         }
 
+        // T645: the closed form of the depth rule needs the pitch width >= the plate width and the pitch height >= 35 art px; checked for a flagged pitch only.
+        [Test]
+        public void AFlaggedPitchBelowTheDepthPreconditionsReportsAProblemAndOtherPitchesStayClean()
+        {
+            var floor = LayoutPitch.HitPointsFloor;
+            Assert.That(new LayoutPitch(Dense.PitchWorld, string.Empty, floor, true).Problems(), Is.Empty, "70 x 46 with the flag is valid");
+            Assert.That(new LayoutPitch(Dense.PitchWorld, LayoutPitch.BaysRule, floor, true).Problems(), Is.Empty);
+            Assert.That(new LayoutPitch(new Vector2(SlotGridLayout.PitchX, SlotGridLayout.PitchY), string.Empty, floor, true).Problems(), Is.Empty, "70 x 54 with the flag is valid");
+
+            var narrow = new LayoutPitch(new Vector2(69f / Art, 46f / Art), string.Empty, floor, true);
+            Assert.That(narrow.Problems().Any(p => p.Contains("pitch width")), Is.True, "a flagged pitch narrower than the plate reports a problem");
+            var low = new LayoutPitch(new Vector2(70f / Art, 34f / Art), string.Empty, floor, true);
+            Assert.That(low.Problems().Any(p => p.Contains("pitch height")), Is.True, "a flagged pitch lower than 35 art px reports a problem");
+            var atBound = new LayoutPitch(new Vector2(70f / Art, 35f / Art), string.Empty, floor, true);
+            Assert.That(atBound.Problems().Any(p => p.Contains("pitch height")), Is.False, "35 art px is the bound itself");
+            Assert.That(LayoutPitch.DepthMinPitchHeightPixels, Is.EqualTo(35f));
+
+            // The same dimensions without the flag raise no depth problem: the dense pitches of T610 stay clean, and F006 is untouched.
+            Assert.That(new LayoutPitch(narrow.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("depthSelectsOverlap")), Is.False);
+            Assert.That(new LayoutPitch(low.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("depthSelectsOverlap")), Is.False);
+            Assert.That(Dense.Problems(), Is.Empty);
+            Assert.That(DenseBays.Problems(), Is.Empty);
+            Assert.That(LayoutPitch.F006.Problems(), Is.Empty);
+        }
+
         [Test]
         public void TheDeckTilesAndPivotsAtTheDefaultPitchAreTheF006OnesBitForBit()
         {
