@@ -1,51 +1,51 @@
 ﻿run1-A start: epoch=1795975112 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004
 run1-A launch: pid=6446 loaded_after_s=6.76 reconcile_ms=804
 run1-A end: epoch=1795975216 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | same_pid=True
 run2-B start: epoch=1795975239 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004
 run2-B launch: pid=6783 loaded_after_s=5.86 reconcile_ms=4
 run2-B end: epoch=1795975336 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58 | same_pid=True
 run3-A start: epoch=1795975360 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004
 run3-A launch: pid=7058 loaded_after_s=6.52 reconcile_ms=807
 run3-A end: epoch=1795975463 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004 | timestats_window_s=58 | same_pid=True
 run4-B start: epoch=1795975486 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError cpu0/4/6_khz=1 brightness=102/mode0 saver=0 render_hz=60.000004
 run4-B launch: pid=7389 loaded_after_s=5.55 reconcile_ms=4
 run4-B end: epoch=1795975583 battery=100% ac=true usb=false batt_c=25 thermal_status=0 BIG=? MID=? GPU=? soc=? skin=? gpu_hz=adb.exe : cat: /sys/class/devfreq/34f00000.gpu0/cur_freq: No such file or directory
-In C:\Users\Domenik\ai-projects\idle-factory-game\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
+In <repo>\w\b3\w\801\scripts\f007-t604\phone-run.ps1:43 Zeichen:21
 + function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 +                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (cat: /sys/class...le or directory:String) [], RemoteException

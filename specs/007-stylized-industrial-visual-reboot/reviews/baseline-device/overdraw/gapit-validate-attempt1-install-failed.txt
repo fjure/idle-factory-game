@@ -1,8 +1,8 @@
-19:14:32.208 I: <gapit> Exec: C:\Users\Domenik\AppData\Local\idle-factory-tools\agi-3.3.3\agi\gapis.exe --enable-local-files --idle-timeout 1m --log-level Info --log-style brief --gapis-auth-token 11Cu9ezX
+19:14:32.208 I: <gapit> Exec: %LOCALAPPDATA%\idle-factory-tools\agi-3.3.3\agi\gapis.exe --enable-local-files --idle-timeout 1m --log-level Info --log-style brief --gapis-auth-token <redacted>
 19:14:32.413 I: <gapis.exe> 19:14:32.359 W: <gapis> FUCHSIA_FFX_PATH is not set, disabling Fuchsia device monitoring.
 19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> Adding new device
 19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> New scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8
-19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> New trace scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8 DESKTOP-P15P0HA
+19:14:32.624 I: <gapis.exe> 19:14:32.624 I: <gapis> New trace scheduler for device: fc8af8b9fde48bf608fb29b1be132a322ef644b8 <host>
 19:14:32.629 I: <gapis.exe> 
 19:14:32.629 I: <gapis.exe> Bound on port '61148'
 19:14:32.629 I: <gapis.exe> 19:14:32.629 I: <gapis> Starting grpc server
