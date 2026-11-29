@@ -1,8 +1,8 @@
 ---
 title: F007 batch B0 gates and tooling
 type: decision
-sources: [S064, S065]
-updated: 2026-11-28
+sources: [S064, S065, S068]
+updated: 2026-11-29
 ---
 
 # F007 batch B0: gates, lease rules and test-id tooling
@@ -31,3 +31,5 @@ Batch B0 (merged to main c8f56707) re-verified the gates and landed two tooling 
 ## Deferred
 
 T601 and T604 wait for the physical Pixel (owner connects it 2026-11-28). T603 was blocked in B0 and accepted by the owner on 2026-11-27 (S065): see [baseline capture lessons](./f007-baseline-capture-lessons.md). (S064)
+
+Update 2026-11-29: T601, T604 and T614 are done in B4; see [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)

@@ -1,8 +1,8 @@
 ---
 title: F007 directions and measurement plan
 type: decision
-sources: [S064]
-updated: 2026-11-27
+sources: [S064, S068]
+updated: 2026-11-29
 ---
 
 # F007 directions and measurement plan (planned)
@@ -28,3 +28,5 @@ M2 keeps the integer camera for all looks; M4 may adopt continuous zoom for B/C 
 Capture matrix of 70 cells (5 class variants x 2 factory states x 7 look/geometry columns), sidecar-validated, fixtures pinned. SC-002 rubric uses 8 visual dimensions with anchors written from reference criteria; F006 is scored, not an anchor; blinding is impossible (matched framing, shuffled order). Metric scripts (dead area, body area, IoU) ship with known-answer pytest. The parity test hashes full simulation state per tick under every profile, with a mid-run switch, identical save bytes and a planted negative control. Phone protocol: ABAB, fixed refresh, thermal and charge state recorded, dev-build labels, GPU time and overdraw, 10-minute sustained run. Pipeline v2 `render-hd` route: union-bbox trim, CPU render with pinned seed and no denoiser, prompt lint, no reference screenshots as img2img input. (S064)
 
 See [plan overview](./f007-plan-overview.md), [art production pipeline](./art-production-pipeline.md).
+
+Result 2026-11-29: the ASTC page-cap re-measure ran in T614; the 1 MiB cap stays because the probe could not reproduce the hang. See [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)
