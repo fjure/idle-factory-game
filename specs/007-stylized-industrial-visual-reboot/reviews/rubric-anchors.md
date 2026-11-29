@@ -2,7 +2,7 @@
 
 **Anchors version**: `1.0.0` (the `anchorsVersion` value in every score file).
 **Authors**: Art Director (High tier), with the UI/UX Reviewer lens, in one session. The author scores nothing here except the two calibration captures in section 5. Calibration checks the anchors; it does not score F006.
-**Status**: draft. The owner must approve it (OD7-11, section 9) before any score is taken. No score file in `reviews/rubric/` is valid until the status in section 9 reads APPROVED and the score file names this `anchorsVersion`.
+**Status**: APPROVED by the owner on 2026-11-29 (OD7-11, section 9). A score file in `reviews/rubric/` is valid only if it names this `anchorsVersion`.
 **Sources**: `spec.md` SC-002 and FR-037 (also SC-003 to SC-010 where the anchors use the same observable properties); `research.md` R18 and its plan-review amendment; `data-model.md` RubricScore; `reviews/plan-reviews.md` AD-4, AD-5, AD-6 and PO-4; `reviews/audit-f007.md` sections 1.1, 1.1a and 6; `contracts/evidence-and-decision.md`; `docs/art/F004-art-bible-v1.md` (24 pt cue floor, 0.70 silhouette IoU limit).
 
 ## 1. Scope
@@ -140,7 +140,7 @@ Every anchor is a list of **observable properties**. Each property can be checke
 
 ## 4. Blinding: limitation and mitigation (AD-6)
 
-**Limitation.** The reviewers cannot be blind to the look. The F006 baseline is familiar to every project reviewer, and A (pixel art), B (pre-rendered, filtered) and C (real-time meshes) can be recognised from their rendering at a glance. The Art Director scoring at T631 also wrote the direction briefs. Brief authorship is not asset production (constitution IX bars scoring a look one produced; SC-002 names the Art Director as a scorer), but the bias it brings is real, and this mitigation applies to it.
+**Limitation.** The reviewers cannot be blind to the look. The F006 baseline is familiar to every project reviewer, and A (pixel art), B (pre-rendered, filtered) and C (real-time meshes) can be recognised from their rendering at a glance. Authorship bias is excluded by rule rather than mitigated: only fresh sessions score (item 5).
 
 **Mitigation.**
 
@@ -148,7 +148,7 @@ Every anchor is a list of **observable properties**. Each property can be checke
 2. **Shuffled order.** Each reviewer gets their own random order of the looks, from a seed the parent records. The reviewer scores dimension by dimension across all looks (D1 for every look, then D2, and so on) rather than look by look, which limits halo effects. The order is recorded in `captureSet.presentationOrder` (section 7).
 3. **Neutral packets where practical.** The parent hands each reviewer packet with neutral aliases (for example `look-1` to `look-4`) in place of the look names in file names and sheet labels, and keeps the mapping. This does not make the review blind (see the limitation), but it removes the name as a cue. The score file still names the real `look`, which the parent fills in from the mapping.
 4. **Independent sessions.** Reviewers score in separate sessions, without seeing each other's scores, and write each justification before any discussion (`contracts/evidence-and-decision.md`, Independence).
-5. **No producer scores.** No reviewer scores a look whose assets they produced (constitution IX, data-model RubricScore).
+5. **Fresh sessions only (owner decision 2026-11-29, OD7-11).** Every T631 scoring session, including the Art Director's, is a fresh session that has authored no A, B or C brief and no A, B or C asset. This is the strict reading of constitution IX: no reviewer scores a look they produced or briefed (data-model RubricScore).
 
 ## 5. Calibration on two sample captures (AD-5)
 
@@ -197,7 +197,7 @@ The comparison captures are frozen (`timeScale=0`, `reducedMotion=on`, per the s
 ## 6. Scoring procedure and disagreement rule (AD-5)
 
 1. **Pre-scoring calibration per reviewer.** Before scoring any look, each T631 reviewer scores CAL-1 and CAL-2 (D1 to D6), and D7 on the first motion set, in their own session. If a reviewer's reading differs from the section 5.1 reading by more than 1 point on any dimension, the parent records it. If the cause is ambiguous anchor wording, scoring stops until the Art Director revises the anchor, bumps `anchorsVersion` and the owner re-approves. If the cause is a judgment difference, it is recorded and scoring continues.
-2. **Scoring.** Each reviewer scores every look on all eight dimensions, following section 2 and section 4, and writes one JSON file per look (section 7).
+2. **Scoring.** Each reviewer, in a fresh session that authored no A, B or C brief or asset (section 4, item 5), scores every look on all eight dimensions, following section 2 and section 4, and writes one JSON file per look (section 7).
 3. **Disagreement rule.** For each look and dimension, spread = highest score − lowest score among the reviewers. A spread of **more than 1** point is discussed and recorded:
    - the parent relays the justifications between the reviewers; no one changes a score before the discussion is recorded;
    - the record goes to `reviews/rubric/disagreements.md` (created by T631): look, dimension, the scores, each justification, a summary of the discussion, and the outcome, either "kept" or "revised", with the reason;
@@ -381,22 +381,23 @@ Validation (T608 self-check): the example validates against the schema with `jso
 
 ## 9. Owner approval (OD7-11)
 
-**Status: PENDING.**
+**Status: APPROVED** (2026-11-29).
 
 The owner approves anchors version `1.0.0` (section 3), the scoring rule (section 2), the calibration (section 5), the blinding mitigation (section 4), the procedure and disagreement rule (section 6), and the score schema (section 7) before T631 takes any score. The parent records the decision here: date, the owner's words, and any change requested. A requested change produces a new `anchorsVersion` before approval.
 
 | Field | Value |
 |---|---|
-| Decision | PENDING |
-| Date | — |
-| Owner's words | — |
-| Changes requested | — |
+| Decision | APPROVED |
+| Date | 2026-11-29 |
+| Approved by | The owner, in chat, recorded by the parent session |
+| Owner's words | "Approve" (anchors as in commit `626950ca`) |
+| Changes requested | None to the anchors. Q5 tightened the reviewer rule (section 4, item 5; section 6, step 2). |
 
-## 10. Open questions for the owner approval
+## 10. Questions for the owner approval, with the owner's answers (2026-11-29)
 
-1. **Dimension count in the data model.** `data-model.md` RubricScore still says "10 FR-037 dimensions"; SC-002 and the R18 amendment say eight. This file and the schema use eight. Should the data-model line be corrected in a follow-up docs task (this assignment may not edit it)?
-2. **Who produces the D7 motion evidence?** No task names the motion clip or frame sequence of section 3.7 (reduced motion off, same rig, fixture and commit). Should T629 (capture) or T632 add it before T631, and is a frame sequence from the Play Mode rig acceptable instead of a device recording?
-3. **Strictness of the scoring rule.** Any single anchor-1 property yields 1 (section 2). On the calibration captures this put composition and environment at 1 for a single severe property. Does the owner accept this "worst property decides" rule, or prefer an alternative, such as two anchor-1 properties needed for a 1?
-4. **Neutral aliases.** Section 4 item 3 hides look names in the reviewer packets where practical. Does the owner want it mandatory, or optional as written?
-5. **Art Director as scorer after writing the briefs.** The bias is acknowledged in section 4. Is the owner content that brief authorship does not count as producing a look under constitution IX, given that SC-002 names the Art Director as a scorer?
-6. **Audit wording.** `audit-f007.md` §1.1a says no badge is drawn in the comparison captures, but the PNGs show the state badges (section 5). This is noted for a later audit correction; it does not affect the anchors.
+1. **Dimension count in the data model.** `data-model.md` RubricScore still says "10 FR-037 dimensions"; SC-002 and the R18 amendment say eight. This file and the schema use eight. Should the data-model line be corrected in a follow-up docs task (this assignment may not edit it)? **Answer:** yes. The parent fixes `data-model.md` line 122 ("10" to 8) at the batch closeout.
+2. **Who produces the D7 motion evidence?** No task names the motion clip or frame sequence of section 3.7 (reduced motion off, same rig, fixture and commit). Should T629 (capture) or T632 add it before T631, and is a frame sequence from the Play Mode rig acceptable instead of a device recording? **Answer:** the D7 motion evidence (a 10 s clip or a frame sequence at ≥ 30 fps, same rig, fixture and commit, reduced motion off) is added to the T629 capture matrix. The parent adds it to `tasks.md` at the batch closeout.
+3. **Strictness of the scoring rule.** Any single anchor-1 property yields 1 (section 2). On the calibration captures this put composition and environment at 1 for a single severe property. Does the owner accept this "worst property decides" rule, or prefer an alternative, such as two anchor-1 properties needed for a 1? **Answer:** accepted as proposed: a single anchor-1 property gives a score of 1.
+4. **Neutral aliases.** Section 4 item 3 hides look names in the reviewer packets where practical. Does the owner want it mandatory, or optional as written? **Answer:** neutral aliases stay optional.
+5. **Art Director as scorer after writing the briefs.** The bias is acknowledged in section 4. Is the owner content that brief authorship does not count as producing a look under constitution IX, given that SC-002 names the Art Director as a scorer? **Answer:** only fresh sessions score. A T631 scoring session must not have authored any A, B or C brief or asset (constitution IX, strict reading). Recorded in section 4, item 5, and section 6, step 2.
+6. **Audit wording.** `audit-f007.md` §1.1a says no badge is drawn in the comparison captures, but the PNGs show the state badges (section 5). This is noted for a later audit correction; it does not affect the anchors. **Answer:** the parent records the audit §1.1a badge correction as a follow-up.
