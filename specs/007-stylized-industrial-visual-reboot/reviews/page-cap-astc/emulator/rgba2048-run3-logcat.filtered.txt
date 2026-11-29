@@ -1,0 +1,7 @@
+         1795978351.835  4969  4987 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: -2, quality: -1
+         1795978352.401  4969  4987 D Unity   : Renderer: Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5070 Ti/PCIe/SSE2)
+         1795978352.401  4969  4987 D Unity   : Version:  OpenGL ES 3.1 (4.5.0 NVIDIA 621.01)
+         1795978352.409  4969  4987 D Unity   : OPENGL LOG: Creating OpenGL ES 3.1 graphics device ; Context level  <OpenGL ES 3.1> ; Context handle -1198727024
+         1795978352.924  4969  4987 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: -1, quality: 2
+         1795978353.005  4969  4987 I Unity   : SetGameState: isLoading: true, mode: UNKNOWN, label: 0, quality: 2
+         1795978355.477  4969  4987 I Unity   : SetGameState: isLoading: false, mode: UNKNOWN, label: 0, quality: 2

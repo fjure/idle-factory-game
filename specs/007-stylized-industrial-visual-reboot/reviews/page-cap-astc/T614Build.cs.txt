@@ -1,0 +1,116 @@
+// T614 temporary, test-only build tooling (ASTC page-cap sweep). Never committed under Assets/.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class T614Build
+{
+    // name -> (width, height, format)
+    private static void Spec(string v, out int w, out int h, out TextureFormat f)
+    {
+        switch (v)
+        {
+            case "astc1448": w = 1448; h = 1448; f = TextureFormat.ASTC_6x6; break;
+            case "astc2048": w = 2048; h = 2048; f = TextureFormat.ASTC_6x6; break;
+            case "rgba1448": w = 1448; h = 1448; f = TextureFormat.RGBA32; break;
+            case "rgba2048": w = 2048; h = 2048; f = TextureFormat.RGBA32; break;
+            case "rgba512": w = 512; h = 512; f = TextureFormat.RGBA32; break;       // 1 MiB reference, known to load
+            case "rgba512x1024": w = 512; h = 1024; f = TextureFormat.RGBA32; break; // 2 MiB reference, the F006 hang size
+            default: throw new ArgumentException("unknown variant " + v);
+        }
+    }
+
+    private static string Arg(string[] a, string n)
+    {
+        var i = Array.IndexOf(a, n);
+        return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+    }
+
+    public static void Build()
+    {
+        var ok = false;
+        try
+        {
+            var args = Environment.GetCommandLineArgs();
+            var variant = Arg(args, "-t614Variant");
+            var output = Path.GetFullPath(Arg(args, "-buildOutput"));
+            Spec(variant, out var w, out var h, out var fmt);
+
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false, false) { name = "T614_" + variant };
+            var px = new Color32[w * h];
+            uint s = 12345;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    s = s * 1664525u + 1013904223u;
+                    byte n = (byte)(s >> 24);
+                    px[y * w + x] = new Color32((byte)((x * 255) / w), (byte)((y * 255) / h), (byte)(((x ^ y) & 255)), (byte)(160 + (n >> 2)));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            if (fmt != TextureFormat.RGBA32)
+            {
+                EditorUtility.CompressTexture(tex, fmt, TextureCompressionQuality.Fast);
+            }
+            tex.Apply(false, true);
+            Debug.Log($"[T614] variant {variant}: {tex.width}x{tex.height} {tex.format}, {UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tex)} bytes, raw {tex.GetRawTextureData().Length}");
+
+            const string dir = "Assets/T614Temp/Generated";
+            AssetDatabase.CreateAsset(tex, dir + "/tex.asset");
+            var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            sprite.name = "T614_sprite";
+            AssetDatabase.CreateAsset(sprite, dir + "/sprite.asset");
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cam = new GameObject("Main Camera", typeof(Camera));
+            cam.tag = "MainCamera";
+            var c = cam.GetComponent<Camera>();
+            c.orthographic = true; c.orthographicSize = 10f; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black;
+            cam.transform.position = new Vector3(0, 0, -10);
+            var go = new GameObject("T614_sprite", typeof(SpriteRenderer));
+            go.GetComponent<SpriteRenderer>().sprite = sprite;
+            go.transform.localScale = Vector3.one * (18f * 100f / Mathf.Max(w, h));
+            var scenePath = dir + "/Probe.unity";
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AssetDatabase.SaveAssets();
+
+            var active = EditorUserBuildSettings.activeBuildTarget;
+            var useDefaults = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
+            var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            try
+            {
+                PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+                Directory.CreateDirectory(Path.GetDirectoryName(output));
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { scenePath },
+                    locationPathName = output,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.Development,
+                });
+                Debug.Log($"[T614] build {report.summary.result}, {report.summary.totalErrors} errors, {report.summary.totalSize} bytes");
+                ok = report.summary.result == BuildResult.Succeeded;
+            }
+            finally
+            {
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, apis);
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, useDefaults);
+                AssetDatabase.SaveAssets();
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        EditorApplication.Exit(ok ? 0 : 1);
+    }
+}

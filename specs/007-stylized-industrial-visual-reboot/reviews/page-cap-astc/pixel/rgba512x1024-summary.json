@@ -1,0 +1,32 @@
+﻿[
+    {
+        "Variant":  "rgba512x1024",
+        "Run":  1,
+        "AmStartTotalMs":  203,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.33,
+        "GateS":  2.73,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "rgba512x1024",
+        "Run":  2,
+        "AmStartTotalMs":  190,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.29,
+        "GateS":  2.65,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "rgba512x1024",
+        "Run":  3,
+        "AmStartTotalMs":  195,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.33,
+        "GateS":  2.69,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    }
+]

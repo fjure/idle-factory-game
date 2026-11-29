@@ -1,0 +1,32 @@
+﻿[
+    {
+        "Variant":  "astc2048",
+        "Run":  1,
+        "AmStartTotalMs":  198,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.34,
+        "GateS":  2.71,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "astc2048",
+        "Run":  2,
+        "AmStartTotalMs":  192,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.28,
+        "GateS":  2.63,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    },
+    {
+        "Variant":  "astc2048",
+        "Run":  3,
+        "AmStartTotalMs":  190,
+        "GfxDeviceS":  null,
+        "LoadingTrueS":  0.33,
+        "GateS":  2.66,
+        "Hang":  false,
+        "CpuAtEnd":  null
+    }
+]
