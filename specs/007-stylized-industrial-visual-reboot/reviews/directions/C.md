@@ -130,27 +130,33 @@ If the spike fails any item, the owner is told before the full C prototype is bu
 
 The floor and environment are 2D sprites in the shared stylized material language: soft painted metal and concrete, edge wear, gentle ambient occlusion baked into the art, at lower detail than the machines because the meshes carry the detail (H: about 64 to 96 px per world unit, set in M2; the meshes, not the floor, supply sharpness).
 
+- **Materials**: same materials as B §4 (painted steel, cast iron, concrete, copper, grating), at lower detail and baked into the sprites.
 - **Ground and deck**: `floor_*` and `plate_*` tones from the WB §9 anchor band; plate tops read against the field (`plate_1` Y 0.185 on `floor_2` Y 0.070). Same `starter-platform` ground family (WB §5).
 - **Lighting of floor sprites**: unlit by default (Sprite-Unlit), cool ambient painted in, so the mood anchors are measurable on the ground and the floor is never lit by lamps (L-5 preserved). If the spike prefers a lit floor, the ramp's darkest ground step stays at or above Y 0.045.
 - **Boundary and background**: flat unlit silhouettes at `dusk_far_0`, sky band `dusk_sky_0` to `dusk_sky_1`; no text, power lines, pylons, cooling towers, vehicles, roads, lit windows or lamps (WB §11).
 - **Trunks**: the existing trunk lane look, static; machines link only to the depot.
 - **Grouping**: neutral site logic only (an even distribution on the layout lattice); never by production chain (WB §12). A shared slab carries no line between machines.
 
-## 6a. Memory (derived, all H until the M2 build report)
+## 6a. Memory table, M2 scope (shared format; all figures derived, H until the M2 build report)
 
-Scope follows the shared M2 scope (X-2): stage 0 of four machines, the depot, the environment, and stage 1 of one machine. Formats: ASTC 6x6 = 0.444 B/px, ASTC 4x4 = 1.0 B/px (the pipeline constants of R05).
+Scope: 4 machines at stage 0, the depot, the environment, one stage-1 machine, finish tier 1, selection and effects. Formats: ASTC 6x6 = 0.444 B/px, ASTC 4x4 = 1.0 B/px (R05 constants). "Unlevered" uses B's R05-style basis (emissive at the albedo format and size, the environment at B's planning figure). "Levered" applies C's two levers: a half-size 4x4 emissive and a lower floor density (64 to 96 px per world unit, shown at 96, the upper bound). Where no lever applies, both columns carry the same figure.
 
-| Item | Basis | Size (before mips) |
-|---|---|---|
-| 5 mesh albedo textures (four machines and the depot) | 512 x 512 at ASTC 6x6, 0.12 MB each (0.155 MB with mips) | about 0.60 MB |
-| 5 emissive masks | 256 x 256 at ASTC 4x4, 0.07 MB each | about 0.35 MB |
-| Mesh data | at most 3,000 triangles per machine and 6,000 for the depot; vertex and index buffers | about 0.4 MB |
-| Shared ramp texture | one small LUT, a few rows | negligible |
-| 2D floor and environment | 64 to 96 px per world unit against 128: 0.25 to 0.56 times the 1.84 MB environment planning figure (R05 scope) | 0.46 to 1.03 MB |
-| Stage 1 of one machine | extra mesh parts on the same prefab, no new frames | under 0.05 MB |
-| **Total** | | **about 1.8 to 2.4 MB** (about 2.0 to 2.7 MB with mips on the textures) |
+| Layer | Format | Mip policy | Unlevered, MB | Levered, MB |
+|---|---|---|---|---|
+| Mesh albedo, 5 meshes (four machines, depot) | 512 x 512, ASTC 6x6 (0.12 MB each) | mips on, trilinear | 0.60 | 0.60 (no lever) |
+| Emissive masks, 5 meshes | 512 x 512 ASTC 6x6 (unlevered); 256 x 256 ASTC 4x4 (levered, 0.07 MB each) | none | 0.60 | 0.35 |
+| Shared ramp texture | a few rows, uncompressed | none | under 0.01 | under 0.01 (no lever) |
+| Mesh data (vertex and index buffers) | H basis: at most 3,000 triangles per machine and 6,000 for the depot, so 18,000 triangles; about 0.6 vertices per triangle at 32 B and 2 B per index | none | 0.45 | 0.45 (no lever) |
+| Floor and environment (planning estimate) | ASTC 6x6, pages of at most 1 MiB | mips on for zoom-out | 1.84 | 1.03 (0.46 at 64 px) |
+| Stage-1 parts, one machine | child meshes on the same prefab, inside the albedo atlas | none | 0.03 | 0.03 (no lever) |
+| Finish tier 1 | ramp row or tint and a trim mesh | none | 0.02 | 0.02 (no lever) |
+| Selection frame and build ghost | 2D overlay sprites, ASTC 6x6 (same as the shared figure) | none | 0.07 | 0.07 (no lever) |
+| Effects | 2D sprites, 5 effects x 8 frames at 128 x 128, ASTC 6x6 | none | 0.29 | 0.29 (no lever) |
+| **Total, no mips** | | | **3.90** | **2.84** |
+| With one mip level (+25 % on the mip-on rows) | | | 4.66 | 3.34 |
+| With a full chain (+33 % on the mip-on rows) | | | 4.90 | 3.49 |
 
-There are no per-frame sprites. The **2D floor and environment atlas obeys the 1 MiB page cap** (ASTC, pages of at most 1 MiB, `page-cap-astc.md`), so it takes one or two pages. Mesh textures are each far below the cap. The figure is below the 8 MB world-art budget; whether the extra shader variants, SetPass batches and renderers cost more than the memory saves is what the spike and M2 report.
+The mip-on rows are the mesh albedo, the emissive masks and the floor and environment. At 64 px per world unit the levered no-mips total is 2.27 MB. There are no per-frame machine sprites. The **2D floor and environment atlas obeys the 1 MiB page cap** (ASTC, pages of at most 1 MiB, `page-cap-astc.md`), so it takes one to two pages; mesh textures are each far below the cap. The figures sit below the 8 MB world-art budget; whether the extra shader variants, SetPass batches and renderers cost more than the memory saves is what the spike and M2 report.
 
 ## 7. Model reuse and the flaw tag (AD-1)
 
@@ -226,7 +232,7 @@ Every element carries one purpose line and passes the trace test (**"Can this be
 | # | Element | Purpose line | Ends at | Mount | Form in C | Trace test |
 |---|---|---|---|---|---|---|
 | I1 | Walkway support posts with cross-bracing | Hold the walkway above the yard | Deck | Deck rim | 2D sprite (mesh only if it must interleave with a machine) | No |
-| I2 | Handrail and kick plate along the rim | Keep people off the deck edge | Posts | Deck rim | 2D sprite | No |
+| I2 | Handrail and kick plate along the rim | Keep crew off the deck edge | Posts | Deck rim | 2D sprite | No |
 | I3 | Process-water tank with a ladder | Stores process water for the whole site | Ground | Free-standing at the boundary | Mesh if tall enough to overlap machines, else sprite | No |
 | I4 | Wall-mounted pipe bundle (thin, copper tone) | Feeds the tank and the yard from the ground main | Tank and ground | Boundary wall, never on the deck | 2D sprite | No |
 | I5 | Wall bracing buttresses | Brace the boundary wall | Ground | Boundary wall | 2D sprite | No |
@@ -273,7 +279,7 @@ Drafts for a mood or form check only. Each is **CONCEPT — not in-engine eviden
 | C-P1 | CONCEPT — not in-engine evidence | Miner | 6241 | stylized industrial ore miner machine on a steel plate, low wedge body with a diagonal drill boom, matte painted metal with worn edges, three-tone cel shading with a thin cool rim light, soft blob contact shadow, dusk, warm lamp on a cool blue-grey yard, isometric 2:1 view, plain background |
 | C-P2 | CONCEPT — not in-engine evidence | Smelter | 6242 | stylized industrial smelter, wide furnace block with one tall chimney stack, glowing amber furnace mouth, matte painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
 | C-P3 | CONCEPT — not in-engine evidence | Press | 6243 | stylized industrial press, symmetric portal frame with a narrow central stem and a heavy ram above a base, matte painted steel, three-band toon shading, thin cool rim, soft blob shadow, dusk, isometric 2:1 view, plain background |
-| C-P4 | CONCEPT — not in-engine evidence | Assembler | 6244 | stylized industrial assembler, broad low body with a work table and two articulated arms, teal accents on painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
+| C-P4 | CONCEPT — not in-engine evidence | Assembler | 6244 | stylized industrial assembler, broad low turntable body with one jointed arm folding over a work table, teal accents on painted steel, three-band toon shading, cool rim light, soft contact shadow, dusk, isometric 2:1 view, plain background |
 | C-P5 | CONCEPT — not in-engine evidence | Environment and floor | 6245 | stylized industrial work deck seen from an isometric 2:1 view, flat painted steel plates on a cool blue-grey ground, drainage grate, low kerb, soft ambient occlusion, matte materials, dusk light, no machines, no text, plain background |
 | C-P6 | CONCEPT — not in-engine evidence | Stage 1, open deck | 6246 | stylized open industrial deck at dusk, isometric 2:1 view, chamfered slab edge, lit plate tops against cool blue-grey ground, no walls, a few small warm lamps, matte painted steel, no text |
 | C-P7 | CONCEPT — not in-engine evidence | Stage 2, walled yard | 6247 | stylized walled industrial yard at dusk, isometric 2:1 view, bolted steel and concrete parapet wall with buttresses, wall face and top cap clearly separate from ground and sky, cool blue-grey light, matte materials, no text |
