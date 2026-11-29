@@ -290,3 +290,13 @@ Result: 6 of 6 prompts PASS (seeds 7616001 to 7616006; no denylist term, prompt 
 2. Light route: confirm that the prototype build may relax `m_Strip2DUnusedVariants` to 0 (Route 1), with Route 2 as the fallback if M2 measurements fail.
 3. The provisional palette ids, the per-sprite maximum of 28 colours and the 8-frame loop are brief proposals, ratified only if A is taken forward.
 4. The concept images in 12.2 need a separate generation approval (model, `gpu` lease, output path).
+
+### 14.1 Owner answers at checkpoint 1 (T639, 2026-11-29)
+
+Recorded verbatim in [owner-checkpoints.md](../owner-checkpoints.md). Verdict: "Adjust", namely "Just apply my answers". These answers now govern this brief.
+
+1. Texture budget: M2 measures A against **16 MB**, not 8 MB. Section 6's levers stay in the plan, and the levered and unlevered figures are both reported. The production budget is decided later from the M2 measurements.
+2. Light route: **Route 1 is approved** for the A prototype build only. Route 2 is the fallback if the M2 measurements fail.
+3. Unchanged: the provisional palette ids, the 28-colour maximum and the 8-frame loop are ratified only if A is taken forward.
+4. Concept images: a ComfyUI run of the 12.2 prompts is **approved in principle**. The model, the download, the output path and the `gpu` lease are confirmed with the owner before generation.
+5. The clay-frame diagnostic tag ("model flaw versus render flaw", C brief §7) also applies to A's decision records. It is diagnostic only and does not affect any score.

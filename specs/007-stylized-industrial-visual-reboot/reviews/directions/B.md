@@ -419,6 +419,15 @@ Result recorded in section 19.
 - **OQ-6 Concept images.** Is a ComfyUI concept run wanted, and may the model download and GPU time be approved? (Prompts are ready.)
 - **OQ-7 Sample count and denoiser** (section 2): accept a higher fixed sample count at the cost of CPU render time?
 
+**Owner answers at checkpoint 1 (T639, 2026-11-29)**. Recorded verbatim in [owner-checkpoints.md](../owner-checkpoints.md). Verdict: "Adjust", namely "Just apply my answers". These answers now govern this brief.
+
+- **OQ-1**: M2 measures B against **16 MB**, not 8 MB. The levers L1 to L7 stay in the plan, and the levered and unlevered figures are both reported. The production budget and the M5 rule are decided later from the M2 measurements.
+- **OQ-2**: the 192 px test uses the **Miner**, inside T621.
+- **OQ-4**: there is **no fixed renderer cap** in M2. The renderer count and the Pixel frame time are measured and reported.
+- **OQ-6**: a ComfyUI concept run is **approved in principle**. The model, the download, the output path and the `gpu` lease are confirmed with the owner before generation.
+- OQ-3, OQ-5 and OQ-7 were not put to the owner (closed, or owned by T613/T621).
+- The clay-frame diagnostic tag ("model flaw versus render flaw", C brief §7) also applies to B's decision records. It is diagnostic only and does not affect any score.
+
 ---
 
 ## 19. Traceability and self-check

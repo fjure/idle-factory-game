@@ -365,3 +365,12 @@ Drafts for a mood or form check only. Each is **CONCEPT — not in-engine eviden
 4. Floor sprites **unlit** by default (mood anchors easy to measure): accept, or ask the spike to test a lit floor?
 5. Extend the clay-frame diagnostic tag to the other directions' decision records, or keep it for C only?
 
+### 18.1 Owner answers at checkpoint 1 (T639, 2026-11-29)
+
+Recorded verbatim in [owner-checkpoints.md](../owner-checkpoints.md). Verdict: "Adjust", namely "Just apply my answers". These answers now govern this brief.
+
+1. Shadows: **blob contact shadows only**. There is no real-time shadow cascade, not even on the selected machine.
+2. Lamp allocation: the priority stands (depot, selected machine, then the running machines nearest the camera centre).
+3. Environment: gantry frame and tall tanks are **meshes only where they must interleave with machines**. The C1 spike's sorting result decides which ones.
+4. Floor: unlit stays the default, and **the C1 spike (T625) also measures a lit-floor variant**. Its result is reported for T643.
+5. Clay-frame tag: it is extended to all directions' decision records (A and B as well as C).
