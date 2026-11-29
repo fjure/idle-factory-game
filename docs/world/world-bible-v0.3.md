@@ -220,19 +220,19 @@ Each direction brief states how it renders the three stages at dusk. The World D
 
 ## 15. Owner approval (OD7-10)
 
-**Status: PENDING.** The owner approves `F006-WB v0.3` before the T631 M2 captures are scored (OD7-10, FR-007a). The approval covers:
+**Status: APPROVED, 2026-11-29.** The owner approves `F006-WB v0.3` before the T631 M2 captures are scored (OD7-10, FR-007a). The approval covers:
 - the shared dusk mood and the anchors (sections 3 and 9);
 - the version decision: **MINOR with migration** and the section 7 clarification (section 8); the fallback is MAJOR `v1.0`;
 - the migration table (section 5).
 
 | Field | Value |
 |---|---|
-| Decision | PENDING |
-| Owner | PENDING |
-| Date | PENDING |
-| Notes | PENDING |
+| Decision | "Approve, MINOR": v0.3 as merged in PR #856 (commit `910ef589`), MINOR with the section 7 clarification. The three mood swatches stay outside the 48 palette ids until `F007-AB v2.0` assigns them. |
+| Owner | Project owner (answered in the parent session) |
+| Date | 2026-11-29 |
+| Notes | Recorded by the parent. Section 14 (Art Director renderability) is confirmed with conditions. v0.3 is frozen for M2 scoring. |
 
-v0.3 is not frozen, and captures are not scored against it, while this section or section 14 is PENDING.
+v0.3 was not frozen, and captures were not to be scored against it, while this section or section 14 was PENDING. Both were resolved on 2026-11-29.
 
 ## 16. Traceability (review items to sections)
 

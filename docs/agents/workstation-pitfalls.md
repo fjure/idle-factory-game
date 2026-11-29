@@ -32,6 +32,7 @@ Read it before working in the shared main checkout, running Unity tests or build
 - **`test-unity.ps1 -CheckTestIds` is not a check-only switch.** After the id comparison it runs the art-pipeline step and the full suites. For the id check alone, run `python tools/test-ids/compare_test_ids.py --repo . --base origin/main --head HEAD`.
 - **Moving a worktree breaks its `tools/art-pipeline/.venv` launcher** ("Failed to canonicalize script path", exit 3). Repair it with `uv sync --frozen --offline --reinstall-package pytest --project tools/art-pipeline`.
 - **A reviewer agent can keep a worktree busy after its report.** In B1 a QA agent's background pytest still held the T611 worktree, and `git worktree remove` failed with "Permission denied". Stop the finished agent, then remove the empty leftover folder.
+- **GitHub's GraphQL secondary rate limit can stop a MAQA batch.** In B5 (2026-11-29), a burst of `gh issue`, `gh pr` and board-mirror calls from several parallel issues returned "API rate limit exceeded" while `gh api rate_limit` still showed GraphQL quota left. REST calls kept working: `gh api repos/<o>/<r>/issues/<n>/comments -f body=...` and `.../labels`. `maqa-merge.ps1` and `maqa-board-mirror.ps1` use GraphQL and must wait for the reset. Space out mutations and pass `-SkipGitHub` to the hook gate only for a local dry run.
 - **Quote the heredoc delimiter in Bash.** An unquoted `<<EOF` expands backticks and `$` in issue comments and PR bodies, so code spans vanish or run. Write `<<'EOF'`.
 
 ## Unity editor slot and scenes

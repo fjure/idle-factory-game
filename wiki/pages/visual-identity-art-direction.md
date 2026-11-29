@@ -1,8 +1,8 @@
 ---
 title: Visual identity and art direction
 type: decision
-sources: [S064, S038, S040, S042, S043, S044, S045, S046, S047, S049, S050, S051, S053, S054, S055, S056, S057, S062]
-updated: 2026-11-27
+sources: [S069, S064, S038, S040, S042, S043, S044, S045, S046, S047, S049, S050, S051, S053, S054, S055, S056, S057, S062]
+updated: 2026-11-29
 ---
 
 # Visual identity and art direction
@@ -90,3 +90,5 @@ Art Bible v1.1.2 confirms section 21.12: the world-layer renderer census has a w
 ## F007 reboot plan (2026-11-27)
 
 F007 plans to supersede the D24 pixel identity with a look chosen at an owner gate (M3) among three prototypes (D48 pixel, Blender high-res sprites, hybrid 3D). F004 rules stay in force for shipped assets until Art Bible `F007-AB v2.0` is signed; v2 supersedes `F004-PAB v1.1.2` by a supersession table and a per-family migration table. See [F007 plan overview](./f007-plan-overview.md) and [directions](./f007-directions-and-measurement-plan.md). (S064)
+
+Update 2026-11-29: World Bible v0.3 (owner-approved, OD7-10) fixes the F007 dusk mood with luminance and hue anchors and retires `floor_0` as a field tone; see [mood and rubric](./f007-batch-5-mood-and-rubric.md). (S069)

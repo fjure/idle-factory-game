@@ -1,7 +1,7 @@
 ---
 title: F007 directions and measurement plan
 type: decision
-sources: [S064, S068]
+sources: [S064, S068, S069]
 updated: 2026-11-29
 ---
 

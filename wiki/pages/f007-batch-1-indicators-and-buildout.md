@@ -16,7 +16,7 @@ See also [look profile and layout](./f007-batch-1-look-profile-and-layout.md) an
 - Not yet wired into a scene; wiring belongs to T617, T621 and T625. Tests: IndicatorAnchorTests 38, IndicatorGlyphSizeTests 10, EditMode 3266, PlayMode 3658. (S065)
 
 ## T612 build-out stages and finish tiers (#808, PR #840, commit 86022624)
-> ⚠ conflict: S065 says stages 0-2 at levels 10/25; S067 (OD7-16, T646) says four looks, stages 0-3 at 10/25/50. S067 is current; see [B3 four build-out looks](./f007-batch-3-four-buildout-looks.md). The 25-vs-50 recommendation below is resolved by that decision.
+Resolved: S065 said stages 0-2 at levels 10/25; S067 (OD7-16, T646) made it four looks, stages 0-3 at 10/25/50, and is current; see [B3 four build-out looks](./f007-batch-3-four-buildout-looks.md). The 25-vs-50 recommendation below is resolved by that decision.
 
 - `MachineBuildOutStages` (levels 10/25, stages 0-2) and `FacilityFinishTiers` (prestige 1/3/6, tiers 0-3) are pure functions over existing state; the thresholds are existing speed milestones and the persisted `PermanentState.PrestigeCount`. No reward, currency, unlock or save field. (S065)
 - Owner decision 2026-11-28 "follow Unity best practice": tuning lives in ScriptableObject settings assets in `Art/F007/Settings/`, with both SO types in the `JsonContentAuthorityTests` exemption list. `TheShippedAssetLoadsAndEqualsTheDefault` guards the asset. (S065)

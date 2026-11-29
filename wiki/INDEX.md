@@ -74,6 +74,9 @@ page files, not here.
 - [F007 B2 overhang depth selection](pages/f007-batch-2-overhang-depth-selection.md) — T645 envelope-based front-row tap selection, per-profile flag, fail-closed preconditions, D1-D3 carry-overs.
 - [F007 B3 four build-out looks](pages/f007-batch-3-four-buildout-looks.md) — T646 OD7-16 stages 0-3 at 10/25/50, standing rule for further speed milestones, carry-overs for T617/T618/M5.
 - [F007 B4 Pixel baseline and ASTC page cap](pages/f007-batch-4-pixel-baseline-and-astc-cap.md) — T601 device record, T604 Pixel baseline and overdraw proxy, T614 ASTC sweep (1 MiB cap stays).
+- [F007 B5 audit and independent review](pages/f007-batch-5-audit-and-review.md) — T605 current-state facts (Light2D strip, clear colour, atlas size, PROB ranking), T606 review and the direction-fairness lesson.
+- [F007 B5 World Bible v0.3 and rubric anchors](pages/f007-batch-5-mood-and-rubric.md) — T607 dusk luminance and hue anchors, OD7-10; T608 eight-dimension anchors, OD7-11.
+- [F007 B5 direction briefs A, B, C](pages/f007-batch-5-direction-briefs.md) — T616/T620/T624 core choices, derived memory totals, shared memory-table lesson.
 - [F007 B1 indicators and build-out](pages/f007-batch-1-indicators-and-buildout.md) — T611 MachineIndicatorView and review conditions; T612 stage/tier pure functions, SO settings, corrected costs.
 - [F007 B1 art pipeline v2 and release check](pages/f007-batch-1-art-pipeline-v2-and-release-check.md) — T613 mesh-export and per-family atlas, T615 capture matrix, release isolation, per-API variant baselines.
 - [F007 B1 gates and owner decisions](pages/f007-batch-1-gates-and-owner-decisions.md) — Merged Issues, owner decisions, review carry-overs, pitfalls pointer.

@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2, B3 and B4
-**Scope**: Batches B0, B1, B2, B3 and B4 (B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
-**Implementation status**: 15/46 tasks completed (B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2, B3, B4 and B5
+**Scope**: Batches B0, B1, B2, B3, B4 and B5 (B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Implementation status**: 21/46 tasks completed (B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -179,6 +179,22 @@
 
 **When you'd choose differently**: Add a positive control that hangs, or exercise the real atlas load path, before trusting a pass.
 
+### 12. A direction comparison is only fair if the arithmetic and the rules are shared (B5, T606, T616-T624)
+
+**What it is**: The three direction briefs are scored against each other, so each disposition (P, X, R) and each memory figure must use the same arithmetic and the same rule for all three. The independent review of the audit caught A's 4x texel cost (about 14 MiB against the 8 MB budget) being called "inside the budget" while B got the opposite verdict for the same arithmetic. It also caught a baked soft shadow coded P for B and X for C. The briefs then share one memory-table scope and format (X-2): four machines at stage 0, the depot, the environment, one stage-1 machine, finish tier 1, selection and effects, with unlevered and levered columns and every cell labelled H.
+
+**Where we used it**: `reviews/audit-review.md` (25 findings, all fixed in 5b9508f3); `reviews/directions/A.md`, `B.md`, `C.md` (derived totals: A about 10 MiB, 6.7 levered; B 11.0 MB, 4.17 levered; C 3.90 MB, 2.84 levered). C's first QA failed on a memory table outside the shared scope.
+
+**Why it matters**: A choice between looks that rests on mismatched figures or a weaker brief for one side is a biased choice. Review all briefs together, in one session, so parity gaps show.
+
+### 13. Make a mood measurable before scoring against it (B5, T607, T608)
+
+**What it is**: World Bible v0.3 turns "dusk" into checkable numbers: ground band Y 0.045 to 0.115, void floor Y at least 0.028 for 99.5 % of pixels, lamp core at least 6:1 over the ground outside the glow, sky at most Y 0.30, and warm hue only from lamps (key 42 deg, ground 206 to 230). The rubric anchors are written the same way: eight dimensions, anchors 1, 3 and 5 from observable criteria, F006 scored and not used as an anchor, only fresh sessions score, and one anchor-1 property already gives a 1.
+
+**Where we used it**: `docs/world/world-bible-v0.3.md` (OD7-10) and `reviews/rubric-anchors.md` (OD7-11), both approved 2026-11-29 before any prototype scoring.
+
+**Why it matters**: Taste cannot be reviewed twice the same way; luminance, hue and contrast can. Approve the yardstick before the first asset exists.
+
 ---
 
 ## Concepts to Know
@@ -257,11 +273,19 @@
 
 **Why it matters**: Without the screen-on hold the run shows frame gaps that look like performance problems; leaked tokens in committed logs are a security finding.
 
+### Process lessons from B5
+
+**What it is**: A docs-only batch. The audit's facts to remember: Light2D variants are stripped from the build (`m_Strip2DUnusedVariants` 1), the camera clears to about #090C0E and not to `ui_bg`, and the F006 atlases are 7 uncompressed 512 pages (about 3.49 MiB). The APK log's "Release" is the editor binary; the player is a development build. Reviewing all three briefs in one session caught parity gaps. A fresh-session-only scoring rule keeps authors out of the rubric. The GitHub GraphQL secondary rate limit hit during closeout, while REST `gh api` still worked.
+
+**Where we used it**: T605 (#802, PR #854), T606, T607 (#803, PR #856), T608 (#804, PR #855), T616 (#812, PR #857), T620 (#813, PR #858), T624 (#814, PR #859, QA PASS, merge pending on the rate limit).
+
+**Why it matters**: Close out through REST when GraphQL is limited, and never let the author of a brief or asset score it.
+
 ---
 
 ## Architecture Overview
 
-B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, accepted). B1 adds the presentation seam: `LookProfile` (pitch, cue anchors, shipped default), `MachineIndicatorView`, pure build-out and finish-tier functions with SO settings, art pipeline v2 (mesh export, per-family atlas), and the capture matrix with release isolation. Prototype art comes in later batches; B2 adds overhang tap selection by depth (T645), gated per profile; no shipped look profile sets the flag yet.
+B0 adds tooling around the visual work, not product code: gates record (`reviews/gates.md`), test-id comparison (`tools/test-ids/`, optional `-CheckTestIds` in `scripts/test-unity.ps1`), lease and trigger rules, and a capture harness (T603, accepted). B1 adds the presentation seam: `LookProfile` (pitch, cue anchors, shipped default), `MachineIndicatorView`, pure build-out and finish-tier functions with SO settings, art pipeline v2 (mesh export, per-family atlas), and the capture matrix with release isolation. Prototype art comes in later batches; B2 adds overhang tap selection by depth (T645), gated per profile; no shipped look profile sets the flag yet. B5 adds no code: the audit, World Bible v0.3, rubric anchors and the A/B/C briefs are the inputs to the M2 prototypes.
 
 ## Glossary
 
@@ -273,4 +297,6 @@ B0 adds tooling around the visual work, not product code: gates record (`reviews
 | Plate | The small backing shape behind an indicator glyph, 26 px at the dense pitch |
 | Four looks | OD7-16: build-out stages 0-3 at speed milestones 10, 25 and 50 (T646) |
 | AGI | Android GPU Inspector; 3.3.3 does not support the Pixel 11 Pro counters |
+| Dusk anchors | World Bible v0.3 section 9: measurable luminance and hue bands for the shared mood (OD7-10) |
+| X-2 | The shared memory-table scope and format that makes the A/B/C totals comparable |
 | Depth decides | Owner rule UX-4 option (b): a tap on overlapping body envelopes selects the front row (T645) |
