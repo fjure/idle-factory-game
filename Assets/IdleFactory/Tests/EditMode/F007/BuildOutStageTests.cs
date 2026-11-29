@@ -9,20 +9,21 @@ using NUnit.Framework;
 
 namespace IdleFactory.Tests.EditMode.F007
 {
-    /// <summary>T612 (FR-027a, R11, GS-1 to GS-3, OD7-15): the build-out stage is a pure function of the current machine level.</summary>
+    /// <summary>T612/T646 (FR-027a, R11, GS-1 to GS-3, OD7-15, OD7-16): the build-out stage is a pure function of the current machine level.</summary>
     public sealed class BuildOutStageTests
     {
         private const string ContentPath = "Assets/IdleFactory/Content/Iron/iron-factory-content.json";
         private const string SourcePath = "Assets/IdleFactory/Unity/Presentation/World/MachineBuildOutStages.cs";
 
         [Test]
-        public void TheDefaultsAreTenAndTwentyFiveAndGiveThreeStages()
+        public void TheDefaultsAreTenTwentyFiveAndFiftyAndGiveFourStages()
         {
             var stages = MachineBuildOutStages.Default;
             Assert.That(stages.FirstLevel, Is.EqualTo(10));
             Assert.That(stages.SecondLevel, Is.EqualTo(25));
-            Assert.That(MachineBuildOutStages.ThresholdCount, Is.EqualTo(2));
-            Assert.That(MachineBuildOutStages.StageCount, Is.EqualTo(3));
+            Assert.That(stages.ThirdLevel, Is.EqualTo(50));
+            Assert.That(MachineBuildOutStages.ThresholdCount, Is.EqualTo(3));
+            Assert.That(MachineBuildOutStages.StageCount, Is.EqualTo(4));
         }
 
         [TestCase(int.MinValue, 0)]
@@ -35,9 +36,11 @@ namespace IdleFactory.Tests.EditMode.F007
         [TestCase(24, 1)]
         [TestCase(25, 2)]
         [TestCase(26, 2)]
-        [TestCase(50, 2)]
-        [TestCase(100, 2)]
-        [TestCase(int.MaxValue, 2)]
+        [TestCase(49, 2)]
+        [TestCase(50, 3)]
+        [TestCase(51, 3)]
+        [TestCase(100, 3)]
+        [TestCase(int.MaxValue, 3)]
         public void TheStageChangesExactlyAtTheThresholds(int level, int expected)
         {
             Assert.That(MachineBuildOutStages.Default.StageFor(level), Is.EqualTo(expected));
@@ -52,18 +55,19 @@ namespace IdleFactory.Tests.EditMode.F007
             {
                 var stage = MachineBuildOutStages.Default.StageFor(level);
                 Assert.That(stage, Is.GreaterThanOrEqualTo(previous), "level " + level);
-                Assert.That(stage, Is.InRange(0, 2));
+                Assert.That(stage, Is.InRange(0, 3));
                 previous = stage;
             }
         }
 
         [Test]
-        public void AMovedSecondThresholdOfFiftyGivesTheSameThreeStages()
+        public void AMovedThirdThresholdKeepsTheSameFourStages()
         {
-            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 50 }, null, out var stages, out var error), Is.True, error);
-            Assert.That(stages.StageFor(25), Is.EqualTo(1));
-            Assert.That(stages.StageFor(49), Is.EqualTo(1));
-            Assert.That(stages.StageFor(50), Is.EqualTo(2));
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25, 75 }, null, out var stages, out var error), Is.True, error);
+            Assert.That(stages.StageFor(25), Is.EqualTo(2));
+            Assert.That(stages.StageFor(74), Is.EqualTo(2));
+            Assert.That(stages.StageFor(75), Is.EqualTo(3));
+            Assert.That(stages.StageFor(100), Is.EqualTo(3));
         }
 
         [Test]
@@ -73,6 +77,7 @@ namespace IdleFactory.Tests.EditMode.F007
             var beforePrestige = MachineBuildOutStages.Default.StageFor("machine.miner", 30);
             var afterPrestige = MachineBuildOutStages.Default.StageFor("machine.miner", 1);
             var regrown = MachineBuildOutStages.Default.StageFor("machine.miner", 10);
+            Assert.That(MachineBuildOutStages.Default.StageFor("machine.miner", 50), Is.EqualTo(3), "fully built before the prestige");
             Assert.That(beforePrestige, Is.EqualTo(2));
             Assert.That(afterPrestige, Is.EqualTo(0));
             Assert.That(regrown, Is.EqualTo(1));
@@ -81,38 +86,47 @@ namespace IdleFactory.Tests.EditMode.F007
         [Test]
         public void ADefinitionOverrideKeysTheThresholdsByMachineDefinitionId()
         {
-            var overrides = new Dictionary<string, int[]> { { "machine.smelter", new[] { 5, 15 } } };
-            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, overrides, out var stages, out var error), Is.True, error);
+            var overrides = new Dictionary<string, int[]> { { "machine.smelter", new[] { 5, 15, 30 } } };
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25, 50 }, overrides, out var stages, out var error), Is.True, error);
             Assert.That(stages.StageFor("machine.smelter", 5), Is.EqualTo(1));
             Assert.That(stages.StageFor("machine.smelter", 15), Is.EqualTo(2));
+            Assert.That(stages.StageFor("machine.smelter", 29), Is.EqualTo(2));
+            Assert.That(stages.StageFor("machine.smelter", 30), Is.EqualTo(3));
             Assert.That(stages.StageFor("machine.miner", 5), Is.EqualTo(0));
             Assert.That(stages.StageFor("machine.miner", 15), Is.EqualTo(1));
+            Assert.That(stages.StageFor("machine.miner", 50), Is.EqualTo(3));
             Assert.That(stages.StageFor(null, 15), Is.EqualTo(1));
         }
 
         [Test]
         public void ValidationRejectsTheWrongCountAndNonAscendingOrNonPositiveThresholds()
         {
-            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25 }), Is.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25, 50 }), Is.Null);
             Assert.That(MachineBuildOutStages.Validate(null), Is.Not.Null);
             Assert.That(MachineBuildOutStages.Validate(new int[0]), Is.Not.Null);
             Assert.That(MachineBuildOutStages.Validate(new[] { 10 }), Is.Not.Null);
-            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25, 50 }), Is.Not.Null);
-            Assert.That(MachineBuildOutStages.Validate(new[] { 25, 10 }), Is.Not.Null);
-            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 10 }), Is.Not.Null);
-            Assert.That(MachineBuildOutStages.Validate(new[] { 0, 10 }), Is.Not.Null);
-            Assert.That(MachineBuildOutStages.Validate(new[] { -5, 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25 }), Is.Not.Null, "two values");
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25, 50, 100 }), Is.Not.Null, "four values");
+            Assert.That(MachineBuildOutStages.Validate(new[] { 25, 10, 50 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 50, 25 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 50, 25, 10 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 10, 50 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 10, 25, 25 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { 0, 10, 20 }), Is.Not.Null);
+            Assert.That(MachineBuildOutStages.Validate(new[] { -5, 10, 20 }), Is.Not.Null);
 
-            Assert.That(MachineBuildOutStages.TryCreate(new[] { 25, 10 }, null, out var rejected, out var error), Is.False);
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 25, 10, 50 }, null, out var rejected, out var error), Is.False);
             Assert.That(rejected, Is.Null);
             Assert.That(error, Is.Not.Null.And.Not.Empty);
-            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, new Dictionary<string, int[]> { { "machine.press", new[] { 9, 3 } } }, out _, out error), Is.False);
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25, 50 }, new Dictionary<string, int[]> { { "machine.press", new[] { 9, 3, 12 } } }, out _, out error), Is.False);
             Assert.That(error, Does.StartWith("machine.press"));
-            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25 }, new Dictionary<string, int[]> { { "", new[] { 1, 2 } } }, out _, out _), Is.False);
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25, 50 }, new Dictionary<string, int[]> { { "", new[] { 1, 2, 3 } } }, out _, out _), Is.False);
+            Assert.That(MachineBuildOutStages.TryCreate(new[] { 10, 25, 50 }, new Dictionary<string, int[]> { { "machine.press", new[] { 5, 15 } } }, out _, out error), Is.False, "a two-value override");
+            Assert.That(error, Does.StartWith("machine.press"));
         }
 
         [Test]
-        public void TheDefaultsAreTheFirstTwoExistingSpeedMilestonesOfEveryMachine()
+        public void TheDefaultsAreTheFirstThreeExistingSpeedMilestonesOfEveryMachine()
         {
             var json = File.ReadAllText(ContentPath);
             var blocks = Regex.Matches(json, "\"milestones\":\\s*\\[(.*?)\\]", RegexOptions.Singleline)
@@ -124,19 +138,19 @@ namespace IdleFactory.Tests.EditMode.F007
             foreach (var levels in blocks)
             {
                 Assert.That(levels.Take(2), Is.EqualTo(new[] { MachineBuildOutStages.DefaultFirstLevel, MachineBuildOutStages.DefaultSecondLevel }));
-                Assert.That(levels, Does.Contain(50), "the O-3 alternative second threshold is an existing milestone too");
+                Assert.That(levels, Does.Contain(MachineBuildOutStages.DefaultThirdLevel), "OD7-16: the third threshold is an existing milestone too");
             }
         }
 
         [Test]
         public void TheFixtureLevelsAreReachableWithinTheMachineMaxLevel()
         {
-            // GS-3: the M2 fixture shows stage 1 at level 10 and stage 2 at level 25; both are below every machine's maxLevel (100).
+            // GS-3: the M2 fixture shows stages 1 to 3 at levels 10, 25 and 50; all are at or below every machine's maxLevel (100).
             var json = File.ReadAllText(ContentPath);
             var maxLevels = Regex.Matches(json, "\"maxLevel\":\\s*(\\d+)").Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).ToArray();
             Assert.That(maxLevels, Is.Not.Empty);
             Assert.That(maxLevels.Where(max => max >= 50), Is.Not.Empty);
-            Assert.That(MachineBuildOutStages.Default.SecondLevel, Is.LessThan(maxLevels.Where(max => max >= 50).Min()));
+            Assert.That(MachineBuildOutStages.Default.ThirdLevel, Is.LessThanOrEqualTo(maxLevels.Where(max => max >= 50).Min()));
         }
 
         [Test]
@@ -182,6 +196,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(asset.TryCreate(out var stages, out var problem), Is.True, problem);
             Assert.That(stages.FirstLevel, Is.EqualTo(MachineBuildOutStages.Default.FirstLevel));
             Assert.That(stages.SecondLevel, Is.EqualTo(MachineBuildOutStages.Default.SecondLevel));
+            Assert.That(stages.ThirdLevel, Is.EqualTo(MachineBuildOutStages.Default.ThirdLevel));
             for (var level = 0; level <= 100; level++)
             {
                 Assert.That(stages.StageFor("machine.press", level), Is.EqualTo(MachineBuildOutStages.Default.StageFor("machine.press", level)));
@@ -196,21 +211,23 @@ namespace IdleFactory.Tests.EditMode.F007
             {
                 var serialized = new UnityEditor.SerializedObject(asset);
                 var thresholds = serialized.FindProperty("thresholds");
-                thresholds.arraySize = 2;
+                thresholds.arraySize = 3;
                 thresholds.GetArrayElementAtIndex(0).intValue = 25;
                 thresholds.GetArrayElementAtIndex(1).intValue = 10;
+                thresholds.GetArrayElementAtIndex(2).intValue = 50;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Assert.That(asset.TryCreate(out var stages, out var problem), Is.False);
                 Assert.That(stages, Is.Null);
                 Assert.That(problem, Is.Not.Null.And.Not.Empty);
 
-                thresholds.arraySize = 3;
+                thresholds.arraySize = 2;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Assert.That(asset.TryCreate(out _, out _), Is.False, "wrong count");
 
-                thresholds.arraySize = 2;
+                thresholds.arraySize = 3;
                 thresholds.GetArrayElementAtIndex(0).intValue = 10;
                 thresholds.GetArrayElementAtIndex(1).intValue = 25;
+                thresholds.GetArrayElementAtIndex(2).intValue = 50;
                 var overrides = serialized.FindProperty("overrides");
                 overrides.arraySize = 1;
                 overrides.GetArrayElementAtIndex(0).FindPropertyRelative("machineDefinitionId").stringValue = "";
@@ -221,7 +238,7 @@ namespace IdleFactory.Tests.EditMode.F007
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Assert.That(asset.TryCreate(out _, out problem), Is.False, "an override without thresholds");
 
-                SetOverrideThresholds(overrides.GetArrayElementAtIndex(0), 5, 15);
+                SetOverrideThresholds(overrides.GetArrayElementAtIndex(0), 5, 15, 30);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Assert.That(asset.TryCreate(out var withOverride, out problem), Is.True, problem);
                 Assert.That(withOverride.StageFor("machine.press", 5), Is.EqualTo(1));
@@ -229,7 +246,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
                 overrides.arraySize = 2;
                 overrides.GetArrayElementAtIndex(1).FindPropertyRelative("machineDefinitionId").stringValue = "machine.press";
-                SetOverrideThresholds(overrides.GetArrayElementAtIndex(1), 5, 15);
+                SetOverrideThresholds(overrides.GetArrayElementAtIndex(1), 5, 15, 30);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Assert.That(asset.TryCreate(out _, out problem), Is.False, "duplicate override id");
 
@@ -243,12 +260,13 @@ namespace IdleFactory.Tests.EditMode.F007
             }
         }
 
-        private static void SetOverrideThresholds(UnityEditor.SerializedProperty entry, int first, int second)
+        private static void SetOverrideThresholds(UnityEditor.SerializedProperty entry, int first, int second, int third)
         {
             var list = entry.FindPropertyRelative("thresholds");
-            list.arraySize = 2;
+            list.arraySize = 3;
             list.GetArrayElementAtIndex(0).intValue = first;
             list.GetArrayElementAtIndex(1).intValue = second;
+            list.GetArrayElementAtIndex(2).intValue = third;
         }
 
         internal static void AssertNoSimulationTypes(Type type)

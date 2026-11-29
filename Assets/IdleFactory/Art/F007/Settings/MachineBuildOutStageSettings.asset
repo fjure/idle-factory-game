@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1bfe71f84104ef341a8e3321a0c53cfb, type: 3}
   m_Name: MachineBuildOutStageSettings
   m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.MachineBuildOutStageSettings
-  thresholds: 0a00000019000000i
+  thresholds: 0a0000001900000032000000i
   overrides: []
