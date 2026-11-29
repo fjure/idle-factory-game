@@ -4,6 +4,7 @@
 **Authors**: Art Director (author), World Designer lens. **Reviewer**: another Art Director session, independent; the author never reviews this brief.
 **Nature of this document**: a governing prototype brief for the F007 M2 prototype of Direction B, not an Art Bible. Nothing here ships. Production art is governed only by `F007-AB v2.0` or later (R22). Provenance of every prototype asset made from this brief carries `artBibleVersion: "none (prototype brief)"`.
 **Scope of this file**: Direction B described on its own terms, at its best. It states B's rules, numbers and open questions; it does not rank B against other directions (the comparison is M2 evidence and the owner's call at T639).
+**World Bible**: v0.3 draft; OD7-10 (World Bible v0.3) was approved by the owner on 2026-11-29. Section references below are to v0.3.
 **Binding inputs** (read once, cited by section): research R05 and its amendments, R10, R12, R13, R14; spec FR-007, FR-008, FR-020 to FR-025, US2; `reviews/plan-reviews.md` (AD-9, AD-10, TA-1 to TA-8); `reviews/audit-f007.md` section 5 (B column) and 5.9; `reviews/page-cap-astc.md` (T614); `contracts/art-pipeline-v2.md`; `contracts/look-profile.md`; `docs/world/world-bible-v0.3.md` sections 9, 10, 13, 14; `tools/art-pipeline/README-v2.md`; F004 Art Bible v1 (baseline only).
 **Evidence tags used below**: `E-def` is a definition, a derived arithmetic or a recorded decision; `E-meas` is measured in a record; `H` is a hypothesis to be measured in M2.
 
@@ -32,8 +33,8 @@ Parity (FR-008): B delivers a detailed Miner, Smelter, Press, Assembler and Depo
 | Renderer | Blender 5.2.1 LTS, Cycles on the CPU, fixed seed, no animated seed, adaptive sampling off. Ambient occlusion and contact shadows come from the path tracer, not from a post effect. | E-def: README-v2 pinned values (TA-6) |
 | Denoiser | Off by default. The sample count per asset is raised above the README default of 16 until the noise metric of T621 passes; the value is recorded per asset. | H: 16 spp is too noisy without a denoiser for soft AO and shadows; the figure is set at T621 |
 | View transform | **Standard** for every pass. No Filmic, AgX or ACES in shipped renders (section 6.3 for the one-asset AgX comparison). | E-def: R05, AD-9, WB v0.3 section 14 (B condition) |
-| Light set | Warm key from the **upper left** (the F004 key direction, kept so every machine and prop is lit from the same side), a cool fill, and a rim for silhouette separation. The three lights are parented to the camera as in `rig-v3`. | E-def: R05; direction stated here because R05 does not state it (audit 5.1, "Light direction") |
-| Light retune for the shared mood | The README values (warm key, energy 2.2; fill 0.5; rim 1.0; world strength 0.25) are assumptions to retune after World Bible v0.3. The retune follows section 8: the warm key must not push **ground** hue outside 206 to 230 degrees. | E-def: README-v2 "Assumptions (to retune after T607)"; WB v0.3 section 9 |
+| Light set | A **neutral-cool key** from the **upper left** (the F004 key direction, kept so every machine and prop is lit from the same side), a cool fill, and a neutral-cool rim for silhouette separation. **No warm directional light**: warm hue comes only from lamps and the emissive mask (WB v0.3 section 9). The three lights are parented to the camera as in `rig-v3`. | E-def: R05; direction stated here because R05 does not state it (audit 5.1, "Light direction") |
+| Light retune for the shared mood | The README values (warm key (1.0, 0.72, 0.45), energy 2.2; fill 0.5; rim 1.0; world strength 0.25) are assumptions to retune after World Bible v0.3, and the warm key and warm rim are **replaced** by neutral-cool lights of the same direction. The retune follows section 8, whose measured condition is the acceptance test. | E-def: README-v2 "Assumptions (to retune after T607)"; WB v0.3 section 9 |
 
 **Lighting conformance.** `rig-v3` departs from Art Bible v1 lighting rule B (single key, hard terminator) on purpose. It becomes authoritative only through Art Bible v2 and T639. Until then no asset rendered with it is a production asset (README-v2 N2).
 
@@ -62,6 +63,8 @@ Parity (FR-008): B delivers a detailed Miner, Smelter, Press, Assembler and Depo
 | Ambient occlusion | Cycles AO, baked into the beauty render. Occlusion darkens crevices and the gap between a machine and its plate; it never darkens a whole face to black. |
 | Hand-painted accents | Authored decals and paint breaks (stencilled bands, bolt rows, panel seams) placed by hand. They stay within the machine's hue family and carry no text, no logo and no signage. |
 | Procedural or generated tileables | Procedural in Blender by default. ComfyUI (Z-Image-Turbo, Apache-2.0) may produce tileable material textures under R14, with prompt and seed logged and the Art Director correcting or approving each (section 16). |
+
+**Cast iron.** Cast iron in B reads through value and surface, not a hue: a matte, slightly rough, dark-mid grey-blue body (steel family `steel_0` to `steel_1`) with a soft bevel highlight, few bolt heads and a faint casting-skin texture. It is drawn heavier and darker than painted plate and without paint wear, so it sits beside steel (lighter, painted, edge-worn), copper (warm, smooth pipework) and concrete (cool light grey, pitted, panel seams) as four distinct material reads.
 
 **Noise limits (Art Director).** At the phone fit-all scale the four machines must read as four silhouettes first and as materials second. A surface detail whose contrast against its neighbour is below roughly 1.1:1 is cut at that scale; edge wear lives on edges and does not cover faces. Decals stay at one visual weight (no decal competes with the indicator housing).
 
@@ -124,8 +127,8 @@ B bakes the shared dusk mood: quiet, methodical, steady, industrious, warm-lit; 
 
 | Anchor | B's rule |
 |---|---|
-| Ground band | Ground pixels (not plates, machines or shadows) have mean Y 0.045 to 0.115, hue 215 to 225. The ground sprites are rendered with their own light treatment: the **key is neutral to cool for ground receivers** and the warm key falls on machines. In Cycles this is done by **light linking** the warm key to the machine collection; the ground receives the cool fill and a neutral-cool key (H: if light linking does not hold the hue band, ground is rendered with a ground-only light set from a second parameter file; decided in M2 by measurement). |
-| Key hue | The warm amber key hue (42, tolerance 12) comes from **lamps** (the emissive mask) and the warm key on machine surfaces. A directional key must not push ground hue outside 206 to 230. |
+| Ground band | Ground pixels (not plates, machines or shadows) have mean Y 0.045 to 0.115, hue 215 to 225. The key is neutral-cool for ground and machines alike (section 2). **Measured condition**: on every M2 capture, ground mean hue 215 to 225 (never outside 206 to 230) and mean Y within the band, and **outside lamp glow no region has mean hue in the key band 30 to 54** (warm light is few and local: lamps only). H: if one light set cannot hold both ground hue and machine-face value, **light linking** (key linked per collection) or a **ground-only light set** from a second parameter file is used; decided in M2 by this measurement. |
+| Key hue | The warm amber key hue (42, tolerance 12) comes from **lamps** and the emissive mask only, not from a directional light. A directional key must not push ground hue outside 206 to 230. |
 | Fill hue | Cool steel blue, 218 plus or minus 12, carries ground, sky zenith and ambient. |
 | Lamp separation | Lamp core over ground field at least 6:1 measured outside the glow radius (`lit_0` over `floor_2` is 6.2 flat; the baked halo must not raise the ground reading used for the ratio). |
 | Void floor | At least 99.5 % of ground, boundary, background and sky pixels at Y 0.028 or more. **Ambient fill keeps ground at or above Y 0.028 outside contact shadows** (WB v0.3 section 14, B condition). Shadows follow section 5. |
@@ -151,7 +154,7 @@ Each machine communicates its purpose by what it **does**, per the spec's artist
 | **Frame 0 (reduced motion)** | Drill lowered at the vein | Ladle over the mould, mouth lit when running | Ram raised over the bed plate | Arm over the workpiece |
 | **Overlay canvas (planned)** | 192 x 208 px | 128 x 176 px | 176 x 192 px | 240 x 208 px |
 | **Colour (secondary only)** | Steel with copper-oxide accents | Dark steel with copper furnace body, warm mouth glow | Light steel with a copper cylinder | Teal body with steel arm |
-| **Surroundings** | Loose rock apron and a low kerb at the front | Scorched deck decal and a heat-shield panel | Bed-plate pad and a guard rail | Service stand and a work lamp post |
+| **Surroundings** | Loose rock apron and a low kerb at the front | Scorched deck decal and a heat-shield panel | Bed-plate pad and a guard rail | Service stand and at most one work lamp |
 
 ### 9.2 Distinctness (FR-020)
 
@@ -163,7 +166,7 @@ Four similar boxes with different colours do not meet FR-020. B meets it through
 
 ### 9.3 Indicators (look-independent, R10)
 
-The state glyph is drawn at each machine's **indicator anchor**: a fixed lamp-housing position on the **non-moving** body, inside the silhouette and the hit area, outside every overlay sweep. The glyph is the normative carrier of state; the glyph set is the T611 set and is not a B decision. Floors that B does not relax (audit 5.9): 44 pt touch targets and disjoint hit shapes; 24 pt glyph floor at `n_min` on every class; 3:1 glyph-to-plate contrast; no colour-only state; reduced motion names every state in a static frame. B's contribution is the **housing**: a small plated lamp socket that keeps the 3:1 contrast over its own machine (checked per R14).
+The state glyph is drawn at each machine's **indicator anchor**: a fixed position on the **non-moving** body, inside the silhouette and the hit area, outside every overlay sweep. The glyph is the normative carrier of state; the glyph set is the T611 set and is not a B decision. Floors that B does not relax (audit 5.9): 44 pt touch targets and disjoint hit shapes; 24 pt glyph floor at `n_min` on every class; 3:1 glyph-to-plate contrast; no colour-only state; reduced motion names every state in a static frame. The indicator stays **look-independent** (T611 glyph set and R10 plate); B adds no indicator carrier. The machine geometry only leaves a flat, unobstructed area at the anchor, and the 3:1 contrast of the plated glyph over its own machine is checked per R14.
 
 ---
 
@@ -190,14 +193,14 @@ Every element carries one purpose line. An element without one is cut. The trace
 | # | Element (B rendering) | Purpose line | Ends at | Mount | Trace test |
 |---|---|---|---|---|---|
 | I1 | Walkway support posts with cross-bracing | Hold the walkway above the yard | Deck | Deck rim | No |
-| I2 | Handrail and kick plate along the rim | Keep people off the deck edge | Posts | Deck rim | No |
+| I2 | Handrail and kick plate along the rim | Keep crew off the deck edge | Posts | Deck rim | No |
 | I3 | Process-water tank with a ladder | Stores process water for the whole site | Ground | Free-standing at the boundary | No |
 | I4 | Wall-mounted pipe bundle (thin, copper-oxide tone) | Feeds the tank and the yard from the ground main | Tank and ground | Boundary wall, never on the deck | No |
 | I5 | Wall bracing buttresses | Brace the boundary wall | Ground | Boundary wall | No |
-| I6 | Conduit with junction boxes | Powers the yard lamps | Wall lamp and ground | Wall or frame | No |
-| I7 | Yard lamp masts (cool-white housing, warm lamp) | Light the walkway and deck at dusk | Ground | Frame or wall | No |
+| I6 | Conduit with junction boxes | Supplies the yard lamps | Wall lamp and ground | Wall or frame | No |
+| I7 | One or two yard lamp masts (cool-white housing, warm lamp) | Light the walkway and deck at dusk | Ground | Frame or wall | No |
 | I8 | Drainage channel and grate at the deck edge | Drains surface water to the boundary | Ground | Deck edge | No |
-| I9 | Gantry frame (stage 3) | Carries the lamp row and walkway above the yard | Ground posts | Frame | No |
+| I9 | Gantry frame (stage 3) | Carries one or two lamps and a walkway above the yard | Ground posts | Frame | No |
 | I10 | Depot housing detail (vent, hatch, lamp mast) | Houses the depot's lamps and access | Depot | Depot body | No |
 | I11 | Machine surroundings (section 9.1, last row) | Floor wear, a guard or a stand beside one machine | The same machine or ground | Machine-local | No |
 | I12 | Boundary silhouette plant and yard shapes | Anonymous distant mass for the world edge | Horizon | Background | No |
@@ -214,7 +217,7 @@ B states how it renders each of the three development stages so that none is los
 |---|---|---|
 | **1 Open deck** | A flat working deck with a chamfered slab lip. Plate tops sit at about `plate_1` (Y 0.185) against the ground field (`floor_2`, Y 0.070); the lip carries a lit top edge near `plate_2` (Y 0.318, permitted) and an AO crease below it, so the deck edge reads without an outline. No walls. | Deck against ground: 0.235 / 0.120 = 1.96:1 (derived) |
 | **2 Walled yard** | A parapet wall of bolted steel and concrete panels with buttresses. **Face** at about Y 0.12 (lit by the cool fill), **top cap** at about Y 0.19 (rim-lit), mid-value between the sky zenith (Y 0.124) and the horizon haze (Y 0.279) so the cap reads against either. | Face against ground field 1.42:1; cap against zenith 1.38:1 and against haze 1.37:1 (derived); the requirement is at least 1.3:1 each |
-| **3 Gantry line** | A steel gantry frame over the yard: dark members with a rim-lit top edge. Members read against the cool zenith band and are separated from the background silhouette (`dusk_far_0`, Y 0.056) by the lit edge. It carries lamps and a walkway, with purpose lines I1, I6, I7, I9. | Lit edge against `dusk_far_0`: about 2.3:1 (derived); members against zenith at least 1.3:1 |
+| **3 Gantry line** | A steel gantry frame over the yard: dark members with a rim-lit top edge. Members read against the cool zenith band and are separated from the background silhouette (`dusk_far_0`, Y 0.056) by the lit edge. It carries one or two lamps and a walkway, with purpose lines I1, I6, I7, I9. | Lit edge against `dusk_far_0`: about 2.3:1 (derived); members against zenith at least 1.3:1 |
 
 All three keep a **fixed base silhouette** per machine and add parts, so the hit area and indicator anchor are stable across the four machine build-out stages 0 to 3 (R11). The World Designer checks stage legibility against the stage names, not an element count.
 
@@ -234,8 +237,8 @@ The brief closes the gap with six levers. Each is a hypothesis measured in the M
 
 | # | Lever | Mechanism | Saved, stage 0 (derived) | Risk | M2 measurement |
 |---|---|---|---|---|---|
-| L1 | Emissive at half resolution, ASTC 4x4 | Lamps and glow are soft; half resolution is invisible after bilinear upscale. 4x4 avoids the banding of 6x6 | 3.62 to 0.91 MB | Glow edge softness | Side-by-side at phone scale |
-| L2 | Emissive as **stills**, not a strip | Lamps are on fixed parts and state-driven; one still per machine plus 4 extra frames (Smelter pour glow). 8 half-resolution frames, 0.29 M px, at 1 B/px | 0.91 to 0.29 MB | Glow on moving parts; section 13.7 alignment check | Emissive subset of beauty alpha (TA-4) |
+| L1 | Emissive at half resolution, ASTC 6x6 | Lamps and glow are soft; half resolution is invisible after bilinear upscale. (At ASTC 4x4, 1 B/px, a half-resolution 56-frame strip would be 2.04 MB; L1 is meant only together with L2.) | 3.62 to 0.91 MB | Glow edge softness | Side-by-side at phone scale |
+| L2 | Emissive as **stills**, not a strip | Lamps are on fixed parts and state-driven; one still per machine plus 4 extra frames (Smelter pour glow). 8 half-resolution frames, 0.29 M px, at ASTC 4x4 (1 B/px), which avoids the banding of 6x6 on soft glow | 0.91 to 0.29 MB | Glow on moving parts; section 13.7 alignment check | Emissive subset of beauty alpha (TA-4) |
 | L3 | **Moving parts as overlay sprites** | One full static base per machine, a small overlay strip per moving assembly, one front occluder still per machine. 2.79 M px instead of 8.15 M px | 3.62 to 1.24 MB | Overlap and occlusion seams | Seam check and silhouette IoU on composite |
 | L4 | Half-resolution soft shadow, R8 | Shadows are low-frequency. 4 stills at 64 px per unit | 0.58 to 0.15 MB | Banding | Gradient inspection at 8-bit |
 | L5 | ASTC 8x8 on large, calm surfaces | Floor, plates, boundary and wall faces carry little detail. 0.25 B/px against 0.444 | Environment, about 0.45 MB at M5 | Blocking on fine edges | Edge inspection per atlas |
@@ -257,6 +260,8 @@ The brief closes the gap with six levers. Each is a hypothesis measured in the M
 
 Sum of the overlay canvases: 39,936 + 22,528 + 33,792 + 49,920 = 146,176 px (section 9.1). Page plan, stage 0: about **4 pages** of at most 1 MiB (beauty 2, emissive 1, shadow 1; 80 % packing, derived) against about **11** pages in R05.
 
+**M2 page count (H).** Beauty 2, emissive 1, shadow 1, environment with selection frame and effects 3, stage-1 loop 1: about **8 pages**, each at most 1 MiB. The **1 MiB page cap holds** (T614, section 13.1).
+
 ### 13.4 Does it fit? (derived scenarios, MB)
 
 The environment line is a planning estimate and the weakest figure: floor 6 variants at 384 x 192, plates 4, 24 infrastructure sprites averaging 80,000 px, 3 boundary panels at 1024 x 384, and the depot, in total 4.15 M px (1.84 MB at 6x6) for M2; wall segments, gantry parts and 8 more props add 1.77 M px (0.79 MB) at M5.
@@ -265,14 +270,34 @@ The environment line is a planning estimate and the weakest figure: floor 6 vari
 |---|---|---|---|---|
 | R05 stage 0 only (no levers) | 7.83 | 9.79 | **10.44** | over |
 | Levers L1 to L4, stage 0 only | 1.68 | 2.10 | 2.24 | fits |
-| **M2** with levers: stage 0 + depot and environment (1.84) + stage 1 of one machine as a new overlay loop (0.23) | **3.75** | 4.68 | 4.99 | fits |
-| M2 if **L3 is rejected** (full frames; stage-1 loop full, 0.91): L1, L2, L4 only | 6.81 | 8.51 | **9.08** | over with mips |
-| **M5 part-layer model** (stages 1 to 3 as static part layers 0.39, finish tiers 0.19, environment 2.63) | **4.89** | 6.11 | 6.52 | fits |
-| **M5 new overlay loop per stage** (3 x 0.91 per stage set, finish 0.19, environment 2.63) | 7.23 | 9.04 | **9.64** | over; 8x8 (L5) saves 0.45, still over with mips |
+| **M2** with levers, full scope of 13.4a (stage 0, depot, environment, stage-1 loop 0.23, finish tier 1 0.06, selection 0.07, effects 0.29) | **4.17** | 5.21 | 5.56 | fits |
+| M2 if **L3 is rejected** (full frames; stage-1 loop full, 0.91): L1, L2, L4 only, same scope | 7.23 | 9.04 | **9.64** | over with mips |
+| **M5 part-layer model** (stages 1 to 3 as static part layers 0.39, finish tiers 0.19, environment 2.63, selection and effects 0.36) | **5.25** | 6.56 | 6.99 | fits |
+| **M5 new overlay loop per stage** (3 x 0.91 per stage set, finish 0.19, environment 2.63, selection and effects 0.36) | 7.59 | 9.48 | **10.11** | over; 8x8 (L5) saves 0.45, still over with mips |
 
 **Reading.** With L1 to L4, the R05 gap (10.4 MB against 8 MB) closes at stage 0 and at M2, and at M5 when stages are part layers on a shared animated base (Art Director direction, 2026-11-29). It does **not** close at M5 if every stage re-renders every moving assembly, nor at M2 if the overlay lever fails and mips are needed. The brief therefore records the condition: **B holds within 8 MB only while stage growth is mostly static part layers**. The M2 build report is authoritative.
 
-**Decision rule for T639 and M3.** If the M2 build report for stage 0 + depot + environment + stage 1 of one machine is 8 MB or less, B needs no new budget at M2. If the M5 projection from measured stage costs exceeds 8 MB, the budget decision (a budget v2, or fewer overlay-replacing stages) goes to the owner with the measured figure; the brief does not set the number.
+#### 13.4a Memory table, M2 scope (shared format; all figures derived, H)
+
+Scope: 4 machines at stage 0, the depot, the environment, one stage-1 machine, finish tier 1, selection and effects. Selection frame: 2 stills at 384 x 192 px. Effects: 5 effects x 8 frames at 128 x 128 px (completion plus one process effect per machine type). Finish tier 1: a trim still per machine at about a quarter canvas.
+
+| Layer | Format | Mip policy | Unlevered, MB (R05 basis) | Levered, MB (L1 to L4) |
+|---|---|---|---|---|
+| Machine beauty, stage 0 | ASTC 6x6 | none; one level or full only if shimmer | 3.62 | 1.24 |
+| Emissive | ASTC 6x6 (unlevered), 4x4 (levered) | none | 3.62 | 0.29 |
+| Shadow | R8 | none | 0.58 | 0.15 |
+| Depot and environment (planning estimate) | ASTC 6x6 (8x8 on calm surfaces, L5, not counted) | none | 1.84 | 1.84 |
+| Stage-1 loop, one machine | ASTC 6x6 | none | 0.91 (full frames) | 0.23 (overlay strip) |
+| Finish tier 1 | ASTC 6x6 | none | 0.06 | 0.06 |
+| Selection frame and build ghost | ASTC 6x6 | none | 0.07 | 0.07 |
+| Effects | ASTC 6x6 | none | 0.29 | 0.29 |
+| **Total, no mips** | | | **11.00** | **4.17** |
+| With one mip level (+25 %) | | | 13.75 | 5.21 |
+| With a full chain (+33 %) | | | 14.67 | 5.56 |
+
+The **1 MiB page cap holds** for every look, including B (T614: the probe is not hang-sensitive, so no relaxation). The comparison figure is the 8 MB world-art budget of the audit.
+
+**Decision rule for T639 and M3.** If the M2 build report for the 13.4a scope is 8 MB or less, B needs no new budget at M2. If the M5 projection from measured stage costs exceeds 8 MB, the budget decision (a budget v2, or fewer overlay-replacing stages) goes to the owner with the measured figure; the brief does not set the number.
 
 ### 13.5 Pages, SetPass and renderers (TA-5)
 
@@ -341,7 +366,7 @@ Nothing is generated by T620. The prompts below are drafts for ComfyUI (Z-Image-
 | P-B5 | CONCEPT — not in-engine evidence | Assembler silhouette | 70105 | stylized 3D render, isometric, wide low toothed turntable base with a jointed robotic arm folded over a workpiece, teal painted body, steel arm, worn edges, dusk light with one warm lamp, soft shadow, plain background, no text |
 | P-B6 | CONCEPT — not in-engine evidence | Open deck stage | 70106 | stylized 3D render, isometric, flat industrial working deck with a chamfered slab lip, cool mid-value ground below, one lamp mast, dusk light, soft shadows, no walls, no text |
 | P-B7 | CONCEPT — not in-engine evidence | Walled yard stage | 70107 | stylized 3D render, isometric, industrial deck enclosed by a bolted steel and concrete parapet wall with buttresses, cool dusk sky above, rim-lit wall cap, soft shadows, no signage, no text |
-| P-B8 | CONCEPT — not in-engine evidence | Gantry line stage | 70108 | stylized 3D render, isometric, steel gantry frame over an industrial yard carrying a walkway and a row of warm lamps, dark members with lit top edges against a cool dusk sky, no cranes, no vehicles, no text |
+| P-B8 | CONCEPT — not in-engine evidence | Gantry line stage | 70108 | stylized 3D render, isometric, steel gantry frame over an industrial yard carrying a walkway and one or two warm lamps, dark members with lit top edges against a cool dusk sky, no cranes, no vehicles, no text |
 | P-B9 | INPUT TEXTURE — not a shipped sprite without Art Director correction | Painted steel tileable | 70109 | seamless tileable texture, painted steel plate with bolt rows and worn edges, matte, muted blue-grey, even lighting, no text, no logo |
 | P-B10 | INPUT TEXTURE — not a shipped sprite without Art Director correction | Concrete tileable | 70110 | seamless tileable texture, weathered poured concrete with fine pits and panel seams, cool grey, even lighting, no text, no stains of liquid |
 
@@ -388,7 +413,7 @@ Result recorded in section 19.
 
 - **OQ-1 Budget.** If the measured M2 stage 0 + environment + stage 1 figure is within 8 MB, is the budget kept unchanged for B? If the M5 projection exceeds 8 MB, which way: budget v2, or fewer stages that re-render the moving assembly?
 - **OQ-2 192 px test subject.** The Miner (cheapest, already in T621) or the finest-detail machine (the Assembler)?
-- **OQ-3 Key light for ground.** Light linking, or a ground-only light set, decided by measurement against the 206 to 230 hue band; the warm key of R05 on machine faces is kept.
+- **OQ-3 (closed by review B-1).** The machine key is neutral-cool and warm light comes only from lamps and the emissive mask. Light linking or a ground-only set stays a hypothesis decided by the section 8 measurement; no owner decision is needed unless the measurement fails.
 - **OQ-4 Renderer ceiling.** Six renderers per machine across 12 locations exceed the F006 worst-case renderer count of 61 (audit 5.1). Which budget applies to B, or is a per-machine merged shadow/emissive layer wanted?
 - **OQ-5 Pass alignment** for half-resolution and still passes (section 13.7), for the contract owner (T613) and T621.
 - **OQ-6 Concept images.** Is a ComfyUI concept run wanted, and may the model download and GPU time be approved? (Prompts are ready.)
@@ -438,7 +463,7 @@ Result recorded in section 19.
 
 ### 19.2 Self-check
 
-Every R05 bullet (Rig, Renderer, Shadows, Materials, Resolution, Animation, State light, Canvas, Memory estimate, Levers, Consequence, Rationale, Risks, AD-9 amendment) and every T620 bullet maps to a section in 19.1. The memory figures were recomputed with a script from the stated pixel counts (ASTC 6x6 = 16/36 B/px, 4x4 = 1 B/px, 8x8 = 0.25 B/px); the contrast and shadow figures from the WB v0.3 swatches by the WCAG formula. All are derived (`E-def` or `H`), none measured.
+Every R05 bullet (Rig, Renderer, Shadows, Materials, Resolution, Animation, State light, Canvas, Memory estimate, Levers, Consequence, Rationale, Risks, AD-9 amendment) and every T620 bullet maps to a section in 19.1. The memory figures were recomputed with a script from the stated pixel counts (ASTC 6x6 = 16/36 B/px, 4x4 = 1 B/px, 8x8 = 0.25 B/px); the contrast and shadow figures from the WB v0.3 swatches by the WCAG formula. All are derived (`E-def` or `H`), none measured. **UX-7: not run** (research R18); no blind-naming or timed trial has been done for B in this task.
 
 ### 19.3 Prompt lint record
 
