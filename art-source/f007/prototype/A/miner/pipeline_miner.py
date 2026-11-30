@@ -269,12 +269,22 @@ def main() -> int:
                 "stub stay at or below it, so the Miner is a low wedge with a large boom, not a stack machine (brief section 7). Section 9 keep-out wins over the rear-height figure."
                 % metrics["topRowAbovePivotPxMaxAnyFrame"],
                 "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area).",
-                "Beat: the lunge peaks on frames 2 to 3 with 0.20 world units of travel (was 0.16). No spark or dust run was added.",
+                "Beat: the lunge ramps up on frames 2-3 and peaks on frames 3-4 with 0.20 world units of travel (was 0.16); the brief section 7 peak on frames 2-3 is not met exactly. No spark or dust run was added.",
                 "Boom ink stays on all sides while the boom moves (brief section 4); interior ink is limited to the moving part's overlap with the body.",
             ],
         }
         missing = [m for m in missing_provenance_fields(prov, "blender", for_manifest=True) if not m.startswith("reviewedBy")]
         results.append(checks.CheckResult("provenance", not missing, {"missing": missing, "note": "reviewedBy is written after the independent review"}))
+        # The review and the known gaps belong to the exact pixels that were reviewed: carry them over only when every output PNG hash is unchanged.
+        old_path = HERE / "provenance.json"
+        old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
+        same = bool(old.get("outputs")) and [(o["path"], o["sha256"]) for o in old["outputs"]] == [(o["path"], o["sha256"]) for o in prov["outputs"]]
+        if same:
+            for key in ("reviewedBy", "knownGaps"):
+                if key in old:
+                    prov[key] = old[key]
+        elif old.get("reviewedBy"):
+            sys.stderr.write("WARNING: the output PNGs changed; reviewedBy and knownGaps are dropped. A new render needs a new review." + chr(10))
         write_lf(HERE / "provenance.json", json.dumps(prov, indent=2, sort_keys=True) + "\n")
         report = checks.build_report({RUN_ID + "+still": results}, [])
         report["flash"] = flash
