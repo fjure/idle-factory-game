@@ -14,7 +14,9 @@ namespace IdleFactory.DevTools
     /// floor, contact-shadow blob, meshes by row, attention markers, effects, selection frame, state indicators. Every overlay sits on the existing
     /// <c>Overlay</c> sorting layer with a category base plus the layout sort key, so a front row draws over a back row inside one category and no category
     /// can be covered by a mesh. <c>C1SortingTests</c> (PlayMode assembly, which cannot reference this one) keeps its own copy of these numbers and
-    /// <c>C1SpikeSortTableTests</c> in the DevTools test assembly asserts that both agree.
+    /// <c>C1SpikeDevToolsTests.TheSortTableMatchesTheCopyInC1SortingTests</c> in the DevTools test assembly asserts that both agree. The row sort key is
+    /// <c>0 .. RowCount - 1</c> (0 to 3 for the 4 x 3 portrait lattice); locations in the same row share an order. Every category advances by <see cref="RowStride"/> per row, which leaves
+    /// <c>RowStride - 1</c> free orders between two rows: a 2D sprite that has to sit between a back mesh and a front mesh takes <see cref="InterleaveOrder"/>.
     /// </summary>
     public static class C1SortTable
     {
@@ -32,7 +34,10 @@ namespace IdleFactory.DevTools
         public const int IndicatorOrderBase = 4000;
         public const int RowStride = 8;
 
-        public static int MeshOrder(int sortKey) => MeshOrderBase + sortKey;
+        public static int MeshOrder(int sortKey) => MeshOrderBase + sortKey * RowStride;
+
+        /// <summary>The order of a 2D sprite that draws after the meshes of rows up to <paramref name="sortKey"/> and before the meshes of the row in front of it (half a stride above the mesh of <paramref name="sortKey"/>).</summary>
+        public static int InterleaveOrder(int sortKey) => MeshOrder(sortKey) + RowStride / 2;
 
         public static int MarkerOrder(int sortKey) => MarkerOrderBase + sortKey * RowStride;
 

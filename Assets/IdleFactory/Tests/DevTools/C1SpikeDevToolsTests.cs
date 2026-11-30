@@ -1,5 +1,6 @@
 using System.Collections;
 using IdleFactory.DevTools;
+using IdleFactory.Tests.PlayMode.F007;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -46,23 +47,28 @@ namespace IdleFactory.Tests.DevTools
         [Test]
         public void TheSortTableMatchesTheCopyInC1SortingTests()
         {
-            Assert.That(C1SortTable.FloorBaseLayer, Is.EqualTo("WorldBase"));
-            Assert.That(C1SortTable.MeshLayer, Is.EqualTo("Default"));
-            Assert.That(C1SortTable.OverlayLayer, Is.EqualTo("Overlay"));
-            Assert.That(C1SortTable.FloorOrder, Is.EqualTo(0));
-            Assert.That(C1SortTable.BlobOrder, Is.EqualTo(-100));
-            Assert.That(C1SortTable.MarkerOrderBase, Is.EqualTo(1000));
-            Assert.That(C1SortTable.EffectOrderBase, Is.EqualTo(2000));
-            Assert.That(C1SortTable.FrameOrderBase, Is.EqualTo(3000));
-            Assert.That(C1SortTable.IndicatorOrderBase, Is.EqualTo(4000));
-            Assert.That(C1SortTable.RowStride, Is.EqualTo(8));
-            // Category-major: the lowest order of a higher category exceeds the highest of the lower one for every sort key up to 11 rows.
+            Assert.That(C1SortTable.FloorBaseLayer, Is.EqualTo(C1SortingTests.FloorBaseLayer));
+            Assert.That(C1SortTable.MeshLayer, Is.EqualTo(C1SortingTests.MeshLayer));
+            Assert.That(C1SortTable.OverlayLayer, Is.EqualTo(C1SortingTests.OverlayLayer));
+            Assert.That(C1SortTable.FloorOrder, Is.EqualTo(C1SortingTests.FloorOrder));
+            Assert.That(C1SortTable.BlobOrder, Is.EqualTo(C1SortingTests.BlobOrder));
+            Assert.That(C1SortTable.MeshOrderBase, Is.EqualTo(C1SortingTests.MeshOrderBase));
+            Assert.That(C1SortTable.MarkerOrderBase, Is.EqualTo(C1SortingTests.MarkerOrderBase));
+            Assert.That(C1SortTable.EffectOrderBase, Is.EqualTo(C1SortingTests.EffectOrderBase));
+            Assert.That(C1SortTable.FrameOrderBase, Is.EqualTo(C1SortingTests.FrameOrderBase));
+            Assert.That(C1SortTable.IndicatorOrderBase, Is.EqualTo(C1SortingTests.IndicatorOrderBase));
+            Assert.That(C1SortTable.RowStride, Is.EqualTo(C1SortingTests.RowStride));
+            // The row sort key is 0 .. RowCount - 1 (0 to 3 for the 4 x 3 portrait lattice); 12 keys leave room for a taller lattice.
             for (var key = 0; key < 12; key++)
             {
+                Assert.That(C1SortTable.MeshOrder(key), Is.EqualTo(C1SortingTests.MeshOrder(key)));
+                Assert.That(C1SortTable.InterleaveOrder(key), Is.EqualTo(C1SortingTests.InterleaveOrder(key)));
+                Assert.That(C1SortTable.InterleaveOrder(key), Is.GreaterThan(C1SortTable.MeshOrder(key)).And.LessThan(C1SortTable.MeshOrder(key + 1)), "a free order between two rows");
+                // Category-major: the highest order of a lower category stays below the lowest of the next one.
+                Assert.That(C1SortTable.MeshOrder(key + 1), Is.LessThan(C1SortTable.MarkerOrder(0)));
                 Assert.That(C1SortTable.MarkerOrder(key), Is.LessThan(C1SortTable.EffectOrder(0)));
                 Assert.That(C1SortTable.EffectOrder(key), Is.LessThan(C1SortTable.FrameOrder(0)));
                 Assert.That(C1SortTable.FrameOrder(key), Is.LessThan(C1SortTable.IndicatorOrder(0)));
-                Assert.That(C1SortTable.MeshOrder(key), Is.LessThan(C1SortTable.MarkerOrder(0)));
             }
         }
 

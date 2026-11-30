@@ -33,21 +33,26 @@ namespace IdleFactory.Tests.PlayMode.F007
     /// draws flat-coloured stand-ins for every layer of the required order into a RenderTexture and reads pixels where exactly two layers overlap. The required order,
     /// bottom to top, is floor, contact-shadow blob, meshes by row, attention marker, effect, selection frame, state indicator. Each route is tested on the same table, and
     /// every probe has a negative control that proves the pixel can show the wrong layer. The sort numbers below mirror <c>IdleFactory.DevTools.C1SortTable</c>; the
-    /// DevTools test assembly cannot be referenced from here, so <c>C1SpikeSortTableTests</c> keeps the two in step.
+    /// DevTools test assembly cannot be referenced from here; <c>C1SpikeDevToolsTests.TheSortTableMatchesTheCopyInC1SortingTests</c> (which can reference both) compares the two against these constants, so they are public.
     /// </summary>
     public sealed class C1SortingTests
     {
         // ---- the order table (copy of IdleFactory.DevTools.C1SortTable) ----
-        internal const string FloorBaseLayer = "WorldBase";
-        internal const string MeshLayer = "Default";
-        internal const string OverlayLayer = "Overlay";
-        internal const int FloorOrder = 0;
-        internal const int BlobOrder = -100;
-        internal const int MarkerOrderBase = 1000;
-        internal const int EffectOrderBase = 2000;
-        internal const int FrameOrderBase = 3000;
-        internal const int IndicatorOrderBase = 4000;
-        internal const int RowStride = 8;
+        public const string FloorBaseLayer = "WorldBase";
+        public const string MeshLayer = "Default";
+        public const string OverlayLayer = "Overlay";
+        public const int FloorOrder = 0;
+        public const int BlobOrder = -100;
+        public const int MeshOrderBase = 0;
+        public const int MarkerOrderBase = 1000;
+        public const int EffectOrderBase = 2000;
+        public const int FrameOrderBase = 3000;
+        public const int IndicatorOrderBase = 4000;
+        public const int RowStride = 8;
+
+        public static int MeshOrder(int sortKey) => MeshOrderBase + sortKey * RowStride;
+
+        public static int InterleaveOrder(int sortKey) => MeshOrder(sortKey) + RowStride / 2;
 
         internal const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
         internal const string ToonMaterialPath = "Assets/IdleFactory/DevTools/Rendering/F007CSpikeToon.mat";
@@ -73,6 +78,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         };
 
         private RenderPipelineAsset previousPipeline;
+        private AmbientMode previousAmbientMode;
         private RenderPipelineAsset devPipeline;
         private readonly List<Object> created = new List<Object>();
         private RenderTexture target;
@@ -91,6 +97,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             devPipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(PipelinePath);
             Assert.That(devPipeline, Is.Not.Null, PipelinePath + " exists (create it with F007CSpikeAssets.CreateAssets)");
             previousPipeline = QualitySettings.renderPipeline;
+            previousAmbientMode = RenderSettings.ambientMode;
             QualitySettings.renderPipeline = devPipeline;
             Assert.That(QualitySettings.renderPipeline, Is.SameAs(devPipeline), "the dev pipeline is assigned through QualitySettings.renderPipeline");
             yield return null;
@@ -121,7 +128,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             created.Clear();
-            RenderSettings.ambientMode = AmbientMode.Skybox;
+            RenderSettings.ambientMode = previousAmbientMode;
             QualitySettings.renderPipeline = previousPipeline;
             yield return null;
             Assert.That(QualitySettings.renderPipeline, Is.SameAs(previousPipeline), "the shipped pipeline is current again after a dev run");
@@ -192,7 +199,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 case Element.Floor: layer = FloorBaseLayer; order = FloorOrder; break;
                 case Element.Blob: layer = MeshLayer; order = BlobOrder; break;
-                case Element.Mesh: layer = MeshLayer; order = sortKey; break;
+                case Element.Mesh: layer = MeshLayer; order = MeshOrder(sortKey); break;
                 case Element.Marker: layer = OverlayLayer; order = MarkerOrderBase + sortKey * RowStride; break;
                 case Element.Effect: layer = OverlayLayer; order = EffectOrderBase + sortKey * RowStride; break;
                 case Element.Frame: layer = OverlayLayer; order = FrameOrderBase + sortKey * RowStride; break;
@@ -357,6 +364,9 @@ namespace IdleFactory.Tests.PlayMode.F007
         // ----------------------------------------------------------------------------------------------------------------------------------------------
         // 3. overhang with the real lattice: a tall front mesh over its back neighbour
         // ----------------------------------------------------------------------------------------------------------------------------------------------
+        /// <summary>A pixel, relative to the front plate, where the front mesh's depth is farther than the back mesh's when both meshes have the same root depth (found with a ray cast of the two boxes: 241 of 2,928 overlap samples; the interior pixel with the widest margin, 1.3 depth units).</summary>
+        private static readonly Vector2 DepthProbeOffset = new Vector2(0f, 4.55f);
+
         private sealed class OverhangScene
         {
             public Vector2 BackPlate;
@@ -369,7 +379,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             public Vector2 OverlapProbe;
         }
 
-        private OverhangScene BuildOverhang(C1Route route, bool withBackOverlays)
+        private OverhangScene BuildOverhang(C1Route route, bool withBackOverlays, bool rowConsistentDepth = true)
         {
             // Two vertical neighbours of the shipped portrait lattice, column 0: location 3 (sort key 1) behind location 6 (sort key 2).
             var layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
@@ -394,7 +404,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var frontKey = layout.SortKeyOf(front);
             var pitchDepth = SlotGridLayout.PitchY / Mathf.Tan(ElevationDegrees * Mathf.Deg2Rad);
             // Row-consistent depth: the back row is farther along the camera axis by one pitch times cot(elevation).
-            var backZ = 4f + (frontKey - backKey) * pitchDepth;
+            var backZ = rowConsistentDepth ? 4f + (frontKey - backKey) * pitchDepth : 4f;
             var frontZ = 4f;
             AddElement(route, Element.Floor, Vector2.zero, 14f, 0);
             AddElement(route, Element.Blob, scene.BackBlob, 3.0f, backKey);
@@ -425,6 +435,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             Func<Vector2, Color32> probe = lastProbe;
             // The front mesh is tall (the cube is stretched to 4 units): it overhangs the back location, so at the back plate centre the pixel is the FRONT mesh, never the back mesh or its blob.
             AssertColour(probe(scene.OverlapProbe), new Color32(220, 120, 0, 255), route + ": the front mesh draws over the back mesh and the back blob");
+            // Mesh against mesh is decided by the depth buffer (ZWrite on), so this pixel, where the front mesh's top lies over the back mesh's body, is front-coloured only with row-consistent depth.
+            AssertColour(probe(scene.FrontPlate + DepthProbeOffset), new Color32(220, 120, 0, 255), route + ": the front mesh wins the overlap pixel that the equal-depth control loses");
             // Where only the back mesh shows (above the front mesh's top) the back mesh is visible.
             AssertColour(probe(scene.BackPlate + new Vector2(0f, 3.4f)), new Color32(200, 0, 0, 255), route + ": the back mesh is visible above the front mesh's top");
         }
@@ -452,6 +464,50 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return Render();
             Func<Vector2, Color32> probe = lastProbe;
             AssertColour(probe(scene.BackIndicator), new Color32(220, 120, 0, 255), route + ": without the indicator the pixel belongs to the front mesh (the overlay test is not vacuous)");
+        }
+
+        [UnityTest]
+        public IEnumerator Control_RouteB_MeshAgainstMeshIsDecidedByTheDepthBufferSoEqualRootDepthRejectsTheFrontMesh()
+        {
+            // The front mesh draws after the back mesh (higher sorting order) but with both roots at the same depth its upper part lies behind the back mesh's body at this pixel, and ZWrite on
+            // rejects it: sorting order alone does not decide mesh against mesh in route (b). Row-consistent root depth is the load-bearing rule (the same pixel is front-coloured in the tests above).
+            const C1Route route = C1Route.TransparentQueueMeshes;
+            BuildKit(route);
+            var scene = BuildOverhang(route, withBackOverlays: false, rowConsistentDepth: false);
+            yield return Render();
+            Func<Vector2, Color32> probe = lastProbe;
+            AssertColour(probe(scene.FrontPlate + DepthProbeOffset), new Color32(200, 0, 0, 255), "equal root depth: the back mesh shows where the front mesh is depth-rejected");
+            AssertColour(probe(scene.OverlapProbe), new Color32(220, 120, 0, 255), "equal root depth still lets the front mesh win elsewhere (the control rejects only part of the overlap)");
+        }
+
+        [UnityTest]
+        public IEnumerator ATwoDSpriteInterleavesBetweenTwoMeshesBecauseSpritesDoNotWriteDepth()
+        {
+            // A tall 2D element (a slice of the stage-3 gantry, for example) has to sit over the back machine and under the front one. Route (b) has free orders between two rows
+            // (InterleaveOrder). It works only because a sprite writes no depth: drawn after the back mesh it passes the depth test against it (the mesh lies behind the sprite plane) and
+            // leaves the depth buffer alone, so the front mesh, drawn after it, still wins by depth.
+            const C1Route route = C1Route.TransparentQueueMeshes;
+            BuildKit(route);
+            var scene = BuildOverhang(route, withBackOverlays: false);
+            var layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
+            var backKey = layout.SortKeyOf(new BuildingLocationId(3));
+            var frontKey = layout.SortKeyOf(new BuildingLocationId(6));
+            Assert.That(InterleaveOrder(backKey), Is.GreaterThan(MeshOrder(backKey)).And.LessThan(MeshOrder(frontKey)), "the interleave order lies strictly between the two rows' mesh orders");
+            var gantry = new Color32(255, 128, 255, 255);
+            var slice = AddElement(route, Element.Effect, scene.BackPlate + new Vector2(0f, 1.8f), 3.6f, backKey, gantry);
+            var renderer = slice.GetComponent<SpriteRenderer>();
+            renderer.sortingLayerName = MeshLayer;
+            renderer.sortingOrder = InterleaveOrder(backKey);
+            yield return Render();
+            Func<Vector2, Color32> probe = lastProbe;
+            AssertColour(probe(scene.BackPlate + new Vector2(0f, 3.2f)), gantry, "the sprite is over the back mesh where the front mesh does not reach");
+            AssertColour(probe(scene.BackPlate + new Vector2(0f, 1.0f)), new Color32(220, 120, 0, 255), "the front mesh is over the sprite where they overlap");
+
+            // Negative control: the same sprite above the front mesh's order covers the front mesh.
+            renderer.sortingOrder = MeshOrder(frontKey) + 1;
+            yield return Render();
+            probe = lastProbe;
+            AssertColour(probe(scene.BackPlate + new Vector2(0f, 1.0f)), gantry, "control: a sprite ordered above the front mesh covers it");
         }
 
         // ----------------------------------------------------------------------------------------------------------------------------------------------
