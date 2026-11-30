@@ -1,0 +1,183 @@
+{
+  "note": "the 640 x 512 renders are not committed: they reproduce bit for bit (or within the tolerance) from the script",
+  "outputs": [
+    {
+      "file": "base.png",
+      "sha256": "cef843ee663eefe8ce29989baa33b2caeee69b966b5e8049422c5667314e7e37"
+    },
+    {
+      "file": "overlay-00.png",
+      "sha256": "e985cdd9d2390c9f8d91b8f5f1d119b14221d6dba89f7f853c43dfc9893868b8"
+    },
+    {
+      "file": "overlay-01.png",
+      "sha256": "f272dc4cc0f09b97e4cb34b360dc9a773941d12c820bbb165d1e5dc181aadfee"
+    },
+    {
+      "file": "overlay-02.png",
+      "sha256": "2bc3a821128cade752a2e58738ffa5904e5b3caddac183f30929c11638663388"
+    },
+    {
+      "file": "overlay-03.png",
+      "sha256": "7f29f8c6780b22bc62890b13c4ccc241362c98af9536db03778cd1468a9533c5"
+    },
+    {
+      "file": "overlay-04.png",
+      "sha256": "8f27d4060e99f9486503b860100cef700243e37a5df48d4067ea744725bc5ba9"
+    },
+    {
+      "file": "overlay-05.png",
+      "sha256": "6d9062a4a6469f775df2980b3f6f6314315325f0eaebeab50338ee6a362a9203"
+    },
+    {
+      "file": "overlay-06.png",
+      "sha256": "64004724b495a3d4d6d0791f8087d8d07f635f062f57f6e3d5c9b5bb8e052b62"
+    },
+    {
+      "file": "overlay-07.png",
+      "sha256": "11a0e1a2379e37aaf591ac9cfa4ed91fc527e307dcba1556dcee8a281ba5a157"
+    },
+    {
+      "file": "overlay-08.png",
+      "sha256": "990e0b61805045015c98fbe9588f3406eeb6673609053465e142ec47082d1a15"
+    },
+    {
+      "file": "overlay-09.png",
+      "sha256": "6e542fee6ee8b4e4de7ba68faadc0dc0601474902913e697ca94e341bf3f932d"
+    },
+    {
+      "file": "overlay-10.png",
+      "sha256": "31d2cee89bbf1255bbfa399e5bcae3532d6b12b241af1553e3d42b93d933449d"
+    },
+    {
+      "file": "overlay-11.png",
+      "sha256": "eef3b1fd68cdbe18658876947c5357a63fc0b1870627355eb2b71bd4291f10eb"
+    },
+    {
+      "file": "overlay-12.png",
+      "sha256": "ba33a1336de066707b35dcff940f0105969a9420996909c6bd255de579b3da8c"
+    },
+    {
+      "file": "overlay-13.png",
+      "sha256": "469076427796841d1fd315464fa2ad5407a5fc825d9e13f4f6bedab16483781b"
+    },
+    {
+      "file": "emissive.png",
+      "sha256": "f556842fad6783535be3a72968f8e47c933e1e1b3eeecedc64754e213a01ba59"
+    },
+    {
+      "file": "shadow.png",
+      "sha256": "c647fb74ca36efaa5820c79415536545e36a2eb24158327e77b8d5cb4ecfed0f"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "bitGuide": [
+        229.49,
+        270.399
+      ],
+      "lamp": [
+        312.307,
+        202.753
+      ],
+      "lamp2": [
+        299.635,
+        263.252
+      ],
+      "mastHead": [
+        383.357,
+        138.04
+      ],
+      "origin": [
+        320.0,
+        256.0
+      ]
+    },
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "frames": 14,
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.55,
+          0.68,
+          1.0
+        ],
+        "energy": 2.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.86,
+          0.92,
+          1.0
+        ],
+        "energy": 3.4
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.4
+      }
+    },
+    "parts": {
+      "base": 89,
+      "moving": 20
+    },
+    "ppu": 128.0,
+    "projection": "isometric-2-1",
+    "rail": {
+      "p0": [
+        0.10000000149011612,
+        0.6000000238418579,
+        0.8600000143051147
+      ],
+      "p1": [
+        0.10000000149011612,
+        -1.100000023841858,
+        0.36000001430511475
+      ],
+      "sMax": 1.0,
+      "sMin": 0.52
+    },
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "renderScriptSha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 640,
+    "seed": 0,
+    "threads": "auto",
+    "triangles": {
+      "base": 7034,
+      "moving": 3342
+    },
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.34,
+        0.4,
+        0.52,
+        1.0
+      ],
+      "strength": 3.2
+    }
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

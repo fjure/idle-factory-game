@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-miner-shadow",
+    "key": "F007-B-MACHINE-MINER-SHADOW",
+    "ppu": 64,
+    "fps": 1,
+    "canvas": [
+        209,
+        136
+    ],
+    "pivot": [
+        0.48325398564338684,
+        0.47058799862861633
+    ]
+}

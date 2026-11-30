@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-miner-overlay",
+    "key": "F007-B-MACHINE-MINER-OVERLAY",
+    "ppu": 128,
+    "fps": 8,
+    "canvas": [
+        195,
+        178
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

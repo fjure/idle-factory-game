@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 945444db6036430438ade57dccb5490e, type: 3}
+  m_Name: F007-B
+  m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.Look.LookProfile
+  id: F007-B
+  isPrototype: 1
+  usesShippedSceneCatalog: 0
+  spriteCatalog:
+    entries:
+    - key: F003-MACHINE-MINER
+      sprite: {fileID: 21300000, guid: 937e2e9ad66480a4799a8238b7bf5a0a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-MACHINE-MINER-OVERLAY
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 4c60065426584224fb7125c55af388d1, type: 3}
+      - {fileID: 21300000, guid: 8b8a82f75eb3d6c42a74bdf488a981c8, type: 3}
+      - {fileID: 21300000, guid: 1a5885c31ac64cf4883f799460c43bd8, type: 3}
+      - {fileID: 21300000, guid: b7f8e32ab7addcc45a0cf759fe9edaf3, type: 3}
+      - {fileID: 21300000, guid: 5bd50606b9533b64abec66449271fad2, type: 3}
+      - {fileID: 21300000, guid: 0711f6f2e4fb3124791a03c36ef84b71, type: 3}
+      - {fileID: 21300000, guid: d7445cb998a883c449fd6fdd1cff11d0, type: 3}
+      - {fileID: 21300000, guid: 8cf3116c855855d4b8cb837b4cbb5a84, type: 3}
+      - {fileID: 21300000, guid: 52d91f07ea8ce8446b632f547819fd50, type: 3}
+      - {fileID: 21300000, guid: 734162d19bf954a409d1274dd9f46891, type: 3}
+      - {fileID: 21300000, guid: 5b5f28f0d8caa7b479cddcd088c69d41, type: 3}
+      - {fileID: 21300000, guid: 69f42e1d902fea64d939fdef0325b71e, type: 3}
+      - {fileID: 21300000, guid: ecfa1dc81a4e155498a8d0c2263dc3ee, type: 3}
+      - {fileID: 21300000, guid: 45cacc8865d10a84dba93ada19aeb017, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-B-MACHINE-MINER-EMISSIVE
+      sprite: {fileID: 21300000, guid: 7dd835c46ac39be44a410226e38e8282, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-MACHINE-MINER-SHADOW
+      sprite: {fileID: 21300000, guid: a69d0ac2b1fb2574e97aef6ef0f8211a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-WAITING
+      sprite: {fileID: 21300000, guid: dc70cdb8d4a47e64db802c1aa69bc5d8, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-MISSING-INPUT
+      sprite: {fileID: 21300000, guid: 6ff7f2e39bfb530478e7d91da80026d0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-STORAGE-FULL
+      sprite: {fileID: 21300000, guid: 17a3fba412c14e64086013014a391efd, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-PAUSED
+      sprite: {fileID: 21300000, guid: 5fcc5faa8447af74c8454e76c12caf16, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-INACTIVE
+      sprite: {fileID: 21300000, guid: 24c06208e17f41e418a27c0461fdd154, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-IND-UPGRADE
+      sprite: {fileID: 21300000, guid: 2eb7d5bdba0b8e140a62c86c2784b4cf, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    requireRegistryRows: 0
+  requirementTable:
+    source: 0
+    rows:
+    - key: F003-MACHINE-MINER
+      worldWidth: 3.265625
+      worldHeight: 2.125
+      pivotX: 0.483254
+      pivotY: 0.470588
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F007-B-MACHINE-MINER-OVERLAY
+      worldWidth: 1.5234375
+      worldHeight: 1.390625
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 14
+      maxFrames: 14
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-MACHINE-MINER-EMISSIVE
+      worldWidth: 3.265625
+      worldHeight: 2.125
+      pivotX: 0.483254
+      pivotY: 0.470588
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-MACHINE-MINER-SHADOW
+      worldWidth: 3.265625
+      worldHeight: 2.125
+      pivotX: 0.483254
+      pivotY: 0.470588
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-WAITING
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-MISSING-INPUT
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-STORAGE-FULL
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-PAUSED
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-INACTIVE
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-IND-UPGRADE
+      worldWidth: 1.0833334
+      worldHeight: 1.0833334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+  meshSet: []
+  worldRenderer: 0
+  worldRendererAsset: {fileID: 0}
+  pixelsPerUnit: 128
+  filtering: 1
+  cameraPolicy: 0
+  layoutPitch:
+    pitchWorld: {x: 2.9166667, y: 2.25}
+    groupRule: 
+    minHitPoints: 44
+    depthSelectsOverlap: 0
+  environmentFamily: f007-b-deck
+  indicatorSet: f007-plated
+  lightingMood: neutral-cool dusk, key upper left, lamps through an additive emissive mask without bloom, soft multiply shadow layer (prototype build only)
