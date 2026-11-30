@@ -4,6 +4,7 @@ using IdleFactory.Unity.Presentation.Look;
 using IdleFactory.Unity.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace IdleFactory.DevTools
@@ -218,7 +219,9 @@ namespace IdleFactory.DevTools
                 }
             }
 
-            profileRow.style.display = ids.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            // T647: the dev-only first-machine showcase scene is in the build only for a dev build; its button sits in this row (it is not a profile button).
+            var showcaseAvailable = Application.CanStreamedLevelBeLoaded(FirstMachineShowcase.SceneName);
+            profileRow.style.display = ids.Count > 1 || showcaseAvailable ? DisplayStyle.Flex : DisplayStyle.None;
             var selectedId = string.IsNullOrEmpty(lookSource.SelectedProfileId) ? LookProfile.F006Id : lookSource.SelectedProfileId;
             foreach (var profileId in ids)
             {
@@ -240,6 +243,21 @@ namespace IdleFactory.DevTools
                 button.style.borderTopColor = button.style.borderBottomColor = button.style.borderLeftColor = button.style.borderRightColor = Color.white;
                 profileRow.Add(button);
                 profileButtons.Add(button);
+            }
+
+            if (showcaseAvailable)
+            {
+                var showcase = new Button(() => SceneManager.LoadScene(FirstMachineShowcase.SceneName)) { name = "dev-first-machine-showcase", text = "Showcase" };
+                showcase.focusable = true;
+                showcase.tooltip = "Open the first-machine showcase (leaves the game scene; Back returns)";
+                showcase.style.minWidth = TargetSize;
+                showcase.style.minHeight = TargetSize;
+                showcase.style.fontSize = 16;
+                showcase.style.marginLeft = 2;
+                showcase.style.marginRight = 2;
+                showcase.style.color = Color.white;
+                showcase.style.backgroundColor = new Color(0.45f, 0.3f, 0.65f, 1f);
+                profileRow.Add(showcase);
             }
         }
 

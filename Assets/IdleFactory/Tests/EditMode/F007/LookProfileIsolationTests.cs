@@ -31,8 +31,31 @@ namespace IdleFactory.Tests.EditMode.F007
         public void ADevToolsBuildAddsTheHolderSceneAfterTheAuthoredScene()
         {
             var scenes = PlatformBuildCommands.BuildScenes(new[] { "SOME_OTHER_DEFINE", PlatformBuildCommands.DevToolsDefine });
-            Assert.That(scenes, Is.EqualTo(new[] { PlatformBuildCommands.ScenePath, PlatformBuildCommands.DevLookProfilesScenePath }));
+            Assert.That(scenes, Is.EqualTo(new[] { PlatformBuildCommands.ScenePath, PlatformBuildCommands.DevLookProfilesScenePath, PlatformBuildCommands.DevFirstMachinesScenePath }));
             Assert.That(PlatformBuildCommands.DevLookProfilesScenePath, Is.EqualTo("Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity"));
+            Assert.That(PlatformBuildCommands.DevFirstMachinesScenePath, Is.EqualTo("Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity"));
+        }
+
+        [Test]
+        public void TheFirstMachineShowcaseSceneIsDevOnlyLikeTheHolderScene()
+        {
+            var path = PlatformBuildCommands.DevFirstMachinesScenePath;
+            Assert.That(File.Exists(path), Is.True, "the dev-only showcase scene is created through Unity tooling");
+            Assert.That(File.ReadAllText(path), Does.Contain("m_Script:"), "it holds the DevTools showcase component");
+            Assert.That(path, Does.Not.Contain("/Resources/"));
+            Assert.That(EditorBuildSettings.scenes.Select(scene => scene.path), Does.Not.Contain(path), "only a DevTools build adds it, per build");
+            Assert.That(AssetDatabase.GetDependencies(PlatformBuildCommands.ScenePath, true), Does.Not.Contain(path));
+            Assert.That(PlatformBuildCommands.BuildScenes(null), Does.Not.Contain(path));
+            Assert.That(PlatformBuildCommands.BuildScenes(new[] { "SOME_OTHER_DEFINE" }), Does.Not.Contain(path));
+        }
+
+        [Test]
+        public void NoAssetOfTheAuthoredSceneClosureReachesTheLayerBlendMaterialsOfTheShowcase()
+        {
+            var mainClosure = AssetDatabase.GetDependencies(PlatformBuildCommands.ScenePath, true);
+            Assert.That(mainClosure, Does.Not.Contain("Assets/IdleFactory/DevTools/Rendering/F007LayerAdditive.mat"));
+            Assert.That(mainClosure, Does.Not.Contain("Assets/IdleFactory/DevTools/Rendering/F007LayerMultiply.mat"));
+            Assert.That(mainClosure, Does.Not.Contain("Assets/IdleFactory/Unity/Presentation/World/LayeredSpriteBlend.shader"), "no release build carries the layer blend shader until a world view uses it");
         }
 
         [Test]
@@ -100,7 +123,7 @@ namespace IdleFactory.Tests.EditMode.F007
             // Every prototype profile, and every prototype art file, is referenced only by the dev-only scene, by another prototype asset or by itself.
             var holders = AssetDatabase.FindAssets("t:Scene t:Prefab t:ScriptableObject", new[] { "Assets/IdleFactory" })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => !guarded.Contains(path) && path != PlatformBuildCommands.DevLookProfilesScenePath)
+                .Where(path => !guarded.Contains(path) && path != PlatformBuildCommands.DevLookProfilesScenePath && path != PlatformBuildCommands.DevFirstMachinesScenePath)
                 .ToArray();
             foreach (var holder in holders)
             {

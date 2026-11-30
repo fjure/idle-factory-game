@@ -148,7 +148,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1811d0675f473ec4ca8d12d77e170634, type: 3}
   m_Name: 
   m_EditorClassIdentifier: IdleFactory.DevTools::IdleFactory.DevTools.LookProfileHolder
-  profiles: []
+  profiles:
+  - {fileID: 11400000, guid: 0ad6024ed87664e45b982be29e068974, type: 2}
+  - {fileID: 11400000, guid: dab20769525cb964f9d724397efc5255, type: 2}
 --- !u!4 &1517432022
 Transform:
   m_ObjectHideFlags: 0

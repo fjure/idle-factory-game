@@ -91,13 +91,14 @@ shipped build. Checks:
         - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
         - any UniversalRendererData
         - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
+        - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647)
         - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
         - a shader variant count above -ShaderVariantBudget (default 490, the F004 B1 budget; every graphics API the build compiles for is checked
           on its own) or, for an API named in -ShaderVariantBaseline (default GLES3x=356, Vulkan=352 for the release APK and D3D11=329, D3D12=329 for the Windows player: what the release builds compiled when T615 measured
           it, the figure that research R07 calls unchanged), a count that differs from the baseline; with -RequireVariantCount a report without a
           count fails too. The counts are the variants that Unity hands to the shader compiler after its own stripping, per snippet vertex stage
           (the F004 B1 method), taken by `ShaderVariantCounter` while F007_SHADER_LOG is set.
-    -BuildKind Dev is the positive control: the build must contain the holder scene (path or GUID), which proves that the report check can see
+    -BuildKind Dev is the positive control: the build must contain the holder scene and the first-machine showcase scene (path or GUID), which proves that the report check can see
     what a dev build adds. The prototype findings above do not apply to it.
     A report that is not a successful build, or whose platform or development flag does not match -BuildKind, is a finding.
 
@@ -165,6 +166,8 @@ function Add-Finding {
 }
 
 $HolderScenePath = 'Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity'
+# T647: the dev-only first-machine showcase scene is added to a dev build like the holder scene and must never reach a release build.
+$ShowcaseScenePath = 'Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity'
 $PrototypeArtMarker = 'Art/F007/Prototype'
 $LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
 
@@ -217,14 +220,19 @@ function Test-PackedAssetsReport {
     $isDevReport = [bool]$report.development
     $holderGuid = Get-MetaGuid (Join-Path $repoRoot $HolderScenePath)
     $holderHits = @($packed | Where-Object { $_.path -eq $HolderScenePath -or ($holderGuid -and $_.guid -eq $holderGuid) })
+    $showcaseGuid = Get-MetaGuid (Join-Path $repoRoot $ShowcaseScenePath)
+    $showcaseHits = @($packed | Where-Object { $_.path -eq $ShowcaseScenePath -or ($showcaseGuid -and $_.guid -eq $showcaseGuid) })
     if ($Kind -eq 'Dev') {
         # Positive control: the report check must see what a dev build adds.
         if ($holderHits.Count -eq 0) { Add-Finding 'holder-scene-missing' ("The dev build does not contain the holder scene {0}; the report check cannot be trusted" -f $HolderScenePath) }
         else { Write-Output ("INFO   positive control: the dev build contains the holder scene ({0} packed item(s))" -f $holderHits.Count) }
+        if ($showcaseHits.Count -eq 0) { Add-Finding 'showcase-scene-missing' ("The dev build does not contain the first-machine showcase scene {0}; the report check cannot be trusted" -f $ShowcaseScenePath) }
+        else { Write-Output ("INFO   positive control: the dev build contains the first-machine showcase scene ({0} packed item(s))" -f $showcaseHits.Count) }
         return
     }
     if ($isDevReport) { Add-Finding 'build-report' 'The build report is of a Development build; -BuildKind Release needs a release build' }
     if ($holderHits.Count -gt 0) { Add-Finding 'holder-scene-in-release' ("The release build contains the dev-only holder scene {0}" -f $HolderScenePath) }
+    if ($showcaseHits.Count -gt 0) { Add-Finding 'showcase-scene-in-release' ("The release build contains the dev-only first-machine showcase scene {0}" -f $ShowcaseScenePath) }
     $identity = Get-PrototypeIdentity
     foreach ($item in $packed) {
         $path = [string]$item.path

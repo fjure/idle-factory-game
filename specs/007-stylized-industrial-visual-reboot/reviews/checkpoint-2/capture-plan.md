@@ -1,0 +1,100 @@
+# Checkpoint 2 capture plan (T642, first machines of A and B on the Pixel)
+
+Prepared by T647 (issue #867). **No device run happened in T647.** This plan is for T642, with the owner. Direction C joins later through the same showcase seam (T626); until then the C button shows "Direction C has no first machine yet." and that is the expected result, not a defect.
+
+## What the owner sees
+
+A dev-only build of the game (`IDLEFACTORY_DEV`, GLES3, development build, profiler autoconnect off) that contains the real game scene plus two dev-only scenes: the look-profile holder (`F007LookProfiles`, now holding `F007-A` and `F007-B`) and the **first-machine showcase** (`F007FirstMachines`). The showcase draws each direction's first machine, the Miner, on its own placeholder floor plate (no F007 floor art exists yet; floors are T618, T631 and T622), with:
+
+- the run loop (A: one animated key, 8 frames at 8 fps; B: static base plus the 14-frame overlay strip at 8 fps, an additive emissive layer and a multiplied shadow layer);
+- the six machine states through the real `MachineIndicatorView` and the look's `CueAnchors` (Running shows no indicator by design, FR-027b), and an upgrade-glyph toggle;
+- a reduced-motion toggle (every layer on frame 0);
+- a direction switch A, B, C and integer camera scale buttons (screen pixels per art pixel; "Fit all" picks the largest whole scale that fits above the control panel).
+
+The release build contains none of this (`ReleaseBuildExcludesPrototypeAssets`, `scripts/check-release-build.ps1`).
+
+## The build
+
+The APK path, size and hash are recorded in the T647 report. It is built from the T647 commit with `PlatformBuildCommands.BuildAndroidArm64DevelopmentGles3` and `-noProfilerAutoconnect`. Package id `com.DefaultCompany.idlefactorygame` (the installed game is replaced; its data stays).
+
+## Install and launch (Pixel 11 Pro over WiFi debugging)
+
+Hold the `emulator` lease (it covers the phone: one adb server). `adb` is `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`; start it from the main checkout, not from a worktree.
+
+1. Ask the owner for the current wireless-debugging port (Settings, Developer options, Wireless debugging), then `adb connect 192.168.2.181:<port>`. If the emulator is also attached, pass `-s 192.168.2.181:<port>` on every command. If `connect` fails although the port is open, re-pair as in `docs/agents/workstation-pitfalls.md` (Pixel WiFi adb).
+2. Keep the screen on for the session: `adb -s <serial> shell svc power stayon true` (restored below).
+3. `adb -s <serial> install -r -d <apk>` (the build is a development build; allow a downgrade only if the owner agrees).
+4. Cold launch once and let it settle: `adb -s <serial> shell am start -W -n com.DefaultCompany.idlefactorygame/com.unity3d.player.UnityPlayerGameActivity`. If the activity name differs, take it from `adb shell cmd package resolve-activity --brief com.DefaultCompany.idlefactorygame`.
+5. The dev tools overlay appears at the top left under the HUD strip (time scale row, then the profile row). Wait until the game shows (`SetGameState isLoading: false` in `adb logcat -s Unity`).
+
+## Open the showcase
+
+1. In the overlay's profile row, tap **Showcase** (purple, next to F006, F007-A, F007-B). It loads the `F007FirstMachines` scene and leaves the game scene.
+2. The scene opens on direction A at "Fit all". The control panel sits at the bottom, inside the safe area, three rows, buttons 48 pt high:
+   - row 1: `[A]` `B` `C (none)` and **Back to game**;
+   - row 2: **State: ...** (cycles the six states) and **Upgrade glyph: on/off**;
+   - row 3: **Reduced motion: on/off**, **Scale -**, **Scale +**, **Fit all**.
+   The text block above the buttons names the direction, profile, ppu, filtering, the scale (and the fit scale), the state, reduced motion and the current frame numbers.
+3. **Back to game** reloads the real game scene (a fresh start from the last checkpoint; the showcase touches no save).
+4. If a direction shows a red-flag message instead of a machine ("profile failed validation: ..." or "layered view failed: ..."), take a screenshot of it and stop for that direction: that is a finding, not a capture.
+
+## Screenshots to take (`adb -s <serial> exec-out screencap -p > <file>.png`, portrait 1080x2410)
+
+Per direction (A, then B). Name files `cp2-<dir>-<what>.png`.
+
+| # | What | How |
+|---|---|---|
+| 1 | Run loop, fit-all | Reduced motion off, state Running, scale at "Fit all". Take 3 shots about 400 ms apart so the loop shows different frames. |
+| 2 | Each indicator state, 5 shots | Tap State until Waiting, Missing input, Storage full, Paused, Inactive in turn (Running is shot 1: no indicator). Same scale. |
+| 3 | Upgrade glyph | Upgrade glyph on, state Running. |
+| 4 | Reduced motion | Reduced motion on, state Running, then one shot with state Waiting. Frame numbers must read 0. |
+| 5 | Fit-all scale | The opening scale, state Running, reduced motion off. |
+| 6 | Zoomed | Scale + two or three times (A: from 6x, B: from 2x), so the machine fills the width; one shot of the machine detail, then Fit all again. |
+| 7 | One shot per direction of the whole screen with the control panel | to show the legibility and the 44 pt targets. |
+
+Also for B: one shot at the largest scale that still shows the whole machine, and one one step above, to look at shimmer, softness and edge quality of the bilinear 128 ppu art on the phone (the 192 px question is for later, see below).
+
+Do not run the Unity editor or other adb users during the captures. Note the host load (a PF-9 style line) in the record.
+
+## Device settings to restore afterwards
+
+- `adb -s <serial> shell svc power stayon false` (the pre-session value was the phone's own setting; record it before the run with `adb shell settings get global stay_on_while_plugged_in` and restore that value exactly).
+- Leave no file on the phone except the installed app: `adb shell ls /sdcard` before and after if screenshots were pulled with `exec-out` there is nothing to delete; if any were written to the device, delete exactly those files by name.
+- Uninstall nothing else. If the owner wants the game as before, install the earlier APK on request.
+- Disconnect wireless debugging only when the owner asks; release the `emulator` lease and kill the adb server from the main checkout (`adb kill-server`) when done.
+
+## Known gaps per direction (from `art-source/f007/prototype/{A,B}/miner/provenance.json`, `knownGaps`)
+
+Judge these as known, not as new defects, and say if any of them decides the verdict.
+
+**Direction A (Enhanced Pixel Art)**
+
+- F3 residual [render flaw]: the lamp is loosely mounted and its bracket is barely visible at 1x.
+- F5 [model flaw]: the run-loop peak is on frames 3-4, not 2-3, and there is no spark.
+- F7 [n/a]: the all-round boom ink is heavy; check it at the phone fit-all scale.
+- Wall AO [render flaw]: AO on the walls was traded for the indicator contrast; a later fix for T631 is AO at the hull base and cab base, away from the plate.
+- N1 [n/a]: the boom dominates and the hull reads as a platform; check footprint legibility against the Smelter in T618.
+
+**Direction B (Stylized 3D-to-2D)**
+
+- Static feed rail, feed cylinder and bit guide (Art Director note 4, model flaw, scope): only the carriage assembly moves; the brief's boom-and-drill overlay is not met.
+- The upgrade-glyph ring contrast is 2.275 in the worst case (note 7): the glyph anchor lies off the body and its plate ring is not gated; a UI backing ring for it is T631.
+- The 192 px gain is modest (note 8): the comparison records memory and offline sharpness only; the Pixel 11 Pro capture, shimmer and load time are for the owner (H).
+- The runtime layer compositor did not exist; T647 added `LayeredMachineView`, so the showcase shows the static base plus overlay, emissive and shadow. The world still draws the base only until T622 and T623 wire the view into the world.
+
+**Showcase limits (not art defects)**
+
+- The floor plate is a generated flat diamond of the profile's lattice cell, not F007 floor art.
+- Indicators sit at the profile's cue anchors on the machine origin; a real lattice with neighbours (overlap, hit areas, depth sorting) is T622, T623 and T645, not shown here.
+- The control panel is dev tooling (IMGUI); the real shell UI is untouched.
+- Landscape leaves little room above the panel; use portrait for the captures.
+
+## Owner questions for T642
+
+For each of A and B, record the owner's words verbatim:
+
+1. **Go or adjust** for the first machine of this direction (look, readability at the fit-all scale, the six states, the run loop, reduced motion). If "adjust", what exactly should change?
+2. Does any known gap above change the verdict?
+3. Direction B only, later: the 192 px question (whether to author B's body layers at 192 px instead of 128 px). Not asked at this checkpoint; it needs the Pixel memory and sharpness data from the full pass.
+
+C is not on this checkpoint's agenda until T626 provides a first machine; the same showcase picks it up through one more layout and profile entry.
