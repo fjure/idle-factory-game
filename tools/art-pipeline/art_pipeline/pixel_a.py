@@ -84,7 +84,7 @@ def reduce_frame(beauty: Image.Image, moving: Image.Image, palette: Palette, k: 
     box = crop_box(beauty.width, k)
     b = beauty.convert("RGBA").crop(box)
     m = moving.convert("RGBA").crop(box)
-    rgbs = palette.rgbs()
+    rgbs = palette.rgbs(set(ALLOWED_GROUPS))      # a blended edge pixel never snaps to a floor, resource or UI tone
     cache: dict[RGB, RGB] = {}
 
     def mapped(rgb: RGB) -> RGB:
@@ -119,37 +119,32 @@ def reduce_frame(beauty: Image.Image, moving: Image.Image, palette: Palette, k: 
 # --- 3. lamp falloff -----------------------------------------------------------------------------------------------
 
 def lamp_falloff(img: Image.Image, palette: Palette) -> Image.Image:
-    """Baked amber glow (brief section 5, step 1): opaque non-lit, non-ink pixels within the falloff radii of a lit pixel take `amber_0`, `amber_1`
-    or `amber_2`, nearest ring first. The sprite is complete without any Light2D."""
+    """Baked amber glow (brief section 5, step 1) that follows the faces: a breadth-first walk over adjacent opaque, non-ink pixels from the lit pixels
+    (4-neighbour steps), at most 3 steps. Step 1 takes `amber_0`, step 2 `amber_1`, step 3 `amber_2`, so the warm lift lies on the hull, cab and bracket
+    next to the lamp and does not jump across a gap as a circle would. The sprite is complete without any Light2D."""
     lit = {palette.rgb(i) for i in LIT_IDS}
     ink = {c.rgb for c in palette.colors_in(INK_GROUP)}
     w, h = img.size
     px = img.load()
-    sources = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and px[x, y][:3] in lit]
     out = img.copy()
     op = out.load()
-    if not sources:
-        return out
-    reach = int(math.ceil(FALLOFF_RADII[-1]))
     rings = [palette.rgb(i) for i in FALLOFF_IDS]
-    for y in range(h):
-        for x in range(w):
-            p = px[x, y]
-            if not p[3] or p[:3] in lit or p[:3] in ink:
-                continue
-            best = None
-            for sx, sy in sources:
-                if abs(sx - x) > reach or abs(sy - y) > reach:
+    frontier = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and px[x, y][:3] in lit]
+    seen = set(frontier)
+    for ring in rings:
+        nxt = []
+        for x, y in frontier:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if (nx, ny) in seen or not (0 <= nx < w and 0 <= ny < h):
                     continue
-                d = math.hypot(sx - x, sy - y)
-                if best is None or d < best:
-                    best = d
-            if best is None:
-                continue
-            for radius, colour in zip(FALLOFF_RADII, rings):
-                if best <= radius:
-                    op[x, y] = colour + (255,)
-                    break
+                p = px[nx, ny]
+                if p[3] != 255 or p[:3] in ink or p[:3] in lit:
+                    continue
+                seen.add((nx, ny))
+                op[nx, ny] = ring + (255,)
+                nxt.append((nx, ny))
+        frontier = nxt
     return out
 
 

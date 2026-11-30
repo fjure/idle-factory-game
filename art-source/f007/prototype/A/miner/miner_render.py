@@ -52,7 +52,7 @@ COPPER = ["copper_0", "copper_m0", "copper_1", "copper_m1", "copper_2", "copper_
 LIGHT_TOWARD = (-0.4243, -0.4243, 0.8)
 
 # Boom extension per frame (world units): lunge on frames 2-3 (the bit bites on 3-4), withdraw on 5-6, home on 7 and 0-1.
-EXTENSION = [0.0, 0.0, 0.08, 0.16, 0.16, 0.10, 0.04, 0.0, 0.0]
+EXTENSION = [0.0, 0.0, 0.10, 0.20, 0.20, 0.12, 0.04, 0.0, 0.0]
 FLUTE_STEP_DEG = 11.25     # 4 flutes repeat every 90 degrees; 8 frames x 11.25 = 90 degrees closes the loop exactly
 
 
@@ -296,47 +296,70 @@ def drill(col, base_y, length, radius, z, x, phase_deg):
     return p.finish()
 
 
+def hull_top(y):
+    """Height of the sloped hull top at plan position y (the hull profile runs from (y -0.60, z 0.36) to (y 0.82, z 0.66))."""
+    return 0.36 + (y + 0.60) / 1.42 * 0.30
+
+
 def build_miner(col, frame):
-    """The Miner, stage 0: a steel wedge hull rising to the rear, a rear cab with a window, an exhaust stack, one amber work lamp, and a
-    copper articulated boom that carries a fluted drill bit forward-left. The boom lunges on frames 2 to 3 and withdraws on 5 to 6."""
+    """The Miner, stage 0: a low steel wedge hull rising to the rear with panel ribs and louvres, a low rear cab with a vent, a short exhaust stub, one amber
+    work lamp on a bracket, and a large copper articulated boom that carries a fluted drill bit forward-left. The boom lunges on frames 2 to 3 and withdraws on 5 to 6."""
     ext = EXTENSION[frame]
     lamp_on = frame != STILL
     phase = FLUTE_STEP_DEG * frame if frame != STILL else 0.0
 
-    # Base plinth (low, dark) and the hull wedge: profile in (y, z) extruded along x. The hull sits on the right half of the footprint so that
-    # the tall rear stays right of the marker keep-out band (screen x -33..+13 px of the pivot, derived in tools/art-pipeline/art_pipeline/pixel_a.py).
+    # Base plinth and the hull wedge: profile in (y, z) extruded along x. The tall rear stays right of the marker keep-out band (screen x -33..+13 px of the pivot).
     extrude(col, "plinth", rect(-0.36, 0.68, -0.66, 0.86), "z", 0.0, 0.20, STEEL, shade=-1, ao=0.05, lip=0.03)
     extrude(col, "hull", [(-0.60, 0.20), (0.82, 0.20), (0.82, 0.66), (-0.60, 0.36)], "x", -0.30, 0.62, STEEL)
-    # A row of rivets on the hull front wall (2 px features are the minimum, brief section 2).
+    # Front wall (-y): raised panel ribs in the next lighter tone and a row of rivets (2 px features are the minimum, brief section 2).
+    for cx in (-0.20, 0.16, 0.52):
+        flat(col, "front-rib", [(cx - 0.025, 0.22), (cx + 0.025, 0.22), (cx + 0.025, 0.40), (cx - 0.025, 0.40)], "y", -0.625, -0.60, "steel_2")
     for i in range(5):
-        cx = -0.14 + 0.18 * i
-        flat(col, "rivet", [(cx - 0.03, 0.24), (cx + 0.03, 0.24), (cx + 0.03, 0.30), (cx - 0.03, 0.30)], "y", -0.635, -0.60, "steel_3")
+        cx = -0.10 + 0.14 * i
+        flat(col, "rivet", [(cx - 0.03, 0.25), (cx + 0.03, 0.25), (cx + 0.03, 0.31), (cx - 0.03, 0.31)], "y", -0.635, -0.60, "steel_3")
+    # Right wall (+x): vertical ribs and a louvre block break the large dark plane (lighter than the wall, so the plate contrast near them only improves).
+    for yy in (-0.38, 0.02, 0.42, 0.72):
+        flat(col, "side-rib", [(yy - 0.025, 0.24), (yy + 0.025, 0.24), (yy + 0.025, hull_top(yy) - 0.06), (yy - 0.025, hull_top(yy) - 0.06)], "x", 0.62, 0.645, "steel_m1")
+    for k in range(4):
+        z0 = 0.27 + 0.065 * k
+        flat(col, "louvre", [(-0.20, z0), (0.30, z0), (0.30, z0 + 0.03), (-0.20, z0 + 0.03)], "x", 0.62, 0.64, "steel_m1")
 
-    # Rear cab (steel) with a dark window on its -y face, and the exhaust stack with a copper cap.
-    extrude(col, "cab", rect(0.22, 0.58, 0.22, 0.74), "z", 0.56, 1.26, STEEL, ao=0.06, lip=0.05)
-    flat(col, "window", [(0.28, 0.80), (0.52, 0.80), (0.52, 1.08), (0.28, 1.08)], "y", 0.205, 0.225, "dim_0")
-    extrude(col, "stack", ngon(0.085, 10, 0.06, 0.62), "z", 0.60, 1.52, STEEL, shade=-1)
-    extrude(col, "stack-cap", ngon(0.125, 10, 0.06, 0.62), "z", 1.52, 1.60, COPPER, lip=0.0)
+    # Low rear cab (steel) with a window and a vent on its +x face, and a short exhaust stub with a copper cap and rim.
+    extrude(col, "cab", rect(0.22, 0.58, 0.22, 0.74), "z", 0.56, 1.04, STEEL, ao=0.06, lip=0.05)
+    flat(col, "window", [(0.28, 0.70), (0.52, 0.70), (0.52, 0.90), (0.28, 0.90)], "y", 0.205, 0.225, "dim_0")
+    for k in range(3):
+        z0 = 0.66 + 0.10 * k
+        flat(col, "cab-vent", [(0.30, z0), (0.66, z0), (0.66, z0 + 0.04), (0.30, z0 + 0.04)], "x", 0.58, 0.60, "dim_0")
+    extrude(col, "stack", ngon(0.09, 10, 0.06, 0.62), "z", 0.58, 0.98, STEEL, shade=-1)
+    extrude(col, "stack-cap", ngon(0.135, 10, 0.06, 0.62), "z", 0.98, 1.06, COPPER, lip=0.04)
 
-    # Amber work lamp on a pole at the front right of the hull top. Core and body are lit tones in every run frame; the still switches them off.
-    extrude(col, "lamp-pole", ngon(0.03, 6, 0.50, -0.30), "z", 0.42, 0.92, STEEL, shade=-1)
-    body_id, core_id = ("lit_0", "lit_1") if lamp_on else ("dim_0", "dim_0")
-    flat(col, "lamp-body", rect(0.41, 0.59, -0.39, -0.21), "z", 0.92, 1.04, body_id)
-    flat(col, "lamp-core", rect(0.46, 0.54, -0.34, -0.26), "z", 1.04, 1.09, core_id)
+    # Amber work lamp on a bracket bolted to the cab front wall; the pass bakes the glow onto the adjacent faces.
+    extrude(col, "lamp-bracket", rect(0.37, 0.43, 0.04, 0.22), "z", 0.82, 0.88, STEEL, shade=-1)
+    extrude(col, "lamp-stem", rect(0.37, 0.43, 0.04, 0.10), "z", 0.62, 0.88, STEEL, shade=-1)
+    body_id, core_id = ("lit_0", "lit_1") if lamp_on else ("steel_m1", "steel_2")
+    flat(col, "lamp-body", rect(0.34, 0.46, -0.04, 0.10), "z", 0.88, 1.00, body_id)
+    flat(col, "lamp-core", rect(0.37, 0.43, -0.01, 0.07), "z", 1.00, 1.05, core_id)
 
-    # Boom: shoulder on the hull top (fixed), upper arm to the elbow, forearm down to the drill motor. The elbow and the drill move with `ext`.
-    bx0, bx1 = 0.01, 0.19
-    j0 = (-0.46, 0.58)
-    j1 = (-0.86 - 0.7 * ext, 1.22 - 1.0 * ext)
-    j2 = (-1.16 - 1.0 * ext, 0.70 - 0.2 * ext)
-    extrude(col, "shoulder", ngon(0.17, 12, j0[0], j0[1]), "x", bx0 - 0.05, bx1 + 0.05, STEEL, moving=True)
-    extrude(col, "upper-arm", beam(j0, j1, 0.22), "x", bx0, bx1, COPPER, moving=True)
-    extrude(col, "elbow", ngon(0.15, 12, j1[0], j1[1]), "x", bx0 - 0.05, bx1 + 0.05, STEEL, moving=True)
-    extrude(col, "forearm", beam(j1, j2, 0.22), "x", bx0, bx1, COPPER, moving=True)
+    # AO under the boom (the shoulder sits on the hull top): one dark step, away from the indicator plate.
+    flat(col, "boom-ao", ngon(0.27, 12, 0.10, -0.46), "z", hull_top(-0.46) - 0.02, hull_top(-0.46) + 0.012, "steel_m0")
+
+    # Boom (about 1.3x): shoulder on the hull top, upper arm up to the elbow, forearm down to the drill motor. The elbow and the drill move with `ext`.
+    bx0, bx1 = 0.03, 0.17
+    j0 = (-0.46, 0.62)
+    j1 = (-1.72 - 0.8 * ext, 1.95 - 1.0 * ext)
+    j2 = (-1.22 - 1.0 * ext, 0.80 - 0.2 * ext)
+    extrude(col, "shoulder", ngon(0.19, 12, j0[0], j0[1]), "x", bx0 - 0.05, bx1 + 0.05, STEEL, moving=True)
+    extrude(col, "upper-arm", beam(j0, j1, 0.30), "x", bx0, bx1, COPPER, moving=True)
+    extrude(col, "elbow", ngon(0.16, 12, j1[0], j1[1]), "x", bx0 - 0.05, bx1 + 0.05, STEEL, moving=True)
+    extrude(col, "forearm", beam(j1, j2, 0.28), "x", bx0, bx1, COPPER, moving=True)
+    # Raised ribs along the +x face of both arms (a lit one and a dark one) break the large copper plane and give the arm structure.
+    for (pa_, pb_) in ((j0, j1), (j1, j2)):
+        for dz, tone in ((0.075, "copper_3"), (-0.075, "copper_m0")):
+            flat(col, "arm-rib", beam((pa_[0], pa_[1] + dz), (pb_[0], pb_[1] + dz), 0.05), "x", bx1, bx1 + 0.025, tone, moving=True)
     xc = (bx0 + bx1) / 2.0
-    extrude(col, "drill-motor", ngon(0.19, 12, xc, j2[1]), "y", j2[0] - 0.02, j2[0] + 0.24, STEEL, moving=True)
-    extrude(col, "drill-shaft", ngon(0.10, 8, xc, j2[1]), "y", j2[0] - 0.16, j2[0] - 0.02, STEEL, moving=True, shade=-1)
-    drill(col, j2[0] - 0.16, 0.66, 0.20, j2[1], xc, phase)
+    extrude(col, "drill-motor", ngon(0.20, 12, xc, j2[1]), "y", j2[0] - 0.02, j2[0] + 0.30, STEEL, moving=True)
+    extrude(col, "drill-shaft", ngon(0.125, 8, xc, j2[1]), "y", j2[0] - 0.20, j2[0] - 0.02, STEEL, moving=True, shade=-1)
+    drill(col, j2[0] - 0.20, 0.58, 0.26, j2[1], xc, phase)
 
 
 def sha256(path):

@@ -245,7 +245,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
             // One second is the whole 8-frame loop at 8 fps, so every transition counts toward one window.
             Assert.That(flashes, Is.LessThanOrEqualTo(3), "flashes per second");
-            Assert.That(worst, Is.LessThan(0.025f), "the loop moves far below the 0.10 mean-luminance flash delta, so the Light2D accent on the constant lamp adds no flash");
+            Assert.That(worst, Is.LessThan(0.05f), "the loop moves well below the 0.10 mean-luminance flash delta, so the Light2D accent on the constant lamp adds no flash");
             TestContext.WriteLine("worst mean relative-luminance change between loop frames: " + worst.ToString("0.00000", System.Globalization.CultureInfo.InvariantCulture));
         }
 

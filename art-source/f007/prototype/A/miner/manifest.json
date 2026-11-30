@@ -14,35 +14,35 @@
       "frames": [
         {
           "file": "pixel/f007-a-miner-run_00.png",
-          "sha256": "e5b16ec9aaaf8592de336cb0126c0f630ca53659cb8607815923700c4175b958"
+          "sha256": "90742377cd9e9504e09192db62bb5885bdc65e8253a2a02dcf590259c1a76210"
         },
         {
           "file": "pixel/f007-a-miner-run_01.png",
-          "sha256": "f8a2b47cd1c56ae75c53c452c55a258288b15e5a518b17e92e7727699f6a3386"
+          "sha256": "cb060d8590b18298bb2dced226866e9aea7e3ab148cf4478a1c91cd02fbec540"
         },
         {
           "file": "pixel/f007-a-miner-run_02.png",
-          "sha256": "ac504ec2edd4df86a534b5980e0e2ec6e272daad6460519abb843d017bc22f42"
+          "sha256": "5205f3016663003bedb9d3547b2ca406ac1a91502ba15b0ed05e1b6e78a50eb1"
         },
         {
           "file": "pixel/f007-a-miner-run_03.png",
-          "sha256": "c45098a77209ecc7b98903a8b3d8808d3b7f49695762c0d4f40c8d1b97a94ec1"
+          "sha256": "610c31ffe8bdd2777458426ba0e4c806033017bb18c473235858ca224b1096c0"
         },
         {
           "file": "pixel/f007-a-miner-run_04.png",
-          "sha256": "806ff65a79c5ab58187a2dc052aae5c37b42823576bfee4b9b6fe00542a423ab"
+          "sha256": "f2ae7764cd3637c0b3257a427371fa364b2e589e01c6b0b200bb030980daed6d"
         },
         {
           "file": "pixel/f007-a-miner-run_05.png",
-          "sha256": "a80249cd44dccf7747a33f537d2c7fd4b5840df3a8107f18a08720f25995c910"
+          "sha256": "ab367528104f1ef7e165977462bb183adc70d8ccbf5393b4798e961429910853"
         },
         {
           "file": "pixel/f007-a-miner-run_06.png",
-          "sha256": "2a672971f6d784cd1186e92b5111e5f52e3204fea4c34faa2d5a84f5f79e442a"
+          "sha256": "fa665cdd0832dfc996d5faae9f7c1a45e2f9ceea3a79b871952e91d350836c93"
         },
         {
           "file": "pixel/f007-a-miner-run_07.png",
-          "sha256": "0d1a72db7bee74697797594b09502dab7be39334b88dced8eefabb0fe7343258"
+          "sha256": "8a6479086a6a9e8e5b60fb57802da99474148ed1b1f24e6aba5ca8db9a547a98"
         }
       ],
       "indicatorAnchor": [
@@ -103,7 +103,7 @@
       "frames": [
         {
           "file": "pixel/f007-a-miner-still_00.png",
-          "sha256": "2916b3a5f4cf9814d465e8d04b058df48448027e463e7fb50633d6699eeadbb9"
+          "sha256": "7701a5ffc5e9881272160ed72bb3e57ddb40b93abf5fec9820ec320807d6f64d"
         }
       ],
       "indicatorAnchor": [

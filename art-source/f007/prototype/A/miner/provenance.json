@@ -7,10 +7,12 @@
   "assetId": "f007-a-miner",
   "briefVersion": "F007-A prototype brief (T616) + owner checkpoint 1 answers 2026-11-29",
   "candidateSelection": "none: one deterministic render, no candidates, no seed",
-  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Decisions: (1) boom reads small beside the hull at the 160 px canvas: model flaw (proportion), not a render flaw; (2) the amber falloff reads as a bloom blob around the lamp head: render flaw (falloff radius), tuned by FALLOFF_RADII in pixel_a.py.",
+  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Remediation round after the Art Director review (F1-F4, F6): (F1) stack and cab out-scaled the boom: model flaw, fixed by a low cab and stub (stub cap top about 57 px, cab top about 49 px above the pivot, was 79) and a boom about 1.3x larger whose elbow reaches 61 px; (F2) large flat planes: model flaw plus render flaw from the clamped tones, reduced by wall ribs, louvres, cab vent, arm ribs, a boom AO step and a rim on the stack cap (largest single tone 31% of the sprite, was 45%); right-wall AO stays unused because a darker tone fails the plate contrast; (F3) lamp read as a sticker: model flaw (now bolted to the cab by a bracket) and render flaw (glow now follows the faces by a 3-step walk instead of a circle); (F4) lamps-off lamp was a black octagon: render flaw, now a dim steel lamp with a lit rim.",
   "decisions": [
-    "Heights: the hull and left half stay under 44 px above the pivot because the marker keep-out (screen x -33..+13 px, 45..67 px above the pivot) is derived from the F006 marker boxes at D48; the tall cab and stack stand at screen x >= 14. This is lower than the brief's planning figure of about 56 px at the rear on the left half (brief section 7 and section 9 conflict; section 9 keep-out wins).",
-    "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area)."
+    "Heights: the keep-out (screen x -33..+13 px, 45..67 px above the pivot) stays clear; the boom elbow stands left of it and reaches 61 px above the pivot, the cab and stub stay at or below it, so the Miner is a low wedge with a large boom, not a stack machine (brief section 7). Section 9 keep-out wins over the rear-height figure.",
+    "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area).",
+    "Beat: the lunge peaks on frames 2 to 3 with 0.20 world units of travel (was 0.16). No spark or dust run was added.",
+    "Boom ink stays on all sides while the boom moves (brief section 4); interior ink is limited to the moving part's overlap with the body."
   ],
   "generatedTextures": [],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
@@ -18,39 +20,39 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_00.png",
-      "sha256": "e5b16ec9aaaf8592de336cb0126c0f630ca53659cb8607815923700c4175b958"
+      "sha256": "90742377cd9e9504e09192db62bb5885bdc65e8253a2a02dcf590259c1a76210"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_01.png",
-      "sha256": "f8a2b47cd1c56ae75c53c452c55a258288b15e5a518b17e92e7727699f6a3386"
+      "sha256": "cb060d8590b18298bb2dced226866e9aea7e3ab148cf4478a1c91cd02fbec540"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_02.png",
-      "sha256": "ac504ec2edd4df86a534b5980e0e2ec6e272daad6460519abb843d017bc22f42"
+      "sha256": "5205f3016663003bedb9d3547b2ca406ac1a91502ba15b0ed05e1b6e78a50eb1"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_03.png",
-      "sha256": "c45098a77209ecc7b98903a8b3d8808d3b7f49695762c0d4f40c8d1b97a94ec1"
+      "sha256": "610c31ffe8bdd2777458426ba0e4c806033017bb18c473235858ca224b1096c0"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_04.png",
-      "sha256": "806ff65a79c5ab58187a2dc052aae5c37b42823576bfee4b9b6fe00542a423ab"
+      "sha256": "f2ae7764cd3637c0b3257a427371fa364b2e589e01c6b0b200bb030980daed6d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_05.png",
-      "sha256": "a80249cd44dccf7747a33f537d2c7fd4b5840df3a8107f18a08720f25995c910"
+      "sha256": "ab367528104f1ef7e165977462bb183adc70d8ccbf5393b4798e961429910853"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_06.png",
-      "sha256": "2a672971f6d784cd1186e92b5111e5f52e3204fea4c34faa2d5a84f5f79e442a"
+      "sha256": "fa665cdd0832dfc996d5faae9f7c1a45e2f9ceea3a79b871952e91d350836c93"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_07.png",
-      "sha256": "0d1a72db7bee74697797594b09502dab7be39334b88dced8eefabb0fe7343258"
+      "sha256": "8a6479086a6a9e8e5b60fb57802da99474148ed1b1f24e6aba5ca8db9a547a98"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-still_00.png",
-      "sha256": "2916b3a5f4cf9814d465e8d04b058df48448027e463e7fb50633d6699eeadbb9"
+      "sha256": "7701a5ffc5e9881272160ed72bb3e57ddb40b93abf5fec9820ec320807d6f64d"
     }
   ],
   "parameters": {
@@ -64,10 +66,10 @@
     "extension": [
       0.0,
       0.0,
-      0.08,
-      0.16,
-      0.16,
       0.1,
+      0.2,
+      0.2,
+      0.12,
       0.04,
       0.0,
       0.0
@@ -76,8 +78,29 @@
     "fps": 8,
     "frames": 8,
     "materials": "emission, exact palette colours",
+    "metrics": {
+      "largestSingleToneAreaPx": 1885,
+      "largestSingleToneAreaPxAnyFrame": 1903,
+      "largestSingleToneShareFrame0": 0.3133,
+      "opaquePxFrame0": 6016,
+      "topRowAbovePivotPxFrame0": 61,
+      "topRowAbovePivotPxMaxAnyFrame": 61,
+      "usedFrame0": 17,
+      "usedPerFrame": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        12
+      ],
+      "worstPlateContrast": 3.081
+    },
     "orthoScale": 5.33333,
-    "palette": "art-source/f007/prototype/A/palette-f007-a.json (56 of 96 colours; 18 used in frame 0)",
+    "palette": "art-source/f007/prototype/A/palette-f007-a.json (56 of 96 colours; 17 used in frame 0)",
     "pivotFromBottomPx": [
       80,
       30
@@ -87,7 +110,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/miner/miner_render.py",
-    "renderScriptSha256": "2a41db065e7b0af28dfbe5d89cdc9b12693568a2f454723f5d28d8d9c0c88e1c",
+    "renderScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",
@@ -132,11 +155,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
-      "sha256": "2a41db065e7b0af28dfbe5d89cdc9b12693568a2f454723f5d28d8d9c0c88e1c"
+      "sha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5"
     },
     {
       "path": "art-source/f007/prototype/A/miner/pipeline_miner.py",
-      "sha256": "48c8a08173cdc343c2cf0884cc3fa579cfc83c1691d10b9a6349740f7caad850"
+      "sha256": "1cdbdea4f83703237cd77d762be08a22a643484fbb7e1cba1da697714d30830b"
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
@@ -144,7 +167,7 @@
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "254a89a8a9b3009f0368bb3d98662e7f51e507215b265adaf4edcc565036c16b"
+      "sha256": "0a60054d65083ac142305321dc7300db9a09464ca3f38d2101d4361451d974dd"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

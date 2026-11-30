@@ -3,66 +3,66 @@
   "outputs": [
     {
       "beauty": "miner-run-00.png",
-      "beautySha256": "7836a1cefe8e9e71e320aaf4a044db39f907ad1e8543f6501d6cf1ac3aa7189f",
+      "beautySha256": "d689c6d30bbd9a3c0d2f541f25c6523ae74f10521414a40d53d36d99051ed123",
       "frame": 0,
       "moving": "miner-run-00.moving.png",
-      "movingSha256": "35a0daf5445b5fa652b3ea0be28ec919589647cfd643e76cb38f358f1388620b"
+      "movingSha256": "4647f2441b20a1de3f6e0a836b87b428864fac4186ca1209d06eefc013bacbf1"
     },
     {
       "beauty": "miner-run-01.png",
-      "beautySha256": "3573f2ac4a29e54b515e734eafe6ef93264308f57ad5a76c0adcdb5987a4a7c4",
+      "beautySha256": "eda33005b6c59c22471202f3c8400c08acac8994996a634b4e9092e727966443",
       "frame": 1,
       "moving": "miner-run-01.moving.png",
-      "movingSha256": "82dd2787c1622e12b92990e0741ed502f553e23f005e3501afa5fa2dc7c09cff"
+      "movingSha256": "d903c99898b7884530c68bba7a7a0a8f81a50a96df4e9033d3c28d4ebd9b0bdb"
     },
     {
       "beauty": "miner-run-02.png",
-      "beautySha256": "31bff5a53b3ddc441eceba05c0e71caa165c32f9c5df4eb3b57fa9b1fa08b5a3",
+      "beautySha256": "552b21a330e5076da156d104c3e409c4499c0a3343d8581af13872ed4ea5b080",
       "frame": 2,
       "moving": "miner-run-02.moving.png",
-      "movingSha256": "d2a9774866b1542d6e4e566986ce3858e337c18b8591f078f14690bba4debaf9"
+      "movingSha256": "51ae83a4af3afc780e2c5de8340911dd3d7757a8525561c67c38ceef2fdf7638"
     },
     {
       "beauty": "miner-run-03.png",
-      "beautySha256": "ce3a2b42b3af604f8a07b3e0cb42c4c59c4083c2cafec0038ff6b4d23e8abfa9",
+      "beautySha256": "fc1bfaa66646ba545ce09556cc8fa23b51ea10a31007c1575aff9dd9b7eedddb",
       "frame": 3,
       "moving": "miner-run-03.moving.png",
-      "movingSha256": "5c8d8ec618b1ee4648efbe9406b9f5db45217854611de12e3756f7ed508f7e7f"
+      "movingSha256": "ff15c519c66cc1c1d2799e27e4b3f531774abdf86888412cda48fad46f66b88a"
     },
     {
       "beauty": "miner-run-04.png",
-      "beautySha256": "1382b91af1bc2fd06154174837622d403a61e911c1ff15f5bb7e883e6578433d",
+      "beautySha256": "af253be529bf29326926655debb4e53eb8217ac4535e7ab58680e30e691cd53f",
       "frame": 4,
       "moving": "miner-run-04.moving.png",
-      "movingSha256": "c0710ca686f43235f627d4c4278b8b167d1d9656cf3b40e9f48fee2350e97657"
+      "movingSha256": "d4784a70ea06ed7d06d1f21211a44d59f395098fe2fecce63fa76afbd07f8d6b"
     },
     {
       "beauty": "miner-run-05.png",
-      "beautySha256": "45f5c7bc000b36d23136366a7e799e03c58101c9bc6b8c12ce52fde69967e24f",
+      "beautySha256": "6a5831bacda70e7f54f90d0989cad7336893b4f3255a085265fa8c55fa10f823",
       "frame": 5,
       "moving": "miner-run-05.moving.png",
-      "movingSha256": "4705e88da88f37f65f10a36df1f4d94163db55df774d206a787dadc142d2eb58"
+      "movingSha256": "362de57aae36950320f4edb9bbfd57fb64a52fc0e58af7779b416df45560dc87"
     },
     {
       "beauty": "miner-run-06.png",
-      "beautySha256": "0cd35b97e5a724e9b9c8e4a7943335bac2cbf6026577fe17a676dce07587d3cf",
+      "beautySha256": "34641af3d2221556507fbe95c839fa4134176d53bbcf4ed133981ad3bd7d1749",
       "frame": 6,
       "moving": "miner-run-06.moving.png",
-      "movingSha256": "3e76cdf06719313a2186a92a0a75a02e367c4e0bd14e3043e05b5de803f6c594"
+      "movingSha256": "cb9153e81142f14e1fe60e449fb86b2eb368108c623bd3bb8e6b353c7bd4830e"
     },
     {
       "beauty": "miner-run-07.png",
-      "beautySha256": "3c58ab59d18cde2cff68308c571b994b18b5ab7e589ee7cd02d9688bbb2aca04",
+      "beautySha256": "c27bcd71d3393a187c409ad126979c292b356a49ebc6208eb143d8668ab5d669",
       "frame": 7,
       "moving": "miner-run-07.moving.png",
-      "movingSha256": "538364651620199be03c8d93f82bafc51e5469dc675c5a25da5887e01f561dbd"
+      "movingSha256": "966916933b59f883c80df581978c3a022cd6cc76ac464a4f2d86bdf04d290191"
     },
     {
       "beauty": "miner-run-08.png",
-      "beautySha256": "9ce33751fc8c8874231a6c4bf8f07331364d742cc96d5e906b49a70425d6914a",
+      "beautySha256": "07816c2588e159ccbcdaa91c621911793af6294345dd49795d9a6ebbb48737b2",
       "frame": 8,
       "moving": "miner-run-08.moving.png",
-      "movingSha256": "35a0daf5445b5fa652b3ea0be28ec919589647cfd643e76cb38f358f1388620b"
+      "movingSha256": "4647f2441b20a1de3f6e0a836b87b428864fac4186ca1209d06eefc013bacbf1"
     }
   ],
   "parameters": {
@@ -71,10 +71,10 @@
     "extension": [
       0.0,
       0.0,
-      0.08,
-      0.16,
-      0.16,
       0.1,
+      0.2,
+      0.2,
+      0.12,
       0.04,
       0.0,
       0.0
@@ -86,7 +86,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/miner/miner_render.py",
-    "renderScriptSha256": "2a41db065e7b0af28dfbe5d89cdc9b12693568a2f454723f5d28d8d9c0c88e1c",
+    "renderScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",

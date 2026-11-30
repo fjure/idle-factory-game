@@ -170,6 +170,29 @@ def main() -> int:
         ]
         flash = checks.flash_rate(run_frames, FPS)
 
+        # ---- metrics: colours per frame, the largest single-tone area, the worst plate contrast and the heights above the pivot
+        def tone_counts(f):
+            c = {}
+            for p in f.getdata():
+                if p[3]:
+                    c[p[:3]] = c.get(p[:3], 0) + 1
+            return c
+
+        def top_row(f):
+            bb = f.getchannel("A").getbbox()
+            return bb[1]
+
+        counts = [tone_counts(f) for f in all_frames]
+        opaque0 = sum(counts[0].values())
+        big = max(max(c.values()) for c in counts)
+        contrast = next(r for r in results if r.name == "indicator_contrast").details["perFill"]
+        metrics = {"usedFrame0": len(counts[0]), "usedPerFrame": [len(c) for c in counts],
+                   "largestSingleToneAreaPx": max(counts[0].values()), "largestSingleToneShareFrame0": round(max(counts[0].values()) / opaque0, 4),
+                   "largestSingleToneAreaPxAnyFrame": big, "opaquePxFrame0": opaque0,
+                   "worstPlateContrast": min(v["worstBest"] for v in contrast.values()),
+                   "topRowAbovePivotPxFrame0": pa.PIVOT_TOPLEFT[1] - top_row(all_frames[0]),
+                   "topRowAbovePivotPxMaxAnyFrame": max(pa.PIVOT_TOPLEFT[1] - top_row(f) for f in all_frames)}
+
         # ---- manifest ------------------------------------------------------------------------------------------------
         rel = lambda p: p.relative_to(HERE).as_posix()  # noqa: E731
         base = {"look": "F007-A", "pipeline": "v2-prototype", "route": "pixel", "ppu": pa.PPU, "canvas": list(pa.CANVAS),
@@ -214,7 +237,8 @@ def main() -> int:
             "renderEnv": gpu_env(),
             "parameters": {**info["parameters"], "density": "D48 (48 art px per cell)", "canvas": list(pa.CANVAS), "pivotFromBottomPx": list(pa.PIVOT_FROM_BOTTOM),
                            "supersample": pa.SUPERSAMPLE, "frames": FRAMES, "fps": FPS, "stillFrame": "lamps off, boom home, flutes at phase 0",
-                           "palette": "art-source/f007/prototype/A/palette-f007-a.json (56 of 96 colours; 18 used in frame 0)",
+                           "palette": "art-source/f007/prototype/A/palette-f007-a.json (56 of 96 colours; %d used in frame 0)" % metrics["usedFrame0"],
+                           "metrics": metrics,
                            "randomness": "none", "seed": None},
             "touchUp": [],
             "pixelPass": {"paletteId": palette.palette_id, "paletteVersion": palette.version,
@@ -233,14 +257,20 @@ def main() -> int:
             "textureFormat": {"android": "RGBA32", "windows": "RGBA32"},
             "generatedTextures": [],
             "renderPasses": ["beauty (emission, exact palette colours)", "moving-part mask"],
-            "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Decisions: (1) boom reads small beside the hull at the 160 px canvas: model flaw "
-                                   "(proportion), not a render flaw; (2) the amber falloff reads as a bloom blob around the lamp head: render flaw (falloff radius), "
-                                   "tuned by FALLOFF_RADII in pixel_a.py.",
+            "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Remediation round after the Art Director review (F1-F4, F6): "
+                                   "(F1) stack and cab out-scaled the boom: model flaw, fixed by a low cab and stub (stub cap top about 57 px, cab top about 49 px above the pivot, was 79) and a boom about 1.3x larger "
+                                   "whose elbow reaches %d px; (F2) large flat planes: model flaw plus render flaw from the clamped tones, reduced by wall ribs, louvres, cab vent, "
+                                   "arm ribs, a boom AO step and a rim on the stack cap (largest single tone %d%% of the sprite, was 45%%); right-wall AO stays unused because a darker "
+                                   "tone fails the plate contrast; (F3) lamp read as a sticker: model flaw (now bolted to the cab by a bracket) and render flaw (glow now follows the faces "
+                                   "by a 3-step walk instead of a circle); (F4) lamps-off lamp was a black octagon: render flaw, now a dim steel lamp with a lit rim." % (
+                                       metrics["topRowAbovePivotPxMaxAnyFrame"], round(metrics["largestSingleToneShareFrame0"] * 100)),
             "decisions": [
-                "Heights: the hull and left half stay under 44 px above the pivot because the marker keep-out (screen x -33..+13 px, 45..67 px above the pivot) "
-                "is derived from the F006 marker boxes at D48; the tall cab and stack stand at screen x >= 14. This is lower than the brief's planning figure "
-                "of about 56 px at the rear on the left half (brief section 7 and section 9 conflict; section 9 keep-out wins).",
+                "Heights: the keep-out (screen x -33..+13 px, 45..67 px above the pivot) stays clear; the boom elbow stands left of it and reaches %d px above the pivot, the cab and "
+                "stub stay at or below it, so the Miner is a low wedge with a large boom, not a stack machine (brief section 7). Section 9 keep-out wins over the rear-height figure."
+                % metrics["topRowAbovePivotPxMaxAnyFrame"],
                 "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area).",
+                "Beat: the lunge peaks on frames 2 to 3 with 0.20 world units of travel (was 0.16). No spark or dust run was added.",
+                "Boom ink stays on all sides while the boom moves (brief section 4); interior ink is limited to the moving part's overlap with the body.",
             ],
         }
         missing = [m for m in missing_provenance_fields(prov, "blender", for_manifest=True) if not m.startswith("reviewedBy")]
@@ -248,7 +278,8 @@ def main() -> int:
         write_lf(HERE / "provenance.json", json.dumps(prov, indent=2, sort_keys=True) + "\n")
         report = checks.build_report({RUN_ID + "+still": results}, [])
         report["flash"] = flash
-        report["colours"] = {"paletteColours": len(palette.colors), "usedFrame0": len({p[:3] for p in run_frames[0].getdata() if p[3]})}
+        report["colours"] = {"paletteColours": len(palette.colors), "usedFrame0": metrics["usedFrame0"]}
+        report["metrics"] = metrics
         write_lf(HERE / "check-report.json", json.dumps(report, indent=2, sort_keys=True) + "\n")
         for r in results:
             sys.stdout.write("%-20s %s\n" % (r.name, "ok" if r.passed else "FAIL " + json.dumps(r.details)[:300]))

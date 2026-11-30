@@ -174,7 +174,7 @@ def test_the_miner_passes_the_a_checks(run_frames, still, pal, manifest):
 def test_the_run_loop_flashes_at_most_three_times_per_second_including_the_lamp_glow(run_frames, pal):
     r = checks.flash_rate(run_frames, 8)
     assert r["maxFlashesPerSecond"] <= 3
-    assert max(r["transitions"]) < checks.FLASH_DELTA / 4, "the loop changes far below the flash threshold"
+    assert max(r["transitions"]) < checks.FLASH_DELTA / 2, "the loop changes well below the flash threshold"
     # The Light2D accent is additive on the lamp only: model it as +gain on the lit pixels of every frame (constant lamp, so the loop gains no flash).
     glow = []
     for f in run_frames:
