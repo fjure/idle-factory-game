@@ -1,54 +1,54 @@
 {
   "AgX": {
-    "channelShareAbove250": 0.0,
+    "channelShareAbove250": 2e-05,
     "lensPatch": {
-      "Y": 0.1413,
+      "Y": 0.0584,
       "hue": 217.1,
       "rgb": [
-        85,
-        106,
-        140
+        56,
+        69,
+        90
       ]
     },
     "platePatch": {
-      "Y": 0.3702,
-      "hue": 216.6,
+      "Y": 0.3977,
+      "hue": 216.9,
       "rgb": [
-        149,
-        165,
-        190
+        160,
+        170,
+        186
       ]
     }
   },
   "Standard": {
-    "channelShareAbove250": 0.13447,
+    "channelShareAbove250": 0.01716,
     "lensPatch": {
-      "Y": 0.1365,
-      "hue": 222.2,
+      "Y": 0.0632,
+      "hue": 222.6,
       "rgb": [
-        87,
-        103,
-        141
+        62,
+        71,
+        93
       ]
     },
     "platePatch": {
-      "Y": 0.4247,
-      "hue": 222.0,
+      "Y": 0.4835,
+      "hue": 221.5,
       "rgb": [
-        150,
-        174,
-        230
+        169,
+        185,
+        221
       ]
     }
   },
   "note": "Standard stays the shipped transform (AD-9, WB v0.3 section 14); the AgX render is a recorded comparison only and is never imported or shipped. The lamp core is the emissive mask (lit_1 #fff0b0, Y 0.867), outside the beauty; the beauty lens patch is the unlit glass. Left Standard, right AgX in comparison/agx-vs-standard.png.",
   "samplePointsCanvasPx": {
     "lens": [
-      194,
+      222,
       91
     ],
     "platePatch": [
-      310,
+      338,
       80
     ]
   }

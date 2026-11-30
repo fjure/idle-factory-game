@@ -6,89 +6,117 @@
     "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
   },
   "assetId": "f007-b-miner",
+  "auditTrail": {
+    "round1": {
+      "before": {
+        "channelsAbove250Share": 0.13447,
+        "noiseShare": 0.9976,
+        "seamSeparation": "not measured",
+        "worstPlateContrast": 3.091
+      },
+      "blocking": [
+        "washed-out clay-like body",
+        "machine does not separate from the plate at 1x"
+      ],
+      "note": "the before figures are those of commit 0de7c2b; the after figures are in check-report.json",
+      "verdict": "APPROVE_WITH_CONDITIONS"
+    }
+  },
   "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
   "candidateSelection": "none: one deterministic render per layer, no candidates",
-  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. First pass of the first machine; no Art Director review yet. Tags for the findings of the build: (1) the base reads as a wedge hull with a mast and a slanted feed rail, the drill carriage is a small overlay: model strength, no flaw recorded; (2) edge wear and AO are carried by the materials and the path tracer: render strength; (3) noise at 640 samples with no denoiser is below the reproducibility tolerance (see the noise check): render flaw closed; (4) the lamps are dark glass in the beauty and light only through the mask: by design, the glow follows the faces by a node falloff (render route, not a model flaw).",
+  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Remediation round 1 after the Art Director review (blocking 1 and 2, notes 3, 5 and 6): (B1) washed-out body: render flaw, fixed by lowering the ambient, the fill and the bounce, raising the key to fill ratio, making the surround of the plate-indicator ring (not the whole scene) lighter with light paints, a tread plate and a narrow cool spot, and adding cavity darkening and edge wear outside the ring; (B2) no separation from the plate: model flaw (no seam shading) and render flaw (flat light), fixed by a dark paint break on the front hull, ink contact bands, a darker skid and a light tread plate along the +x wall; (3) the carriage floated: model flaw, a dark slide channel is baked into the deck under the rail travel; (5) the lamp bracket was barely visible: model flaw, now a dark cast post with a brace and foot, glow radius 0.5; (6) the rock merged with the panel noise: model flaw, a lighter top cap and three chunky facets; noise at 640 samples with no denoiser stays below the reproducibility tolerance: render flaw closed.",
   "decisions": [
     "Layers: base (static body, lamps unlit), overlay strip (14 frames, moving assembly only), emissive (half resolution, one still), shadow (half resolution, one still). No separate occluder sprite: the static body is a holdout in every overlay render, so a moving part is hidden where the body is in front of it and no front-occluder still is needed (count 0, brief section 7 allowed 1).",
     "Overlay: only the carriage, motor, drill steel and cross bit move; the feed rail, cylinder and bit guide stay in the base. The overlay canvas is 195 x 178 (planned 192 x 208); it does not contain the machine origin, so the manifest carries originFromPivotPx and offsetInBaseCanvasPx.",
     "Beat (14 frames, 8 fps): frames 0-1 dwell lowered at the vein (frame 0 = reduced-motion pose), frames 2-6 retract (fast), frames 7-13 feed down (slow, 7 frames), as brief section 9.1.",
-    "Light: the three rig-v3 suns keep their directions; colours are retuned to neutral-cool (brief section 2, 'light retune'); no warm directional light. rig-v3.blend is unchanged (sha256 recorded).",
+    "Light: the three rig-v3 suns keep their directions; colours are retuned to neutral-cool (brief section 2, 'light retune'); no warm directional light. rig-v3.blend is unchanged (sha256 recorded). Round 1: key 1.25, fill 3.6, rim 1.0, sky 0.85 (was key 3.4, fill 2.6, sky 3.2); a narrow cool ring-fill spot lights only the deck between the mast and the engine.",
+    "The plate-indicator ring gate (3:1, every opaque pixel in the 8 px ring at relative luminance 0.119 or above, or 0.033 or below) is met locally: the parts inside the ring use the light paints with a shallow cavity, the parts outside use the dark paints, the deep cavity darkening and the contact bands. The scene is not lifted.",
+    "Highlight clip (gated, at most 2 percent of the opaque channels above 250 of 255 on every composite frame) and the hull / plate seam separation (gated, at least 1.5:1 on a 0.43 thumbnail) are checks of the driver; the seam check reads the committed id mask check-aux/seam-mask.png.",
     "Tileable textures are procedural Blender nodes (brief sections 4 and 16 allow ComfyUI; it is not approved yet). Recorded as a deviation from the ComfyUI-or-procedural wording of section 16: nothing is lost, the brief names procedural as the default.",
     "Shadow: strength cap 0.30 applied by scaling the catcher alpha; strengths below 3/255 are cut so the canvas is not grown by the faint tail.",
     "Reproducibility: first render with automatic threads, second with one thread, same seed; the check compares every layer (delta E and SSIM)."
   ],
   "generatedTextures": [],
+  "knownGaps": [
+    "Static feed rail, feed cylinder and bit guide (Art Director note 4, model flaw, scope): only the carriage assembly moves; the brief's boom-and-drill overlay is not met.",
+    "The upgrade-glyph ring contrast is 2.275 in the worst case (note 7): the glyph anchor lies off the body and its plate ring is not gated; a UI backing ring for it is T631.",
+    "The 192 px gain is modest (note 8): the comparison records memory and offline sharpness only; the Pixel 11 Pro capture, shimmer and load time are for the owner (H).",
+    "No runtime layer compositor: the machine view draws one key, so the world shows the static base only until a layer view exists (scope, not part of T621)."
+  ],
   "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
   "look": "F007-B",
   "outputs": [
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.base.png",
-      "sha256": "48b3b302523bed22a730ddc1f4c76b812f54acc935988d7fc9c6b1bf2a8d74ec"
+      "sha256": "8d0ec6035eb06e3a7749d94e352b552c352fec4862c2d2a02cbcc11939b58a35"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.emissive.png",
-      "sha256": "58bf17a5ae1c499c44008f26664e865c3b769d3e75e6a65dcf0850302343e863"
+      "sha256": "1a3bb1e92bd1888a21a67671889d90cefad1043a401b980b961a9d3c590009dc"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_00.png",
-      "sha256": "ef625d0313f37b69c337d009fc77f9b55d5a81d4d6ca0a75fee1f915fc724701"
+      "sha256": "adbd197cb28ff432ad34b8647e0555cd27cab5bcedc62dab1675bcca4b7d2898"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_01.png",
-      "sha256": "1aa489bc41263cc5a38a267d1f1e9a6c29e42633f35e118fe086ff3f093d8f13"
+      "sha256": "08d1e6ab223abbe9059451f9bb907882b13d6bd970a04be6a5e800af95cc9135"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_02.png",
-      "sha256": "1271d96001adf054322224b2527486e5234342826df94ba5ebef042cea927163"
+      "sha256": "7dbaaa10c3f9d5dc3a6460fb94ce86ddf2fdf0ee577816763e9b9ccd4b0dd38a"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_03.png",
-      "sha256": "a909fd3813ea3d61b69d50deff8f73d841d9fed3f292989f302ab06735f55af6"
+      "sha256": "dfc48c7bcfac73079a022f75c9e1433b316b8537819ea86bc68c0b5403a91850"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_04.png",
-      "sha256": "dddc69b5f903ce244f127c87c6e303b3354bb7941f3a5d3d5593c7210f7c5c7c"
+      "sha256": "72ae4b52edb7632993b70bb7cc96377af433873c73fd33315849541b7829a47b"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_05.png",
-      "sha256": "5353849b7a65d42e7c8f3b6cb205c9348a6ba95b756fb1d6a469088cca7a33e7"
+      "sha256": "85385d3debd42c90dfacd139b15a1b7ace809976bb8d422ede6ce1ac40533cc8"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_06.png",
-      "sha256": "0c2e0109aed814bc60e6e41e1e9a7e77a258d8dafb6dd18dd2f009c809788fcf"
+      "sha256": "5201d963f55c621e6dfe65bfc2d0229a9a1af21cac6d4d4b3df05b80f63ea16c"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_07.png",
-      "sha256": "109412535065e626849fcb16e54d62cdf588aad1eebd810c5793b3200dfad1c5"
+      "sha256": "775a075b7a9139e1d29b42e2a8b41033070b7091c080b718b020173f28078edd"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_08.png",
-      "sha256": "61b30bf12130a1c8ce33d8521d04a04aeafbe37a36922913c9c04e885f3b43d4"
+      "sha256": "48d5e3f2dbcf72deaa7eb4d2e6afa5bc32b3b4b43b378f30542bac4e63eac315"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_09.png",
-      "sha256": "323a99e08cd69e1d4408620c32bb1d943692008850bdec9dcdec71516d4b0569"
+      "sha256": "83d6d582201ac351f71f3a384ea69793972189b9356a527344f7c4524fa139fe"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_10.png",
-      "sha256": "2c34e44eee082904fa75cca1d37e8bfeb3a5c3104ed6341a9ae929bea98d87e9"
+      "sha256": "9cba9bdac96cc223c9ad6840f20c08f1495ab42d6669f2dffb8b776540168a32"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_11.png",
-      "sha256": "f2012cb9a8161a139fb5ba20c6a899990543c71b6de8faa8c7c9fb5dc1889cee"
+      "sha256": "f2505171beb3a826a7c9702226298151ea75e5b36807f8a97d339c6e709cff58"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_12.png",
-      "sha256": "1cbbce32052356cd94e7a27634757decbaae9c0fa66153313ea8870ed89a340a"
+      "sha256": "ec2dce717cda14fb8729f13e89571b0fd1d56e0c1a670960475a635dff70586b"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_13.png",
-      "sha256": "82c98c71c47687b5cc58edc0546d4e474cb5aa753981b1336bf33e71966a7dd2"
+      "sha256": "16c416d55684f7af29e5e31eb1ec8540bdb0dfa84b447a5fccc14f324280965e"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/check-aux/seam-mask.png",
+      "sha256": "c1e8c0c435e2cf49efd956cc0d56d70c88f863be93b3247c00af6345ed21c780"
     },
     {
       "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.shadow.png",
-      "sha256": "d5b98b8b33e089ac0e3677229955a7d75d7986a5d9c25d4b4fd943c6e9739c95"
+      "sha256": "3d2e1c48eab93dce67e76d413c2709eecc3469e17665746d722d8c52a7e2b8e8"
     }
   ],
   "parameters": {
@@ -119,25 +147,25 @@
     "denoiser": false,
     "engine": "CYCLES/CPU",
     "frames": 14,
-    "glow": "node-baked falloff around the two lamps, radius 0.42 world units, at most 0.65 of lit_0; the lens is lit_1; no bloom",
+    "glow": "node-baked falloff around the two lamps, radius 0.5 world units, at most 0.65 of lit_0; the lens is lit_1; no bloom",
     "lights": {
       "fill": {
         "angleDeg": 12.0,
         "color": [
-          0.55,
-          0.68,
+          0.7,
+          0.78,
           1.0
         ],
-        "energy": 2.6
+        "energy": 3.6
       },
       "key": {
         "angleDeg": 2.5,
         "color": [
-          0.86,
-          0.92,
-          1.0
+          0.93,
+          0.95,
+          0.98
         ],
-        "energy": 3.4
+        "energy": 1.25
       },
       "rim": {
         "angleDeg": 4.0,
@@ -146,58 +174,60 @@
           0.88,
           1.0
         ],
-        "energy": 1.4
+        "energy": 1.0
       }
     },
     "metrics": {
       "canvasPx": [
-        418,
-        272
+        448,
+        300
       ],
       "contrastWorstAt": {
         "cue_alert": [
           0,
-          237,
+          265,
           37
         ],
         "cue_dim": [
           0,
-          237,
+          265,
           37
         ],
         "cue_info": [
           0,
-          237,
+          265,
           37
         ],
         "cue_neutral": [
           0,
-          232,
-          156
+          263,
+          39
         ],
         "cue_ok": [
           0,
-          236,
-          38
+          265,
+          37
         ],
         "cue_warn": [
           0,
-          236,
-          38
+          265,
+          37
         ]
       },
       "emissiveCanvasPx": [
-        209,
-        136
+        224,
+        150
       ],
+      "highlightClipShareBase": 0.01859,
+      "highlightClipShareWorst": 0.01862,
       "indicatorAnchorPx": [
-        308.67,
+        336.67,
         80.0
       ],
       "keepOutPx": [
-        114.0,
+        142.0,
         -34.7,
-        236.7,
+        264.7,
         24.0
       ],
       "overlayCanvasPx": [
@@ -206,7 +236,7 @@
       ],
       "overlayFrames": 14,
       "overlayOffsetPx": [
-        32,
+        60,
         41
       ],
       "overlayPivotPx": [
@@ -215,36 +245,39 @@
       ],
       "overlayTotalPx": 485940,
       "parts": {
-        "base": 89,
+        "base": 105,
         "moving": 20
       },
       "pivotNormalised": [
-        0.483254,
-        0.470588
+        0.513393,
+        0.52
       ],
       "pivotPx": [
-        202.0,
+        230.0,
         144.0
       ],
       "samples": 640,
+      "seamHullMeanLum": 0.1718,
+      "seamPlateMeanLum": 0.3026,
+      "seamSeparationRatio": 1.589,
       "shadowCanvasPx": [
-        209,
-        136
+        224,
+        150
       ],
       "topRowAbovePivotPx": 139.0,
       "triangles": {
-        "base": 7034,
+        "base": 7898,
         "moving": 3342
       },
       "upgradeAnchorPx": [
-        106.0,
+        134.0,
         80.0
       ],
-      "worstPlateContrast": 3.091,
-      "worstUpgradeGlyphContrast": 2.275
+      "worstPlateContrast": 3.38,
+      "worstUpgradeGlyphContrast": 2.274
     },
     "parts": {
-      "base": 89,
+      "base": 105,
       "moving": 20
     },
     "ppu": 128.0,
@@ -270,7 +303,7 @@
       512
     ],
     "renderScript": "art-source/f007/prototype/B/miner/miner_render.py",
-    "renderScriptSha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44",
+    "renderScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
@@ -280,18 +313,18 @@
     "shadowStrengthCap": 0.3,
     "threads": "auto",
     "triangles": {
-      "base": 7034,
+      "base": 7898,
       "moving": 3342
     },
     "viewTransform": "Standard",
     "world": {
       "color": [
-        0.34,
-        0.4,
-        0.52,
+        0.48,
+        0.49,
+        0.5,
         1.0
       ],
-      "strength": 3.2
+      "strength": 0.85
     }
   },
   "pipeline": "v2-prototype",
@@ -316,7 +349,13 @@
     "shadow",
     "emissiveMask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "34b7c09fb99aafa9bc109c455c6ae65a0d2efdff",
+    "date": "2026-11-30",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (round 1 on 0de7c2ba, round 2 re-review of commit 34b7c09f); notes N1 thin seam/ring margins, N2 lamp glow to check at phone fit-all scale",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned in the render script to neutral-cool colours (brief section 2, light retune)",
@@ -327,15 +366,15 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",
-      "sha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44"
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
     },
     {
       "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
-      "sha256": "1f8a730855d189a81fdae2a1c377cd48019f85a1230b0b1143c0cb4f04ba21fd"
+      "sha256": "5cf4c47beed4ef60f1d4351fc3ba59d76173a99774738103e60cfc8d94fe2046"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
-      "sha256": "eb90fe18cd304c7e2acfba4b7fa12a7c79fdb163435c1d51b77c49683a36fb18"
+      "sha256": "e17b101cc600947e949a933332664b9b49d69f0ed9b203d77beef707f7aa517b"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

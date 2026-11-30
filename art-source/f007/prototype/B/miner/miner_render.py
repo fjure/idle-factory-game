@@ -44,13 +44,16 @@ SHADOW_STRENGTH_CAP = 0.30     # brief section 5: multiply strength cap so floor
 
 PALETTE = {c["id"]: c["hex"] for g in json.load(open(os.path.join(REPO, "tools", "art-pipeline", "palette", "palette-v1.json"), encoding="utf-8"))["groups"] for c in g["colors"]}
 
+RING_FILL_ENERGY = 90.0
+RING_FILL_CONE_DEG = 38.0
+
 # Neutral-cool dusk set (brief section 2). Directions are the rig-v3 camera-space directions; only colour and energy are retuned here.
 LIGHTS = {
-    "key": {"color": (0.86, 0.92, 1.00), "energy": 3.4, "angle": math.radians(2.5)},
-    "fill": {"color": (0.55, 0.68, 1.00), "energy": 2.6, "angle": math.radians(12.0)},
-    "rim": {"color": (0.80, 0.88, 1.00), "energy": 1.4, "angle": math.radians(4.0)},
+    "key": {"color": (0.93, 0.95, 0.98), "energy": 1.25, "angle": math.radians(2.5)},
+    "fill": {"color": (0.70, 0.78, 1.00), "energy": 3.6, "angle": math.radians(12.0)},
+    "rim": {"color": (0.80, 0.88, 1.00), "energy": 1.0, "angle": math.radians(4.0)},
 }
-WORLD = {"color": (0.34, 0.40, 0.52, 1.0), "strength": 3.2}
+WORLD = {"color": (0.48, 0.49, 0.50, 1.0), "strength": 0.85}
 
 # The feed rail: from the mast head P0 down and forward (-y) to the bit guide P1; the carriage slides on it.
 RAIL_P0 = Vector((0.10, 0.60, 0.86))
@@ -134,7 +137,7 @@ def _noise(nt, scale, detail=3.0, rough=0.55, w=0.0):
 _MATS = {}
 
 
-def material(name, base, wear_to="steel_3", metallic=0.0, rough=0.55, wear=0.8, wear_rough=0.35, grain=0.0, ao_dark=0.55, bump=0.0, hueshift=0.0):
+def material(name, base, wear_to="steel_3", metallic=0.0, rough=0.55, wear=0.8, wear_rough=0.35, grain=0.0, ao_dark=0.55, bump=0.0, hueshift=0.0, base_mul=1.0, rough_var=0.14, cavity=0.0):
     """Stylised PBR: base colour from a palette id, three roughness bands by argument, curvature-driven edge wear (a Bevel node against the geometry normal),
     a crevice darkening by the AO node, and a faint low-contrast grain (kept under 1.1:1 at phone scale, brief section 4)."""
     if name in _MATS:
@@ -170,15 +173,33 @@ def material(name, base, wear_to="steel_3", metallic=0.0, rough=0.55, wear=0.8, 
     ao.inputs["Distance"].default_value = 0.10
     ao.samples = 8
     g_col = _ramp(nt, gn.outputs["Fac"], [(0.0, 1.0 - grain), (1.0, 1.0)])
-    bc = rgb(base)
+    bc = rgb(base, base_mul)
     base_col, _ = _mix(nt, g_col, (bc[0], bc[1], bc[2], 1.0), (bc[0] * 0.92, bc[1] * 0.94, bc[2] * 1.0, 1.0))
     ao_fac = _ramp(nt, ao.outputs["AO"], [(0.0, ao_dark), (1.0, 1.0)])
+    if cavity:
+        # panel seams and creases darker: a pointiness ramp (concave low), flat and convex surfaces untouched
+        pn = _ramp(nt, geo.outputs["Pointiness"], [(0.38, 1.0 - cavity), (0.5, 1.0)])
+        cm = nodes.new("ShaderNodeMath")
+        cm.operation = "MULTIPLY"
+        links.new(ao_fac, cm.inputs[0])
+        links.new(pn, cm.inputs[1])
+        ao_fac = cm.outputs["Value"]
     dark, _ = _mix(nt, ao_fac, (bc[0] * ao_dark, bc[1] * ao_dark, bc[2] * ao_dark, 1.0), base_col)
     final, _ = _mix(nt, mul2.outputs["Value"], dark, rgb(wear_to))
     links.new(final, pb.inputs["Base Color"])
     pb.inputs["Metallic"].default_value = metallic
     rr, _ = _mix(nt, mul2.outputs["Value"], rough, wear_rough, data="FLOAT")
-    links.new(rr, pb.inputs["Roughness"])
+    # small roughness variation from the grain noise (brief section 4: three bands, the variation stays small)
+    rn = nodes.new("ShaderNodeMath")
+    rn.operation = "SUBTRACT"
+    rn.inputs[1].default_value = 0.5
+    links.new(gn.outputs["Fac"], rn.inputs[0])
+    rm = nodes.new("ShaderNodeMath")
+    rm.operation = "MULTIPLY_ADD"
+    rm.inputs[1].default_value = rough_var
+    links.new(rn.outputs["Value"], rm.inputs[0])
+    links.new(rr, rm.inputs[2])
+    links.new(rm.outputs["Value"], pb.inputs["Roughness"])
     if bump:
         bn = nodes.new("ShaderNodeBump")
         bn.inputs["Strength"].default_value = bump
@@ -223,7 +244,7 @@ def rock_material(name, base, fleck):
     return m
 
 
-def concrete_material(name, base):
+def concrete_material(name, base, base_mul=1.0):
     if name in _MATS:
         return _MATS[name]
     m = bpy.data.materials.new(name)
@@ -234,7 +255,7 @@ def concrete_material(name, base):
     vo.inputs["Scale"].default_value = 60.0
     pits = _ramp(nt, vo.outputs["Distance"], [(0.0, 0.0), (0.10, 1.0)])
     nz = _noise(nt, 14.0, 6.0, 0.6)
-    b = rgb(base)
+    b = rgb(base, base_mul)
     c, _ = _mix(nt, nz.outputs["Fac"], (b[0] * 0.82, b[1] * 0.82, b[2] * 0.84, 1.0), (b[0] * 1.06, b[1] * 1.06, b[2] * 1.08, 1.0))
     c, _ = _mix(nt, pits, (b[0] * 0.55, b[1] * 0.55, b[2] * 0.58, 1.0), c)
     links.new(c, pb.inputs["Base Color"])
@@ -268,15 +289,24 @@ def glass_material(name, role):
 
 
 def MAT():
+    # The plate-indicator ring (a 138 px plate plus an 8 px band around screen +0.83 u right, +0.5 u above the pivot) needs every opaque body pixel at relative
+    # luminance 0.119 or above (or 0.033 or below). The parts inside it are the light paints with a shallow cavity; everything outside it carries the deep
+    # cavity darkening, the dark paints and the contact bands. The scene is not lifted: only the surround of the ring is (Art Director round 1).
     return {
-        "paint": material("b-paint-steel", "steel_2", rough=0.55, metallic=0.1, grain=0.10, ao_dark=0.9),
-        "paint_dk": material("b-paint-steel-dark", "steel_1", rough=0.55, metallic=0.1, grain=0.08, ao_dark=0.88),
-        "cast": material("b-cast-iron", "steel_1", wear_to="steel_2", rough=0.78, metallic=0.2, wear=0.55, wear_rough=0.6, grain=0.18, ao_dark=0.88, bump=0.25),
+        "paint": material("b-paint-steel", "steel_2", rough=0.55, metallic=0.1, grain=0.14, ao_dark=0.55, wear=1.0, cavity=0.5),
+        "paint_dk": material("b-paint-steel-dark", "steel_1", rough=0.5, metallic=0.1, grain=0.12, ao_dark=0.5, wear=1.0, cavity=0.5),
+        "paint_dkk": material("b-paint-steel-deep", "steel_1", rough=0.5, metallic=0.1, grain=0.12, ao_dark=0.5, wear=1.0, cavity=0.5, base_mul=0.55),
+        "tread": material("b-tread-plate", "steel_3", rough=0.45, metallic=0.2, grain=0.10, ao_dark=0.9, wear=0.8, base_mul=1.05, wear_to="steel_3"),
+        "kick": material("b-kick-plate", "steel_3", rough=0.6, metallic=0.1, grain=0.08, ao_dark=0.85, wear=0.8, base_mul=0.55, wear_to="steel_3"),
+        "skid": material("b-skid-steel", "steel_1", rough=0.5, metallic=0.1, grain=0.10, ao_dark=0.85, wear=0.8, base_mul=1.4, wear_to="steel_2"),
+        "paint_lt": material("b-paint-steel-light", "steel_3", rough=0.5, metallic=0.1, grain=0.10, ao_dark=0.88, wear=1.0, base_mul=0.68, wear_to="steel_3"),
+        "cast": material("b-cast-iron", "steel_1", wear_to="steel_2", rough=0.78, metallic=0.2, wear=0.7, wear_rough=0.6, grain=0.2, ao_dark=0.5, bump=0.3, cavity=0.5),
         "bare": material("b-bare-steel", "steel_3", wear_to="steel_3", rough=0.32, metallic=0.85, wear=0.0, ao_dark=0.7),
-        "copper": material("b-copper", "copper_1", wear_to="copper_2", rough=0.34, metallic=0.75, wear=0.9, wear_rough=0.25, grain=0.12, ao_dark=0.88),
+        "copper": material("b-copper", "copper_1", wear_to="copper_2", rough=0.34, metallic=0.75, wear=0.9, wear_rough=0.25, grain=0.12, ao_dark=0.7),
         "oxide": material("b-copper-oxide-paint", "copper_1", wear_to="copper_2", rough=0.6, metallic=0.0, wear=0.9, grain=0.12, ao_dark=0.65),
         "dim": material("b-dim-void", "dim_0", wear_to="dim_1", rough=0.7, metallic=0.0, wear=0.4, ao_dark=0.8),
-        "concrete": concrete_material("b-concrete", "steel_3"),
+        "ink": material("b-ink-contact", "ink_1", wear_to="ink_1", rough=0.9, metallic=0.0, wear=0.0, ao_dark=1.0),
+        "concrete": concrete_material("b-concrete", "steel_3", 0.68),
         "rock": rock_material("b-rock", "res_coal", "res_ore_1"),
         "rock_lt": rock_material("b-rock-light", "res_ore_0", "res_ore_1"),
         "lens": glass_material("emit-lamp-lens", "lens"),
@@ -390,28 +420,40 @@ def build_static(col, m):
     b = Builder(col, "base", m)
     # --- plinth: poured slab with a chamfered lip and a low kerb at the front (surroundings: loose rock apron and a kerb)
     b.box("plinth", (0.10, 0.06, 0.07), (1.34, 1.74, 0.14), "concrete", bevel=0.03, segments=3)
-    b.box("plinth-skirt", (0.10, 0.06, 0.012), (1.40, 1.80, 0.024), "paint_dk", bevel=0.006)
     b.box("kerb", (0.10, -0.86, 0.17), (1.30, 0.10, 0.06), "paint_dk", bevel=0.012)
     for i in range(6):
         b.cyl("kerb-bolt-%d" % i, (-0.40 + 0.26 * i, -0.915, 0.20), 0.016, 0.012, "y", "bare", bevel=0.003, verts=8)
+    # a light tread plate along the +x wall (the walkway beside the hull): lifts the plate where the hull shades it, and separates hull from plate at the seam
+    b.box("tread-plate", (0.675, 0.12, 0.147), (0.27, 1.50, 0.014), "tread", bevel=0.004)
+    for i in range(7):
+        b.box("tread-rib-%d" % i, (0.70, -0.55 + 0.2 * i, 0.157), (0.18, 0.02, 0.006), "paint_lt", bevel=0.002)
     # seams in the slab
-    b.box("seam-a", (0.10, 0.24, 0.141), (1.30, 0.012, 0.004), "bare", bevel=0.0)
-    b.box("seam-b", (0.52, 0.06, 0.141), (0.012, 1.70, 0.004), "bare", bevel=0.0)
+    b.box("seam-a", (0.10, 0.24, 0.141), (1.30, 0.012, 0.004), "paint_lt", bevel=0.0)
+    b.box("seam-b", (0.52, 0.06, 0.141), (0.012, 1.70, 0.004), "paint_lt", bevel=0.0)
     # --- ore vein and loose rock at the front (the bit bites into it)
     b.box("vein-mass", (0.10, -1.30, 0.16), (0.86, 0.46, 0.32), "rock", bevel=0.07, segments=3)
     b.box("vein-seam", (0.10, -1.065, 0.20), (0.50, 0.04, 0.10), "rock_lt", bevel=0.02)
+    b.box("vein-cap", (0.10, -1.30, 0.335), (0.66, 0.34, 0.04), "rock_lt", bevel=0.015)         # a lighter top edge breaks the block against the plate noise
+    for i, (fx, fy, fz, fsx, fsy, fsz, rx, ry, rz) in enumerate(((-0.20, -1.27, 0.40, 0.28, 0.20, 0.17, 0.12, 0.18, 0.55), (0.36, -1.37, 0.38, 0.25, 0.22, 0.15, -0.10, 0.14, -0.42),
+                                                                (0.04, -1.46, 0.35, 0.22, 0.18, 0.13, 0.08, -0.12, 0.30))):
+        b.box("vein-facet-%d" % i, (fx, fy, fz), (fsx, fsy, fsz), "rock", bevel=0.03, rot=(rx, ry, rz))
     b.rocks("rock", [(-0.22, -1.12, 0.16, 0.12, 0.2, 0.4), (0.46, -1.16, 0.15, 0.10, -0.3, 1.1), (0.58, -0.96, 0.19, 0.075, 0.1, 0.7),
                      (-0.34, -0.94, 0.19, 0.06, 0.4, 2.0), (0.26, -1.40, 0.18, 0.09, 0.0, 0.2), (-0.08, -1.46, 0.16, 0.08, 0.2, 1.7)], "rock")
     # --- skid rails under the hull
     for xs in (-0.28, 0.50):
-        b.box("skid-%+.2f" % xs, (xs, 0.06, 0.205), (0.10, 1.56, 0.12), "paint_dk", bevel=0.02)
+        b.box("skid-front-%+.2f" % xs, (xs, -0.595, 0.205), (0.10, 0.25, 0.12), "paint_dkk", bevel=0.02)          # outside the indicator ring: deep shade
+        b.box("skid-rear-%+.2f" % xs, (xs, 0.205, 0.205), (0.10, 1.27, 0.12), "skid", bevel=0.01)
     # --- hull: low wedge rising to the rear; profile in (y, z)
     hull = [(-0.62, 0.20), (0.84, 0.20), (0.84, 0.68), (-0.62, 0.36)]
-    b.prism_x("hull", hull, -0.34, 0.54, "paint", bevel=0.028)
+    # two-tone paint break at y 0.02: the dark front half carries the contact and separation shading, the light rear half sits inside the indicator ring
+    split = -0.46
+    zs = hull_top(split)
+    b.prism_x("hull-front", [(-0.62, 0.20), (split, 0.20), (split, zs), (-0.62, 0.36)], -0.34, 0.54, "paint_dkk", bevel=0.028)
+    b.prism_x("hull-rear", [(split, 0.20), (0.84, 0.20), (0.84, 0.68), (split, zs)], -0.34, 0.54, "paint_lt", bevel=0.028)
     # top deck plates (raised panels) and the lit trim strip along the upper-left edge
-    for i, (y0, y1) in enumerate(((-0.52, -0.12), (-0.04, 0.34), (0.42, 0.76))):
+    for i, (y0, y1) in enumerate(((-0.52, -0.12), (0.04, 0.34), (0.42, 0.76))):
         yc = (y0 + y1) / 2
-        b.box("deck-plate-%d" % i, (0.10, yc, hull_top(yc) + 0.012), (0.68, (y1 - y0), 0.026), "paint", bevel=0.01, rot=(math.atan2(0.34, 1.46), 0, 0))
+        b.box("deck-plate-%d" % i, (0.10, yc, hull_top(yc) + 0.0025), (0.68, (y1 - y0), 0.004), "paint" if i == 0 else "paint_lt", bevel=0.001, rot=(math.atan2(0.34, 1.46), 0, 0))
     b.box("hull-trim", (-0.28, 0.1, hull_top(0.1) - 0.01), (0.05, 1.40, 0.04), "bare", bevel=0.01, rot=(math.atan2(0.34, 1.46), 0, 0))
     # front plate (-y face) with raised ribs and bolts; a front guard bumper
     b.box("bumper", (0.10, -0.68, 0.30), (0.96, 0.10, 0.17), "cast", bevel=0.02)
@@ -421,37 +463,40 @@ def build_static(col, m):
     # +x wall (right, shadow side): louvre block toward the front, a service hatch, vertical ribs; the rear part stays flat for the indicator pad
     for k in range(5):
         b.box("louvre-%d" % k, (0.555, -0.46, 0.25 + 0.052 * k), (0.03, 0.28, 0.026), "bare", bevel=0.005)
-    b.box("hatch", (0.552, 0.00, 0.38), (0.024, 0.22, 0.20), "paint_dk", bevel=0.01)
+    b.box("hatch", (0.552, 0.00, 0.38), (0.024, 0.22, 0.20), "paint_lt", bevel=0.01)
     b.box("hatch-handle", (0.568, 0.00, 0.40), (0.02, 0.10, 0.025), "bare", bevel=0.006)
     for i, yy in enumerate((-0.52, -0.22, 0.14)):
         b.box("wall-rib-%d" % i, (0.548, yy, 0.24 + (hull_top(yy) - 0.24) / 2 - 0.03), (0.02, 0.03, hull_top(yy) - 0.24 - 0.06), "bare", bevel=0.005)
     # the indicator pad: a clean light panel, kept free of detail
-    b.box("indicator-pad", (0.548, 0.50, 0.42), (0.016, 0.44, 0.34), "paint", bevel=0.006)
+    b.box("indicator-pad", (0.548, 0.50, 0.42), (0.016, 0.44, 0.34), "paint_lt", bevel=0.006)
     # copper-oxide stencil bands on the bumper face (-y, visible) and a painted edge stripe along the +x wall foot
     for i in range(4):
         b.box("band-%d" % i, (-0.30 + 0.20 * i, -0.742, 0.31), (0.07, 0.012, 0.15), "oxide", bevel=0.003)
-    b.box("foot-stripe", (0.553, -0.10, 0.225), (0.012, 1.10, 0.04), "bare", bevel=0.003)
+    # dark contact band at the hull foot where the hull meets the plate, on the front wall and the front third of the +x wall (both outside the indicator ring),
+    # and a dark slide channel on the deck under the rail travel, so the carriage has something to rest over
+    b.box("contact-front", (0.10, -0.636, 0.23), (0.92, 0.024, 0.06), "ink", bevel=0.003)
+    b.box("rail-slot", (0.10, -0.36, hull_top(-0.36) + 0.027), (0.20, 0.46, 0.010), "ink", bevel=0.002, rot=(math.atan2(0.34, 1.46), 0, 0))
     b.box("engine-stripe", (0.607, 0.56, 0.80), (0.012, 0.40, 0.05), "oxide", bevel=0.003)
     # --- rear engine block and mast (the boom mast, 1.0 H): the tallest part, kept right of the marker keep-out
-    b.box("engine", (0.40, 0.56, 0.80), (0.40, 0.46, 0.30), "paint", bevel=0.026)
-    b.box("engine-cap", (0.40, 0.56, 0.985), (0.44, 0.50, 0.05), "paint", bevel=0.015)
+    b.box("engine", (0.40, 0.56, 0.80), (0.40, 0.46, 0.30), "paint_lt", bevel=0.026)
+    b.box("engine-cap", (0.40, 0.56, 0.985), (0.44, 0.50, 0.05), "paint_lt", bevel=0.015)
     for k in range(4):
-        b.box("engine-rib-%d" % k, (0.40, 0.322, 0.70 + 0.06 * k), (0.30, 0.02, 0.028), "bare", bevel=0.004)
-    b.box("mast", (0.10, 0.54, 0.74), (0.26, 0.20, 0.28), "paint", bevel=0.024)
-    b.box("mast-head", (0.12, 0.60, 0.91), (0.22, 0.24, 0.08), "paint", bevel=0.018)
+        b.box("engine-rib-%d" % k, (0.40, 0.322, 0.70 + 0.06 * k), (0.30, 0.02, 0.028), "paint_lt", bevel=0.004)
+    b.box("mast", (0.10, 0.54, 0.74), (0.26, 0.20, 0.28), "paint_lt", bevel=0.024)
+    b.box("mast-head", (0.12, 0.60, 0.91), (0.22, 0.24, 0.08), "paint_lt", bevel=0.018)
     b.cyl("rail-pin-a", (0.12 + 0.13, 0.60, 0.86), 0.045, 0.04, "x", "bare", bevel=0.006)
     b.cyl("rail-pin-b", (0.12 - 0.13, 0.60, 0.86), 0.045, 0.04, "x", "bare", bevel=0.006)
     b.bolts("mast-bolt", [(0.10 + 0.09 * i - 0.09, 0.435, 0.68 + 0.12 * (i % 2)) for i in range(3)], 0.014, 0.012, "y")
     # --- the feed rail: two parallel guide beams and cross ties, from the mast head to the bit guide
     mid = (RAIL_P0 + RAIL_P1) / 2
-    b.box("rail-beam", (RAIL_P0.x, mid.y, mid.z), (0.20, RAIL_LEN, 0.10), "paint", bevel=0.014, rot=(TILT, 0, 0))
+    b.box("rail-beam", (RAIL_P0.x, mid.y, mid.z), (0.20, RAIL_LEN, 0.10), "paint_lt", bevel=0.014, rot=(TILT, 0, 0))
     for xs in (-0.075, 0.075):          # raised guide strips on the beam (the carriage slides between them)
         off = Vector((xs, 0.0, 0.06)).copy()
         off.rotate(Euler((TILT, 0, 0)))
-        b.box("rail-strip-%+.2f" % xs, (RAIL_P0.x + off.x, mid.y + off.y, mid.z + off.z), (0.045, RAIL_LEN, 0.035), "bare", bevel=0.008, rot=(TILT, 0, 0))
+        b.box("rail-strip-%+.2f" % xs, (RAIL_P0.x + off.x, mid.y + off.y, mid.z + off.z), (0.045, RAIL_LEN, 0.035), "paint_lt", bevel=0.008, rot=(TILT, 0, 0))
     for i in range(6):
         p = RAIL_P0 + RAIL_DIR * (0.16 + 0.26 * i)
-        b.box("rail-tie-%d" % i, (p.x, p.y, p.z + 0.02), (0.17, 0.035, 0.03), "cast", bevel=0.008, rot=(TILT, 0, 0))
+        b.box("rail-tie-%d" % i, (p.x, p.y, p.z + 0.02), (0.17, 0.035, 0.03), "paint_lt", bevel=0.008, rot=(TILT, 0, 0))
     # front bit guide and the support strut from the hull front
     b.box("bit-guide", (RAIL_P1.x, RAIL_P1.y - 0.02, RAIL_P1.z - 0.03), (0.26, 0.12, 0.20), "cast", bevel=0.02, rot=(TILT, 0, 0))
     b.cyl("bit-guide-ring", (RAIL_P1.x, RAIL_P1.y - 0.09, RAIL_P1.z - 0.06), 0.085, 0.03, "y", "bare", bevel=0.008, verts=20)
@@ -463,8 +508,9 @@ def build_static(col, m):
     b.cyl("feed-clevis", tuple(p_lo), 0.07, 0.17, "x", "cast", bevel=0.01, verts=14)
     # --- lamps on bracket arms (static, unlit in the beauty)
     # work lamp: a post bolted to the hull deck, a housing with a hood and a glass lens facing the vein (-y); it stands left of the plate-indicator ring
-    b.box("lamp-post", (0.30, -0.28, 0.56), (0.05, 0.05, 0.26), "paint_dk", bevel=0.008)
-    b.box("lamp-foot", (0.30, -0.28, 0.43), (0.12, 0.12, 0.03), "bare", bevel=0.006)
+    b.box("lamp-post", (0.30, -0.28, 0.56), (0.075, 0.075, 0.28), "cast", bevel=0.01)
+    b.box("lamp-brace", (0.30, -0.28, 0.50), (0.04, 0.16, 0.04), "cast", bevel=0.006, rot=(0.6, 0, 0))
+    b.box("lamp-foot", (0.30, -0.28, 0.43), (0.14, 0.14, 0.035), "cast", bevel=0.006)
     b.box("lamp-housing", (0.30, -0.30, 0.76), (0.22, 0.14, 0.17), "paint", bevel=0.02)
     b.box("lamp-hood", (0.30, -0.32, 0.86), (0.26, 0.19, 0.03), "paint_dk", bevel=0.008)
     b.box("lamp-lens", (0.30, -0.375, 0.76), (0.16, 0.02, 0.11), "lens", bevel=0.006)
@@ -513,7 +559,7 @@ def build_moving(col, m):
 
 def args():
     a = rc.args_after_dashes()
-    o = {"out": "raw", "threads": None, "samples": SAMPLES, "seed": SEED, "only": "base,overlay,emissive,shadow", "ppu192": False, "agx": False}
+    o = {"out": "raw", "threads": None, "samples": SAMPLES, "seed": SEED, "only": "base,overlay,emissive,shadow", "ppu192": False, "agx": False, "hide": ""}
     i = 0
     while i < len(a):
         k = a[i]
@@ -523,7 +569,7 @@ def args():
         elif k == "--agx":
             o["agx"] = True
             i += 1
-        elif k in ("--out", "--threads", "--samples", "--seed", "--only") and i + 1 < len(a):
+        elif k in ("--out", "--threads", "--samples", "--seed", "--only", "--hide") and i + 1 < len(a):
             o[k[2:]] = a[i + 1]
             i += 2
         else:
@@ -549,7 +595,7 @@ def holdout_mat():
     return m
 
 
-def glow_mat(lamp_pos_list, radius=0.42):
+def glow_mat(lamp_pos_list, radius=0.5):
     """The mask pass material of the lit side: emission in lit_0 that falls off with the distance to the nearest lamp and with the cosine to its direction
     (a baked glow limited to `radius` world units around each lamp, no bloom). Alpha = the same intensity."""
     m = bpy.data.materials.new("pass-glow")
@@ -712,9 +758,25 @@ def main():
     df_.inputs["Color"].default_value = rgb("plate_1")
     links_.new(df_.outputs["BSDF"], out_.inputs["Surface"])
     bounce.data.materials.append(bm_)
+    # A local fill: a narrow cool spot aimed at the deck between the mast and the engine, where the key is blocked and the indicator ring needs light. It is a
+    # surround fix, not a scene lift: the cone ends before the front hull, the rail and the rocks. Hidden in the emissive, shadow and mask passes.
+    sp = bpy.data.lights.new("ring-fill", "SPOT")
+    sp.color = (0.80, 0.85, 1.0)
+    sp.energy = RING_FILL_ENERGY
+    sp.spot_size = math.radians(RING_FILL_CONE_DEG)
+    sp.spot_blend = 0.6
+    sp.shadow_soft_size = 0.25
+    ringfill = bpy.data.objects.new("ring-fill", sp)
+    col.objects.link(ringfill)
+    ringfill.location = (1.3, -0.5, 1.7)
+    ringfill.rotation_euler = (Vector((0.38, 0.36, 0.55)) - Vector(ringfill.location)).to_track_quat("-Z", "Y").to_euler()
     base_objs = [o for o in col.objects if o.type == "MESH" and o.get("layer") == "base"]
     moving_objs = [o for o in col.objects if o.type == "MESH" and o.get("layer") == "moving"]
     holdout = holdout_mat()
+    for o in list(base_objs):          # development aid: hide parts by name prefix (never used for the committed layers)
+        if opts["hide"] and o.name.startswith(tuple(opts["hide"].split(","))):
+            base_objs.remove(o)
+            o.hide_render = True
     bpy.context.view_layer.update()
     tris = {"base": sum(len(o.data.polygons) for o in base_objs), "moving": sum(len(o.data.polygons) for o in moving_objs)}
 
@@ -776,6 +838,7 @@ def main():
     if "emissive" in tool:
         set_res(PPU / 2.0)
         bounce.hide_render = True
+        ringfill.hide_render = True
         for o in moving_objs:
             o.hide_render = True
         lamp_pos = [Vector((0.30, -0.385, 0.76)), Vector((0.58, -0.805, 0.50))]
@@ -795,9 +858,44 @@ def main():
         for ob in lights.values():
             ob.hide_render = False
 
+    if "mask" in tool:
+        ringfill.hide_render = True
+        # Hull / plate id mask for the seam-separation check: hull parts red, plate parts (plinth, kerb, seams, tread) blue (green is the reserved capture key), everything else (rocks, vein) opaque black.
+        set_res(PPU)
+        bounce.hide_render = True
+        for o in moving_objs:
+            o.hide_render = True
+        def flat_mat(nm, colour):
+            mm = bpy.data.materials.new(nm)
+            nt2, nodes2, links2 = _nodes(mm)
+            o2 = nodes2.new("ShaderNodeOutputMaterial")
+            e2 = nodes2.new("ShaderNodeEmission")
+            e2.inputs["Color"].default_value = colour
+            links2.new(e2.outputs["Emission"], o2.inputs["Surface"])
+            return mm
+        m_hull, m_plate, m_other = flat_mat("mask-hull", (1, 0, 0, 1)), flat_mat("mask-plate", (0, 0, 1, 1)), flat_mat("mask-other", (0, 0, 0, 1))
+        saved_m = []
+        for ob in base_objs:
+            if ob.name.startswith(("plinth", "kerb", "seam", "tread")):
+                pick = m_plate
+            elif ob.name.startswith(("rock", "vein")):
+                pick = m_other
+            else:
+                pick = m_hull
+            saved_m.append((ob, list(ob.data.materials)))
+            for i in range(len(ob.data.materials)):
+                ob.data.materials[i] = pick
+        scene.cycles.samples = 16
+        outputs.append(render(os.path.join(out_dir, "mask.png")))
+        restore(saved_m)
+        scene.cycles.samples = opts["samples"]
+        for o in moving_objs:
+            o.hide_render = False
+
     if "shadow" in tool:
         set_res(PPU / 2.0)
         bounce.hide_render = True
+        ringfill.hide_render = True
         for o in moving_objs:
             o.hide_render = False
         pose(0)

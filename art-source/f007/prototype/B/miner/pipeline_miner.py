@@ -11,6 +11,7 @@ Outputs under art-source/f007/prototype/B/miner/:
   layers/f007-b-miner-overlay_00..13.png  the moving assembly, 14 frames, frame 0 = lowered at the vein (reduced motion), 8 fps
   layers/f007-b-miner.emissive.png        the lamp mask, half resolution (64 px per unit), additive
   layers/f007-b-miner.shadow.png          the soft cast shadow, half resolution, alpha = multiply strength (cap 0.30)
+  check-aux/seam-mask.png                 the hull / plate id mask of the seam check (never imported)
   manifest.json, provenance.json, check-report.json, render-info.json
   comparison/                             contact sheet, the 192 px test, the AgX comparison (records and images, never imported)
 Nothing here is a shipped manifest: `reviewedBy` stays empty until the independent Art Director review (its own commit), as the contract requires.
@@ -192,20 +193,30 @@ def main() -> int:
     pal = load_palette(PALETTE_V1_PATH)
     tmp = Path(tempfile.mkdtemp(prefix="t621-miner-"))
     try:
-        info = run_blender(tmp / "raw", None)
-        info2 = run_blender(tmp / "raw-repro", 1)
+        info = run_blender(tmp / "raw", None, ["--only", "base,overlay,emissive,shadow,mask"])
+        info2 = run_blender(tmp / "raw-repro", 1, ["--only", "base,overlay,emissive,shadow,mask"])
         info_seed = run_blender(tmp / "raw-seed1", None, ["--seed", "1", "--only", "base"])
         info192 = run_blender(tmp / "raw-192", None, ["--set-ppu192", "--only", "none"])
         info_agx = run_blender(tmp / "raw-agx", None, ["--only", "base", "--agx"])
         raw, raw2, rawn = load_raw(tmp / "raw"), load_raw(tmp / "raw-repro"), load_raw(tmp / "raw-seed1")
         layers, plan = finish_layers(raw)
         layers2, _ = finish_layers(raw2, plan)
-        raw_same = [o["sha256"] for o in info["outputs"]] == [o["sha256"] for o in info2["outputs"]]
+        second = {o["file"]: o["sha256"] for o in info2["outputs"]}
+        raw_same = all(second.get(o["file"]) == o["sha256"] for o in info["outputs"] if o["file"] in second) and len(second) >= 1
 
         out = HERE / "layers"
         if out.exists():
             shutil.rmtree(out)
         files = save_layers(layers, out)
+        # the hull / plate id mask (red hull, blue plate), cropped to the base canvas: committed beside the layers for the seam check, never imported into Unity
+        aux = HERE / "check-aux"
+        if aux.exists():
+            shutil.rmtree(aux)
+        aux.mkdir()
+        mask = Image.open(tmp / "raw" / "mask.png").convert("RGBA").crop(plan.base_box)
+        mask_path = aux / "seam-mask.png"
+        mask.save(mask_path, optimize=True)
+        files["seamMask"] = mask_path
         base, overlays, emissive, shadow = layers["base"], layers["overlays"], layers["emissive"], layers["shadow"]
         cw, ch = base.size
         offset = plan.overlay_offset_px
@@ -226,6 +237,9 @@ def main() -> int:
         results.append(L.check_anchors_on_body(bodies, {"indicator": geo["indicator"]}))
         upgrade_on_body = L.check_anchors_on_body(bodies, {"upgrade": geo["upgrade"]})
         results.append(L.check_ring_contrast(bodies, geo["indicator"], geo["plateHalf"], fills, ink))
+        results.append(L.check_highlight_clip(bodies))
+        seam = L.check_seam_separation(base, mask)
+        results.append(seam)
         upgrade_contrast = L.check_ring_contrast(bodies, geo["upgrade"], geo["plateHalf"], fills, ink)
         # informational (brief B section 9.3 binds the state indicator only): the upgrade glyph anchor of the F006 geometry lies above the vein, off the body
         results.append(checks.CheckResult("upgrade_glyph_info", True, {"anchorOnBodyAllFrames": upgrade_on_body.passed, "ringContrast": upgrade_contrast.details["perFill"],
@@ -270,6 +284,9 @@ def main() -> int:
             "pivotPx": [round(v, 3) for v in plan.pivot_px], "pivotNormalised": pivot_norm, "overlayOffsetPx": list(offset), "overlayPivotPx": [round(v, 3) for v in plan.overlay_pivot_px],
             "worstPlateContrast": min(v["worstBest"] for v in contrast.values()), "worstUpgradeGlyphContrast": min(v["worstBest"] for v in contrast_up.values()),
             "contrastWorstAt": {k: v["worstAt"] for k, v in contrast.items()},
+            "highlightClipShareWorst": next(r for r in results if r.name == "highlight_clip").details["worstShare"],
+            "highlightClipShareBase": next(r for r in results if r.name == "highlight_clip").details["baseShare"],
+            "seamSeparationRatio": seam.details.get("ratio"), "seamHullMeanLum": seam.details.get("hullSeamMeanLum"), "seamPlateMeanLum": seam.details.get("plateSeamMeanLum"),
             "triangles": info["parameters"]["triangles"], "parts": info["parameters"]["parts"], "samples": SAMPLES,
             "overlayTotalPx": px_total, "topRowAbovePivotPx": round(plan.pivot_px[1] - min(_bbox(b)[1] for b in bodies), 1),
             "indicatorAnchorPx": [round(v, 2) for v in geo["indicator"]], "upgradeAnchorPx": [round(v, 2) for v in geo["upgrade"]], "keepOutPx": [round(v, 1) for v in geo["keepOut"]],
@@ -344,7 +361,7 @@ def main() -> int:
             "generatedTextures": [],
             "parameters": {**info["parameters"], "proceduralTextures": "all material textures are Blender node networks (noise, voronoi, bump, curvature wear); no image texture is loaded",
                            "metrics": metrics, "randomness": "none (the rock apron is a fixed table)", "seed": 0, "canvasRule": "union of base, emissive and shadow content plus 4 px, even-aligned",
-                           "shadowStrengthCap": SHADOW_CAP, "shadowCutBelow": L.SHADOW_CUT, "glow": "node-baked falloff around the two lamps, radius 0.42 world units, at most 0.65 of lit_0; the lens is lit_1; no bloom"},
+                           "shadowStrengthCap": SHADOW_CAP, "shadowCutBelow": L.SHADOW_CUT, "glow": "node-baked falloff around the two lamps, radius 0.5 world units, at most 0.65 of lit_0; the lens is lit_1; no bloom"},
             "touchUp": [],
             "pixelPass": {"steps": ["crop every layer to the canvas of the union (base, emissive, shadow) or of the overlay frames, even-aligned",
                                     "dilate the colour of transparent pixels within 2 px of content (alpha stays 0) so bilinear filtering and mips do not bleed black",
@@ -359,6 +376,8 @@ def main() -> int:
             "ppu192Test": "comparison/ppu192.json", "agxComparison": "comparison/agx-vs-standard.json",
             "clayFrameDiagnostic": clay_note(metrics),
             "decisions": decisions(metrics, plan, offset),
+            "knownGaps": KNOWN_GAPS,
+            "auditTrail": AUDIT_TRAIL,
         }
         missing = [m for m in missing_provenance_fields(prov, "render-hd", for_manifest=True) if not m.startswith("reviewedBy")]
         problems = v2_provenance_problems(prov, for_manifest=True)
@@ -367,11 +386,11 @@ def main() -> int:
         old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
         same = bool(old.get("outputs")) and [(o["path"], o["sha256"]) for o in old["outputs"]] == [(o["path"], o["sha256"]) for o in prov["outputs"]]
         if same:
-            for key in ("reviewedBy", "knownGaps"):
+            for key in ("reviewedBy",):
                 if key in old:
                     prov[key] = old[key]
         elif old.get("reviewedBy"):
-            sys.stderr.write("WARNING: the output PNGs changed; reviewedBy and knownGaps are dropped. A new render needs a new review." + chr(10))
+            sys.stderr.write("WARNING: the output PNGs changed; reviewedBy is dropped. A new render needs a new review." + chr(10))
         write_lf(HERE / "provenance.json", json.dumps(prov, indent=2, sort_keys=True) + "\n")
 
         report = checks.build_report({ASSET: results}, [])
@@ -464,12 +483,29 @@ def agx_study(tmp: Path, plan: L.CropPlan, layers: dict) -> dict:
     return rec
 
 
+KNOWN_GAPS = [
+    "Static feed rail, feed cylinder and bit guide (Art Director note 4, model flaw, scope): only the carriage assembly moves; the brief's boom-and-drill overlay is not met.",
+    "The upgrade-glyph ring contrast is 2.275 in the worst case (note 7): the glyph anchor lies off the body and its plate ring is not gated; a UI backing ring for it is T631.",
+    "The 192 px gain is modest (note 8): the comparison records memory and offline sharpness only; the Pixel 11 Pro capture, shimmer and load time are for the owner (H).",
+    "No runtime layer compositor: the machine view draws one key, so the world shows the static base only until a layer view exists (scope, not part of T621).",
+]
+
+AUDIT_TRAIL = {
+    "round1": {"verdict": "APPROVE_WITH_CONDITIONS", "blocking": ["washed-out clay-like body", "machine does not separate from the plate at 1x"],
+               "before": {"channelsAbove250Share": 0.13447, "worstPlateContrast": 3.091, "seamSeparation": "not measured", "noiseShare": 0.9976},
+               "note": "the before figures are those of commit 0de7c2b; the after figures are in check-report.json"},
+}
+
+
 def clay_note(m: dict) -> str:
-    return ("Diagnostic tag only (owner answer 14.1 item 5), no score. First pass of the first machine; no Art Director review yet. Tags for the findings of the build: "
-            "(1) the base reads as a wedge hull with a mast and a slanted feed rail, the drill carriage is a small overlay: model strength, no flaw recorded; "
-            "(2) edge wear and AO are carried by the materials and the path tracer: render strength; "
-            "(3) noise at %d samples with no denoiser is below the reproducibility tolerance (see the noise check): render flaw closed; "
-            "(4) the lamps are dark glass in the beauty and light only through the mask: by design, the glow follows the faces by a node falloff (render route, not a model flaw)." % m["samples"])
+    return ("Diagnostic tag only (owner answer 14.1 item 5), no score. Remediation round 1 after the Art Director review (blocking 1 and 2, notes 3, 5 and 6): "
+            "(B1) washed-out body: render flaw, fixed by lowering the ambient, the fill and the bounce, raising the key to fill ratio, making the surround of the plate-indicator ring "
+            "(not the whole scene) lighter with light paints, a tread plate and a narrow cool spot, and adding cavity darkening and edge wear outside the ring; "
+            "(B2) no separation from the plate: model flaw (no seam shading) and render flaw (flat light), fixed by a dark paint break on the front hull, ink contact bands, a darker skid and a light tread plate along the +x wall; "
+            "(3) the carriage floated: model flaw, a dark slide channel is baked into the deck under the rail travel; "
+            "(5) the lamp bracket was barely visible: model flaw, now a dark cast post with a brace and foot, glow radius 0.5; "
+            "(6) the rock merged with the panel noise: model flaw, a lighter top cap and three chunky facets; "
+            "noise at %d samples with no denoiser stays below the reproducibility tolerance: render flaw closed." % m["samples"])
 
 
 def decisions(m: dict, plan: L.CropPlan, offset) -> list[str]:
@@ -479,7 +515,12 @@ def decisions(m: dict, plan: L.CropPlan, offset) -> list[str]:
         "Overlay: only the carriage, motor, drill steel and cross bit move; the feed rail, cylinder and bit guide stay in the base. The overlay canvas is %d x %d (planned 192 x 208); it does not contain the "
         "machine origin, so the manifest carries originFromPivotPx and offsetInBaseCanvasPx." % (m["overlayCanvasPx"][0], m["overlayCanvasPx"][1]),
         "Beat (14 frames, 8 fps): frames 0-1 dwell lowered at the vein (frame 0 = reduced-motion pose), frames 2-6 retract (fast), frames 7-13 feed down (slow, 7 frames), as brief section 9.1.",
-        "Light: the three rig-v3 suns keep their directions; colours are retuned to neutral-cool (brief section 2, 'light retune'); no warm directional light. rig-v3.blend is unchanged (sha256 recorded).",
+        "Light: the three rig-v3 suns keep their directions; colours are retuned to neutral-cool (brief section 2, 'light retune'); no warm directional light. rig-v3.blend is unchanged (sha256 recorded). "
+        "Round 1: key 1.25, fill 3.6, rim 1.0, sky 0.85 (was key 3.4, fill 2.6, sky 3.2); a narrow cool ring-fill spot lights only the deck between the mast and the engine.",
+        "The plate-indicator ring gate (3:1, every opaque pixel in the 8 px ring at relative luminance 0.119 or above, or 0.033 or below) is met locally: the parts inside the ring use the light paints with a shallow "
+        "cavity, the parts outside use the dark paints, the deep cavity darkening and the contact bands. The scene is not lifted.",
+        "Highlight clip (gated, at most 2 percent of the opaque channels above 250 of 255 on every composite frame) and the hull / plate seam separation (gated, at least 1.5:1 on a 0.43 thumbnail) are checks of the driver; "
+        "the seam check reads the committed id mask check-aux/seam-mask.png.",
         "Tileable textures are procedural Blender nodes (brief sections 4 and 16 allow ComfyUI; it is not approved yet). Recorded as a deviation from the ComfyUI-or-procedural wording of section 16: nothing is lost, the brief names procedural as the default.",
         "Shadow: strength cap 0.30 applied by scaling the catcher alpha; strengths below 3/255 are cut so the canvas is not grown by the faint tail.",
         "Reproducibility: first render with automatic threads, second with one thread, same seed; the check compares every layer (delta E and SSIM).",

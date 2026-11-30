@@ -96,10 +96,10 @@ MonoBehaviour:
     source: 0
     rows:
     - key: F003-MACHINE-MINER
-      worldWidth: 3.265625
-      worldHeight: 2.125
-      pivotX: 0.483254
-      pivotY: 0.470588
+      worldWidth: 3.5
+      worldHeight: 2.34375
+      pivotX: 0.513393
+      pivotY: 0.52
       minFrames: 1
       maxFrames: 1
       required: 1
@@ -114,19 +114,19 @@ MonoBehaviour:
       required: 1
       canvasLayer: 0
     - key: F007-B-MACHINE-MINER-EMISSIVE
-      worldWidth: 3.265625
-      worldHeight: 2.125
-      pivotX: 0.483254
-      pivotY: 0.470588
+      worldWidth: 3.5
+      worldHeight: 2.34375
+      pivotX: 0.513393
+      pivotY: 0.52
       minFrames: 1
       maxFrames: 1
       required: 1
       canvasLayer: 0
     - key: F007-B-MACHINE-MINER-SHADOW
-      worldWidth: 3.265625
-      worldHeight: 2.125
-      pivotX: 0.483254
-      pivotY: 0.470588
+      worldWidth: 3.5
+      worldHeight: 2.34375
+      pivotX: 0.513393
+      pivotY: 0.52
       minFrames: 1
       maxFrames: 1
       required: 1

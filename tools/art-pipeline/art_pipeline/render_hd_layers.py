@@ -347,3 +347,92 @@ def shelf_pack(sizes: list[tuple[int, int]], page: int = 512, padding: int = 2) 
         if not placed:
             pages.append([(padding, h, padding + w)])
     return {"pages": len(pages), "pageSize": page, "bytesRgba32PerPage": page * page * 4, "bytesRgba32": len(pages) * page * page * 4}
+
+
+# --- highlight clipping and hull / plate separation (Art Director round 1) ---------------------------------------------
+
+CLIP_LEVEL = 250
+CLIP_SHARE_MAX = 0.02
+SEAM_SCALE = 0.43
+SEAM_BAND = 2
+SEAM_RATIO_MIN = 1.5
+
+
+def clipped_share(img: Image.Image, level: int = CLIP_LEVEL) -> float:
+    """Share of the colour channels of the fully opaque pixels that lie above `level` of 255 (Standard view transform, sRGB)."""
+    px = img.convert("RGBA").load()
+    total = clip = 0
+    for y in range(img.height):
+        for x in range(img.width):
+            p = px[x, y]
+            if p[3] == 255:
+                total += 3
+                clip += (p[0] > level) + (p[1] > level) + (p[2] > level)
+    return clip / total if total else 0.0
+
+
+def check_highlight_clip(frames: list[Image.Image], limit: float = CLIP_SHARE_MAX) -> CheckResult:
+    """No more than `limit` of the opaque channels above 250/255 in any composite frame (a washed-out render clips its lit planes)."""
+    shares = [clipped_share(f) for f in frames]
+    worst = max(shares) if shares else 0.0
+    return CheckResult("highlight_clip", worst <= limit, {"level": CLIP_LEVEL, "limit": limit, "worstShare": round(worst, 5), "baseShare": round(shares[0], 5) if shares else None})
+
+
+def _rel_lum(r: float, g: float, b: float) -> float:
+    def lin(c):
+        c /= 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def check_seam_separation(body: Image.Image, mask: Image.Image, scale: float = SEAM_SCALE, band: int = SEAM_BAND, need: float = SEAM_RATIO_MIN) -> CheckResult:
+    """The machine must separate from its plate at 1x: on a thumbnail at `scale` (the phone fit-all planning scale, 0.43), the mean relative luminance of the hull
+    pixels within `band` thumbnail px of the plate and of the plate pixels within `band` px of the hull differ by at least `need`:1 ((hi + 0.05) / (lo + 0.05)).
+    `mask` has the size of `body`: red = hull, blue = plate (green is the reserved capture key) (anything else is neither); edges are area-averaged and classified by the larger share (above 0.5)."""
+    tw, th = max(1, round(body.width * scale)), max(1, round(body.height * scale))
+    b = body.convert("RGBA")
+    pre = Image.new("RGBA", b.size)
+    bp, pp = b.load(), pre.load()
+    for y in range(b.height):
+        for x in range(b.width):
+            r, g, bl, a = bp[x, y]
+            pp[x, y] = (r * a // 255, g * a // 255, bl * a // 255, a)
+    t = pre.resize((tw, th), Image.Resampling.BOX)
+    m = mask.convert("RGBA").resize((tw, th), Image.Resampling.BOX)
+    tp, mp = t.load(), m.load()
+    hull, plate = set(), set()
+    for y in range(th):
+        for x in range(tw):
+            if tp[x, y][3] < 128:
+                continue
+            r, bl = mp[x, y][0], mp[x, y][2]
+            if r > 127 and r >= bl:
+                hull.add((x, y))
+            elif bl > 127:
+                plate.add((x, y))
+
+    def near(pt, group):
+        for dy in range(-band, band + 1):
+            for dx in range(-band, band + 1):
+                if (pt[0] + dx, pt[1] + dy) in group:
+                    return True
+        return False
+
+    def mean_lum(points):
+        if not points:
+            return None
+        acc = 0.0
+        for (x, y) in points:
+            r, g, bl, a = tp[x, y]
+            acc += _rel_lum(r * 255 / a, g * 255 / a, bl * 255 / a)
+        return acc / len(points)
+
+    hull_seam = [p for p in hull if near(p, plate)]
+    plate_seam = [p for p in plate if near(p, hull)]
+    lh, lp = mean_lum(hull_seam), mean_lum(plate_seam)
+    if lh is None or lp is None:
+        return CheckResult("seam_separation", False, {"problem": "no hull / plate seam found", "hullPixels": len(hull), "platePixels": len(plate)})
+    ratio = (max(lh, lp) + 0.05) / (min(lh, lp) + 0.05)
+    return CheckResult("seam_separation", ratio >= need, {"thumbnail": [tw, th], "scale": scale, "bandPx": band, "need": need, "ratio": round(ratio, 3),
+                                                        "hullSeamMeanLum": round(lh, 4), "plateSeamMeanLum": round(lp, 4), "hullSeamPixels": len(hull_seam),
+                                                        "plateSeamPixels": len(plate_seam)})

@@ -104,3 +104,44 @@ def test_the_flash_check_passes_for_a_constant_emissive_over_a_still_body_and_th
     assert L.check_flash_layers([body] * 14, em, 8).passed
     other = Image.new("RGBA", (20, 20), (160, 130, 140, 255))
     assert not L.check_noise(body, other).passed
+
+
+def test_the_highlight_clip_check_counts_opaque_channels_above_250():
+    img = Image.new("RGBA", (10, 10), (100, 100, 100, 255))
+    assert L.check_highlight_clip([img]).passed
+    for x in range(10):
+        img.putpixel((x, 0), (255, 255, 255, 255))
+    r = L.check_highlight_clip([img])
+    assert not r.passed and r.details["worstShare"] == pytest.approx(0.1)
+    translucent = Image.new("RGBA", (10, 10), (255, 255, 255, 100))
+    assert L.clipped_share(translucent) == 0.0
+
+
+def _seam_scene(hull_rgb, plate_rgb):
+    body = Image.new("RGBA", (100, 60), (0, 0, 0, 0))
+    mask = Image.new("RGBA", (100, 60), (0, 0, 0, 255))
+    for y in range(60):
+        for x in range(100):
+            if y < 30:
+                body.putpixel((x, y), hull_rgb + (255,))
+                mask.putpixel((x, y), (255, 0, 0, 255))
+            else:
+                body.putpixel((x, y), plate_rgb + (255,))
+                mask.putpixel((x, y), (0, 0, 255, 255))
+    return body, mask
+
+
+def test_the_seam_check_passes_when_the_hull_is_darker_than_the_plate_and_fails_when_they_match():
+    body, mask = _seam_scene((60, 66, 80), (200, 205, 215))
+    ok = L.check_seam_separation(body, mask)
+    assert ok.passed and ok.details["ratio"] > 1.5 and ok.details["hullSeamPixels"] > 0
+    body, mask = _seam_scene((150, 155, 165), (160, 165, 175))
+    bad = L.check_seam_separation(body, mask)
+    assert not bad.passed and bad.details["ratio"] < 1.5
+
+
+def test_the_seam_check_fails_closed_without_a_seam():
+    body = Image.new("RGBA", (40, 40), (100, 100, 100, 255))
+    mask = Image.new("RGBA", (40, 40), (255, 0, 0, 255))
+    r = L.check_seam_separation(body, mask)
+    assert not r.passed and "no hull / plate seam" in r.details["problem"]

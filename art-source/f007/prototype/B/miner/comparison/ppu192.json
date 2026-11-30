@@ -1,62 +1,62 @@
 {
   "canvasPx": {
     "128": [
-      418,
-      272
+      448,
+      300
     ],
     "192": [
-      627,
-      408
+      672,
+      450
     ]
   },
   "image": "comparison/ppu192-vs-ppu128.png",
   "memory": {
     "128": {
-      "bytesFullChain": 431140,
-      "bytesNoMips": 323358,
-      "bytesOneMipLevel": 404198,
+      "bytesFullChain": 457211,
+      "bytesNoMips": 342912,
+      "bytesOneMipLevel": 428640,
       "setPassMaterials": [
         "body",
         "emissive-additive",
         "shadow-multiply"
       ],
-      "shareOfBudgetNoMips": 0.0193
+      "shareOfBudgetNoMips": 0.0204
     },
     "192": {
-      "bytesFullChain": 968471,
-      "bytesNoMips": 726360,
-      "bytesOneMipLevel": 907950,
+      "bytesFullChain": 1027404,
+      "bytesNoMips": 770560,
+      "bytesOneMipLevel": 963200,
       "setPassMaterials": [
         "body",
         "emissive-additive",
         "shadow-multiply"
       ],
-      "shareOfBudgetNoMips": 0.0433
+      "shareOfBudgetNoMips": 0.0459
     },
-    "oneBeautyFrame128Bytes6x6": 50532,
-    "oneBeautyFrame192Bytes6x6": 113696,
-    "ratioLevered": 2.2463,
+    "oneBeautyFrame128Bytes6x6": 59734,
+    "oneBeautyFrame192Bytes6x6": 134400,
+    "ratioLevered": 2.2471,
     "unlevered128": {
-      "bytesFullChain": 2038123,
-      "bytesNoMips": 1528592,
-      "bytesOneMipLevel": 1910740,
+      "bytesFullChain": 2409260,
+      "bytesNoMips": 1806952,
+      "bytesOneMipLevel": 2258690,
       "setPassMaterials": [
         "body",
         "emissive-additive",
         "shadow-multiply"
       ],
-      "shareOfBudgetNoMips": 0.0911
+      "shareOfBudgetNoMips": 0.1077
     },
     "unlevered192": {
-      "bytesFullChain": 4585748,
-      "bytesNoMips": 3439304,
-      "bytesOneMipLevel": 4299130,
+      "bytesFullChain": 5420800,
+      "bytesNoMips": 4065600,
+      "bytesOneMipLevel": 5082000,
       "setPassMaterials": [
         "body",
         "emissive-additive",
         "shadow-multiply"
       ],
-      "shareOfBudgetNoMips": 0.205
+      "shareOfBudgetNoMips": 0.2423
     }
   },
   "minificationNote": "At the phone fit-all scale (about 0.43 device px per art px, H) both versions are minified; 192 minifies by 1.5 times more, so without mips the 192 sprite aliases more under pan (H: measure shimmer on the phone).",
@@ -72,21 +72,21 @@
   },
   "ppuBase": 128,
   "ppuTest": 192,
-  "renderSeconds192": 369.657,
+  "renderSeconds192": 948.549,
   "sharpness": {
     "downsampleVs128": {
       "bilinear": {
-        "pixelShareWithinDeltaE2": 0.666,
-        "worstDeltaE": 45.5269
+        "pixelShareWithinDeltaE2": 0.696,
+        "worstDeltaE": 43.7729
       },
       "lanczos": {
-        "pixelShareWithinDeltaE2": 0.6816,
-        "worstDeltaE": 45.7046
+        "pixelShareWithinDeltaE2": 0.7106,
+        "worstDeltaE": 39.2503
       }
     },
-    "gradientEnergy128Native": 0.107479,
-    "gradientEnergy192DownsampledToCanvas128": 0.088178,
-    "gradientEnergy192Native": 0.086059,
+    "gradientEnergy128Native": 0.078322,
+    "gradientEnergy192DownsampledToCanvas128": 0.067326,
+    "gradientEnergy192Native": 0.062999,
     "note": "mean |luminance gradient| per px over interior opaque pixels; the 192 render holds more detail per world unit, the downsample shows what survives at the 128 canvas size"
   },
   "tag": "E-def (memory, derived from the pixel counts) and E-meas (offline sharpness figures on the renders); the Pixel 11 Pro capture, blind side-by-side, load time and shimmer are H (owner device test, checkpoint 3)",
