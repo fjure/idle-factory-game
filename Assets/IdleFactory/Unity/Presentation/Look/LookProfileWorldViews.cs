@@ -19,7 +19,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly DepositView deposit;
         private readonly AttentionMarkerView markers;
         private readonly Func<string, string> resourceKeyOf;
-        private readonly MachineIndicatorView indicators;
+        private MachineIndicatorView indicators;
 
         public LookProfileWorldViews(
             SlotGridView grid,
@@ -44,6 +44,15 @@ namespace IdleFactory.Unity.Presentation.Look
             this.markers = markers;
             this.resourceKeyOf = resourceKeyOf;
         }
+
+        /// <summary>
+        /// Gives the views the indicator view of a look that draws the plated glyph family (T617): the bootstrap creates it when the active profile
+        /// <see cref="LookProfile.UsesPlatedIndicators"/> and calls this once, so a shipped F006 run never builds one. The next <see cref="Apply(PresentationSpriteCatalog, CueAnchors)"/> configures it.
+        /// </summary>
+        public void UseIndicatorView(MachineIndicatorView view) => indicators = view;
+
+        /// <summary>The indicator view the views configure, or null (the F006 look).</summary>
+        public MachineIndicatorView IndicatorView => indicators;
 
         /// <summary>Configures every view with <paramref name="catalog"/> and binds it to the grid again. The next render shows the new art.</summary>
         public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006);

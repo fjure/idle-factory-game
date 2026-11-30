@@ -238,6 +238,7 @@ namespace IdleFactory.Unity.Bootstrap
 
         // T557: the production attention markers (Overlay layer). They draw the shell presenter's AttentionModel and are the tap targets of WorldTapResolver.
         private AttentionMarkerView markerView;
+        private MachineIndicatorView indicatorView;
 
         /// <summary>The attention markers of the world (null until the run shell is composed).</summary>
         public AttentionMarkerView MarkerView => markerView;
@@ -674,6 +675,12 @@ namespace IdleFactory.Unity.Bootstrap
                 markerView.Bind(grid);
                 // T609: the one switch path. A profile change re-gives every view the active catalog; the camera refits and the shell re-renders from the same state.
                 lookViews = new LookProfileWorldViews(grid, deckView, worldCompositionApplied ? worldComposition : null, effectView, effectPool, depotLinkView, depositView, markerView, ResourceKeyOf);
+                // T617: a look that draws the plated indicator family (a prototype profile) gets the indicator view at its per-look anchors; the shipped F006 look never builds one.
+                if (lookResolver.Active != null && lookResolver.Active.UsesPlatedIndicators)
+                {
+                    EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors);
+                }
+
                 worldEffects = new WorldEffectsFeed(runSession, effectPool, worldCompositionApplied ? worldComposition.FamilyFpsCapMap() : null);
                 worldEffects.SessionReplaced += HandleWorldSessionReplaced;
                 UseMachineEffects(effectPool);
@@ -765,6 +772,23 @@ namespace IdleFactory.Unity.Bootstrap
             return lookResolver.Resolve();
         }
 
+        // T617: creates the F007 plated indicator view once (a child of this object, like the other world views), configures it with the look's catalog and anchors,
+        // binds it to the slot grid and hands it to the look views, whose Apply keeps it configured on every later switch (an F006 catalog draws no glyph).
+        private void EnsureIndicatorView(SlotGridView grid, PresentationSpriteCatalog catalog, CueAnchors anchors)
+        {
+            if (indicatorView != null || grid == null)
+            {
+                return;
+            }
+
+            var indicatorObject = new GameObject("Machine Indicator View");
+            indicatorObject.transform.SetParent(transform, false);
+            indicatorView = indicatorObject.AddComponent<MachineIndicatorView>();
+            indicatorView.Configure(catalog, anchors);
+            indicatorView.Bind(grid);
+            lookViews?.UseIndicatorView(indicatorView);
+        }
+
         // The existing world rebuild path (a layout change): the views take the new catalog, the camera refits through its single writer, and the shell
         // re-renders. Selection, card and sheet state are keyed by location id, so they stay (look-profile rule 5).
         private void HandleLookProfileApplied(LookProfile profile)
@@ -774,7 +798,12 @@ namespace IdleFactory.Unity.Bootstrap
                 return;
             }
 
-            lookViews.Apply(lookResolver.ActiveCatalog);
+            if (profile.UsesPlatedIndicators)
+            {
+                EnsureIndicatorView(slotGrid, lookResolver.ActiveCatalog, profile.CueAnchors);
+            }
+
+            lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors);
             ConfigureRunCamera(true);
             shellPresenter?.Invalidate();
             shellPresenter?.Refresh();

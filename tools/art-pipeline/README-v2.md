@@ -96,3 +96,21 @@ image composited over grey; pure Python, no numpy).
 
 `Assets/IdleFactory/Editor/Art/F007SpriteImportPostprocessor.cs` governs only `Assets/IdleFactory/Art/F007/**` PNGs. Page rule:
 atlas pages stay at most 1 MiB (RGBA32-equivalent 512 x 512) until T614 passes on the Pixel and the owner accepts a change.
+
+## Direction A pixel route at D48 (F007 T617)
+
+`art_pipeline/pixel_a.py` re-parameterises the F004 pixel pass for look A: 160 x 128 canvas with the pivot (80, 30 from the bottom), the 96-colour
+prototype palette (`art-source/f007/prototype/A/palette-f007-a.json`, 56 colours so far), a 2x majority-vote reduction of a 512 px render, baked amber lamp
+falloff, a lit rim instead of ink on the top and left silhouette edges, a selective `ink_0` outline on the shadow side (all sides on moving parts) and a
+limited ordered dither helper (not used for animated frames). The Miner driver is `art-source/f007/prototype/A/miner/pipeline_miner.py`; it renders twice
+(auto threads, one thread) and the result must be pixel-identical. The model is `miner_render.py`, run on `rig-v2.blend` (same cameras and ortho scale; the
+render resolution is 512 px instead of 128, dither noise of the 8-bit output is switched off so the emission colours stay exact palette entries).
+
+```
+uv run --frozen --offline --project tools/art-pipeline python art-source/f007/prototype/A/miner/pipeline_miner.py
+```
+
+A-specific checks: `check_palette_a` (A palette, at most 28 colours per sprite), `check_pivot_a`, `check_selective_outline`, `check_keepout_a` (the marker keep-out of
+look A at D48, derived from the F006 marker boxes M1 and M2), `check_anchors_inside` (indicator and upgrade-glyph anchors on the body), `check_indicator_over_body`
+(3:1 fill or outline at the perimeter of the 52 art px plate), `check_lamp` (constant lamp in the loop, no lit pixel in the lamps-off still). The provenance uses
+the blender-route record of F004 plus the v2 fields (`look`, `pipeline`, `artDirectionBrief`, `rigVersion`); `reviewedBy` is written after the independent review.
