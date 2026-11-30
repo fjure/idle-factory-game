@@ -1,0 +1,95 @@
+{
+  "canvasPx": {
+    "128": [
+      418,
+      272
+    ],
+    "192": [
+      627,
+      408
+    ]
+  },
+  "image": "comparison/ppu192-vs-ppu128.png",
+  "memory": {
+    "128": {
+      "bytesFullChain": 431140,
+      "bytesNoMips": 323358,
+      "bytesOneMipLevel": 404198,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0193
+    },
+    "192": {
+      "bytesFullChain": 968471,
+      "bytesNoMips": 726360,
+      "bytesOneMipLevel": 907950,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0433
+    },
+    "oneBeautyFrame128Bytes6x6": 50532,
+    "oneBeautyFrame192Bytes6x6": 113696,
+    "ratioLevered": 2.2463,
+    "unlevered128": {
+      "bytesFullChain": 2038123,
+      "bytesNoMips": 1528592,
+      "bytesOneMipLevel": 1910740,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0911
+    },
+    "unlevered192": {
+      "bytesFullChain": 4585748,
+      "bytesNoMips": 3439304,
+      "bytesOneMipLevel": 4299130,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.205
+    }
+  },
+  "minificationNote": "At the phone fit-all scale (about 0.43 device px per art px, H) both versions are minified; 192 minifies by 1.5 times more, so without mips the 192 sprite aliases more under pan (H: measure shimmer on the phone).",
+  "overlayCanvasPx": {
+    "128": [
+      195,
+      178
+    ],
+    "192": [
+      293,
+      266
+    ]
+  },
+  "ppuBase": 128,
+  "ppuTest": 192,
+  "renderSeconds192": 369.657,
+  "sharpness": {
+    "downsampleVs128": {
+      "bilinear": {
+        "pixelShareWithinDeltaE2": 0.666,
+        "worstDeltaE": 45.5269
+      },
+      "lanczos": {
+        "pixelShareWithinDeltaE2": 0.6816,
+        "worstDeltaE": 45.7046
+      }
+    },
+    "gradientEnergy128Native": 0.107479,
+    "gradientEnergy192DownsampledToCanvas128": 0.088178,
+    "gradientEnergy192Native": 0.086059,
+    "note": "mean |luminance gradient| per px over interior opaque pixels; the 192 render holds more detail per world unit, the downsample shows what survives at the 128 canvas size"
+  },
+  "tag": "E-def (memory, derived from the pixel counts) and E-meas (offline sharpness figures on the renders); the Pixel 11 Pro capture, blind side-by-side, load time and shimmer are H (owner device test, checkpoint 3)",
+  "texelRatio": 2.25,
+  "visualNotes": "see comparison/ppu192-vs-ppu128.png: left the 128 render enlarged bilinearly to the 192 canvas (what a tablet or a zoomed-in phone shows), right the native 192 render. The extra texels buy sharper bolt heads, louvre edges and rock detail only when zoomed in."
+}

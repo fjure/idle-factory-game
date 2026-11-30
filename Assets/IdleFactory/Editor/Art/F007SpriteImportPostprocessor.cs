@@ -21,8 +21,10 @@ namespace IdleFactory.Editor.Art
     /// <summary>The import settings of one look.</summary>
     public readonly struct F007LookImport
     {
-        public F007LookImport(int ppu, FilterMode filter, int mipLevels, bool tightMesh, TextureImporterFormat androidFormat, TextureImporterFormat windowsFormat)
+        public F007LookImport(int ppu, FilterMode filter, int mipLevels, bool tightMesh, TextureImporterFormat androidFormat, TextureImporterFormat windowsFormat,
+            bool halfResolutionLayers = false)
         {
+            HalfResolutionLayers = halfResolutionLayers;
             Ppu = ppu;
             Filter = filter;
             MipLevels = mipLevels;
@@ -45,6 +47,13 @@ namespace IdleFactory.Editor.Art
         public TextureImporterFormat AndroidFormat { get; }
 
         public TextureImporterFormat WindowsFormat { get; }
+
+        /// <summary>
+        /// True when the shadow and emissive layers are stored at half the resolution of the body, on the same canvas rectangle and pivot (direction B, brief B
+        /// sections 5, 6 and 13.2, levers L1, L2 and L4): they import at half the PPU, so a half-resolution pixel covers two by two body pixels, and the emissive
+        /// layer uses ASTC 4x4 (1 byte per pixel) on Android because ASTC 6x6 bands a soft glow (TA-5).
+        /// </summary>
+        public bool HalfResolutionLayers { get; }
 
         /// <summary>Sprite Atlas padding: at least 2, and at least 2^MipLevels so a mip never bleeds a neighbour (TA-7).</summary>
         public int AtlasPadding => Math.Max(2, 1 << MipLevels);
@@ -76,6 +85,9 @@ namespace IdleFactory.Editor.Art
         public const string ShadowMarker = ".shadow.";
         public const string NormalMarker = ".normal.";
 
+        /// <summary>Filename marker of the emissive mask layer (T621): additive, half resolution under look B.</summary>
+        public const string EmissiveMarker = ".emissive.";
+
         public static F007LookImport For(F007Look look)
         {
             switch (look)
@@ -83,6 +95,7 @@ namespace IdleFactory.Editor.Art
                 case F007Look.A:
                     return new F007LookImport(48, FilterMode.Point, 0, false, TextureImporterFormat.RGBA32, TextureImporterFormat.RGBA32);
                 case F007Look.B:
+                    return new F007LookImport(128, FilterMode.Bilinear, 0, true, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7, true);
                 case F007Look.C:
                     return new F007LookImport(128, FilterMode.Bilinear, 0, true, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7);
                 default:
@@ -148,6 +161,12 @@ namespace IdleFactory.Editor.Art
 
         public static bool IsNormalPass(string assetPath) => assetPath.IndexOf(NormalMarker, StringComparison.OrdinalIgnoreCase) >= 0;
 
+        public static bool IsEmissivePass(string assetPath) => assetPath.IndexOf(EmissiveMarker, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        /// <summary>The art pixels per world unit of a PNG: half the look's PPU for the shadow and emissive layers of a look that stores them at half resolution.</summary>
+        public static int PpuOf(F007LookImport rules, string assetPath) =>
+            rules.HalfResolutionLayers && (IsShadowPass(assetPath) || IsEmissivePass(assetPath)) ? rules.Ppu / 2 : rules.Ppu;
+
         [Serializable]
         private sealed class PivotRow
         {
@@ -181,9 +200,10 @@ namespace IdleFactory.Editor.Art
         public static void Apply(TextureImporter importer, F007LookImport rules, string assetPath, Vector2? pivot)
         {
             var shadow = IsShadowPass(assetPath);
+            var emissive = IsEmissivePass(assetPath) && rules.HalfResolutionLayers;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = rules.Ppu;
+            importer.spritePixelsPerUnit = PpuOf(rules, assetPath);
             importer.filterMode = rules.Filter;
             importer.mipmapEnabled = rules.MipLevels > 0;
             importer.wrapMode = TextureWrapMode.Clamp;
@@ -195,7 +215,7 @@ namespace IdleFactory.Editor.Art
             importer.sRGBTexture = !IsNormalPass(assetPath) && !shadow;
             importer.maxTextureSize = 2048;
 
-            var android = shadow ? TextureImporterFormat.Alpha8 : rules.AndroidFormat;
+            var android = shadow ? TextureImporterFormat.Alpha8 : emissive ? TextureImporterFormat.ASTC_4x4 : rules.AndroidFormat;
             var windows = shadow ? TextureImporterFormat.Alpha8 : rules.WindowsFormat;
             var compressed = !shadow && rules.AndroidFormat != TextureImporterFormat.RGBA32;
             importer.textureCompression = compressed ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;

@@ -1,0 +1,556 @@
+{
+  "assets": {
+    "f007-b-miner": [
+      {
+        "details": {
+          "badFrames": [],
+          "expected": [
+            418,
+            272
+          ]
+        },
+        "name": "canvas",
+        "passed": true
+      },
+      {
+        "details": {
+          "actual": 14,
+          "expected": 14
+        },
+        "name": "frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "canvas": [
+            418,
+            272
+          ],
+          "pivotPx": [
+            202.0002,
+            127.9999
+          ]
+        },
+        "name": "pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "alphaTolerance": 2,
+          "canvas": [
+            418,
+            272
+          ],
+          "emissiveOutsideBeauty": 0,
+          "overlayOffset": [
+            32,
+            41
+          ],
+          "problems": []
+        },
+        "name": "layer_alignment",
+        "passed": true
+      },
+      {
+        "details": {
+          "hits": [],
+          "key": [
+            255,
+            0,
+            255
+          ]
+        },
+        "name": "key_colour_absent",
+        "passed": true
+      },
+      {
+        "details": {
+          "fps": 8,
+          "limit": 3,
+          "maxFlashesPerSecond": 0,
+          "transitions": [
+            0.000896,
+            0.020942,
+            0.030143,
+            0.033808,
+            0.026883,
+            0.018773,
+            0.022696,
+            0.020891,
+            0.021289,
+            0.025152,
+            0.024427,
+            0.024162,
+            0.02456,
+            0.000876
+          ]
+        },
+        "name": "flash",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "boxPx": [
+            114,
+            -35,
+            237,
+            24
+          ]
+        },
+        "name": "marker_keepout",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchors": {
+            "indicator": [
+              308.67,
+              80.0
+            ]
+          },
+          "bad": []
+        },
+        "name": "indicator_anchor",
+        "passed": true
+      },
+      {
+        "details": {
+          "bandPx": 8,
+          "need": 3.0,
+          "perFill": {
+            "cue_alert": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                237,
+                37
+              ],
+              "worstBest": 3.091
+            },
+            "cue_dim": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                237,
+                37
+              ],
+              "worstBest": 3.091
+            },
+            "cue_info": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                237,
+                37
+              ],
+              "worstBest": 3.091
+            },
+            "cue_neutral": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                232,
+                156
+              ],
+              "worstBest": 3.706
+            },
+            "cue_ok": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                236,
+                38
+              ],
+              "worstBest": 3.186
+            },
+            "cue_warn": {
+              "pixels": 27384,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                236,
+                38
+              ],
+              "worstBest": 3.138
+            }
+          },
+          "plateHalfPx": 69.33
+        },
+        "name": "indicator_contrast",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchorOnBodyAllFrames": false,
+          "note": "informational, not a gate: the glyph is drawn over the ground when the anchor is off the body",
+          "ringContrast": {
+            "cue_alert": {
+              "pixels": 25725,
+              "shareOk": 0.8714,
+              "worstAt": [
+                7,
+                100,
+                149
+              ],
+              "worstBest": 2.275
+            },
+            "cue_dim": {
+              "pixels": 25725,
+              "shareOk": 0.9088,
+              "worstAt": [
+                10,
+                115,
+                149
+              ],
+              "worstBest": 2.453
+            },
+            "cue_info": {
+              "pixels": 25725,
+              "shareOk": 1.0,
+              "worstAt": [
+                8,
+                101,
+                154
+              ],
+              "worstBest": 3.081
+            },
+            "cue_neutral": {
+              "pixels": 25725,
+              "shareOk": 1.0,
+              "worstAt": [
+                12,
+                85,
+                157
+              ],
+              "worstBest": 3.692
+            },
+            "cue_ok": {
+              "pixels": 25725,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                133,
+                154
+              ],
+              "worstBest": 3.163
+            },
+            "cue_warn": {
+              "pixels": 25725,
+              "shareOk": 1.0,
+              "worstAt": [
+                0,
+                80,
+                151
+              ],
+              "worstBest": 3.133
+            }
+          }
+        },
+        "name": "upgrade_glyph_info",
+        "passed": true
+      },
+      {
+        "details": {
+          "budgetBytes": 16777216,
+          "bytes": 323358,
+          "maxSetPassMaterials": 3,
+          "rows": [
+            {
+              "bytes": 50532,
+              "name": "base"
+            },
+            {
+              "bytes": 215978,
+              "name": "overlay"
+            },
+            {
+              "bytes": 28424,
+              "name": "emissive"
+            },
+            {
+              "bytes": 28424,
+              "name": "shadow"
+            }
+          ],
+          "setPassMaterials": [
+            "body",
+            "emissive-additive",
+            "shadow-multiply"
+          ]
+        },
+        "name": "texture_memory",
+        "passed": true
+      },
+      {
+        "details": {
+          "layersCompared": 17,
+          "pixelShareMin": 1.0,
+          "renderHashesEqual": true,
+          "secondRun": "one thread, same script, same rig, same seed",
+          "ssimMin": 1.0,
+          "tolerance": {
+            "deltaE": 2.0,
+            "share": 0.99,
+            "ssim": 0.995
+          },
+          "worstDeltaE": 0.0
+        },
+        "name": "reproducibility",
+        "passed": true
+      },
+      {
+        "details": {
+          "coveredPixels": 38257,
+          "deltaEMax": 2.0,
+          "pixelShare": 0.997647,
+          "pixelShareMin": 0.99,
+          "worstDeltaE": 5.1165
+        },
+        "name": "noise",
+        "passed": true
+      },
+      {
+        "details": {
+          "generatedInputs": 0,
+          "note": "no generative model, prompt or reference image is used (ComfyUI is not approved)"
+        },
+        "name": "prompt_lint",
+        "passed": true
+      },
+      {
+        "details": {
+          "missing": [],
+          "note": "reviewedBy is written after the independent review",
+          "problems": []
+        },
+        "name": "provenance",
+        "passed": true
+      }
+    ]
+  },
+  "flash": {
+    "maxFlashesPerSecond": 0,
+    "transitions": [
+      0.000896,
+      0.020942,
+      0.030143,
+      0.033808,
+      0.026883,
+      0.018773,
+      0.022696,
+      0.020891,
+      0.021289,
+      0.025152,
+      0.024427,
+      0.024162,
+      0.02456,
+      0.000876
+    ]
+  },
+  "global": [],
+  "memory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 431140,
+      "bytesNoMips": 323358,
+      "bytesOneMipLevel": 404198,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0193
+    },
+    "unlevered": {
+      "bytesFullChain": 2038123,
+      "bytesNoMips": 1528592,
+      "bytesOneMipLevel": 1910740,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0911
+    }
+  },
+  "metrics": {
+    "canvasPx": [
+      418,
+      272
+    ],
+    "contrastWorstAt": {
+      "cue_alert": [
+        0,
+        237,
+        37
+      ],
+      "cue_dim": [
+        0,
+        237,
+        37
+      ],
+      "cue_info": [
+        0,
+        237,
+        37
+      ],
+      "cue_neutral": [
+        0,
+        232,
+        156
+      ],
+      "cue_ok": [
+        0,
+        236,
+        38
+      ],
+      "cue_warn": [
+        0,
+        236,
+        38
+      ]
+    },
+    "emissiveCanvasPx": [
+      209,
+      136
+    ],
+    "indicatorAnchorPx": [
+      308.67,
+      80.0
+    ],
+    "keepOutPx": [
+      114.0,
+      -34.7,
+      236.7,
+      24.0
+    ],
+    "overlayCanvasPx": [
+      195,
+      178
+    ],
+    "overlayFrames": 14,
+    "overlayOffsetPx": [
+      32,
+      41
+    ],
+    "overlayPivotPx": [
+      170.0,
+      103.0
+    ],
+    "overlayTotalPx": 485940,
+    "parts": {
+      "base": 89,
+      "moving": 20
+    },
+    "pivotNormalised": [
+      0.483254,
+      0.470588
+    ],
+    "pivotPx": [
+      202.0,
+      144.0
+    ],
+    "samples": 640,
+    "shadowCanvasPx": [
+      209,
+      136
+    ],
+    "topRowAbovePivotPx": 139.0,
+    "triangles": {
+      "base": 7034,
+      "moving": 3342
+    },
+    "upgradeAnchorPx": [
+      106.0,
+      80.0
+    ],
+    "worstPlateContrast": 3.091,
+    "worstUpgradeGlyphContrast": 2.275
+  },
+  "passed": true,
+  "ppu192": {
+    "canvasPx": {
+      "128": [
+        418,
+        272
+      ],
+      "192": [
+        627,
+        408
+      ]
+    },
+    "memory": {
+      "128": {
+        "bytesFullChain": 431140,
+        "bytesNoMips": 323358,
+        "bytesOneMipLevel": 404198,
+        "setPassMaterials": [
+          "body",
+          "emissive-additive",
+          "shadow-multiply"
+        ],
+        "shareOfBudgetNoMips": 0.0193
+      },
+      "192": {
+        "bytesFullChain": 968471,
+        "bytesNoMips": 726360,
+        "bytesOneMipLevel": 907950,
+        "setPassMaterials": [
+          "body",
+          "emissive-additive",
+          "shadow-multiply"
+        ],
+        "shareOfBudgetNoMips": 0.0433
+      },
+      "oneBeautyFrame128Bytes6x6": 50532,
+      "oneBeautyFrame192Bytes6x6": 113696,
+      "ratioLevered": 2.2463,
+      "unlevered128": {
+        "bytesFullChain": 2038123,
+        "bytesNoMips": 1528592,
+        "bytesOneMipLevel": 1910740,
+        "setPassMaterials": [
+          "body",
+          "emissive-additive",
+          "shadow-multiply"
+        ],
+        "shareOfBudgetNoMips": 0.0911
+      },
+      "unlevered192": {
+        "bytesFullChain": 4585748,
+        "bytesNoMips": 3439304,
+        "bytesOneMipLevel": 4299130,
+        "setPassMaterials": [
+          "body",
+          "emissive-additive",
+          "shadow-multiply"
+        ],
+        "shareOfBudgetNoMips": 0.205
+      }
+    },
+    "sharpness": {
+      "downsampleVs128": {
+        "bilinear": {
+          "pixelShareWithinDeltaE2": 0.666,
+          "worstDeltaE": 45.5269
+        },
+        "lanczos": {
+          "pixelShareWithinDeltaE2": 0.6816,
+          "worstDeltaE": 45.7046
+        }
+      },
+      "gradientEnergy128Native": 0.107479,
+      "gradientEnergy192DownsampledToCanvas128": 0.088178,
+      "gradientEnergy192Native": 0.086059,
+      "note": "mean |luminance gradient| per px over interior opaque pixels; the 192 render holds more detail per world unit, the downsample shows what survives at the 128 canvas size"
+    },
+    "tag": "E-def (memory, derived from the pixel counts) and E-meas (offline sharpness figures on the renders); the Pixel 11 Pro capture, blind side-by-side, load time and shimmer are H (owner device test, checkpoint 3)"
+  },
+  "schemaVersion": 1
+}

@@ -1,0 +1,375 @@
+{
+  "agxComparison": "comparison/agx-vs-standard.json",
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
+  },
+  "assetId": "f007-b-miner",
+  "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render per layer, no candidates",
+  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. First pass of the first machine; no Art Director review yet. Tags for the findings of the build: (1) the base reads as a wedge hull with a mast and a slanted feed rail, the drill carriage is a small overlay: model strength, no flaw recorded; (2) edge wear and AO are carried by the materials and the path tracer: render strength; (3) noise at 640 samples with no denoiser is below the reproducibility tolerance (see the noise check): render flaw closed; (4) the lamps are dark glass in the beauty and light only through the mask: by design, the glow follows the faces by a node falloff (render route, not a model flaw).",
+  "decisions": [
+    "Layers: base (static body, lamps unlit), overlay strip (14 frames, moving assembly only), emissive (half resolution, one still), shadow (half resolution, one still). No separate occluder sprite: the static body is a holdout in every overlay render, so a moving part is hidden where the body is in front of it and no front-occluder still is needed (count 0, brief section 7 allowed 1).",
+    "Overlay: only the carriage, motor, drill steel and cross bit move; the feed rail, cylinder and bit guide stay in the base. The overlay canvas is 195 x 178 (planned 192 x 208); it does not contain the machine origin, so the manifest carries originFromPivotPx and offsetInBaseCanvasPx.",
+    "Beat (14 frames, 8 fps): frames 0-1 dwell lowered at the vein (frame 0 = reduced-motion pose), frames 2-6 retract (fast), frames 7-13 feed down (slow, 7 frames), as brief section 9.1.",
+    "Light: the three rig-v3 suns keep their directions; colours are retuned to neutral-cool (brief section 2, 'light retune'); no warm directional light. rig-v3.blend is unchanged (sha256 recorded).",
+    "Tileable textures are procedural Blender nodes (brief sections 4 and 16 allow ComfyUI; it is not approved yet). Recorded as a deviation from the ComfyUI-or-procedural wording of section 16: nothing is lost, the brief names procedural as the default.",
+    "Shadow: strength cap 0.30 applied by scaling the catcher alpha; strengths below 3/255 are cut so the canvas is not grown by the faint tail.",
+    "Reproducibility: first render with automatic threads, second with one thread, same seed; the check compares every layer (delta E and SSIM)."
+  ],
+  "generatedTextures": [],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.base.png",
+      "sha256": "48b3b302523bed22a730ddc1f4c76b812f54acc935988d7fc9c6b1bf2a8d74ec"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.emissive.png",
+      "sha256": "58bf17a5ae1c499c44008f26664e865c3b769d3e75e6a65dcf0850302343e863"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_00.png",
+      "sha256": "ef625d0313f37b69c337d009fc77f9b55d5a81d4d6ca0a75fee1f915fc724701"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_01.png",
+      "sha256": "1aa489bc41263cc5a38a267d1f1e9a6c29e42633f35e118fe086ff3f093d8f13"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_02.png",
+      "sha256": "1271d96001adf054322224b2527486e5234342826df94ba5ebef042cea927163"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_03.png",
+      "sha256": "a909fd3813ea3d61b69d50deff8f73d841d9fed3f292989f302ab06735f55af6"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_04.png",
+      "sha256": "dddc69b5f903ce244f127c87c6e303b3354bb7941f3a5d3d5593c7210f7c5c7c"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_05.png",
+      "sha256": "5353849b7a65d42e7c8f3b6cb205c9348a6ba95b756fb1d6a469088cca7a33e7"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_06.png",
+      "sha256": "0c2e0109aed814bc60e6e41e1e9a7e77a258d8dafb6dd18dd2f009c809788fcf"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_07.png",
+      "sha256": "109412535065e626849fcb16e54d62cdf588aad1eebd810c5793b3200dfad1c5"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_08.png",
+      "sha256": "61b30bf12130a1c8ce33d8521d04a04aeafbe37a36922913c9c04e885f3b43d4"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_09.png",
+      "sha256": "323a99e08cd69e1d4408620c32bb1d943692008850bdec9dcdec71516d4b0569"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_10.png",
+      "sha256": "2c34e44eee082904fa75cca1d37e8bfeb3a5c3104ed6341a9ae929bea98d87e9"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_11.png",
+      "sha256": "f2012cb9a8161a139fb5ba20c6a899990543c71b6de8faa8c7c9fb5dc1889cee"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_12.png",
+      "sha256": "1cbbce32052356cd94e7a27634757decbaae9c0fa66153313ea8870ed89a340a"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner-overlay_13.png",
+      "sha256": "82c98c71c47687b5cc58edc0546d4e474cb5aa753981b1336bf33e71966a7dd2"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/layers/f007-b-miner.shadow.png",
+      "sha256": "d5b98b8b33e089ac0e3677229955a7d75d7986a5d9c25d4b4fd943c6e9739c95"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "bitGuide": [
+        229.49,
+        270.399
+      ],
+      "lamp": [
+        312.307,
+        202.753
+      ],
+      "lamp2": [
+        299.635,
+        263.252
+      ],
+      "mastHead": [
+        383.357,
+        138.04
+      ],
+      "origin": [
+        320.0,
+        256.0
+      ]
+    },
+    "canvasRule": "union of base, emissive and shadow content plus 4 px, even-aligned",
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "frames": 14,
+    "glow": "node-baked falloff around the two lamps, radius 0.42 world units, at most 0.65 of lit_0; the lens is lit_1; no bloom",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.55,
+          0.68,
+          1.0
+        ],
+        "energy": 2.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.86,
+          0.92,
+          1.0
+        ],
+        "energy": 3.4
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.4
+      }
+    },
+    "metrics": {
+      "canvasPx": [
+        418,
+        272
+      ],
+      "contrastWorstAt": {
+        "cue_alert": [
+          0,
+          237,
+          37
+        ],
+        "cue_dim": [
+          0,
+          237,
+          37
+        ],
+        "cue_info": [
+          0,
+          237,
+          37
+        ],
+        "cue_neutral": [
+          0,
+          232,
+          156
+        ],
+        "cue_ok": [
+          0,
+          236,
+          38
+        ],
+        "cue_warn": [
+          0,
+          236,
+          38
+        ]
+      },
+      "emissiveCanvasPx": [
+        209,
+        136
+      ],
+      "indicatorAnchorPx": [
+        308.67,
+        80.0
+      ],
+      "keepOutPx": [
+        114.0,
+        -34.7,
+        236.7,
+        24.0
+      ],
+      "overlayCanvasPx": [
+        195,
+        178
+      ],
+      "overlayFrames": 14,
+      "overlayOffsetPx": [
+        32,
+        41
+      ],
+      "overlayPivotPx": [
+        170.0,
+        103.0
+      ],
+      "overlayTotalPx": 485940,
+      "parts": {
+        "base": 89,
+        "moving": 20
+      },
+      "pivotNormalised": [
+        0.483254,
+        0.470588
+      ],
+      "pivotPx": [
+        202.0,
+        144.0
+      ],
+      "samples": 640,
+      "shadowCanvasPx": [
+        209,
+        136
+      ],
+      "topRowAbovePivotPx": 139.0,
+      "triangles": {
+        "base": 7034,
+        "moving": 3342
+      },
+      "upgradeAnchorPx": [
+        106.0,
+        80.0
+      ],
+      "worstPlateContrast": 3.091,
+      "worstUpgradeGlyphContrast": 2.275
+    },
+    "parts": {
+      "base": 89,
+      "moving": 20
+    },
+    "ppu": 128.0,
+    "proceduralTextures": "all material textures are Blender node networks (noise, voronoi, bump, curvature wear); no image texture is loaded",
+    "projection": "isometric-2-1",
+    "rail": {
+      "p0": [
+        0.10000000149011612,
+        0.6000000238418579,
+        0.8600000143051147
+      ],
+      "p1": [
+        0.10000000149011612,
+        -1.100000023841858,
+        0.36000001430511475
+      ],
+      "sMax": 1.0,
+      "sMin": 0.52
+    },
+    "randomness": "none (the rock apron is a fixed table)",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "renderScriptSha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 640,
+    "seed": 0,
+    "shadowCutBelow": 3,
+    "shadowStrengthCap": 0.3,
+    "threads": "auto",
+    "triangles": {
+      "base": 7034,
+      "moving": 3342
+    },
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.34,
+        0.4,
+        0.52,
+        1.0
+      ],
+      "strength": 3.2
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop every layer to the canvas of the union (base, emissive, shadow) or of the overlay frames, even-aligned",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0) so bilinear filtering and mips do not bleed black",
+      "shadow: scale the catcher alpha by the cap 0.30 and cut strengths below 3/255",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "ppu192Test": "comparison/ppu192.json",
+  "producedBy": "3D and Render Artist, MAQA T621 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty",
+    "shadow",
+    "emissiveMask"
+  ],
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned in the render script to neutral-cool colours (brief section 2, light retune)",
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
+      "sha256": "1f8a730855d189a81fdae2a1c377cd48019f85a1230b0b1143c0cb4f04ba21fd"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+      "sha256": "eb90fe18cd304c7e2acfba4b7fa12a7c79fdb163435c1d51b77c49683a36fb18"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    },
+    {
+      "path": "tools/art-pipeline/palette/palette-v1.json",
+      "sha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6 (base, overlay), ASTC_4x4 (emissive), R8 (shadow)",
+    "windows": "BC7 (base, overlay, emissive), R8 (shadow)"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.render_hd_layers",
+      "version": "t621-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)"
+}
