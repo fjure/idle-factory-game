@@ -203,14 +203,16 @@ def test_the_page_plan_fits_nine_frames_in_one_1_mib_page_and_the_memory_is_insi
     assert mem["plannedScopeUnleveredMiB"] == 10.0
 
 
-def test_the_provenance_is_complete_except_the_review_which_is_written_after_it(manifest):
+def test_the_provenance_is_complete_including_the_independent_review(manifest):
     prov = json.loads((MINER / "provenance.json").read_text(encoding="utf-8"))
-    missing = [m for m in missing_provenance_fields(prov, "blender", for_manifest=True) if not m.startswith("reviewedBy")]
-    assert missing == []
+    assert missing_provenance_fields(prov, "blender", for_manifest=True) == []
     assert prov["look"] == "F007-A" and prov["artBibleVersion"] == "none (prototype brief)"
     assert prov["artDirectionBrief"]["path"].endswith("reviews/directions/A.md")
     assert prov["rigVersion"]["version"] == "rig-v2" and len(prov["rigVersion"]["sha256"]) == 64
-    assert prov["reviewedBy"] == {}
+    review = prov["reviewedBy"]
+    assert review["verdict"] == "APPROVE_WITH_CONDITIONS" and review["role"].startswith("Art Director") and review["date"] == "2026-11-30"
+    assert review["commit"] == "77a83a6762c62e0d70e534a7840cde746ed2705e", "the reviewed commit, written in its own commit after the review"
+    assert len(prov["knownGaps"]) == 5
     for src in prov["sources"]:
         assert hashlib.sha256((REPO / src["path"]).read_bytes()).hexdigest() == src["sha256"], src["path"]
     report = json.loads((MINER / "check-report.json").read_text(encoding="utf-8"))

@@ -11,10 +11,17 @@
   "decisions": [
     "Heights: the keep-out (screen x -33..+13 px, 45..67 px above the pivot) stays clear; the boom elbow stands left of it and reaches 61 px above the pivot, the cab and stub stay at or below it, so the Miner is a low wedge with a large boom, not a stack machine (brief section 7). Section 9 keep-out wins over the rear-height figure.",
     "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area).",
-    "Beat: the lunge peaks on frames 2 to 3 with 0.20 world units of travel (was 0.16). No spark or dust run was added.",
+    "Beat: the lunge ramps up on frames 2-3 and peaks on frames 3-4 with 0.20 world units of travel (was 0.16); the brief section 7 peak on frames 2-3 is not met exactly. No spark or dust run was added.",
     "Boom ink stays on all sides while the boom moves (brief section 4); interior ink is limited to the moving part's overlap with the body."
   ],
   "generatedTextures": [],
+  "knownGaps": [
+    "F3 residual [render flaw]: the lamp is loosely mounted and its bracket is barely visible at 1x.",
+    "F5 [model flaw]: the run-loop peak is on frames 3-4, not 2-3, and there is no spark.",
+    "F7 [n/a]: the all-round boom ink is heavy; check it at the phone fit-all scale.",
+    "Wall AO [render flaw]: AO on the walls was traded for the indicator contrast; for T631 a later fix is AO at the hull base and cab base, away from the plate.",
+    "N1 [n/a]: the boom dominates and the hull reads as a platform; check footprint legibility against the Smelter in T618."
+  ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-A",
   "outputs": [
@@ -144,7 +151,13 @@
     "beauty (emission, exact palette colours)",
     "moving-part mask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "77a83a6762c62e0d70e534a7840cde746ed2705e",
+    "date": "2026-11-30",
+    "role": "Art Director (independent reviewer, World Designer secondary lens)",
+    "session": "separate Art Director session (recheck of commit 77a83a67; the schema field of the provenance contract)",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
