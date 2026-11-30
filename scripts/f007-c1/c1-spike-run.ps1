@@ -101,8 +101,9 @@ if (-not $SkipInstall) {
     Adb uninstall $Package | Out-Null
     Adb install -r -d $Apk | Out-Null
 }
-$uid = (AdbText shell "stat -c %u /data/data/$Package 2>/dev/null").Trim()
-if (-not $uid -or $uid -notmatch '^\d+$') { $uid = ((AdbText shell dumpsys package $Package) | Select-String 'userId=(\d+)' | Select-Object -First 1).Matches.Groups[1].Value }
+$uid = ''
+$uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
+if ($uidMatch.Success) { $uid = $uidMatch.Groups[1].Value }
 Log 'setup' "package=$Package uid=$uid"
 Adb shell dumpsys SurfaceFlinger --timestats -enable | Out-Null
 
@@ -129,7 +130,7 @@ for ($round = 1; $round -le $Rounds; $round++) {
         Log 'series' "$name end: $(Get-StateLine) | timestats_window_s=$win | pid=$(Get-AppPid)"
         Save-Shot $name
         (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-meminfo.txt")
-        (AdbText logcat -d -s Unity) | Select-String '\[F007C\]' | ForEach-Object { $_.Line } | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-inapp.txt")
+        ((AdbText logcat -d -s Unity) -split "`r?`n" | Where-Object { $_ -match '\[F007C\]' }) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-inapp.txt")
     }
 }
 Adb shell dumpsys SurfaceFlinger --timestats -disable | Out-Null

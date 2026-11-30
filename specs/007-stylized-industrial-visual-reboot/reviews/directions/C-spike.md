@@ -1,6 +1,6 @@
 # Direction C, C1 feasibility spike (T625)
 
-**Status**: spike built and tested in the editor; **the Pixel gate is not yet run** (it needs the owner's approval, section 8). Everything below is labelled **E-test** (an automated test in this commit), **E-build** (a build or check of this commit), **E-source** (read from the URP package source, not run on a device) or **H** (hypothesis, open until the Pixel numbers exist).
+**Status**: spike built, tested in the editor and **run on the Pixel 11 Pro** (owner approval 2026-11-30). Everything below is labelled **E-test** (an automated test in this commit), **E-build** (a build or check of this commit), **E-device** (measured on the Pixel, one device, one session, development build, exploratory), **E-source** (read from the URP package source, not run on a device) or **H** (hypothesis).
 **Author**: Technical Artist with Gameplay Developer, Medium tier (high reasoning). **Independent review**: High-tier Software Architect review follows the commit; the author does not review this document.
 **Source of intent**: research R06 and its plan-review amendments (ARCH-2, ARCH-3, ARCH-13, PERF-6, OPS-5), look-profile rule 9, brief [C.md](C.md) sections 3 to 5, 8 and 18.1, owner checkpoint 1 (T639, 2026-11-29): **blob contact shadows only, no shadow cascade; also measure a lit-floor variant; lamp priority depot, selected machine, then the running machines nearest the camera centre; gantry and tanks are meshes only where depth interleaving requires it** (this document decides that last point in section 3).
 **Result goes to**: the owner at checkpoint 3 (T643), who decides to continue, adjust or stop C. This document makes no part of that decision.
@@ -13,9 +13,9 @@
 | Is the order floor, mesh, shadow, marker, effect, selection frame, indicator, with overhang, correct? | **Yes, on both routes, with one rule each.** Route (b), transparent-queue meshes with sorting layer and order, is the decision (section 3). | E-test `C1SortingTests` (18 tests, all green) |
 | Are the cue overlay and hit-testing unchanged? | **Yes.** Tap resolution and the camera projection are plain CPU maths over the layout and give identical results under the shipped 2D renderer and the Universal renderer for 48 sample points. The F006 deck sprite renders with the same pixels under both renderers. | E-test `TapResolutionAndTheOrthographicProjection...`, `TheUnlitF006FloorSprite...` |
 | Are the shader variants reported? | **Yes, and bounded.** C1 adds 6 variants (2 per shader). Release builds are unchanged. | E-build, section 5 |
-| Is the frame time on the phone within 2x the F006 baseline, p95 at most 16.7 ms and GPU at most 8 ms at 60 Hz? | **Not measured yet.** The APK is built; the run waits for the owner's approval of the device steps. | section 6 and 8 |
+| Is the frame time on the phone within 2x the F006 baseline, p95 at most 16.7 ms and GPU at most 8 ms at 60 Hz? | **Yes, with wide margin, unlit and lit floor.** Present interval p95 16 ms bucket (flat 60 Hz) in every run; GPU mean 1.55 ms unlit and 2.17 ms lit, p95 about 1.7 to 1.9 ms and 2.6 ms, against the 8 ms threshold and a 2x-baseline limit of 3.5 ms mean and 5.0 to 5.2 ms p95. The lit floor costs +0.62 ms mean over the unlit one. One-machine scene, see the limits in section 6. | section 6 (E-device) |
 
-If the Pixel numbers pass, nothing in the spike stops C. If they fail, the owner is told before T626 starts (R06).
+**Nothing in the spike stops C.** All four R06 questions come out in favour of continuing, with the limits stated in sections 6 and 7 (one machine, not twelve; the spike floor is a smaller fill than the F006 world; aliasing, texture sampling and twelve-lamp allocation are not measured). The continue, adjust or stop decision is the owner's at T643.
 
 ## 2. What was built
 
@@ -32,7 +32,7 @@ All of it is dev-only and sits under `Assets/IdleFactory/DevTools/` (plus the te
 | Spike scene | `DevTools/Scenes/F007CSpike.unity` | One GameObject with the rig; created by `F007CSpikeAssets.CreateScene` (Unity tooling) |
 | Editor tooling and spike build | `DevTools/Editor/F007CSpikeAssets.cs` (+ asmdef, editor only) | Asset and scene creation, `BuildAndroidSpike` (restores Graphics API list and application id in a `finally`) |
 | Tests | `Tests/PlayMode/F007/C1SortingTests.cs`; `Tests/EditMode/F007/C1PipelineIsolationTests.cs`; `Tests/DevTools/C1SpikeDevToolsTests.cs` | order and parity proofs; asset guards; switch, sort table and the four Pixel variants in the editor |
-| Pixel runner | `scripts/f007-c1/c1-spike-run.ps1` | The T604 device protocol for the spike APK (not run yet) |
+| Pixel runner | `scripts/f007-c1/c1-spike-run.ps1` | The T604 device protocol for the spike APK (run, section 6) |
 
 **Scene (the one-machine scene, section 8 of the brief).** The F006 deck and base tiles on a 5 by 9 lattice (about the 45 % screen coverage of the W005-L baseline, two layers), one machine mesh (5 boxes, **60 triangles**, vertex colours, one material, one draw; the brief allows 3,000) on the plate of location 5 of the shipped lattice, its contact-shadow blob (a generated soft ellipse sprite), a selection frame, an attention marker, a state indicator and an effect sprite (real F004 and F006 art), the dusk key light and 0 to 4 warm lamps. Camera: orthographic, integer model, 3 screen pixels per art pixel.
 
@@ -113,7 +113,7 @@ The dev URP asset, its renderer, both shaders and the materials are reachable on
 ### 5.2 Variant and SetPass deltas
 
 - **Variants added by C1 (E-build, Android GLES3 development build of the spike scene):** `IdleFactory/F007/C1SpikeToon` 2, `IdleFactory/F007/C1SpikeLitSprite` 2, `Universal Render Pipeline/2D/Sprite-Unlit-Default` 2 (the explicit sprite material, which the F006 renderer path does not use) = **+6**, so each C shader has the 2 variants the brief allows. The spike APK compiles 353 GLES3 variants from 78 shaders because its one scene is smaller than the game's (the release APK is 356); the universal renderer's own blit and utility shaders add no counted variant. The budget of 490 holds. The spike APK is 46.6 MB (development build, scene only).
-- **SetPass (E-test, editor proxy, Windows host, not the phone):** shipped 2D renderer, floor plus overlays: 1; Universal, unlit floor plus overlays: 1; with the mesh and 4 lamps: 3 (unlit and lit floor alike). The Draw Calls and Batches recorders read 0 in the batch-mode runner, so only SetPass and triangles are usable, and these numbers are a proxy. The player logs the same counters every 10 s (`[F007C]` lines) for the Pixel run. H until then.
+- **SetPass (E-test, editor proxy, Windows host, not the phone):** shipped 2D renderer, floor plus overlays: 1; Universal, unlit floor plus overlays: 1; with the mesh and 4 lamps: 3 (unlit and lit floor alike). The Draw Calls and Batches recorders read 0 in the batch-mode runner, so only SetPass and triangles are usable, and these numbers are a proxy. The player logs the same counters every 10 s (`[F007C]` lines); on the Pixel (E-device) **SetPass is 8 for the 2D control and 9 for the Universal renderer with the mesh and 4 lamps (unlit and lit floor, route a and b alike), +1**; triangles 268 against 328 (the mesh is 60); the Draw Calls and Batches recorders read 0 in the player as well, so they are unusable.
 - **SRP Batcher:** both spike shaders are SRP Batcher compatible (`TheSpikeShadersAreSrpBatcherCompatible`, `ShaderUtil` compatibility code 0). The sprite shader (`Sprite-Unlit-Default`) keeps its single `UnityPerMaterial` buffer. E-test.
 
 ### 5.3 Hand review of the URP and quality diff (OPS-5)
@@ -127,27 +127,61 @@ diff <(grep -v 'm_Script\|m_Name\|m_EditorClassIdentifier\|m_RendererDataList\|^
      <(grep -v 'm_Script\|m_Name\|m_EditorClassIdentifier\|m_RendererDataList\|^  - {fileID' Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset)
 ```
 
-## 6. Pixel gate (W007-D one-machine conditions)
+## 6. Pixel gate (W007-D one-machine conditions), E-device
 
-**Not run.** It needs the owner's approval of the device steps; the runner and the APK are ready.
+**One device, one session, development build, exploratory (FR-027); none of this is an SC-011 number.** Google Pixel 11 Pro (Android 17, Tensor G6, PowerVR CXTP-48-1536 MC1, 1080 x 2410), GLES3 on ANGLE over Vulkan, as in T604.
 
 | Item | Value |
 |---|---|
-| APK | `test-results/android/f007-c1/F007CSpike-gles3-dev.apk` (development, IL2CPP, ARM64, OpenGL ES 3 only, no profiler autoconnect, application id `com.DefaultCompany.idlefactorygame.c1spike` so the installed game is not replaced; SHA-256 recorded by the runner in `setup-protocol.txt`) |
-| Variants | `2d-unlit` (shipped 2D renderer, floor and overlays, no mesh: the control), `uni-b-unlit`, `uni-b-lit`, `uni-a-unlit` (route comparison) |
-| Protocol | the T604 device protocol, A B C D A B C D, 120 s cool-down, 30 s warm-up, 60 s sample, SurfaceFlinger TimeStats and Perfetto `gpu_work_period` |
-| Thresholds (H, the owner can adjust) | frame p95 at most 16.7 ms; GPU at most 8 ms at 60 Hz; frame time within 2x the F006 baseline (GPU 1.73 ms mean and 2.5 to 2.6 ms p95, so 3.5 ms mean and 5.0 to 5.2 ms p95); variant and SetPass deltas reported |
+| APK | development, IL2CPP, ARM64, OpenGL ES 3 only, profiler autoconnect off, only the `F007CSpike` scene, 46,593,355 B, SHA-256 `bc3382aacf63f67875a5b05670c0af500e8746940283721e9873ed5958af7ec8`, package `com.DefaultCompany.idlefactorygame.c1spike` (the installed game was not touched; the package was uninstalled afterwards and verified gone). The DevTools time-scale overlay is on screen in every variant, so it is in the control too |
+| Protocol | `scripts/f007-c1/c1-spike-run.ps1`: the T604 protocol. Battery saver off, brightness mode 0 and 128, render rate fixed at 60 Hz (`mActiveRenderFrameRate` 60.0 in every run), thermal status 0 at every start and end, 120 s screen-off cool-down with the app stopped before every run, order A B C D A B C D, 30 s warm-up, 58 s sample (SurfaceFlinger TimeStats, Perfetto `power/gpu_work_period` of the app uid 10459), PSS after the window, adb over WiFi, no host input. Raw files: `c-spike/pixel/` |
+| Deviations, recorded not corrected | the phone was **not charging** (battery 49 to 46 %, skin 26 to 30 C, GPU 460 MHz throughout) unlike the AC-powered T604 ABAB series; **run 4 (`uni-a-unlit`, first round) lost about 1,100 frames** (2,393 against about 3,490) with the in-app counter showing a dip around t = 72 to 80 s, cause not identified, so run 4 is degraded evidence and run 8 is the route (a) value; the first install ran an APK whose scene script was missing (finding F9) and was discarded unread; Unity runs killed the adb server once before the runs (reconnected on the same port); the cool-down is a fixed 120 s, not a temperature target |
+| Variants | A `2d-unlit` the shipped 2D renderer with the floor and overlays and no mesh (control); B `uni-b-unlit` Universal renderer, route (b), unlit floor; C `uni-b-lit` route (b), lit floor; D `uni-a-unlit` route (a), unlit floor. B, C and D had 4 lamps, the machine, blob, frame, marker, indicator and effect |
+| Thresholds (H, owner can adjust) | frame p95 at most 16.7 ms; GPU at most 8 ms at 60 Hz; within 2x the F006 baseline (GPU 1.73 ms mean, 2.5 to 2.6 ms p95, so 3.5 ms mean and 5.0 to 5.2 ms p95) |
 
-Results table, to be filled after the run:
+**Frame pacing** (present-to-present histogram of the game's SurfaceView layer, 1 ms buckets, percentiles are bucket lower bounds, so the 16 ms bucket is a 16.67 ms interval):
 
-| Variant | Frames | p50 / p95 / p99 (ms) | Intervals at or above 33 ms | GPU mean / p95 / p99 (ms) | SetPass / batches (in app) | Gate |
+| Run | Variant | Frames | Dropped | p50 / p95 / p99 | Intervals at or above 33 ms | At or above 50 ms |
 |---|---|---|---|---|---|---|
-| `2d-unlit` | | | | | | |
-| `uni-b-unlit` | | | | | | |
-| `uni-b-lit` | | | | | | |
-| `uni-a-unlit` | | | | | | |
+| 1 | A 2d-unlit | 3489 | 0 | 16 / 16 / 16 | 0 | 0 |
+| 2 | B uni-b-unlit | 3499 | 0 | 16 / 16 / 16 | 1 | 0 |
+| 3 | C uni-b-lit | 3491 | 0 | 16 / 16 / 16 | 1 | 0 |
+| 4 | D uni-a-unlit | 2393 (degraded) | 2 | 16 / 16 / 16 | 0 | 0 |
+| 5 | A 2d-unlit | 3489 | 1 | 16 / 16 / 16 | 1 | 0 |
+| 6 | B uni-b-unlit | 3489 | 0 | 16 / 16 / 17 | 0 | 0 |
+| 7 | C uni-b-lit | 3491 | 0 | 16 / 16 / 16 | 0 | 0 |
+| 8 | D uni-a-unlit | 3499 | 0 | 16 / 16 / 16 | 0 | 0 |
 
-**Silhouette aliasing and texture sampling (brief section 5, H).** Not part of this spike's automated evidence. With MSAA off the spike mesh edges show a hard stair-step (see `c-spike/editor-universal-b-unlit.png`, an editor render at the editor's scale, not a device capture); the toon shader's `smoothstep` bands do not soften the silhouette, which needs the shader's edge fade (T626). The stair-step and crawl metric on a still and a 2 s idle capture on the Pixel is not measured here and stays an open item for T626 and the M2 build report. Mesh textures are not used in the spike (vertex colours), so the trilinear and anisotropy policy is untested.
+The pacing is a flat 60 Hz in every variant; the p95 of 16.7 ms holds (**gate met for unlit and lit**). The in-app CPU frame time reads p50 16.65 ms and p95 16.67 to 16.80 ms in the runs.
+
+**GPU time** (Perfetto `gpu_work_period` busy time of the app, binned into 16.667 ms wall-clock bins; driver-attributed busy time, not a per-pass trace; milliseconds):
+
+| Run | Variant | GPU busy | Mean | p50 | p95 | p99 | Max |
+|---|---|---|---|---|---|---|---|
+| 1 | A 2d-unlit | 9.06 % | 1.51 | 1.51 | 1.73 | 2.42 | 3.04 |
+| 5 | A 2d-unlit | 9.05 % | 1.51 | 1.52 | 1.98 | 2.71 | 3.36 |
+| 2 | B uni-b-unlit | 9.28 % | 1.55 | 1.55 | 1.70 | 2.73 | 3.24 |
+| 6 | B uni-b-unlit | 9.27 % | 1.55 | 1.56 | 1.85 | 2.50 | 3.15 |
+| 3 | C uni-b-lit | 13.04 % | 2.17 | 2.18 | 2.66 | 3.49 | 4.45 |
+| 7 | C uni-b-lit | 13.05 % | 2.17 | 2.18 | 2.64 | 3.56 | 4.38 |
+| 8 | D uni-a-unlit | 9.75 % | 1.63 | 1.64 | 1.90 | 2.70 | 3.28 |
+| 4 | D uni-a-unlit (degraded) | 7.99 % | 1.33 | 1.50 | 1.67 | 2.33 | 3.02 |
+
+The two rounds agree to within 0.01 ms on the mean for A, B and C.
+
+**Reading.**
+
+- **GPU at most 8 ms is met by a wide margin** (worst p99 3.56 ms, worst bin 4.45 ms, in the lit floor). **The 2x-F006-baseline check is met** too (mean 1.55 and 2.17 ms against 3.5 ms; p95 1.7 to 2.7 ms against 5.0 to 5.2 ms).
+- **Cost of the C1 renderer against the 2D control:** unlit floor with the mesh and 4 lamps **+0.04 ms mean (+2.5 %)**, +1 SetPass, +60 triangles, Graphics memory unchanged (104.3 MB in all variants but run 4). Forward, no depth or opaque texture, MSAA off, no post and no shadows costs almost nothing in this scene.
+- **Cost of the lit floor against the unlit floor:** **+0.62 ms mean, about +0.9 ms p95** (+40 % of this scene's GPU time). It scales with the floor fill. The spike floor is two tile layers over about a third of the screen (about 0.66 layers per screen pixel); the W005-L baseline measured 1.65 layers per screen pixel (T604 section 3.3, an Editor proxy), so a lit floor over the whole world would cost about 2.5 times as much, roughly +1.6 ms mean (H, a linear extrapolation, not measured), still far below 8 ms and inside the 2x limit.
+- **Route (b) against route (a):** run 8 (route a) reads 1.63 ms mean, +0.08 ms over route (b), with identical pacing. That is inside the noise of this session (0.25 ms p95 spread between the control rounds), so the **decision for route (b) rests on the cost to the shipped code (section 3), not on a measured performance gap**. Run 4 is degraded and not used.
+- **Thermal and power:** thermal status 0 in every run, GPU frequency 460 MHz, skin 26.3 to 29.9 C, battery 49 to 46 %.
+
+**Limits.** One machine and one lamp set, not twelve (W007-D proper is 12 machines running with effects, three zoom stops and a camera path; this is the one-machine reduction the task names); the DevTools overlay is in every variant; no AC power; one device and one session; GPU numbers are driver busy time per wall-clock bin, not frame times; no GPU counters exist on this phone (T604), so overdraw and fill rate are not measured. The cost of C1 at twelve machines is an M2 measurement (T632), not a result of this spike.
+
+**Silhouette aliasing and texture sampling (brief section 5, H).** Not measured. With MSAA off the mesh edges show a hard stair-step in the Pixel screenshot as in the editor renders (`c-spike/pixel/run02-uni-b-unlit.png`, `c-spike/editor-universal-b-unlit.png`); the toon shader's `smoothstep` bands do not soften the silhouette, which needs the shader's edge fade (T626). The stair-step and crawl metric on a still and a 2 s idle capture is not taken here and stays an open item for T626 and the M2 build report. Mesh textures are not used in the spike (vertex colours), so the trilinear and anisotropy policy is untested.
+
+**Phone settings.** Originals read first (`phone-settings-original.txt`): `low_power` 0, brightness 3, brightness mode 1, peak and min refresh rate unset, screen timeout 120,000 ms. Set for the runs: brightness mode 0 and 128, refresh 60.0, `low_power` 0. Restored afterwards and read back (`phone-settings-restored.txt`): all seven values identical to the originals, the two refresh keys deleted; no other setting was changed. The spike package was uninstalled and is gone from the package list.
 
 ## 7. Findings for T626 and the architect review
 
@@ -159,9 +193,10 @@ Results table, to be filled after the run:
 - **F6. The 2D renderer's transparency sort stays equal.** The shipped 2D renderer uses sort mode Default with the axis (0, 1, 0) unused; the Universal renderer sorts by camera distance for the same default. Verified only for non-overlapping equal-order sprites in the floor parity test; a world with many equal-order overlapping sprites is not compared pixel by pixel (that is T626 integration).
 - **F7. Tooling.** `yield return new WaitForEndOfFrame()` never resumes in the batch-mode Play Mode runner of this project (the first spike run hung for 15 minutes with a busy main thread and no log output); `C1SortingTests` reads the RenderTexture one frame after the render instead. Worth a line in `docs/agents/workstation-pitfalls.md` by the parent.
 - **F8. Noise.** A Unity run dropped one `RenderingDebuggerRuntimeResources` entry from `UniversalRenderPipelineGlobalSettings.asset`'s runtime list (not the stripping settings) during the Windows build or the full Play Mode run. `BuildAndroidSpike` also leaves the usual `ProjectSettings.asset` noise plus an `applicationIdentifier` override entry (the spike id is set for the build and set back, but Unity keeps `overrideDefaultApplicationIdentifier: 1`). Restore both with `git checkout` after every Unity run or build; neither is in the commit.
+- **F9. A scene with a DevTools component must be built with the define in the editor domain too (found on the device).** `extraScriptingDefines` compiles the DevTools assembly for the player, but the scene is serialized from the editor, where `F007CSpikeRig` did not exist (no `Assets/csc.rsp`), so the player scene held a missing script (`The referenced script on this Behaviour (Game Object 'F007CSpike') is missing!`) and showed only the DevTools overlay. The first device APK was discarded for this. Build the spike APK with the temporary, never committed `Assets/csc.rsp` (`-define:IDLEFACTORY_DEV`) present, as for `CreateScene`. The existing holder scene `F007LookProfiles` has the same exposure and should be checked by whoever first runs a prototype profile on a device (T626).
 - **Limits of the evidence.** The order tests use flat-coloured stand-ins on the editor's D3D12 renderer, not art and not the phone's ANGLE-over-Vulkan GLES path. The scene and the lighting are one machine; twelve machines with twelve lamps allocated by the priority rule are T626 and M2 work.
 
-## 8. How to reproduce and what the Pixel run needs
+## 8. How to reproduce
 
 ```
 # assets and scene (Unity tooling; the scene step needs a temporary Assets/csc.rsp with -define:IDLEFACTORY_DEV, never committed)
@@ -175,10 +210,12 @@ powershell -NoProfile -File scripts/test-unity.ps1 -DevTools
 Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod IdleFactory.Editor.PlatformBuildCommands.BuildAndroidArm64Release -buildOutput Builds/Android/release.apk
 Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest     # with F007_SHADER_LOG and F007_REPORT_OUT set for both runs
 powershell -NoProfile -File scripts/check-release-build.ps1 -BuildPath Builds/Android/release.apk -BuildReport <report.json> -BuildKind Release -RequireVariantCount
-# spike APK
+# spike APK (with the temporary Assets/csc.rsp -define:IDLEFACTORY_DEV present, finding F9; delete it afterwards)
 Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod IdleFactory.F007CSpike.Editor.F007CSpikeAssets.BuildAndroidSpike -buildOutput test-results/android/f007-c1/F007CSpike-gles3-dev.apk
 # Pixel gate (after the owner's approval; leases unity,emulator,gpu)
 powershell -NoProfile -File scripts/f007-c1/c1-spike-run.ps1 -Serial <phone serial> -OutDir test-results/android/f007-c1/pixel
+python -I scripts/f007-t604/summarize-timestats.py <OutDir>/run*-timestats.txt
+python -I scripts/f007-t604/pftrace-gpu.py <OutDir>/<run>.pftrace --uid <uid from: adb shell pm list packages -U>
 ```
 
-The Pixel run changes only the spike package `com.DefaultCompany.idlefactorygame.c1spike` on the phone (installed with `adb install -r -d`, uninstalled first) and the settings of the T604 protocol, which it records and the owner's existing procedure restores. It pushes one options file into that package's own files folder. Evidence images: `c-spike/editor-2d-control.png`, `c-spike/editor-universal-b-unlit.png`, `c-spike/editor-universal-b-lit.png` (editor renders of the spike scene, not device captures).
+The Pixel run changed only the spike package `com.DefaultCompany.idlefactorygame.c1spike` on the phone (installed with `adb install -r -d`, uninstalled first) and the settings of the T604 protocol, which it records and the owner's existing procedure restores. It pushes one options file into that package's own files folder. Raw device evidence: `c-spike/pixel/` (TimeStats dumps, GPU summaries, in-app counter lines, PSS, screenshots, protocol and phone settings; the Perfetto traces are not committed). Editor evidence images: `c-spike/editor-2d-control.png`, `c-spike/editor-universal-b-unlit.png`, `c-spike/editor-universal-b-lit.png` (editor renders of the spike scene, not device captures).

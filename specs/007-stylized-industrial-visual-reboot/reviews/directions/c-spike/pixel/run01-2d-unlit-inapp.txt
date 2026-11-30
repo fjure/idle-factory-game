@@ -1,0 +1,10 @@
+[F007C] options floor=unlit route=b pipeline=2d lamps=4 scale=3 tall=False pipeline=IdleFactoryURP
+[F007C] t=10s frames=567 cpu_frame_ms p50=16,65 p95=16,70 p99=17,09 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=20s frames=600 cpu_frame_ms p50=16,65 p95=16,67 p99=16,88 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=30s frames=601 cpu_frame_ms p50=16,65 p95=16,67 p99=16,93 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=40s frames=601 cpu_frame_ms p50=16,65 p95=16,68 p99=17,03 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=50s frames=600 cpu_frame_ms p50=16,65 p95=16,67 p99=17,06 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=60s frames=601 cpu_frame_ms p50=16,65 p95=16,67 p99=16,81 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=70s frames=601 cpu_frame_ms p50=16,64 p95=16,68 p99=17,00 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=80s frames=600 cpu_frame_ms p50=16,65 p95=16,67 p99=16,94 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
+[F007C] t=90s frames=601 cpu_frame_ms p50=16,64 p95=16,67 p99=17,07 setpass_calls=8 draw_calls=0 batches=0 triangles=268 vertices=552
