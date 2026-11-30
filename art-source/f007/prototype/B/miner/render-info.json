@@ -3,71 +3,75 @@
   "outputs": [
     {
       "file": "base.png",
-      "sha256": "cef843ee663eefe8ce29989baa33b2caeee69b966b5e8049422c5667314e7e37"
+      "sha256": "ede15707140f114008d97fcfea548508d3d079079d9109e3fe2fdc8b3a73c43c"
     },
     {
       "file": "overlay-00.png",
-      "sha256": "e985cdd9d2390c9f8d91b8f5f1d119b14221d6dba89f7f853c43dfc9893868b8"
+      "sha256": "464732859386a3f9841bd378dfebed03c5123fe852be944c28e827838104c26a"
     },
     {
       "file": "overlay-01.png",
-      "sha256": "f272dc4cc0f09b97e4cb34b360dc9a773941d12c820bbb165d1e5dc181aadfee"
+      "sha256": "2f071ddc06ad6b56db889a938daf8f69a40af291bad95ecac64d4a594087aa64"
     },
     {
       "file": "overlay-02.png",
-      "sha256": "2bc3a821128cade752a2e58738ffa5904e5b3caddac183f30929c11638663388"
+      "sha256": "9e1d3457e59017fcf55c141420f0e52daa4b9755ebb264a4a49d2067f62f170d"
     },
     {
       "file": "overlay-03.png",
-      "sha256": "7f29f8c6780b22bc62890b13c4ccc241362c98af9536db03778cd1468a9533c5"
+      "sha256": "b8b4df496dfa651393933c30206d8a69cc108927e18c05756873d33ec3b89313"
     },
     {
       "file": "overlay-04.png",
-      "sha256": "8f27d4060e99f9486503b860100cef700243e37a5df48d4067ea744725bc5ba9"
+      "sha256": "548a3045f048e1c3bcf0bc2e2c2bc48862a7203c4dc5975750b9c49f00ed45e7"
     },
     {
       "file": "overlay-05.png",
-      "sha256": "6d9062a4a6469f775df2980b3f6f6314315325f0eaebeab50338ee6a362a9203"
+      "sha256": "04d4a11bedae524abcdc5d585b44b8e0280d6e5cccbaa99d23f50bfbc758f063"
     },
     {
       "file": "overlay-06.png",
-      "sha256": "64004724b495a3d4d6d0791f8087d8d07f635f062f57f6e3d5c9b5bb8e052b62"
+      "sha256": "4273ad45953bb69672fdd5fcb506d3e1d847ee49d54b015c437196d56d1821a7"
     },
     {
       "file": "overlay-07.png",
-      "sha256": "11a0e1a2379e37aaf591ac9cfa4ed91fc527e307dcba1556dcee8a281ba5a157"
+      "sha256": "ba5d8761810cc8271039a3e65fa89bb764448413b536eeab4e7eb57e891912e0"
     },
     {
       "file": "overlay-08.png",
-      "sha256": "990e0b61805045015c98fbe9588f3406eeb6673609053465e142ec47082d1a15"
+      "sha256": "6b78a2b66255314cca943289975ece42333715a2632967e0a0ca388e7525a4da"
     },
     {
       "file": "overlay-09.png",
-      "sha256": "6e542fee6ee8b4e4de7ba68faadc0dc0601474902913e697ca94e341bf3f932d"
+      "sha256": "5364502a55da506324be0cbc56ab86ef12be8346feafaafdb0557766834df86c"
     },
     {
       "file": "overlay-10.png",
-      "sha256": "31d2cee89bbf1255bbfa399e5bcae3532d6b12b241af1553e3d42b93d933449d"
+      "sha256": "86801dc3138af07941253d7f49f15b946fcb7f5f4cb1653a17811e93820983ed"
     },
     {
       "file": "overlay-11.png",
-      "sha256": "eef3b1fd68cdbe18658876947c5357a63fc0b1870627355eb2b71bd4291f10eb"
+      "sha256": "c2f5fb69909ee8ecc6c3ff67f760b4049188af0e546cf69a5819f8b7cb7135e1"
     },
     {
       "file": "overlay-12.png",
-      "sha256": "ba33a1336de066707b35dcff940f0105969a9420996909c6bd255de579b3da8c"
+      "sha256": "ace778c99e6e8322263a2ebbbb52d84d42b72b462cdf180ac964f98485c443ad"
     },
     {
       "file": "overlay-13.png",
-      "sha256": "469076427796841d1fd315464fa2ad5407a5fc825d9e13f4f6bedab16483781b"
+      "sha256": "6bd067c8d6882fa17864f297fb161bdda0379104fe3ff348b7d8560e03afb135"
     },
     {
       "file": "emissive.png",
-      "sha256": "f556842fad6783535be3a72968f8e47c933e1e1b3eeecedc64754e213a01ba59"
+      "sha256": "072508919aea2e4fbff35315fca1915005e24810cf533371bbfa27e2da7bb0ff"
+    },
+    {
+      "file": "mask.png",
+      "sha256": "740d9aa482880a082ef8e67af026d8fb16e53d38159fb40532f85d16fe860f00"
     },
     {
       "file": "shadow.png",
-      "sha256": "c647fb74ca36efaa5820c79415536545e36a2eb24158327e77b8d5cb4ecfed0f"
+      "sha256": "879d23f238ab4dca5a16efdc7ee8ccce308b4e7525def34027dea4ed4ddc9bd7"
     }
   ],
   "parameters": {
@@ -101,20 +105,20 @@
       "fill": {
         "angleDeg": 12.0,
         "color": [
-          0.55,
-          0.68,
+          0.7,
+          0.78,
           1.0
         ],
-        "energy": 2.6
+        "energy": 3.6
       },
       "key": {
         "angleDeg": 2.5,
         "color": [
-          0.86,
-          0.92,
-          1.0
+          0.93,
+          0.95,
+          0.98
         ],
-        "energy": 3.4
+        "energy": 1.25
       },
       "rim": {
         "angleDeg": 4.0,
@@ -123,11 +127,11 @@
           0.88,
           1.0
         ],
-        "energy": 1.4
+        "energy": 1.0
       }
     },
     "parts": {
-      "base": 89,
+      "base": 105,
       "moving": 20
     },
     "ppu": 128.0,
@@ -151,7 +155,7 @@
       512
     ],
     "renderScript": "art-source/f007/prototype/B/miner/miner_render.py",
-    "renderScriptSha256": "df1af49c72f2ca161ca3595451f4599671a6e0ca02357c29655f2010a430ea44",
+    "renderScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
@@ -159,18 +163,18 @@
     "seed": 0,
     "threads": "auto",
     "triangles": {
-      "base": 7034,
+      "base": 7898,
       "moving": 3342
     },
     "viewTransform": "Standard",
     "world": {
       "color": [
-        0.34,
-        0.4,
-        0.52,
+        0.48,
+        0.49,
+        0.5,
         1.0
       ],
-      "strength": 3.2
+      "strength": 0.85
     }
   },
   "tools": {
