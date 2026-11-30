@@ -42,3 +42,21 @@ The adjustment is exactly the answers above, folded into each brief's open-quest
 - T617 (A first machine, #815) and T621 (B first machine, #816) are free to start once this record and the brief edits are merged.
 - T625 (C1 spike, #817) includes the lit-floor variant (Q9). C machine art still waits for T643.
 - No ranking was made. All three directions remain in M2 (OD7-2).
+
+## Checkpoint 3 (T643): the C1 gate
+
+- **Date**: 2026-11-30
+- **Owner**: project owner, answering in a Claude Code session (structured questions in the parent orchestrator session, Opus)
+- **Base**: `origin/main` db81e116 (T625 merged through PR #862, QA PASS on 405abfc0, Software Architect review APPROVE)
+- **Input reviewed**: [C-spike.md](directions/C-spike.md). The spike's own conclusion is "nothing in the spike stops C". The pipeline is isolated from release, the sorting order holds with overhang, and the Pixel gate is met for the unlit and lit floor in a one-machine scene.
+
+| # | Question (short form) | Owner's answer (verbatim) | Effect |
+|---|---|---|---|
+| G1 | Continue, adjust or stop Direction C? | "Continue" | C proceeds to its first machine (T626) with the "T626 must own" list in C-spike.md §7. OD7-2 parity stands. |
+| G2 | Which floor should T626 build: unlit (brief default) or lit (+0.62 ms in the spike; roughly +1.6 ms for the full factory, unmeasured; Forward gives each floor chunk its 4 strongest lamps)? | "Lit floor" | **T626 builds the lit floor.** It designs the floor chunking and the lamp allocation per chunk, and measures the whole-world cost. This replaces checkpoint 1 answer Q9's "unlit stays the default". |
+| G3 | Multi-row pieces such as the stage-3 gantry: meshes, or 2D cut into per-row sprite slices? | first answer: "Das was empfohlen ist" ("the recommended one"). The spike document no longer recommends either option, so the parent asked again and recommended mesh. Answer: "Mesh if multi-row (Recommended)" | **Multi-row pieces such as the gantry are meshes** with row-consistent depth. Single-row pieces stay 2D. This narrows checkpoint 1 answer Q8 ("Meshes where needed"). |
+
+### Consequences
+
+- T626 (C first machine) may start; it needs T613 (merged) and the `unity` and `gpu` leases. C may join checkpoint 2 (T642) later than A and B.
+- No ranking was made. All three directions remain in M2.

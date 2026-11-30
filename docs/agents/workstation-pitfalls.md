@@ -80,6 +80,9 @@ Read it before working in the shared main checkout, running Unity tests or build
   Re-capture in a separate Unity session with a shuffled order that also puts the small-resolution cell first. Compare PNG, mask and layout bytes.
 - **Record host load as a PF-9 deviation.** Name what ran during the timed window (Riot, Steam, Battle.net, Docker, Chrome, other agent sessions) in the measurement record, with approximate load.
 
+- **`yield return new WaitForEndOfFrame()` never resumes in this project's batch Play Mode runner.** In F007 T625 (2026-11-30) a test that waited on it hung for 15 minutes with a busy main thread and no log output. In batch Play Mode tests, wait with a few `yield return null` before `ReadPixels` or render-texture reads instead.
+- **Dev-only scenes built from the editor need the dev define in the editor domain.** `extraScriptingDefines` compiles `IdleFactory.DevTools` into the player, but the scene is serialized from the editor domain. If the editor domain lacks `IDLEFACTORY_DEV`, a DevTools MonoBehaviour in the scene becomes a "referenced script is missing" component on the device (F007 T625 finding F9). Check that the DevTools type resolves in the editor before such a build; never commit a temporary `Assets/csc.rsp`.
+
 ## Art tooling
 
 - **The Blender MCP bridge does not run by default.** It answers on `127.0.0.1:9876` only while the Blender GUI is open with the MCP add-on's Auto Start (F004 batch 11, T470). Hold the `gpu` lease, start `blender.exe` from a directory outside the repository, check the bridge with one read-only call such as `get_blendfile_summary_path_info`, and close that Blender instance when the interactive step ends. The final committed render still runs headless.
