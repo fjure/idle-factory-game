@@ -349,7 +349,13 @@
     "shadow",
     "emissiveMask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "34b7c09fb99aafa9bc109c455c6ae65a0d2efdff",
+    "date": "2026-11-30",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (round 1 on 0de7c2ba, round 2 re-review of commit 34b7c09f); notes N1 thin seam/ring margins, N2 lamp glow to check at phone fit-all scale",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned in the render script to neutral-cool colours (brief section 2, light retune)",
