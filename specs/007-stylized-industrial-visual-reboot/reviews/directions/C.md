@@ -374,3 +374,11 @@ Recorded verbatim in [owner-checkpoints.md](../owner-checkpoints.md). Verdict: "
 3. Environment: gantry frame and tall tanks are **meshes only where they must interleave with machines**. The C1 spike's sorting result decides which ones.
 4. Floor: unlit stays the default, and **the C1 spike (T625) also measures a lit-floor variant**. Its result is reported for T643.
 5. Clay-frame tag: it is extended to all directions' decision records (A and B as well as C).
+
+### 18.2 Owner decisions at the C1 gate (T643, 2026-11-30)
+
+Recorded verbatim in [owner-checkpoints.md](../owner-checkpoints.md). These answers now govern this brief and supersede 18.1 where they differ.
+
+1. C continues (decision "Continue"). T626 takes over the "T626 must own" list in [C-spike.md](C-spike.md) §7.
+2. Floor: **lit floor** (answer "Lit floor"). This replaces 18.1 item 4. T626 designs the floor chunking and the lamp allocation per chunk within Forward's limit of 4 lights per renderer, and measures the whole-world cost.
+3. Multi-row pieces such as the stage-3 gantry are **meshes** with row-consistent depth (answer "Mesh if multi-row (Recommended)"). Single-row pieces stay 2D. This refines 18.1 item 3.
