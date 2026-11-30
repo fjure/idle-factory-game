@@ -63,6 +63,15 @@ namespace IdleFactory.Editor.Art
         public const string ArtRoot = "Assets/IdleFactory/Art/F007";
         public const string PrototypeRoot = ArtRoot + "/Prototype";
 
+        /// <summary>
+        /// The look-independent indicator glyphs (T611, R10) live beside the looks, in <c>Prototype/Indicators/</c>. They are authored at their final size on a
+        /// 24 px per unit scale (a 26 px plate is 26/24 world units under every look), so they import at <see cref="IndicatorPpu"/> and not at the look's PPU.
+        /// </summary>
+        public const string IndicatorRoot = PrototypeRoot + "/Indicators";
+
+        /// <summary>Art pixels per world unit of the indicator glyphs (<c>IndicatorGlyphs.PlateSizePixels</c> pixels span 26/24 world units).</summary>
+        public const int IndicatorPpu = 24;
+
         /// <summary>Filename markers: the shadow pass is a single-channel mask, the normal pass is data.</summary>
         public const string ShadowMarker = ".shadow.";
         public const string NormalMarker = ".normal.";
@@ -106,6 +115,35 @@ namespace IdleFactory.Editor.Art
             return slash > 0 && Enum.TryParse(rest.Substring(0, slash), false, out look) && Enum.IsDefined(typeof(F007Look), look);
         }
 
+        /// <summary>True for a PNG under <see cref="IndicatorRoot"/>.</summary>
+        public static bool IsIndicatorPath(string assetPath) =>
+            IsGovernedPath(assetPath) && assetPath.StartsWith(IndicatorRoot + "/", StringComparison.Ordinal);
+
+        /// <summary>The import rules of the indicator glyphs: point filter, no mips, uncompressed RGBA32 on both platforms, full rect (a pixel-exact plate).</summary>
+        public static F007LookImport IndicatorImport() =>
+            new F007LookImport(IndicatorPpu, FilterMode.Point, 0, false, TextureImporterFormat.RGBA32, TextureImporterFormat.RGBA32);
+
+        /// <summary>
+        /// The sibling manifest files that may carry the pivot of a PNG, most specific first: <c>&lt;stem&gt;.manifest.json</c>, then, for a frame
+        /// <c>&lt;asset&gt;_NN.png</c> of an animation, <c>&lt;asset&gt;.manifest.json</c> (one manifest row per frame set; all its frames share the pivot).
+        /// </summary>
+        public static System.Collections.Generic.List<string> ManifestCandidates(string assetPath)
+        {
+            var result = new System.Collections.Generic.List<string>();
+            var folder = Path.GetDirectoryName(assetPath) ?? string.Empty;
+            var name = Path.GetFileName(assetPath);
+            var dot = name.IndexOf('.');
+            var stem = dot > 0 ? name.Substring(0, dot) : name;
+            result.Add(Path.Combine(folder, stem + ".manifest.json").Replace('\\', '/'));
+            var underscore = stem.LastIndexOf('_');
+            if (underscore > 0 && underscore < stem.Length - 1 && int.TryParse(stem.Substring(underscore + 1), out _))
+            {
+                result.Add(Path.Combine(folder, stem.Substring(0, underscore) + ".manifest.json").Replace('\\', '/'));
+            }
+
+            return result;
+        }
+
         public static bool IsShadowPass(string assetPath) => assetPath.IndexOf(ShadowMarker, StringComparison.OrdinalIgnoreCase) >= 0;
 
         public static bool IsNormalPass(string assetPath) => assetPath.IndexOf(NormalMarker, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -136,9 +174,12 @@ namespace IdleFactory.Editor.Art
         }
 
         /// <summary>Writes the look's rules into an importer. The caller decides whether the path is governed.</summary>
-        public static void Apply(TextureImporter importer, F007Look look, string assetPath, Vector2? pivot)
+        public static void Apply(TextureImporter importer, F007Look look, string assetPath, Vector2? pivot) =>
+            Apply(importer, For(look), assetPath, pivot);
+
+        /// <summary>Writes explicit rules (a look's, or <see cref="IndicatorImport"/>) into an importer.</summary>
+        public static void Apply(TextureImporter importer, F007LookImport rules, string assetPath, Vector2? pivot)
         {
-            var rules = For(look);
             var shadow = IsShadowPass(assetPath);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -156,7 +197,7 @@ namespace IdleFactory.Editor.Art
 
             var android = shadow ? TextureImporterFormat.Alpha8 : rules.AndroidFormat;
             var windows = shadow ? TextureImporterFormat.Alpha8 : rules.WindowsFormat;
-            var compressed = !shadow && look != F007Look.A;
+            var compressed = !shadow && rules.AndroidFormat != TextureImporterFormat.RGBA32;
             importer.textureCompression = compressed ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
             SetPlatform(importer, "Android", android, compressed);
             SetPlatform(importer, "Standalone", windows, compressed);
@@ -361,7 +402,7 @@ namespace IdleFactory.Editor.Art
     public sealed class F007SpriteImportPostprocessor : AssetPostprocessor
     {
         /// <summary>Raise on every rule change so Unity re-imports every governed PNG.</summary>
-        public const uint PostprocessorVersion = 1;
+        public const uint PostprocessorVersion = 2;
 
         public override uint GetVersion() => PostprocessorVersion;
 
@@ -372,6 +413,13 @@ namespace IdleFactory.Editor.Art
                 return;
             }
 
+            if (F007ImportRules.IsIndicatorPath(assetPath))
+            {
+                // T617: the look-independent glyph family (centre pivot, 24 px per unit).
+                F007ImportRules.Apply((TextureImporter)assetImporter, F007ImportRules.IndicatorImport(), assetPath, new Vector2(0.5f, 0.5f));
+                return;
+            }
+
             if (!F007ImportRules.TryGetLook(assetPath, out var look))
             {
                 Debug.LogWarning("F007 import skipped " + assetPath + ": the PNG is not inside a look folder " + F007ImportRules.PrototypeRoot + "/<A|B|C>/.");
@@ -379,13 +427,13 @@ namespace IdleFactory.Editor.Art
             }
 
             Vector2? pivot = null;
-            var stem = Path.GetFileName(assetPath);
-            var dot = stem.IndexOf('.');
-            var manifest = Path.Combine(Path.GetDirectoryName(assetPath) ?? string.Empty, (dot > 0 ? stem.Substring(0, dot) : stem) + ".manifest.json");
-            context.DependsOnSourceAsset(manifest.Replace('\\', '/'));
-            if (File.Exists(manifest) && F007ImportRules.TryReadPivot(File.ReadAllText(manifest), out var read))
+            foreach (var manifest in F007ImportRules.ManifestCandidates(assetPath))
             {
-                pivot = read;
+                context.DependsOnSourceAsset(manifest);
+                if (pivot == null && File.Exists(manifest) && F007ImportRules.TryReadPivot(File.ReadAllText(manifest), out var read))
+                {
+                    pivot = read;
+                }
             }
 
             F007ImportRules.Apply((TextureImporter)assetImporter, look, assetPath, pivot);

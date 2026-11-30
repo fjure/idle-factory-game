@@ -1,0 +1,180 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 draft brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1)"
+  },
+  "assetId": "f007-a-miner",
+  "briefVersion": "F007-A prototype brief (T616) + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render, no candidates, no seed",
+  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. Decisions: (1) boom reads small beside the hull at the 160 px canvas: model flaw (proportion), not a render flaw; (2) the amber falloff reads as a bloom blob around the lamp head: render flaw (falloff radius), tuned by FALLOFF_RADII in pixel_a.py.",
+  "decisions": [
+    "Heights: the hull and left half stay under 44 px above the pivot because the marker keep-out (screen x -33..+13 px, 45..67 px above the pivot) is derived from the F006 marker boxes at D48; the tall cab and stack stand at screen x >= 14. This is lower than the brief's planning figure of about 56 px at the rear on the left half (brief section 7 and section 9 conflict; section 9 keep-out wins).",
+    "Dither: not applied to the Miner (brief section 4: no dither on a frame that animates, none on a machine's detail area)."
+  ],
+  "generatedTextures": [],
+  "license": "authored: project-owned procedural model and scripts, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_00.png",
+      "sha256": "e5b16ec9aaaf8592de336cb0126c0f630ca53659cb8607815923700c4175b958"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_01.png",
+      "sha256": "f8a2b47cd1c56ae75c53c452c55a258288b15e5a518b17e92e7727699f6a3386"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_02.png",
+      "sha256": "ac504ec2edd4df86a534b5980e0e2ec6e272daad6460519abb843d017bc22f42"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_03.png",
+      "sha256": "c45098a77209ecc7b98903a8b3d8808d3b7f49695762c0d4f40c8d1b97a94ec1"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_04.png",
+      "sha256": "806ff65a79c5ab58187a2dc052aae5c37b42823576bfee4b9b6fe00542a423ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_05.png",
+      "sha256": "a80249cd44dccf7747a33f537d2c7fd4b5840df3a8107f18a08720f25995c910"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_06.png",
+      "sha256": "2a672971f6d784cd1186e92b5111e5f52e3204fea4c34faa2d5a84f5f79e442a"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-run_07.png",
+      "sha256": "0d1a72db7bee74697797594b09502dab7be39334b88dced8eefabb0fe7343258"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pixel/f007-a-miner-still_00.png",
+      "sha256": "2916b3a5f4cf9814d465e8d04b058df48448027e463e7fb50633d6699eeadbb9"
+    }
+  ],
+  "parameters": {
+    "canvas": [
+      160,
+      128
+    ],
+    "denoiser": false,
+    "density": "D48 (48 art px per cell)",
+    "engine": "CYCLES/CPU",
+    "extension": [
+      0.0,
+      0.0,
+      0.08,
+      0.16,
+      0.16,
+      0.1,
+      0.04,
+      0.0,
+      0.0
+    ],
+    "fluteStepDeg": 11.25,
+    "fps": 8,
+    "frames": 8,
+    "materials": "emission, exact palette colours",
+    "orthoScale": 5.33333,
+    "palette": "art-source/f007/prototype/A/palette-f007-a.json (56 of 96 colours; 18 used in frame 0)",
+    "pivotFromBottomPx": [
+      80,
+      30
+    ],
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": 512,
+    "renderPxPerWorldUnit": 96.0,
+    "renderScript": "art-source/f007/prototype/A/miner/miner_render.py",
+    "renderScriptSha256": "2a41db065e7b0af28dfbe5d89cdc9b12693568a2f454723f5d28d8d9c0c88e1c",
+    "rigFile": "rig-v2.blend",
+    "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "rigVersion": "rig-v2",
+    "samples": 16,
+    "seed": null,
+    "stillFrame": "lamps off, boom home, flutes at phase 0",
+    "supersample": 2,
+    "threads": "auto"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "pixel",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "crop 160 x 128 around the projected origin (pivot 80, 30 from the bottom), reduce by 2 (majority vote)",
+      "quantise to the A palette (exact: the renderer emits palette colours)",
+      "lamp falloff: baked amber steps amber_0..2 within 3.5 px of lit_0/lit_1",
+      "lit rim: lightest ramp tone on the lit-side silhouette edge (no ink)",
+      "selective outline: ink_0 on the shadow side; all sides on moving parts (boom, joints, drill)",
+      "ordered dither: not applied (every frame animates; no flat area of 24 x 24 px, brief section 4)"
+    ]
+  },
+  "producedBy": "Asset Artist, MAQA T617 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty (emission, exact palette colours)",
+    "moving-part mask"
+  ],
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
+    "sha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "version": "rig-v2"
+  },
+  "route": "blender",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/miner/miner_render.py",
+      "sha256": "2a41db065e7b0af28dfbe5d89cdc9b12693568a2f454723f5d28d8d9c0c88e1c"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/pipeline_miner.py",
+      "sha256": "48c8a08173cdc343c2cf0884cc3fa579cfc83c1691d10b9a6349740f7caad850"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "18c2ea5904d102ad863b8e4c6ab3bd580d0a5644a6bd69ba6ddd0772fa69b6b6"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
+      "sha256": "254a89a8a9b3009f0368bb3d98662e7f51e507215b265adaf4edcc565036c16b"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.pixel_a",
+      "version": "t617-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

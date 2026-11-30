@@ -1,0 +1,195 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-miner-run",
+      "canvas": [
+        160,
+        128
+      ],
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-miner-run_00.png",
+          "sha256": "e5b16ec9aaaf8592de336cb0126c0f630ca53659cb8607815923700c4175b958"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_01.png",
+          "sha256": "f8a2b47cd1c56ae75c53c452c55a258288b15e5a518b17e92e7727699f6a3386"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_02.png",
+          "sha256": "ac504ec2edd4df86a534b5980e0e2ec6e272daad6460519abb843d017bc22f42"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_03.png",
+          "sha256": "c45098a77209ecc7b98903a8b3d8808d3b7f49695762c0d4f40c8d1b97a94ec1"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_04.png",
+          "sha256": "806ff65a79c5ab58187a2dc052aae5c37b42823576bfee4b9b6fe00542a423ab"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_05.png",
+          "sha256": "a80249cd44dccf7747a33f537d2c7fd4b5840df3a8107f18a08720f25995c910"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_06.png",
+          "sha256": "2a672971f6d784cd1186e92b5111e5f52e3204fea4c34faa2d5a84f5f79e442a"
+        },
+        {
+          "file": "pixel/f007-a-miner-run_07.png",
+          "sha256": "0d1a72db7bee74697797594b09502dab7be39334b88dced8eefabb0fe7343258"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F003-MACHINE-MINER",
+      "look": "F007-A",
+      "machineDefinitionId": "miner",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        44,
+        74
+      ]
+    },
+    {
+      "assetId": "f007-a-miner-still",
+      "canvas": [
+        160,
+        128
+      ],
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-miner-still_00.png",
+          "sha256": "2916b3a5f4cf9814d465e8d04b058df48448027e463e7fb50633d6699eeadbb9"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-MINER-STILL",
+      "look": "F007-A",
+      "machineDefinitionId": "miner",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        44,
+        74
+      ]
+    }
+  ],
+  "family": "f007-a-machines",
+  "pagePlan": {
+    "contentSize": [
+      488,
+      392
+    ],
+    "contentSizedBytes": 765184,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      160,
+      128
+    ],
+    "frames": 9,
+    "grid": [
+      3,
+      3
+    ],
+    "note": "one machine per page: 8 run frames plus the lamps-off still in the 9th slot (brief section 6)",
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1,
+  "textureMemory": {
+    "budgetBytes": 16777216,
+    "budgetBytesDecimal": 16000000,
+    "minerContentSizedBytes": 765184,
+    "minerContentSizedMiB": 0.73,
+    "minerPageBytes": 1048576,
+    "minerPageMiB": 1.0,
+    "minerShareOfBudget": 0.0625,
+    "plannedScopeLeveredContentSizedMiB": 6.7,
+    "plannedScopeLeveredMiB": 9.0,
+    "plannedScopeUnleveredMiB": 10.0,
+    "plannedScopeWithinBudget": true,
+    "scopeNote": "Miner family as built (1 page) and the brief's A scope as planned (10 pages), derived; H until the M2 Android build report"
+  }
+}
