@@ -1,0 +1,24 @@
+﻿run01-2d-unlit start: epoch=1796031892 battery=49% ac=false thermal_status=0 skin=26.451668 gpu_hz=460000000 saver=0 render_hz=60.000004
+run01-2d-unlit launch: TotalTime: 388 WaitTime: 389
+run01-2d-unlit end: epoch=1796031984 battery=48% ac=false thermal_status=0 skin=26.806965 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | pid=26817
+run02-uni-b-unlit start: epoch=1796032112 battery=48% ac=false thermal_status=0 skin=26.642868 gpu_hz=460000000 saver=0 render_hz=60.000004
+run02-uni-b-unlit launch: TotalTime: 201 WaitTime: 202
+run02-uni-b-unlit end: epoch=1796032204 battery=48% ac=false thermal_status=0 skin=26.79873 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.2 | pid=28263
+run03-uni-b-lit start: epoch=1796032331 battery=48% ac=false thermal_status=0 skin=26.286688 gpu_hz=460000000 saver=0 render_hz=60.000004
+run03-uni-b-lit launch: TotalTime: 427 WaitTime: 428
+run03-uni-b-lit end: epoch=1796032423 battery=48% ac=false thermal_status=0 skin=26.789888 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.2 | pid=29594
+run04-uni-a-unlit start: epoch=1796032549 battery=47% ac=false thermal_status=0 skin=27.349846 gpu_hz=460000000 saver=0 render_hz=60.000004
+run04-uni-a-unlit launch: TotalTime: 264 WaitTime: 266
+run04-uni-a-unlit end: epoch=1796032641 battery=47% ac=false thermal_status=0 skin=27.767181 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | pid=30759
+run05-2d-unlit start: epoch=1796032768 battery=47% ac=false thermal_status=0 skin=28.1895 gpu_hz=460000000 saver=0 render_hz=60.000004
+run05-2d-unlit launch: TotalTime: 210 WaitTime: 212
+run05-2d-unlit end: epoch=1796032860 battery=47% ac=false thermal_status=0 skin=28.861084 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | pid=31926
+run06-uni-b-unlit start: epoch=1796032987 battery=47% ac=false thermal_status=0 skin=29.367386 gpu_hz=460000000 saver=0 render_hz=60.000004
+run06-uni-b-unlit launch: TotalTime: 195 WaitTime: 197
+run06-uni-b-unlit end: epoch=1796033079 battery=47% ac=false thermal_status=0 skin=29.659653 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.1 | pid=523
+run07-uni-b-lit start: epoch=1796033206 battery=46% ac=false thermal_status=0 skin=29.723375 gpu_hz=460000000 saver=0 render_hz=60.000004
+run07-uni-b-lit launch: TotalTime: 222 WaitTime: 223
+run07-uni-b-lit end: epoch=1796033298 battery=46% ac=false thermal_status=0 skin=29.939754 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.2 | pid=2894
+run08-uni-a-unlit start: epoch=1796033425 battery=46% ac=false thermal_status=0 skin=28.66847 gpu_hz=460000000 saver=0 render_hz=60.000004
+run08-uni-a-unlit launch: TotalTime: 382 WaitTime: 383
+run08-uni-a-unlit end: epoch=1796033518 battery=46% ac=false thermal_status=0 skin=29.161926 gpu_hz=460000000 saver=0 render_hz=60.000004 | timestats_window_s=58.3 | pid=4560

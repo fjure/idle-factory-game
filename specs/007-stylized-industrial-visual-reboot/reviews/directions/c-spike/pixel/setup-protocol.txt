@@ -1,0 +1,3 @@
+﻿apk=test-results/android/f007-c1/F007CSpike-gles3-dev.apk sha256=BC3382AACF63F67875A5B05670C0AF500E8746940283721E9873ED5958AF7EC8 bytes=46593355
+package=com.DefaultCompany.idlefactorygame.c1spike uid=
+done; decode each trace: python -I scripts/f007-t604/pftrace-gpu.py <OutDir>/<run>.pftrace --uid 

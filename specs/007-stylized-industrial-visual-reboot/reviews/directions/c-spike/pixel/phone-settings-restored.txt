@@ -1,0 +1,7 @@
+global low_power=0
+system screen_brightness=3
+system screen_brightness_mode=1
+system peak_refresh_rate=null
+system min_refresh_rate=null
+global stay_on_while_plugged_in=0
+system screen_off_timeout=120000

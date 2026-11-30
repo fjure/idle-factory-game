@@ -1,0 +1,3 @@
+INFO   shader variants 708 from 80 shaders (GLES3x=356, Vulkan=352); budget 490
+INFO   backup manifest source: APK merged manifest (aapt2)
+check-release-build: PASS, 0 findings

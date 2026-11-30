@@ -1,0 +1,2 @@
+INFO   shader variants 658 from 79 shaders (D3D11=329, D3D12=329); budget 490
+check-release-build: PASS, 0 findings

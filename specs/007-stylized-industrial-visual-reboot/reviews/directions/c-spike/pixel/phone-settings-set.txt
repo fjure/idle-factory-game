@@ -1,0 +1,5 @@
+global low_power=0
+system screen_brightness=128
+system screen_brightness_mode=0
+system peak_refresh_rate=60.0
+system min_refresh_rate=60.0
