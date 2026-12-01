@@ -96,8 +96,8 @@ def run(params_path: Path, out_dir: Path, exe: str | None = None) -> int:
     write_report(str(out_dir / (asset_id + ".check-report.json")), report)
     if report["passed"]:
         row = mesh_manifest_row(params, summary, sidecar, glb.name, prov_name)
-        (out_dir / (asset_id + ".mesh-manifest.json")).write_text(json.dumps(row, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        (out_dir / prov_name).write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (out_dir / (asset_id + ".mesh-manifest.json")).write_text(json.dumps(row, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        (out_dir / prov_name).write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     sys.stdout.write("mesh-export %s: %s\n" % (asset_id, "all checks pass" if report["passed"] else "FAILING (manifest blocked)"))
     return 0 if report["passed"] else 1
 
