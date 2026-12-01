@@ -153,6 +153,31 @@ namespace IdleFactory.Tests.PlayMode.F007
             return union == 0 ? 1f : inter / (float)union;
         }
 
+        /// <summary>T648: distinct 8-bit luma levels and the 10th-to-90th percentile spread over the mask pixels whose four neighbours are also in the mask (edges eroded).</summary>
+        private static (int Interior, int Levels, int Spread) ClayShading(Color32[] pixels, bool[] mask)
+        {
+            var lumas = new List<int>();
+            for (var y = 1; y < Height - 1; y++)
+            {
+                for (var x = 1; x < Width - 1; x++)
+                {
+                    var i = y * Width + x;
+                    if (mask[i] && mask[i - 1] && mask[i + 1] && mask[i - Width] && mask[i + Width])
+                    {
+                        lumas.Add(Mathf.RoundToInt(0.2126f * pixels[i].r + 0.7152f * pixels[i].g + 0.0722f * pixels[i].b));
+                    }
+                }
+            }
+
+            if (lumas.Count == 0)
+            {
+                return (0, 0, 0);
+            }
+
+            lumas.Sort();
+            return (lumas.Count, lumas.Distinct().Count(), lumas[(lumas.Count - 1) * 9 / 10] - lumas[(lumas.Count - 1) / 10]);
+        }
+
         private static float LinearY(Color32 c)
         {
             float L(byte v)
@@ -225,8 +250,14 @@ namespace IdleFactory.Tests.PlayMode.F007
             var meshPixels = toon.Where(c => !IsKey(c)).ToArray();
             Assert.That(meshPixels.Select(c => (c.r << 16) | (c.g << 8) | c.b).Distinct().Count(), Is.GreaterThanOrEqualTo(12), "swatches times bands: more than a flat grey");
             Assert.That(meshPixels.Min(LinearY), Is.GreaterThanOrEqualTo(0.040f), "the shade band never goes below the cool floor of Y 0.045 (WB 14), with a rounding margin");
-            var clayColours = clayFrame.Where(c => !IsKey(c)).Select(c => (c.r << 16) | (c.g << 8) | c.b).Distinct().Count();
-            Assert.That(clayColours, Is.EqualTo(1), "the clay frame is one flat colour: no ramp, no rim, no emissive, no lamps, no shadow");
+            // T648 (checkpoint-2 finding 1): the clay frame is neutral lit clay (key plus ambient, no ramp, rim, emissive, lamps or shadow), not one flat value.
+            var clayMesh = clayFrame.Where(c => !IsKey(c)).ToArray();
+            Assert.That(clayMesh.All(c => Mathf.Abs(c.r - c.g) <= 2 && Mathf.Abs(c.g - c.b) <= 2), Is.True, "the clay is neutral grey: no hue from the key, the ambient or a swatch");
+            var (interior, levels, spread) = ClayShading(clayFrame, clayMask);
+            var shading = interior + " px, " + levels + " luma levels, p10-p90 spread " + spread;
+            Assert.That(interior, Is.GreaterThan(200), "the clay mesh has an interior to judge (" + shading + ")");
+            Assert.That(levels, Is.GreaterThanOrEqualTo(8), "the clay frame is shaded, not one flat value (" + shading + ")");
+            Assert.That(spread, Is.GreaterThanOrEqualTo(20), "the key and the ambient separate light and shade on the clay (" + shading + ")");
         }
 
         [UnityTest]
