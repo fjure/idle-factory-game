@@ -161,6 +161,19 @@ def test_the_provenance_is_complete_names_the_brief_and_stays_unreviewed_until_a
         assert hashlib.sha256((REPO / src["path"]).read_bytes()).hexdigest() == src["sha256"], src["path"]
 
 
+def test_every_hashed_text_file_is_lf_and_every_writer_of_one_forces_lf():
+    # T649: git stores *.json and *.py with eol=lf; hashes of CRLF working-tree bytes fail on a fresh checkout.
+    prov = json.loads((MINER / "provenance.json").read_text(encoding="utf-8"))
+    for entry in prov["outputs"] + prov["sources"]:
+        if entry["path"].endswith((".json", ".py")):
+            assert b"\r\n" not in (REPO / entry["path"]).read_bytes(), entry["path"] + " has CRLF line endings; its recorded hash would not match git's LF blob"
+    writers = [REPO / "tools" / "art-pipeline" / "blender" / "export_mesh.py", REPO / "tools" / "art-pipeline" / "art_pipeline" / "mesh_export.py", MINER / "pipeline_miner.py", MINER / "miner_mesh_build.py"]
+    for path in writers:
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if ('"w"' in line and "open(" in line) or (".write_text(" in line and "json.dumps" in line):
+                assert 'newline="\\n"' in line, "%s:%d writes text without newline=\"\\n\"" % (path.name, number)
+
+
 def test_the_driver_carries_the_recorded_review_so_the_provenance_stays_regenerable():
     driver = (MINER / "pipeline_miner.py").read_text(encoding="utf-8")
     assert "REVIEWED_BY = {" in driver and '"reviewedBy": REVIEWED_BY,' in driver
