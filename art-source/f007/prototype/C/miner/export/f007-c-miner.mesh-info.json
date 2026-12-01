@@ -7,7 +7,7 @@
     },
     {
       "path": "f007-c-miner.fbx",
-      "sha256": "5badd107d1f16de41543ae90c773a0d1a543cfcd10072631f4b61ecd9c395e98"
+      "sha256": "e8cf8f38b5dc415e029e49a801c44a1fee854707bd611bf28143e05488287393"
     },
     {
       "path": "f007-c-miner.albedo.png",
@@ -33,10 +33,10 @@
   "parameters": {
     "builder": {
       "path": "art-source/f007/prototype/C/miner/miner_mesh_build.py",
-      "sha256": "354210177f6b6f52e9b9d181fb594d4de1760a1a4894972bcb9128a9f1a4133c"
+      "sha256": "d5b75266084ceb4ab67e4a15444387d4488f05988ec5b28d7e5ad8ff75bf2d98"
     },
     "exportScript": "tools/art-pipeline/blender/export_mesh.py",
-    "exportScriptSha256": "05290e5f20dee61dec821c8705283e266a86056db9cdfd53ee0fbc13c51f953e",
+    "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
