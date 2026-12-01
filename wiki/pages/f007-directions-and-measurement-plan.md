@@ -1,8 +1,8 @@
 ---
 title: F007 directions and measurement plan
 type: decision
-sources: [S064, S068, S069]
-updated: 2026-11-29
+sources: [S064, S068, S069, S070]
+updated: 2026-12-01
 ---
 
 # F007 directions and measurement plan (planned)
@@ -30,3 +30,5 @@ Capture matrix of 70 cells (5 class variants x 2 factory states x 7 look/geometr
 See [plan overview](./f007-plan-overview.md), [art production pipeline](./art-production-pipeline.md).
 
 Result 2026-11-29: the ASTC page-cap re-measure ran in T614; the 1 MiB cap stays because the probe could not reproduce the hang. See [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)
+
+Result 2026-12-01: batch 6 built the first machines (A, B, C) and recorded the checkpoint 1 and 3 answers; see [F007 batch 6](./f007-batch-6-first-machines.md). (S070)

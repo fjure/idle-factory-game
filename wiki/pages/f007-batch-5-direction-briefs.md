@@ -1,8 +1,8 @@
 ---
 title: F007 batch B5 direction briefs A, B and C
 type: decision
-sources: [S069]
-updated: 2026-11-29
+sources: [S069, S070]
+updated: 2026-12-01
 ---
 
 # F007 B5: prototype direction briefs (T616, T620, T624)
@@ -28,3 +28,5 @@ Each brief is under `reviews/directions/`. All memory figures are derived (H) un
 - GitHub's GraphQL secondary rate limit hit during closeout; REST `gh api` still worked. (S069)
 
 See [directions and measurement plan](./f007-directions-and-measurement-plan.md), [mood and rubric](./f007-batch-5-mood-and-rubric.md), [audit](./f007-batch-5-audit-and-review.md), [ASTC page cap](./f007-batch-4-pixel-baseline-and-astc-cap.md).
+
+Owner answers to the open questions (Q1-Q10) and the checkpoint 3 gate (G1-G3) are in [batch 6 first machines](./f007-batch-6-first-machines.md). (S070)
