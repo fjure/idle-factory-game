@@ -301,7 +301,7 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(counts["dirB-Waiting"], Is.GreaterThanOrEqualTo(counts["dirB-Running"]), "an indicator only adds pixels");
             Assert.That(counts["dirC-Waiting"], Is.GreaterThanOrEqualTo(counts["dirC-Running"] - 50), "C: an indicator adds pixels, and the lamp that goes out does not change the silhouette (the sample step allows a few pixels)");
 
-            // The clay frame of C (brief C section 7): the same mesh, pose, camera and scale in one flat grey (reduced motion, so the pose is frame 0).
+            // The clay frame of C (brief C section 7, amended by T648): the same mesh, pose, camera and scale in neutral lit clay (reduced motion, so the pose is frame 0).
             showcase.SelectDirection(2);
             showcase.SetState(MachineVisualState.Running);
             showcase.SetReducedMotion(true);
@@ -320,6 +320,30 @@ namespace IdleFactory.Tests.DevTools
             {
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(shots, "dirC-clay.png"), read.EncodeToPNG());
             }
+
+            // T648 (checkpoint-2 finding 1): the clay frame is lit clay, not a single-value silhouette. The machine mask is every pixel that changes when the mesh is
+            // hidden in the same pose, camera and scale; its interior (edges eroded, so anti-aliasing against the floor does not count) must show form shading.
+            foreach (var meshRenderer in showcase.MeshView.MeshRenderers)
+            {
+                meshRenderer.forceRenderingOff = true;
+            }
+
+            yield return null;
+            yield return null;
+            RenderTexture.active = target;
+            read.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            RenderTexture.active = previousTarget;
+            var withoutMesh = read.GetPixels32();
+            foreach (var meshRenderer in showcase.MeshView.MeshRenderers)
+            {
+                meshRenderer.forceRenderingOff = false;
+            }
+
+            var machineMask = clayPixels.Select((c, i) => Mathf.Abs(c.r - withoutMesh[i].r) + Mathf.Abs(c.g - withoutMesh[i].g) + Mathf.Abs(c.b - withoutMesh[i].b) > 6).ToArray();
+            var shading = ClayShading.Of(clayPixels, machineMask, width, height);
+            Assert.That(shading.Interior, Is.GreaterThan(200), "the clay mesh has an interior to judge (" + shading + ")");
+            Assert.That(shading.Levels, Is.GreaterThanOrEqualTo(ClayShading.MinimumLevels), "the clay frame is shaded, not one flat value (" + shading + ")");
+            Assert.That(shading.Spread, Is.GreaterThanOrEqualTo(ClayShading.MinimumSpread), "the key and the ambient separate light and shade on the clay (" + shading + ")");
 
             showcase.SetClay(false);
             showcase.SetReducedMotion(false);

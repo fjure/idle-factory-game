@@ -131,7 +131,8 @@ namespace IdleFactory.Tests.DevTools
             return count;
         }
 
-        private static bool IsClayGrey(Color32 c) => c.r >= 118 && c.r <= 138 && Mathf.Abs(c.r - c.g) <= 4 && Mathf.Abs(c.g - c.b) <= 4;
+        // T648: the clay is lit, so its value varies with the form; it stays neutral grey, while the floor, the plate and the vignette are cool-tinted.
+        private static bool IsClayGrey(Color32 c) => c.r >= 24 && c.r <= 250 && Mathf.Abs(c.r - c.g) <= 4 && Mathf.Abs(c.g - c.b) <= 4;
 
         // ---------------------------------------------------------------------------------------------- F1: the clay frame draws
 
