@@ -32,13 +32,50 @@ namespace IdleFactory.Tests.DevTools
         private const int Width = 540;
         private const int Height = 1205;
 
+        private AmbientMode ambientMode;
+        private Color ambientLight;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            ambientMode = RenderSettings.ambientMode;
+            ambientLight = RenderSettings.ambientLight;
+            yield return null;
+        }
+
+        // What the overlay tests rely on: the active scene is not the showcase (the dev overlay hides itself while F007FirstMachines is active, which left every overlay layout at zero size when these
+        // tests sorted first), the shipped pipeline is current and the ambient light is what it was. The showcase's OnDestroy restores the pipeline when the scene unloads.
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            // Leave an ordinary scene behind: the showcase's OnDestroy restores the pipeline and the ambient light.
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
+            yield return null;
+            RenderSettings.ambientMode = ambientMode;
+            RenderSettings.ambientLight = ambientLight;
             Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ZGuardAfterTheFixtureTestsTheStateOtherTestsRelyOnIsBackToItsDefault()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SetFixtureVariant(FloorVariant.DChunkedLit);
+            showcase.SelectDirection(2);
+            yield return null;
+            Assert.That(showcase.FixtureActive, Is.True);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            Assert.That(SceneManager.GetActiveScene().path, Does.Not.EndWith("F007FirstMachines.unity"), "the showcase is not left as the active scene");
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False);
+            Assert.That(UnityEditor.AssetDatabase.GetAssetPath(QualitySettings.renderPipeline), Is.EqualTo("Assets/IdleFactory/Rendering/IdleFactoryURP.asset"));
+            Assert.That(RenderSettings.ambientMode, Is.EqualTo(ambientMode));
+            Assert.That(Object.FindObjectsByType<MeshMachineView>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty, "no fixture machine survives the scene");
+            Assert.That(Object.FindObjectsByType<LampPool>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty);
+            Assert.That(Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(l => l.enabled), Is.Zero, "no light is left on");
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
 
         private static IEnumerator LoadShowcase()
