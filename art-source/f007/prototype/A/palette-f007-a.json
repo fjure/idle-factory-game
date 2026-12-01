@@ -12,7 +12,7 @@
     "derivedFromSha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00",
     "task": "T617"
   },
-  "note": "Prototype palette of direction A (not an Art Bible palette; ids and hex values are provisional, F007-AB v2.0 would assign them only if A is chosen). Keeps all 48 F004-palette 1.0.0 ids unchanged and adds the ramp tones the first machine (Miner) needs: steel +2 (6-tone ramp), copper +3 (6-tone ramp), amber lamp falloff +3. Smelter brick, Assembler teal, concrete, ground and sky tones of brief section 3 are added with their machines (planned total 79 of 96; this file holds 56).",
+  "note": "Prototype palette of direction A (not an Art Bible palette; ids and hex values are provisional, F007-AB v2.0 would assign them only if A is chosen). Keeps all 48 F004-palette 1.0.0 ids unchanged and adds the ramp tones the machines need: steel +2 (6-tone ramp) and copper +3 (6-tone ramp) for the Miner (T617), amber lamp falloff +3, and, with T618, brick for the Smelter (+6, 6-tone ramp), teal enamel for the Assembler (+3 around teal_0 and teal_1, 5-tone ramp) and concrete for the Depot (+5, 5-tone ramp). Ground, sky and mood tones of brief section 3 are added with the environment (planned total 79 of 96; this file holds 70).",
   "groups": [
     {
       "id": "ink",
@@ -350,6 +350,94 @@
         {
           "id": "amber_2",
           "hex": "#d99444",
+          "emissive": false
+        }
+      ]
+    },
+    {
+      "id": "ramp_brick",
+      "budget": 6,
+      "colors": [
+        {
+          "id": "brick_0",
+          "hex": "#4a2f2c",
+          "emissive": false
+        },
+        {
+          "id": "brick_m0",
+          "hex": "#5f3f3a",
+          "emissive": false
+        },
+        {
+          "id": "brick_1",
+          "hex": "#8a5f55",
+          "emissive": false
+        },
+        {
+          "id": "brick_m1",
+          "hex": "#a67b70",
+          "emissive": false
+        },
+        {
+          "id": "brick_2",
+          "hex": "#c49a8c",
+          "emissive": false
+        },
+        {
+          "id": "brick_3",
+          "hex": "#e0bcae",
+          "emissive": false
+        }
+      ]
+    },
+    {
+      "id": "ramp_teal",
+      "budget": 3,
+      "colors": [
+        {
+          "id": "teal_m0",
+          "hex": "#2f7274",
+          "emissive": false
+        },
+        {
+          "id": "teal_m1",
+          "hex": "#3f8f88",
+          "emissive": false
+        },
+        {
+          "id": "teal_m2",
+          "hex": "#59aea3",
+          "emissive": false
+        }
+      ]
+    },
+    {
+      "id": "ramp_concrete",
+      "budget": 5,
+      "colors": [
+        {
+          "id": "conc_0",
+          "hex": "#3d4452",
+          "emissive": false
+        },
+        {
+          "id": "conc_1",
+          "hex": "#6a7079",
+          "emissive": false
+        },
+        {
+          "id": "conc_2",
+          "hex": "#868b92",
+          "emissive": false
+        },
+        {
+          "id": "conc_3",
+          "hex": "#a6aaad",
+          "emissive": false
+        },
+        {
+          "id": "conc_4",
+          "hex": "#c2c5c6",
           "emissive": false
         }
       ]

@@ -736,5 +736,81 @@ namespace IdleFactory.Tests.DevTools
             var holder = Object.FindFirstObjectByType<LookProfileHolder>();
             Assert.That(holder.Profiles.Where(p => p != null).Select(p => p.Id), Does.Contain(LookProfile.PrototypeCId));
         }
+
+        [UnityTest]
+        public IEnumerator OnlyARunningMachineAnimatesAndEveryStoppedStateHoldsTheStillFrameForAAndB()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            foreach (var direction in new[] { 0, 1 })
+            {
+                showcase.SelectDirection(direction);
+                showcase.SetReducedMotion(false);
+                showcase.SetState(MachineVisualState.Running);
+                showcase.Tick(500L);
+                Assert.That(showcase.MachineView.BaseFrame + showcase.MachineView.OverlayFrame, Is.GreaterThan(0), "direction " + direction + ": a running machine animates");
+                foreach (var state in FirstMachineShowcaseModel.StateOrder.Where(s => s != MachineVisualState.Running))
+                {
+                    showcase.SetState(state);
+                    foreach (var ms in new[] { 500L, 625L, 875L, 2000L })
+                    {
+                        showcase.Tick(ms);
+                        Assert.That(showcase.MachineView.BaseFrame, Is.Zero, "direction " + direction + " " + state + " at " + ms + " ms: base holds frame 0");
+                        Assert.That(showcase.MachineView.OverlayFrame, Is.LessThanOrEqualTo(0), "direction " + direction + " " + state + " at " + ms + " ms: overlay holds frame 0");
+                    }
+                }
+
+                showcase.SetState(MachineVisualState.Running);
+                showcase.Tick(750L);
+                Assert.That(showcase.MachineView.BaseFrame + showcase.MachineView.OverlayFrame, Is.GreaterThan(0), "direction " + direction + ": running again animates");
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheShowcaseDrawsTheOtherAMachinesAndTheDepotFromTheProfileCatalogAndTheyHoldStillWhenStopped()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(0);
+            showcase.SetReducedMotion(false);
+            foreach (var key in new[]
+                     {
+                         "F003-MACHINE-SMELTER", "F003-MACHINE-PRESS", "F003-MACHINE-ASSEMBLER", "F007-A-MACHINE-MINER-S1", "F007-A-MACHINE-MINER-T1",
+                         "F006-DEPOT-S1-EMPTY", "F006-DEPOT-S1-LOW", "F006-DEPOT-S1-HIGH", "F006-DEPOT-S1-FULL",
+                     })
+            {
+                Assert.That(showcase.ShowMachine(LayeredMachineLayout.SingleKey("test", key)), Is.True, key);
+                Assert.That(showcase.MachineView.BaseRenderer.enabled && showcase.MachineView.BaseRenderer.sprite != null, Is.True, key);
+                showcase.SetState(MachineVisualState.Running);
+                showcase.Tick(500L);
+                var expected = showcase.MachineView.BaseFrameCount > 1 ? 4 : 0;
+                Assert.That(showcase.MachineView.BaseFrame, Is.EqualTo(expected), key + " running");
+                showcase.SetState(MachineVisualState.Waiting);
+                showcase.Tick(750L);
+                Assert.That(showcase.MachineView.BaseFrame, Is.Zero, key + " waiting holds frame 0");
+            }
+
+            Assert.That(showcase.ShowMachine(LayeredMachineLayout.SingleKey("test", "NO-SUCH-KEY")), Is.False, "an unknown key fails closed and keeps the first machine");
+            Assert.That(showcase.MachineView.IsConfigured, Is.True);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheUpgradeGlyphOfAIsDrawnAtTheFrontOfTheFootprintAtTheProfileAnchor()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(0);
+            showcase.SetState(MachineVisualState.Running);
+            showcase.ToggleUpgradeGlyph();
+            Assert.That(showcase.UpgradeGlyphVisible, Is.True);
+            var anchors = showcase.SelectedEntry.Profile.CueAnchors;
+            Assert.That(anchors.UpgradeGlyphOffset.x, Is.EqualTo(-8f / 24f).Within(1e-5f));
+            Assert.That(anchors.UpgradeGlyphOffset.y, Is.EqualTo(-7f / 24f).Within(1e-5f));
+            showcase.ToggleUpgradeGlyph();
+            yield return null;
+        }
     }
 }

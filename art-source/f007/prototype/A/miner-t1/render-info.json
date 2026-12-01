@@ -1,0 +1,95 @@
+{
+  "note": "renders at 512 px are not committed; they reproduce from the script",
+  "outputs": [
+    {
+      "beauty": "miner-t1-00.png",
+      "beautySha256": "30eea48fca591b705da5ae90ee2f7996924ca0d8f9a35a8fccce4138bb2d36a8",
+      "frame": 0,
+      "moving": "miner-t1-00.moving.png",
+      "movingSha256": "4647f2441b20a1de3f6e0a836b87b428864fac4186ca1209d06eefc013bacbf1"
+    },
+    {
+      "beauty": "miner-t1-01.png",
+      "beautySha256": "70346a5e59335d1dec6002f0bb207a448c1567c02759dce27b74688a14f73f6a",
+      "frame": 1,
+      "moving": "miner-t1-01.moving.png",
+      "movingSha256": "d903c99898b7884530c68bba7a7a0a8f81a50a96df4e9033d3c28d4ebd9b0bdb"
+    },
+    {
+      "beauty": "miner-t1-02.png",
+      "beautySha256": "1d3e352d04e8be55421263cf81f9f1e30d4699fd4b2d6e26390781a1701a5fa9",
+      "frame": 2,
+      "moving": "miner-t1-02.moving.png",
+      "movingSha256": "51ae83a4af3afc780e2c5de8340911dd3d7757a8525561c67c38ceef2fdf7638"
+    },
+    {
+      "beauty": "miner-t1-03.png",
+      "beautySha256": "1225051ddf26e7925e8d8ab9349062b5486150c80f4da36b0b7d46e904c73e1d",
+      "frame": 3,
+      "moving": "miner-t1-03.moving.png",
+      "movingSha256": "ff15c519c66cc1c1d2799e27e4b3f531774abdf86888412cda48fad46f66b88a"
+    },
+    {
+      "beauty": "miner-t1-04.png",
+      "beautySha256": "83c11b0b9d17183b6027cf6eefb3dd59d91ceb59e35c792e911237a598172331",
+      "frame": 4,
+      "moving": "miner-t1-04.moving.png",
+      "movingSha256": "d4784a70ea06ed7d06d1f21211a44d59f395098fe2fecce63fa76afbd07f8d6b"
+    },
+    {
+      "beauty": "miner-t1-05.png",
+      "beautySha256": "67f17ddcc738b69d57479f20a143e5f780d89e9432dbda1896afec2261543c6a",
+      "frame": 5,
+      "moving": "miner-t1-05.moving.png",
+      "movingSha256": "362de57aae36950320f4edb9bbfd57fb64a52fc0e58af7779b416df45560dc87"
+    },
+    {
+      "beauty": "miner-t1-06.png",
+      "beautySha256": "4fac02d9ad0c0b835bcc8175da3e2c5d01ba160c103dd4b08a72c99b73ef4ac0",
+      "frame": 6,
+      "moving": "miner-t1-06.moving.png",
+      "movingSha256": "cb9153e81142f14e1fe60e449fb86b2eb368108c623bd3bb8e6b353c7bd4830e"
+    },
+    {
+      "beauty": "miner-t1-07.png",
+      "beautySha256": "a4d2f029e1a6ee22b0313bcacbfe14e1febc3212386e6e0128986fe291edf510",
+      "frame": 7,
+      "moving": "miner-t1-07.moving.png",
+      "movingSha256": "966916933b59f883c80df581978c3a022cd6cc76ac464a4f2d86bdf04d290191"
+    },
+    {
+      "beauty": "miner-t1-08.png",
+      "beautySha256": "8c70a919bcd75465fa61ee170a308166a079c76ad456d5c35d6780f0a3d0de9c",
+      "frame": 8,
+      "moving": "miner-t1-08.moving.png",
+      "movingSha256": "4647f2441b20a1de3f6e0a836b87b428864fac4186ca1209d06eefc013bacbf1"
+    }
+  ],
+  "parameters": {
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "libraryScript": "art-source/f007/prototype/A/miner/miner_render.py",
+    "libraryScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
+    "machine": "miner-t1",
+    "materials": "emission, exact palette colours",
+    "orthoScale": 5.33333,
+    "projection": "isometric-2-1",
+    "renderPx": 512,
+    "renderPxPerWorldUnit": 96.0,
+    "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
+    "renderScriptSha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381",
+    "rigFile": "rig-v2.blend",
+    "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "rigVersion": "rig-v2",
+    "samples": 16,
+    "seed": 0,
+    "threads": "auto"
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

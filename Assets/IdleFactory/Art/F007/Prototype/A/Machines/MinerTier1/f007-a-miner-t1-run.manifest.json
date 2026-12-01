@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-miner-t1-run",
+    "key": "F007-A-MACHINE-MINER-T1",
+    "ppu": 48,
+    "fps": 8,
+    "canvas": [
+        160,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.234375
+    ]
+}

@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-press-run",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-press-run_00.png",
+          "sha256": "997382e715fc779826097bc900bc9248c07297943ede8f8781dcebde342a2762"
+        },
+        {
+          "file": "pixel/f007-a-press-run_01.png",
+          "sha256": "997382e715fc779826097bc900bc9248c07297943ede8f8781dcebde342a2762"
+        },
+        {
+          "file": "pixel/f007-a-press-run_02.png",
+          "sha256": "553b88308d749ae875924b29cc1e6b2869f05b9bf8ef7c3f9a1bde7ec2a10357"
+        },
+        {
+          "file": "pixel/f007-a-press-run_03.png",
+          "sha256": "a98034889630350e2cc74fd7aac80b133bf4ce7e60b160e4413b57845078ad2a"
+        },
+        {
+          "file": "pixel/f007-a-press-run_04.png",
+          "sha256": "518575b7510729bcef5e6c77cb05c240ad54eec61b74ecc3f068333d8878bb75"
+        },
+        {
+          "file": "pixel/f007-a-press-run_05.png",
+          "sha256": "1d3ab3d5a008065b9cd9ea954a7596e3838461d6ce32fd1e1fcd0b5f98442404"
+        },
+        {
+          "file": "pixel/f007-a-press-run_06.png",
+          "sha256": "81c7cb7f3dafbb98f0dc6e24213516bf419305f9612ec4d4dbf23d82917eec4d"
+        },
+        {
+          "file": "pixel/f007-a-press-run_07.png",
+          "sha256": "849c2d179d470e95128ace5fdcbb8f822c6a6b076c1a258076900a4e6f63aad2"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F003-MACHINE-PRESS",
+      "look": "F007-A",
+      "machineDefinitionId": "press",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    },
+    {
+      "assetId": "f007-a-press-still",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-press-still_00.png",
+          "sha256": "7b06f83b80ec8bd33d63dd32c1dd1641a8fa8464fc37f9b70a8f9ba4cc18c044"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-PRESS-STILL",
+      "look": "F007-A",
+      "machineDefinitionId": "press",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    }
+  ],
+  "family": "f007-a-press",
+  "pagePlan": {
+    "contentSize": [
+      488,
+      392
+    ],
+    "contentSizedBytes": 765184,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      160,
+      128
+    ],
+    "frames": 9,
+    "grid": [
+      3,
+      3
+    ],
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1
+}

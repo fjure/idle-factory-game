@@ -400,5 +400,68 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(allocations, Is.Zero, "resolution of a key allocates nothing in the steady state");
             Assert.That(found, Is.GreaterThan(0));
         }
+
+        private const string F007AAssetPath = "Assets/IdleFactory/Art/F007/Profiles/F007-A.asset";
+
+        // T618: every key of look A that a machine needs, written out here and not read from the integration code, so that a key dropped from the profile is a failing test.
+        private static readonly (string Key, int Frames, float Width, float Height, float PivotY)[] AMachineKeys =
+        {
+            ("F003-MACHINE-MINER", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-MINER-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F003-MACHINE-SMELTER", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-SMELTER-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F003-MACHINE-PRESS", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-PRESS-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F003-MACHINE-ASSEMBLER", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-ASSEMBLER-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-MINER-S1", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-MINER-S1-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-MINER-T1", 8, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F007-A-MACHINE-MINER-T1-STILL", 1, 160f / 48f, 128f / 48f, 30f / 128f),
+            ("F006-DEPOT-S1-EMPTY", 1, 224f / 48f, 160f / 48f, 48f / 160f),
+            ("F006-DEPOT-S1-LOW", 1, 224f / 48f, 160f / 48f, 48f / 160f),
+            ("F006-DEPOT-S1-HIGH", 1, 224f / 48f, 160f / 48f, 48f / 160f),
+            ("F006-DEPOT-S1-FULL", 1, 224f / 48f, 160f / 48f, 48f / 160f),
+        };
+
+        [Test]
+        public void TheAProfileCoversEveryAMachineKeyAndTheDepotFillStatesAndResolvesThemFailClosed()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<LookProfile>(F007AAssetPath);
+            Assert.That(profile, Is.Not.Null, F007AAssetPath);
+            var source = new FakeLookProfileSource().Hold(profile);
+            source.Selected = profile.Id;
+            var resolver = new LookProfileResolver(kit.F006(), null, source, true, log.Add);
+            Assert.That(resolver.Resolve(), Is.True, resolver.Error);
+            Assert.That(resolver.Active, Is.SameAs(profile));
+            foreach (var (key, frames, width, height, pivotY) in AMachineKeys)
+            {
+                Assert.That(profile.RequirementTable.TryGet(key, out var row), Is.True, "table row " + key);
+                Assert.That(row.Required, Is.True, key);
+                Assert.That(row.MinFrames, Is.EqualTo(frames), key);
+                Assert.That(row.MaxFrames, Is.EqualTo(frames), key);
+                Assert.That(row.WorldWidth, Is.EqualTo(width).Within(1e-4f), key);
+                Assert.That(row.WorldHeight, Is.EqualTo(height).Within(1e-4f), key);
+                Assert.That(row.PivotX, Is.EqualTo(0.5f).Within(1e-6f), key);
+                Assert.That(row.PivotY, Is.EqualTo(pivotY).Within(1e-6f), key);
+                Assert.That(resolver.TryGetSprite(key, out var sprite), Is.True, "resolves " + key);
+                Assert.That(sprite, Is.Not.Null, key);
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(48f), key);
+            }
+
+            Assert.That(log, Is.Empty);
+            // Fails closed: without any one of the keys the same profile no longer resolves, and nothing falls back to another profile.
+            foreach (var (key, _, _, _, _) in AMachineKeys)
+            {
+                var missing = kit.CatalogFor(profile.RequirementTable, true, new[] { key });
+                var broken = kit.Profile(LookProfile.PrototypeAId, true, missing, profile.RequirementTable, 48);
+                var brokenSource = new FakeLookProfileSource().Hold(broken);
+                brokenSource.Selected = broken.Id;
+                var brokenResolver = new LookProfileResolver(kit.F006(), null, brokenSource, true, log.Add);
+                Assert.That(brokenResolver.Resolve(), Is.False, "without " + key);
+            }
+
+            log.Clear();
+        }
     }
 }

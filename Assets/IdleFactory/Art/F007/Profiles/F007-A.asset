@@ -37,6 +37,130 @@ MonoBehaviour:
       hasFramesPerSecond: 0
       framesPerSecond: 0
       placement: 0
+    - key: F003-MACHINE-SMELTER
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 944a3386d8956ad479ce70bce48bee39, type: 3}
+      - {fileID: 21300000, guid: e68e30b9775ddbc44a5656e794edb8dc, type: 3}
+      - {fileID: 21300000, guid: 2c1e6e4da6aa90d46b77f4a759d4fd62, type: 3}
+      - {fileID: 21300000, guid: 5f4a9e18dec745a4ca412d85d4a41873, type: 3}
+      - {fileID: 21300000, guid: 151bc76e96f4ebe4f8c25ece9dd2649c, type: 3}
+      - {fileID: 21300000, guid: 9051f95ea36cfd845a212d2383fdb020, type: 3}
+      - {fileID: 21300000, guid: 5fd3ed67a202908419259aa940685b76, type: 3}
+      - {fileID: 21300000, guid: b5b868adf154f554790fef6d858826bb, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-A-MACHINE-SMELTER-STILL
+      sprite: {fileID: 21300000, guid: c8e0afa163e8b914294186d9402ca727, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-MACHINE-PRESS
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: c90a436e6973ec04b9725a5797fe038f, type: 3}
+      - {fileID: 21300000, guid: 9b5bcbf4b3ff2c147a012e283cb37419, type: 3}
+      - {fileID: 21300000, guid: af18a44fc922a924691c6ae6b9312b8e, type: 3}
+      - {fileID: 21300000, guid: 1ed406801b75bc2418cf3458667ba3bc, type: 3}
+      - {fileID: 21300000, guid: 5e91174ed608c174bb778ec1149af29c, type: 3}
+      - {fileID: 21300000, guid: e5ccf399f4b1c1849b55aeb3a552d451, type: 3}
+      - {fileID: 21300000, guid: 69c043e141c9c84498868e2be725f841, type: 3}
+      - {fileID: 21300000, guid: cb733760ef16b684688a5b56f86dba66, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-A-MACHINE-PRESS-STILL
+      sprite: {fileID: 21300000, guid: 199ef198967d81d4da99a47e385b416f, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-MACHINE-ASSEMBLER
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: a6e16f4954e8f1e4ebd24998e645eb13, type: 3}
+      - {fileID: 21300000, guid: eb8f2c3fc7a7a9249bd1aec01f2940f0, type: 3}
+      - {fileID: 21300000, guid: 70937eb21e893b5459b6bbcf4907d2f2, type: 3}
+      - {fileID: 21300000, guid: 3a19c53f2a7d3534b899dc7950af7d4a, type: 3}
+      - {fileID: 21300000, guid: d9e3a9a7fc6f72c4898043b4d405cfc3, type: 3}
+      - {fileID: 21300000, guid: ceecce6e40064a94ba6766c398b320fe, type: 3}
+      - {fileID: 21300000, guid: 11e9c2009cf8baa4b83423c4860f78f0, type: 3}
+      - {fileID: 21300000, guid: 4b691fb2bef7c504a9b73b552a50b9f7, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-A-MACHINE-ASSEMBLER-STILL
+      sprite: {fileID: 21300000, guid: b9bed363930dd99458e3a2513f9fad7d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-A-MACHINE-MINER-S1
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 9afc1a0ed4d23ac46bee371ef274567d, type: 3}
+      - {fileID: 21300000, guid: e5fc8cde1af1d3440b50172a627623eb, type: 3}
+      - {fileID: 21300000, guid: 66f4f7637270cf14ab550d9d65de9323, type: 3}
+      - {fileID: 21300000, guid: 8cc75a880aaf1064aa9360a12e720be5, type: 3}
+      - {fileID: 21300000, guid: 0895a182b9598794cb75b9e100b8100a, type: 3}
+      - {fileID: 21300000, guid: 8109a5379ebf1e1419a079c6d1637060, type: 3}
+      - {fileID: 21300000, guid: 90e1522f7d861ef4a953f7ecf0fedfac, type: 3}
+      - {fileID: 21300000, guid: 2574145bcf5a72241a558ed1f1576741, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-A-MACHINE-MINER-S1-STILL
+      sprite: {fileID: 21300000, guid: d069e5334a5b910419dce1f249c33034, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-A-MACHINE-MINER-T1
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: cbb8fe81b27c8ef409ed7b31043512b3, type: 3}
+      - {fileID: 21300000, guid: 50cec7bd916172e439b5003cd874057c, type: 3}
+      - {fileID: 21300000, guid: 0e287caf6fa716b479a8cc9fc1cf0b7d, type: 3}
+      - {fileID: 21300000, guid: f0c4f456375330a43ab501f1ffbd7696, type: 3}
+      - {fileID: 21300000, guid: db24819df29096341a98733c83fd15b4, type: 3}
+      - {fileID: 21300000, guid: e9861fe997963354d84dc34d438efa21, type: 3}
+      - {fileID: 21300000, guid: d3d0b6cf0d9a91443bf3d3abfd4d852a, type: 3}
+      - {fileID: 21300000, guid: bfea851e155d64a468748d55bebddadf, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F007-A-MACHINE-MINER-T1-STILL
+      sprite: {fileID: 21300000, guid: 6ab1717e72af4d04ca36b6ad6abd75ad, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOT-S1-EMPTY
+      sprite: {fileID: 21300000, guid: 9d789cbe84330dd45a4c9e65ec48e1c9, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOT-S1-LOW
+      sprite: {fileID: 21300000, guid: 3e38ce1154befd54d94c268e6191bf1c, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOT-S1-HIGH
+      sprite: {fileID: 21300000, guid: 17d8173d0c01a4148b84e9e18c8cd9d1, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOT-S1-FULL
+      sprite: {fileID: 21300000, guid: e9c480530b9ff7e4d9475322e118cd27, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
     - key: F007-IND-WAITING
       sprite: {fileID: 21300000, guid: dc70cdb8d4a47e64db802c1aa69bc5d8, type: 3}
       frames: []
@@ -91,6 +215,132 @@ MonoBehaviour:
       worldHeight: 2.6666667
       pivotX: 0.5
       pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-MACHINE-SMELTER
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 8
+      maxFrames: 8
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-SMELTER-STILL
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-MACHINE-PRESS
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 8
+      maxFrames: 8
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-PRESS-STILL
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-MACHINE-ASSEMBLER
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 8
+      maxFrames: 8
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-ASSEMBLER-STILL
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-MINER-S1
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 8
+      maxFrames: 8
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-MINER-S1-STILL
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-MINER-T1
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 8
+      maxFrames: 8
+      required: 1
+      canvasLayer: 1
+    - key: F007-A-MACHINE-MINER-T1-STILL
+      worldWidth: 3.3333333
+      worldHeight: 2.6666667
+      pivotX: 0.5
+      pivotY: 0.234375
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F006-DEPOT-S1-EMPTY
+      worldWidth: 4.6666665
+      worldHeight: 3.3333333
+      pivotX: 0.5
+      pivotY: 0.3
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F006-DEPOT-S1-LOW
+      worldWidth: 4.6666665
+      worldHeight: 3.3333333
+      pivotX: 0.5
+      pivotY: 0.3
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F006-DEPOT-S1-HIGH
+      worldWidth: 4.6666665
+      worldHeight: 3.3333333
+      pivotX: 0.5
+      pivotY: 0.3
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F006-DEPOT-S1-FULL
+      worldWidth: 4.6666665
+      worldHeight: 3.3333333
+      pivotX: 0.5
+      pivotY: 0.3
       minFrames: 1
       maxFrames: 1
       required: 1
@@ -152,6 +402,22 @@ MonoBehaviour:
   meshSet: []
   worldRenderer: 0
   worldRendererAsset: {fileID: 0}
+  sortOrders:
+    meshLayer: Default
+    overlayLayer: Overlay
+    blobOrder: -100
+    meshOrderBase: 0
+    markerOrderBase: 1000
+    effectOrderBase: 2000
+    frameOrderBase: 3000
+    indicatorOrderBase: 4000
+    rowStride: 8
+  meshDepth:
+    zBase: 4
+    elevationDegrees: 30
+    maxMeshHeight: 3.4
+    margin: 0.5
+    yawDegrees: 225
   pixelsPerUnit: 48
   filtering: 0
   cameraPolicy: 0
@@ -163,3 +429,5 @@ MonoBehaviour:
   environmentFamily: f007-a-deck
   indicatorSet: f007-plated
   lightingMood: dusk, L2 Light2D accent over baked ramps (route 1, prototype build only)
+  overridesUpgradeGlyphCentre: 1
+  upgradeGlyphCentrePixels: {x: -8, y: -7}

@@ -1,0 +1,248 @@
+{
+  "limit": 0.7,
+  "note": "worst over every frame pair (8 run frames and the still of each machine); machines of one type at another stage or tier are the same identity and are not paired",
+  "pairs": [
+    {
+      "a": "assembler",
+      "b": "miner",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.6681
+    },
+    {
+      "a": "assembler",
+      "b": "miner-s1",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 1,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.6417
+    },
+    {
+      "a": "assembler",
+      "b": "miner-t1",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 1,
+      "worstIou": 0.6681
+    },
+    {
+      "a": "assembler",
+      "b": "press",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5185
+    },
+    {
+      "a": "assembler",
+      "b": "smelter",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5843
+    },
+    {
+      "a": "miner",
+      "b": "press",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.506
+    },
+    {
+      "a": "miner",
+      "b": "smelter",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5905
+    },
+    {
+      "a": "miner-s1",
+      "b": "press",
+      "scale": 1.0,
+      "stageA": 1,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5031
+    },
+    {
+      "a": "miner-s1",
+      "b": "smelter",
+      "scale": 1.0,
+      "stageA": 1,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5961
+    },
+    {
+      "a": "miner-t1",
+      "b": "press",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 1,
+      "tierB": 0,
+      "worstIou": 0.506
+    },
+    {
+      "a": "miner-t1",
+      "b": "smelter",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 1,
+      "tierB": 0,
+      "worstIou": 0.5905
+    },
+    {
+      "a": "press",
+      "b": "smelter",
+      "scale": 1.0,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.4308
+    },
+    {
+      "a": "assembler",
+      "b": "miner",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.6784
+    },
+    {
+      "a": "assembler",
+      "b": "miner-s1",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 1,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.6504
+    },
+    {
+      "a": "assembler",
+      "b": "miner-t1",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 1,
+      "worstIou": 0.6784
+    },
+    {
+      "a": "assembler",
+      "b": "press",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5169
+    },
+    {
+      "a": "assembler",
+      "b": "smelter",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5859
+    },
+    {
+      "a": "miner",
+      "b": "press",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5107
+    },
+    {
+      "a": "miner",
+      "b": "smelter",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5898
+    },
+    {
+      "a": "miner-s1",
+      "b": "press",
+      "scale": 0.5,
+      "stageA": 1,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5097
+    },
+    {
+      "a": "miner-s1",
+      "b": "smelter",
+      "scale": 0.5,
+      "stageA": 1,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.5962
+    },
+    {
+      "a": "miner-t1",
+      "b": "press",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 1,
+      "tierB": 0,
+      "worstIou": 0.5107
+    },
+    {
+      "a": "miner-t1",
+      "b": "smelter",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 1,
+      "tierB": 0,
+      "worstIou": 0.5898
+    },
+    {
+      "a": "press",
+      "b": "smelter",
+      "scale": 0.5,
+      "stageA": 0,
+      "stageB": 0,
+      "tierA": 0,
+      "tierB": 0,
+      "worstIou": 0.4322
+    }
+  ],
+  "passed": true,
+  "worst": 0.6784
+}

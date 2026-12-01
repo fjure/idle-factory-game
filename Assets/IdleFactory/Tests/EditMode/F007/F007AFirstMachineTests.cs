@@ -22,9 +22,14 @@ namespace IdleFactory.Tests.EditMode.F007
     {
         private const string ProfilePath = F007AArtIntegration.ProfilePath;
 
+        // The Miner of T617, the machines and stages of T618 (see LookProfileResolutionTests for the key table written out) and the six glyphs.
         private static readonly string[] PresentKeys =
         {
             "F003-MACHINE-MINER", "F007-A-MACHINE-MINER-STILL",
+            "F003-MACHINE-SMELTER", "F007-A-MACHINE-SMELTER-STILL", "F003-MACHINE-PRESS", "F007-A-MACHINE-PRESS-STILL",
+            "F003-MACHINE-ASSEMBLER", "F007-A-MACHINE-ASSEMBLER-STILL",
+            "F007-A-MACHINE-MINER-S1", "F007-A-MACHINE-MINER-S1-STILL", "F007-A-MACHINE-MINER-T1", "F007-A-MACHINE-MINER-T1-STILL",
+            "F006-DEPOT-S1-EMPTY", "F006-DEPOT-S1-LOW", "F006-DEPOT-S1-HIGH", "F006-DEPOT-S1-FULL",
             "F007-IND-WAITING", "F007-IND-MISSING-INPUT", "F007-IND-STORAGE-FULL", "F007-IND-PAUSED", "F007-IND-INACTIVE", "F007-IND-UPGRADE",
         };
 

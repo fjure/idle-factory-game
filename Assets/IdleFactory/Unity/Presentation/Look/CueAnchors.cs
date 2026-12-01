@@ -96,14 +96,25 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly float badgeShift;
         private readonly float markerShift;
         private readonly float glyphShift;
+        private readonly bool hasUpgradeGlyphCentre;
+        private readonly Vector2Int upgradeGlyphCentrePixels;
 
-        private CueAnchors(float pitchYWorld, float badgeShift, float markerShift, float glyphShift)
+        private CueAnchors(float pitchYWorld, float badgeShift, float markerShift, float glyphShift, bool hasUpgradeGlyphCentre = false, Vector2Int upgradeGlyphCentrePixels = default)
         {
             this.pitchYWorld = pitchYWorld;
             this.badgeShift = badgeShift;
             this.markerShift = markerShift;
             this.glyphShift = glyphShift;
+            this.hasUpgradeGlyphCentre = hasUpgradeGlyphCentre;
+            this.upgradeGlyphCentrePixels = upgradeGlyphCentrePixels;
         }
+
+        /// <summary>
+        /// A copy whose upgrade glyph is centred at (<paramref name="x"/>, <paramref name="y"/>) F006 art pixels from the footprint pivot (y up) instead of the shared
+        /// (<see cref="UpgradeGlyphCentreXPixels"/>, <see cref="UpgradeGlyphCentreYPixels"/>). A look uses it when its machines carry something at the shared spot (T618: the boom of look A).
+        /// The indicator, the markers and the badge are unchanged. The per-look pitch shift still applies on top, so the glyph box stays inside the own cell when the pitch is dense.
+        /// </summary>
+        public CueAnchors WithUpgradeGlyphCentrePixels(int x, int y) => new CueAnchors(pitchYWorld, badgeShift, markerShift, glyphShift, true, new Vector2Int(x, y));
 
         /// <summary>The F006 anchors: the <see cref="StateCueGeometry"/> constants, no shift.</summary>
         public static CueAnchors F006 => default;
@@ -133,7 +144,7 @@ namespace IdleFactory.Unity.Presentation.Look
             Mathf.Max(0f, Mathf.Ceil(topPixels - cellTopPixels - 1e-3f));
 
         /// <summary>True when the anchors are the F006 constants unchanged.</summary>
-        public bool IsF006 => badgeShift == 0f && markerShift == 0f && glyphShift == 0f;
+        public bool IsF006 => badgeShift == 0f && markerShift == 0f && glyphShift == 0f && !hasUpgradeGlyphCentre;
 
         // ---- the own cell, relative to the footprint pivot ------------------------------------------------------------------
 
@@ -175,7 +186,9 @@ namespace IdleFactory.Unity.Presentation.Look
         public Vector2 IndicatorOffset => new Vector2(IndicatorCentreXPixels * Px, IndicatorCentreYPixels * Px - glyphShift);
 
         /// <summary>The centre of the upgrade glyph (same plate family) relative to the footprint pivot.</summary>
-        public Vector2 UpgradeGlyphOffset => new Vector2(UpgradeGlyphCentreXPixels * Px, UpgradeGlyphCentreYPixels * Px - glyphShift);
+        public Vector2 UpgradeGlyphOffset => hasUpgradeGlyphCentre
+            ? new Vector2(upgradeGlyphCentrePixels.x * Px, upgradeGlyphCentrePixels.y * Px - glyphShift)
+            : new Vector2(UpgradeGlyphCentreXPixels * Px, UpgradeGlyphCentreYPixels * Px - glyphShift);
 
         public Rect IndicatorBox() => GlyphBox(IndicatorOffset);
 
@@ -209,10 +222,11 @@ namespace IdleFactory.Unity.Presentation.Look
         private static Rect Lowered(Rect box, float shift) => new Rect(box.x, box.y - shift, box.width, box.height);
 
         public bool Equals(CueAnchors other) =>
-            badgeShift == other.badgeShift && markerShift == other.markerShift && glyphShift == other.glyphShift && PitchYWorld == other.PitchYWorld;
+            badgeShift == other.badgeShift && markerShift == other.markerShift && glyphShift == other.glyphShift && PitchYWorld == other.PitchYWorld
+            && hasUpgradeGlyphCentre == other.hasUpgradeGlyphCentre && upgradeGlyphCentrePixels == other.upgradeGlyphCentrePixels;
 
         public override bool Equals(object obj) => obj is CueAnchors other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(badgeShift, markerShift, glyphShift, PitchYWorld);
+        public override int GetHashCode() => HashCode.Combine(badgeShift, markerShift, glyphShift, PitchYWorld, hasUpgradeGlyphCentre, upgradeGlyphCentrePixels);
     }
 }

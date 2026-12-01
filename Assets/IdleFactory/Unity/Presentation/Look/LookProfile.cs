@@ -65,6 +65,9 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private string environmentFamily = "f006-deck";
         [SerializeField] private string indicatorSet = "f006-badges";
         [SerializeField] private string lightingMood = string.Empty;
+        [Tooltip("T618: look A moves the upgrade glyph off the shared spot (the boom of its Miner lies there). The glyph centre in F006 art pixels from the footprint pivot, used when the flag is set.")]
+        [SerializeField] private bool overridesUpgradeGlyphCentre;
+        [SerializeField] private Vector2Int upgradeGlyphCentrePixels;
 
         public string Id => id;
 
@@ -136,7 +139,9 @@ namespace IdleFactory.Unity.Presentation.Look
         /// The cue anchors and keep-outs of this look (T611, AD-7): the F006 constants at the F006 pitch, otherwise derived from this profile's own
         /// <see cref="LayoutPitch"/> so that the indicator, the markers and the badge stay inside their own cell. Instance data, never a static.
         /// </summary>
-        public CueAnchors CueAnchors => CueAnchors.For(LayoutPitch);
+        public CueAnchors CueAnchors => overridesUpgradeGlyphCentre
+            ? CueAnchors.For(LayoutPitch).WithUpgradeGlyphCentrePixels(upgradeGlyphCentrePixels.x, upgradeGlyphCentrePixels.y)
+            : CueAnchors.For(LayoutPitch);
 
         public string LightingMood => lightingMood;
 
@@ -168,6 +173,13 @@ namespace IdleFactory.Unity.Presentation.Look
             profile.requirementTable = table ?? LookProfileRequirementTable.F006();
             profile.pixelsPerUnit = pixelsPerUnit;
             return profile;
+        }
+
+        /// <summary>Tooling hook (T618): the upgrade glyph centre of this look, in F006 art pixels from the footprint pivot (y up).</summary>
+        public void ConfigureUpgradeGlyphCentre(int x, int y)
+        {
+            overridesUpgradeGlyphCentre = true;
+            upgradeGlyphCentrePixels = new Vector2Int(x, y);
         }
 
         /// <summary>Test and tooling hook: gives the profile a lattice pitch (and with it a denser or arranged layout). Null restores the F006 lattice.</summary>

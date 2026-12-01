@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-miner-t1-run",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 1,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-miner-t1-run_00.png",
+          "sha256": "328c1d1b95c1671e445c7becca2c4ee779de55ca915dd65ed5958919ad0a5345"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_01.png",
+          "sha256": "53015be807afd45f584a27f37a9cbe6d8ab54689491130f1456871a8a363289e"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_02.png",
+          "sha256": "aeb698918d062fb1ed2af5164ea7449b9ce37debba209a452706f9fb948cf5d7"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_03.png",
+          "sha256": "a14080600dca652e053be22c1a8fefd150c58df8d6258d77d57daa68e37a87d4"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_04.png",
+          "sha256": "71a71b478952486ac710c7104cf9dcecc8d144785ce79839c19abf8e24c64fd9"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_05.png",
+          "sha256": "f1704d68cd5ad75dfcb0b89fab1916e2b68ed3e955373f93fb95ce69b0af3716"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_06.png",
+          "sha256": "a3103637e9c6d30e9d6ab5413c6ea25e0ed8d6a8f09f597bfa22c1309297398c"
+        },
+        {
+          "file": "pixel/f007-a-miner-t1-run_07.png",
+          "sha256": "ed4f65ac8c0cf406fd560beb781e42b149a0985d248d0fb8c1b7fa996194ca8c"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-MINER-T1",
+      "look": "F007-A",
+      "machineDefinitionId": "miner",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    },
+    {
+      "assetId": "f007-a-miner-t1-still",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 1,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-miner-t1-still_00.png",
+          "sha256": "fd243c97735e5a8bb426be3a250a01e03c36842b2bbae6bfb763478e04fffadb"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-MINER-T1-STILL",
+      "look": "F007-A",
+      "machineDefinitionId": "miner",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    }
+  ],
+  "family": "f007-a-miner-t1",
+  "pagePlan": {
+    "contentSize": [
+      488,
+      392
+    ],
+    "contentSizedBytes": 765184,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      160,
+      128
+    ],
+    "frames": 9,
+    "grid": [
+      3,
+      3
+    ],
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1
+}
