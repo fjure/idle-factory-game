@@ -59,6 +59,10 @@ namespace IdleFactory.Tests.DevTools
         [UnityTest]
         public IEnumerator ZGuardAfterTheFixtureTestsTheStateOtherTestsRelyOnIsBackToItsDefault()
         {
+            // The baseline is the ordinary scene's own ambient, not what an earlier test class left behind in RenderSettings.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var baselineMode = RenderSettings.ambientMode;
             yield return LoadShowcase();
             var showcase = Showcase();
             showcase.SetFixtureVariant(FloorVariant.DChunkedLit);
@@ -71,7 +75,7 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(SceneManager.GetActiveScene().path, Does.Not.EndWith("F007FirstMachines.unity"), "the showcase is not left as the active scene");
             Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False);
             Assert.That(UnityEditor.AssetDatabase.GetAssetPath(QualitySettings.renderPipeline), Is.EqualTo("Assets/IdleFactory/Rendering/IdleFactoryURP.asset"));
-            Assert.That(RenderSettings.ambientMode, Is.EqualTo(ambientMode));
+            Assert.That(RenderSettings.ambientMode, Is.EqualTo(baselineMode));
             Assert.That(Object.FindObjectsByType<MeshMachineView>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty, "no fixture machine survives the scene");
             Assert.That(Object.FindObjectsByType<LampPool>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty);
             Assert.That(Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Count(l => l.enabled), Is.Zero, "no light is left on");
