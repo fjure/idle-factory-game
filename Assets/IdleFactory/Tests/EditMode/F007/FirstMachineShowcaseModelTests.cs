@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using IdleFactory.Editor.Art;
 using IdleFactory.Unity.Presentation;
@@ -196,6 +197,80 @@ namespace IdleFactory.Tests.EditMode.F007
             }
 
             Assert.That(rects.Info.Overlaps(rects.Directions[0]), Is.False);
+        }
+
+        [Test]
+        public void TheBottomRowKeepsAtLeastSixteenPointsFromTheEdgeAndTheSafeAreaInsetWhenItIsLarger()
+        {
+            var noInset = FirstMachineShowcaseModel.Layout(360f, 800f, 0f, 0f, 0f);
+            Assert.That(800f - noInset.ScaleDown.yMax, Is.EqualTo(FirstMachineShowcaseModel.MinimumBottomMarginPoints).Within(1e-3f), "no inset: the 16 pt gesture margin");
+            var inset = FirstMachineShowcaseModel.Layout(360f, 800f, 0f, 0f, 34f);
+            Assert.That(800f - inset.ScaleDown.yMax, Is.EqualTo(34f).Within(1e-3f), "a larger safe-area inset wins");
+            Assert.That(inset.PanelHeight, Is.GreaterThan(noInset.PanelHeight));
+        }
+
+        private static IEnumerable<(string text, float width)> AllButtonLabels(ShowcaseControlRects rects)
+        {
+            var ids = FirstMachineShowcaseModel.DirectionIds;
+            for (var i = 0; i < ids.Length; i++)
+            {
+                foreach (var selected in new[] { false, true })
+                {
+                    foreach (var available in new[] { false, true })
+                    {
+                        yield return (FirstMachineShowcaseModel.DirectionLabel(ids[i], selected, available), rects.Directions[i].width);
+                    }
+                }
+            }
+
+            yield return (FirstMachineShowcaseModel.BackLabel, rects.Back.width);
+            foreach (var state in FirstMachineShowcaseModel.StateOrder)
+            {
+                yield return (FirstMachineShowcaseModel.StateButtonLabel(state), rects.State.width);
+            }
+
+            foreach (var on in new[] { false, true })
+            {
+                yield return (FirstMachineShowcaseModel.UpgradeLabel(on), rects.Upgrade.width);
+                yield return (FirstMachineShowcaseModel.ReducedMotionLabel(on), rects.ReducedMotion.width);
+            }
+
+            yield return (FirstMachineShowcaseModel.ScaleDownLabel, rects.ScaleDown.width);
+            yield return (FirstMachineShowcaseModel.ScaleUpLabel, rects.ScaleUp.width);
+            yield return (FirstMachineShowcaseModel.FitLabel, rects.Fit.width);
+        }
+
+        [TestCase(360f, 800f)]
+        [TestCase(349f, 780f)]
+        public void EveryButtonLabelFitsItsCellAtPortraitPhoneWidths(float width, float height)
+        {
+            var rects = FirstMachineShowcaseModel.Layout(width, height, 0f, 0f, 0f);
+            var lineHeight = FirstMachineShowcaseModel.ButtonFontPoints * FirstMachineShowcaseModel.LineHeightFactor;
+            foreach (var (text, cell) in AllButtonLabels(rects))
+            {
+                var lines = FirstMachineShowcaseModel.LinesNeeded(text, cell, FirstMachineShowcaseModel.ButtonFontPoints, FirstMachineShowcaseModel.ButtonPaddingPoints);
+                Assert.That(lines * lineHeight, Is.LessThanOrEqualTo(FirstMachineShowcaseModel.ControlHeightPoints - 4f), "'" + text + "' needs " + lines + " lines in a " + cell + " pt cell at " + width + " pt");
+            }
+        }
+
+        [TestCase(360f, 800f)]
+        [TestCase(349f, 780f)]
+        public void TheInfoTextFitsItsBlockAndNamesTheScaleTheFramesAndTheFilteringOfEachLook(float width, float height)
+        {
+            var rects = FirstMachineShowcaseModel.Layout(width, height, 0f, 0f, 0f);
+            var lineHeight = FirstMachineShowcaseModel.InfoFontPoints * FirstMachineShowcaseModel.LineHeightFactor;
+            foreach (var (id, profilePath, frames, overlay) in new[] { ("A", F007AArtIntegration.ProfilePath, 8, 0), ("B", F007BArtIntegration.ProfilePath, 1, 14) })
+            {
+                var profile = Asset(profilePath);
+                var text = FirstMachineShowcaseModel.InfoText(id, profile.Id, profile.PixelsPerUnit, profile.Filtering, 12, 12, MachineVisualState.Running, false, frames - 1, frames, overlay - 1, overlay);
+                Assert.That(text, Does.Contain("Scale 12x (fit 12x)"));
+                Assert.That(text, Does.Contain("Frame " + (frames - 1) + "/" + frames));
+                Assert.That(text, Does.Contain(profile.Filtering.ToString()), "the texture filtering of the look");
+                var lines = FirstMachineShowcaseModel.LinesNeeded(text, rects.Info.width, FirstMachineShowcaseModel.InfoFontPoints, FirstMachineShowcaseModel.ButtonPaddingPoints);
+                Assert.That(lines * lineHeight + 8f, Is.LessThanOrEqualTo(FirstMachineShowcaseModel.InfoHeightPoints), id + " info needs " + lines + " lines");
+            }
+
+            Assert.That(Asset(F007AArtIntegration.ProfilePath).Filtering, Is.Not.EqualTo(Asset(F007BArtIntegration.ProfilePath).Filtering), "A and B show different filtering");
         }
 
         [TestCase(0f, 1f)]

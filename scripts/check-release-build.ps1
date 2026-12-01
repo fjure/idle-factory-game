@@ -91,7 +91,7 @@ shipped build. Checks:
         - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
         - any UniversalRendererData
         - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
-        - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647)
+        - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647), and its LayeredSpriteBlend.shader and F007Layer*.mat materials
         - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
         - a shader variant count above -ShaderVariantBudget (default 490, the F004 B1 budget; every graphics API the build compiles for is checked
           on its own) or, for an API named in -ShaderVariantBaseline (default GLES3x=356, Vulkan=352 for the release APK and D3D11=329, D3D12=329 for the Windows player: what the release builds compiled when T615 measured
@@ -168,6 +168,12 @@ function Add-Finding {
 $HolderScenePath = 'Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity'
 # T647: the dev-only first-machine showcase scene is added to a dev build like the holder scene and must never reach a release build.
 $ShowcaseScenePath = 'Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity'
+# T647: the layered-view blend shader and the two dev materials that only the showcase scene references; they must not be packed in a release build either.
+$LayerAssetPaths = @(
+    'Assets/IdleFactory/Unity/Presentation/World/LayeredSpriteBlend.shader',
+    'Assets/IdleFactory/DevTools/Rendering/F007LayerAdditive.mat',
+    'Assets/IdleFactory/DevTools/Rendering/F007LayerMultiply.mat'
+)
 $PrototypeArtMarker = 'Art/F007/Prototype'
 $LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
 
@@ -233,6 +239,11 @@ function Test-PackedAssetsReport {
     if ($isDevReport) { Add-Finding 'build-report' 'The build report is of a Development build; -BuildKind Release needs a release build' }
     if ($holderHits.Count -gt 0) { Add-Finding 'holder-scene-in-release' ("The release build contains the dev-only holder scene {0}" -f $HolderScenePath) }
     if ($showcaseHits.Count -gt 0) { Add-Finding 'showcase-scene-in-release' ("The release build contains the dev-only first-machine showcase scene {0}" -f $ShowcaseScenePath) }
+    foreach ($layerPath in $LayerAssetPaths) {
+        $layerGuid = Get-MetaGuid (Join-Path $repoRoot $layerPath)
+        $layerHits = @($packed | Where-Object { $_.path -eq $layerPath -or ($layerGuid -and $_.guid -eq $layerGuid) })
+        if ($layerHits.Count -gt 0) { Add-Finding 'showcase-asset-in-release' ("The release build contains the dev-only showcase asset {0}" -f $layerPath) }
+    }
     $identity = Get-PrototypeIdentity
     foreach ($item in $packed) {
         $path = [string]$item.path

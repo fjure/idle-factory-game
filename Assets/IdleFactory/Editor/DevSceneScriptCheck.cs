@@ -12,7 +12,8 @@ namespace IdleFactory.Editor
     /// ("The referenced script on this Behaviour is missing!"): the first spike APK on the Pixel showed only the DevTools overlay. This check reads the script references of the scene file and
     /// reports every one that does not resolve to a class: a GUID that no asset has (a missing script), and a script under <c>Assets/IdleFactory/DevTools/</c> whose <c>MonoScript</c> has no
     /// class in this domain. A dev build path calls <see cref="AssertResolvable"/> and stops with a clear error instead of relying on a hand-placed <c>Assets/csc.rsp</c>; the build
-    /// never writes that file (adding a define needs a recompile). T626 reuses it for every dev build path (S4).
+    /// never writes that file (adding a define needs a recompile). T626 reuses it for every dev build path (S4). It inspects the scene files themselves: a DevTools component inside a nested
+    /// prefab instance or a prefab asset that a scene references is not read (no dev scene has one today; a dev scene that gets one must extend this check).
     /// </summary>
     public static class DevSceneScriptCheck
     {

@@ -82,7 +82,7 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The text block above the buttons (profile, scale, state, frame readout).</summary>
         public Rect Info { get; }
 
-        /// <summary>The height from the bottom edge of the safe area up to the top of the info block, in points.</summary>
+        /// <summary>The height from the bottom edge of the screen up to the top of the info block, in points (the area the world camera must not use).</summary>
         public float PanelHeight { get; }
 
         /// <summary>Every button rectangle.</summary>
@@ -125,10 +125,27 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The minimum touch target in points (the Art Bible and rule 6 floor of 44 pt, applied to the dev controls too).</summary>
         public const float MinimumTargetPoints = 44f;
 
+        /// <summary>The reference art pixels per world unit (the F006 density D), used where no profile is drawn.</summary>
+        public const int ReferencePixelsPerUnit = StateCueGeometry.ArtPixelsPerCell;
+
         public const float ControlHeightPoints = 48f;
         public const float MarginPoints = 8f;
         public const float GapPoints = 6f;
-        public const float InfoHeightPoints = 66f;
+        public const float InfoHeightPoints = 72f;
+
+        /// <summary>The smallest distance from the bottom of the screen to the bottom row, in points: the system gesture bar lives there (the safe-area inset alone can be 0).</summary>
+        public const float MinimumBottomMarginPoints = 16f;
+
+        /// <summary>The size of the text in the buttons and in the info block, in points, and the width bound of a glyph as a fraction of it (a conservative average for the default font).</summary>
+        public const float ButtonFontPoints = 16f;
+
+        public const float InfoFontPoints = 13f;
+        public const float GlyphWidthFactor = 0.55f;
+
+        /// <summary>The horizontal padding inside a button and the line height as a multiple of the font size, for the label-fit bound.</summary>
+        public const float ButtonPaddingPoints = 12f;
+
+        public const float LineHeightFactor = 1.3f;
 
         /// <summary>The largest integer camera scale offered (screen pixels per art pixel).</summary>
         public const int MaximumScale = 16;
@@ -139,7 +156,8 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>
         /// Resolves one direction. A missing profile or layout is <see cref="FirstMachineStatus.NoFirstMachine"/> ("direction X has no first machine"). A profile that fails its own checks or whose catalog
         /// fails validation against the profile's own requirement table, or whose layout names a key that the catalog lacks, is <see cref="FirstMachineStatus.Invalid"/> with the coded problem
-        /// ("profile failed validation: lookprofile.profile.invalid: ..."). There is no fallback between profiles (rule 3): an invalid direction shows its error, never another direction's art.
+        /// ("profile failed validation: lookprofile.profile.invalid: ..."). There is no fallback between profiles (rule 3): an invalid direction shows its error, never another direction's art. It assigns the catalog's [NonSerialized] runtime requirement table exactly as
+        /// <see cref="LookProfileResolver"/> does before it validates; that assignment is idempotent (the same table every time) and writes no serialized field.
         /// </summary>
         public static FirstMachineEntry Describe(string directionId, LookProfile profile, LayeredMachineLayout layout)
         {
@@ -236,17 +254,18 @@ namespace IdleFactory.Unity.Presentation.Look
 
         /// <summary>
         /// Lays the controls out for a screen of <paramref name="widthPoints"/> by <paramref name="heightPoints"/> UI points. The insets (left, right, bottom, in points) keep the panel inside the safe
-        /// area. Every button is <see cref="ControlHeightPoints"/> high and at least <see cref="MinimumTargetPoints"/> wide on any screen wider than 250 points: three rows, bottom up (view,
-        /// state, direction), so the thumb reaches all of them on a phone.
+        /// area. Every button is <see cref="ControlHeightPoints"/> high and at least <see cref="MinimumTargetPoints"/> wide on any screen wider than 250 points: four rows, bottom up (scale and fit, reduced
+        /// motion and upgrade glyph, state, direction), so the thumb reaches all of them on a phone. The bottom row sits max(bottom inset, <see cref="MinimumBottomMarginPoints"/>) above the edge, out of the gesture zone.
         /// </summary>
         public static ShowcaseControlRects Layout(float widthPoints, float heightPoints, float leftInset, float rightInset, float bottomInset)
         {
             var x0 = leftInset + MarginPoints;
             var width = Math.Max(1f, widthPoints - leftInset - rightInset - 2f * MarginPoints);
             var rowHeight = ControlHeightPoints;
-            var bottom = heightPoints - bottomInset - MarginPoints;
+            var bottom = heightPoints - Math.Max(bottomInset, MinimumBottomMarginPoints);
             var viewRowTop = bottom - rowHeight;
-            var stateRowTop = viewRowTop - GapPoints - rowHeight;
+            var motionRowTop = viewRowTop - GapPoints - rowHeight;
+            var stateRowTop = motionRowTop - GapPoints - rowHeight;
             var directionRowTop = stateRowTop - GapPoints - rowHeight;
             var infoTop = directionRowTop - GapPoints - InfoHeightPoints;
 
@@ -260,14 +279,58 @@ namespace IdleFactory.Unity.Presentation.Look
             return new ShowcaseControlRects(
                 directions,
                 Cell(x0, width, directionRowTop, rowHeight, DirectionIds.Length, directionCount),
-                Cell(x0, width, stateRowTop, rowHeight, 0, 2),
-                Cell(x0, width, stateRowTop, rowHeight, 1, 2),
-                Cell(x0, width, viewRowTop, rowHeight, 0, 4),
-                Cell(x0, width, viewRowTop, rowHeight, 1, 4),
-                Cell(x0, width, viewRowTop, rowHeight, 2, 4),
-                Cell(x0, width, viewRowTop, rowHeight, 3, 4),
+                Cell(x0, width, stateRowTop, rowHeight, 0, 1),
+                Cell(x0, width, motionRowTop, rowHeight, 1, 2),
+                Cell(x0, width, motionRowTop, rowHeight, 0, 2),
+                Cell(x0, width, viewRowTop, rowHeight, 0, 3),
+                Cell(x0, width, viewRowTop, rowHeight, 1, 3),
+                Cell(x0, width, viewRowTop, rowHeight, 2, 3),
                 new Rect(x0, infoTop, width, InfoHeightPoints),
-                heightPoints - bottomInset - infoTop);
+                heightPoints - infoTop);
+        }
+
+        // ---- labels (one place, so a test can bound them against their cells) ----------------------------------------------------
+
+        public static string DirectionLabel(string id, bool selected, bool available) => (selected ? "[" + id + "]" : id) + (available ? string.Empty : " (none)");
+
+        public const string BackLabel = "Back";
+        public const string ScaleDownLabel = "Scale -";
+        public const string ScaleUpLabel = "Scale +";
+        public const string FitLabel = "Fit all";
+
+        public static string StateButtonLabel(MachineVisualState state) => "State: " + StateLabel(state);
+
+        public static string UpgradeLabel(bool on) => "Upgrade glyph: " + (on ? "on" : "off");
+
+        public static string ReducedMotionLabel(bool on) => "Reduced motion: " + (on ? "on" : "off");
+
+        /// <summary>
+        /// The info block above the buttons: three short lines (direction, profile, ppu and texture filtering; scale and fit scale; frame numbers and state), so it fits its
+        /// <see cref="InfoHeightPoints"/> at portrait phone widths. The filtering (A point, B bilinear) is part of it.
+        /// </summary>
+        public static string InfoText(string directionId, string profileId, int pixelsPerUnit, LookFiltering filtering, int scale, int fitScale, MachineVisualState state, bool reducedMotion,
+            int baseFrame, int baseFrameCount, int overlayFrame, int overlayFrameCount)
+        {
+            var frames = "Frame " + baseFrame + "/" + baseFrameCount + (overlayFrameCount > 0 ? " overlay " + overlayFrame + "/" + overlayFrameCount : string.Empty);
+            return directionId + " " + profileId + ", " + pixelsPerUnit + " ppu, " + filtering + "\n"
+                + "Scale " + scale + "x (fit " + fitScale + "x), " + StateLabel(state) + "\n"
+                + frames + ", reduced motion " + (reducedMotion ? "on" : "off");
+        }
+
+        /// <summary>
+        /// A conservative number of lines a label needs in a cell of <paramref name="widthPoints"/> at <paramref name="fontPoints"/> (average glyph width <see cref="GlyphWidthFactor"/> of the
+        /// font size, minus the padding). The tests bound every label by 2 lines in a button and the info lines by the info block.
+        /// </summary>
+        public static int LinesNeeded(string text, float widthPoints, float fontPoints, float paddingPoints)
+        {
+            var usable = Math.Max(1f, widthPoints - paddingPoints);
+            var lines = 0;
+            foreach (var line in text.Split('\n'))
+            {
+                lines += Math.Max(1, Mathf.CeilToInt(line.Length * GlyphWidthFactor * fontPoints / usable));
+            }
+
+            return lines;
         }
 
         private static Rect Cell(float x0, float width, float top, float height, int index, int count)

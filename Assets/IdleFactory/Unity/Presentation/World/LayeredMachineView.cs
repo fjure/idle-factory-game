@@ -70,24 +70,10 @@ namespace IdleFactory.Unity.Presentation
             {
                 var bounds = new Bounds(transform.position, Vector3.zero);
                 var first = true;
-                foreach (var renderer in new[] { shadowRenderer, baseRenderer, overlayRenderer, emissiveRenderer })
-                {
-                    if (renderer == null || !renderer.enabled || renderer.sprite == null)
-                    {
-                        continue;
-                    }
-
-                    if (first)
-                    {
-                        bounds = renderer.bounds;
-                        first = false;
-                    }
-                    else
-                    {
-                        bounds.Encapsulate(renderer.bounds);
-                    }
-                }
-
+                Include(shadowRenderer, ref bounds, ref first);
+                Include(baseRenderer, ref bounds, ref first);
+                Include(overlayRenderer, ref bounds, ref first);
+                Include(emissiveRenderer, ref bounds, ref first);
                 return bounds;
             }
         }
@@ -269,13 +255,36 @@ namespace IdleFactory.Unity.Presentation
 
         private void HideAll()
         {
-            foreach (var renderer in new[] { shadowRenderer, baseRenderer, overlayRenderer, emissiveRenderer })
+            Hide(shadowRenderer);
+            Hide(baseRenderer);
+            Hide(overlayRenderer);
+            Hide(emissiveRenderer);
+        }
+
+        private static void Hide(SpriteRenderer renderer)
+        {
+            if (renderer != null)
             {
-                if (renderer != null)
-                {
-                    renderer.enabled = false;
-                    renderer.sprite = null;
-                }
+                renderer.enabled = false;
+                renderer.sprite = null;
+            }
+        }
+
+        private static void Include(SpriteRenderer renderer, ref Bounds bounds, ref bool first)
+        {
+            if (renderer == null || !renderer.enabled || renderer.sprite == null)
+            {
+                return;
+            }
+
+            if (first)
+            {
+                bounds = renderer.bounds;
+                first = false;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
             }
         }
 

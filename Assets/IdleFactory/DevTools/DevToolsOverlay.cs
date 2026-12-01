@@ -53,6 +53,12 @@ namespace IdleFactory.DevTools
 
         public DevTimeScale TimeScale => timeScale;
 
+        /// <summary>True while the overlay is hidden because the first-machine showcase scene is the active scene.</summary>
+        public bool SuppressedForShowcase { get; private set; }
+
+        /// <summary>True when the overlay panel is shown (its root element is displayed).</summary>
+        public bool PanelVisible => visualRoot != null && visualRoot.style.display.value != DisplayStyle.None;
+
         public VisualElement Root => root;
 
         public Label Marker => marker;
@@ -277,6 +283,20 @@ namespace IdleFactory.DevTools
         /// </summary>
         private void Update()
         {
+            // T647 (UI/UX F3): the first-machine showcase has its own controls and is captured by the owner, so the dev chrome (time scale, profile rows) is hidden while it is the active
+            // scene, which also keeps its taps from reaching the overlay; Back to game restores it.
+            var showcaseActive = SceneManager.GetActiveScene().name == FirstMachineShowcase.SceneName;
+            if (showcaseActive != SuppressedForShowcase && visualRoot != null)
+            {
+                SuppressedForShowcase = showcaseActive;
+                visualRoot.style.display = showcaseActive ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
+            if (showcaseActive)
+            {
+                return;
+            }
+
             if (AutoPlacement && Time.unscaledTime >= nextPlacementTime)
             {
                 nextPlacementTime = Time.unscaledTime + PlacementSeconds;

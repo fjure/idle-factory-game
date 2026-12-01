@@ -30,12 +30,13 @@ Hold the `emulator` lease (it covers the phone: one adb server). `adb` is `%LOCA
 ## Open the showcase
 
 1. In the overlay's profile row, tap **Showcase** (purple, next to F006, F007-A, F007-B). It loads the `F007FirstMachines` scene and leaves the game scene.
-2. The scene opens on direction A at "Fit all". The control panel sits at the bottom, inside the safe area, three rows, buttons 48 pt high:
-   - row 1: `[A]` `B` `C (none)` and **Back to game**;
-   - row 2: **State: ...** (cycles the six states) and **Upgrade glyph: on/off**;
-   - row 3: **Reduced motion: on/off**, **Scale -**, **Scale +**, **Fit all**.
-   The text block above the buttons names the direction, profile, ppu, filtering, the scale (and the fit scale), the state, reduced motion and the current frame numbers.
-3. **Back to game** reloads the real game scene (a fresh start from the last checkpoint; the showcase touches no save).
+2. The scene opens on direction A at "Fit all". The dev overlay (time scale and profile rows) is hidden while the showcase is open and returns with **Back**. The control panel sits at the bottom, inside the safe area and at least 16 pt above the screen edge (out of the gesture bar), four rows, buttons 48 pt high (the touch floor is 44 pt):
+   - row 1: `[A]` `B` `C (none)` and **Back** (to the game);
+   - row 2: **State: ...** (cycles the six states);
+   - row 3: **Reduced motion: on/off** and **Upgrade glyph: on/off**;
+   - row 4: **Scale -**, **Scale +**, **Fit all**.
+   The three-line text block above the buttons names the direction, profile, ppu and texture filtering (A point, B bilinear), the scale (and the fit scale), the state, reduced motion and the current frame numbers.
+3. **Back** reloads the real game scene (a fresh start from the last checkpoint; the showcase touches no save).
 4. If a direction shows a red-flag message instead of a machine ("profile failed validation: ..." or "layered view failed: ..."), take a screenshot of it and stop for that direction: that is a finding, not a capture.
 
 ## Screenshots to take (`adb -s <serial> exec-out screencap -p > <file>.png`, portrait 1080x2410)
@@ -53,6 +54,21 @@ Per direction (A, then B). Name files `cp2-<dir>-<what>.png`.
 | 7 | One shot per direction of the whole screen with the control panel | to show the legibility and the 44 pt targets. |
 
 Also for B: one shot at the largest scale that still shows the whole machine, and one one step above, to look at shimmer, softness and edge quality of the bilinear 128 ppu art on the phone (the 192 px question is for later, see below).
+
+### Owner checks while capturing (look at the shots for these)
+
+1. **B fully inside the area above the panel at fit-all**, hull top not cropped (the content, including the indicator plate, is fitted above the panel by construction; confirm on the phone).
+2. **A at an integer scale of 3x or more** (fit-all is 6x on this phone): edges are crisp, no shimmer or uneven pixels.
+3. **B lamp glow readable at fit-all and one step above.** The emissive layer is additive without bloom; that is an intended runtime limitation of the plan, not a B regression.
+4. **Shadow grounding is hard to judge** on the dark placeholder backdrop; judge it as "present and soft", not as final.
+5. **The hourglass glyph is a shared-indicator trait** (the same plate family for every look), judged separately from the machine; do not resize it per look.
+6. **The plate is a neutral placeholder**, not either direction's floor.
+7. **The overlay carriage animates without seams or pops** (B) and the A loop has no pop at the wrap from frame 7 to 0.
+8. **The filtering shown in the info line** is the look's own (A point, B bilinear).
+9. **IMGUI taps register on every button** (all ten). If one does not, note which, attach `adb logcat -s Unity` output, and retry once after a cold start only; do not keep retrying.
+10. **The bottom row is not eaten by the gesture bar.**
+11. **Labels and the info text are not clipped** (no truncated "Reduced motion" or frame readout).
+12. **The whole-screen shot with the panel** (shot 7 above) is where overlap and clipping are judged; the other shots judge the art.
 
 Do not run the Unity editor or other adb users during the captures. Note the host load (a PF-9 style line) in the record.
 
@@ -86,7 +102,7 @@ Judge these as known, not as new defects, and say if any of them decides the ver
 
 - The floor plate is a generated flat diamond of the profile's lattice cell, not F007 floor art.
 - Indicators sit at the profile's cue anchors on the machine origin; a real lattice with neighbours (overlap, hit areas, depth sorting) is T622, T623 and T645, not shown here.
-- The control panel is dev tooling (IMGUI); the real shell UI is untouched.
+- The control panel is dev tooling (IMGUI, 48 pt buttons on a 44 pt touch floor); the real shell UI is untouched.
 - Landscape leaves little room above the panel; use portrait for the captures.
 
 ## Owner questions for T642

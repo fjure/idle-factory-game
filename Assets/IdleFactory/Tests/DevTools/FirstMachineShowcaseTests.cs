@@ -233,9 +233,10 @@ namespace IdleFactory.Tests.DevTools
         {
             yield return LoadShowcase();
             var showcase = Showcase();
-            // The camera frames the content for the screen it is on (Screen.width x Screen.height, whatever the Game view is in this run), so the texture has the screen's size.
-            var width = Screen.width;
-            var height = Screen.height;
+            // A phone-like portrait screen (half of 1080x2410 at 495 dpi): the camera frames the content for it exactly as on the device, with the area of the control panel kept free.
+            const int width = 540;
+            const int height = 1205;
+            showcase.SetViewport(width, height, 495f / 160f / 2f, new Rect(0, 0, width, height));
             var shots = System.Environment.GetEnvironmentVariable("IDLEFACTORY_SHOWCASE_SHOTS");
             var target = new RenderTexture(width, height, 24);
             showcase.WorldCamera.targetTexture = target;
@@ -268,6 +269,17 @@ namespace IdleFactory.Tests.DevTools
                     }
 
                     var name = "dir" + showcase.SelectedEntry.DirectionId + "-" + state;
+                    var topRows = 0;
+                    for (var x = 0; x < width; x++)
+                    {
+                        for (var row = height - 3; row < height; row++)
+                        {
+                            var c = read.GetPixel(x, row);
+                            topRows += Mathf.Abs(c.r - background.r) + Mathf.Abs(c.g - background.g) + Mathf.Abs(c.b - background.b) > 0.06f ? 1 : 0;
+                        }
+                    }
+
+                    Assert.That(topRows, Is.Zero, name + ": the hull and the indicator are not cropped at the top edge");
                     counts[name] = different;
                     Assert.That(different, Is.GreaterThan(pixels.Length / 7 / 100), name + ": the machine and the plate cover a visible part of the frame (" + different + " samples)");
                     if (!string.IsNullOrEmpty(shots))
@@ -283,6 +295,58 @@ namespace IdleFactory.Tests.DevTools
             target.Release();
             Object.DestroyImmediate(target);
             Object.DestroyImmediate(read);
+        }
+
+        [UnityTest]
+        public IEnumerator BothMachinesAndTheirIndicatorLieFullyInsideTheViewAboveThePanelAtFitAllForEveryScreenClass()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            // pixels, pixels per point (dpi / 160), for the phone classes down to a small one, the Pixel 11 Pro and a large phone and a tablet.
+            foreach (var (w, h, ppp) in new[] { (720, 1280, 2f), (1080, 1920, 2.625f), (1080, 2410, 495f / 160f), (1440, 3120, 3.5f), (1600, 2560, 2f) })
+            {
+                showcase.SetViewport(w, h, ppp, new Rect(0, 0, w, h - 40f * ppp));
+                foreach (var direction in new[] { 0, 1 })
+                {
+                    showcase.SelectDirection(direction);
+                    var content = showcase.ContentBounds;
+                    var visible = showcase.VisibleAreaAboveControls;
+                    var label = "direction " + direction + " at " + w + "x" + h + ", scale " + showcase.Scale;
+                    Assert.That(showcase.Scale, Is.EqualTo(showcase.FitScaleValue), label);
+                    Assert.That(content.xMin, Is.GreaterThanOrEqualTo(visible.xMin), label + " left");
+                    Assert.That(content.xMax, Is.LessThanOrEqualTo(visible.xMax), label + " right");
+                    Assert.That(content.yMin, Is.GreaterThanOrEqualTo(visible.yMin), label + " bottom (above the panel)");
+                    Assert.That(content.yMax, Is.LessThanOrEqualTo(visible.yMax), label + " top");
+                }
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheDevOverlayIsHiddenWhileTheShowcaseIsActiveAndRestoredAfterwards()
+        {
+            // Start from an ordinary scene: an earlier test may have left the showcase loaded.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(HolderScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var host = new GameObject("overlay-host-test");
+            Object.DontDestroyOnLoad(host);
+            var overlay = DevToolsOverlay.Create(new DevTimeScale(), host);
+            overlay.AutoPlacement = false;
+            yield return null;
+            Assert.That(overlay.SuppressedForShowcase, Is.False);
+            Assert.That(overlay.PanelVisible, Is.True, "visible in an ordinary scene");
+
+            yield return LoadShowcase();
+            Assert.That(overlay.SuppressedForShowcase, Is.True, "hidden while F007FirstMachines is the active scene");
+            Assert.That(overlay.PanelVisible, Is.False);
+
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(HolderScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            Assert.That(overlay.SuppressedForShowcase, Is.False, "restored after the showcase");
+            Assert.That(overlay.PanelVisible, Is.True);
+            Object.Destroy(host);
         }
 
         [UnityTest]

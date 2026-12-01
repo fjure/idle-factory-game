@@ -79,6 +79,12 @@ namespace IdleFactory.DevTools
         private Rect contentBounds;
         private readonly SlotVisual[] visuals = new SlotVisual[1];
 
+        // The screen the showcase frames for: the real one, or a declared one (tests drive the screen classes of a phone without resizing the Game view).
+        private bool viewportOverridden;
+        private Vector2Int viewportPixels;
+        private float viewportPixelsPerPoint = 1f;
+        private Rect viewportSafeAreaPixels;
+
         private GUIStyle buttonStyle;
         private GUIStyle selectedStyle;
         private GUIStyle infoStyle;
@@ -109,6 +115,42 @@ namespace IdleFactory.DevTools
         public MachineIndicatorView IndicatorView => indicatorView;
 
         public Camera WorldCamera => worldCamera;
+
+        /// <summary>The world rectangle of the machine layers and the plate of the selected direction (empty when nothing is drawn).</summary>
+        public Rect ContentBounds => contentBounds;
+
+        /// <summary>The part of the camera's view above the control panel, in world units: where the content must lie at fit-all.</summary>
+        public Rect VisibleAreaAboveControls
+        {
+            get
+            {
+                var size = ViewportPixels;
+                var entry = SelectedEntry;
+                var ppu = entry != null && entry.IsReady ? entry.Profile.PixelsPerUnit : FirstMachineShowcaseModel.ReferencePixelsPerUnit;
+                var worldPerPixel = 1f / (scale * ppu);
+                var centre = (Vector2)worldCamera.transform.position;
+                var panel = PanelHeightPixels() * worldPerPixel;
+                var width = size.x * worldPerPixel;
+                var height = size.y * worldPerPixel;
+                return Rect.MinMaxRect(centre.x - width * 0.5f, centre.y - height * 0.5f + panel, centre.x + width * 0.5f, centre.y + height * 0.5f);
+            }
+        }
+
+        /// <summary>Frames for a declared screen (pixels, pixels per point, safe area in pixels with a bottom-left origin) instead of the real one, and fits again. For tests and screen-class checks.</summary>
+        public void SetViewport(int widthPixels, int heightPixels, float pixelsPerPoint, Rect safeAreaPixels)
+        {
+            viewportOverridden = true;
+            viewportPixels = new Vector2Int(widthPixels, heightPixels);
+            viewportPixelsPerPoint = pixelsPerPoint;
+            viewportSafeAreaPixels = safeAreaPixels;
+            FitToScreen();
+        }
+
+        private Vector2Int ViewportPixels => viewportOverridden ? viewportPixels : new Vector2Int(Screen.width, Screen.height);
+
+        private float ViewportPixelsPerPoint => viewportOverridden ? viewportPixelsPerPoint : FirstMachineShowcaseModel.PixelsPerPoint(Screen.dpi);
+
+        private Rect ViewportSafeArea => viewportOverridden ? viewportSafeAreaPixels : Screen.safeArea;
 
         /// <summary>The empty or error line shown for the selected direction, or empty when its machine is drawn.</summary>
         public string StatusMessage
@@ -252,6 +294,10 @@ namespace IdleFactory.DevTools
             var plate = plateRenderer.bounds;
             var min = new Vector2(Mathf.Min(machine.min.x, plate.min.x), Mathf.Min(machine.min.y, plate.min.y));
             var max = new Vector2(Mathf.Max(machine.max.x, plate.max.x), Mathf.Max(machine.max.y, plate.max.y));
+            // The state indicator and its plate sit at the profile's cue anchor, partly above the hull: they are part of what must fit above the panel.
+            var glyph = entry.Profile.CueAnchors.IndicatorBox();
+            min = new Vector2(Mathf.Min(min.x, origin.x + glyph.xMin), Mathf.Min(min.y, origin.y + glyph.yMin));
+            max = new Vector2(Mathf.Max(max.x, origin.x + glyph.xMax), Mathf.Max(max.y, origin.y + glyph.yMax));
             contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
             machineView.Advance(lastMilliseconds, reducedMotion);
             FitToScreen();
@@ -311,7 +357,8 @@ namespace IdleFactory.DevTools
             }
 
             var panelPx = PanelHeightPixels();
-            fitScale = FirstMachineShowcaseModel.FitScale(Screen.width, Screen.height - panelPx, entry.Profile.PixelsPerUnit, contentBounds.width, contentBounds.height);
+            var size = ViewportPixels;
+            fitScale = FirstMachineShowcaseModel.FitScale(size.x, size.y - panelPx, entry.Profile.PixelsPerUnit, contentBounds.width, contentBounds.height);
             scale = fitScale;
             infoFrameKey = -1;
             ApplyCamera();
@@ -387,7 +434,7 @@ namespace IdleFactory.DevTools
             plateSprite.name = "showcase-plate";
             plateRenderer.sprite = plateSprite;
             plateRenderer.enabled = true;
-            plateRenderer.transform.position = new Vector3(origin.x, origin.y + CueAnchors.PlateCentreAbovePivotPixels / 24f, 0f);
+            plateRenderer.transform.position = new Vector3(origin.x, origin.y + CueAnchors.PlateCentreAbovePivotPixels / StateCueGeometry.ArtPixelsPerCell, 0f);
         }
 
         private void DestroyPlate()
@@ -412,9 +459,10 @@ namespace IdleFactory.DevTools
 
         private float PanelHeightPixels()
         {
-            var ppp = FirstMachineShowcaseModel.PixelsPerPoint(Screen.dpi);
-            var safe = Screen.safeArea;
-            var rects = FirstMachineShowcaseModel.Layout(Screen.width / ppp, Screen.height / ppp, safe.xMin / ppp, (Screen.width - safe.xMax) / ppp, safe.yMin / ppp);
+            var ppp = ViewportPixelsPerPoint;
+            var safe = ViewportSafeArea;
+            var size = ViewportPixels;
+            var rects = FirstMachineShowcaseModel.Layout(size.x / ppp, size.y / ppp, safe.xMin / ppp, (size.x - safe.xMax) / ppp, safe.yMin / ppp);
             return rects.PanelHeight * ppp;
         }
 
@@ -426,8 +474,8 @@ namespace IdleFactory.DevTools
             }
 
             var entry = SelectedEntry;
-            var ppu = entry != null && entry.IsReady ? entry.Profile.PixelsPerUnit : 24;
-            worldCamera.orthographicSize = FirstMachineShowcaseModel.OrthographicSize(Screen.height, scale, ppu);
+            var ppu = entry != null && entry.IsReady ? entry.Profile.PixelsPerUnit : FirstMachineShowcaseModel.ReferencePixelsPerUnit;
+            worldCamera.orthographicSize = FirstMachineShowcaseModel.OrthographicSize(ViewportPixels.y, scale, ppu);
             var centre = entry != null && entry.IsReady ? contentBounds.center : Vector2.zero;
             // The content sits in the area above the control panel: lower the camera by half the panel, then snap to whole screen pixels so art pixels stay on the pixel grid.
             var pixelWorld = 1f / (scale * ppu);
@@ -465,9 +513,9 @@ namespace IdleFactory.DevTools
                 return;
             }
 
-            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = (int)FirstMachineShowcaseModel.ButtonFontPoints, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             selectedStyle = new GUIStyle(buttonStyle) { fontStyle = FontStyle.Bold };
-            infoStyle = new GUIStyle(GUI.skin.box) { fontSize = 13, alignment = TextAnchor.UpperLeft, wordWrap = true, normal = { textColor = Color.white } };
+            infoStyle = new GUIStyle(GUI.skin.box) { fontSize = (int)FirstMachineShowcaseModel.InfoFontPoints, alignment = TextAnchor.UpperLeft, wordWrap = true, normal = { textColor = Color.white } };
             messageStyle = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = Color.white } };
         }
 
@@ -496,7 +544,7 @@ namespace IdleFactory.DevTools
                 var available = entries[i].IsReady;
                 var selected = i == directionIndex;
                 GUI.backgroundColor = selected ? new Color(0.25f, 0.55f, 0.95f, 1f) : previousBackground;
-                var label = (selected ? "[" + id + "]" : id) + (available ? string.Empty : " (none)");
+                var label = FirstMachineShowcaseModel.DirectionLabel(id, selected, available);
                 if (GUI.Button(rects.Directions[i], label, selected ? selectedStyle : buttonStyle))
                 {
                     SelectDirection(i);
@@ -507,39 +555,39 @@ namespace IdleFactory.DevTools
             var canGoBack = SceneManager.sceneCountInBuildSettings > 0;
             var enabled = GUI.enabled;
             GUI.enabled = canGoBack;
-            if (GUI.Button(rects.Back, "Back to game", buttonStyle))
+            if (GUI.Button(rects.Back, FirstMachineShowcaseModel.BackLabel, buttonStyle))
             {
                 SceneManager.LoadScene(0);
             }
 
             GUI.enabled = enabled;
 
-            if (GUI.Button(rects.State, "State: " + FirstMachineShowcaseModel.StateLabel(machineState), buttonStyle))
+            if (GUI.Button(rects.State, FirstMachineShowcaseModel.StateButtonLabel(machineState), buttonStyle))
             {
                 CycleState();
             }
 
-            if (GUI.Button(rects.Upgrade, "Upgrade glyph: " + (upgradeGlyph ? "on" : "off"), buttonStyle))
+            if (GUI.Button(rects.Upgrade, FirstMachineShowcaseModel.UpgradeLabel(upgradeGlyph), buttonStyle))
             {
                 ToggleUpgradeGlyph();
             }
 
-            if (GUI.Button(rects.ReducedMotion, "Reduced motion: " + (reducedMotion ? "on" : "off"), buttonStyle))
+            if (GUI.Button(rects.ReducedMotion, FirstMachineShowcaseModel.ReducedMotionLabel(reducedMotion), buttonStyle))
             {
                 ToggleReducedMotion();
             }
 
-            if (GUI.Button(rects.ScaleDown, "Scale -", buttonStyle))
+            if (GUI.Button(rects.ScaleDown, FirstMachineShowcaseModel.ScaleDownLabel, buttonStyle))
             {
                 SetScale(scale - 1);
             }
 
-            if (GUI.Button(rects.ScaleUp, "Scale +", buttonStyle))
+            if (GUI.Button(rects.ScaleUp, FirstMachineShowcaseModel.ScaleUpLabel, buttonStyle))
             {
                 SetScale(scale + 1);
             }
 
-            if (GUI.Button(rects.Fit, "Fit all", buttonStyle))
+            if (GUI.Button(rects.Fit, FirstMachineShowcaseModel.FitLabel, buttonStyle))
             {
                 FitToScreen();
             }
@@ -559,16 +607,12 @@ namespace IdleFactory.DevTools
             infoFrameKey = key;
             if (entry == null || !entry.IsReady)
             {
-                infoText = "First-machine showcase (dev only). " + (entry == null ? string.Empty : "Direction " + entry.DirectionId + ": no machine to draw.");
+                infoText = "First-machine showcase (dev only)" + (entry == null ? string.Empty : "\nDirection " + entry.DirectionId + ": no machine to draw.");
                 return;
             }
 
-            infoText = "Direction " + entry.DirectionId + " / " + entry.Profile.Id + " / " + entry.Profile.PixelsPerUnit + " ppu, "
-                + entry.Profile.Filtering + ". Scale " + scale + "x (fit " + fitScale + "x), " + Screen.width + "x" + Screen.height + " px at " + ppp.ToString("0.0") + " px/pt.\n"
-                + "State: " + FirstMachineShowcaseModel.StateLabel(machineState) + ". Reduced motion: " + (reducedMotion ? "on (frame 0)" : "off (run loop)")
-                + ". Frame base " + machineView.BaseFrame + "/" + machineView.BaseFrameCount
-                + (machineView.OverlayFrameCount > 0 ? ", overlay " + machineView.OverlayFrame + "/" + machineView.OverlayFrameCount : string.Empty) + ".\n"
-                + "Placeholder floor plate (no F007 floor art yet).";
+            infoText = FirstMachineShowcaseModel.InfoText(entry.DirectionId, entry.Profile.Id, entry.Profile.PixelsPerUnit, entry.Profile.Filtering, scale, fitScale, machineState,
+                reducedMotion, machineView.BaseFrame, machineView.BaseFrameCount, machineView.OverlayFrame, machineView.OverlayFrameCount);
         }
 
         private void OnDestroy() => DestroyPlate();
