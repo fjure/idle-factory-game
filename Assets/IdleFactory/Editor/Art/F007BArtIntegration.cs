@@ -66,6 +66,8 @@ namespace IdleFactory.Editor.Art
             public float[] pivot;
             public float[] originFromPivotPx;
             public int[] offsetInBaseCanvasPx;
+            public int[] multiplyTint;
+            public float shadowStrengthCap;
             public LayerFile[] files;
         }
 

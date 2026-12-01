@@ -41,15 +41,36 @@ namespace IdleFactory.Editor
         /// </summary>
         public const string DevLookProfilesScenePath = "Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity";
 
-        /// <summary>The scenes of a build: the one authored scene, plus the dev-only look-profile holder when the DevTools define is set.</summary>
+        /// <summary>
+        /// The dev-only first-machine showcase scene (T647, owner checkpoint 2): each direction's first machine on its own floor plate, the run loop, the six indicator states, reduced
+        /// motion and a direction switch. Like <see cref="DevLookProfilesScenePath"/> it is built only when <see cref="DevToolsDefine"/> is among the extra scripting defines.
+        /// </summary>
+        public const string DevFirstMachinesScenePath = "Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity";
+
+        /// <summary>The scenes of a build: the one authored scene, plus the dev-only look-profile holder and the first-machine showcase when the DevTools define is set.</summary>
         public static string[] BuildScenes(string[] extraScriptingDefines)
         {
             if (extraScriptingDefines != null && Array.IndexOf(extraScriptingDefines, DevToolsDefine) >= 0)
             {
-                return new[] { ScenePath, DevLookProfilesScenePath };
+                return new[] { ScenePath, DevLookProfilesScenePath, DevFirstMachinesScenePath };
             }
 
             return new[] { ScenePath };
+        }
+
+        /// <summary>The dev-only scenes of a build's scene list (everything after the authored scene).</summary>
+        public static string[] DevOnlyScenes(string[] scenes)
+        {
+            var list = new System.Collections.Generic.List<string>();
+            foreach (var scene in scenes)
+            {
+                if (scene != ScenePath)
+                {
+                    list.Add(scene);
+                }
+            }
+
+            return list.ToArray();
         }
 
         public static void EnsureBuildScene()
@@ -141,6 +162,29 @@ namespace IdleFactory.Editor
         }
 
         /// <summary>
+        /// The GLES3 development APK with the DevTools define (F007 T647, owner checkpoint 2): the dev-only holder and first-machine showcase scenes are in the build, and with
+        /// <c>-noProfilerAutoconnect</c> the build omits <see cref="BuildOptions.ConnectWithProfiler"/>. Needs the editor domain to compile <c>IDLEFACTORY_DEV</c> (a temporary,
+        /// never committed <c>Assets/csc.rsp</c>): <see cref="DevSceneScriptCheck"/> stops the build before <c>BuildPlayer</c> otherwise (C-spike F9).
+        /// </summary>
+        public static void BuildAndroidArm64DevelopmentGles3DevTools()
+        {
+            string output;
+            try
+            {
+                output = ReadOutputPath();
+            }
+            catch (ArgumentException exception)
+            {
+                Debug.LogException(exception);
+                ExitOnFailure(false);
+                return;
+            }
+
+            var profilerAutoconnect = !HasArgument(Environment.GetCommandLineArgs(), NoProfilerAutoconnectArgument);
+            ExitOnFailure(BuildAndroidArm64DevelopmentGles3(output, profilerAutoconnect, DevToolsDefines));
+        }
+
+        /// <summary>
         /// Build options of the Android development builds. An autoconnect player connects to the Unity editor on the
         /// build host by itself at startup, so with the editor open the Unity Profiler (Standalone Process) cannot
         /// reliably receive its frames (T064). Profiling builds for the standalone profiler therefore omit it.
@@ -165,7 +209,11 @@ namespace IdleFactory.Editor
         }
 
         /// <inheritdoc cref="BuildAndroidArm64DevelopmentGles3(string)"/>
-        public static bool BuildAndroidArm64DevelopmentGles3(string output, bool profilerAutoconnect)
+        public static bool BuildAndroidArm64DevelopmentGles3(string output, bool profilerAutoconnect) =>
+            BuildAndroidArm64DevelopmentGles3(output, profilerAutoconnect, null);
+
+        /// <inheritdoc cref="BuildAndroidArm64DevelopmentGles3(string)"/>
+        public static bool BuildAndroidArm64DevelopmentGles3(string output, bool profilerAutoconnect, string[] extraScriptingDefines)
         {
             if (!AndroidGraphicsApisAreAutomatic("before the GLES3 emulator build"))
             {
@@ -188,7 +236,7 @@ namespace IdleFactory.Editor
                     Debug.Log("[PlatformBuild] Android: IL2CPP, ARM64, OpenGLES3 only (emulator), profiler autoconnect "
                         + profilerAutoconnect + ", application identifier "
                         + PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android));
-                });
+                }, extraScriptingDefines);
             }
             finally
             {
@@ -312,10 +360,16 @@ namespace IdleFactory.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
 
                 var scenes = BuildScenes(extraScriptingDefines);
-                if (scenes.Length > 1 && string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(DevLookProfilesScenePath)))
+                foreach (var devScene in DevOnlyScenes(scenes))
                 {
-                    throw new InvalidOperationException($"Dev look-profile scene is missing: {DevLookProfilesScenePath}");
+                    if (string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(devScene)))
+                    {
+                        throw new InvalidOperationException($"Dev-only scene is missing: {devScene}");
+                    }
                 }
+
+                // F9 (C-spike, safeguard S4): fail closed when a DevTools component of a dev scene has no class in the editor domain, instead of building a player scene with a missing script.
+                DevSceneScriptCheck.AssertResolvable(DevOnlyScenes(scenes));
 
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {

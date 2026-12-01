@@ -4,6 +4,7 @@ using IdleFactory.Unity.Presentation.Look;
 using IdleFactory.Unity.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace IdleFactory.DevTools
@@ -51,6 +52,12 @@ namespace IdleFactory.DevTools
         private readonly Button[] buttons = new Button[DevTimeScale.MaxIndex + 1];
 
         public DevTimeScale TimeScale => timeScale;
+
+        /// <summary>True while the overlay is hidden because the first-machine showcase scene is the active scene.</summary>
+        public bool SuppressedForShowcase { get; private set; }
+
+        /// <summary>True when the overlay panel is shown (its root element is displayed).</summary>
+        public bool PanelVisible => visualRoot != null && visualRoot.style.display.value != DisplayStyle.None;
 
         public VisualElement Root => root;
 
@@ -218,7 +225,9 @@ namespace IdleFactory.DevTools
                 }
             }
 
-            profileRow.style.display = ids.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            // T647: the dev-only first-machine showcase scene is in the build only for a dev build; its button sits in this row (it is not a profile button).
+            var showcaseAvailable = Application.CanStreamedLevelBeLoaded(FirstMachineShowcase.SceneName);
+            profileRow.style.display = ids.Count > 1 || showcaseAvailable ? DisplayStyle.Flex : DisplayStyle.None;
             var selectedId = string.IsNullOrEmpty(lookSource.SelectedProfileId) ? LookProfile.F006Id : lookSource.SelectedProfileId;
             foreach (var profileId in ids)
             {
@@ -241,6 +250,21 @@ namespace IdleFactory.DevTools
                 profileRow.Add(button);
                 profileButtons.Add(button);
             }
+
+            if (showcaseAvailable)
+            {
+                var showcase = new Button(() => SceneManager.LoadScene(FirstMachineShowcase.SceneName)) { name = "dev-first-machine-showcase", text = "Showcase" };
+                showcase.focusable = true;
+                showcase.tooltip = "Open the first-machine showcase (leaves the game scene; Back returns)";
+                showcase.style.minWidth = TargetSize;
+                showcase.style.minHeight = TargetSize;
+                showcase.style.fontSize = 16;
+                showcase.style.marginLeft = 2;
+                showcase.style.marginRight = 2;
+                showcase.style.color = Color.white;
+                showcase.style.backgroundColor = new Color(0.45f, 0.3f, 0.65f, 1f);
+                profileRow.Add(showcase);
+            }
         }
 
         // The overlay owns the presses on its own rectangles: they stop here, and the world input path (RuntimePanelHitTest) sees the
@@ -259,6 +283,20 @@ namespace IdleFactory.DevTools
         /// </summary>
         private void Update()
         {
+            // T647 (UI/UX F3): the first-machine showcase has its own controls and is captured by the owner, so the dev chrome (time scale, profile rows) is hidden while it is the active
+            // scene, which also keeps its taps from reaching the overlay; Back to game restores it.
+            var showcaseActive = SceneManager.GetActiveScene().name == FirstMachineShowcase.SceneName;
+            if (showcaseActive != SuppressedForShowcase && visualRoot != null)
+            {
+                SuppressedForShowcase = showcaseActive;
+                visualRoot.style.display = showcaseActive ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
+            if (showcaseActive)
+            {
+                return;
+            }
+
             if (AutoPlacement && Time.unscaledTime >= nextPlacementTime)
             {
                 nextPlacementTime = Time.unscaledTime + PlacementSeconds;
