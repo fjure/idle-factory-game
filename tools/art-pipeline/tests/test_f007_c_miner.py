@@ -1,6 +1,6 @@
 """T626 (F007 direction C): the committed first machine (Miner, stage 0) under `art-source/f007/prototype/C/miner/`: the `mesh-export` checks on the committed GLB (unit and scale, pivot, triangle
-count, material and variant counts, shadow-caster flag, named nodes and draw budget), the manifest, the node data, the ramp structure, the provenance (reviewedBy stays empty until an independent
-reviewer writes it) and the generated-text guard. The Blender regeneration test is skipped when Blender 5.2.1 is not installed. The silhouette IoU runs through the Unity render step
+count, material and variant counts, shadow-caster flag, named nodes and draw budget), the manifest, the node data, the ramp structure, the provenance (reviewedBy records the independent Art Director
+review) and the generated-text guard. The Blender regeneration test is skipped when Blender 5.2.1 is not installed. The silhouette IoU runs through the Unity render step
 (`Assets/IdleFactory/Tests/PlayMode/F007/F007CMinerRenderTests.cs`), not here."""
 import hashlib
 import json
@@ -147,7 +147,12 @@ def test_the_provenance_is_complete_names_the_brief_and_stays_unreviewed_until_a
     assert prov["artBibleVersion"] == "none (prototype brief)" and prov["artDirectionBrief"]["path"].endswith("reviews/directions/C.md")
     assert prov["rigVersion"]["version"] == "rig-v3" and hashlib.sha256(RIG.read_bytes()).hexdigest() == prov["rigVersion"]["sha256"]
     assert prov["generatedTextures"] == [] and "ComfyUI was not used" in prov["trainingDataNote"]
-    assert prov["reviewedBy"] == {}, "an independent reviewer writes reviewedBy in its own commit (the parent replaces this assertion with the recorded review)"
+    review = prov["reviewedBy"]
+    assert review["verdict"] == "APPROVE_WITH_CONDITIONS" and review["role"].startswith("Art Director") and review["date"] == "2026-12-01"
+    assert review["commit"] == "b444bdbc1eb2ad21ed31b8d462405c0506ddbcef" and review["session"]
+    assert review["conditions"][0]["id"] == "F1" and review["conditions"][0]["resolved"].startswith("ddc2e705")
+    assert "not a fidelity proof" in review["silhouetteReference"] and review["knownGaps"] == ["F2", "F4", "F6"]
+    assert sum(g.startswith(("F2 ", "F4 ", "F6 ")) for g in prov["knownGaps"]) == 3
     assert prov["knownGaps"] and "Direction B's Miner" in prov["modelReuse"]
     assert "clay" in prov["clayFrameDiagnostic"].lower() and "no score" in prov["clayFrameDiagnostic"].lower()
     for out in prov["outputs"]:
@@ -156,10 +161,10 @@ def test_the_provenance_is_complete_names_the_brief_and_stays_unreviewed_until_a
         assert hashlib.sha256((REPO / src["path"]).read_bytes()).hexdigest() == src["sha256"], src["path"]
 
 
-def test_the_driver_preserves_an_existing_review_and_never_writes_one():
+def test_the_driver_carries_the_recorded_review_so_the_provenance_stays_regenerable():
     driver = (MINER / "pipeline_miner.py").read_text(encoding="utf-8")
-    assert 'previous.get("reviewedBy", {})' in driver
-    assert "reviewedBy" in driver and "is never written here" in driver
+    assert "REVIEWED_BY = {" in driver and '"reviewedBy": REVIEWED_BY,' in driver
+    assert json.loads((MINER / "provenance.json").read_text(encoding="utf-8"))["reviewedBy"]["commit"] in driver
 
 
 @pytest.mark.skipif(not Path(rh.blender_exe()).exists(), reason="Blender 5.2.1 not installed; the committed-output tests above still run")

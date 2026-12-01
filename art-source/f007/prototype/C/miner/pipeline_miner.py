@@ -7,7 +7,7 @@ checks (unit and scale, pivot, triangle count, material and variant counts, shad
 ranges, node set, ramp structure against the brief's step ratios, texture sizes) and the reproducibility comparison of the two exports, then writes `export/` (FBX for Unity, GLB for the checks, the swatch atlas,
 the emissive mask, the shared ramp, the blob, the node data), `manifest.json`, `provenance.json` and `check-report.json`. A failing check blocks the manifest and the provenance.
 The silhouette IoU of a mesh needs a Unity render step: `Assets/IdleFactory/Tests/PlayMode/F007/F007CMinerRenderTests.cs` renders the exported mesh and compares it with the committed reference mask.
-`reviewedBy` is never written here: an independent reviewer writes it in its own commit; this driver keeps what the file already holds.
+`reviewedBy` is the REVIEWED_BY constant below: the independent Art Director review recorded by the parent in its own commit (it was `{}` until then).
 """
 import hashlib
 import json
@@ -28,6 +28,20 @@ from art_pipeline.checks import CheckResult, build_report, write_report  # noqa:
 from art_pipeline.provenance import file_sha256, v2_provenance_problems  # noqa: E402
 
 PARAMS = HERE / "miner-mesh.params.json"
+# The independent review of the first C machine, recorded by the parent after the Art Director review (T626, MAQA issue 818). It lives in the driver, as the T617 review does, so that
+# regenerating the provenance keeps it. The self-generated silhouette reference mask is a regression baseline, not a fidelity proof against B.
+REVIEWED_BY = {
+    "role": "Art Director (independent subagent review), Technical Artist lens",
+    "session": "separate Art Director subagent session of MAQA issue 818 (not the author's session)",
+    "date": "2026-12-01",
+    "commit": "b444bdbc1eb2ad21ed31b8d462405c0506ddbcef",
+    "verdict": "APPROVE_WITH_CONDITIONS",
+    "conditions": [
+        {"id": "F1", "text": "the clay frame of the showcase was empty (the mesh was covered by the floor sprites)", "resolved": "ddc2e70583b023b0236eaa2d6fa184c3124bce09 (the clay instance takes the toon render queue; the parent verified dirC-clay.png)"},
+    ],
+    "silhouetteReference": "reference/silhouette-mask.png approved as the regression baseline of the Miner silhouette; it was self-generated from the exported mesh, so it is not a fidelity proof against Direction B",
+    "knownGaps": ["F2", "F4", "F6"],
+}
 EXPORT = HERE / "export"
 ASSET = "f007-c-miner"
 # Brief C section 3: adjacent-band value ratios per ramp row (steel about 1.3, copper steep about 1.6 light-to-mid, concrete about 1.12, cast iron about 1.15).
@@ -190,7 +204,7 @@ def main() -> int:
             "license": "authored: project-owned procedural model, textures and scripts, no third-party material",
             "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)",
             "producedBy": "3D and Render Artist with Technical Artist, MAQA T626 (Claude Sonnet 5.5, Medium tier)",
-            "reviewedBy": previous.get("reviewedBy", {}),
+            "reviewedBy": REVIEWED_BY,
             "candidateSelection": "none: one deterministic export, no candidates",
             "briefVersion": params["artDirectionBrief"]["version"],
             "pipelineRoute": "mesh-export",
@@ -215,6 +229,7 @@ def main() -> int:
                 "Only the Miner exists; the pairwise silhouette IoU against the other machine types (at most 0.70) needs the Smelter, Press and Assembler.",
                 "Edge wear is geometry-borne (bevel strips) rather than a painted mask, so it follows edges exactly but carries no per-face stains.",
                 "F2 (Art Director, rim): the rim is a fresnel term only, so it shows on bevel strips and cylinders and not on the flat silhouette edges of boxes; machine-over-ground separation relies on value contrast and the blob. An outline-like rim would need a back-face shell plus a shader variant. The owner judges this on the device.",
+                "F6 (Art Director): edge wear is bevel geometry, not a painted mask; the blob, the plate and the floor are generated placeholders; with MSAA off the mesh edge is a hard stair-step; the pairwise silhouette IoU gate stays open with one machine type.",
                 "F4 (Art Director, mood): the warm lamp pool on the floor is faint, so the mood line that the lamp is the only warm source barely shows; watch it on the device, tune the lamp intensity and range later.",
             ],
         })
