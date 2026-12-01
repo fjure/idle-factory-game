@@ -428,8 +428,9 @@ namespace IdleFactory.Editor.Art
 
         private void OnPreprocessTexture()
         {
-            if (!F007ImportRules.IsGovernedPath(assetPath))
+            if (!F007ImportRules.IsGovernedPath(assetPath) || F007CMeshImport.IsMeshAsset(assetPath))
             {
+                // The C mesh textures (Prototype/C/Mesh) are not sprites; F007CMeshImport owns them (T626).
                 return;
             }
 

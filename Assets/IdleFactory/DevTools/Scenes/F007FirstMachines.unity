@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &970058627
+--- !u!1 &1700968217
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 970058629}
-  - component: {fileID: 970058628}
+  - component: {fileID: 1700968219}
+  - component: {fileID: 1700968218}
   m_Layer: 0
   m_Name: F007FirstMachines
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &970058628
+--- !u!114 &1700968218
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 970058627}
+  m_GameObject: {fileID: 1700968217}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b63f2c130618ae043aad3ca23b6d1333, type: 3}
@@ -175,15 +175,31 @@ MonoBehaviour:
         serializedVersion: 2
         rgba: 4285943870
       shadowStrengthCap: 0.3
+  - id: C
+    profile: {fileID: 11400000, guid: 2f82c7c44e168a5449c84ffb346acf66, type: 2}
+    layout:
+      machineId: miner
+      baseKey: 
+      overlayKey: 
+      emissiveKey: 
+      shadowKey: 
+      overlayOffsetInBaseCanvasPx: {x: 0, y: 0}
+      shadowMultiplyTint:
+        serializedVersion: 2
+        rgba: 4294967295
+      shadowStrengthCap: 1
   additiveMaterial: {fileID: 2100000, guid: e2d3bc2554090d248a5d9b28d18bd6b3, type: 2}
   multiplyMaterial: {fileID: 2100000, guid: 59eeb5bee60562540bd6722ae35a814e, type: 2}
---- !u!4 &970058629
+  clayMaterial: {fileID: 2100000, guid: 71c51efb43fff794fa9fb6fd5fb33065, type: 2}
+  floorKeyMaterial: {fileID: 2100000, guid: 98c1a295c35c4c04482a604be446f382, type: 2}
+  floorLampMaterial: {fileID: 2100000, guid: 420558714ee76554cb0c1cadab40b905, type: 2}
+--- !u!4 &1700968219
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 970058627}
+  m_GameObject: {fileID: 1700968217}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -196,4 +212,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 970058629}
+  - {fileID: 1700968219}

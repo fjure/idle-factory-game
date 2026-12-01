@@ -248,6 +248,9 @@ namespace IdleFactory.F007CSpike.Editor
                 PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, SpikeApplicationId);
 
+                // S4 (C-spike finding F9, T626): fail closed when the spike scene's DevTools component has no class in the editor domain, instead of building a player scene with a missing script.
+                IdleFactory.Editor.DevSceneScriptCheck.AssertResolvable(new[] { ScenePath });
+
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[] { ScenePath },

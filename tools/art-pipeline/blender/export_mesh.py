@@ -9,6 +9,7 @@ exporter converts Z-up). Also writes <assetId>.mesh-sidecar.json (unit, variants
 Only committed scripts run here; no add-ons.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import sys
@@ -44,17 +45,39 @@ def main():
     params = json.load(open(opts["params"], encoding="utf-8"))
     scene = bpy.context.scene
     asset_id = params["assetId"]
-    asset = params.get("asset", "reference-machine")
-    if asset != "reference-machine":
-        raise SystemExit("export_mesh.py: only the procedural reference-machine is wired; .blend subjects arrive with the first mesh asset")
-    subject = ra.build_reference_machine(scene)
+    builder = None
+    builder_path = params.get("builder")
+    if builder_path:
+        # A committed procedural builder (the first mesh asset, F007 T626): a script with build(scene, params) -> objects and an optional post_export(params, out_dir, subject)
+        # -> output records. The builder returns meshes whose vertex data is already in final coordinates plus node empties; only rotation and scale are applied here.
+        repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+        full = os.path.join(repo, builder_path)
+        spec = importlib.util.spec_from_file_location("mesh_builder", full)
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        subject = builder.build(scene, params)
+    else:
+        asset = params.get("asset", "reference-machine")
+        if asset != "reference-machine":
+            raise SystemExit("export_mesh.py: only the procedural reference-machine or a `builder` script is wired")
+        subject = ra.build_reference_machine(scene)
 
     # Apply location, rotation and scale so every node is the identity (the checks read the accessor bounds as world bounds), then select exactly the subject.
+    # A builder keeps the empties' locations (they are nodes, not geometry).
     bpy.ops.object.select_all(action="DESELECT")
     for ob in subject:
         ob.select_set(True)
     bpy.context.view_layer.objects.active = subject[0]
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if builder is None:
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    else:
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in subject:
+            if ob.type == "MESH":
+                ob.select_set(True)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        for ob in subject:
+            ob.select_set(True)
 
     out_dir = os.path.abspath(opts["out"])
     os.makedirs(out_dir, exist_ok=True)
@@ -76,14 +99,17 @@ def main():
         json.dump(sidecar, f, indent=2, sort_keys=True)
         f.write("\n")
     rig_path = bpy.data.filepath
+    extra_outputs = builder.post_export(params, out_dir, subject) if builder is not None and hasattr(builder, "post_export") else []
     info = {
         "assetId": asset_id,
         "tools": {"blender": {"version": bpy.app.version_string, "hash": bpy.app.build_hash.decode(), "addons": []}},
         "parameters": {"rigVersion": rc.RIG_V3_VERSION, "rigFile": os.path.basename(rig_path), "rigSha256": sha256(rig_path),
                        "exportScript": "tools/art-pipeline/blender/export_mesh.py",
                        "exportScriptSha256": sha256(os.path.abspath(__file__)), "yUp": True, "transformsApplied": True},
-        "outputs": [{"path": os.path.basename(glb), "sha256": sha256(glb)}],
+        "outputs": [{"path": os.path.basename(glb), "sha256": sha256(glb)}] + extra_outputs,
     }
+    if builder is not None:
+        info["parameters"]["builder"] = {"path": builder_path, "sha256": sha256(full)}
     with open(os.path.join(out_dir, asset_id + ".mesh-info.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2, sort_keys=True)
         f.write("\n")

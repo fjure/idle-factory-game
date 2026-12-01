@@ -92,6 +92,44 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [Test]
+        public void TheSpikeBuildPathAssertsItsSceneBeforeBuildPlayerToo()
+        {
+            // S4 (C-spike): F007CSpikeAssets.BuildAndroidSpike also passes IDLEFACTORY_DEV to BuildPlayer, so it asserts its scene first.
+            var source = File.ReadAllText("Assets/IdleFactory/DevTools/Editor/F007CSpikeAssets.cs");
+            var check = source.IndexOf("DevSceneScriptCheck.AssertResolvable(new[] { ScenePath })", StringComparison.Ordinal);
+            Assert.That(check, Is.GreaterThan(0), "the spike build asserts its scene");
+            Assert.That(check, Is.LessThan(source.IndexOf("BuildPipeline.BuildPlayer(new BuildPlayerOptions", StringComparison.Ordinal)));
+        }
+
+        [Test]
+        public void EveryBuildPlayerCallThatCanCarryTheDevToolsDefineAssertsItsDevScenesFirst()
+        {
+            // Every non-test source with a BuildPlayer call is listed here with what it does about the DevTools define. A new BuildPlayer site fails this test until it is added with its answer.
+            var sites = Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories)
+                .Select(path => path.Replace('\\', '/'))
+                .Where(path => !path.Contains("/Tests/"))
+                .Where(path => File.ReadAllText(path).Contains("BuildPipeline.BuildPlayer("))
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+            Assert.That(sites, Is.EqualTo(new[]
+            {
+                "Assets/IdleFactory/DevTools/Editor/F007CSpikeAssets.cs",
+                "Assets/IdleFactory/Editor/F006EmulatorCaptureBuild.cs",
+                "Assets/IdleFactory/Editor/PlatformBuildCommands.cs",
+            }), "a new BuildPlayer call site must be added here with its fail-closed answer for the DevTools define");
+            foreach (var path in new[] { "Assets/IdleFactory/DevTools/Editor/F007CSpikeAssets.cs", "Assets/IdleFactory/Editor/PlatformBuildCommands.cs" })
+            {
+                var source = File.ReadAllText(path);
+                Assert.That(source.IndexOf("DevSceneScriptCheck.AssertResolvable", StringComparison.Ordinal), Is.GreaterThan(0), path);
+                Assert.That(source.IndexOf("DevSceneScriptCheck.AssertResolvable", StringComparison.Ordinal), Is.LessThan(source.IndexOf("BuildPipeline.BuildPlayer(new BuildPlayerOptions", StringComparison.Ordinal)), path);
+            }
+
+            var capture = File.ReadAllText("Assets/IdleFactory/Editor/F006EmulatorCaptureBuild.cs");
+            Assert.That(capture, Does.Not.Contain("DevToolsDefine"), "the T562 capture build never passes the DevTools define");
+            Assert.That(capture, Does.Not.Contain("\"IDLEFACTORY_DEV\""));
+        }
+
+        [Test]
         public void TheGles3DevApkEntryCarriesTheDevToolsDefineAndTheOtherGles3EntriesDoNot()
         {
             var source = File.ReadAllText("Assets/IdleFactory/Editor/PlatformBuildCommands.cs");

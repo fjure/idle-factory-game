@@ -89,7 +89,7 @@ shipped build. Checks:
         Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest
     -BuildKind Release (default) fails on:
         - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
-        - any UniversalRendererData
+        - any UniversalRendererData, and the dev-only second URP asset, its renderer and the C1 spike shaders and materials under DevTools/Rendering (T626)
         - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
         - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647), and its LayeredSpriteBlend.shader and F007Layer*.mat materials
         - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
@@ -174,6 +174,17 @@ $LayerAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007LayerAdditive.mat',
     'Assets/IdleFactory/DevTools/Rendering/F007LayerMultiply.mat'
 )
+# T626: Direction C's dev-only second URP asset and its Universal renderer (the spike and the showcase) and the C1 spike shaders and materials; the C toon, clay and floor shaders,
+# the C materials, the meshes, the prefab and the F007-C profile live under Art/F007/Prototype/C and are flagged by the prototype path marker below.
+$DevPipelineAssetPaths = @(
+    'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset',
+    'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset',
+    'Assets/IdleFactory/DevTools/Rendering/F007CSpikeToon.shader',
+    'Assets/IdleFactory/DevTools/Rendering/F007CSpikeLitSprite.shader',
+    'Assets/IdleFactory/DevTools/Rendering/F007CSpikeToon.mat',
+    'Assets/IdleFactory/DevTools/Rendering/F007CSpikeLitSprite.mat',
+    'Assets/IdleFactory/DevTools/Rendering/F007CSpikeSpriteUnlit.mat'
+)
 $PrototypeArtMarker = 'Art/F007/Prototype'
 $LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
 
@@ -243,6 +254,11 @@ function Test-PackedAssetsReport {
         $layerGuid = Get-MetaGuid (Join-Path $repoRoot $layerPath)
         $layerHits = @($packed | Where-Object { $_.path -eq $layerPath -or ($layerGuid -and $_.guid -eq $layerGuid) })
         if ($layerHits.Count -gt 0) { Add-Finding 'showcase-asset-in-release' ("The release build contains the dev-only showcase asset {0}" -f $layerPath) }
+    }
+    foreach ($pipelinePath in $DevPipelineAssetPaths) {
+        $pipelineGuid = Get-MetaGuid (Join-Path $repoRoot $pipelinePath)
+        $pipelineHits = @($packed | Where-Object { $_.path -eq $pipelinePath -or ($pipelineGuid -and $_.guid -eq $pipelineGuid) })
+        if ($pipelineHits.Count -gt 0) { Add-Finding 'dev-pipeline-in-release' ("The release build contains the dev-only render pipeline asset {0}" -f $pipelinePath) }
     }
     $identity = Get-PrototypeIdentity
     foreach ($item in $packed) {

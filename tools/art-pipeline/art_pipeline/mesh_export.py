@@ -1,8 +1,8 @@
 """`mesh-export` route of art pipeline v2 (Direction C; contracts/art-pipeline-v2.md, TA-8).
 
-Headless Blender (`blender/export_mesh.py`) exports the subject to GLB with applied transforms and writes the sidecar. This module
+Headless Blender (`blender/export_mesh.py`) exports the subject (the procedural reference machine, or a committed `builder` script such as the C Miner of F007 T626) to GLB with applied transforms and writes the sidecar. This module
 then reads the GLB, runs the mesh-export checks (unit and scale, pivot, triangle count, material and variant counts, shadow-caster
-flag), and writes the report, a manifest row and a provenance record with `route: mesh-export`. A failing check blocks both.
+flag, and with `requiredNodes` the named nodes and the primitive budget a runtime view needs), and writes the report, a manifest row and a provenance record with `route: mesh-export`. A failing check blocks both.
 The silhouette IoU for C needs a Unity render step; `checks_v2.check_silhouette_iou_at_scale` is the library function for it and is
 not part of this run.
 
@@ -73,6 +73,8 @@ def build_mesh_provenance(params: dict, info: dict) -> dict:
 def check_export(params: dict, glb: Path, sidecar: dict) -> list[CheckResult]:
     summary = c2.read_gltf_summary(glb)
     results = c2.check_mesh_export(summary, sidecar, params.get("limits"))
+    if params.get("requiredNodes"):
+        results.append(c2.check_mesh_nodes(summary, params["requiredNodes"], (params.get("limits") or {}).get("maxPrimitives")))
     for rec in params.get("generatedInputs", []):
         results.append(c2.check_prompt_lint(rec))
     return results

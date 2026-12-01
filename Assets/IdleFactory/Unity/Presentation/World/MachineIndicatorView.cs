@@ -29,6 +29,7 @@ namespace IdleFactory.Unity.Presentation
             public SpriteRenderer Upgrade;
             public string IndicatorKey;
             public bool UpgradeShown;
+            public Material DefaultMaterial;
         }
 
         private PresentationSpriteCatalog sprites;
@@ -38,6 +39,8 @@ namespace IdleFactory.Unity.Presentation
         private SlotIndicator[] slots = Array.Empty<SlotIndicator>();
         private Action<FactoryWorldLayout> layoutHandler;
         private Action<IReadOnlyList<SlotVisual>> visualsHandler;
+        private Material spriteMaterial;
+        private SortOrderTable sortOrders;
 
         /// <summary>The anchors the view places the glyphs with.</summary>
         public CueAnchors Anchors => anchors;
@@ -67,6 +70,53 @@ namespace IdleFactory.Unity.Presentation
             {
                 Rebuild(bound.Layout);
                 Refresh(bound.Visuals);
+            }
+        }
+
+        /// <summary>
+        /// F1 (C1 spike, T626): under the Universal renderer the default sprite material exists only in the editor, so a look that draws through it gives every sprite renderer an explicit material.
+        /// A null material restores what each renderer had when it was created (the 2D renderer's default), which is what every other look uses.
+        /// </summary>
+        public void SetSpriteMaterial(Material material)
+        {
+            spriteMaterial = material;
+            foreach (var slot in slots)
+            {
+                ApplyMaterial(slot.Indicator, slot.DefaultMaterial);
+                ApplyMaterial(slot.Upgrade, slot.DefaultMaterial);
+            }
+        }
+
+        /// <summary>The material the indicator renderer of a slot draws with now.</summary>
+        public Material MaterialOf(int slotIndex) => slotIndex >= 0 && slotIndex < slots.Length ? slots[slotIndex].Indicator.sharedMaterial : null;
+
+        /// <summary>
+        /// The sort-order table of a look that draws meshes (F2, T626): the indicator and the upgrade glyph take the table's indicator order, above every mesh, marker, effect and frame of every row.
+        /// Null keeps the shipped order.
+        /// </summary>
+        public void SetSortOrders(SortOrderTable table)
+        {
+            sortOrders = table;
+            if (bound != null)
+            {
+                Rebuild(bound.Layout);
+            }
+        }
+
+        private void ApplyMaterial(SpriteRenderer renderer, Material fallback)
+        {
+            if (renderer == null)
+            {
+                return;
+            }
+
+            if (spriteMaterial != null)
+            {
+                renderer.sharedMaterial = spriteMaterial;
+            }
+            else if (fallback != null)
+            {
+                renderer.sharedMaterial = fallback;
             }
         }
 
@@ -211,13 +261,17 @@ namespace IdleFactory.Unity.Presentation
                         Indicator = CreateRenderer("Indicator " + (i + 1), layerId),
                         Upgrade = CreateRenderer("UpgradeGlyph " + (i + 1), layerId),
                     };
+                    slots[i].DefaultMaterial = slots[i].Indicator.sharedMaterial;
+                    ApplyMaterial(slots[i].Indicator, slots[i].DefaultMaterial);
+                    ApplyMaterial(slots[i].Upgrade, slots[i].DefaultMaterial);
                 }
             }
 
             // The rows decide the order: a front row draws after the row behind it, and every indicator after every selection frame.
             for (var i = 0; i < slots.Length; i++)
             {
-                var order = SlotGridView.OverlayOrder + layout.SortKeyOf(new BuildingLocationId(i)) * 4 + BadgeOrderOffset;
+                var sortKey = layout.SortKeyOf(new BuildingLocationId(i));
+                var order = sortOrders != null ? sortOrders.IndicatorOrder(sortKey) : SlotGridView.OverlayOrder + sortKey * 4 + BadgeOrderOffset;
                 slots[i].Indicator.sortingOrder = order;
                 slots[i].Upgrade.sortingOrder = order;
             }

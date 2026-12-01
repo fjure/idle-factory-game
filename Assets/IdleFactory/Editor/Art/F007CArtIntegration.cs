@@ -1,0 +1,450 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using IdleFactory.Unity.Presentation;
+using IdleFactory.Unity.Presentation.Look;
+using UnityEditor;
+using UnityEngine;
+
+namespace IdleFactory.Editor.Art
+{
+    /// <summary>
+    /// T626 (F007, direction C; FR-008, FR-010, FR-020, FR-021): the reproducible import of the first machine of look C and the <c>F007-C</c> look profile that names it. One run
+    /// (1) copies the Miner export (<c>art-source/f007/prototype/C/miner/export</c>: the FBX, the swatch atlas, the emissive mask, the shared ramp and the blob, each hash checked
+    /// against <c>manifest.json</c>) into <c>Art/F007/Prototype/C/Mesh/</c>, where <see cref="F007CMeshImport"/> applies the model and texture rules; (2) creates the materials (the C toon material
+    /// with the ramp, the clay material, the explicit sprite material of finding F1 and the two lit-floor materials) next to the shaders in <c>Art/F007/Prototype/C/Rendering/</c>; (3) builds the
+    /// Miner prefab <c>Art/F007/Prototype/C/Machines/F007CMiner.prefab</c> (the FBX with the toon material and the blob sprite) and (4) the <c>F007-C</c> prototype profile: the mesh set, the
+    /// dev-only second URP asset, the sort-order table (F2), the S3 depth data and the glyph rows of its catalog. The profile fails closed like every other (rule 3).
+    /// Batch entry: <c>-executeMethod IdleFactory.Editor.Art.F007CArtIntegration.RunFromCommandLine</c> (optional <c>-f007cSteps import,materials,prefab,profile</c>).
+    /// </summary>
+    public static class F007CArtIntegration
+    {
+        public const string SourceRoot = "art-source/f007/prototype/C/miner";
+        public const string CRoot = F007ImportRules.PrototypeRoot + "/C";
+        public const string MeshFolder = CRoot + "/Mesh";
+        public const string RenderingFolder = CRoot + "/Rendering";
+        public const string MachineFolder = CRoot + "/Machines";
+        public const string ProfileFolder = F007ImportRules.ArtRoot + "/Profiles";
+        public const string ProfilePath = ProfileFolder + "/F007-C.asset";
+        public const string DevPipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
+        public const string Asset = "f007-c-miner";
+        public const int Ppu = 96;
+
+        public static string FbxPath => MeshFolder + "/" + Asset + ".fbx";
+
+        public static string AlbedoPath => MeshFolder + "/" + Asset + ".albedo.png";
+
+        public static string EmissivePath => MeshFolder + "/" + Asset + ".emissive.png";
+
+        public static string RampPath => MeshFolder + "/f007-c-ramp.png";
+
+        public static string BlobPath => MeshFolder + "/" + Asset + ".blob.png";
+
+        public const string ToonShaderPath = RenderingFolder + "/F007CToon.shader";
+        public const string ClayShaderPath = RenderingFolder + "/F007CClay.shader";
+        public const string FloorShaderPath = RenderingFolder + "/F007CLitFloor.shader";
+        public const string ToonMaterialPath = RenderingFolder + "/F007CMinerToon.mat";
+        public const string ClayMaterialPath = RenderingFolder + "/F007CClay.mat";
+        public const string SpriteMaterialPath = RenderingFolder + "/F007CSpriteUnlit.mat";
+        public const string FloorKeyMaterialPath = RenderingFolder + "/F007CFloorKey.mat";
+        public const string FloorLampMaterialPath = RenderingFolder + "/F007CFloorLamps.mat";
+        public const string PrefabPath = MachineFolder + "/F007CMiner.prefab";
+
+        /// <summary>The material queue of route (b) of the C1 spike: the mesh is drawn in the transparent queue (still opaque, ZWrite on) so that its sorting layer and order place it among the sprites.</summary>
+        public const int MeshRenderQueue = 3000;
+
+        [Serializable]
+        public sealed class ManifestFile
+        {
+            public string file;
+            public string sha256;
+        }
+
+        [Serializable]
+        public sealed class Manifest
+        {
+            public string assetId;
+            public int triangles;
+            public int materials;
+            public int variants;
+            public bool shadowCaster;
+            public float[] boundsMin;
+            public float[] boundsMax;
+            public int[] blobPx;
+            public ManifestFile[] files;
+        }
+
+        public static Manifest ReadManifest() => JsonUtility.FromJson<Manifest>(File.ReadAllText(SourceRoot + "/manifest.json"));
+
+        /// <summary>The Blender-space node positions and the rail, as the pipeline wrote them (<c>export/f007-c-miner.nodes.json</c>), read as text for the tests.</summary>
+        public static string NodesJson() => File.ReadAllText(SourceRoot + "/export/" + Asset + ".nodes.json");
+
+        /// <summary>The requirement rows of the keys that exist so far: the six look-independent glyphs (the machine is a mesh, so no sprite row), all required.</summary>
+        public static List<PresentationSpriteRequirement> Requirements()
+        {
+            var rows = new List<PresentationSpriteRequirement>();
+            const float Plate = IndicatorGlyphs.PlateSizePixels / (float)F007ImportRules.IndicatorPpu;
+            foreach (var key in IndicatorGlyphs.AllKeys)
+            {
+                rows.Add(new PresentationSpriteRequirement(key, Plate, Plate, 0.5f, 0.5f, 1, 1, true, false));
+            }
+
+            return rows;
+        }
+
+        public static void RunFromCommandLine()
+        {
+            try
+            {
+                var arguments = Environment.GetCommandLineArgs();
+                var steps = new[] { "import", "materials", "prefab", "profile" };
+                for (var i = 0; i + 1 < arguments.Length; i++)
+                {
+                    if (arguments[i] == "-f007cSteps")
+                    {
+                        steps = arguments[i + 1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                    }
+                }
+
+                Run(steps);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        public static void Run(IEnumerable<string> steps)
+        {
+            var set = new HashSet<string>(steps, StringComparer.Ordinal);
+            if (set.Contains("import"))
+            {
+                ImportSources();
+            }
+
+            if (set.Contains("materials"))
+            {
+                CreateMaterials();
+            }
+
+            if (set.Contains("prefab"))
+            {
+                BuildPrefab();
+            }
+
+            if (set.Contains("profile"))
+            {
+                BuildProfile();
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[F007CArtIntegration] done: steps " + string.Join(",", set));
+        }
+
+        /// <summary>Copies the export files byte for byte (each hash checked against the manifest) into <see cref="MeshFolder"/>. The GLB is a check artefact and stays in <c>art-source</c>.</summary>
+        public static void ImportSources()
+        {
+            Directory.CreateDirectory(MeshFolder);
+            var manifest = ReadManifest();
+            var wanted = new[] { Asset + ".fbx", Asset + ".albedo.png", Asset + ".emissive.png", "f007-c-ramp.png", Asset + ".blob.png" };
+            foreach (var name in wanted)
+            {
+                var entry = manifest.files.FirstOrDefault(f => f.file == "export/" + name) ?? throw new InvalidOperationException("The manifest has no row for " + name);
+                CopyBytes(SourceRoot + "/" + entry.file, MeshFolder + "/" + name, entry.sha256);
+            }
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static void CopyBytes(string source, string destination, string expectedSha256)
+        {
+            var bytes = File.ReadAllBytes(source);
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var hex = string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
+                if (!string.Equals(hex, expectedSha256, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("The hash of " + source + " differs from its manifest row.");
+                }
+            }
+
+            if (!File.Exists(destination) || !File.ReadAllBytes(destination).SequenceEqual(bytes))
+            {
+                File.WriteAllBytes(destination, bytes);
+            }
+        }
+
+        private static T Load<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null)
+            {
+                throw new InvalidOperationException("No " + typeof(T).Name + " at " + path + ": run the earlier steps first.");
+            }
+
+            return asset;
+        }
+
+        private static Material EnsureMaterial(string path, Shader shader)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                material = new Material(shader) { name = Path.GetFileNameWithoutExtension(path), enableInstancing = false };
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.shader = shader;
+            return material;
+        }
+
+        public static void CreateMaterials()
+        {
+            var toon = EnsureMaterial(ToonMaterialPath, Load<Shader>(ToonShaderPath));
+            toon.SetTexture("_AlbedoTex", Load<Texture2D>(AlbedoPath));
+            toon.SetTexture("_EmissiveTex", Load<Texture2D>(EmissivePath));
+            toon.SetTexture("_RampTex", Load<Texture2D>(RampPath));
+            // The project is in Gamma colour space, so a colour is the value the frame shows: the shade floor of Y 0.045 (relative luminance, WB 14) is the display colour (0.2214, 0.2350, 0.2700).
+            toon.SetColor("_ShadeFloor", new Color(0.2214f, 0.2350f, 0.2700f, 1f));
+            toon.SetColor("_RimColor", new Color(0.55f, 0.66f, 0.90f, 1f));
+            toon.SetColor("_EmissiveColor", new Color(1f, 0.62f, 0.20f, 1f));
+            toon.SetVector("_Thresholds", new Vector4(0.15f, 0.55f, 0.02f, 0.66f));
+            toon.SetVector("_RimParams", new Vector4(0.80f, 0.06f, 0.55f, 2.0f));
+            toon.SetFloat("_EmissiveIntensity", 1f);
+            toon.SetFloat("_RootDepth", 0f);
+            toon.renderQueue = MeshRenderQueue;
+            EditorUtility.SetDirty(toon);
+
+            var clay = EnsureMaterial(ClayMaterialPath, Load<Shader>(ClayShaderPath));
+            clay.SetColor("_ClayColor", new Color(0.5f, 0.5f, 0.5f, 1f));
+            EditorUtility.SetDirty(clay);
+
+            var sprite = EnsureMaterial(SpriteMaterialPath, Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? throw new InvalidOperationException("The URP sprite shader is missing."));
+            EditorUtility.SetDirty(sprite);
+
+            var floor = Load<Shader>(FloorShaderPath);
+            var key = EnsureMaterial(FloorKeyMaterialPath, floor);
+            key.SetFloat("_LampsOn", 0f);
+            EditorUtility.SetDirty(key);
+            var lamps = EnsureMaterial(FloorLampMaterialPath, floor);
+            lamps.SetFloat("_LampsOn", 1f);
+            EditorUtility.SetDirty(lamps);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>The Miner prefab: the FBX instance with the toon material on every renderer, and a <c>Blob</c> sprite child (the soft contact shadow, with the explicit sprite material).</summary>
+        public static GameObject BuildPrefab()
+        {
+            Directory.CreateDirectory(MachineFolder);
+            var model = Load<GameObject>(FbxPath);
+            var toon = Load<Material>(ToonMaterialPath);
+            var root = new GameObject("F007CMiner");
+            try
+            {
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                instance.name = "Model";
+                foreach (var renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    renderer.sharedMaterial = toon;
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    renderer.receiveShadows = false;
+                }
+
+                var blobObject = new GameObject("Blob");
+                blobObject.transform.SetParent(root.transform, false);
+                var blob = blobObject.AddComponent<SpriteRenderer>();
+                blob.sprite = Load<Sprite>(BlobPath);
+                blob.sharedMaterial = Load<Material>(SpriteMaterialPath);
+                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        /// <summary>Builds or updates <see cref="ProfilePath"/>: the F007-C prototype profile (isPrototype, 96 PPU, bilinear, the plated indicator set, the Universal renderer, the mesh set).</summary>
+        public static LookProfile BuildProfile()
+        {
+            var table = LookProfileRequirementTable.FromRows(Requirements());
+            var entries = new List<PresentationSpriteEntry>();
+            foreach (var id in F007AArtIntegration.GlyphAssetIds)
+            {
+                entries.Add(new PresentationSpriteEntry(F007AArtIntegration.GlyphKeyOf(id), Load<Sprite>(F007AArtIntegration.GlyphPath(id))));
+            }
+
+            var catalog = new PresentationSpriteCatalog();
+            catalog.UseRequirementTable(table);
+            catalog.Configure(entries);
+            if (!catalog.IsValid)
+            {
+                throw new InvalidOperationException("The F007-C catalog is invalid: " + catalog.Error);
+            }
+
+            var built = LookProfile.Create(LookProfile.PrototypeCId, true, catalog, table, Ppu);
+            built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
+            built.ConfigureMeshes(new[] { Load<GameObject>(PrefabPath) }, Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
+            var serialized = new SerializedObject(built);
+            serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
+            serialized.FindProperty("environmentFamily").stringValue = "f007-c-floor";
+            serialized.FindProperty("lightingMood").stringValue = "cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)";
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (!AssetDatabase.IsValidFolder(ProfileFolder))
+            {
+                AssetDatabase.CreateFolder(F007ImportRules.ArtRoot, "Profiles");
+            }
+
+            var existing = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfilePath);
+            if (existing == null)
+            {
+                AssetDatabase.CreateAsset(built, ProfilePath);
+                return built;
+            }
+
+            EditorUtility.CopySerialized(built, existing);
+            EditorUtility.SetDirty(existing);
+            UnityEngine.Object.DestroyImmediate(built);
+            return existing;
+        }
+
+        /// <summary>The first problem of the C profile asset as saved (null when it resolves): the profile's own checks, N1 and the catalog.</summary>
+        public static string ProfileProblem()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfilePath);
+            if (profile == null)
+            {
+                return "no profile asset at " + ProfilePath;
+            }
+
+            var problem = profile.FirstProblem() ?? profile.RendererProblem();
+            if (problem != null)
+            {
+                return problem;
+            }
+
+            profile.SpriteCatalog.UseRequirementTable(profile.RequirementTable);
+            return profile.SpriteCatalog.Validate() ? null : profile.SpriteCatalog.Error;
+        }
+    }
+
+    /// <summary>
+    /// T626: the import rules of the C mesh assets under <c>Art/F007/Prototype/C/Mesh/</c> (brief C sections 3 and 6a). The FBX imports at world scale with no materials, no animation and no read access;
+    /// the swatch atlas is sRGB with mips and trilinear filtering (ASTC 6x6 on Android, BC7 on Windows), the emissive mask and the shared ramp are linear (the mask ASTC 4x4 and BC7, no mips; the ramp
+    /// uncompressed, point filtered), and the blob is a bilinear 48 pixel per unit sprite. <see cref="F007SpriteImportPostprocessor"/> leaves these paths alone.
+    /// </summary>
+    public sealed class F007CMeshImport : AssetPostprocessor
+    {
+        public const string Folder = F007CArtIntegration.MeshFolder + "/";
+
+        public static bool IsMeshAsset(string assetPath) =>
+            !string.IsNullOrEmpty(assetPath) && assetPath.StartsWith(Folder, StringComparison.Ordinal);
+
+        public static bool IsAlbedo(string assetPath) => assetPath.EndsWith(".albedo.png", StringComparison.Ordinal);
+
+        public static bool IsEmissive(string assetPath) => assetPath.EndsWith(".emissive.png", StringComparison.Ordinal);
+
+        public static bool IsRamp(string assetPath) => assetPath.EndsWith("-ramp.png", StringComparison.Ordinal);
+
+        public static bool IsBlob(string assetPath) => assetPath.EndsWith(".blob.png", StringComparison.Ordinal);
+
+        private void OnPreprocessModel()
+        {
+            if (!IsMeshAsset(assetPath) || !assetPath.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var importer = (ModelImporter)assetImporter;
+            importer.globalScale = 1f;
+            importer.useFileScale = true;
+            importer.importAnimation = false;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importBlendShapes = false;
+            importer.importVisibility = false;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.isReadable = false;
+            importer.meshCompression = ModelImporterMeshCompression.Off;
+            importer.optimizeMeshPolygons = true;
+            importer.optimizeMeshVertices = true;
+            importer.importNormals = ModelImporterNormals.Import;
+            importer.importTangents = ModelImporterTangents.None;
+            importer.weldVertices = false;
+            importer.swapUVChannels = false;
+            importer.generateSecondaryUV = false;
+        }
+
+        private void OnPreprocessTexture()
+        {
+            if (!IsMeshAsset(assetPath) || !assetPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var importer = (TextureImporter)assetImporter;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.maxTextureSize = 512;
+            importer.anisoLevel = 1;
+            if (IsBlob(assetPath))
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 48f;
+                importer.spritePivot = new Vector2(0.5f, 0.5f);
+                importer.sRGBTexture = true;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Bilinear;
+                SetFormats(importer, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7);
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                importer.SetTextureSettings(settings);
+                return;
+            }
+
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaIsTransparency = false;
+            if (IsRamp(assetPath))
+            {
+                importer.sRGBTexture = false;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Point;
+                SetFormats(importer, TextureImporterFormat.RGBA32, TextureImporterFormat.RGBA32);
+            }
+            else if (IsEmissive(assetPath))
+            {
+                importer.sRGBTexture = false;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Bilinear;
+                SetFormats(importer, TextureImporterFormat.ASTC_4x4, TextureImporterFormat.BC7);
+            }
+            else
+            {
+                importer.sRGBTexture = true;
+                importer.mipmapEnabled = true;
+                importer.filterMode = FilterMode.Trilinear;
+                SetFormats(importer, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7);
+            }
+        }
+
+        private static void SetFormats(TextureImporter importer, TextureImporterFormat android, TextureImporterFormat windows)
+        {
+            foreach (var pair in new[] { ("Android", android), ("Standalone", windows) })
+            {
+                var settings = importer.GetPlatformTextureSettings(pair.Item1);
+                settings.overridden = true;
+                settings.maxTextureSize = 512;
+                settings.format = pair.Item2;
+                importer.SetPlatformTextureSettings(settings);
+            }
+        }
+    }
+}

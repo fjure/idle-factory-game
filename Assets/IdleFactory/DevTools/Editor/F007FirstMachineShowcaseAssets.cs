@@ -16,7 +16,7 @@ namespace IdleFactory.F007CSpike.Editor
     /// Unity tooling of the dev-only first-machine showcase (F007 T647): it creates, through the editor API and never by hand-edited YAML, the two blend materials of the layered machine
     /// view, the one-component scene <c>F007FirstMachines.unity</c> and the registration of <c>F007-A</c> and <c>F007-B</c> in the <c>F007LookProfiles</c> holder scene. The layered
     /// layout of direction B is read from the pipeline manifest (<c>art-source/f007/prototype/B/miner/manifest.json</c>: overlay offset, shadow tint), so no number is typed twice;
-    /// direction A is a single-key machine (its one animated key). Direction C joins by one more layout and profile (T626), through the same seam.
+    /// direction A is a single-key machine (its one animated key). Direction C (T626) joins through the same seam: its profile, the clay material and the two lit-floor materials; its machine is the mesh prefab of the profile.
     /// Run: <c>Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.F007CSpike.Editor.F007FirstMachineShowcaseAssets.CreateAll</c> with the editor domain compiling
     /// <c>IDLEFACTORY_DEV</c> (a temporary, never committed <c>Assets/csc.rsp</c>), because the scene and the holder carry DevTools components. This assembly is editor-only.
     /// </summary>
@@ -98,13 +98,19 @@ namespace IdleFactory.F007CSpike.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var profileA = Profile(F007AArtIntegration.ProfilePath);
             var profileB = Profile(F007BArtIntegration.ProfilePath);
+            var profileC = Profile(F007CArtIntegration.ProfilePath);
             var host = new GameObject("F007FirstMachines");
             var driver = host.AddComponent(driverType);
             var serialized = new SerializedObject(driver);
             var list = serialized.FindProperty("directions");
-            list.arraySize = 2;
+            list.arraySize = 3;
             SetDirection(list.GetArrayElementAtIndex(0), "A", profileA, F007FirstMachineLayouts.LayoutForA());
             SetDirection(list.GetArrayElementAtIndex(1), "B", profileB, F007FirstMachineLayouts.LayoutForB());
+            // Direction C is a mesh: no layered layout (an empty one), its first machine is the Miner prefab of its profile's mesh set (T626).
+            SetDirection(list.GetArrayElementAtIndex(2), "C", profileC, new LayeredMachineLayout());
+            serialized.FindProperty("clayMaterial").objectReferenceValue = MaterialAt(F007CArtIntegration.ClayMaterialPath);
+            serialized.FindProperty("floorKeyMaterial").objectReferenceValue = MaterialAt(F007CArtIntegration.FloorKeyMaterialPath);
+            serialized.FindProperty("floorLampMaterial").objectReferenceValue = MaterialAt(F007CArtIntegration.FloorLampMaterialPath);
             serialized.FindProperty("additiveMaterial").objectReferenceValue = MaterialAt(AdditiveMaterialPath);
             serialized.FindProperty("multiplyMaterial").objectReferenceValue = MaterialAt(MultiplyMaterialPath);
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -151,7 +157,7 @@ namespace IdleFactory.F007CSpike.Editor
 
             var serialized = new SerializedObject(holder);
             var list = serialized.FindProperty("profiles");
-            var wanted = new List<LookProfile> { Profile(F007AArtIntegration.ProfilePath), Profile(F007BArtIntegration.ProfilePath) };
+            var wanted = new List<LookProfile> { Profile(F007AArtIntegration.ProfilePath), Profile(F007BArtIntegration.ProfilePath), Profile(F007CArtIntegration.ProfilePath) };
             for (var i = 0; i < list.arraySize; i++)
             {
                 var held = list.GetArrayElementAtIndex(i).objectReferenceValue as LookProfile;

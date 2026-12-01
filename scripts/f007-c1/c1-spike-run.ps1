@@ -14,6 +14,10 @@ Variants (-Variants, default all four; one option file per run is pushed to <per
   uni-b-lit       -f007c-pipeline universal -f007c-route b -f007c-floor lit      same, lit floor (C)
   uni-a-unlit     -f007c-pipeline universal -f007c-route a -f007c-floor unlit    depth-placed sprites, opaque mesh, unlit floor (D, route comparison)
 
+Phone settings (N7, T626): the runner sets the protocol settings itself (battery saver off, brightness mode manual and 128, render rate fixed at 60 Hz) and restores them in a `finally`:
+the original values are read first (phone-settings-original.txt), every key is put back, a key that had no value is deleted again, and the read-back is written to
+phone-settings-restored.txt. A stopped or failed run therefore never leaves the phone on the protocol settings. Pass -KeepPhoneSettings to leave them to the operator (the T625 way).
+
 Run under the unity,emulator,gpu leases (owner issue-817); the lease is not touched here. Pass -Serial (the phone) whenever the emulator is also attached.
 Summaries: python -I scripts/f007-t604/summarize-timestats.py <OutDir>/*-timestats.txt ; python -I scripts/f007-t604/pftrace-gpu.py <trace> --uid <uid> (run per trace below).
 #>
@@ -28,6 +32,7 @@ param(
     [int] $CaptureSeconds = 60,
     [int] $CooldownSeconds = 120,
     [switch] $SkipInstall,
+    [switch] $KeepPhoneSettings,
     [string] $Package = 'com.DefaultCompany.idlefactorygame.c1spike',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
@@ -94,6 +99,40 @@ function Stop-Perfetto($h) {
 }
 function Save-Shot([string] $Name) { Adb shell screencap -p /sdcard/c1-shot.png | Out-Null; Adb pull /sdcard/c1-shot.png (Join-Path $OutDir "$Name.png") | Out-Null; Adb shell rm /sdcard/c1-shot.png | Out-Null }
 
+# The protocol settings (device protocol of T604): namespace, key, value during the runs. Originals are read first and restored in the finally block below.
+$phoneSettings = @(
+    @('global', 'low_power', '0'),
+    @('system', 'screen_brightness_mode', '0'),
+    @('system', 'screen_brightness', '128'),
+    @('system', 'peak_refresh_rate', '60.0'),
+    @('system', 'min_refresh_rate', '60.0'),
+    @('system', 'screen_off_timeout', $null),
+    @('global', 'stay_on_while_plugged_in', $null)
+)
+$originalSettings = @{}
+function Get-PhoneSetting([string] $Namespace, [string] $Key) { (AdbText shell settings get $Namespace $Key).Trim() }
+function Save-PhoneSettings([string] $File) {
+    $phoneSettings | ForEach-Object { "{0}.{1}={2}" -f $_[0], $_[1], (Get-PhoneSetting $_[0] $_[1]) } | Set-Content -Encoding utf8 (Join-Path $OutDir $File)
+}
+function Restore-PhoneSettings {
+    foreach ($entry in $phoneSettings) {
+        $key = "$($entry[0]).$($entry[1])"
+        if (-not $originalSettings.ContainsKey($key)) { continue }
+        $value = $originalSettings[$key]
+        if ($value -eq 'null' -or [string]::IsNullOrEmpty($value)) { Adb shell settings delete $entry[0] $entry[1] | Out-Null }
+        else { Adb shell settings put $entry[0] $entry[1] $value | Out-Null }
+    }
+    Save-PhoneSettings 'phone-settings-restored.txt'
+}
+if (-not $KeepPhoneSettings) {
+    Save-PhoneSettings 'phone-settings-original.txt'
+    foreach ($entry in $phoneSettings) { $originalSettings["$($entry[0]).$($entry[1])"] = Get-PhoneSetting $entry[0] $entry[1] }
+}
+
+try {
+if (-not $KeepPhoneSettings) {
+    foreach ($entry in $phoneSettings) { if ($null -ne $entry[2]) { Adb shell settings put $entry[0] $entry[1] $entry[2] | Out-Null } }
+}
 if (-not $SkipInstall) {
     if (-not (Test-Path -LiteralPath $Apk)) { throw "APK not found: $Apk" }
     Log 'setup' "apk=$Apk sha256=$((Get-FileHash -Algorithm SHA256 -LiteralPath $Apk).Hash) bytes=$((Get-Item -LiteralPath $Apk).Length)"
@@ -137,3 +176,8 @@ Adb shell dumpsys SurfaceFlinger --timestats -disable | Out-Null
 Adb shell am force-stop $Package | Out-Null
 Adb shell rm "/sdcard/Android/data/$Package/files/f007c.txt" | Out-Null
 Log 'setup' "done; decode each trace: python -I scripts/f007-t604/pftrace-gpu.py <OutDir>/<run>.pftrace --uid $uid"
+}
+finally {
+    # N7: always put the phone settings back, also when the run was stopped, failed or the APK was missing.
+    if (-not $KeepPhoneSettings -and $originalSettings.Count -gt 0) { Restore-PhoneSettings }
+}

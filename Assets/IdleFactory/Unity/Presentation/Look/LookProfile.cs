@@ -53,6 +53,10 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private LookWorldRenderer worldRenderer;
         [Tooltip("The dev-only second URP renderer asset of a prototype that names the Universal renderer. Null for the 2D renderer.")]
         [SerializeField] private ScriptableObject worldRendererAsset;
+        [Tooltip("Only a profile that draws meshes (F007-C): the sort-order table of its overlay categories (F2). Null keeps the shipped sorting constants.")]
+        [SerializeField] private SortOrderTable sortOrders;
+        [Tooltip("Only a profile that draws meshes (F007-C): the mesh depth data (S3: zBase, elevation, tallest mesh, margin, yaw). Null for a sprite look.")]
+        [SerializeField] private MeshDepthSettings meshDepth;
         [Min(1)] [SerializeField] private int pixelsPerUnit = 24;
         [SerializeField] private LookFiltering filtering;
         [SerializeField] private LookCameraPolicy cameraPolicy;
@@ -78,6 +82,35 @@ namespace IdleFactory.Unity.Presentation.Look
         public LookWorldRenderer WorldRenderer => worldRenderer;
 
         public ScriptableObject WorldRendererAsset => worldRendererAsset;
+
+        /// <summary>The per-profile sort-order table (marker, effect, frame, indicator over every mesh), or null for the shipped constants and for every profile without a mesh set (Unity may default-instantiate the serialized field of a sprite look on a round trip, so the field is only read for a profile that draws meshes).</summary>
+        public SortOrderTable SortOrders => DrawsMeshes ? sortOrders : null;
+
+        /// <summary>The mesh depth data (S3), or null for a sprite look.</summary>
+        public MeshDepthSettings MeshDepth => DrawsMeshes ? meshDepth : null;
+
+        /// <summary>True when the profile draws meshes: it has a mesh prefab set.</summary>
+        public bool DrawsMeshes => meshSet != null && meshSet.Length > 0;
+
+        /// <summary>
+        /// N1 (C1 spike, T626): a profile that names the Universal renderer needs its dev-only pipeline asset. Returns the coded problem when the asset is missing (null or not a render
+        /// pipeline asset), else null; a profile on the 2D renderer never has one. This is not part of <see cref="FirstProblem"/>: the profile itself is sound and no other profile's art
+        /// is involved (rule 3 forbids a fallback between profiles, not the logged refusal to switch the renderer). Whoever applies the renderer asks this first, logs the problem, stays on
+        /// the shipped 2D renderer and draws nothing for the profile.
+        /// </summary>
+        public string RendererProblem()
+        {
+            if (worldRenderer != LookWorldRenderer.Universal)
+            {
+                return null;
+            }
+
+            return worldRendererAsset is UnityEngine.Rendering.RenderPipelineAsset
+                ? null
+                : RendererMissingCode + ": " + id + ": the profile names the Universal renderer but its dev pipeline asset is missing";
+        }
+
+        public const string RendererMissingCode = "lookprofile.renderer.missing";
 
         /// <summary>Art pixels per world unit: 24 for F006 (one world unit is 24 F006 art pixels, ARCH-8).</summary>
         public int PixelsPerUnit => pixelsPerUnit;
@@ -139,6 +172,15 @@ namespace IdleFactory.Unity.Presentation.Look
 
         /// <summary>Test and tooling hook: gives the profile a lattice pitch (and with it a denser or arranged layout). Null restores the F006 lattice.</summary>
         public void ConfigureLayoutPitch(LayoutPitchSettings pitch) => layoutPitch = pitch ?? LayoutPitchSettings.F006();
+
+        /// <summary>Tooling hook (T626): the mesh prefab set, the dev pipeline asset, the sort-order table and the mesh depth data of a profile that draws meshes.</summary>
+        public void ConfigureMeshes(GameObject[] prefabs, ScriptableObject rendererAsset, SortOrderTable sorts, MeshDepthSettings depth)
+        {
+            meshSet = prefabs;
+            worldRendererAsset = rendererAsset;
+            sortOrders = sorts;
+            meshDepth = depth;
+        }
 
         /// <summary>Test and tooling hook for the fields that the factory methods do not take.</summary>
         public void ConfigureRendering(LookWorldRenderer renderer, LookCameraPolicy camera, LookFiltering filter)
@@ -204,6 +246,31 @@ namespace IdleFactory.Unity.Presentation.Look
             if (meshSet != null && meshSet.Length > 0 && id != PrototypeCId)
             {
                 return "only profile F007-C has a mesh set";
+            }
+
+            if (DrawsMeshes)
+            {
+                if (sortOrders == null)
+                {
+                    return "a profile with a mesh set needs a sort-order table";
+                }
+
+                var sortProblem = sortOrders.FirstProblem();
+                if (sortProblem != null)
+                {
+                    return sortProblem;
+                }
+
+                if (meshDepth == null)
+                {
+                    return "a profile with a mesh set needs mesh depth data";
+                }
+
+                var depthProblem = meshDepth.FirstProblem();
+                if (depthProblem != null)
+                {
+                    return depthProblem;
+                }
             }
 
             return null;
