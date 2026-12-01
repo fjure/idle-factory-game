@@ -214,6 +214,8 @@ def main() -> int:
                 "The silhouette aliasing and edge crawl metric of the mesh at fit-all scale is a device measurement (owner, checkpoint 2 capture plan); with MSAA off the mesh edge is a hard stair-step.",
                 "Only the Miner exists; the pairwise silhouette IoU against the other machine types (at most 0.70) needs the Smelter, Press and Assembler.",
                 "Edge wear is geometry-borne (bevel strips) rather than a painted mask, so it follows edges exactly but carries no per-face stains.",
+                "F2 (Art Director, rim): the rim is a fresnel term only, so it shows on bevel strips and cylinders and not on the flat silhouette edges of boxes; machine-over-ground separation relies on value contrast and the blob. An outline-like rim would need a back-face shell plus a shader variant. The owner judges this on the device.",
+                "F4 (Art Director, mood): the warm lamp pool on the floor is faint, so the mood line that the lamp is the only warm source barely shows; watch it on the device, tune the lamp intensity and range later.",
             ],
         })
         problems = v2_provenance_problems(prov, for_manifest=True)

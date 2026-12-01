@@ -214,7 +214,7 @@ namespace IdleFactory.Unity.Presentation
         {
             if (slot.WantedId >= 0 && slot.WantedId == slot.LampId)
             {
-                slot.Light.transform.position = slot.WantedPosition;
+                Place(slot);
                 slot.Level = LampFade.Step(slot.Level, slot.WantedLevel, deltaSeconds * 2f, reducedMotion);
             }
             else if (slot.WantedId >= 0)
@@ -224,7 +224,7 @@ namespace IdleFactory.Unity.Presentation
                 if (slot.Level <= 0f)
                 {
                     slot.LampId = slot.WantedId;
-                    slot.Light.transform.position = slot.WantedPosition;
+                    Place(slot);
                     slot.Level = LampFade.Step(0f, slot.WantedLevel, deltaSeconds * 2f, reducedMotion);
                 }
             }
@@ -237,8 +237,27 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
 
-            slot.Light.intensity = intensity * slot.Level;
-            slot.Light.enabled = slot.Level > 0f;
+            var wantedIntensity = intensity * slot.Level;
+            if (slot.Light.intensity != wantedIntensity)
+            {
+                slot.Light.intensity = wantedIntensity;
+            }
+
+            var on = slot.Level > 0f;
+            if (slot.Light.enabled != on)
+            {
+                slot.Light.enabled = on;
+            }
+        }
+
+        // Writes the light position only when it changed: a steady pool does no per-frame transform write.
+        private static void Place(Slot slot)
+        {
+            var transform = slot.Light.transform;
+            if (transform.position != slot.WantedPosition)
+            {
+                transform.position = slot.WantedPosition;
+            }
         }
 
         /// <summary>Turns every lamp off at once (leaving look C).</summary>

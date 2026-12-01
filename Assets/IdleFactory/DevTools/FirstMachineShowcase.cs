@@ -96,6 +96,11 @@ namespace IdleFactory.DevTools
         private bool meshLookActive;
         private bool clayOn;
         private float emissiveLevel = 1f;
+        private C1WholeWorldFixture fixture;
+        private FloorVariant fixtureVariant;
+        private float fixtureStatsSeconds = 10f;
+        private bool fixtureActive;
+        private bool ambientSaved;
         private AmbientMode savedAmbientMode;
         private Color savedAmbientLight;
         private readonly List<SpriteRenderer> floorChunks = new List<SpriteRenderer>();
@@ -158,6 +163,19 @@ namespace IdleFactory.DevTools
         public bool MeshLookActive => meshLookActive;
 
         public bool ClayOn => clayOn;
+
+        /// <summary>The synthetic whole-world fixture of direction C (null before it was shown); see <see cref="C1WholeWorldFixture"/>.</summary>
+        public C1WholeWorldFixture Fixture => fixture;
+
+        public bool FixtureActive => fixtureActive;
+
+        public FloorVariant FixtureVariant => fixtureVariant;
+
+        /// <summary>
+        /// Chooses the floor variant of the synthetic whole-world fixture (A 2D unlit control, B key-only, C naive lit, D chunked lit; <see cref="FloorVariant.None"/> shows the one-machine showcase). It comes from
+        /// <c>-f007c-fixture</c> or <c>f007c.txt</c> at start-up; the next <see cref="SelectDirection"/> of C builds it.
+        /// </summary>
+        public void SetFixtureVariant(FloorVariant variant) => fixtureVariant = variant;
 
         /// <summary>The lit-floor chunk renderers (the plate first) and their world rectangles; each reads the lamp loop only when a lamp reaches it.</summary>
         public IReadOnlyList<SpriteRenderer> FloorChunks => floorChunks;
@@ -226,6 +244,7 @@ namespace IdleFactory.DevTools
 
         private void Awake()
         {
+            fixtureVariant = C1FixtureOptions.Parse(Environment.GetCommandLineArgs(), Application.persistentDataPath, out fixtureStatsSeconds);
             var list = new FirstMachineEntry[FirstMachineShowcaseModel.DirectionIds.Length];
             for (var i = 0; i < list.Length; i++)
             {
@@ -448,6 +467,10 @@ namespace IdleFactory.DevTools
         {
             Tick((long)((Time.unscaledTimeAsDouble - startTime) * 1000.0));
             StepLamps(Time.unscaledDeltaTime);
+            if (fixtureActive)
+            {
+                fixture.Tick(Time.unscaledTime, fixtureStatsSeconds);
+            }
         }
 
         // ------------------------------------------------------------------------------------------------ direction C: the mesh look
@@ -459,6 +482,13 @@ namespace IdleFactory.DevTools
         private void SelectMesh(FirstMachineEntry entry)
         {
             var profile = entry.Profile;
+            SaveAmbient();
+            if (fixtureVariant != FloorVariant.None)
+            {
+                SelectWorldFixture(entry);
+                return;
+            }
+
             var applied = DevRenderPipelineSwitch.ApplyFor(profile, message => ErrorSink(message));
             if (applied == ProfileRenderer.Missing)
             {
@@ -484,8 +514,6 @@ namespace IdleFactory.DevTools
             }
 
             meshRig.SetActive(true);
-            savedAmbientMode = RenderSettings.ambientMode;
-            savedAmbientLight = RenderSettings.ambientLight;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.30f);
             worldCamera.allowMSAA = false;
@@ -516,6 +544,87 @@ namespace IdleFactory.DevTools
             AdvanceMesh();
             StepLamps(1f);
             FitToScreen();
+        }
+
+        /// <summary>
+        /// The synthetic whole-world fixture (variant A: the shipped 2D renderer, no mesh; B to D: the Universal dev pipeline): twelve static Miners on the shipped 4 x 3 lattice, the depot lamp and the Q7 pool, a floor that
+        /// covers the fit-all view, the floor variant applied. Undone by <see cref="LeaveMeshLook"/> like the one-machine look.
+        /// </summary>
+        private void SelectWorldFixture(FirstMachineEntry entry)
+        {
+            var profile = entry.Profile;
+            var variant = fixtureVariant;
+            machineView.Configure(null, null, null, null);
+            plateRenderer.enabled = false;
+            SetIndicator(null);
+            EnsureMeshRig();
+            lampPool.Clear();
+            if (variant != FloorVariant.A2DUnlit)
+            {
+                var applied = DevRenderPipelineSwitch.ApplyFor(profile, message => ErrorSink(message));
+                if (applied == ProfileRenderer.Missing)
+                {
+                    viewProblem = "Direction " + entry.DirectionId + ": " + profile.RendererProblem();
+                    ApplyCamera();
+                    return;
+                }
+
+                meshLookActive = true;
+                EnsureMeshRig();
+                meshRig.SetActive(true);
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.30f);
+                worldCamera.allowMSAA = false;
+                worldCamera.allowHDR = false;
+                worldCamera.farClipPlane = 60f;
+            }
+
+            fixtureActive = true;
+            fixture = fixture ?? new C1WholeWorldFixture();
+            if (variant != FloorVariant.A2DUnlit)
+            {
+                fixture.BuildMachines(worldRoot, profile, entry.MeshPrefab, clayMaterial, lampPool);
+                contentBounds = fixture.ContentRect;
+            }
+            else
+            {
+                fixture.Clear();
+                contentBounds = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait).Bounds;
+            }
+
+            FitToScreen();
+            var size = ViewportPixels;
+            var halfHeight = worldCamera.orthographicSize;
+            var halfWidth = halfHeight * size.x / Mathf.Max(1, size.y);
+            var centre = (Vector2)worldCamera.transform.position;
+            var view = Rect.MinMaxRect(centre.x - halfWidth, centre.y - halfHeight, centre.x + halfWidth, centre.y + halfHeight);
+            fixture.BuildFloor(worldRoot, profile, view, size, variant, floorKeyMaterial, floorLampMaterial, defaultPlateMaterial, lampPool);
+            infoFrameKey = -1;
+        }
+
+        // The ambient light of the scene is saved before any path of C can fail and restored only when it was saved: a failed mesh view writes nothing over the scene's skybox ambient.
+        private void SaveAmbient()
+        {
+            if (ambientSaved)
+            {
+                return;
+            }
+
+            savedAmbientMode = RenderSettings.ambientMode;
+            savedAmbientLight = RenderSettings.ambientLight;
+            ambientSaved = true;
+        }
+
+        private void RestoreAmbient()
+        {
+            if (!ambientSaved)
+            {
+                return;
+            }
+
+            RenderSettings.ambientMode = savedAmbientMode;
+            RenderSettings.ambientLight = savedAmbientLight;
+            ambientSaved = false;
         }
 
         private void EnsureMeshRig()
@@ -552,12 +661,18 @@ namespace IdleFactory.DevTools
         /// </summary>
         private void LeaveMeshLook()
         {
-            if (!meshLookActive && !DevRenderPipelineSwitch.IsApplied)
+            if (!meshLookActive && !fixtureActive && !DevRenderPipelineSwitch.IsApplied)
             {
                 return;
             }
 
             meshLookActive = false;
+            if (fixtureActive && fixture != null)
+            {
+                fixture.Clear();
+            }
+
+            fixtureActive = false;
             if (meshView != null)
             {
                 meshView.SetVisible(false);
@@ -571,9 +686,9 @@ namespace IdleFactory.DevTools
             if (meshRig != null)
             {
                 meshRig.SetActive(false);
-                RenderSettings.ambientMode = savedAmbientMode;
-                RenderSettings.ambientLight = savedAmbientLight;
             }
+
+            RestoreAmbient();
 
             DestroyLitFloor();
             if (plateRenderer != null)
@@ -703,7 +818,11 @@ namespace IdleFactory.DevTools
             for (var i = 0; i < floorChunks.Count; i++)
             {
                 var mask = LitFloorChunkPlan.LampMask(floorChunkRects[i], lampPlanePositions, lampPlaneLevels, MeshMachineView.LampHover, lampPool.Range);
-                floorChunks[i].sharedMaterial = mask != 0 ? floorLampMaterial : floorKeyMaterial;
+                var wanted = mask != 0 ? floorLampMaterial : floorKeyMaterial;
+                if (!ReferenceEquals(floorChunks[i].sharedMaterial, wanted))
+                {
+                    floorChunks[i].sharedMaterial = wanted;
+                }
             }
         }
 
@@ -967,6 +1086,19 @@ namespace IdleFactory.DevTools
         private void RefreshInfo(float ppp)
         {
             var entry = SelectedEntry;
+            if (fixtureActive && fixture != null && entry != null)
+            {
+                if (infoFrameKey == 7)
+                {
+                    return;
+                }
+
+                infoFrameKey = 7;
+                infoText = "C whole-world fixture (synthetic), floor " + fixture.Variant + "\nMachines " + fixture.Machines.Count + ", floor renderers " + fixture.Chunks.Count + ", lamp chunks " + fixture.LampChunkCount
+                    + "\nReached share " + fixture.ReachedShare.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ", pool lamps " + fixture.PoolSize + ", scale " + scale + "x";
+                return;
+            }
+
             if (entry != null && entry.IsReady && entry.IsMesh && meshLookActive && meshView.IsConfigured)
             {
                 var meshKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)

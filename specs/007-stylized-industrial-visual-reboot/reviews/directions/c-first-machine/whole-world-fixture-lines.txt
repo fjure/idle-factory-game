@@ -1,0 +1,4 @@
+[F007C] fixture measured variant=A2DUnlit machines=0 poolLamps=0 allLampsOn=true floorRenderers=32 lampChunks=0 reachedShare=0.000 reachedPixelsApprox=0 viewport=1080x2410 setpass=21 renderThreadMs=-1
+[F007C] fixture measured variant=BKeyOnly machines=12 poolLamps=4 allLampsOn=true floorRenderers=32 lampChunks=0 reachedShare=0.000 reachedPixelsApprox=0 viewport=1080x2410 setpass=63 renderThreadMs=-1
+[F007C] fixture measured variant=CNaiveLit machines=12 poolLamps=4 allLampsOn=true floorRenderers=32 lampChunks=32 reachedShare=1.000 reachedPixelsApprox=2602800 viewport=1080x2410 setpass=63 renderThreadMs=-1
+[F007C] fixture measured variant=DChunkedLit machines=12 poolLamps=4 allLampsOn=true floorRenderers=32 lampChunks=8 reachedShare=0.500 reachedPixelsApprox=1301400 viewport=1080x2410 setpass=63 renderThreadMs=-1

@@ -37,7 +37,7 @@ namespace IdleFactory.DevTools
         /// <summary>The dev pipeline that <see cref="Apply"/> assigned, or null.</summary>
         public static RenderPipelineAsset Applied => applied;
 
-        public static bool IsApplied => applied != null && QualitySettings.renderPipeline == applied;
+        public static bool IsApplied => applied != null;
 
         /// <summary>Assigns <paramref name="pipeline"/> to the current quality level for this run. A null asset changes nothing and returns false.</summary>
         public static bool Apply(RenderPipelineAsset pipeline)

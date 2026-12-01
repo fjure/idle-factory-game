@@ -83,6 +83,23 @@ namespace IdleFactory.DevTools
             Expect(!showcase.MeshLookActive, "C is off for B");
             yield return Visit(showcase, 0, "A-again", target, read, false);
 
+            // The synthetic whole-world fixture, every floor variant (A is the 2D control, B to D the Universal dev pipeline).
+            foreach (var variant in new[] { FloorVariant.A2DUnlit, FloorVariant.BKeyOnly, FloorVariant.CNaiveLit, FloorVariant.DChunkedLit })
+            {
+                showcase.SetFixtureVariant(variant);
+                yield return Visit(showcase, 2, "fixture-" + variant, target, read, false);
+                Expect(showcase.FixtureActive && showcase.Fixture.Variant == variant, "the fixture shows variant " + variant);
+                Expect(variant == FloorVariant.A2DUnlit ? !DevRenderPipelineSwitch.IsApplied : DevRenderPipelineSwitch.IsApplied, "the fixture renderer of " + variant);
+                if (variant == FloorVariant.DChunkedLit)
+                {
+                    Expect(showcase.Fixture.LampChunkCount > 0 && showcase.Fixture.LampChunkCount < showcase.Fixture.Chunks.Count, "D reads the lamp loop on some chunks only");
+                }
+            }
+
+            showcase.SetFixtureVariant(FloorVariant.None);
+            yield return Visit(showcase, 0, "A-final", target, read, false);
+            Expect(!DevRenderPipelineSwitch.IsApplied && QualitySettings.renderPipeline == shipped && !showcase.FixtureActive, "leaving the fixture restored the shipped pipeline");
+
             showcase.WorldCamera.targetTexture = null;
             target.Release();
             Finish(null);

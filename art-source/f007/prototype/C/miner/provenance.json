@@ -20,7 +20,9 @@
   "knownGaps": [
     "The silhouette aliasing and edge crawl metric of the mesh at fit-all scale is a device measurement (owner, checkpoint 2 capture plan); with MSAA off the mesh edge is a hard stair-step.",
     "Only the Miner exists; the pairwise silhouette IoU against the other machine types (at most 0.70) needs the Smelter, Press and Assembler.",
-    "Edge wear is geometry-borne (bevel strips) rather than a painted mask, so it follows edges exactly but carries no per-face stains."
+    "Edge wear is geometry-borne (bevel strips) rather than a painted mask, so it follows edges exactly but carries no per-face stains.",
+    "F2 (Art Director, rim): the rim is a fresnel term only, so it shows on bevel strips and cylinders and not on the flat silhouette edges of boxes; machine-over-ground separation relies on value contrast and the blob. An outline-like rim would need a back-face shell plus a shader variant. The owner judges this on the device.",
+    "F4 (Art Director, mood): the warm lamp pool on the floor is faint, so the mood line that the lamp is the only warm source barely shows; watch it on the device, tune the lamp intensity and range later."
   ],
   "license": "authored: project-owned procedural model, textures and scripts, no third-party material",
   "look": "F007-C",
@@ -60,7 +62,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.mesh-info.json",
-      "sha256": "c67d311363032a3353901c495c52cd229a6c16762d5ce6eb96543442c602ab55"
+      "sha256": "c21b970063d29cff46439bd826e81c17a9d377041e35be3ac9f0f8e0b146e0a2"
     }
   ],
   "parameters": {
@@ -100,7 +102,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/miner/pipeline_miner.py",
-      "sha256": "9d3da0e80759d230f25db63f360855590f8294309c66123fa3fef8d7814adf01"
+      "sha256": "8660205f166f47bcd8b960de4850b2c396497f0f4d910ca43a9f013ce563f39c"
     },
     {
       "path": "art-source/f007/prototype/C/miner/miner-mesh.params.json",

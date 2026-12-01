@@ -37,6 +37,9 @@ Defined in [contracts/look-profile.md](./contracts/look-profile.md).
 | `requirementTable` | per-profile table | Required keys, sizes and pivots for this profile. The existing static registry is the table of the `F006` profile (ARCH-5). |
 | `meshSet` | optional prefab set | Only C. Null otherwise. |
 | `worldRenderer` | renderer asset reference | `2D` (default) or `Universal` (C1, R06). |
+| `worldRendererAsset` | RenderPipelineAsset reference | Only a profile that names `Universal`: the dev-only second URP asset (`F007C_UniversalURP.asset`). Missing it is `lookprofile.renderer.missing` (N1): logged, the 2D renderer stays, nothing is drawn. Null for `2D`. |
+| `sortOrders` | `SortOrderTable` | Only C (a profile with a `meshSet`; the accessor returns null for every other profile). Category-major, row-minor: blob, mesh, marker, effect, selection frame, state indicator on the `Overlay` layer (the effect no longer on `Effects`, F2). Required when `meshSet` is set. The marker, effect and frame orders are defined but consumed only by the state indicator so far; T627 wires them into the marker, slot-grid and effect paths. |
+| `meshDepth` | `MeshDepthSettings` | Only C (as `sortOrders`): `zBase`, ground elevation, tallest mesh, margin and yaw; the mesh root depth is `z = zBase + (plateY - yFrontRow) x cot(e)` with `zBase >= maxMeshHeight x sin(e) + margin` (S3). Required when `meshSet` is set. |
 | `pixelsPerUnit` | int | Art px per world unit. 1 world unit is 24 F006 art px, and a location cell is the 70 × 54 F006 lattice (`WorldCompositionSettings.cs:95`; corrected, ARCH-8). D24 → 24, A → 48, B → 128 (hypothesis R05). |
 | `filtering` | enum | `Point` (F006, A) or `Bilinear` (B, C). |
 | `cameraPolicy` | enum | `IntegerScale` (M2 for all; production A) or `Continuous` (production B or C, decided at M4). |

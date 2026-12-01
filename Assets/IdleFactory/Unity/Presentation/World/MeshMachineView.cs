@@ -47,6 +47,7 @@ namespace IdleFactory.Unity.Presentation
         private MeshRenderer[] renderers = Array.Empty<MeshRenderer>();
         private Material toonInstance;
         private Material clayMaterial;
+        private Material clayInstance;
         private SpriteRenderer blob;
         private SortOrderTable sorts;
         private MeshDepthSettings depth;
@@ -165,6 +166,14 @@ namespace IdleFactory.Unity.Presentation
             var railEnd = Find(modelRoot, RailEndName);
             var pivot = Find(modelRoot, SpinnerPivotName);
             lamp = Find(modelRoot, LampName);
+            foreach (var name in new[] { BodyName, CarriageName, SpinnerName, RailStartName, RailEndName, SpinnerPivotName, LampName })
+            {
+                if (CountNamed(modelRoot, name) > 1)
+                {
+                    return Fail(MeshMissingCode + ": the mesh prefab has more than one node " + name);
+                }
+            }
+
             foreach (var pair in new[] { (BodyName, body), (CarriageName, carriage), (SpinnerName, spinner), (RailStartName, railStart), (RailEndName, railEnd), (SpinnerPivotName, pivot), (LampName, lamp) })
             {
                 if (pair.Item2 == null)
@@ -179,10 +188,24 @@ namespace IdleFactory.Unity.Presentation
                 return Fail(MeshMissingCode + ": the mesh prefab has no mesh renderer with a material");
             }
 
+            foreach (var renderer in renderers)
+            {
+                if (!ReferenceEquals(renderer.sharedMaterial, renderers[0].sharedMaterial))
+                {
+                    return Fail(MeshMissingCode + ": the mesh renderers of the prefab do not share one material (one material, one SetPass)");
+                }
+            }
+
             var blobTransform = Find(modelRoot, BlobName);
             if (blobTransform != null)
             {
-                blob = blobTransform.GetComponent<SpriteRenderer>();
+                var blobRenderer = blobTransform.GetComponent<SpriteRenderer>();
+                if (blobRenderer == null)
+                {
+                    return Fail(MeshMissingCode + ": the Blob node has no sprite renderer");
+                }
+
+                blob = blobRenderer;
                 blobTransform.SetParent(transform, false);
             }
 
@@ -200,6 +223,13 @@ namespace IdleFactory.Unity.Presentation
             spinnerRestRotation = spinner.localRotation;
 
             toonInstance = new Material(renderers[0].sharedMaterial) { name = renderers[0].sharedMaterial.name + " (instance)" };
+            if (clayMaterial != null)
+            {
+                // The clay frame sits in the same render queue as the toon material (route (b): the transparent queue, so that the sorting layer and order place the mesh among the sprites). A clay
+                // material left in the geometry queue is drawn before the floor sprites, which then cover it (T626 remediation F1).
+                clayInstance = new Material(clayMaterial) { name = clayMaterial.name + " (instance)", renderQueue = toonInstance.renderQueue };
+            }
+
             foreach (var renderer in renderers)
             {
                 renderer.sharedMaterial = toonInstance;
@@ -215,6 +245,7 @@ namespace IdleFactory.Unity.Presentation
             IsConfigured = true;
             Problem = string.Empty;
             Place(Vector2.zero, 0f, 0);
+            lampLevel = -1f;
             SetLampLevel(1f);
             Advance(0, true);
             return true;
@@ -227,6 +258,17 @@ namespace IdleFactory.Unity.Presentation
             Clear();
             Problem = message;
             return false;
+        }
+
+        private static int CountNamed(Transform root, string name)
+        {
+            var count = root.name == name ? 1 : 0;
+            for (var i = 0; i < root.childCount; i++)
+            {
+                count += CountNamed(root.GetChild(i), name);
+            }
+
+            return count;
         }
 
         private static Transform Find(Transform root, string name)
@@ -305,7 +347,13 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The emissive level of the lamp lenses (the lamp level of the machine state, 0 to 1).</summary>
         public void SetLampLevel(float level)
         {
-            lampLevel = Mathf.Clamp01(level);
+            var clamped = Mathf.Clamp01(level);
+            if (clamped == lampLevel)
+            {
+                return;
+            }
+
+            lampLevel = clamped;
             if (toonInstance != null)
             {
                 toonInstance.SetFloat(EmissiveIntensityId, lampLevel);
@@ -320,8 +368,8 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            clay = on && clayMaterial != null;
-            var material = clay ? clayMaterial : toonInstance;
+            clay = on && clayInstance != null;
+            var material = clay ? clayInstance : toonInstance;
             foreach (var renderer in renderers)
             {
                 renderer.sharedMaterial = material;
@@ -373,10 +421,16 @@ namespace IdleFactory.Unity.Presentation
                 Discard(toonInstance);
             }
 
+            if (clayInstance != null)
+            {
+                Discard(clayInstance);
+            }
+
             instance = null;
             modelRoot = null;
             blob = null;
             toonInstance = null;
+            clayInstance = null;
             renderers = Array.Empty<MeshRenderer>();
             carriage = spinner = lamp = null;
             clay = false;

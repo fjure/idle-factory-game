@@ -83,11 +83,11 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public ScriptableObject WorldRendererAsset => worldRendererAsset;
 
-        /// <summary>The per-profile sort-order table (marker, effect, frame, indicator over every mesh), or null for the shipped constants.</summary>
-        public SortOrderTable SortOrders => sortOrders;
+        /// <summary>The per-profile sort-order table (marker, effect, frame, indicator over every mesh), or null for the shipped constants and for every profile without a mesh set (Unity may default-instantiate the serialized field of a sprite look on a round trip, so the field is only read for a profile that draws meshes).</summary>
+        public SortOrderTable SortOrders => DrawsMeshes ? sortOrders : null;
 
         /// <summary>The mesh depth data (S3), or null for a sprite look.</summary>
-        public MeshDepthSettings MeshDepth => meshDepth;
+        public MeshDepthSettings MeshDepth => DrawsMeshes ? meshDepth : null;
 
         /// <summary>True when the profile draws meshes: it has a mesh prefab set.</summary>
         public bool DrawsMeshes => meshSet != null && meshSet.Length > 0;

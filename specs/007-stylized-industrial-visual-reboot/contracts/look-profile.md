@@ -55,6 +55,7 @@ A look profile selects which art set, environment, indicator family, layout pitc
 | Indicators | Indicator glyphs for the five non-running states (every `MachineVisualState` except Running), plus the upgrade-available glyph: six sprites (corrected 2026-11-28, T611 QA) |
 | Selection | The selection frame and the build preview (ghost) |
 | Effects | The completion effect, plus one process effect per machine type |
+| Mesh data (C only: a profile with a `meshSet`) | `meshSet` (the machine prefabs), `worldRendererAsset` (the dev-only Universal pipeline asset when `worldRenderer` is `Universal`; N1), `sortOrders` (the per-profile sort-order table, F2) and `meshDepth` (the S3 depth data). A profile with a mesh set and no valid table or depth data fails `FirstProblem`; a missing pipeline asset is `lookprofile.renderer.missing`. The table's marker, effect and frame orders are defined but consumed only by the state indicator so far (T627 wires the rest). |
 
 ## Tests that own this contract
 
