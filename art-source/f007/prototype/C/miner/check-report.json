@@ -1,0 +1,208 @@
+{
+  "assets": {
+    "f007-c-miner": [
+      {
+        "details": {
+          "nodeScalesAreUnit": true,
+          "unitsPerWorldUnit": 1.0
+        },
+        "name": "mesh_unit_scale",
+        "passed": true
+      },
+      {
+        "details": {
+          "footprintCentre": [
+            0.0,
+            0.0
+          ],
+          "groundY": 0
+        },
+        "name": "mesh_pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "max": 3000,
+          "triangles": 1556
+        },
+        "name": "mesh_triangles",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "maxMaterials": 1,
+          "maxVariants": 2,
+          "variants": 2
+        },
+        "name": "mesh_materials_variants",
+        "passed": true
+      },
+      {
+        "details": {
+          "shadowCaster": false
+        },
+        "name": "mesh_shadow_caster",
+        "passed": true
+      },
+      {
+        "details": {
+          "maxPrimitives": 3,
+          "missing": [],
+          "primitives": 3
+        },
+        "name": "mesh_nodes",
+        "passed": true
+      },
+      {
+        "details": {
+          "outsideTheBriefRatios": {},
+          "ranges": {
+            "castiron": [
+              [
+                1.08,
+                1.25
+              ],
+              [
+                1.08,
+                1.25
+              ]
+            ],
+            "concrete": [
+              [
+                1.05,
+                1.2
+              ],
+              [
+                1.05,
+                1.2
+              ]
+            ],
+            "copper": [
+              [
+                1.45,
+                1.75
+              ],
+              null
+            ],
+            "steel": [
+              [
+                1.2,
+                1.4
+              ],
+              [
+                1.2,
+                1.4
+              ]
+            ]
+          }
+        },
+        "name": "c_ramp_step_ratios",
+        "passed": true
+      },
+      {
+        "details": {
+          "albedo": [
+            128,
+            64
+          ],
+          "emissive": [
+            128,
+            64
+          ],
+          "ramp": [
+            4,
+            5
+          ]
+        },
+        "name": "c_texture_sizes",
+        "passed": true
+      },
+      {
+        "details": {
+          "capacity": 32,
+          "swatches": 26
+        },
+        "name": "c_swatch_capacity",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "primitives": 3
+        },
+        "name": "c_one_material_three_draws",
+        "passed": true
+      },
+      {
+        "details": {
+          "budgetBytes": 8388608,
+          "bytes": 16950,
+          "indices": 4668,
+          "maxSetPassMaterials": 1,
+          "meshDataBytes": 131256,
+          "rows": [
+            {
+              "bytes": 4855,
+              "name": "albedo"
+            },
+            {
+              "bytes": 8192,
+              "name": "emissive"
+            },
+            {
+              "bytes": 80,
+              "name": "ramp"
+            },
+            {
+              "bytes": 3823,
+              "name": "blob"
+            }
+          ],
+          "setPassMaterials": [
+            "body"
+          ],
+          "vertices": 3048
+        },
+        "name": "texture_memory",
+        "passed": true
+      },
+      {
+        "details": {
+          "sMax": 1.0,
+          "sMin": 0.52
+        },
+        "name": "c_rail_matches_the_motion_constants",
+        "passed": true
+      },
+      {
+        "details": {
+          "equal": {
+            "f007-c-miner.albedo.png": true,
+            "f007-c-miner.blob.png": true,
+            "f007-c-miner.emissive.png": true,
+            "f007-c-miner.glb": true,
+            "f007-c-miner.mesh-sidecar.json": true,
+            "f007-c-miner.nodes.json": true,
+            "f007-c-ramp.png": true
+          },
+          "filesCompared": [
+            "f007-c-miner.albedo.png",
+            "f007-c-miner.blob.png",
+            "f007-c-miner.emissive.png",
+            "f007-c-miner.glb",
+            "f007-c-miner.mesh-sidecar.json",
+            "f007-c-miner.nodes.json",
+            "f007-c-ramp.png"
+          ],
+          "note": "the FBX header carries a creation timestamp, so the FBX is compared by its geometry through the GLB, not by hash"
+        },
+        "name": "reproducibility",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "passed": true,
+  "schemaVersion": 1
+}

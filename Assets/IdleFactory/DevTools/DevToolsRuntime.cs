@@ -50,6 +50,12 @@ namespace IdleFactory.DevTools
             {
                 host.AddComponent<LookProfileHolderLoader>().Source = LookSource;
             }
+
+            // S5 (T626): the no-input showcase self-test of a Windows dev player, only when its argument is given.
+            if (ShowcaseSelfTest.Requested(System.Environment.GetCommandLineArgs()))
+            {
+                host.AddComponent<ShowcaseSelfTest>();
+            }
         }
     }
 }

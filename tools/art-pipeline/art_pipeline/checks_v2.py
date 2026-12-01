@@ -371,7 +371,19 @@ def read_gltf_summary(path: Path | str) -> dict:
                 lo[i] = min(lo[i], pos["min"][i])
                 hi[i] = max(hi[i], pos["max"][i])
     return {"triangles": tris, "materials": len(doc.get("materials", [])), "min": lo, "max": hi,
-            "nodeScales": [n.get("scale", [1, 1, 1]) for n in doc.get("nodes", [])]}
+            "nodeScales": [n.get("scale", [1, 1, 1]) for n in doc.get("nodes", [])],
+            "nodeNames": [n.get("name", "") for n in doc.get("nodes", [])],
+            "primitives": sum(len(m.get("primitives", [])) for m in doc.get("meshes", []))}
+
+
+def check_mesh_nodes(summary: dict, required: list[str], max_primitives: int | None = None) -> CheckResult:
+    """The named nodes a runtime view looks up (T626: Body, Carriage, Spinner and the rail, pivot and lamp empties), and optionally the draw budget: at most `max_primitives` mesh primitives
+    (one draw each) in the file."""
+    names = set(summary.get("nodeNames", []))
+    missing = [n for n in required if n not in names]
+    over = max_primitives is not None and summary.get("primitives", 0) > max_primitives
+    return CheckResult("mesh_nodes", not missing and not over,
+                       {"missing": missing, "primitives": summary.get("primitives", 0), "maxPrimitives": max_primitives})
 
 
 def check_mesh_export(summary: dict, sidecar: dict, limits: dict | None = None) -> list[CheckResult]:

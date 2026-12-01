@@ -1,6 +1,6 @@
-# Checkpoint 2 capture plan (T642, first machines of A and B on the Pixel)
+# Checkpoint 2 capture plan (T642, first machines of A, B and C on the Pixel)
 
-Prepared by T647 (issue #867). **No device run happened in T647.** This plan is for T642, with the owner. Direction C joins later through the same showcase seam (T626); until then the C button shows "Direction C has no first machine yet." and that is the expected result, not a defect.
+Prepared by T647 (issue #867) and extended by T626 (issue #818) with Direction C. **No device run happened in T647 or T626.** This plan is for T642, with the owner. Direction C joined through the same showcase seam in T626: the C button now shows the C Miner (a real-time mesh) and the "Direction C has no first machine yet." empty state is gone; an invalid C profile still fails closed with its coded message (see "Direction C" below).
 
 ## What the owner sees
 
@@ -31,10 +31,10 @@ Hold the `emulator` lease (it covers the phone: one adb server). `adb` is `%LOCA
 
 1. In the overlay's profile row, tap **Showcase** (purple, next to F006, F007-A, F007-B). It loads the `F007FirstMachines` scene and leaves the game scene.
 2. The scene opens on direction A at "Fit all". The dev overlay (time scale and profile rows) is hidden while the showcase is open and returns with **Back**. The control panel sits at the bottom, inside the safe area and at least 16 pt above the screen edge (out of the gesture bar), four rows, buttons 48 pt high (the touch floor is 44 pt):
-   - row 1: `[A]` `B` `C (none)` and **Back** (to the game);
+   - row 1: `[A]` `B` `C` and **Back** (to the game);
    - row 2: **State: ...** (cycles the six states);
    - row 3: **Reduced motion: on/off** and **Upgrade glyph: on/off**;
-   - row 4: **Scale -**, **Scale +**, **Fit all**.
+   - row 4: **Scale -**, **Scale +**, **Fit all** and **Clay** (for C only; greyed out for A and B).
    The three-line text block above the buttons names the direction, profile, ppu and texture filtering (A point, B bilinear), the scale (and the fit scale), the state, reduced motion and the current frame numbers.
 3. **Back** reloads the real game scene (a fresh start from the last checkpoint; the showcase touches no save).
 4. If a direction shows a red-flag message instead of a machine ("profile failed validation: ..." or "layered view failed: ..."), take a screenshot of it and stop for that direction: that is a finding, not a capture.
@@ -65,7 +65,7 @@ Also for B: one shot at the largest scale that still shows the whole machine, an
 6. **The plate is a neutral placeholder**, not either direction's floor.
 7. **The overlay carriage animates without seams or pops** (B) and the A loop has no pop at the wrap from frame 7 to 0.
 8. **The filtering shown in the info line** is the look's own (A point, B bilinear).
-9. **IMGUI taps register on every button** (all ten). If one does not, note which, attach `adb logcat -s Unity` output, and retry once after a cold start only; do not keep retrying.
+9. **IMGUI taps register on every button** (all eleven). If one does not, note which, attach `adb logcat -s Unity` output, and retry once after a cold start only; do not keep retrying.
 10. **The bottom row is not eaten by the gesture bar.**
 11. **Labels and the info text are not clipped** (no truncated "Reduced motion" or frame readout).
 12. **The whole-screen shot with the panel** (shot 7 above) is where overlap and clipping are judged; the other shots judge the art.
@@ -78,6 +78,44 @@ Do not run the Unity editor or other adb users during the captures. Note the hos
 - Leave no file on the phone except the installed app: `adb shell ls /sdcard` before and after if screenshots were pulled with `exec-out` there is nothing to delete; if any were written to the device, delete exactly those files by name.
 - Uninstall nothing else. If the owner wants the game as before, install the earlier APK on request.
 - Disconnect wireless debugging only when the owner asks; release the `emulator` lease and kill the adb server from the main checkout (`adb kill-server`) when done.
+
+## Direction C (T626): what is different and what to capture
+
+C is the hybrid: the Miner is a real-time lit mesh (1,556 triangles, one material, three draws) on a lit 2D floor, drawn through the **dev-only second URP asset** (a Universal renderer). The showcase switches to it when you press **C** and puts the shipped 2D renderer back when you press **A**, **B** or **Back**. The first time C is pressed there may be a short hitch while the shaders compile.
+
+Extra controls and read-outs for C: the fourth cell of the bottom row is **Clay: on/off** (greyed out for A and B): it swaps the mesh to the neutral clay material, same pose, camera and scale. The info block shows the carriage place on the rail, the bit spin, the lamp level and the number of real lights. The indicator, the six states, the upgrade glyph, reduced motion, the scale buttons and Fit all behave as for A and B (reduced motion shows frame 0: carriage lowered, bit still, lamp constant).
+
+Screenshots (name `cp2-C-<what>.png`, portrait 1080x2410, `adb exec-out screencap -p`):
+
+| # | What | How |
+|---|---|---|
+| C1 | Run loop at fit-all | State Running, reduced motion off; three shots about 400 ms apart (the carriage should differ). |
+| C2 | Each indicator state | Tap State through Waiting, Missing input, Storage full, Paused, Inactive. The lamp is on (Running), dimmed (Paused) and off in the four stopped states. |
+| C3 | Reduced motion | On, state Running; carriage lowered, bit still. |
+| C4 | Clay-frame comparison | State Running, reduced motion on (so the pose is frame 0). One shot with **Clay: off**, one with **Clay: on**, same scale. Use these two for the model-versus-render tag (Q10, diagnostic only, no score). |
+| C5 | Zoomed | Scale + two or three times for the machine detail; then Fit all. |
+| C6 | Whole screen with the panel | For legibility and the 44 pt targets. |
+
+Owner checks for C (look at the shots for these; judge, do not tune):
+
+1. **Toon read.** Three bands per form (light, mid, shade) with clean edges and no smooth gradient on the body; copper reads steeper than the steel, concrete flatter, cast iron dark. Check at fit-all and one step above.
+2. **Rim halo.** A thin cool rim on the silhouette side away from the key (screen right and back), at most about 2 device pixels. It must separate the machine from the floor on the shade side and must not read as an outline or a halo.
+3. **Blob.** A soft dark contact shadow under the machine that grounds it (nothing floats); present and soft, not too dark or too large. It is not part of the silhouette.
+4. **Lamp pool.** With State Running the work lamp casts a warm pool on the floor next to the machine and the two lens faces glow; with Paused it dims; with any stopped state the lamp, the pool and the glow are off. The pool must be local (about a cell) and steady (no flicker, no pulse).
+5. **Lit floor.** The floor is a cool blue-grey that is lit (the art value is multiplied by the key and the ambient). No visible seam where the lamp pool crosses a chunk edge; no banding; not darker than a dusk ground (the ground band is Y 0.045 to 0.115).
+6. **Clay-frame comparison (C4).** For every defect you note, say whether it is **also in the clay frame** (model flaw, tag M) or **only under the C shader and lights** (rendering flaw, tag R); one line per note: capture id, machine, clay frame id, C frame id, tag.
+7. **Silhouette edge.** With MSAA off the mesh edge is a hard stair-step; judge the stair-step and any crawl at fit-all and one step above, on a still and during a 2 s idle. The brief's aliasing metric is a device measurement and is not measured here.
+8. **Depth and the plate.** The Miner stands on its plate (a neutral placeholder) with the drill pointing forward-left on screen and the tall engine at the rear right; the indicator plate sits at the profile's cue anchor and stays fully visible.
+9. **No leakage.** After pressing C, then A or B, the A and B machines look exactly as before (no tint, no lit floor, no extra light), and Back returns to a normal game.
+
+### Lit-floor cost: what was measured and the device steps for the owner (G2)
+
+The workstation measurement (Windows editor, D3D12) and the chunk design are in [C-first-machine.md](../directions/C-first-machine.md). The phone has to answer one question that the workstation cannot: **what does the lit floor cost over the whole world at the Pixel's present interval and GPU time?** Steps for the owner run (hold `unity,emulator,gpu`, phone only, no host input; the `scripts/f007-c1/c1-spike-run.ps1` protocol, and the runner now sets and restores the phone settings itself):
+
+1. The showcase has one machine, so the **whole-world cost needs the real lattice**: once T622 and T623 wire the mesh view into the world, run the C1 variants `2d-unlit`, `uni-b-unlit` (key-only chunks) and `uni-b-lit` (chunked lit floor) over the real 4 x 3 lattice (twelve machines, the depot, the Q7 lamp pool). Until then record the showcase only: one machine, a floor of 25 chunks and the plate, one lamp pool.
+2. On the showcase (this APK): 30 s warm-up and 58 s sample per variant, order A B A B, two rounds: State Waiting (no lamp is on, so every chunk is the key-only variant) against State Running (the lamp pool is on, the chunks next to it read the lamp loop). Capture SurfaceFlinger TimeStats (present-to-present histogram) and the Perfetto `power/gpu_work_period` GPU busy time of the app uid as in T625 section 6, plus PSS.
+3. Gate (hypothesis, the owner can adjust): frame p95 at most 16.7 ms and GPU at most 8 ms at 60 Hz. T625 extrapolated a naive lit floor over the whole world at about +1.6 ms mean (not measured). Report the measured delta of the lit floor against the key-only floor and against the 2D control.
+4. Record the APK sha256, the thermal state at every start and end, the host load and the deviations of the run. Restore the phone settings (the runner does) and kill the adb server from the main checkout when done.
 
 ## Known gaps per direction (from `art-source/f007/prototype/{A,B}/miner/provenance.json`, `knownGaps`)
 
@@ -98,6 +136,14 @@ Judge these as known, not as new defects, and say if any of them decides the ver
 - The 192 px gain is modest (note 8): the comparison records memory and offline sharpness only; the Pixel 11 Pro capture, shimmer and load time are for the owner (H).
 - The runtime layer compositor did not exist; T647 added `LayeredMachineView`, so the showcase shows the static base plus overlay, emissive and shadow. The world still draws the base only until T622 and T623 wire the view into the world.
 
+**Direction C (Hybrid 2.5D), first machine (T626)** (from `art-source/f007/prototype/C/miner/provenance.json`, `knownGaps`)
+
+- The silhouette aliasing and edge-crawl metric of the mesh at fit-all scale is a device measurement (owner check 7 above); with MSAA off the edge is a hard stair-step.
+- Only the Miner exists; the pairwise silhouette IoU against the other three machine types (at most 0.70) needs the Smelter, Press and Assembler.
+- Edge wear is geometry-borne (bevel strips), not a painted mask: it follows the edges exactly but carries no per-face stains.
+- The floor under the Miner is a generated flat cool tile in lit chunks, not F007 floor art; the blob is a generated ellipse.
+- The mesh machine view is not wired into the real world yet (T622, T623); the showcase is the one place C draws.
+
 **Showcase limits (not art defects)**
 
 - The floor plate is a generated flat diamond of the profile's lattice cell, not F007 floor art.
@@ -113,4 +159,4 @@ For each of A and B, record the owner's words verbatim:
 2. Does any known gap above change the verdict?
 3. Direction B only, later: the 192 px question (whether to author B's body layers at 192 px instead of 128 px). Not asked at this checkpoint; it needs the Pixel memory and sharpness data from the full pass.
 
-C is not on this checkpoint's agenda until T626 provides a first machine; the same showcase picks it up through one more layout and profile entry.
+Direction C is on this checkpoint's agenda from T626: record the owner's words verbatim for the C Miner as for A and B (go or adjust, and whether a known gap changes the verdict), and add the clay-frame tag notes of check 6.

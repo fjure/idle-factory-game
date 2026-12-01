@@ -1,0 +1,24 @@
+check-release-build.ps1 -ProjectSettingsOnly -BuildReport report-android-dev.json -BuildKind Release (the dev build report, as a negative control: every dev and prototype asset must be found)
+
+build-report: 1
+dev-pipeline-in-release: 2
+holder-scene-in-release: 1
+prototype-art: 89
+prototype-guid: 3
+shader-variants: 1
+showcase-asset-in-release: 3
+showcase-scene-in-release: 1
+
+FINDING [dev-pipeline-in-release] The release build contains the dev-only render pipeline asset Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset
+FINDING [dev-pipeline-in-release] The release build contains the dev-only render pipeline asset Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx (Mesh)
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx (Mesh)
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx (Mesh)
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader (Shader)
+FINDING [prototype-guid] packed asset Assets/IdleFactory/Art/F007/Profiles/F007-A.asset (MonoBehaviour) has the GUID of the prototype asset Assets/IdleFactory/Art/F007/Profiles/F007-A.asset
+FINDING [prototype-guid] packed asset Assets/IdleFactory/Art/F007/Profiles/F007-B.asset (MonoBehaviour) has the GUID of the prototype asset Assets/IdleFactory/Art/F007/Profiles/F007-B.asset
+FINDING [prototype-guid] packed asset Assets/IdleFactory/Art/F007/Profiles/F007-C.asset (MonoBehaviour) has the GUID of the prototype asset Assets/IdleFactory/Art/F007/Profiles/F007-C.asset
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.shader (Shader)
+FINDING [prototype-art] packed asset under Art/F007/Prototype/: Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CLitFloor.shader (Shader)
+
+check-release-build: FAIL, 101 finding(s)

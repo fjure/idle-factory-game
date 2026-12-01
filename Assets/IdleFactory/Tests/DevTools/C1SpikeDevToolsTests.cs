@@ -45,6 +45,26 @@ namespace IdleFactory.Tests.DevTools
         }
 
         [Test]
+        public void TheProfileSortTableOfCIsTheSpikeTableAsProfileData()
+        {
+            // T626 (F2): the spike's C1SortTable became data of the F007-C profile (SortOrderTable); the numbers must stay equal, or the order tests of the spike no longer describe the profile.
+            var table = IdleFactory.Unity.Presentation.Look.SortOrderTable.ForPrototypeC();
+            Assert.That(table.MeshLayer, Is.EqualTo(C1SortTable.MeshLayer));
+            Assert.That(table.OverlayLayer, Is.EqualTo(C1SortTable.OverlayLayer));
+            Assert.That(table.BlobOrder, Is.EqualTo(C1SortTable.BlobOrder));
+            Assert.That(table.RowStride, Is.EqualTo(C1SortTable.RowStride));
+            for (var key = 0; key < 12; key++)
+            {
+                Assert.That(table.MeshOrder(key), Is.EqualTo(C1SortTable.MeshOrder(key)), "mesh " + key);
+                Assert.That(table.InterleaveOrder(key), Is.EqualTo(C1SortTable.InterleaveOrder(key)), "interleave " + key);
+                Assert.That(table.MarkerOrder(key), Is.EqualTo(C1SortTable.MarkerOrder(key)), "marker " + key);
+                Assert.That(table.EffectOrder(key), Is.EqualTo(C1SortTable.EffectOrder(key)), "effect " + key);
+                Assert.That(table.FrameOrder(key), Is.EqualTo(C1SortTable.FrameOrder(key)), "frame " + key);
+                Assert.That(table.IndicatorOrder(key), Is.EqualTo(C1SortTable.IndicatorOrder(key)), "indicator " + key);
+            }
+        }
+
+        [Test]
         public void TheSortTableMatchesTheCopyInC1SortingTests()
         {
             Assert.That(C1SortTable.FloorBaseLayer, Is.EqualTo(C1SortingTests.FloorBaseLayer));

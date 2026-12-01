@@ -178,7 +178,8 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(screen.Contains(rect.min) && screen.Contains(rect.max - new Vector2(0.01f, 0.01f)), Is.True, "inside the safe area: " + rect);
             }
 
-            Assert.That(count, Is.EqualTo(FirstMachineShowcaseModel.DirectionIds.Length + 1 + 2 + 4));
+            // the directions, Back, state, reduced motion and upgrade, and the view row: scale down, scale up, fit all and (T626) the clay toggle of direction C
+            Assert.That(count, Is.EqualTo(FirstMachineShowcaseModel.DirectionIds.Length + 1 + 3 + 4));
             Assert.That(rects.Info.yMin, Is.GreaterThanOrEqualTo(0f));
             Assert.That(rects.PanelHeight, Is.GreaterThan(0f).And.LessThan(height));
         }

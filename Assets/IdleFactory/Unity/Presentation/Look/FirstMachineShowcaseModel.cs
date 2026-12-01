@@ -19,8 +19,10 @@ namespace IdleFactory.Unity.Presentation.Look
     /// <summary>What the first-machine showcase knows about one direction: its profile, its layered layout and whether it can be shown (a coded message when not).</summary>
     public sealed class FirstMachineEntry
     {
-        public FirstMachineEntry(string directionId, LookProfile profile, LayeredMachineLayout layout, FirstMachineStatus status, string message, PresentationSpriteCatalog catalog)
+        public FirstMachineEntry(string directionId, LookProfile profile, LayeredMachineLayout layout, FirstMachineStatus status, string message, PresentationSpriteCatalog catalog,
+            GameObject meshPrefab = null)
         {
+            MeshPrefab = meshPrefab;
             DirectionId = directionId;
             Profile = profile;
             Layout = layout;
@@ -44,13 +46,21 @@ namespace IdleFactory.Unity.Presentation.Look
         public PresentationSpriteCatalog Catalog { get; }
 
         public bool IsReady => Status == FirstMachineStatus.Ready;
+
+        /// <summary>The Miner mesh prefab of the profile's mesh set (direction C, T626), or null for a sprite direction.</summary>
+        public GameObject MeshPrefab { get; }
+
+        /// <summary>True for a direction that draws a mesh (it has no layered layout).</summary>
+        public bool IsMesh => MeshPrefab != null;
     }
 
     /// <summary>The rectangles of the showcase controls in UI points (origin top left, y down), and the height the control panel needs.</summary>
     public readonly struct ShowcaseControlRects
     {
-        public ShowcaseControlRects(Rect[] directions, Rect back, Rect state, Rect upgrade, Rect reducedMotion, Rect scaleDown, Rect scaleUp, Rect fit, Rect info, float panelHeight)
+        public ShowcaseControlRects(Rect[] directions, Rect back, Rect state, Rect upgrade, Rect reducedMotion, Rect scaleDown, Rect scaleUp, Rect fit, Rect info, float panelHeight,
+            Rect clay = default)
         {
+            Clay = clay;
             Directions = directions;
             Back = back;
             State = state;
@@ -79,6 +89,9 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public Rect Fit { get; }
 
+        /// <summary>The clay-frame toggle of direction C (T626); the fourth cell of the view row, disabled for the sprite directions.</summary>
+        public Rect Clay { get; }
+
         /// <summary>The text block above the buttons (profile, scale, state, frame readout).</summary>
         public Rect Info { get; }
 
@@ -100,6 +113,7 @@ namespace IdleFactory.Unity.Presentation.Look
             yield return ScaleDown;
             yield return ScaleUp;
             yield return Fit;
+            yield return Clay;
         }
     }
 
@@ -161,6 +175,11 @@ namespace IdleFactory.Unity.Presentation.Look
         /// </summary>
         public static FirstMachineEntry Describe(string directionId, LookProfile profile, LayeredMachineLayout layout)
         {
+            if (profile != null && profile.DrawsMeshes)
+            {
+                return DescribeMesh(directionId, profile);
+            }
+
             if (profile == null || layout == null || string.IsNullOrEmpty(layout.BaseKey))
             {
                 return new FirstMachineEntry(directionId, profile, layout, FirstMachineStatus.NoFirstMachine, "Direction " + directionId + " has no first machine yet.", null);
@@ -196,6 +215,43 @@ namespace IdleFactory.Unity.Presentation.Look
             }
 
             return new FirstMachineEntry(directionId, profile, layout, FirstMachineStatus.Ready, string.Empty, catalog);
+        }
+
+        /// <summary>
+        /// Resolves a direction that draws a mesh (direction C, T626). The same rule 3 applies: the profile's own checks (including its sort-order table and the S3 depth data), the
+        /// glyph rows of its catalog and the mesh prefab must hold, and N1 (the dev pipeline asset of a profile that names the Universal renderer) is checked here too; any problem is
+        /// <see cref="FirstMachineStatus.Invalid"/> with the coded message and nothing is drawn, no other direction's art included.
+        /// </summary>
+        public static FirstMachineEntry DescribeMesh(string directionId, LookProfile profile)
+        {
+            var problem = profile.FirstProblem() ?? profile.RendererProblem();
+            if (problem != null)
+            {
+                return Invalid(directionId, profile, null, problem.StartsWith(LookProfile.RendererMissingCode, StringComparison.Ordinal) ? problem : LookProfileResolver.InvalidProfileCode + ": " + profile.Id + ": " + problem);
+            }
+
+            var prefab = profile.MeshSet[0];
+            if (prefab == null)
+            {
+                return Invalid(directionId, profile, null, LookProfileResolver.InvalidProfileCode + ": " + profile.Id + ": the mesh set has no Miner prefab");
+            }
+
+            var catalog = profile.SpriteCatalog;
+            catalog.UseRequirementTable(profile.RequirementTable);
+            if (!catalog.Validate())
+            {
+                return Invalid(directionId, profile, null, catalog.Error);
+            }
+
+            foreach (var key in IndicatorGlyphs.AllKeys)
+            {
+                if (!catalog.TryGetEntry(key, out _))
+                {
+                    return Invalid(directionId, profile, null, LayeredMachineView.KeyUnresolvedCode + ": " + key);
+                }
+            }
+
+            return new FirstMachineEntry(directionId, profile, null, FirstMachineStatus.Ready, string.Empty, catalog, prefab);
         }
 
         private static FirstMachineEntry Invalid(string directionId, LookProfile profile, LayeredMachineLayout layout, string code) =>
@@ -282,11 +338,12 @@ namespace IdleFactory.Unity.Presentation.Look
                 Cell(x0, width, stateRowTop, rowHeight, 0, 1),
                 Cell(x0, width, motionRowTop, rowHeight, 1, 2),
                 Cell(x0, width, motionRowTop, rowHeight, 0, 2),
-                Cell(x0, width, viewRowTop, rowHeight, 0, 3),
-                Cell(x0, width, viewRowTop, rowHeight, 1, 3),
-                Cell(x0, width, viewRowTop, rowHeight, 2, 3),
+                Cell(x0, width, viewRowTop, rowHeight, 0, 4),
+                Cell(x0, width, viewRowTop, rowHeight, 1, 4),
+                Cell(x0, width, viewRowTop, rowHeight, 2, 4),
                 new Rect(x0, infoTop, width, InfoHeightPoints),
-                heightPoints - infoTop);
+                heightPoints - infoTop,
+                Cell(x0, width, viewRowTop, rowHeight, 3, 4));
         }
 
         // ---- labels (one place, so a test can bound them against their cells) ----------------------------------------------------
@@ -297,6 +354,8 @@ namespace IdleFactory.Unity.Presentation.Look
         public const string ScaleDownLabel = "Scale -";
         public const string ScaleUpLabel = "Scale +";
         public const string FitLabel = "Fit all";
+
+        public static string ClayLabel(bool on) => "Clay: " + (on ? "on" : "off");
 
         public static string StateButtonLabel(MachineVisualState state) => "State: " + StateLabel(state);
 
@@ -315,6 +374,19 @@ namespace IdleFactory.Unity.Presentation.Look
             return directionId + " " + profileId + ", " + pixelsPerUnit + " ppu, " + filtering + "\n"
                 + "Scale " + scale + "x (fit " + fitScale + "x), " + StateLabel(state) + "\n"
                 + frames + ", reduced motion " + (reducedMotion ? "on" : "off");
+        }
+
+        /// <summary>
+        /// The info block of direction C (a mesh, T626): the same three lines as <see cref="InfoText"/> with the carriage place, the bit spin, the lamp level and the real lights in place of the frame
+        /// numbers, and the clay frame flag.
+        /// </summary>
+        public static string MeshInfoText(string directionId, string profileId, int pixelsPerUnit, int scale, int fitScale, MachineVisualState state, bool reducedMotion,
+            float carriageS, float spinDegrees, float lampLevel, int realLights, bool clay)
+        {
+            return directionId + " " + profileId + ", " + pixelsPerUnit + " ppu, Universal renderer" + (clay ? ", CLAY" : string.Empty) + "\n"
+                + "Scale " + scale + "x (fit " + fitScale + "x), " + StateLabel(state) + "\n"
+                + "Rail " + carriageS.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " spin " + Mathf.RoundToInt(spinDegrees) + ", lamp "
+                + lampLevel.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " (" + realLights + " light), motion " + (reducedMotion ? "reduced" : "on");
         }
 
         /// <summary>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace IdleFactory.DevTools
@@ -49,12 +50,23 @@ namespace IdleFactory.DevTools
             public LayeredMachineLayout Layout => layout;
         }
 
+        /// <summary>
+        /// Where the showcase reports an error that must be visible (N1: a profile whose dev pipeline asset is missing). It is <c>Debug.LogError</c>; a test replaces it to capture the message,
+        /// because the batch runner treats every logged error as fatal, and restores it afterwards.
+        /// </summary>
+        public static Action<string> ErrorSink = message => Debug.LogError(message);
+
         private const int PlateOrder = 0;
         private const int MachineOrder = 10;
 
         [SerializeField] private Direction[] directions = Array.Empty<Direction>();
         [SerializeField] private Material additiveMaterial;
         [SerializeField] private Material multiplyMaterial;
+
+        // Direction C (T626): the clay-frame material and the two lit-floor materials (lamp loop off and on). The toon material, the blob and the sprite material are on the mesh prefab.
+        [SerializeField] private Material clayMaterial;
+        [SerializeField] private Material floorKeyMaterial;
+        [SerializeField] private Material floorLampMaterial;
 
         private FirstMachineEntry[] entries = Array.Empty<FirstMachineEntry>();
         private int directionIndex;
@@ -74,6 +86,26 @@ namespace IdleFactory.DevTools
         private MachineIndicatorView indicatorView;
         private FactoryWorldLayout oneCellLayout;
         private SpriteRenderer plateRenderer;
+        private Material defaultPlateMaterial;
+
+        // Direction C: the mesh look. All of it exists only while C is selected; entering builds it, leaving restores the pipeline, the ambient light, the sprite materials and the sorting.
+        private MeshMachineView meshView;
+        private LampPool lampPool;
+        private GameObject meshRig;
+        private Light keyLight;
+        private bool meshLookActive;
+        private bool clayOn;
+        private float emissiveLevel = 1f;
+        private AmbientMode savedAmbientMode;
+        private Color savedAmbientLight;
+        private readonly List<SpriteRenderer> floorChunks = new List<SpriteRenderer>();
+        private readonly List<Rect> floorChunkRects = new List<Rect>();
+        private readonly List<Texture2D> floorTextures = new List<Texture2D>();
+        private readonly List<Sprite> floorSprites = new List<Sprite>();
+        private readonly List<LampCandidate> lampCandidates = new List<LampCandidate>(1);
+        private readonly List<Vector3> lampPositions = new List<Vector3>(1);
+        private readonly List<Vector2> lampPlanePositions = new List<Vector2>(LampAllocator.Capacity);
+        private readonly List<float> lampPlaneLevels = new List<float>(LampAllocator.Capacity);
         private Texture2D plateTexture;
         private Sprite plateSprite;
         private Rect contentBounds;
@@ -115,6 +147,22 @@ namespace IdleFactory.DevTools
         public MachineIndicatorView IndicatorView => indicatorView;
 
         public Camera WorldCamera => worldCamera;
+
+        /// <summary>The mesh view of direction C (null before C is first selected).</summary>
+        public MeshMachineView MeshView => meshView;
+
+        /// <summary>The lamp pool of direction C (null before C is first selected).</summary>
+        public LampPool Lamps => lampPool;
+
+        /// <summary>True while direction C is shown: the Universal renderer is applied, the key light, the lamp pool and the lit floor exist.</summary>
+        public bool MeshLookActive => meshLookActive;
+
+        public bool ClayOn => clayOn;
+
+        /// <summary>The lit-floor chunk renderers (the plate first) and their world rectangles; each reads the lamp loop only when a lamp reaches it.</summary>
+        public IReadOnlyList<SpriteRenderer> FloorChunks => floorChunks;
+
+        public IReadOnlyList<Rect> FloorChunkRects => floorChunkRects;
 
         /// <summary>The world rectangle of the machine layers and the plate of the selected direction (empty when nothing is drawn).</summary>
         public Rect ContentBounds => contentBounds;
@@ -232,6 +280,7 @@ namespace IdleFactory.DevTools
             plateObject.transform.SetParent(worldRoot, false);
             plateRenderer = plateObject.AddComponent<SpriteRenderer>();
             plateRenderer.sortingOrder = PlateOrder;
+            defaultPlateMaterial = plateRenderer.sharedMaterial;
 
             var machineObject = new GameObject("Layered Machine");
             machineObject.transform.SetParent(worldRoot, false);
@@ -266,6 +315,7 @@ namespace IdleFactory.DevTools
             directionIndex = index;
             viewProblem = string.Empty;
             infoFrameKey = -1;
+            LeaveMeshLook();
             DestroyPlate();
             var entry = entries[index];
             if (!entry.IsReady)
@@ -274,6 +324,12 @@ namespace IdleFactory.DevTools
                 plateRenderer.enabled = false;
                 SetIndicator(null);
                 ApplyCamera();
+                return;
+            }
+
+            if (entry.IsMesh)
+            {
+                SelectMesh(entry);
                 return;
             }
 
@@ -309,6 +365,7 @@ namespace IdleFactory.DevTools
             machineState = FirstMachineShowcaseModel.NextState(machineState);
             infoFrameKey = -1;
             RenderIndicator();
+            StepLamps(0f);
         }
 
         public void SetState(MachineVisualState state)
@@ -316,6 +373,7 @@ namespace IdleFactory.DevTools
             machineState = state;
             infoFrameKey = -1;
             RenderIndicator();
+            StepLamps(0f);
         }
 
         public void ToggleUpgradeGlyph()
@@ -330,6 +388,7 @@ namespace IdleFactory.DevTools
             reducedMotion = !reducedMotion;
             infoFrameKey = -1;
             machineView.Advance(lastMilliseconds, reducedMotion);
+            AdvanceMesh();
         }
 
         public void SetReducedMotion(bool value)
@@ -337,6 +396,7 @@ namespace IdleFactory.DevTools
             reducedMotion = value;
             infoFrameKey = -1;
             machineView.Advance(lastMilliseconds, reducedMotion);
+            AdvanceMesh();
         }
 
         public void SetScale(int value)
@@ -372,9 +432,306 @@ namespace IdleFactory.DevTools
             {
                 machineView.Advance(presentationMilliseconds, reducedMotion);
             }
+
+            AdvanceMesh();
         }
 
-        private void Update() => Tick((long)((Time.unscaledTimeAsDouble - startTime) * 1000.0));
+        private void AdvanceMesh()
+        {
+            if (meshLookActive && meshView != null && meshView.IsConfigured)
+            {
+                meshView.Advance(lastMilliseconds, reducedMotion);
+            }
+        }
+
+        private void Update()
+        {
+            Tick((long)((Time.unscaledTimeAsDouble - startTime) * 1000.0));
+            StepLamps(Time.unscaledDeltaTime);
+        }
+
+        // ------------------------------------------------------------------------------------------------ direction C: the mesh look
+
+        /// <summary>
+        /// Shows the first machine of direction C (T626): applies the profile's dev render pipeline (N1: a missing asset logs the coded error, keeps the 2D renderer and draws nothing), builds the dusk key light, the lamp pool
+        /// and the lit floor, puts the Miner mesh on its plate and the indicator above it. Everything built here is undone by <see cref="LeaveMeshLook"/>.
+        /// </summary>
+        private void SelectMesh(FirstMachineEntry entry)
+        {
+            var profile = entry.Profile;
+            var applied = DevRenderPipelineSwitch.ApplyFor(profile, message => ErrorSink(message));
+            if (applied == ProfileRenderer.Missing)
+            {
+                viewProblem = "Direction " + entry.DirectionId + ": " + profile.RendererProblem();
+                machineView.Configure(null, null, null, null);
+                plateRenderer.enabled = false;
+                SetIndicator(null);
+                ApplyCamera();
+                return;
+            }
+
+            meshLookActive = true;
+            EnsureMeshRig();
+            machineView.Configure(null, null, null, null);
+            if (!meshView.Configure(entry.MeshPrefab, profile.SortOrders, profile.MeshDepth, clayMaterial))
+            {
+                viewProblem = "Direction " + entry.DirectionId + ": mesh view failed: " + meshView.Problem;
+                LeaveMeshLook();
+                plateRenderer.enabled = false;
+                SetIndicator(null);
+                ApplyCamera();
+                return;
+            }
+
+            meshRig.SetActive(true);
+            savedAmbientMode = RenderSettings.ambientMode;
+            savedAmbientLight = RenderSettings.ambientLight;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.30f);
+            worldCamera.allowMSAA = false;
+            worldCamera.allowHDR = false;
+            worldCamera.farClipPlane = 60f;
+
+            var origin = oneCellLayout.AnchorOf(new BuildingLocationId(0));
+            var plateCentre = new Vector2(origin.x, origin.y + CueAnchors.PlateCentreAbovePivotPixels / StateCueGeometry.ArtPixelsPerCell);
+            meshView.Place(plateCentre, plateCentre.y, 0);
+            meshView.SetVisible(true);
+            meshView.SetClay(clayOn);
+            BuildPlate(profile, origin);
+            plateRenderer.sortingLayerName = "WorldDeck";
+            plateRenderer.sortingOrder = 0;
+            BuildLitFloor(profile, plateCentre);
+            SetIndicator(entry);
+
+            var mesh = meshView.WorldRect;
+            var plate = plateRenderer.bounds;
+            var min = new Vector2(Mathf.Min(mesh.xMin, plate.min.x), Mathf.Min(mesh.yMin, plate.min.y));
+            var max = new Vector2(Mathf.Max(mesh.xMax, plate.max.x), Mathf.Max(mesh.yMax, plate.max.y));
+            var glyph = profile.CueAnchors.IndicatorBox();
+            min = new Vector2(Mathf.Min(min.x, origin.x + glyph.xMin), Mathf.Min(min.y, origin.y + glyph.yMin));
+            max = new Vector2(Mathf.Max(max.x, origin.x + glyph.xMax), Mathf.Max(max.y, origin.y + glyph.yMax));
+            contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            emissiveLevel = MachineLampLevel.For(machineState);
+            meshView.SetLampLevel(emissiveLevel);
+            AdvanceMesh();
+            StepLamps(1f);
+            FitToScreen();
+        }
+
+        private void EnsureMeshRig()
+        {
+            if (meshView != null)
+            {
+                return;
+            }
+
+            var viewObject = new GameObject("Mesh Machine");
+            viewObject.transform.SetParent(worldRoot, false);
+            meshView = viewObject.AddComponent<MeshMachineView>();
+
+            meshRig = new GameObject("Direction C Lights");
+            meshRig.transform.SetParent(transform, false);
+            var keyObject = new GameObject("Key light");
+            keyObject.transform.SetParent(meshRig.transform, false);
+            keyLight = keyObject.AddComponent<Light>();
+            keyLight.type = LightType.Directional;
+            keyLight.color = DuskKeyLight.Colour;
+            keyLight.intensity = 1f;
+            keyLight.shadows = LightShadows.None;
+            keyObject.transform.rotation = DuskKeyLight.LightRotation();
+            var poolObject = new GameObject("Lamp pool");
+            poolObject.transform.SetParent(meshRig.transform, false);
+            lampPool = poolObject.AddComponent<LampPool>();
+            lampPool.Build();
+            meshRig.SetActive(false);
+        }
+
+        /// <summary>
+        /// Leaves the mesh look (any other direction, an invalid C, Back or a destroyed showcase): hides the mesh, turns the lamps and the floor off, gives the sprite renderers their original
+        /// material and sorting, restores the ambient light and puts the shipped 2D renderer back. A and B never see any of C.
+        /// </summary>
+        private void LeaveMeshLook()
+        {
+            if (!meshLookActive && !DevRenderPipelineSwitch.IsApplied)
+            {
+                return;
+            }
+
+            meshLookActive = false;
+            if (meshView != null)
+            {
+                meshView.SetVisible(false);
+            }
+
+            if (lampPool != null)
+            {
+                lampPool.Clear();
+            }
+
+            if (meshRig != null)
+            {
+                meshRig.SetActive(false);
+                RenderSettings.ambientMode = savedAmbientMode;
+                RenderSettings.ambientLight = savedAmbientLight;
+            }
+
+            DestroyLitFloor();
+            if (plateRenderer != null)
+            {
+                plateRenderer.sharedMaterial = defaultPlateMaterial;
+                plateRenderer.sortingLayerName = "Default";
+                plateRenderer.sortingOrder = PlateOrder;
+            }
+
+            if (indicatorView != null)
+            {
+                indicatorView.SetSpriteMaterial(null);
+                indicatorView.SetSortOrders(null);
+            }
+
+            if (worldCamera != null)
+            {
+                worldCamera.farClipPlane = 30f;
+            }
+
+            DevRenderPipelineSwitch.Restore();
+        }
+
+        public void ToggleClay() => SetClay(!clayOn);
+
+        /// <summary>The clay frame (brief C section 7): the exact mesh in the same pose, camera and scale with the neutral clay material. A no-op outside direction C.</summary>
+        public void SetClay(bool value)
+        {
+            clayOn = value;
+            infoFrameKey = -1;
+            if (meshLookActive && meshView != null)
+            {
+                meshView.SetClay(clayOn);
+            }
+        }
+
+        /// <summary>
+        /// Advances the lamp pool, the emissive level and the floor chunks by <paramref name="deltaSeconds"/> (0 applies the current state at once). The one machine of the showcase is the selected
+        /// machine: its lamp is a candidate while its state has lights on (Running full, Paused dimmed, stopped states off).
+        /// </summary>
+        public void StepLamps(float deltaSeconds)
+        {
+            if (!meshLookActive || meshView == null || !meshView.IsConfigured)
+            {
+                return;
+            }
+
+            var target = MachineLampLevel.For(machineState);
+            emissiveLevel = LampFade.Step(emissiveLevel, target, deltaSeconds, reducedMotion || deltaSeconds <= 0f);
+            meshView.SetLampLevel(emissiveLevel);
+            lampCandidates.Clear();
+            lampPositions.Clear();
+            lampCandidates.Add(new LampCandidate(0, false, true, target, 0f, 0));
+            lampPositions.Add(meshView.LampLightPosition);
+            lampPool.Apply(lampCandidates, lampPositions, deltaSeconds <= 0f ? 1f : deltaSeconds, reducedMotion || deltaSeconds <= 0f);
+            UpdateFloorChunks();
+        }
+
+        // The lit floor (G2): a grid of chunk sprites around the plate, each a renderer of its own; a chunk that a real lamp reaches reads the lamp loop, every other chunk the key and ambient only.
+        private void BuildLitFloor(LookProfile profile, Vector2 plateCentre)
+        {
+            DestroyLitFloor();
+            var pitch = profile.LayoutPitch.OrDefault.PitchWorld;
+            var chunkWidth = pitch.x * 2f;
+            var chunkHeight = pitch.y * 2f;
+            const int columns = 5;
+            const int rows = 5;
+            var ppu = profile.PixelsPerUnit;
+            var width = Mathf.Max(8, Mathf.RoundToInt(chunkWidth * ppu));
+            var height = Mathf.Max(8, Mathf.RoundToInt(chunkHeight * ppu));
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false, false) { name = "showcase-floor-chunk", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var fill = new Color32(54, 62, 80, 255);
+            var pixels = new Color32[width * height];
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = fill;
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            floorTextures.Add(texture);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+            sprite.name = "showcase-floor-chunk";
+            floorSprites.Add(sprite);
+
+            floorChunks.Add(plateRenderer);
+            floorChunkRects.Add(RectOf(plateRenderer.bounds));
+            for (var row = 0; row < rows; row++)
+            {
+                for (var column = 0; column < columns; column++)
+                {
+                    var centre = new Vector2(plateCentre.x + (column - (columns - 1) * 0.5f) * chunkWidth, plateCentre.y + (row - (rows - 1) * 0.5f) * chunkHeight);
+                    var chunkObject = new GameObject("Floor chunk " + column + "," + row);
+                    chunkObject.transform.SetParent(worldRoot, false);
+                    chunkObject.transform.position = new Vector3(centre.x, centre.y, 0f);
+                    var renderer = chunkObject.AddComponent<SpriteRenderer>();
+                    renderer.sprite = sprite;
+                    renderer.sharedMaterial = floorKeyMaterial;
+                    renderer.sortingLayerName = "WorldBase";
+                    renderer.sortingOrder = 0;
+                    floorChunks.Add(renderer);
+                    floorChunkRects.Add(RectOf(renderer.bounds));
+                }
+            }
+
+            plateRenderer.sharedMaterial = floorKeyMaterial;
+        }
+
+        private static Rect RectOf(Bounds bounds) => Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
+
+        private void UpdateFloorChunks()
+        {
+            if (floorChunks.Count == 0 || lampPool == null)
+            {
+                return;
+            }
+
+            lampPlanePositions.Clear();
+            lampPlaneLevels.Clear();
+            for (var i = 0; i < lampPool.Capacity; i++)
+            {
+                var light = lampPool.LightAt(i);
+                lampPlanePositions.Add(light != null ? (Vector2)light.transform.position : Vector2.zero);
+                lampPlaneLevels.Add(light != null && light.enabled ? 1f : 0f);
+            }
+
+            for (var i = 0; i < floorChunks.Count; i++)
+            {
+                var mask = LitFloorChunkPlan.LampMask(floorChunkRects[i], lampPlanePositions, lampPlaneLevels, MeshMachineView.LampHover, lampPool.Range);
+                floorChunks[i].sharedMaterial = mask != 0 ? floorLampMaterial : floorKeyMaterial;
+            }
+        }
+
+        private void DestroyLitFloor()
+        {
+            for (var i = floorChunks.Count - 1; i >= 0; i--)
+            {
+                if (floorChunks[i] != null && floorChunks[i] != plateRenderer)
+                {
+                    Destroy(floorChunks[i].gameObject);
+                }
+            }
+
+            floorChunks.Clear();
+            floorChunkRects.Clear();
+            foreach (var sprite in floorSprites)
+            {
+                Destroy(sprite);
+            }
+
+            foreach (var texture in floorTextures)
+            {
+                Destroy(texture);
+            }
+
+            floorSprites.Clear();
+            floorTextures.Clear();
+        }
 
         // ------------------------------------------------------------------------------------------------ indicator, plate, camera
 
@@ -390,6 +747,9 @@ namespace IdleFactory.DevTools
             indicatorView.gameObject.SetActive(true);
             indicatorView.Configure(entry.Catalog, entry.Profile.CueAnchors);
             indicatorView.Bind(slotGrid);
+            // Direction C (F1, F2): an explicit sprite material under the Universal renderer, and the indicator order of the profile's sort table above every mesh. Null for A and B.
+            indicatorView.SetSpriteMaterial(entry.IsMesh && meshView != null ? meshView.SpriteMaterial : null);
+            indicatorView.SetSortOrders(entry.IsMesh ? entry.Profile.SortOrders : null);
             RenderIndicator();
         }
 
@@ -591,6 +951,15 @@ namespace IdleFactory.DevTools
             {
                 FitToScreen();
             }
+
+            var clayEnabled = GUI.enabled;
+            GUI.enabled = meshLookActive;
+            if (GUI.Button(rects.Clay, FirstMachineShowcaseModel.ClayLabel(clayOn), buttonStyle))
+            {
+                ToggleClay();
+            }
+
+            GUI.enabled = clayEnabled;
         }
 
         private static float MarginInsetX(ShowcaseControlRects rects) => rects.Info.x;
@@ -598,6 +967,21 @@ namespace IdleFactory.DevTools
         private void RefreshInfo(float ppp)
         {
             var entry = SelectedEntry;
+            if (entry != null && entry.IsReady && entry.IsMesh && meshLookActive && meshView.IsConfigured)
+            {
+                var meshKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
+                    + lampPool.ActiveCount * 1000000000;
+                if (meshKey == infoFrameKey)
+                {
+                    return;
+                }
+
+                infoFrameKey = meshKey;
+                infoText = FirstMachineShowcaseModel.MeshInfoText(entry.DirectionId, entry.Profile.Id, entry.Profile.PixelsPerUnit, scale, fitScale, machineState, reducedMotion,
+                    meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn);
+                return;
+            }
+
             var key = entry == null ? 0 : (machineView.BaseFrame + 1) * 1000 + (machineView.OverlayFrame + 1);
             if (key == infoFrameKey)
             {
@@ -615,6 +999,10 @@ namespace IdleFactory.DevTools
                 reducedMotion, machineView.BaseFrame, machineView.BaseFrameCount, machineView.OverlayFrame, machineView.OverlayFrameCount);
         }
 
-        private void OnDestroy() => DestroyPlate();
+        private void OnDestroy()
+        {
+            LeaveMeshLook();
+            DestroyPlate();
+        }
     }
 }

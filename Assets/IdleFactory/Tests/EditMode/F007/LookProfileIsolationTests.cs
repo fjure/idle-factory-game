@@ -58,6 +58,85 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(mainClosure, Does.Not.Contain("Assets/IdleFactory/Unity/Presentation/World/LayeredSpriteBlend.shader"), "no release build carries the layer blend shader until a world view uses it");
         }
 
+        private static readonly string[] DirectionCAssets =
+        {
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.shader",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CLitFloor.shader",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CMinerToon.mat",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.mat",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorKey.mat",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorLamps.mat",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.albedo.png",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.emissive.png",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-ramp.png",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.blob.png",
+            "Assets/IdleFactory/Art/F007/Prototype/C/Machines/F007CMiner.prefab",
+            "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset",
+            "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset",
+            "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset",
+        };
+
+        [Test]
+        public void NoAssetOfTheAuthoredSceneClosureReachesTheShadersMaterialsMeshesPrefabProfileOrDevPipelineOfDirectionC()
+        {
+            var mainClosure = AssetDatabase.GetDependencies(PlatformBuildCommands.ScenePath, true);
+            var profileClosure = AssetDatabase.GetDependencies("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset", true);
+            foreach (var path in DirectionCAssets)
+            {
+                Assert.That(File.Exists(path), Is.True, path);
+                Assert.That(mainClosure, Does.Not.Contain(path), "the authored scene never reaches " + path);
+            }
+
+            // Positive control: the closure walk can see C's assets, so the empty intersection above is not vacuous.
+            foreach (var path in new[]
+            {
+                "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader", "Assets/IdleFactory/Art/F007/Prototype/C/Machines/F007CMiner.prefab",
+                "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx", "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset",
+            })
+            {
+                Assert.That(profileClosure, Does.Contain(path), "the F007-C profile reaches " + path);
+            }
+
+            var releaseScript = File.ReadAllText("scripts/check-release-build.ps1");
+            foreach (var path in DirectionCAssets.Where(p => !p.Contains("/Art/F007/Prototype/") && !p.Contains("/Art/F007/Profiles/")))
+            {
+                Assert.That(releaseScript, Does.Contain(path), "check-release-build.ps1 flags " + path + " in a release build");
+            }
+
+            Assert.That(releaseScript, Does.Contain("isPrototype"), "the F007-C profile asset is flagged by its GUID (isPrototype: 1), like F007-A and F007-B");
+            Assert.That(releaseScript, Does.Contain("Art/F007/Prototype"), "every Prototype asset (C's shader, materials, meshes, prefab and profile) is flagged by its path");
+        }
+
+        [Test]
+        public void NoQualityOrGraphicsSettingsFileReferencesADevToolsOrPrototypeAssetGuid()
+        {
+            var guids = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (var folder in new[] { "Assets/IdleFactory/DevTools", "Assets/IdleFactory/Art/F007/Prototype" })
+            {
+                foreach (var meta in Directory.GetFiles(folder, "*.meta", SearchOption.AllDirectories))
+                {
+                    var match = Regex.Match(File.ReadAllText(meta), @"(?m)^guid:\s*([0-9a-f]{32})");
+                    if (match.Success)
+                    {
+                        guids[match.Groups[1].Value] = meta;
+                    }
+                }
+            }
+
+            Assert.That(guids, Is.Not.Empty);
+            foreach (var settings in new[] { "ProjectSettings/QualitySettings.asset", "ProjectSettings/GraphicsSettings.asset" })
+            {
+                var text = File.ReadAllText(settings);
+                foreach (var guid in guids.Keys)
+                {
+                    Assert.That(text, Does.Not.Contain(guid), settings + " references " + guids[guid]);
+                }
+            }
+        }
+
         [Test]
         public void TheHolderSceneExistsHoldsTheDevToolsHolderAndIsNotInTheEditorBuildSettings()
         {

@@ -22,6 +22,14 @@ signatures:
   ProjectSettings/EditorSettings.asset
     enter-play-mode         m_EnterPlayModeOptions or m_EnterPlayModeOptionsEnabled
                             changed
+  ProjectSettings/QualitySettings.asset, ProjectSettings/GraphicsSettings.asset
+    devtools-asset-reference
+                            the file references the GUID of an asset under Assets/IdleFactory/DevTools/ or
+                            Assets/IdleFactory/Art/F007/Prototype/ (F007 T626, C-spike safeguard S7): the dev-only URP
+                            asset or a prototype asset assigned to a quality level or to Graphics settings would
+                            reach a release build. C1PipelineIsolationTests guards the committed state; this check
+                            stops the commit that introduces it. The GUIDs are read from the .meta files of this
+                            script's own repository, so a copy of the settings in another repository is checked too.
 
 Modes:
   -Staged (default)  index versus HEAD; used by the .githooks/pre-commit hook.
@@ -73,6 +81,21 @@ function Get-TopLevelBlock {
     return $block.ToArray()
 }
 
+function Get-DevOnlyGuids {
+    # GUID -> asset path of every asset under the dev-only and prototype folders of the repository that holds this script.
+    $root = Split-Path -Parent $PSScriptRoot
+    $guids = @{}
+    foreach ($folder in 'Assets/IdleFactory/DevTools', 'Assets/IdleFactory/Art/F007/Prototype') {
+        $dir = Join-Path $root $folder
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) { continue }
+        foreach ($meta in @(Get-ChildItem -LiteralPath $dir -File -Recurse -Filter '*.meta')) {
+            $m = [regex]::Match((Get-Content -LiteralPath $meta.FullName -Raw), '(?m)^guid:\s*([0-9a-f]{32})')
+            if ($m.Success) { $guids[$m.Groups[1].Value] = $folder + '/' + $meta.FullName.Substring($dir.Length).TrimStart([char]92, [char]47).Replace([string][char]92, '/').Replace('.meta', '') }
+        }
+    }
+    return $guids
+}
+
 function Get-Signatures {
     param([string] $Path, [string] $Text)
     $found = @{}
@@ -105,6 +128,14 @@ function Get-Signatures {
             $found['automatic-graphics-api'] = "explicit automatic Graphics API entry for $($automaticTargets -join ', ') (equivalent to [])"
         }
     }
+    elseif ($Path -eq 'ProjectSettings/QualitySettings.asset' -or $Path -eq 'ProjectSettings/GraphicsSettings.asset') {
+        $hits = New-Object System.Collections.Generic.List[string]
+        $devGuids = Get-DevOnlyGuids
+        foreach ($m in [regex]::Matches($Text, 'guid:\s*(?<g>[0-9a-f]{32})')) {
+            if ($devGuids.ContainsKey($m.Groups['g'].Value) -and -not $hits.Contains($devGuids[$m.Groups['g'].Value])) { $hits.Add($devGuids[$m.Groups['g'].Value]) }
+        }
+        if ($hits.Count -gt 0) { $found['devtools-asset-reference'] = 'references dev-only or prototype asset(s): ' + (($hits | Sort-Object) -join ', ') }
+    }
     elseif ($Path -eq 'ProjectSettings/EditorSettings.asset') {
         $values = @(($Text -split "`n") | Where-Object { $_ -match '^\s*m_EnterPlayModeOptions(Enabled)?:' } | ForEach-Object { $_.Trim() })
         $found['enter-play-mode'] = $values -join '; '
@@ -128,12 +159,12 @@ else {
 
 $findings = New-Object System.Collections.Generic.List[string]
 $affected = New-Object System.Collections.Generic.List[string]
-foreach ($path in 'ProjectSettings/ProjectSettings.asset', 'ProjectSettings/EditorSettings.asset') {
+foreach ($path in 'ProjectSettings/ProjectSettings.asset', 'ProjectSettings/EditorSettings.asset', 'ProjectSettings/QualitySettings.asset', 'ProjectSettings/GraphicsSettings.asset') {
     if ($changed -notcontains $path) { continue }
     $new = Get-Signatures -Path $path -Text (Get-GitText "$newSpec$path")
     $old = Get-Signatures -Path $path -Text (Get-GitText "$oldSpec$path")
     foreach ($name in $new.Keys) {
-        $introduced = if ($name -eq 'enter-play-mode') { $new[$name] -ne $old[$name] } else { -not $old.ContainsKey($name) }
+        $introduced = if ($name -eq 'enter-play-mode' -or $name -eq 'devtools-asset-reference') { $new[$name] -ne $old[$name] } else { -not $old.ContainsKey($name) }
         if ($introduced) {
             $findings.Add("${path}: [$name] $($new[$name])")
             if (-not $affected.Contains($path)) { $affected.Add($path) }

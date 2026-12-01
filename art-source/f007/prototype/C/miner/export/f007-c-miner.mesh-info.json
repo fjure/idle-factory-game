@@ -1,0 +1,53 @@
+{
+  "assetId": "f007-c-miner",
+  "outputs": [
+    {
+      "path": "f007-c-miner.glb",
+      "sha256": "6ad70b5761570bf674cc99ba7f236e339449391a04995d2f65d7064873abdd33"
+    },
+    {
+      "path": "f007-c-miner.fbx",
+      "sha256": "9b427908110b216ab72d9b3f16171c1436046b50f72fa033024a1e42cfb91ef5"
+    },
+    {
+      "path": "f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    {
+      "path": "f007-c-miner.emissive.png",
+      "sha256": "913bb42c1025870a91310a0d21af618826add6a493dda57208713ac4e2e8906b"
+    },
+    {
+      "path": "f007-c-ramp.png",
+      "sha256": "af89d9e2c6b80769f61e3b985b109ae236e4ecdacd22009d136ba08df5756a77"
+    },
+    {
+      "path": "f007-c-miner.blob.png",
+      "sha256": "f280c443716ee2df8e66f5d085336055d6bdbf204d268923670a994b06d14870"
+    },
+    {
+      "path": "f007-c-miner.nodes.json",
+      "sha256": "27af9007bd7fe35278bb4bbb2ac8cccef8a883e17acbee719125541534f3eae2"
+    }
+  ],
+  "parameters": {
+    "builder": {
+      "path": "art-source/f007/prototype/C/miner/miner_mesh_build.py",
+      "sha256": "354210177f6b6f52e9b9d181fb594d4de1760a1a4894972bcb9128a9f1a4133c"
+    },
+    "exportScript": "tools/art-pipeline/blender/export_mesh.py",
+    "exportScriptSha256": "05290e5f20dee61dec821c8705283e266a86056db9cdfd53ee0fbc13c51f953e",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "transformsApplied": true,
+    "yUp": true
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

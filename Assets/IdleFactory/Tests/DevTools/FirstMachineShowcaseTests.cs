@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using IdleFactory.DevTools;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
@@ -8,6 +9,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -63,11 +65,11 @@ namespace IdleFactory.Tests.DevTools
         }
 
         [UnityTest]
-        public IEnumerator EachAvailableDirectionResolvesAndRendersAndCShowsItsEmptyState()
+        public IEnumerator EachDirectionResolvesAndRendersAndAnInvalidCStaysFailClosed()
         {
             yield return LoadShowcase();
             var showcase = Showcase();
-            Assert.That(showcase.Entries.Select(e => e.Status), Is.EqualTo(new[] { FirstMachineStatus.Ready, FirstMachineStatus.Ready, FirstMachineStatus.NoFirstMachine }));
+            Assert.That(showcase.Entries.Select(e => e.Status), Is.EqualTo(new[] { FirstMachineStatus.Ready, FirstMachineStatus.Ready, FirstMachineStatus.Ready }));
 
             showcase.SelectDirection(0);
             Assert.That(showcase.MachineShown, Is.True, showcase.StatusMessage);
@@ -82,10 +84,11 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(showcase.MachineView.OverlayFrameCount, Is.EqualTo(14));
 
             showcase.SelectDirection(2);
-            Assert.That(showcase.MachineShown, Is.False);
-            Assert.That(showcase.StatusMessage, Is.EqualTo("Direction C has no first machine yet."));
-            Assert.That(EnabledRenderers(showcase.MachineView), Is.Zero, "nothing of another direction is drawn");
-            Assert.That(showcase.IndicatorKeyShown, Is.Null);
+            Assert.That(showcase.MachineShown, Is.True, showcase.StatusMessage);
+            Assert.That(showcase.SelectedEntry.Profile.Id, Is.EqualTo("F007-C"));
+            Assert.That(showcase.StatusMessage, Is.Empty, "the empty state is gone for C");
+            Assert.That(EnabledRenderers(showcase.MachineView), Is.Zero, "no sprite machine of A or B is drawn for C");
+            Assert.That(showcase.MeshView.IsConfigured, Is.True);
 
             showcase.SelectDirection(0);
             Assert.That(showcase.MachineShown, Is.True, "switching back recovers the machine");
@@ -243,7 +246,7 @@ namespace IdleFactory.Tests.DevTools
             var read = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var background = showcase.WorldCamera.backgroundColor;
             var counts = new Dictionary<string, int>();
-            foreach (var direction in new[] { 0, 1 })
+            foreach (var direction in new[] { 0, 1, 2 })
             {
                 foreach (var state in new[] { MachineVisualState.Running, MachineVisualState.Waiting })
                 {
@@ -279,7 +282,12 @@ namespace IdleFactory.Tests.DevTools
                         }
                     }
 
-                    Assert.That(topRows, Is.Zero, name + ": the hull and the indicator are not cropped at the top edge");
+                    if (direction != 2)
+                    {
+                        // C draws a lit floor that fills the whole frame, so the edge rows are floor; its content is checked against the visible area by
+                        // TheMinerAndItsIndicatorLieFullyInsideTheViewAboveThePanelAtFitAllForEveryScreenClassAndPose.
+                        Assert.That(topRows, Is.Zero, name + ": the hull and the indicator are not cropped at the top edge");
+                    }
                     counts[name] = different;
                     Assert.That(different, Is.GreaterThan(pixels.Length / 7 / 100), name + ": the machine and the plate cover a visible part of the frame (" + different + " samples)");
                     if (!string.IsNullOrEmpty(shots))
@@ -291,6 +299,30 @@ namespace IdleFactory.Tests.DevTools
             }
 
             Assert.That(counts["dirB-Waiting"], Is.GreaterThanOrEqualTo(counts["dirB-Running"]), "an indicator only adds pixels");
+            Assert.That(counts["dirC-Waiting"], Is.GreaterThanOrEqualTo(counts["dirC-Running"] - 50), "C: an indicator adds pixels, and the lamp that goes out does not change the silhouette (the sample step allows a few pixels)");
+
+            // The clay frame of C (brief C section 7): the same mesh, pose, camera and scale in one flat grey (reduced motion, so the pose is frame 0).
+            showcase.SelectDirection(2);
+            showcase.SetState(MachineVisualState.Running);
+            showcase.SetReducedMotion(true);
+            showcase.SetClay(true);
+            showcase.Tick(500);
+            yield return null;
+            yield return null;
+            var previousTarget = RenderTexture.active;
+            RenderTexture.active = target;
+            read.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            RenderTexture.active = previousTarget;
+            var clayPixels = read.GetPixels32();
+            var clayCovered = clayPixels.Where((c, i) => i % 7 == 0).Count(c => Mathf.Abs(c.r / 255f - background.r) + Mathf.Abs(c.g / 255f - background.g) + Mathf.Abs(c.b / 255f - background.b) > 0.06f);
+            Assert.That(clayCovered, Is.GreaterThan(clayPixels.Length / 7 / 100), "the clay frame of the Miner covers a visible part of the frame");
+            if (!string.IsNullOrEmpty(shots))
+            {
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(shots, "dirC-clay.png"), read.EncodeToPNG());
+            }
+
+            showcase.SetClay(false);
+            showcase.SetReducedMotion(false);
             showcase.WorldCamera.targetTexture = null;
             target.Release();
             Object.DestroyImmediate(target);
@@ -360,6 +392,325 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(ids, Does.Contain(LookProfile.PrototypeAId));
             Assert.That(ids, Does.Contain(LookProfile.PrototypeBId));
             Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), "each profile once");
+        }
+
+        // ------------------------------------------------------------------------------------------------ direction C (T626)
+
+        private static RenderPipelineAsset ShippedPipeline() => QualitySettings.renderPipeline;
+
+        private static int ActiveMeshRenderers(FirstMachineShowcase showcase) =>
+            showcase.MeshView == null ? 0 : showcase.MeshView.GetComponentsInChildren<MeshRenderer>(false).Count(r => r.enabled && r.gameObject.activeInHierarchy);
+
+        [UnityTest]
+        public IEnumerator DirectionCDrawsTheMinerAsAMeshThroughTheSameSeamUnderTheUniversalRenderer()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            var shipped = ShippedPipeline();
+            showcase.SelectDirection(2);
+            yield return null;
+            Assert.That(showcase.MachineShown, Is.True, showcase.StatusMessage);
+            Assert.That(showcase.MeshLookActive, Is.True);
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.True);
+            Assert.That(QualitySettings.renderPipeline, Is.SameAs(showcase.SelectedEntry.Profile.WorldRendererAsset), "the profile's dev pipeline is current");
+            Assert.That(QualitySettings.renderPipeline, Is.Not.SameAs(shipped));
+            Assert.That(ActiveMeshRenderers(showcase), Is.EqualTo(3), "the Miner: body, carriage and spinner");
+            Assert.That(showcase.MeshView.BlobRenderer.enabled, Is.True, "the contact-shadow blob");
+            Assert.That(showcase.MeshView.SpriteMaterial, Is.Not.Null, "F1: an explicit sprite material");
+            Assert.That(showcase.IndicatorView.MaterialOf(0), Is.SameAs(showcase.MeshView.SpriteMaterial), "F1: the real indicator draws with the explicit material");
+            Assert.That(showcase.FloorChunks.Count, Is.GreaterThan(20), "the lit floor: the plate and its chunks");
+            Assert.That(showcase.FloorChunks.All(c => c.sharedMaterial != null && c.sharedMaterial.shader.name == "IdleFactory/F007/CLitFloor"), Is.True);
+            Assert.That(showcase.Lamps.Capacity, Is.EqualTo(4));
+            Assert.That(showcase.Lamps.ActiveCount, Is.EqualTo(1), "Running: the machine lamp is a real light");
+            Assert.That(showcase.MeshView.ToonMaterialInstance.GetFloat("_EmissiveIntensity"), Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator TheRendererIsSwitchedOnEnteringCAndRestoredOnLeavingItAndWhenTheShowcaseGoesAway()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            var shipped = ShippedPipeline();
+            var shippedPath = AssetDatabase.GetAssetPath(shipped);
+            var ambientMode = RenderSettings.ambientMode;
+            var ambient = RenderSettings.ambientLight;
+            var plateMaterial = showcase.GetComponentsInChildren<SpriteRenderer>(true).First(r => r.name == "Floor Plate").sharedMaterial;
+            Assert.That(shippedPath, Is.EqualTo("Assets/IdleFactory/Rendering/IdleFactoryURP.asset"));
+
+            showcase.SelectDirection(2);
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.True);
+            showcase.SelectDirection(0);
+            yield return null;
+            Assert.That(showcase.MeshLookActive, Is.False);
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False, "leaving C restores the renderer");
+            Assert.That(QualitySettings.renderPipeline, Is.SameAs(shipped), "the shipped 2D-renderer URP asset is current again");
+            Assert.That(RenderSettings.ambientMode, Is.EqualTo(ambientMode));
+            Assert.That(RenderSettings.ambientLight, Is.EqualTo(ambient), "the ambient light of the world is restored");
+            Assert.That(showcase.Lamps.ActiveCount, Is.Zero, "no real light outside C");
+            Assert.That(showcase.Lamps.GetComponentsInChildren<Light>(true).Count(l => l.enabled), Is.Zero);
+            Assert.That(showcase.FloorChunks, Is.Empty, "the lit floor is gone");
+            var plate = showcase.GetComponentsInChildren<SpriteRenderer>(true).First(r => r.name == "Floor Plate");
+            Assert.That(plate.sharedMaterial, Is.SameAs(plateMaterial), "A and B draw the plate with the material it always had");
+            Assert.That(plate.sortingLayerName, Is.EqualTo("Default"));
+            Assert.That(showcase.WorldCamera.farClipPlane, Is.EqualTo(30f));
+
+            // B, then C again, then Back: the unload of the showcase scene restores the renderer.
+            showcase.SelectDirection(1);
+            showcase.SelectDirection(2);
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.True);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(HolderScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False, "Back leaves the Universal renderer behind");
+            Assert.That(QualitySettings.renderPipeline, Is.SameAs(shipped));
+            Assert.That(RenderSettings.ambientLight, Is.EqualTo(ambient));
+        }
+
+        [UnityTest]
+        public IEnumerator NothingOfCLeaksIntoAOrBOrTheRealGameScene()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(1);
+            var defaultIndicatorMaterial = showcase.IndicatorView.MaterialOf(0);
+            showcase.SelectDirection(2);
+            showcase.SelectDirection(1);
+            yield return null;
+            Assert.That(showcase.MachineShown, Is.True, showcase.StatusMessage);
+            Assert.That(showcase.IndicatorView.MaterialOf(0), Is.SameAs(defaultIndicatorMaterial), "B draws its indicator with the material it always had");
+            var b = showcase.IndicatorView.IndicatorRendererOf(0);
+            Assert.That(b.sortingOrder, Is.EqualTo(SlotGridView.OverlayOrder + 0 * 4 + MachineIndicatorView.BadgeOrderOffset), "the shipped indicator order again (no sort table of C)");
+            Assert.That(showcase.MeshView == null || ActiveMeshRenderers(showcase) == 0, Is.True, "no C mesh is drawn for B");
+            Assert.That(showcase.MeshView.BlobRenderer == null || !showcase.MeshView.BlobRenderer.enabled, Is.True);
+            Assert.That(EnabledRenderers(showcase.MachineView), Is.EqualTo(4), "B draws its four sprite layers");
+            Assert.That(QualitySettings.renderPipeline, Is.Not.SameAs(showcase.Entries[2].Profile.WorldRendererAsset));
+
+            // The real game scene (holder scene stands in: it is a normal scene of the build) never sees the Universal pipeline either.
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(HolderScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            Assert.That(AssetDatabase.GetAssetPath(QualitySettings.renderPipeline), Is.EqualTo("Assets/IdleFactory/Rendering/IdleFactoryURP.asset"));
+            Assert.That(Object.FindObjectsByType<MeshMachineView>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty);
+            Assert.That(Object.FindObjectsByType<LampPool>(FindObjectsInactive.Include, FindObjectsSortMode.None), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator TheSixStatesReachTheRealIndicatorForCAndDriveTheLampsAndTheUpgradeGlyphShows()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(2);
+            showcase.SetState(MachineVisualState.Running);
+            var reached = new List<MachineVisualState>();
+            var lampLevels = new Dictionary<MachineVisualState, int>();
+            for (var i = 0; i < FirstMachineShowcaseModel.StateOrder.Length; i++)
+            {
+                var state = showcase.MachineState;
+                reached.Add(state);
+                var expected = IndicatorGlyphs.KeyOf(state);
+                Assert.That(showcase.IndicatorKeyShown, Is.EqualTo(expected), "C " + state);
+                var renderer = showcase.IndicatorView.IndicatorRendererOf(0);
+                Assert.That(renderer != null && renderer.enabled, Is.EqualTo(expected != null), "the indicator renderer follows the state");
+                if (expected != null)
+                {
+                    showcase.SelectedEntry.Catalog.TryGetEntry(expected, out var entry);
+                    Assert.That(renderer.sprite, Is.SameAs(entry.Sprite), "the glyph comes from the profile's own catalog");
+                    Assert.That(renderer.sortingOrder, Is.EqualTo(showcase.SelectedEntry.Profile.SortOrders.IndicatorOrder(0)), "above every mesh, marker, effect and frame");
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(showcase.MeshView.SpriteMaterial), "F1");
+                }
+
+                showcase.StepLamps(0f);
+                lampLevels[state] = showcase.Lamps.ActiveCount;
+                Assert.That(showcase.MeshView.ToonMaterialInstance.GetFloat("_EmissiveIntensity"), Is.EqualTo(MachineLampLevel.For(state)).Within(1e-4f), "the emissive level follows the lamp level of " + state);
+                showcase.CycleState();
+                yield return null;
+            }
+
+            Assert.That(reached, Is.EqualTo(FirstMachineShowcaseModel.StateOrder), "all six states, in order");
+            Assert.That(lampLevels[MachineVisualState.Running], Is.EqualTo(1));
+            Assert.That(lampLevels[MachineVisualState.Paused], Is.EqualTo(1), "dimmed but still a real light");
+            foreach (var stopped in new[] { MachineVisualState.Waiting, MachineVisualState.MissingInput, MachineVisualState.StorageFull, MachineVisualState.Inactive })
+            {
+                Assert.That(lampLevels[stopped], Is.Zero, stopped + ": lights off");
+            }
+
+            showcase.ToggleUpgradeGlyph();
+            Assert.That(showcase.UpgradeGlyphVisible, Is.True);
+            showcase.ToggleUpgradeGlyph();
+            Assert.That(showcase.UpgradeGlyphVisible, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotionShowsTheRestPoseForCAndTheLoopMovesTheCarriageWithoutIt()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(2);
+            showcase.SetReducedMotion(false);
+            showcase.Tick(875);
+            Assert.That(showcase.MeshView.CarriageS, Is.LessThan(MinerMotion.SMax), "the run loop at 875 ms");
+            showcase.SetReducedMotion(true);
+            Assert.That(showcase.MeshView.CarriageS, Is.EqualTo(MinerMotion.SMax), "reduced motion: frame 0 at once");
+            Assert.That(showcase.MeshView.SpinDegrees, Is.Zero);
+            showcase.Tick(1250);
+            Assert.That(showcase.MeshView.CarriageS, Is.EqualTo(MinerMotion.SMax));
+            showcase.StepLamps(1f);
+            Assert.That(showcase.MeshView.LampLevel, Is.EqualTo(1f), "constant lamps: no light animation in reduced motion");
+            showcase.SetReducedMotion(false);
+            showcase.Tick(625);
+            Assert.That(showcase.MeshView.CarriageS, Is.EqualTo(MinerMotion.CarriageS(MinerMotion.FramePosition(625))).Within(1e-4f));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheClayFrameIsTheSameMeshWithTheClayMaterialAndIsOnlyForC()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(0);
+            showcase.SetClay(true);
+            Assert.That(showcase.ClayOn, Is.True, "the flag is kept");
+            Assert.That(EnabledRenderers(showcase.MachineView), Is.EqualTo(1), "A is unaffected by the clay toggle");
+            showcase.SelectDirection(2);
+            Assert.That(showcase.MeshView.ClayShown, Is.True);
+            Assert.That(showcase.MeshView.MeshRenderers.All(r => r.sharedMaterial.shader.name == "IdleFactory/F007/CClay"), Is.True);
+            showcase.SetClay(false);
+            Assert.That(showcase.MeshView.ClayShown, Is.False);
+            Assert.That(showcase.MeshView.MeshRenderers.All(r => r.sharedMaterial.shader.name == "IdleFactory/F007/CToon"), Is.True);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheMinerAndItsIndicatorLieFullyInsideTheViewAboveThePanelAtFitAllForEveryScreenClassAndPose()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(2);
+            foreach (var (w, h, ppp) in new[] { (720, 1280, 2f), (1080, 1920, 2.625f), (1080, 2410, 495f / 160f), (1440, 3120, 3.5f), (1600, 2560, 2f) })
+            {
+                showcase.SetViewport(w, h, ppp, new Rect(0, 0, w, h - 40f * ppp));
+                foreach (var ms in new long[] { 0, 400, 875, 1300 })
+                {
+                    showcase.SetReducedMotion(false);
+                    showcase.Tick(ms);
+                    var content = showcase.ContentBounds;
+                    var visible = showcase.VisibleAreaAboveControls;
+                    var label = "C at " + w + "x" + h + ", scale " + showcase.Scale + ", " + ms + " ms";
+                    Assert.That(showcase.Scale, Is.EqualTo(showcase.FitScaleValue), label);
+                    Assert.That(content.xMin, Is.GreaterThanOrEqualTo(visible.xMin), label + " left");
+                    Assert.That(content.xMax, Is.LessThanOrEqualTo(visible.xMax), label + " right");
+                    Assert.That(content.yMin, Is.GreaterThanOrEqualTo(visible.yMin), label + " bottom (above the panel)");
+                    Assert.That(content.yMax, Is.LessThanOrEqualTo(visible.yMax), label + " top");
+                    var mesh = showcase.MeshView.WorldRect;
+                    Assert.That(mesh.xMin, Is.GreaterThanOrEqualTo(visible.xMin), label + " mesh left");
+                    Assert.That(mesh.xMax, Is.LessThanOrEqualTo(visible.xMax), label + " mesh right");
+                    Assert.That(mesh.yMax, Is.LessThanOrEqualTo(visible.yMax), label + " mesh top");
+                }
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheCameraIsAWholeScaleOfCsPixelsPerUnit()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(2);
+            var ppu = showcase.SelectedEntry.Profile.PixelsPerUnit;
+            for (var scale = 1; scale <= showcase.FitScaleValue + 2; scale++)
+            {
+                showcase.SetScale(scale);
+                Assert.That(Screen.height / (2f * showcase.WorldCamera.orthographicSize), Is.EqualTo(scale * ppu).Within(1e-2f), "scale " + scale + " (rule 8)");
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ThePanelHasAClayButtonForCThatTheSpriteDirectionsDoNotUse()
+        {
+            yield return LoadShowcase();
+            var rects = FirstMachineShowcaseModel.Layout(360f, 780f, 0f, 0f, 0f);
+            Assert.That(rects.Clay.width, Is.GreaterThanOrEqualTo(FirstMachineShowcaseModel.MinimumTargetPoints));
+            Assert.That(rects.Clay.height, Is.GreaterThanOrEqualTo(FirstMachineShowcaseModel.MinimumTargetPoints));
+            Assert.That(FirstMachineShowcaseModel.ClayLabel(true), Is.EqualTo("Clay: on"));
+        }
+
+        [UnityTest]
+        public IEnumerator ALitFloorChunkReadsTheLampLoopOnlyWhereTheLampReachesItAndTheMeshLampLightsTheFloor()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(2);
+            showcase.SetState(MachineVisualState.Running);
+            showcase.StepLamps(1f);
+            var lampChunks = showcase.FloorChunks.Where(c => c.sharedMaterial.GetFloat("_LampsOn") > 0.5f).ToArray();
+            var keyChunks = showcase.FloorChunks.Where(c => c.sharedMaterial.GetFloat("_LampsOn") < 0.5f).ToArray();
+            Assert.That(lampChunks.Length, Is.InRange(1, 9), "only the chunks next to the lamp read the loop");
+            Assert.That(keyChunks.Length, Is.GreaterThan(lampChunks.Length), "most of the floor is the cheap key-and-ambient variant");
+            Assert.That(showcase.Lamps.ActiveCount, Is.LessThanOrEqualTo(4));
+
+            showcase.SetState(MachineVisualState.Waiting);
+            showcase.StepLamps(1f);
+            Assert.That(showcase.Lamps.ActiveCount, Is.Zero, "a stopped machine has no real light");
+            Assert.That(showcase.FloorChunks.All(c => c.sharedMaterial.GetFloat("_LampsOn") < 0.5f), Is.True, "so no chunk reads the loop");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator AProfileWhoseDevPipelineAssetIsMissingLogsTheErrorStaysOnThe2DRendererAndDrawsNothingForC()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            var shipped = ShippedPipeline();
+            var original = showcase.Entries[2].Profile;
+            var broken = Object.Instantiate(original);
+            var serialized = new SerializedObject(broken);
+            serialized.FindProperty("worldRendererAsset").objectReferenceValue = null;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            Assert.That(broken.RendererProblem(), Does.StartWith(LookProfile.RendererMissingCode));
+            var logged = new List<string>();
+            Assert.That(DevRenderPipelineSwitch.ApplyFor(broken, logged.Add), Is.EqualTo(ProfileRenderer.Missing));
+            Assert.That(logged, Has.Count.EqualTo(1));
+            Assert.That(logged[0], Does.Contain(LookProfile.RendererMissingCode));
+            Assert.That(QualitySettings.renderPipeline, Is.SameAs(shipped), "N1: the 2D renderer stays");
+            Assert.That(DevRenderPipelineSwitch.IsApplied, Is.False);
+
+            // End to end: the showcase entry of a profile that lost its asset after it was described shows the coded message and draws nothing.
+            var entries = (FirstMachineEntry[])typeof(FirstMachineShowcase).GetField("entries", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(showcase);
+            entries[2] = new FirstMachineEntry("C", broken, null, FirstMachineStatus.Ready, string.Empty, original.SpriteCatalog, original.MeshSet[0]);
+            var reported = new List<string>();
+            var previousSink = FirstMachineShowcase.ErrorSink;
+            FirstMachineShowcase.ErrorSink = reported.Add;
+            try
+            {
+                showcase.SelectDirection(2);
+            }
+            finally
+            {
+                FirstMachineShowcase.ErrorSink = previousSink;
+            }
+
+            Assert.That(reported, Has.Count.EqualTo(1), "the error is reported once");
+            Assert.That(reported[0], Does.StartWith(LookProfile.RendererMissingCode));
+            Assert.That(previousSink, Is.Not.Null, "by default the sink is Debug.LogError: the error is logged, not swallowed");
+            Assert.That(showcase.MachineShown, Is.False);
+            Assert.That(showcase.StatusMessage, Does.Contain(LookProfile.RendererMissingCode));
+            Assert.That(showcase.MeshLookActive, Is.False);
+            Assert.That(QualitySettings.renderPipeline, Is.SameAs(shipped), "no dev pipeline was applied");
+            Assert.That(EnabledRenderers(showcase.MachineView), Is.Zero, "no art of A or B is shown instead (rule 3: no fallback between profiles)");
+            Assert.That(ActiveMeshRenderers(showcase), Is.Zero);
+            Object.DestroyImmediate(broken);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheHolderSceneRegistersFAndTheShowcaseKeepsAllThreeDirections()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(HolderScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var holder = Object.FindFirstObjectByType<LookProfileHolder>();
+            Assert.That(holder.Profiles.Where(p => p != null).Select(p => p.Id), Does.Contain(LookProfile.PrototypeCId));
         }
     }
 }
