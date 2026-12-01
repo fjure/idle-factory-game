@@ -95,7 +95,7 @@ def main():
         "lods": int(params.get("lods", 1)),
         "format": "glb",
     }
-    with open(os.path.join(out_dir, asset_id + ".mesh-sidecar.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, asset_id + ".mesh-sidecar.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(sidecar, f, indent=2, sort_keys=True)
         f.write("\n")
     rig_path = bpy.data.filepath
@@ -110,7 +110,7 @@ def main():
     }
     if builder is not None:
         info["parameters"]["builder"] = {"path": builder_path, "sha256": sha256(full)}
-    with open(os.path.join(out_dir, asset_id + ".mesh-info.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, asset_id + ".mesh-info.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(info, f, indent=2, sort_keys=True)
         f.write("\n")
     print("EXPORT-OK", glb)

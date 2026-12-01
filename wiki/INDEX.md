@@ -78,6 +78,7 @@ page files, not here.
 - [F007 B5 World Bible v0.3 and rubric anchors](pages/f007-batch-5-mood-and-rubric.md) — T607 dusk luminance and hue anchors, OD7-10; T608 eight-dimension anchors, OD7-11.
 - [F007 B5 direction briefs A, B, C](pages/f007-batch-5-direction-briefs.md) — T616/T620/T624 core choices, derived memory totals, shared memory-table lesson.
 - [F007 B1 indicators and build-out](pages/f007-batch-1-indicators-and-buildout.md) — T611 MachineIndicatorView and review conditions; T612 stage/tier pure functions, SO settings, corrected costs.
+- [F007 batch 6 first machines](pages/f007-batch-6-first-machines.md) — Owner checkpoints 1 and 3 (Q1-Q10, G1-G3), N1, C sort table, S3 depth, lamp pool, lit floor chunking and open G2, T647 showcase, pitfalls, T627 entry conditions.
 - [F007 B1 art pipeline v2 and release check](pages/f007-batch-1-art-pipeline-v2-and-release-check.md) — T613 mesh-export and per-family atlas, T615 capture matrix, release isolation, per-API variant baselines.
 - [F007 B1 gates and owner decisions](pages/f007-batch-1-gates-and-owner-decisions.md) — Merged Issues, owner decisions, review carry-overs, pitfalls pointer.
 - [Feature 006 plan overview (planned)](pages/f006-plan-overview.md) — Phases P0-P4, owner decisions OD-1..OD-16, binding versus guidance criteria, World Bible gate.

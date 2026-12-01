@@ -59,20 +59,20 @@
     },
     {
       "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.mesh-sidecar.json",
-      "sha256": "19426e47ed4cf2c901d7eab33b6ce29080d073c570287c7af1afdd6a11d16258"
+      "sha256": "7716bdb9d3e7da58e463c25f239d6422de3618c701b1b927197898df67ad4ef7"
     },
     {
       "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.mesh-info.json",
-      "sha256": "43b90ea509e67f38862ad98fbddd4937a40a09e70d95ee260d649876b894024f"
+      "sha256": "9646dcbd990fc5581c029ce7a3e8a67cbadebae182fbc5b0dd9f4d42f50e4eee"
     }
   ],
   "parameters": {
     "builder": {
       "path": "art-source/f007/prototype/C/miner/miner_mesh_build.py",
-      "sha256": "354210177f6b6f52e9b9d181fb594d4de1760a1a4894972bcb9128a9f1a4133c"
+      "sha256": "d5b75266084ceb4ab67e4a15444387d4488f05988ec5b28d7e5ad8ff75bf2d98"
     },
     "exportScript": "tools/art-pipeline/blender/export_mesh.py",
-    "exportScriptSha256": "05290e5f20dee61dec821c8705283e266a86056db9cdfd53ee0fbc13c51f953e",
+    "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
@@ -118,15 +118,15 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/C/miner/miner_mesh_build.py",
-      "sha256": "354210177f6b6f52e9b9d181fb594d4de1760a1a4894972bcb9128a9f1a4133c"
+      "sha256": "d5b75266084ceb4ab67e4a15444387d4488f05988ec5b28d7e5ad8ff75bf2d98"
     },
     {
       "path": "art-source/f007/prototype/C/miner/pipeline_miner.py",
-      "sha256": "11903517c0106482b9a6df9d3c9bcb753c9bf6c49eafdedb4f0d3d13d19ea632"
+      "sha256": "ceac20452c96ad66edb211b70027c7cdf909e97568ede6748b6604f1edaf1a23"
     },
     {
       "path": "art-source/f007/prototype/C/miner/miner-mesh.params.json",
-      "sha256": "043160cdb3889bb1c03cd5728a08a44bd28d74f3e9e7b26d709357f7dbdef8f2"
+      "sha256": "e8e5b013086e6cb56c3fea1548fc3c45b942b3dd5c1231c4012d78f63c160c72"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",
@@ -134,7 +134,7 @@
     },
     {
       "path": "tools/art-pipeline/blender/export_mesh.py",
-      "sha256": "05290e5f20dee61dec821c8705283e266a86056db9cdfd53ee0fbc13c51f953e"
+      "sha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe"
     }
   ],
   "textureFormat": {
