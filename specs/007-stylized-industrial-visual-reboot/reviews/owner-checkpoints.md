@@ -43,6 +43,43 @@ The adjustment is exactly the answers above, folded into each brief's open-quest
 - T625 (C1 spike, #817) includes the lit-floor variant (Q9). C machine art still waits for T643.
 - No ranking was made. All three directions remain in M2 (OD7-2).
 
+## Checkpoint 2 (T642): the first machine of each direction on the Pixel
+
+- **Date**: 2026-12-01
+- **Owner**: project owner, answering in a Claude Code session (structured question in the parent orchestrator session, Opus)
+- **Base**: `origin/main` 869b6eae (T617, T621, T647 and T626 merged)
+- **Inputs reviewed**:
+  - The [device report](checkpoint-2/device-report.md): the Pixel 11 Pro captures of A, B and C in the first-machine showcase, following the [capture plan](checkpoint-2/capture-plan.md).
+  - Dev APK sha256 `7ed2a406...85fd`.
+  - The lit-floor whole-world series (G2).
+
+| Direction | Owner's verdict (verbatim) |
+|---|---|
+| A Enhanced Pixel Art | "Go for A, B, C" |
+| B Stylized 3D-to-2D | "Go for A, B, C" |
+| C Hybrid 2.5D | "Go for A, B, C" |
+
+The question also asked whether any known gap changes the verdict. The answer names no gap and no adjustment, so the known gaps in the capture plan stay known gaps and do not change the verdict.
+
+### Findings recorded with the verdict (from the device report)
+
+- **G2 lit floor: measured, PASS.** On the synthetic 12-machine fixture:
+  - the chunked lit floor costs about +0.3 ms GPU per frame over a key-only floor;
+  - variant D measured 2.39 ms mean and 2.92 ms p95, against the 2D control at 1.69 ms and 1.94 ms;
+  - the present-interval p95 is 16 ms;
+  - D is 1.38x the F006 baseline mean, within the 2x limit.
+  
+  Chunking saved nothing measurable at this load. The real world is re-measured in T622 and T623.
+- **The C clay frame is flat and unshaded** on the device and on the workstation. The Q10 model-versus-render tag could not be judged. This is a follow-up fix (lit clay material plus a shading test) before the clay frame is used for a decision record.
+- **The run loops keep animating in the stopped states** (A and B frames, and C's rail and spin). This is noted for T622 and T623 when the views are wired into the world.
+- **The A upgrade glyph covers the boom** at its cue anchor. B's glyph position is a known gap (note 7, T631).
+
+### Consequences
+
+- T618 (remaining A machines), T622 (remaining B machines) and T627 (remaining C machines) are no longer blocked by checkpoint 2.
+- The B 192 px question was not asked; it stays open for later, as the capture plan says.
+- No ranking was made. All three directions remain in M2 (OD7-2).
+
 ## Checkpoint 3 (T643): the C1 gate
 
 - **Date**: 2026-11-30

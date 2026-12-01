@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-11-29 for batches B2, B3, B4 and B5
-**Scope**: Batches B0, B1, B2, B3, B4 and B5 (B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
-**Implementation status**: 21/46 tasks completed (B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-01 for batches B2 to B6
+**Scope**: Batches B0 to B6 (B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Implementation status**: 29/46 tasks completed (B6: T617, T621, T625, T626, T647 merged plus owner checkpoints T639 and T643, T624 merged; B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -195,6 +195,30 @@
 
 **Why it matters**: Taste cannot be reviewed twice the same way; luminance, hue and contrast can. Approve the yardstick before the first asset exists.
 
+### 14. The renderer is platform state, not art (B6, T626, N1)
+
+**What it is**: Look-profile rule 3 forbids a silent fallback between profiles, but a profile that names the Universal renderer with a missing dev pipeline asset must not draw another look either. `LookProfile.RendererProblem()` (`lookprofile.renderer.missing`) sits outside `FirstProblem`, because the profile itself is sound. The caller logs the error, the shipped 2D renderer stays, and nothing is drawn.
+
+**Where we used it**: `DevRenderPipelineSwitch.ApplyFor`, `FirstMachineShowcaseModel.DescribeMesh`, `reviews/directions/C-first-machine.md` section 4.1.
+
+**Why it matters**: "Fail closed" and "stay on the default" look like opposites until you separate what is content (never substituted) from what is platform (never changed by a failure).
+
+### 15. Sorting as profile data, depth derived from the plate (B6, T625, T626)
+
+**What it is**: C's layer order (floor 0, blob, mesh 8 x row, marker, effect, frame, indicator) is a `SortOrderTable` on the profile, and mesh depth is `z = zBase + (plateY - yFrontRow) x cot(e)` with `zBase >= maxMeshHeight x sin(e) + margin`. Meshes live in the transparent queue (route b) so sorting layers and orders decide, as for sprites. Per owner G3, multi-row pieces such as the gantry are meshes; single-row pieces stay 2D.
+
+**Where we used it**: `MeshLookSettings` (`SortOrderTable`, `MeshDepthSettings`), `F007-C.asset`, `C1SortingTests`, `reviews/directions/C-spike.md` section 3.
+
+**Why it matters**: Constants that cannot express an ordering a new look needs must become data with a validator; a hand-set depth would drift from the layout.
+
+### 16. A lit floor is bounded by lamp reach, not by lamp count (B6, T626, G2)
+
+**What it is**: The pool is capped at 4 lamps, equal to Forward's per-object limit, so the Q7 priority is decided once and no chunk can drop a lamp. Chunks a lamp reaches read the lamp loop, others use the key only, with identical pixels where the lamp adds zero. But chunks are 4-6 times the lamp footprint, and the synthetic 4 x 3 fixture reached 8 of 32 chunks (50 %) at fit-all. The workstation cannot show the fill cost (submit-bound), so G2 stays an owner device step with the lever order L1, L2, L3, L6.
+
+**Where we used it**: `LampAllocator`, `LampPool`, `LitFloorChunkPlan`, `F007CLitFloor`, `reviews/directions/C-first-machine.md` sections 4.5, 4.6, 5.
+
+**Why it matters**: An optimisation that works per object can lose to granularity; measure the reached share before promising a saving, and say which numbers do not transfer to the phone.
+
 ---
 
 ## Concepts to Know
@@ -280,6 +304,16 @@
 **Where we used it**: T605 (#802, PR #854), T606, T607 (#803, PR #856), T608 (#804, PR #855), T616 (#812, PR #857), T620 (#813, PR #858), T624 (#814, PR #859, QA PASS, merge pending on the rate limit).
 
 **Why it matters**: Close out through REST when GraphQL is limited, and never let the author of a brief or asset score it.
+
+---
+
+### Process lessons from B6
+
+**What it is**: Pitfalls from the first-machine batch. (1) Render queue: an opaque clay material in queue 2000 was covered by the transparent-queue floor sprites (queue order beats sorting order); the isolated render had no floor and hid it, so the clay mesh shares the toon queue. (2) A DevTools fixture left its scene active and broke 54 overlay tests, and class renames hid it; a teardown and a guard test fixed it. (3) QA must describe a PNG by what is visible: an empty clay frame was once reported as "renders". (4) A stale `Library/Bee/Android` gave a 67 MB APK; delete it before every APK build. (5) Art Director `reviewedBy` goes in its own commit with the test updated. (6) Contract rule 3 plus the content-key check keep one-machine profiles out of the real game, which is why the dev-only showcase (T647) exists.
+
+**Where we used it**: T626 (#818, PR #870), T647 (#867, PR #869), T617 (#815, PR #864), T621 (#816, PRs #865, #868), T625 (#817, PR #862); owner checkpoints T639 and T643 in `reviews/owner-checkpoints.md`.
+
+**Why it matters**: Every one of these passed a narrower test than the real scene. Test the thing in its real neighbours, and read the pixels. T627 starts from the entry conditions in `C-first-machine.md` section 10.
 
 ---
 

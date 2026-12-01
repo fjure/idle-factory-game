@@ -1,8 +1,8 @@
 ---
 title: Feature 007 plan overview (planned)
 type: decision
-sources: [S064, S065, S067, S069]
-updated: 2026-11-29
+sources: [S064, S065, S067, S069, S070]
+updated: 2026-12-01
 ---
 
 # Feature 007 plan overview (planned): stylized industrial visual reboot
@@ -38,3 +38,5 @@ See [directions and measurement plan](./f007-directions-and-measurement-plan.md)
 Gates re-verified, T602 and T638 merged, T603 accepted by the owner 2026-11-27 (S065); B1 merged T609-T613 and T615 (see [B1 gates and owner decisions](./f007-batch-1-gates-and-owner-decisions.md)), T601/T604 await the Pixel. See [batch B0 gates and tooling](./f007-batch-0-gates-and-tooling.md) and [baseline capture lessons](./f007-baseline-capture-lessons.md). (S064)
 
 Progress 2026-11-29: B5 delivered the audit, World Bible v0.3, rubric anchors and the A/B/C briefs; see [audit](./f007-batch-5-audit-and-review.md), [mood and rubric](./f007-batch-5-mood-and-rubric.md), [briefs](./f007-batch-5-direction-briefs.md). (S069)
+
+Progress 2026-12-01: batch 6 delivered owner checkpoints 1 and 3, the A, B and C first machines and the dev-only first-machine showcase (T647); see [batch 6](./f007-batch-6-first-machines.md). (S070)
