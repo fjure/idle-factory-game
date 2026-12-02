@@ -308,3 +308,20 @@ def test_a_fresh_render_reproduces_the_committed_frames_pixel_for_pixel(tmp_path
         mask = Image.open(raw / ("%s-%02d.moving.png" % (family, i))).convert("RGBA")
         frame, _ = pa.run_pass(beauty, mask, pal, pa.EXTENDED_GROUPS, canvas, pivot)
         assert frame.tobytes() == Image.open(path).convert("RGBA").tobytes(), path.name
+
+
+# --- the independent review record (own commit, as for the Miner of T617) ---------------------------------------------------
+
+def test_every_family_carries_the_art_director_review_and_the_merged_known_gaps_and_the_driver_regenerates_them():
+    driver = (A_DIR / "machines" / "pipeline_a_machines.py").read_text(encoding="utf-8")
+    for fam in ALL_FAMILIES:
+        prov = json.loads((A_DIR / fam / "provenance.json").read_text(encoding="utf-8"))
+        review = prov["reviewedBy"]
+        assert review["verdict"] == "APPROVE_WITH_CONDITIONS" and review["role"].startswith("Art Director") and review["date"] == "2026-12-02", fam
+        assert review["commit"] == "3eba68db52d3cd49b58cc52819891b3e456d70d1" and review["session"], fam
+        gaps = prov["knownGaps"]
+        assert len(gaps) == len(set(gaps)) and any("placeholder plate" in g for g in gaps), fam
+    assert "supersedes" in json.loads((A_DIR / "smelter" / "provenance.json").read_text(encoding="utf-8"))["reviewedBy"]
+    assert 'prov["reviewedBy"] = old.get("reviewedBy") or REVIEWED_BY.get(family, {})' in driver
+    for text in ("REJECT at 27009c5a", "orange trim is thin at half scale", "Two plume puffs per beat"):
+        assert text in driver, text

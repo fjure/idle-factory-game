@@ -286,8 +286,8 @@ def build_family(family: str) -> int:
         old_path = fam_dir / "provenance.json"
         old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
         same = bool(old.get("outputs")) and [(o["path"], o["sha256"]) for o in old["outputs"]] == [(o["path"], o["sha256"]) for o in prov["outputs"]]
-        if same and old.get("reviewedBy"):
-            prov["reviewedBy"] = old["reviewedBy"]
+        if same:
+            prov["reviewedBy"] = old.get("reviewedBy") or REVIEWED_BY.get(family, {})
         elif old.get("reviewedBy"):
             sys.stderr.write("WARNING: the output PNGs changed; reviewedBy is dropped. A new render needs a new review.\n")
         write_lf(old_path, json.dumps(prov, indent=2, sort_keys=True) + "\n")
@@ -304,7 +304,7 @@ def build_family(family: str) -> int:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-KNOWN_GAPS = {
+KNOWN_GAPS_BASE = {
     "smelter": ["The stack tops out near 66 px above the pivot (the canvas holds 98): the brief's 112 px stack does not fit the 160 x 128 canvas, so the Smelter is the tallest steady structure, not the tallest feature (the Miner boom reaches higher).",
                 "Heat cue: the furnace mouth swells in four steps over the beat (dark, a small amber_2 core, the full opening with an amber_1 heart, an amber_0 centre with a hearth spill), baked palette tones with no Light2D accent, so the accent route is untested for the Smelter; the work lamp on its post stays constant and is separate from the glow.",
                 "The plume is one smoke puff per half beat (smoke_0..2, born on the stack rim, rising 6 px per frame over four frames, then resetting), so frames 0 to 3 and 4 to 7 share the plume phase and differ in the glow step; all eight run frames are distinct.",
@@ -317,6 +317,34 @@ KNOWN_GAPS = {
     "depot": ["The Depot canvas is 224 x 160 (brief section 6); its world size differs from the F006 depot (80 x 76 px at 24 per unit), so the deck plan migration of T619 decides the lattice fit.",
               "The contents are generic crates; no resource-specific item art."],
 }
+
+
+# Added with the review record (Art Director re-review of commit 3eba68db, 2026-12-02); merged into KNOWN_GAPS below without duplicates.
+REVIEW_GAPS = {
+    "smelter": ["The glow swell is area-based (the amber area grows by step), with no Light2D accent: the accent route is untested for the Smelter.",
+                "The upgrade glyph plate covers about 12 percent of the furnace mouth pixels (90 px).",
+                "Two plume puffs per beat: frames 0 to 3 and 4 to 7 share the plume phase."],
+    "press": ["The platen and bed stand left of the marker keep-out, leaving a void, and the Press is wide.",
+              "Frame 1 is a 1 px settle of the platen (frames 0 and 1 would otherwise be identical).",
+              "The upgrade glyph plate overlaps about 15 percent of the lower front strip of the bed."],
+    "assembler": ["The arm and table stand left, so the sprite is off-centre.",
+                  "The gear turns 5.625 degrees per frame (slow); a seamless loop is unverified."],
+    "miner-s1": ["Stage 1 is a full frame set, not an overlay part sprite (one extra page)."],
+    "miner-t1": ["Finish tier 1 is a full frame set.", "The orange trim is thin at half scale: confirm its legibility on a device."],
+    "depot": ["The contents are generic crates, with no resource identity.",
+              "The canvas is 224 x 160 against the F006 depot 80 x 76 at 24 ppu (the visible footprint matches); the T619 lattice decides the fit.",
+              "The collar rim is copper, not concrete coping."],
+}
+ALL_FAMILY_GAP = "The glyph overlap was checked with a placeholder plate: confirm it with the real glyph in the showcase."
+
+KNOWN_GAPS = {fam: list(base) + [g for g in REVIEW_GAPS.get(fam, []) if g not in base] + [ALL_FAMILY_GAP] for fam, base in KNOWN_GAPS_BASE.items()}
+
+REVIEWED_COMMIT = "3eba68db52d3cd49b58cc52819891b3e456d70d1"
+#: The independent Art Director review record (own commit, as for the Miner of T617). Applied only while the output PNGs are unchanged; a new render drops it.
+REVIEWED_BY = {fam: {"role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+                     "session": "separate Art Director session (re-review of commit 3eba68db after the 27009c5a Smelter REJECT)",
+                     "commit": REVIEWED_COMMIT, "date": "2026-12-02", "verdict": "APPROVE_WITH_CONDITIONS"} for fam in FAMILIES}
+REVIEWED_BY["smelter"] = {**REVIEWED_BY["smelter"], "supersedes": "REJECT at 27009c5a (no amber mouth, 4-frame loop, grey plume, pale brick): fixed"}
 
 
 def silhouette_iou_report() -> dict:

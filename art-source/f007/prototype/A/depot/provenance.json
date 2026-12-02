@@ -11,7 +11,11 @@
   "generatedTextures": [],
   "knownGaps": [
     "The Depot canvas is 224 x 160 (brief section 6); its world size differs from the F006 depot (80 x 76 px at 24 per unit), so the deck plan migration of T619 decides the lattice fit.",
-    "The contents are generic crates; no resource-specific item art."
+    "The contents are generic crates; no resource-specific item art.",
+    "The contents are generic crates, with no resource identity.",
+    "The canvas is 224 x 160 against the F006 depot 80 x 76 at 24 ppu (the visible footprint matches); the T619 lattice decides the fit.",
+    "The collar rim is copper, not concrete coping.",
+    "The glyph overlap was checked with a placeholder plate: confirm it with the real glyph in the showcase."
   ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-A",
@@ -106,7 +110,13 @@
     "beauty (emission, exact palette colours)",
     "moving-part mask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "3eba68db52d3cd49b58cc52819891b3e456d70d1",
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (re-review of commit 3eba68db after the 27009c5a Smelter REJECT)",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
@@ -121,7 +131,7 @@
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
+      "sha256": "801ee39102e56b7081ada7b87dd0893e25075d028e4323558648f8547d487a6d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",

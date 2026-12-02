@@ -13,7 +13,11 @@
     "The stack tops out near 66 px above the pivot (the canvas holds 98): the brief's 112 px stack does not fit the 160 x 128 canvas, so the Smelter is the tallest steady structure, not the tallest feature (the Miner boom reaches higher).",
     "Heat cue: the furnace mouth swells in four steps over the beat (dark, a small amber_2 core, the full opening with an amber_1 heart, an amber_0 centre with a hearth spill), baked palette tones with no Light2D accent, so the accent route is untested for the Smelter; the work lamp on its post stays constant and is separate from the glow.",
     "The plume is one smoke puff per half beat (smoke_0..2, born on the stack rim, rising 6 px per frame over four frames, then resetting), so frames 0 to 3 and 4 to 7 share the plume phase and differ in the glow step; all eight run frames are distinct.",
-    "The brick ramp keeps its top tones near cue_alert in value (brick_2 about Y 0.2) and only the thin lit rim (brick_3 about Y 0.33) is lighter; the hue stays brown-pink, apart from warn_0 and cue_alert."
+    "The brick ramp keeps its top tones near cue_alert in value (brick_2 about Y 0.2) and only the thin lit rim (brick_3 about Y 0.33) is lighter; the hue stays brown-pink, apart from warn_0 and cue_alert.",
+    "The glow swell is area-based (the amber area grows by step), with no Light2D accent: the accent route is untested for the Smelter.",
+    "The upgrade glyph plate covers about 12 percent of the furnace mouth pixels (90 px).",
+    "Two plume puffs per beat: frames 0 to 3 and 4 to 7 share the plume phase.",
+    "The glyph overlap was checked with a placeholder plate: confirm it with the real glyph in the showcase."
   ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-A",
@@ -211,7 +215,14 @@
     "beauty (emission, exact palette colours)",
     "moving-part mask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "3eba68db52d3cd49b58cc52819891b3e456d70d1",
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (re-review of commit 3eba68db after the 27009c5a Smelter REJECT)",
+    "supersedes": "REJECT at 27009c5a (no amber mouth, 4-frame loop, grey plume, pale brick): fixed",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
@@ -226,7 +237,7 @@
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
+      "sha256": "801ee39102e56b7081ada7b87dd0893e25075d028e4323558648f8547d487a6d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",

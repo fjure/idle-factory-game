@@ -10,7 +10,10 @@
   "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. First render: no model-versus-render flaw has been tagged; the Art Director tags on review.",
   "generatedTextures": [],
   "knownGaps": [
-    "Finish tier 1 is a full frame set on the stage-0 Miner; stage and tier are not combined in one frame (they combine independently in production, FR-027c)."
+    "Finish tier 1 is a full frame set on the stage-0 Miner; stage and tier are not combined in one frame (they combine independently in production, FR-027c).",
+    "Finish tier 1 is a full frame set.",
+    "The orange trim is thin at half scale: confirm its legibility on a device.",
+    "The glyph overlap was checked with a placeholder plate: confirm it with the real glyph in the showcase."
   ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-A",
@@ -208,7 +211,13 @@
     "beauty (emission, exact palette colours)",
     "moving-part mask"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "3eba68db52d3cd49b58cc52819891b3e456d70d1",
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (re-review of commit 3eba68db after the 27009c5a Smelter REJECT)",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
@@ -223,7 +232,7 @@
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
+      "sha256": "801ee39102e56b7081ada7b87dd0893e25075d028e4323558648f8547d487a6d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
