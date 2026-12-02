@@ -1,0 +1,9 @@
+{
+  "limit": 0.7,
+  "rule": "rest pose, toon-free clay frames, blob off, one fixed frame 540 x 1205 at 96 pixels per unit with the machine root on the origin (pivot-aligned); IoU = intersection over union of the non-key pixels; the worst member pair per machine type pair; limit 0.70",
+  "scales": {
+    "1.0": {"worst": 0.5713, "worstPerPair": {"assembler/depot": 0.5305, "assembler/miner": 0.4820, "assembler/press": 0.5028, "assembler/smelter": 0.4771, "depot/miner": 0.5296, "depot/press": 0.5268, "depot/smelter": 0.4598, "miner/press": 0.3280, "miner/smelter": 0.3602, "press/smelter": 0.5713}},
+    "0.5": {"worst": 0.5785, "worstPerPair": {"assembler/depot": 0.5417, "assembler/miner": 0.4860, "assembler/press": 0.5089, "assembler/smelter": 0.4793, "depot/miner": 0.5334, "depot/press": 0.5328, "depot/smelter": 0.4603, "miner/press": 0.3347, "miner/smelter": 0.3650, "press/smelter": 0.5785}}
+  },
+  "ids": ["miner", "miner-s1", "miner-t1", "smelter", "press", "assembler", "depot-empty", "depot-low", "depot-high", "depot-full"]
+}

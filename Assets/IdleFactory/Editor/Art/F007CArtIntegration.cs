@@ -29,7 +29,69 @@ namespace IdleFactory.Editor.Art
         public const string ProfilePath = ProfileFolder + "/F007-C.asset";
         public const string DevPipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
         public const string Asset = "f007-c-miner";
+
+        /// <summary>T627: the pipeline folder of the remaining machines (<c>&lt;id&gt;/manifest.json</c> and the exports next to it).</summary>
+        public const string MachinesSourceRoot = "art-source/f007/prototype/C/machines";
+
+        /// <summary>One mesh machine of the profile: its content key, the pipeline folder and asset id (null for the Miner stage 0, which has its own folder) and the prefab it becomes.</summary>
+        public sealed class MachineRow
+        {
+            public MachineRow(string key, string folder, string asset, string prefabName)
+            {
+                Key = key;
+                Folder = folder;
+                AssetId = asset;
+                PrefabPath = MachineFolder + "/" + prefabName + ".prefab";
+            }
+
+            public string Key { get; }
+
+            public string Folder { get; }
+
+            public string AssetId { get; }
+
+            public string PrefabPath { get; }
+
+            public string FbxPath => MeshFolder + "/" + AssetId + ".fbx";
+
+            public string BlobPath => MeshFolder + "/" + AssetId + ".blob.png";
+
+            public string SourceDir => Folder == null ? SourceRoot + "/export" : MachinesSourceRoot + "/" + Folder;
+        }
+
+        /// <summary>The ten mesh machines of the C profile, the Miner first (the order of <see cref="MeshMachineCatalog"/>).</summary>
+        public static readonly MachineRow[] Machines =
+        {
+            new MachineRow(MeshMachineCatalog.MinerKey, null, "f007-c-miner", "F007CMiner"),
+            new MachineRow(MeshMachineCatalog.MinerS1Key, "miner-s1", "f007-c-miner-s1", "F007CMinerS1"),
+            new MachineRow(MeshMachineCatalog.MinerT1Key, "miner-t1", "f007-c-miner-t1", "F007CMinerT1"),
+            new MachineRow(MeshMachineCatalog.SmelterKey, "smelter", "f007-c-smelter", "F007CSmelter"),
+            new MachineRow(MeshMachineCatalog.PressKey, "press", "f007-c-press", "F007CPress"),
+            new MachineRow(MeshMachineCatalog.AssemblerKey, "assembler", "f007-c-assembler", "F007CAssembler"),
+            new MachineRow(MeshMachineCatalog.DepotEmptyKey, "depot-empty", "f007-c-depot-empty", "F007CDepotEmpty"),
+            new MachineRow(MeshMachineCatalog.DepotLowKey, "depot-low", "f007-c-depot-low", "F007CDepotLow"),
+            new MachineRow(MeshMachineCatalog.DepotHighKey, "depot-high", "f007-c-depot-high", "F007CDepotHigh"),
+            new MachineRow(MeshMachineCatalog.DepotFullKey, "depot-full", "f007-c-depot-full", "F007CDepotFull"),
+        };
+
+        public static MachineRow RowOf(string key) => Machines.First(m => m.Key == key);
+
+        /// <summary>The manifest of a T627 machine (<c>machines/&lt;id&gt;/manifest.json</c>), as the pipeline wrote it.</summary>
+        public static Manifest ReadMachineManifest(MachineRow row) => JsonUtility.FromJson<Manifest>(File.ReadAllText(row.SourceDir + "/manifest.json"));
+
+        /// <summary>The node data of a machine (<c>*.nodes.json</c>) as text, for the tests (Blender-space node positions, the rail, the motion block).</summary>
+        public static string MachineNodesJson(MachineRow row) => File.ReadAllText(row.SourceDir + "/" + row.AssetId + ".nodes.json");
         public const int Ppu = 96;
+
+        /// <summary>
+        /// T627 (checkpoint-2 finding 3): the upgrade glyph of look C is centred at (14, 3) F006 art pixels from the footprint pivot (y up): on the right face of every machine, where no rail or spinner reaches.
+        /// The 26 px plate (1.08 world units, 104 screen pixels at 96 PPU) is large against a 1.4 to 2.9 unit machine, so a perfectly clear spot for all ten machines does not exist: the plate centre lies on the Body
+        /// silhouette of every machine, and a moving part reaches under at most 10 percent of the plate (the Press ram sleeve about 8, the Assembler trolley about 3, the Miner family about 2, the others 0; known gap,
+        /// counts in <c>test-results/t627/glyph-placement.txt</c> of the render test). The one value of this constant, the <c>F007-C</c> profile asset and the render test.
+        /// </summary>
+        public const int UpgradeGlyphCentreXF006Pixels = 14;
+
+        public const int UpgradeGlyphCentreYF006Pixels = 3;
 
         public static string FbxPath => MeshFolder + "/" + Asset + ".fbx";
 
@@ -155,6 +217,16 @@ namespace IdleFactory.Editor.Art
                 CopyBytes(SourceRoot + "/" + entry.file, MeshFolder + "/" + name, entry.sha256);
             }
 
+            foreach (var row in Machines.Where(m => m.Folder != null))
+            {
+                var machineManifest = ReadMachineManifest(row);
+                foreach (var name in new[] { row.AssetId + ".fbx", row.AssetId + ".blob.png" })
+                {
+                    var entry = machineManifest.files.FirstOrDefault(f => f.file == name) ?? throw new InvalidOperationException("The manifest of " + row.AssetId + " has no row for " + name);
+                    CopyBytes(row.SourceDir + "/" + entry.file, MeshFolder + "/" + name, entry.sha256);
+                }
+            }
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
@@ -238,10 +310,23 @@ namespace IdleFactory.Editor.Art
         /// <summary>The Miner prefab: the FBX instance with the toon material on every renderer, and a <c>Blob</c> sprite child (the soft contact shadow, with the explicit sprite material).</summary>
         public static GameObject BuildPrefab()
         {
+            GameObject miner = null;
+            foreach (var row in Machines)
+            {
+                var built = BuildPrefab(row);
+                miner = miner ?? built;
+            }
+
+            return miner;
+        }
+
+        /// <summary>One machine prefab: the FBX instance with the shared toon material on every renderer and a <c>Blob</c> sprite child of the machine's own blob.</summary>
+        public static GameObject BuildPrefab(MachineRow row)
+        {
             Directory.CreateDirectory(MachineFolder);
-            var model = Load<GameObject>(FbxPath);
+            var model = Load<GameObject>(row.FbxPath);
             var toon = Load<Material>(ToonMaterialPath);
-            var root = new GameObject("F007CMiner");
+            var root = new GameObject(Path.GetFileNameWithoutExtension(row.PrefabPath));
             try
             {
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
@@ -256,9 +341,9 @@ namespace IdleFactory.Editor.Art
                 var blobObject = new GameObject("Blob");
                 blobObject.transform.SetParent(root.transform, false);
                 var blob = blobObject.AddComponent<SpriteRenderer>();
-                blob.sprite = Load<Sprite>(BlobPath);
+                blob.sprite = Load<Sprite>(row.BlobPath);
                 blob.sharedMaterial = Load<Material>(SpriteMaterialPath);
-                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+                return PrefabUtility.SaveAsPrefabAsset(root, row.PrefabPath);
             }
             finally
             {
@@ -286,7 +371,10 @@ namespace IdleFactory.Editor.Art
 
             var built = LookProfile.Create(LookProfile.PrototypeCId, true, catalog, table, Ppu);
             built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
-            built.ConfigureMeshes(new[] { Load<GameObject>(PrefabPath) }, Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+            var bindings = Machines.Select(m => new MeshMachineBinding(m.Key, Load<GameObject>(m.PrefabPath))).ToArray();
+            built.ConfigureMeshes(bindings.Select(b => b.prefab).ToArray(), Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+            built.ConfigureMeshMachines(bindings);
+            built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
             built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;

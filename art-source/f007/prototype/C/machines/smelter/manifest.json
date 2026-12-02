@@ -1,0 +1,133 @@
+{
+  "assetId": "f007-c-smelter",
+  "blobPx": [
+    86,
+    44
+  ],
+  "boundsMax": [
+    0.55,
+    2.18,
+    0.55
+  ],
+  "boundsMin": [
+    -0.55,
+    0,
+    -0.55
+  ],
+  "files": [
+    {
+      "file": "f007-c-smelter.fbx",
+      "sha256": "1e60f4eb09465c405b09a6786b964c2b12f1b657de41b062946a94a78f64cf1c"
+    },
+    {
+      "file": "f007-c-smelter.glb",
+      "sha256": "c07cd7382ad3c3ce2cba51d94ed9142e22d2108c990fa303ab45c4b83f210bd5"
+    },
+    {
+      "file": "f007-c-smelter.nodes.json",
+      "sha256": "b77f1999e76cad641dbd41ec06cbe198871192bab0d4bc7710f9df3438a73d33"
+    },
+    {
+      "file": "f007-c-smelter.blob.png",
+      "sha256": "81c1ada9c60e0474b9b00cb9ed306554617a24aef0b63620ac781b965164055f"
+    },
+    {
+      "file": "f007-c-smelter.mesh-sidecar.json",
+      "sha256": "94d899915aadc303c9344d94fd478806591497b2f94118237f8b27626df28f83"
+    }
+  ],
+  "finishTier": 0,
+  "indicatorAnchor": [
+    0.40299999713897705,
+    -0.05000000074505806,
+    0.5199999809265137
+  ],
+  "key": "F003-MACHINE-SMELTER",
+  "lampAnchor": [
+    0.41999998688697815,
+    -0.5249999761581421,
+    0.8399999737739563
+  ],
+  "look": "F007-C",
+  "machineDefinitionId": "smelter",
+  "machineId": "smelter",
+  "materials": 1,
+  "motion": {
+    "profile": "smelter",
+    "sMax": 1.0,
+    "sMin": 0.0,
+    "sRest": 0.4,
+    "spinPeriodDegrees": 60.0,
+    "spinRidesCarriage": false
+  },
+  "nodes": {
+    "IndicatorAnchor": [
+      0.40299999713897705,
+      -0.05000000074505806,
+      0.5199999809265137
+    ],
+    "LampWork": [
+      0.41999998688697815,
+      -0.5249999761581421,
+      0.8399999737739563
+    ],
+    "RailEnd": [
+      0.0,
+      -0.44999998807907104,
+      0.800000011920929
+    ],
+    "RailStart": [
+      0.0,
+      -0.44999998807907104,
+      0.46000000834465027
+    ],
+    "SpinnerAxis": [
+      -0.18000000715255737,
+      0.2199999988079071,
+      2.6449999809265137
+    ],
+    "SpinnerPivot": [
+      -0.18000000715255737,
+      0.2199999988079071,
+      2.1449999809265137
+    ]
+  },
+  "pipeline": "v2-prototype",
+  "provenanceRef": "provenance.json",
+  "rail": {
+    "end": [
+      0.0,
+      -0.44999998807907104,
+      0.800000011920929
+    ],
+    "length": 0.34000000704737265,
+    "sMax": 1.0,
+    "sMin": 0.0,
+    "sRest": 0.4,
+    "start": [
+      0.0,
+      -0.44999998807907104,
+      0.46000000834465027
+    ]
+  },
+  "route": "mesh-export",
+  "shadowCaster": false,
+  "sharedTextures": [
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.emissive.png",
+      "sha256": "913bb42c1025870a91310a0d21af618826add6a493dda57208713ac4e2e8906b"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-ramp.png",
+      "sha256": "af89d9e2c6b80769f61e3b985b109ae236e4ecdacd22009d136ba08df5756a77"
+    }
+  ],
+  "stage": 0,
+  "triangles": 712,
+  "unitsPerWorldUnit": 1.0,
+  "variants": 2
+}

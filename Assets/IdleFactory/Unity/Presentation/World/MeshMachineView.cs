@@ -24,11 +24,13 @@ namespace IdleFactory.Unity.Presentation
         public const string RailStartName = "RailStart";
         public const string RailEndName = "RailEnd";
         public const string SpinnerPivotName = "SpinnerPivot";
+        public const string SpinnerAxisName = "SpinnerAxis";
         public const string LampName = "LampWork";
         public const string BlobName = "Blob";
 
         private static readonly int EmissiveIntensityId = Shader.PropertyToID("_EmissiveIntensity");
         private static readonly int RootDepthId = Shader.PropertyToID("_RootDepth");
+        private static readonly int EmissiveColorId = Shader.PropertyToID("_EmissiveColor");
 
         /// <summary>How far in front of the sprite plane a lamp light hovers in ground-plane light space (the C1 spike's lamp z of -1.2).</summary>
         public const float LampHover = 1.2f;
@@ -56,6 +58,13 @@ namespace IdleFactory.Unity.Presentation
         private bool clay;
         private float lastCarriageS = float.NaN;
         private float lastSpin = float.NaN;
+        private MeshMachineSpec spec = MeshMachineCatalog.Miner;
+        private Vector3 spinAxis;
+        private float restS;
+        private bool ridesCarriage;
+
+        /// <summary>The spec of the machine drawn now (T627; the Miner until another is configured).</summary>
+        public MeshMachineSpec Spec => spec;
 
         /// <summary>The coded problem of the last <see cref="Configure"/>, or empty when the view is ready.</summary>
         public string Problem { get; private set; } = "The mesh machine view has not been configured.";
@@ -142,9 +151,10 @@ namespace IdleFactory.Unity.Presentation
         /// Instantiates the prefab and finds its parts. Returns false with <see cref="Problem"/> set (a coded message) when a node is missing; nothing is drawn then. The material of the prefab's
         /// renderers is copied once into this view's own instance. <paramref name="clayShader"/> may be null (no clay frame).
         /// </summary>
-        public bool Configure(GameObject prefab, SortOrderTable sortOrders, MeshDepthSettings depthSettings, Material clayFrameMaterial)
+        public bool Configure(GameObject prefab, SortOrderTable sortOrders, MeshDepthSettings depthSettings, Material clayFrameMaterial, MeshMachineSpec machineSpec = null)
         {
             Clear();
+            spec = machineSpec ?? MeshMachineCatalog.Miner;
             if (prefab == null || sortOrders == null || depthSettings == null)
             {
                 Problem = MeshMissingCode + ": the mesh prefab, the sort-order table or the depth data is missing";
@@ -159,27 +169,25 @@ namespace IdleFactory.Unity.Presentation
             instance.name = prefab.name;
             modelRoot = instance.transform;
 
-            var body = Find(modelRoot, BodyName);
-            carriage = Find(modelRoot, CarriageName);
-            spinner = Find(modelRoot, SpinnerName);
-            var railStart = Find(modelRoot, RailStartName);
-            var railEnd = Find(modelRoot, RailEndName);
-            var pivot = Find(modelRoot, SpinnerPivotName);
-            lamp = Find(modelRoot, LampName);
-            foreach (var name in new[] { BodyName, CarriageName, SpinnerName, RailStartName, RailEndName, SpinnerPivotName, LampName })
+            var required = spec.RequiredNodes;
+            foreach (var name in required)
             {
                 if (CountNamed(modelRoot, name) > 1)
                 {
                     return Fail(MeshMissingCode + ": the mesh prefab has more than one node " + name);
                 }
+
+                if (Find(modelRoot, name) == null)
+                {
+                    return Fail(MeshMissingCode + ": the mesh prefab has no node " + name);
+                }
             }
 
-            foreach (var pair in new[] { (BodyName, body), (CarriageName, carriage), (SpinnerName, spinner), (RailStartName, railStart), (RailEndName, railEnd), (SpinnerPivotName, pivot), (LampName, lamp) })
+            lamp = Find(modelRoot, LampName);
+            if (spec.HasRig)
             {
-                if (pair.Item2 == null)
-                {
-                    return Fail(MeshMissingCode + ": the mesh prefab has no node " + pair.Item1);
-                }
+                carriage = Find(modelRoot, CarriageName);
+                spinner = Find(modelRoot, SpinnerName);
             }
 
             renderers = instance.GetComponentsInChildren<MeshRenderer>(true);
@@ -209,20 +217,35 @@ namespace IdleFactory.Unity.Presentation
                 blobTransform.SetParent(transform, false);
             }
 
-            var delta = railEnd.localPosition - railStart.localPosition;
-            railLength = delta.magnitude;
-            if (railLength < 0.01f)
+            if (spec.HasRig)
             {
-                return Fail(MeshMissingCode + ": the feed rail has no length");
+                var railStart = Find(modelRoot, RailStartName);
+                var railEnd = Find(modelRoot, RailEndName);
+                var pivot = Find(modelRoot, SpinnerPivotName);
+                var delta = railEnd.localPosition - railStart.localPosition;
+                railLength = delta.magnitude;
+                if (railLength < 0.01f)
+                {
+                    return Fail(MeshMissingCode + ": the feed rail has no length");
+                }
+
+                railDirection = delta / railLength;
+                spinnerPivot = pivot.localPosition;
+                var axisNode = spec.Motion == MeshMotionProfile.Miner ? null : Find(modelRoot, SpinnerAxisName);
+                spinAxis = axisNode != null ? (axisNode.localPosition - pivot.localPosition).normalized : railDirection;
+                carriageRest = carriage.localPosition;
+                spinnerRest = spinner.localPosition;
+                spinnerRestRotation = spinner.localRotation;
+                restS = MeshMotion.RestS(spec.Motion);
+                ridesCarriage = MeshMotion.SpinRidesCarriage(spec.Motion);
             }
 
-            railDirection = delta / railLength;
-            spinnerPivot = pivot.localPosition;
-            carriageRest = carriage.localPosition;
-            spinnerRest = spinner.localPosition;
-            spinnerRestRotation = spinner.localRotation;
-
             toonInstance = new Material(renderers[0].sharedMaterial) { name = renderers[0].sharedMaterial.name + " (instance)" };
+            if (spec.EmissiveTint.HasValue)
+            {
+                toonInstance.SetColor(EmissiveColorId, spec.EmissiveTint.Value);
+            }
+
             if (clayMaterial != null)
             {
                 // The clay frame sits in the same render queue as the toon material (route (b): the transparent queue, so that the sorting layer and order place the mesh among the sprites). A clay
@@ -321,15 +344,25 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
-        /// <summary>Shows the moving parts at the presentation time (the same clock as every other look); reduced motion shows frame 0. Allocation-free.</summary>
-        public void Advance(long presentationMilliseconds, bool reducedMotion)
+        /// <summary>
+        /// Shows the moving parts at the presentation time (the same clock as every other look). Reduced motion and a machine that is not running show frame 0: the carriage at its rest place and the turning part
+        /// still (checkpoint-2 finding 2; <see cref="LayeredMachineView.Advance"/> does the same for sprites). A static machine (the Depot) has nothing to move. Allocation-free.
+        /// </summary>
+        public void Advance(long presentationMilliseconds, bool reducedMotion, bool running = true)
         {
             if (!IsConfigured)
             {
                 return;
             }
 
-            MinerMotion.Pose(presentationMilliseconds, reducedMotion, out var s, out var spin);
+            MeshMotion.Pose(spec.Motion, presentationMilliseconds, reducedMotion, running, out var s, out var spin);
+            if (!spec.HasRig)
+            {
+                lastCarriageS = s;
+                lastSpin = spin;
+                return;
+            }
+
             if (Mathf.Approximately(s, lastCarriageS) && Mathf.Approximately(spin, lastSpin))
             {
                 return;
@@ -337,11 +370,11 @@ namespace IdleFactory.Unity.Presentation
 
             lastCarriageS = s;
             lastSpin = spin;
-            var shift = railDirection * ((s - MinerMotion.SMax) * railLength);
+            var shift = railDirection * ((s - restS) * railLength);
             carriage.localPosition = carriageRest + shift;
-            var turn = Quaternion.AngleAxis(spin, railDirection);
+            var turn = Quaternion.AngleAxis(spin, spinAxis);
             spinner.localRotation = turn * spinnerRestRotation;
-            spinner.localPosition = spinnerRest + shift + (spinnerPivot - turn * spinnerPivot);
+            spinner.localPosition = spinnerRest + (ridesCarriage ? shift : Vector3.zero) + (spinnerPivot - turn * spinnerPivot);
         }
 
         /// <summary>The emissive level of the lamp lenses (the lamp level of the machine state, 0 to 1).</summary>
@@ -433,6 +466,7 @@ namespace IdleFactory.Unity.Presentation
             clayInstance = null;
             renderers = Array.Empty<MeshRenderer>();
             carriage = spinner = lamp = null;
+            spec = MeshMachineCatalog.Miner;
             clay = false;
             lastCarriageS = float.NaN;
             lastSpin = float.NaN;

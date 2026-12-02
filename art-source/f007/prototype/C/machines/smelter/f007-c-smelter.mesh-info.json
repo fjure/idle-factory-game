@@ -1,0 +1,41 @@
+{
+  "assetId": "f007-c-smelter",
+  "outputs": [
+    {
+      "path": "f007-c-smelter.glb",
+      "sha256": "c07cd7382ad3c3ce2cba51d94ed9142e22d2108c990fa303ab45c4b83f210bd5"
+    },
+    {
+      "path": "f007-c-smelter.fbx",
+      "sha256": "3e20d734f506147feb9cca22c132ebe3759d87ed80bb2815c46e9590346a010f"
+    },
+    {
+      "path": "f007-c-smelter.blob.png",
+      "sha256": "81c1ada9c60e0474b9b00cb9ed306554617a24aef0b63620ac781b965164055f"
+    },
+    {
+      "path": "f007-c-smelter.nodes.json",
+      "sha256": "b77f1999e76cad641dbd41ec06cbe198871192bab0d4bc7710f9df3438a73d33"
+    }
+  ],
+  "parameters": {
+    "builder": {
+      "path": "art-source/f007/prototype/C/machines/c_machines_build.py",
+      "sha256": "f7b4ae30db8c4327c29a3553dc3f1649342980b916d910caaeaae199c1b2bcfd"
+    },
+    "exportScript": "tools/art-pipeline/blender/export_mesh.py",
+    "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "transformsApplied": true,
+    "yUp": true
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

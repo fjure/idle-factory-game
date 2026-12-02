@@ -1,0 +1,152 @@
+{
+  "assets": {
+    "f007-c-assembler": [
+      {
+        "details": {
+          "nodeScalesAreUnit": true,
+          "unitsPerWorldUnit": 1.0
+        },
+        "name": "mesh_unit_scale",
+        "passed": true
+      },
+      {
+        "details": {
+          "footprintCentre": [
+            0.0,
+            0.0
+          ],
+          "groundY": 0
+        },
+        "name": "mesh_pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "max": 3000,
+          "triangles": 788
+        },
+        "name": "mesh_triangles",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "maxMaterials": 1,
+          "maxVariants": 2,
+          "variants": 2
+        },
+        "name": "mesh_materials_variants",
+        "passed": true
+      },
+      {
+        "details": {
+          "shadowCaster": false
+        },
+        "name": "mesh_shadow_caster",
+        "passed": true
+      },
+      {
+        "details": {
+          "maxPrimitives": 3,
+          "missing": [],
+          "primitives": 3
+        },
+        "name": "mesh_nodes",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "primitives": 3
+        },
+        "name": "c_one_material_one_draw_per_part",
+        "passed": true
+      },
+      {
+        "details": {
+          "nodes": [
+            "Body",
+            "Carriage",
+            "IndicatorAnchor",
+            "LampWork",
+            "RailEnd",
+            "RailStart",
+            "Spinner",
+            "SpinnerAxis",
+            "SpinnerPivot"
+          ]
+        },
+        "name": "c_node_contract",
+        "passed": true
+      },
+      {
+        "details": {
+          "note": "the UVs are swatch and ramp centres by construction (build script), so they lie inside 0..1"
+        },
+        "name": "c_both_uv_sets_present",
+        "passed": true
+      },
+      {
+        "details": {
+          "indices": 2364,
+          "meshDataBytes": 69048,
+          "vertices": 1608
+        },
+        "name": "c_mesh_memory_within_the_world_art_budget",
+        "passed": true
+      },
+      {
+        "details": {
+          "motion": {
+            "profile": "assembler",
+            "sMax": 1.0,
+            "sMin": 0.0,
+            "sRest": 0.0,
+            "spinPeriodDegrees": 90.0,
+            "spinRidesCarriage": false
+          },
+          "rail": {
+            "end": [
+              -0.11999999731779099,
+              0.550000011920929,
+              1.3799999952316284
+            ],
+            "length": 1.1000000173395328,
+            "sMax": 1.0,
+            "sMin": 0.0,
+            "sRest": 0.0,
+            "start": [
+              -0.11999999731779099,
+              -0.550000011920929,
+              1.3799999952316284
+            ]
+          }
+        },
+        "name": "c_rail_has_length_and_the_rest_pose_is_on_the_rail",
+        "passed": true
+      },
+      {
+        "details": {
+          "equal": {
+            "f007-c-assembler.blob.png": true,
+            "f007-c-assembler.glb": true,
+            "f007-c-assembler.mesh-sidecar.json": true,
+            "f007-c-assembler.nodes.json": true
+          },
+          "filesCompared": [
+            "f007-c-assembler.blob.png",
+            "f007-c-assembler.glb",
+            "f007-c-assembler.mesh-sidecar.json",
+            "f007-c-assembler.nodes.json"
+          ],
+          "note": "the FBX header carries a creation timestamp, so the FBX is compared by its geometry through the GLB, not by hash"
+        },
+        "name": "reproducibility",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "passed": true,
+  "schemaVersion": 1
+}

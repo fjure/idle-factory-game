@@ -1,0 +1,116 @@
+{
+  "assets": {
+    "f007-c-depot-low": [
+      {
+        "details": {
+          "nodeScalesAreUnit": true,
+          "unitsPerWorldUnit": 1.0
+        },
+        "name": "mesh_unit_scale",
+        "passed": true
+      },
+      {
+        "details": {
+          "footprintCentre": [
+            0.0,
+            0.0
+          ],
+          "groundY": 0
+        },
+        "name": "mesh_pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "max": 3000,
+          "triangles": 532
+        },
+        "name": "mesh_triangles",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "maxMaterials": 1,
+          "maxVariants": 2,
+          "variants": 2
+        },
+        "name": "mesh_materials_variants",
+        "passed": true
+      },
+      {
+        "details": {
+          "shadowCaster": false
+        },
+        "name": "mesh_shadow_caster",
+        "passed": true
+      },
+      {
+        "details": {
+          "maxPrimitives": 1,
+          "missing": [],
+          "primitives": 1
+        },
+        "name": "mesh_nodes",
+        "passed": true
+      },
+      {
+        "details": {
+          "materials": 1,
+          "primitives": 1
+        },
+        "name": "c_one_material_one_draw_per_part",
+        "passed": true
+      },
+      {
+        "details": {
+          "nodes": [
+            "Body",
+            "IndicatorAnchor",
+            "LampWork"
+          ]
+        },
+        "name": "c_node_contract",
+        "passed": true
+      },
+      {
+        "details": {
+          "note": "the UVs are swatch and ramp centres by construction (build script), so they lie inside 0..1"
+        },
+        "name": "c_both_uv_sets_present",
+        "passed": true
+      },
+      {
+        "details": {
+          "indices": 1596,
+          "meshDataBytes": 46872,
+          "vertices": 1092
+        },
+        "name": "c_mesh_memory_within_the_world_art_budget",
+        "passed": true
+      },
+      {
+        "details": {
+          "equal": {
+            "f007-c-depot-low.blob.png": true,
+            "f007-c-depot-low.glb": true,
+            "f007-c-depot-low.mesh-sidecar.json": true,
+            "f007-c-depot-low.nodes.json": true
+          },
+          "filesCompared": [
+            "f007-c-depot-low.blob.png",
+            "f007-c-depot-low.glb",
+            "f007-c-depot-low.mesh-sidecar.json",
+            "f007-c-depot-low.nodes.json"
+          ],
+          "note": "the FBX header carries a creation timestamp, so the FBX is compared by its geometry through the GLB, not by hash"
+        },
+        "name": "reproducibility",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "passed": true,
+  "schemaVersion": 1
+}
