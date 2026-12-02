@@ -39,8 +39,9 @@ namespace IdleFactory.Editor.Art
         public const int Ppu = 128;
 
         /// <summary>
-        /// T622 (checkpoint 2, parent scope 2): the upgrade glyph of look B is centred at (-8, -8) F006 art pixels from the footprint pivot (y up), at the front of the footprint on the plinth,
-        /// outside every overlay sweep. The one value of this constant, the <c>F007-B</c> profile asset and the <c>upgradeGlyphAnchor</c> of every B manifest (5.333 px per F006 px at 128 PPU).
+        /// T622 (checkpoint 2, parent scope 2): the upgrade glyph of look B is centred at (-8, -8) F006 art pixels from the footprint pivot (y up), at the front of the footprint on the plinth.
+        /// For Smelter, Press, Assembler and Depot the 26 px plate covers no moving overlay pixel; for the T621 Miner it does not hold: the carriage sweep reaches the deck front and about 13 percent of
+        /// the plate lies over it (known gap, B.md 9.3; the counts before and after are in <c>art-source/f007/prototype/B/machines/glyph.json</c>). The one value of this constant, the <c>F007-B</c> profile asset and the <c>upgradeGlyphAnchor</c> of every B manifest (5.333 px per F006 px at 128 PPU).
         /// </summary>
         public const int UpgradeGlyphCentreXF006Pixels = -8;
 

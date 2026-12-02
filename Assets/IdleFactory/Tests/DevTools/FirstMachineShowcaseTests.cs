@@ -897,5 +897,36 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(showcase.MachineView.transform.position, Is.EqualTo(origin));
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator TheSideBySideIsClearedWhenTheDirectionOrTheMachineChangesAndNothingStraysOrThrows()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(1);
+            var origin = showcase.MachineView.transform.position;
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.True);
+            showcase.SelectDirection(0);
+            Assert.That(showcase.Ppu192SideBySideShown, Is.False, "a direction change clears the side-by-side");
+            yield return null;
+            Assert.That(GameObject.Find("ppu192-miner"), Is.Null, "no stray object after a direction change");
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.False, "direction A has no 192 px sprite");
+            showcase.SelectDirection(1);
+            Assert.That(showcase.MachineView.transform.position, Is.EqualTo(origin));
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.True);
+            var layout = new LayeredMachineLayout("test", "F003-MACHINE-SMELTER", "F007-B-MACHINE-SMELTER-OVERLAY", string.Empty, string.Empty, Vector2Int.zero, new Color32(62, 80, 118, 255), 0.30f);
+            Assert.That(showcase.ShowMachine(layout), Is.True);
+            Assert.That(showcase.Ppu192SideBySideShown, Is.False, "ShowMachine clears the side-by-side");
+            yield return null;
+            Assert.That(GameObject.Find("ppu192-miner"), Is.Null, "no stray object after ShowMachine");
+            Assert.That(showcase.MachineView.transform.position, Is.EqualTo(origin), "the machine view is back at its origin");
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.True, "the toggle works again");
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.False);
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.True);
+            showcase.SelectDirection(1);
+            Assert.That(showcase.Ppu192SideBySideShown, Is.False);
+            yield return null;
+            Assert.That(Object.FindObjectsByType<LayeredMachineView>(FindObjectsSortMode.None).Count(v => v.gameObject.name == "ppu192-miner"), Is.Zero);
+        }
     }
 }
