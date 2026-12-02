@@ -93,6 +93,9 @@ namespace IdleFactory.Editor.Art
 
         public const int UpgradeGlyphCentreYF006Pixels = 3;
 
+        /// <summary>The grey of the neutral clay frame (T648 raised it from 0.5 to 0.75 in the committed material; T627 remediation: the builder writes the same value, a test compares them).</summary>
+        public const float ClayGrey = 0.75f;
+
         public static string FbxPath => MeshFolder + "/" + Asset + ".fbx";
 
         public static string AlbedoPath => MeshFolder + "/" + Asset + ".albedo.png";
@@ -291,7 +294,7 @@ namespace IdleFactory.Editor.Art
             EditorUtility.SetDirty(toon);
 
             var clay = EnsureMaterial(ClayMaterialPath, Load<Shader>(ClayShaderPath));
-            clay.SetColor("_ClayColor", new Color(0.5f, 0.5f, 0.5f, 1f));
+            clay.SetColor("_ClayColor", new Color(ClayGrey, ClayGrey, ClayGrey, 1f));
             EditorUtility.SetDirty(clay);
 
             var sprite = EnsureMaterial(SpriteMaterialPath, Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? throw new InvalidOperationException("The URP sprite shader is missing."));

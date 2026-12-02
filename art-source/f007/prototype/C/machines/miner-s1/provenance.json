@@ -48,7 +48,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/miner-s1/f007-c-miner-s1.mesh-info.json",
-      "sha256": "152feb57c5eb00bee77c698f91652553850a0e06f4c40c914cd8e9a6a72f1f48"
+      "sha256": "e28800938d4c7df53db241eed2790621133539d6ec58f85ede993042de758e84"
     }
   ],
   "parameters": {
@@ -102,7 +102,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/pipeline_c_machines.py",
-      "sha256": "359cfc3b158cbfe69ed858f3ca46510768fa90230fddd1655ef3fb08e99f2704"
+      "sha256": "d11b9bd2243da73c6fd1db8455e45d834b08de82de26cf59696c9adfb69cbfb4"
     },
     {
       "path": "art-source/f007/prototype/C/machines/params/miner-s1.params.json",

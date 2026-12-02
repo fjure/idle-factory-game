@@ -154,12 +154,13 @@ namespace IdleFactory.Unity.Presentation
         public bool Configure(GameObject prefab, SortOrderTable sortOrders, MeshDepthSettings depthSettings, Material clayFrameMaterial, MeshMachineSpec machineSpec = null)
         {
             Clear();
-            spec = machineSpec ?? MeshMachineCatalog.Miner;
             if (prefab == null || sortOrders == null || depthSettings == null)
             {
                 Problem = MeshMissingCode + ": the mesh prefab, the sort-order table or the depth data is missing";
                 return false;
             }
+
+            spec = machineSpec ?? MeshMachineCatalog.Miner;
 
             sorts = sortOrders;
             meshLayerId = SortingLayer.NameToID(sortOrders.MeshLayer);
@@ -279,6 +280,7 @@ namespace IdleFactory.Unity.Presentation
             Problem = problem;
             var message = problem;
             Clear();
+            spec = MeshMachineCatalog.Miner;
             Problem = message;
             return false;
         }

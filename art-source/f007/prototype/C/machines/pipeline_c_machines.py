@@ -48,11 +48,13 @@ MACHINES = {
     "miner-t1": ("f007-c-miner-t1", "F007-C-MACHINE-MINER-T1", "miner", 0, 1, "miner"),
 }
 MOVING = {"smelter", "press", "assembler", "miner-s1", "miner-t1"}
+#: The one upgrade glyph centre of look C in F006 art pixels from the footprint pivot (y up); the profile constant `F007CArtIntegration.UpgradeGlyphCentre*` and every manifest carry the same value (a test compares them).
+UPGRADE_GLYPH_F006_PX = [14, 3]
 STABLE = (".glb", ".nodes.json", ".blob.png", ".mesh-sidecar.json")
 
 GAPS = {
     "smelter": ["The glow of the mouth is the amber emissive lens swatch (a flat mask, no flicker); its brightness follows the lamp level of the machine state, so a stopped smelter dims. Real heat shimmer, sparks and smoke are effect-path work (T628).",
-                "The vent cap on the stack and the sliding door are the two moving parts; the door rest pose (frame 0) leaves the lower part of the mouth open on purpose so that the heat reads in the reduced-motion and stopped still."],
+                "The vent cap on the stack and the sliding door are the two moving parts. The door rest pose (frame 0, the stopped and reduced-motion still) leaves only a thin amber sliver of the mouth open, so a stopped Smelter reads cold; the heat read is carried by the lamps-on running state (the amber mouth at lamp level 1, 226 px in the render test), not by the rest pose."],
     "press": ["The ram, the flywheel and the columns are plain geometry; there is no deformation and no steam or spark effect (effect path, T628).",
               "The flywheel stands on the left side of the frame and is partly hidden by the back frame at the 30 degree view; its spokes are the only readable turn cue."],
     "assembler": ["The pick arm and the turntable are generic (no recipe-specific item is shown on the belt or the turntable); item sprites belong to the world integration (T628).",
@@ -187,7 +189,7 @@ def build_machine(machine: str) -> int:
             "route": "mesh-export", "provenanceRef": "provenance.json", "unitsPerWorldUnit": 1.0, "triangles": summary["triangles"], "materials": summary["materials"], "variants": params["variants"],
             "shadowCaster": params["shadowCaster"], "boundsMin": [round(v, 5) for v in summary["min"]], "boundsMax": [round(v, 5) for v in summary["max"]],
             "nodes": nodes["nodes"], "motion": nodes["motion"], "rail": nodes.get("rail"), "blobPx": nodes["blobPx"], "sharedTextures": shared_textures(),
-            "indicatorAnchor": nodes["nodes"]["IndicatorAnchor"], "lampAnchor": nodes["nodes"]["LampWork"],
+            "indicatorAnchor": nodes["nodes"]["IndicatorAnchor"], "upgradeGlyphAnchorF006Px": UPGRADE_GLYPH_F006_PX, "lampAnchor": nodes["nodes"]["LampWork"],
             "files": [{"file": f, "sha256": sha(folder / f)} for f in files if not f.endswith(".mesh-info.json")],
         }
         (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

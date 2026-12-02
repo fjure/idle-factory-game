@@ -71,6 +71,15 @@ def test_the_manifest_lists_the_export_and_every_file_matches_its_hash(machine):
 
 
 @pytest.mark.parametrize("machine", NEW)
+def test_every_manifest_carries_the_one_upgrade_glyph_centre_of_the_driver_and_the_integration_constant(machine):
+    anchor = manifest(machine)["upgradeGlyphAnchorF006Px"]
+    assert anchor == [14, 3]
+    integration = (REPO / "Assets" / "IdleFactory" / "Editor" / "Art" / "F007CArtIntegration.cs").read_text(encoding="utf-8")
+    assert "UpgradeGlyphCentreXF006Pixels = %d;" % anchor[0] in integration and "UpgradeGlyphCentreYF006Pixels = %d;" % anchor[1] in integration
+    assert "UPGRADE_GLYPH_F006_PX = %s" % anchor in (MACHINES / "pipeline_c_machines.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("machine", NEW)
 def test_the_node_contract_and_the_motion_data(machine):
     data = nodes(machine)
     summary = c2.read_gltf_summary(MACHINES / machine / (asset(machine) + ".glb"))

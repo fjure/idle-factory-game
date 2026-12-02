@@ -165,7 +165,6 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(ok, Is.False);
                 Assert.That(view.Problem, Does.StartWith(MeshMachineView.MeshMissingCode).And.Contain("Carriage"));
                 Assert.That(view.IsConfigured, Is.False);
-                // the Smelter prefab asked as a Miner has no rail contract problem but the Press would lack nothing either; a Press prefab without SpinnerAxis fails the Smelter spec only when the axis is absent
                 Assert.That(view.Configure(profile.MeshPrefabFor(MeshMachineCatalog.PressKey), profile.SortOrders, profile.MeshDepth, null, MeshMachineCatalog.For(MeshMachineCatalog.PressKey)), Is.True);
             }
             finally
@@ -419,6 +418,39 @@ namespace IdleFactory.Tests.EditMode.F007
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(row.PrefabPath);
                 Assert.That(prefab.transform.Find("Blob").GetComponent<SpriteRenderer>().sprite, Is.Not.Null, row.PrefabPath);
                 Assert.That(prefab.GetComponentsInChildren<MeshRenderer>(true).Select(r => AssetDatabase.GetAssetPath(r.sharedMaterial)).Distinct().Single(), Is.EqualTo(F007CArtIntegration.ToonMaterialPath));
+            }
+        }
+
+        // ---------------------------------------------------------------------------------------------- one clay grey, one glyph centre
+
+        [Test]
+        public void TheClayGreyTheBuilderWritesIsTheOneOfTheCommittedClayMaterial()
+        {
+            var committed = AssetDatabase.LoadAssetAtPath<Material>(F007CArtIntegration.ClayMaterialPath).GetColor("_ClayColor");
+            Assert.That(committed.r, Is.EqualTo(F007CArtIntegration.ClayGrey).Within(1e-4f));
+            Assert.That(committed.g, Is.EqualTo(F007CArtIntegration.ClayGrey).Within(1e-4f));
+            Assert.That(committed.b, Is.EqualTo(F007CArtIntegration.ClayGrey).Within(1e-4f));
+        }
+
+        [Serializable]
+        private sealed class AnchorFile
+        {
+            public int[] upgradeGlyphAnchorF006Px;
+        }
+
+        [Test]
+        public void TheUpgradeGlyphCentreIsOneValueInTheIntegrationConstantTheProfileAssetAndEveryMachineManifest()
+        {
+            var profile = Asset();
+            const float Px = 1f / 24f;
+            var offset = profile.CueAnchors.UpgradeGlyphOffset;
+            Assert.That(offset.x, Is.EqualTo(F007CArtIntegration.UpgradeGlyphCentreXF006Pixels * Px).Within(1e-5f), "the profile asset carries the constant (x)");
+            Assert.That(offset.y, Is.EqualTo(F007CArtIntegration.UpgradeGlyphCentreYF006Pixels * Px).Within(1e-5f), "the profile asset carries the constant (y)");
+            Assert.That(profile.CueAnchors.IsF006, Is.False, "C overrides the shared spot");
+            foreach (var row in F007CArtIntegration.Machines.Where(m => m.Folder != null))
+            {
+                var anchor = JsonUtility.FromJson<AnchorFile>(File.ReadAllText(row.SourceDir + "/manifest.json")).upgradeGlyphAnchorF006Px;
+                Assert.That(anchor, Is.EqualTo(new[] { F007CArtIntegration.UpgradeGlyphCentreXF006Pixels, F007CArtIntegration.UpgradeGlyphCentreYF006Pixels }), row.AssetId + " manifest");
             }
         }
 

@@ -428,9 +428,10 @@ namespace IdleFactory.Tests.PlayMode.F007
                 var view = NewView(id);
                 var loop = MeshMotion.LoopMilliseconds(spec.Motion);
                 var poses = new List<Color32[]>();
-                foreach (var f in new[] { 0, 4, 7, 10 })
+                // the Press holds at the top until frame 3 and its retract passes the stamp pose, so its samples sit at other phases: four different ram places
+                foreach (var f in spec.Motion == MeshMotionProfile.Press ? new[] { 0f, 4.5f, 6f, 10.5f } : new[] { 0f, 4f, 7f, 10f })
                 {
-                    view.Advance(loop * f / MeshMotion.Frames, false, true);
+                    view.Advance((long)(loop * f / MeshMotion.Frames), false, true);
                     yield return RenderFrame(p => poses.Add(p));
                 }
 
@@ -440,7 +441,11 @@ namespace IdleFactory.Tests.PlayMode.F007
                     distinct += Different(poses[0], poses[i], 12) >= 150 ? 1 : 0;
                 }
 
-                Assert.That(distinct, Is.GreaterThanOrEqualTo(3), id + ": at least three of the four sampled poses differ from the rest pose by 150 pixels");
+                Assert.That(distinct, Is.GreaterThanOrEqualTo(3), id + ": the three sampled poses differ from the rest pose by 150 pixels");
+                if (spec.Motion == MeshMotionProfile.Press)
+                {
+                    Assert.That(Different(poses[1], poses[3], 12), Is.GreaterThanOrEqualTo(150), "the Press stamp phase and the retract phase are different poses");
+                }
 
                 // contact sheet: the four poses side by side, cropped to the union of their boxes
                 var union = new bool[Width * Height];
@@ -550,7 +555,9 @@ namespace IdleFactory.Tests.PlayMode.F007
                 rows.AppendLine(id + ": glyph centre px (" + cx + "," + cy + ") on body " + onBody + ", moving-part pixels under the plate " + sweepPixels);
                 Assert.That(onBody, Is.True, id + ": the upgrade glyph centre lies on the body");
                 var plateArea = (2 * half + 1) * (2 * half + 1);
-                Assert.That(sweepPixels, Is.LessThanOrEqualTo(plateArea / 10), id + ": a moving part reaches under at most 10 percent of the glyph plate (" + sweepPixels + " of " + plateArea + " px)");
+                // the one C glyph centre cannot be clear of every sweep (the plate is 104 px against 240 px machines): the Press ram sleeve is the named exception, the others stay under 4 percent
+                var cap = id == "press" ? plateArea / 10 : plateArea / 25;
+                Assert.That(sweepPixels, Is.LessThanOrEqualTo(cap), id + ": a moving part reaches under at most " + (id == "press" ? "10" : "4") + " percent of the glyph plate (" + sweepPixels + " of " + plateArea + " px)");
                 Object.Destroy(view.gameObject);
                 yield return null;
             }

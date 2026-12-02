@@ -617,9 +617,18 @@ namespace IdleFactory.DevTools
                 return false;
             }
 
+            var previous = meshKey;
             meshKey = key;
             SelectDirection(directionIndex);
-            return meshKey == key && meshView != null && meshView.IsConfigured;
+            if (meshKey == key && meshView != null && meshView.IsConfigured)
+            {
+                return true;
+            }
+
+            // the configure failed: the key goes back to the one that was drawn, and that machine is drawn again
+            meshKey = previous;
+            SelectDirection(directionIndex);
+            return false;
         }
 
         /// <summary>Shows the next mesh machine of the cycle (the Miner, its stage and tier, Smelter, Press, Assembler, the four Depot states); the info block of direction C is the button for it on the device.</summary>
@@ -1269,14 +1278,14 @@ namespace IdleFactory.DevTools
 
             if (entry != null && entry.IsReady && entry.IsMesh && meshLookActive && meshView.IsConfigured)
             {
-                var meshKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
+                var poseKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
                     + lampPool.ActiveCount * 1000000000;
-                if (meshKey == infoFrameKey)
+                if (poseKey == infoFrameKey)
                 {
                     return;
                 }
 
-                infoFrameKey = meshKey;
+                infoFrameKey = poseKey;
                 infoText = FirstMachineShowcaseModel.MeshInfoText(entry.DirectionId, entry.Profile.Id, entry.Profile.PixelsPerUnit, scale, fitScale, machineState, reducedMotion,
                     meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn, meshView.Spec.Label);
                 return;

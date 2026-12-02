@@ -18,7 +18,7 @@
   "generatedTextures": [],
   "knownGaps": [
     "The glow of the mouth is the amber emissive lens swatch (a flat mask, no flicker); its brightness follows the lamp level of the machine state, so a stopped smelter dims. Real heat shimmer, sparks and smoke are effect-path work (T628).",
-    "The vent cap on the stack and the sliding door are the two moving parts; the door rest pose (frame 0) leaves the lower part of the mouth open on purpose so that the heat reads in the reduced-motion and stopped still.",
+    "The vent cap on the stack and the sliding door are the two moving parts. The door rest pose (frame 0, the stopped and reduced-motion still) leaves only a thin amber sliver of the mouth open, so a stopped Smelter reads cold; the heat read is carried by the lamps-on running state (the amber mouth at lamp level 1, 226 px in the render test), not by the rest pose.",
     "Every machine shares the Miner's swatch atlas and ramp (no per-machine texture): tints and ramp rows are the ones of brief C section 3.",
     "The silhouette aliasing and edge crawl metric at fit-all scale is a device measurement (owner, checkpoint 2); with MSAA off the mesh edge is a hard stair-step.",
     "Open from T626 and not touched here: F2 (the rim is a fresnel term, so it shows on bevels and cylinders only), F4 (the lamp pool on the floor is faint), F6 (edge wear is bevel geometry, no painted mask; blob, plate and floor are placeholders)."
@@ -49,7 +49,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/smelter/f007-c-smelter.mesh-info.json",
-      "sha256": "a7a3137b589cd98eea1a7b7d0b66b9f268cc1ed6fee099a0e22d696a3ab90119"
+      "sha256": "27e4b91cdcb3e31b6daaadcffc22b6caa1165aa31f281256dc445ba57ee332e4"
     }
   ],
   "parameters": {
@@ -103,7 +103,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/pipeline_c_machines.py",
-      "sha256": "359cfc3b158cbfe69ed858f3ca46510768fa90230fddd1655ef3fb08e99f2704"
+      "sha256": "d11b9bd2243da73c6fd1db8455e45d834b08de82de26cf59696c9adfb69cbfb4"
     },
     {
       "path": "art-source/f007/prototype/C/machines/params/smelter.params.json",

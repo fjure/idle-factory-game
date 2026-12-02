@@ -129,5 +129,9 @@
   "stage": 0,
   "triangles": 788,
   "unitsPerWorldUnit": 1.0,
+  "upgradeGlyphAnchorF006Px": [
+    14,
+    3
+  ],
   "variants": 2
 }

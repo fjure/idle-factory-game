@@ -49,7 +49,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/depot-high/f007-c-depot-high.mesh-info.json",
-      "sha256": "5869a7f2f60c79b1178b6288949eb2a6094a48f86e40c38ce23c1e388870dc1f"
+      "sha256": "3aec4bf9c5385e4df324d27b56b58543cd062024e51f57d6ab63a6e66c10f856"
     }
   ],
   "parameters": {
@@ -103,7 +103,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/pipeline_c_machines.py",
-      "sha256": "359cfc3b158cbfe69ed858f3ca46510768fa90230fddd1655ef3fb08e99f2704"
+      "sha256": "d11b9bd2243da73c6fd1db8455e45d834b08de82de26cf59696c9adfb69cbfb4"
     },
     {
       "path": "art-source/f007/prototype/C/machines/params/depot-high.params.json",
