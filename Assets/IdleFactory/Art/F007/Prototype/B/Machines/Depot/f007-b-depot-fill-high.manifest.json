@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-depot-fill-high",
+    "key": "F007-B-DEPOT-FILL-HIGH",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        58,
+        51
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

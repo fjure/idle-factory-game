@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-depot-fill-low",
+    "key": "F007-B-DEPOT-FILL-LOW",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        58,
+        51
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

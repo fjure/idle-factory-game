@@ -18,11 +18,14 @@ namespace IdleFactory.Tests.EditMode.F007
     {
         private const string ProfilePath = F007BArtIntegration.ProfilePath;
 
-        private static readonly string[] PresentKeys =
+        // The Miner layers of T621 and the six glyphs, written out here; the T622 families are listed key by key in F007BMachinesTests and LookProfileResolutionTests.
+        private static readonly string[] MinerAndGlyphKeys =
         {
             F007BArtIntegration.BaseKey, F007BArtIntegration.OverlayKey, F007BArtIntegration.EmissiveKey, F007BArtIntegration.ShadowKey,
             "F007-IND-WAITING", "F007-IND-MISSING-INPUT", "F007-IND-STORAGE-FULL", "F007-IND-PAUSED", "F007-IND-INACTIVE", "F007-IND-UPGRADE",
         };
+
+        private static string[] PresentKeys => MinerAndGlyphKeys.Concat(F007BArtIntegration.MachineKeys()).Append(F007BArtIntegration.Ppu192Key).Distinct().ToArray();
 
         private LookProfileTestKit kit;
         private List<string> log;

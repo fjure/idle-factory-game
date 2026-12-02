@@ -1,0 +1,318 @@
+{
+  "assets": {
+    "f007-b-depot": [
+      {
+        "details": {
+          "badFrames": [],
+          "expected": [
+            476,
+            338
+          ]
+        },
+        "name": "canvas",
+        "passed": true
+      },
+      {
+        "details": {
+          "actual": 4,
+          "expected": 4
+        },
+        "name": "frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "canvas": [
+            476,
+            338
+          ],
+          "pivotPx": [
+            216.0002,
+            152.0
+          ]
+        },
+        "name": "pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "alphaTolerance": 2,
+          "canvas": [
+            476,
+            338
+          ],
+          "emissiveOutsideBeauty": 0,
+          "overlayOffset": [
+            254,
+            142
+          ],
+          "problems": []
+        },
+        "name": "layer_alignment",
+        "passed": true
+      },
+      {
+        "details": {
+          "hits": [],
+          "key": [
+            255,
+            0,
+            255
+          ]
+        },
+        "name": "key_colour_absent",
+        "passed": true
+      },
+      {
+        "details": {
+          "fps": 8,
+          "limit": 3,
+          "maxFlashesPerSecond": 0,
+          "transitions": [
+            0.000661,
+            0.000491,
+            0.000163,
+            0.000859
+          ]
+        },
+        "name": "flash",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "boxPx": [
+            128,
+            7,
+            251,
+            66
+          ]
+        },
+        "name": "marker_keepout",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchors": {
+            "indicator": [
+              322.67,
+              122.0
+            ],
+            "upgrade": [
+              173.33,
+              228.67
+            ]
+          },
+          "bad": []
+        },
+        "name": "indicator_anchor",
+        "passed": true
+      },
+      {
+        "details": {
+          "gateVerdict": false,
+          "need": 3.0,
+          "note": "informational for the T622 families; the share of ring pixels with 3:1 is reported, see knownGaps",
+          "perFillShareOk": {
+            "cue_alert": 0.9466,
+            "cue_dim": 0.9508,
+            "cue_info": 1.0,
+            "cue_neutral": 1.0,
+            "cue_ok": 1.0,
+            "cue_warn": 1.0
+          },
+          "worstBest": 2.28,
+          "worstShareOk": 0.9466
+        },
+        "name": "indicator_contrast_info",
+        "passed": true
+      },
+      {
+        "details": {
+          "baseShare": 0.0042,
+          "level": 250,
+          "limit": 0.02,
+          "worstShare": 0.0042
+        },
+        "name": "highlight_clip",
+        "passed": true
+      },
+      {
+        "details": {
+          "bandPx": 2,
+          "hullSeamMeanLum": 0.1499,
+          "hullSeamPixels": 456,
+          "need": 1.5,
+          "plateSeamMeanLum": 0.3041,
+          "plateSeamPixels": 441,
+          "ratio": 1.772,
+          "scale": 0.43,
+          "thumbnail": [
+            205,
+            145
+          ]
+        },
+        "name": "seam_separation",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchorPx": [
+            173.33,
+            228.67
+          ],
+          "boxPx": [
+            104,
+            159,
+            242,
+            298
+          ],
+          "centreOnBody": true,
+          "disjointFromIndicator": true,
+          "glyphCentreF006Px": [
+            -8,
+            -8
+          ],
+          "overlayPixelsUnderPlateWorst": 0
+        },
+        "name": "upgrade_glyph_body",
+        "passed": true
+      },
+      {
+        "details": {
+          "budgetBytes": 16777216,
+          "bytes": 155895,
+          "maxSetPassMaterials": 3,
+          "rows": [
+            {
+              "bytes": 71506,
+              "name": "base"
+            },
+            {
+              "bytes": 3945,
+              "name": "overlay"
+            },
+            {
+              "bytes": 40222,
+              "name": "emissive"
+            },
+            {
+              "bytes": 40222,
+              "name": "shadow"
+            }
+          ],
+          "setPassMaterials": [
+            "body",
+            "emissive-additive",
+            "shadow-multiply"
+          ]
+        },
+        "name": "texture_memory",
+        "passed": true
+      },
+      {
+        "details": {
+          "layersCompared": 4,
+          "pixelShareMin": 1.0,
+          "secondRun": "one thread, same script, same rig, same seed; base, emissive, shadow and overlay frames [0]",
+          "ssimMin": 1.0,
+          "tolerance": {
+            "deltaE": 2.0,
+            "share": 0.99,
+            "ssim": 0.995
+          },
+          "worstDeltaE": 0.0
+        },
+        "name": "reproducibility",
+        "passed": true
+      },
+      {
+        "details": {
+          "coveredPixels": 49918,
+          "deltaEMax": 2.0,
+          "pixelShare": 0.998998,
+          "pixelShareMin": 0.99,
+          "worstDeltaE": 4.6631
+        },
+        "name": "noise",
+        "passed": true
+      },
+      {
+        "details": {
+          "generatedInputs": 0,
+          "note": "no generative model, prompt or reference image is used (ComfyUI is not approved)"
+        },
+        "name": "prompt_lint",
+        "passed": true
+      },
+      {
+        "details": {
+          "missing": [],
+          "note": "reviewedBy is written after the independent review",
+          "problems": []
+        },
+        "name": "provenance",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "memory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 207861,
+      "bytesNoMips": 155895,
+      "bytesOneMipLevel": 194869,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0093
+    },
+    "unlevered": {
+      "bytesFullChain": 786570,
+      "bytesNoMips": 589924,
+      "bytesOneMipLevel": 737405,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0352
+    }
+  },
+  "metrics": {
+    "distinctFrames": null,
+    "glyph": {
+      "anchor": [
+        173.33333333333334,
+        228.66666666666666
+      ],
+      "box": [
+        104,
+        159,
+        242,
+        298
+      ],
+      "centreOnBody": true,
+      "disjointFromIndicator": true,
+      "inside": true,
+      "overlayPixelsUnderPlateWorst": 0
+    },
+    "overlayOffsetPx": [
+      254,
+      142
+    ],
+    "overlayPivotPx": [
+      -38.0,
+      44.0
+    ],
+    "pivotNormalised": [
+      0.453782,
+      0.449704
+    ]
+  },
+  "passed": true,
+  "schemaVersion": 1
+}

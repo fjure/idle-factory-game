@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-press-overlay",
+    "key": "F007-B-MACHINE-PRESS-OVERLAY",
+    "ppu": 128,
+    "fps": 8,
+    "canvas": [
+        62,
+        117
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

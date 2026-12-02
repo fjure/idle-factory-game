@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-assembler-shadow",
+    "key": "F007-B-MACHINE-ASSEMBLER-SHADOW",
+    "ppu": 64,
+    "fps": 1,
+    "canvas": [
+        189,
+        113
+    ],
+    "pivot": [
+        0.4603169858455658,
+        0.48672598600387573
+    ]
+}

@@ -1,0 +1,207 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
+  },
+  "assetId": "f007-b-miner-s1",
+  "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render per layer, no candidates",
+  "decisions": [
+    "The variant is a base layer on the exact Miner canvas and pivot, so the Miner's overlay, emissive and shadow layers are shared (brief B section 13.6: stages and tiers are part layers, not re-rendered loops)."
+  ],
+  "generatedTextures": [],
+  "knownGaps": [
+    "Stage 1 adds a hood, an exhaust and a guard-rail frame; the moving assembly is unchanged, so the overlay is the Miner's.",
+    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair.",
+    "Art Director F3: the indicator ring contrast is 2.27:1 at worst against the 3:1 floor (deviation: informational, not a gate, for the T622 families; the Miner of T621 meets the gate).",
+    "Art Director F4: the plate of the upgrade glyph lies about 13 percent over the T621 Miner carriage sweep (B.md 9.3 asks for none); the Miner overlay is unchanged here (glyph.json)."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/machines/miner-s1/layers/f007-b-miner-s1.base.png",
+      "sha256": "8ebe4ea2d5617a1b960c666b17d8c5fe71fa8d6c3571b1f41705a92f85220d3f"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {},
+    "canvasRule": "the Miner canvas (448 x 300) so the variant shares the Miner's overlay, emissive and shadow",
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "miner-s1",
+    "frames": 0,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "metrics": {
+      "changedPixelsAt0_5x": 1649,
+      "changedPixelsAtFull": 4827,
+      "silhouettePixelsChanged": 152
+    },
+    "parts": {
+      "base": 114
+    },
+    "ppu": 128.0,
+    "proceduralTextures": "all material textures are Blender node networks; no image texture is loaded",
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "summary": "Miner at build-out stage 1: hood, exhaust and guard-rail frame on the fixed base silhouette",
+    "threads": "auto",
+    "triangles": {
+      "base": 8696
+    },
+    "upgradeGlyphCentreF006Px": [
+      -8,
+      -8
+    ],
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop every layer to the canvas of the union, even-aligned",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "shadow: scale the catcher alpha by the cap 0.30 and cut strengths below 3/255",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist, MAQA T622 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty"
+  ],
+  "reviewedBy": {
+    "commit": "703db2f23a8376a74b8d7268361451b577953584",
+    "conditions": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+    ],
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (Medium/Sonnet)",
+    "summary": "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 703db2f2. Conditions carried to owner checkpoint: F1 smelter glow near-white, push toward amber; F2 Depot HIGH vs FULL ambiguous at fit-all; F3 indicator ring contrast worst 2.27:1 vs 3:1 floor (deviation); F4 Miner glyph plate ~13% over carriage sweep (B.md 9.3); F5 Ppu192 imported at PPU 128 drawn at 2/3 scale, intentional.",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned to the neutral-cool colours of the T621 Miner",
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/machines/machines_render.py",
+      "sha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/pipeline_b_machines.py",
+      "sha256": "b0f024f724f8c0314a82c876484f01501305e10d3cf6990857fa78ac25d0475f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
+      "sha256": "5cf4c47beed4ef60f1d4351fc3ba59d76173a99774738103e60cfc8d94fe2046"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+      "sha256": "e17b101cc600947e949a933332664b9b49d69f0ed9b203d77beef707f7aa517b"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    },
+    {
+      "path": "tools/art-pipeline/palette/palette-v1.json",
+      "sha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6 (base, overlay), ASTC_4x4 (emissive), R8 (shadow)",
+    "windows": "BC7 (base, overlay, emissive), R8 (shadow)"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.render_hd_layers",
+      "version": "t622-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)"
+}

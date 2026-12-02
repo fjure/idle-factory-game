@@ -1,0 +1,312 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
+  },
+  "assetId": "f007-b-assembler",
+  "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render per layer, no candidates",
+  "decisions": [
+    "Layers as the T621 Miner: base (static body, lamps unlit), a 14-frame overlay strip (the moving assembly alone, the static body a holdout so no front occluder sprite is needed), a half-resolution emissive still and a half-resolution shadow still.",
+    "The upgrade glyph centre of look B is (-8, -8) F006 px from the footprint pivot (the front of the footprint), one value for every B machine: it lies on the plinth, outside the state indicator box, and no moving overlay pixel lies under the 26 px plate (brief B 9.3).",
+    "The moving assembly sits in the rear right half of the machine and the front left of the deck is a static plate: that keeps the glyph plate clear of every sweep and the marker keep-out empty in every frame.",
+    "Tall parts stand to the right of the marker keep-out (screen x of the pivot plus 35 px); the state indicator pad is a clean light panel at the indicator anchor (control cabinet or furnace wall).",
+    "Reproducibility: the second render uses one thread on the base, the emissive, the shadow and two overlay frames; the check compares those layers (delta E and SSIM).",
+    "Tileable textures are procedural Blender nodes (deviation from the ComfyUI-or-procedural wording of brief section 16; ComfyUI is not approved)."
+  ],
+  "generatedTextures": [],
+  "knownGaps": [
+    "The arm is a two-link IK arm with a flat elbow bias (the marker keep-out limits its height); the turntable itself does not turn (static base).",
+    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair.",
+    "Art Director F3: the indicator ring contrast is 2.27:1 at worst against the 3:1 floor (deviation: informational, not a gate, for the T622 families; the Miner of T621 meets the gate)."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler.base.png",
+      "sha256": "49eb01ebeb0aea8a5ed1c1bed96d2d4f4f92d4e070d27d23a42b5d7d384696c8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler.emissive.png",
+      "sha256": "6755863318860a6f4d438bfc65e5b4a07e55a0628815ae1d2f0c9fb09243e5e2"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_00.png",
+      "sha256": "8a86bfbdece86c19ba58d261ae3fa938c858d6e7e360357a844fb267580cdc6a"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_01.png",
+      "sha256": "6992f85ce53fc4cad34209d534150ff673c36a4344257997e809ccaf1100b67f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_02.png",
+      "sha256": "039cd7f8a13fa84a154ab2a89374925825f63d56fbf22dec424928bbc4bf6a36"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_03.png",
+      "sha256": "9849673f4087029fb5375ce183b8d261844d26563bd26ed088b55c234d8008ff"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_04.png",
+      "sha256": "2ac133b2717d6d3e44e37421aa53da0fa7ac940b2f62b1204ee5f1b911ba890c"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_05.png",
+      "sha256": "5410e3960957af89b2bfef93cda7d154c456a46e354eedf508a7f90fd29cb2fa"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_06.png",
+      "sha256": "58fabfb47805f87cfe2d3af43f2e6f9111630afe3d33d628e6d79dad5050f2be"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_07.png",
+      "sha256": "95dc1f6d638531aaefb3fb8ea9e778e257b1fbf78cd5d0ae27d9f156474c1088"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_08.png",
+      "sha256": "660f2700377e95eaad79ddb7688074eb210131b39f2ab7d2e4bbbad9606cf373"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_09.png",
+      "sha256": "ccb5f0ce1292be152dfbc326db827f108b4f5be2276008c50b9de97552312929"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_10.png",
+      "sha256": "6d4f6e32bbc84f3e53594b11c90fd0f7e2067b40493733619888fb33d904e8d4"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_11.png",
+      "sha256": "3d5cddaa3a8533a9884522a9da0d4a174e1be3887d0ab2f12da3de23148b22e1"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_12.png",
+      "sha256": "edb689a1181bac3ee7ad59f4ab695e402aed8bb305f90d4ab429dcfe5fb99076"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler-overlay_13.png",
+      "sha256": "62319a4c3a0bdda7dbe1bcbcf35e32967a50846c98a63a402275a5ab68cb4ca5"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/check-aux/seam-mask.png",
+      "sha256": "d85f200d5a54139e9611f181676c8761061392b78fb9ce71e7ed1c16a852e0da"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/assembler/layers/f007-b-assembler.shadow.png",
+      "sha256": "61ced9766dd725a208f9c7dc7d3f816c7cb293b2f1f4092efcc105cc5efe73fc"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "lamp0": [
+        243.519,
+        166.864
+      ]
+    },
+    "canvasRule": "union of base, emissive and shadow content plus 4 px, even-aligned",
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "assembler",
+    "frames": 14,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "metrics": {
+      "distinctFrames": 14,
+      "glyph": {
+        "anchor": [
+          131.33333333333334,
+          158.66666666666666
+        ],
+        "box": [
+          62,
+          89,
+          200,
+          228
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "inside": true,
+        "overlayPixelsUnderPlateWorst": 0
+      },
+      "overlayOffsetPx": [
+        172,
+        -8
+      ],
+      "overlayPivotPx": [
+        2.0,
+        124.0
+      ],
+      "pivotNormalised": [
+        0.460317,
+        0.486726
+      ]
+    },
+    "parts": {
+      "base": 41
+    },
+    "ppu": 128.0,
+    "proceduralTextures": "all material textures are Blender node networks; no image texture is loaded",
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "summary": "Platform and arm: a toothed turntable under a jointed arm",
+    "threads": "auto",
+    "triangles": {
+      "base": 3956
+    },
+    "upgradeGlyphCentreF006Px": [
+      -8,
+      -8
+    ],
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop every layer to the canvas of the union, even-aligned",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "shadow: scale the catcher alpha by the cap 0.30 and cut strengths below 3/255",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist, MAQA T622 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty",
+    "shadow",
+    "emissiveMask"
+  ],
+  "reviewedBy": {
+    "commit": "703db2f23a8376a74b8d7268361451b577953584",
+    "conditions": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+    ],
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (Medium/Sonnet)",
+    "summary": "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 703db2f2. Conditions carried to owner checkpoint: F1 smelter glow near-white, push toward amber; F2 Depot HIGH vs FULL ambiguous at fit-all; F3 indicator ring contrast worst 2.27:1 vs 3:1 floor (deviation); F4 Miner glyph plate ~13% over carriage sweep (B.md 9.3); F5 Ppu192 imported at PPU 128 drawn at 2/3 scale, intentional.",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned to the neutral-cool colours of the T621 Miner",
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/machines/machines_render.py",
+      "sha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/pipeline_b_machines.py",
+      "sha256": "b0f024f724f8c0314a82c876484f01501305e10d3cf6990857fa78ac25d0475f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
+      "sha256": "5cf4c47beed4ef60f1d4351fc3ba59d76173a99774738103e60cfc8d94fe2046"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+      "sha256": "e17b101cc600947e949a933332664b9b49d69f0ed9b203d77beef707f7aa517b"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    },
+    {
+      "path": "tools/art-pipeline/palette/palette-v1.json",
+      "sha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6 (base, overlay), ASTC_4x4 (emissive), R8 (shadow)",
+    "windows": "BC7 (base, overlay, emissive), R8 (shadow)"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.render_hd_layers",
+      "version": "t622-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)"
+}

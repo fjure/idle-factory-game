@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-assembler-overlay",
+    "key": "F007-B-MACHINE-ASSEMBLER-OVERLAY",
+    "ppu": 128,
+    "fps": 8,
+    "canvas": [
+        102,
+        96
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

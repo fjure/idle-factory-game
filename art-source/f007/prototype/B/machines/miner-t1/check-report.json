@@ -1,0 +1,150 @@
+{
+  "assets": {
+    "f007-b-miner-t1": [
+      {
+        "details": {
+          "changedPixelsAt0_5x": 1567,
+          "changedPixelsAtFull": 5384,
+          "note": "pixels whose colour differs from the Miner base by more than 24/255 (16/255 at half scale)",
+          "silhouettePixelsChanged": 352,
+          "thresholds": {
+            "full": 400,
+            "half": 100
+          }
+        },
+        "name": "variant_delta",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "expected": [
+            448,
+            300
+          ]
+        },
+        "name": "canvas",
+        "passed": true
+      },
+      {
+        "details": {
+          "actual": 1,
+          "expected": 1
+        },
+        "name": "frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "canvas": [
+            448,
+            300
+          ],
+          "pivotPx": [
+            230.0001,
+            156.0
+          ]
+        },
+        "name": "pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "hits": [],
+          "key": [
+            255,
+            0,
+            255
+          ]
+        },
+        "name": "key_colour_absent",
+        "passed": true
+      },
+      {
+        "details": {
+          "baseShare": 0.00848,
+          "level": 250,
+          "limit": 0.02,
+          "worstShare": 0.00848
+        },
+        "name": "highlight_clip",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "boxPx": [
+            142,
+            -35,
+            265,
+            24
+          ]
+        },
+        "name": "marker_keepout",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchors": {
+            "indicator": [
+              336.67,
+              80.0
+            ],
+            "upgrade": [
+              187.33,
+              186.67
+            ]
+          },
+          "bad": []
+        },
+        "name": "indicator_anchor",
+        "passed": true
+      },
+      {
+        "details": {
+          "gateVerdict": false,
+          "need": 3.0,
+          "note": "informational for the T622 families; the share of ring pixels with 3:1 is reported, see knownGaps",
+          "perFillShareOk": {
+            "cue_alert": 0.8647,
+            "cue_dim": 0.8677,
+            "cue_info": 1.0,
+            "cue_neutral": 1.0,
+            "cue_ok": 1.0,
+            "cue_warn": 1.0
+          },
+          "worstBest": 2.288,
+          "worstShareOk": 0.8647
+        },
+        "name": "indicator_contrast_info",
+        "passed": true
+      },
+      {
+        "details": {
+          "missing": [],
+          "note": "reviewedBy is written after the independent review",
+          "problems": []
+        },
+        "name": "provenance",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "memory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 79645,
+      "bytesNoMips": 59734,
+      "bytesOneMipLevel": 74667,
+      "setPassMaterials": 1
+    }
+  },
+  "metrics": {
+    "changedPixelsAt0_5x": 1567,
+    "changedPixelsAtFull": 5384,
+    "silhouettePixelsChanged": 352
+  },
+  "passed": true,
+  "schemaVersion": 1
+}

@@ -331,6 +331,7 @@ namespace IdleFactory.DevTools
                 return;
             }
 
+            ClearPpu192SideBySide();
             directionIndex = index;
             viewProblem = string.Empty;
             infoFrameKey = -1;
@@ -391,6 +392,7 @@ namespace IdleFactory.DevTools
                 return false;
             }
 
+            ClearPpu192SideBySide();
             if (!machineView.Configure(entry.Catalog, layout, additiveMaterial, multiplyMaterial))
             {
                 machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
@@ -399,6 +401,102 @@ namespace IdleFactory.DevTools
 
             infoFrameKey = -1;
             machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+            return true;
+        }
+
+        /// <summary>The import PPU of the B rules and the PPU of the one-machine test (brief B section 14); the 192 px sprite is drawn at <see cref="Ppu192DrawScale"/>.</summary>
+        public const float ImportPpu = 128f;
+
+        public const float TestPpu = 192f;
+        public const float Ppu192DrawScale = ImportPpu / TestPpu;
+
+        /// <summary>Half the distance between the two machines of the side-by-side, in world units: a little over the width of the Miner base (3.5 units).</summary>
+        public const float SideBySideHalfGap = 1.9f;
+
+        private GameObject ppu192Object;
+        private Vector3 ppu192RestoreOrigin;
+        private Rect ppu192RestoreBounds;
+
+        /// <summary>True while the one-machine 192 px test is on screen (see <see cref="ToggleMinerPpu192SideBySide"/>).</summary>
+        public bool Ppu192SideBySideShown => ppu192Object != null;
+
+        /// <summary>The key of the 192 px Miner base of direction B (dev only).</summary>
+        public const string Ppu192Key = "F007-B-MACHINE-MINER-PPU192";
+
+        /// <summary>Removes the 192 px side-by-side if it is shown and puts the machine view and the framing back as they were; a no-op otherwise.</summary>
+        private void ClearPpu192SideBySide()
+        {
+            if (ppu192Object == null)
+            {
+                return;
+            }
+
+            Destroy(ppu192Object);
+            ppu192Object = null;
+            machineView.transform.position = ppu192RestoreOrigin;
+            contentBounds = ppu192RestoreBounds;
+        }
+
+        /// <summary>
+        /// T622 (brief B section 14, dev only): shows the B Miner base at 128 px per unit (left) and at 192 px per unit (right, drawn at 2/3 scale of its 128 PPU import, which is 192 PPU) side by side at
+        /// the same world size, for the owner-run Pixel session. Returns the new state (true = shown). It needs the B direction and the 192 px sprite in its catalog (the prototype profile only, never
+        /// a release build) and does nothing else: a second call restores the single machine.
+        /// </summary>
+        public bool ToggleMinerPpu192SideBySide()
+        {
+            if (ppu192Object != null)
+            {
+                var restored = SelectedEntry;
+                ClearPpu192SideBySide();
+                if (restored != null && restored.IsReady && !restored.IsMesh)
+                {
+                    machineView.Configure(restored.Catalog, restored.Layout, additiveMaterial, multiplyMaterial);
+                    infoFrameKey = -1;
+                    machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+                    FitToScreen();
+                }
+
+                return false;
+            }
+
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || entry.IsMesh || entry.DirectionId != "B" || !entry.Catalog.TryGetEntry(Ppu192Key, out _) || !entry.Catalog.TryGetEntry("F003-MACHINE-MINER", out _))
+            {
+                return false;
+            }
+
+            ppu192RestoreOrigin = machineView.transform.position;
+            ppu192RestoreBounds = contentBounds;
+            machineView.transform.position = ppu192RestoreOrigin + new Vector3(-SideBySideHalfGap, 0f, 0f);
+            if (!machineView.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-128", "F003-MACHINE-MINER"), additiveMaterial, multiplyMaterial))
+            {
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                machineView.transform.position = ppu192RestoreOrigin;
+                return false;
+            }
+
+            ppu192Object = new GameObject("ppu192-miner");
+            ppu192Object.transform.SetParent(machineView.transform.parent, false);
+            ppu192Object.transform.position = ppu192RestoreOrigin + new Vector3(SideBySideHalfGap, 0f, 0f);
+            ppu192Object.transform.localScale = new Vector3(Ppu192DrawScale, Ppu192DrawScale, 1f);
+            var second = ppu192Object.AddComponent<LayeredMachineView>();
+            second.SetSorting(SortingLayer.NameToID("Default"), MachineOrder);
+            if (!second.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-192", Ppu192Key), additiveMaterial, multiplyMaterial))
+            {
+                Destroy(ppu192Object);
+                ppu192Object = null;
+                machineView.transform.position = ppu192RestoreOrigin;
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                return false;
+            }
+
+            var left = machineView.WorldBounds;
+            var right = second.WorldBounds;
+            var min = Vector2.Min(Vector2.Min(left.min, right.min), contentBounds.min);
+            var max = Vector2.Max(Vector2.Max(left.max, right.max), contentBounds.max);
+            contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            infoFrameKey = -1;
+            FitToScreen();
             return true;
         }
 

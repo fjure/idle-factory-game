@@ -1,0 +1,393 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-b-depot-base",
+      "canvas": [
+        476,
+        338
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot.base.png",
+          "sha256": "7b78ee650c07e7c3693bec39d002a12969e2abbfe345af9fc29f5238adf37ad0"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F006-DEPOT-S1-EMPTY",
+      "layer": "base",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.453782,
+        0.449704
+      ],
+      "pivotPx": [
+        216.0,
+        186.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    },
+    {
+      "assetId": "f007-b-depot-fill-low",
+      "canvas": [
+        58,
+        51
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot-fill-low.png",
+          "sha256": "47d60ecbbf3757e66279b5fe6161ce845b69c37b69509c61783741effe43c7c6"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F007-B-DEPOT-FILL-LOW",
+      "layer": "fill",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "machineOriginNormalisedInOverlay": [
+        -0.655172,
+        0.137255
+      ],
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "offsetInBaseCanvasPx": [
+        254,
+        142
+      ],
+      "originFromPivotPx": [
+        -67.0,
+        18.5
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        29.0,
+        25.5
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    },
+    {
+      "assetId": "f007-b-depot-fill-high",
+      "canvas": [
+        58,
+        51
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot-fill-high.png",
+          "sha256": "42a2363c5802368dfe1124d5ae314a12f6d691406e2e066d90bf933a59d3b237"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F007-B-DEPOT-FILL-HIGH",
+      "layer": "fill",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "machineOriginNormalisedInOverlay": [
+        -0.655172,
+        0.137255
+      ],
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "offsetInBaseCanvasPx": [
+        254,
+        142
+      ],
+      "originFromPivotPx": [
+        -67.0,
+        18.5
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        29.0,
+        25.5
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    },
+    {
+      "assetId": "f007-b-depot-fill-full",
+      "canvas": [
+        58,
+        51
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot-fill-full.png",
+          "sha256": "bac6dd579c3a7aa0614726b976e57f2432cb26c1207457c1fe50af9a93263595"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F007-B-DEPOT-FILL-FULL",
+      "layer": "fill",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "machineOriginNormalisedInOverlay": [
+        -0.655172,
+        0.137255
+      ],
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "offsetInBaseCanvasPx": [
+        254,
+        142
+      ],
+      "originFromPivotPx": [
+        -67.0,
+        18.5
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        29.0,
+        25.5
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    },
+    {
+      "assetId": "f007-b-depot-emissive",
+      "canvas": [
+        238,
+        169
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot.emissive.png",
+          "sha256": "b95873ac70210ae069500f1db08af33b8d88bdd32e66bdb8d774394fbd117fe1"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F007-B-DEPOT-EMISSIVE",
+      "layer": "emissive",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "pass": "emissiveMask",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.453782,
+        0.449704
+      ],
+      "pivotPx": [
+        216.0,
+        186.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_4x4",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    },
+    {
+      "assetId": "f007-b-depot-shadow",
+      "canvas": [
+        238,
+        169
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-depot.shadow.png",
+          "sha256": "db5969146db9a2499bab528c516baf61ba82a08c31e0303e4ab6056c6d09e5cf"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        322.667,
+        122.0
+      ],
+      "key": "F007-B-DEPOT-SHADOW",
+      "layer": "shadow",
+      "look": "F007-B",
+      "machineDefinitionId": "depot",
+      "markerKeepOut": [
+        128.0,
+        7.34,
+        250.66,
+        66.0
+      ],
+      "multiplyTint": [
+        62,
+        80,
+        118
+      ],
+      "pass": "shadow",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.453782,
+        0.449704
+      ],
+      "pivotPx": [
+        216.0,
+        186.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "shadowStrengthCap": 0.3,
+      "stage": 0,
+      "textureFormat": {
+        "android": "R8",
+        "windows": "R8"
+      },
+      "upgradeGlyphAnchor": [
+        173.333,
+        228.667
+      ]
+    }
+  ],
+  "family": "f007-b-depot",
+  "look": "F007-B",
+  "memoryBudget": {
+    "bytes": 16777216,
+    "bytesDecimal": 16000000,
+    "source": "owner answer OQ-1, checkpoint 1 (2026-11-29)"
+  },
+  "pipeline": "v2-prototype",
+  "route": "render-hd",
+  "schemaVersion": 1,
+  "textureMemory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 207861,
+      "bytesNoMips": 155895,
+      "bytesOneMipLevel": 194869,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0093
+    },
+    "unlevered": {
+      "bytesFullChain": 786570,
+      "bytesNoMips": 589924,
+      "bytesOneMipLevel": 737405,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0352
+    }
+  }
+}
