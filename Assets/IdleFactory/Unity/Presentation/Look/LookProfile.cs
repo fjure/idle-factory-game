@@ -208,6 +208,12 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public string EnvironmentFamily => environmentFamily;
 
+        /// <summary>The <see cref="EnvironmentFamily"/> value of a look that draws its own floor, boundary, infrastructure and background through the site environment (T619, F007-A at a dense pitch).</summary>
+        public const string SiteEnvironmentFamily = "f007-a-site";
+
+        /// <summary>True when the look owns the site: the world draws <see cref="SiteEnvironmentView"/> and the depot only, never the F006 deck, props, edges or links.</summary>
+        public bool UsesSiteEnvironment => environmentFamily == SiteEnvironmentFamily;
+
         public string IndicatorSet => indicatorSet;
 
         /// <summary>The <see cref="IndicatorSet"/> value of a look that draws the F007 plated indicator family (<see cref="IndicatorGlyphs"/>) through <c>MachineIndicatorView</c>.</summary>

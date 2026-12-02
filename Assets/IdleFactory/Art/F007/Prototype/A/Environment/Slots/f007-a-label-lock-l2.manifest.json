@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-label-lock-l2",
+    "key": "F004-LABEL-LOCK-L2",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        160,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.234375
+    ]
+}

@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-accent-smelter",
+      "canvas": [
+        160,
+        128
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-accent-smelter_00.png",
+          "sha256": "7b49facca51c9fc3b5cdb09eae0fb0a0a7f07936ddac5ccc1100dd7157443568"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_01.png",
+          "sha256": "d95f7ce7666c8bfed7667c07865d5dc8285159aea3ea870fc46779fbf7ea4e12"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_02.png",
+          "sha256": "27e8a8b3001b9ec1a10ee5c1b5e8256c44060e2401931cd92a632348ea7fb8dc"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_03.png",
+          "sha256": "c2885a889fbdcfaf733fd1bb27cda614d7d876f11b34f472db40590b428ab7fb"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_04.png",
+          "sha256": "3f3025b2751f362b3b84c2410389d31cc87899725a707f8dda515684818ea04c"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_05.png",
+          "sha256": "550d1a58862fc90d6ccc2ca63fd77661e4caffded4a113d47eb8339e650565bb"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_06.png",
+          "sha256": "504ce24890b4c4bc171e8dde522a36b1bc344840cf0f2fa252270961ada888db"
+        },
+        {
+          "file": "pixel/f007-a-accent-smelter_07.png",
+          "sha256": "0b0d8bc23add63e8415ebebe9bf27100a7e4da2f8a5524c51167f686e89386f0"
+        }
+      ],
+      "key": "F004-ACCENT-SMELTER",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "process effect of the smelter, drawn on the machine's own clock only while it runs",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-accent-smelter",
+  "schemaVersion": 1
+}

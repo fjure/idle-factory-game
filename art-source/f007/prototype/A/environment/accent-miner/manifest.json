@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-accent-miner",
+      "canvas": [
+        160,
+        128
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-accent-miner_00.png",
+          "sha256": "b7e8aad69a39d37b49c554a9fb9d59bdbbf66332ff628a9f7d7c5dee2bcd449b"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_01.png",
+          "sha256": "434467ea32d548907a9fe232267714fbb0bfd7d59f9ab4c2ffe4a17cba5fb25b"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_02.png",
+          "sha256": "cb29d31085e6076dd782d69c9727e527b9f036ff9d780f6f03a12c14f2d1703f"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_03.png",
+          "sha256": "75f3af60a8eaf634609aa9074b529d29aa583e2b659de840923a6d71a7e4d286"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_04.png",
+          "sha256": "b7e8aad69a39d37b49c554a9fb9d59bdbbf66332ff628a9f7d7c5dee2bcd449b"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_05.png",
+          "sha256": "434467ea32d548907a9fe232267714fbb0bfd7d59f9ab4c2ffe4a17cba5fb25b"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_06.png",
+          "sha256": "ff156f45cf3915cd134fbea8f533c8de5689a9ea90ebb99aa441dd64ad4ecc1a"
+        },
+        {
+          "file": "pixel/f007-a-accent-miner_07.png",
+          "sha256": "958c2c43f06e9930fa45115bcf1956a0791c522e5a1404a610639a70b5aeda60"
+        }
+      ],
+      "key": "F004-ACCENT-MINER",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "process effect of the miner, drawn on the machine's own clock only while it runs",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-accent-miner",
+  "schemaVersion": 1
+}

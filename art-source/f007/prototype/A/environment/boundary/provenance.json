@@ -1,0 +1,158 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T619 sections 8 to 11"
+  },
+  "assetId": "f007-a-env-boundary",
+  "briefVersion": "F007-A prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic scripted drawing, no candidates, no seed",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The gantry uprights are one sprite per upright, not a multi-row mesh (owner checkpoint 3, G3 applies to direction C).",
+    "Wall AO is not drawn: the wall is a flat face plus coping."
+  ],
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-kerb-front_00.png",
+      "sha256": "79e0841dbe4a22399e6a9875e3eb2a315d61c72235b24c7b43c19c39bde50158"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-kerb-side_00.png",
+      "sha256": "e0545dbeedae028b060d58692252b0a227d5e2dafa5980b92866a3bcaefbf928"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-kerb-back_00.png",
+      "sha256": "a2cfd9fa84395bee7e63f7fc00de186fe29d48fc23038e03d7ce527e760aabe8"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-wall-back_00.png",
+      "sha256": "6bb94fc84e84e8c15760cafb9f9fc44efd31622d5dd59af2d89dce72483675cd"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-wall-side_00.png",
+      "sha256": "e35fbfa03951a8491640e0420b1b2e881bdefc72d359d75e6df64cb3eac875e8"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-buttress_00.png",
+      "sha256": "7112b10bd437a299cc9ee9517c94706ebda612821e8f35ec68e51febfeb3878e"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-gantry-upright_00.png",
+      "sha256": "edd5f125e6a704653ae18396909cc8da91a2c4539649187866873357b762494e"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-gantry-truss_00.png",
+      "sha256": "fda1f4ef5cfb3122bebce2eaac214580b7b381908e29bd6862c7cf3c4a7aa8fa"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/boundary/pixel/f007-a-env-gantry-lamp_00.png",
+      "sha256": "4116954dd243879889feef9e4243d7da36abcbd15866e650b048d510c68a4a09"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-a-env-buttress": [
+        28,
+        60
+      ],
+      "f007-a-env-gantry-lamp": [
+        24,
+        28
+      ],
+      "f007-a-env-gantry-truss": [
+        140,
+        28
+      ],
+      "f007-a-env-gantry-upright": [
+        24,
+        200
+      ],
+      "f007-a-env-kerb-back": [
+        140,
+        8
+      ],
+      "f007-a-env-kerb-front": [
+        140,
+        16
+      ],
+      "f007-a-env-kerb-side": [
+        8,
+        92
+      ],
+      "f007-a-env-wall-back": [
+        140,
+        72
+      ],
+      "f007-a-env-wall-side": [
+        20,
+        92
+      ]
+    },
+    "density": "D48 (48 art px per world unit)",
+    "purpose": "foundation boundary: kerbs, yard walls, buttress, gantry (stage 3)",
+    "randomness": "none (coordinate hash for speckle)"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "hard-pixel drawing with palette entries only (A palette plus palette-f007-a-env.json); no anti-aliasing, alpha is 0 or 255",
+      "check: palette membership, alpha, canvas and pivot, mood anchors, infrastructure without lit tones, determinism (env_checks.py)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route) and Technical Artist, MAQA T619 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "0594a0ed4561341582768ea06fcf0767f0e2884f04b88777cd521a1d3aee1520"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_checks.py",
+      "sha256": "6c4979160e43b49336d283ccc76848a1c80fc16ea1228485a57be324ed553135"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/pipeline_a_environment.py",
+      "sha256": "cdf08f81df89e2a3f088e5587ae966088a980e62fb9a9b8b4bf9ef7b5b7cfdf8"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/A/environment/env_draw.py",
+      "version": "t619-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

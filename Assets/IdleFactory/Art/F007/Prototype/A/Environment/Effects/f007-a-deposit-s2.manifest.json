@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-deposit-s2",
+    "key": "F006-DEPOSIT-REST-S2",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        96,
+        68
+    ],
+    "pivot": [
+        0.5,
+        0.35294100642204285
+    ]
+}

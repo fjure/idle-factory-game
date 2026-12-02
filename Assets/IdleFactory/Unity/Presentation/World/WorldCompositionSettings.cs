@@ -117,6 +117,9 @@ namespace IdleFactory.Unity.Presentation
         /// and the plate centre 2.5 px above the pivot, so 17.5 px), which keeps the envelope of every location within the three rows that
         /// <see cref="FactoryWorldLayout.TryHitByDepth"/> inspects. At the F007 dense pitch of 46 px the bound holds with room to spare.
         /// </summary>
+        /// <summary>The body envelope height in art px that a layout-owned machine occupies (the F006 pitch height, 54 px): a smaller pitch height overlaps neighbouring rows.</summary>
+        public const float BodyEnvelopeHeightPixels = SlotGridLayout.PitchYPixels;
+
         public const float DepthMinPitchHeightPixels = 2f * (SlotGridLayout.PivotAbovePlateBottomPixels + SlotGridLayout.PlateCentreAbovePivot * SlotGridLayout.Density);
 
         /// <summary>The lattice cell size in world units (cells of one unit; 24 F006 art pixels).</summary>
@@ -184,6 +187,12 @@ namespace IdleFactory.Unity.Presentation
             if (GroupRule.Length > 0 && GroupRule != BaysRule)
             {
                 problems.Add("groupRule must be empty or '" + BaysRule + "'.");
+            }
+
+            // T619 (look-profile rule 7, carry-over D1): a pitch below the 54 px body envelope makes neighbouring rows overlap, so it must say that depth decides the tap.
+            if (!DepthSelectsOverlap && PitchWorld.y * SlotGridLayout.Density < BodyEnvelopeHeightPixels - 1e-3f)
+            {
+                problems.Add("a pitch height below the " + BodyEnvelopeHeightPixels + " px body envelope needs depthSelectsOverlap: the envelopes of neighbouring rows overlap.");
             }
 
             if (DepthSelectsOverlap)
@@ -256,6 +265,18 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The F006 values.</summary>
         public static LayoutPitchSettings F006() => new LayoutPitchSettings();
+
+        /// <summary>
+        /// T619: the proposed denser pitch of look F007-A, 70 x 46 F006 art px (2.9167 x 1.9167 world units): the F006 column pitch with 85 % of the row pitch, so a machine overlaps
+        /// the row behind it by up to 8 art px and depth decides the tap (rule 7, <c>depthSelectsOverlap</c>). Defined once; the editor build of the A profile and the tests read it.
+        /// </summary>
+        public static LayoutPitchSettings F007A() => new LayoutPitchSettings
+        {
+            pitchWorld = new Vector2(70f / SlotGridLayout.Density, 46f / SlotGridLayout.Density),
+            groupRule = string.Empty,
+            minHitPoints = LayoutPitch.HitPointsFloor,
+            depthSelectsOverlap = true,
+        };
 
         /// <summary>The immutable value: a pitch that was never set (zero values) reads as F006.</summary>
         public LayoutPitch ToPitch() => new LayoutPitch(pitchWorld, groupRule, minHitPoints, depthSelectsOverlap).OrDefault;

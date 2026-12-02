@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-kerb-side",
+    "key": "F007-A-ENV-KERB-SIDE",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        8,
+        92
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

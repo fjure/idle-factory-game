@@ -96,7 +96,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(resolver.Active, Is.SameAs(profile));
             Assert.That(resolver.ActiveCatalog.IsValid, Is.True, resolver.ActiveCatalog.Error);
             Assert.That(profile.RequirementTable.Source, Is.EqualTo(LookRequirementSource.Authored));
-            Assert.That(profile.RequirementTable.Rows.Select(r => r.Key), Is.EquivalentTo(PresentKeys), "the table lists exactly the keys that exist");
+            Assert.That(profile.RequirementTable.Rows.Select(r => r.Key), Is.SupersetOf(PresentKeys), "the table lists every key that exists (T619 adds the environment and the shared look-independent keys; F007AEnvironmentTests pins those)");
             foreach (var key in PresentKeys)
             {
                 Assert.That(profile.RequirementTable.TryGet(key, out var row), Is.True, key);
@@ -301,7 +301,7 @@ namespace IdleFactory.Tests.EditMode.F007
             var root = Directory.GetParent(Application.dataPath).FullName;
             var bootstrap = File.ReadAllText(Path.Combine(root, "Assets/IdleFactory/Unity/Bootstrap/CoreGameFoundationBootstrap.cs"));
             Assert.That(bootstrap, Does.Contain("EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors)"));
-            Assert.That(bootstrap, Does.Contain("lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors)"));
+            Assert.That(bootstrap, Does.Contain("lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors, profile.UsesSiteEnvironment)"));
             Assert.That(bootstrap, Does.Contain("UsesPlatedIndicators"));
             Assert.That(typeof(CoreGameFoundationBootstrap).GetField("indicatorView", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic), Is.Not.Null);
         }

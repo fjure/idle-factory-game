@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "accent_loop_has_motion": {
+      "distinctFrames": 8,
+      "passed": true
+    },
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "flash_rate": {
+      "maximumPerSecond": 3,
+      "passed": true,
+      "sprites": {
+        "f007-a-accent-smelter": {
+          "flashEventsPerSecond": 0.0,
+          "litPixelsPerFrame": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-accent-smelter": {
+          "meanY": 0.2438,
+          "shareAtOrAbove0.028": 1.0
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    }
+  },
+  "family": "accent-smelter",
+  "passed": true
+}

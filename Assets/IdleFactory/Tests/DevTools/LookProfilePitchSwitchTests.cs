@@ -183,7 +183,7 @@ namespace IdleFactory.Tests.DevTools
             // A prototype with the dense pitch, over the scene's own catalog and the F006 requirement table so that it validates like the shipped profile.
             var dense = LookProfile.Create(LookProfile.PrototypeAId, true, bootstrap.ActiveSpriteCatalog, LookProfileRequirementTable.F006());
             owned.Add(dense);
-            dense.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(70f / SlotGridLayout.Density, 46f / SlotGridLayout.Density), groupRule = string.Empty, minHitPoints = LayoutPitch.HitPointsFloor });
+            dense.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(70f / SlotGridLayout.Density, 46f / SlotGridLayout.Density), groupRule = string.Empty, minHitPoints = LayoutPitch.HitPointsFloor, depthSelectsOverlap = true });
             source.Hold(dense);
             source.MarkReady();
             using (var captured = new ErrorCapture())

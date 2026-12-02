@@ -47,6 +47,7 @@ namespace IdleFactory.Unity.Presentation
         private bool dirty;
         private bool pitchUnsupported;
         private bool pitchReported;
+        private bool depotOnly;
 
         private Grid grid;
         private Tilemap tilemap;
@@ -71,6 +72,31 @@ namespace IdleFactory.Unity.Presentation
         /// and logged <see cref="FactoryWorldLayout.F006LatticeOnlyCode"/> once, rather than draw misaligned.
         /// </summary>
         public bool PitchUnsupported => pitchUnsupported;
+
+        /// <summary>
+        /// T619: true while the active look draws the depot only (F007-A at a dense pitch): no trunk, branch or pip layer (there is no row gap to carry one) and no F006-lattice error. The depot sprite
+        /// still follows the stage and the fill state. Set by <c>LookProfileWorldViews</c> before it binds.
+        /// </summary>
+        public bool DepotOnly => depotOnly;
+
+        /// <summary>Switches the depot-only mode (see <see cref="DepotOnly"/>).</summary>
+        public void UseDepotOnly(bool only)
+        {
+            if (depotOnly == only)
+            {
+                return;
+            }
+
+            depotOnly = only;
+            pitchReported = false;
+            shownDepotKey = null;
+            if (layout != null)
+            {
+                var current = layout;
+                layout = null;
+                SetLayout(current);
+            }
+        }
 
         public int Stage => stage;
         public Grid Grid => grid;
@@ -147,7 +173,13 @@ namespace IdleFactory.Unity.Presentation
             }
 
             layout = newLayout;
-            pitchUnsupported = !newLayout.IsF006Lattice;
+            pitchUnsupported = !newLayout.IsF006Lattice && !depotOnly;
+            if (depotOnly)
+            {
+                ClearLinks();
+                return;
+            }
+
             if (pitchUnsupported)
             {
                 // Fail closed: log once, clear the F006 links, hide the depot and the pips, and draw nothing until a layout of the F006 pitch comes back.
@@ -198,7 +230,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Re-plans and redraws the static link layer when the layout changed. Allocation-free otherwise.</summary>
         public void Refresh()
         {
-            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported)
+            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported || depotOnly)
             {
                 return;
             }
@@ -235,6 +267,16 @@ namespace IdleFactory.Unity.Presentation
         {
             if (model == null) throw new ArgumentNullException(nameof(model));
             Refresh();
+            if (depotOnly)
+            {
+                if (grid != null && layout != null)
+                {
+                    PresentDepot(model.Fill);
+                }
+
+                return;
+            }
+
             if (plan == null || grid == null)
             {
                 return;
@@ -283,6 +325,22 @@ namespace IdleFactory.Unity.Presentation
             }
 
             PresentDepot(model.Fill);
+        }
+
+        private void ClearLinks()
+        {
+            dirty = false;
+            plan = null;
+            shownDepotKey = null;
+            if (tilemap != null)
+            {
+                tilemap.ClearAllTiles();
+            }
+
+            foreach (var pip in pips)
+            {
+                pip.enabled = false;
+            }
         }
 
         private bool HasLinkArtCached => tilemap != null && tiles.Count > 0;

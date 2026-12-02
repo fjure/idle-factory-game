@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace IdleFactory.Unity.Presentation
+{
+    /// <summary>
+    /// Draws the site environment of a look that owns its floor, boundary and background (F007-A, T619): the pieces of a <see cref="SiteEnvironmentPlan"/> as sprite renderers on the
+    /// <c>WorldBase</c> and <c>WorldDeck</c> layers, tiled runs for floors, ground, walls and trusses. It owns no gameplay state: the layout, the development stage and the finish tier are inputs
+    /// (the finish tier is the already persisted prestige count passed in as a value, never written). Nothing here animates, so reduced motion needs no special case. Everything lies below the
+    /// machines and the cues, so no machine, cue, marker or hit area is covered (FR-026). The renderers are created once per plan and reused; redrawing happens only when the layout, the stage or the
+    /// finish tier changed, so calling <see cref="SetStage"/> or <see cref="SetFinishTier"/> every frame allocates nothing.
+    /// </summary>
+    public sealed class SiteEnvironmentView : MonoBehaviour
+    {
+        private PresentationSpriteCatalog sprites;
+        private FactoryWorldLayout layout;
+        private SlotGridView bound;
+        private int stage;
+        private int finishTier;
+        private bool dirty;
+        private SiteEnvironmentPlan plan;
+        private Material slotMaterial;
+        private Transform root;
+        private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
+        private int drawn;
+        private bool suppressed;
+
+        /// <summary>The plan the view currently draws, or null before a layout arrived or while the catalog has no site art.</summary>
+        public SiteEnvironmentPlan Plan => plan;
+
+        public int Stage => stage;
+
+        public int FinishTier => finishTier;
+
+        /// <summary>The renderers created so far; the first <see cref="DrawnCount"/> are enabled.</summary>
+        public IReadOnlyList<SpriteRenderer> Renderers => renderers;
+
+        public int DrawnCount => drawn;
+
+        /// <summary>True when the catalog carries the floor and ground art of the site, so the view draws.</summary>
+        public bool HasArt => sprites != null && sprites.TryGetEntry(SiteEnvironmentPlan.FloorKey, out _) && sprites.TryGetEntry(SiteEnvironmentPlan.Ground.Key, out _);
+
+        public void Configure(PresentationSpriteCatalog catalog)
+        {
+            sprites = catalog ?? throw new ArgumentNullException(nameof(catalog));
+            suppressed = false;
+            EnsureRoot();
+            dirty = true;
+            Refresh();
+        }
+
+        public void Bind(SlotGridView slotGrid)
+        {
+            Unbind();
+            bound = slotGrid ?? throw new ArgumentNullException(nameof(slotGrid));
+            bound.LayoutChanged += SetLayout;
+            SetLayout(bound.Layout);
+        }
+
+        private void Unbind()
+        {
+            if (bound == null)
+            {
+                return;
+            }
+
+            bound.LayoutChanged -= SetLayout;
+            bound = null;
+        }
+
+        public void SetLayout(FactoryWorldLayout newLayout)
+        {
+            if (newLayout == null)
+            {
+                throw new ArgumentNullException(nameof(newLayout));
+            }
+
+            if (ReferenceEquals(layout, newLayout))
+            {
+                return;
+            }
+
+            layout = newLayout;
+            dirty = true;
+            Refresh();
+        }
+
+        /// <summary>Sets the development stage (0 Open deck, 1 Walled yard, 2 Gantry line). Returns at once when it is unchanged.</summary>
+        public void SetStage(int newStage)
+        {
+            newStage = Mathf.Clamp(newStage, 0, WorldCompositionSettings.StageCount - 1);
+            if (newStage == stage)
+            {
+                return;
+            }
+
+            stage = newStage;
+            dirty = true;
+            Refresh();
+        }
+
+        /// <summary>Sets the facility finish tier (0 to 3), a presentation value derived from the persisted prestige count. Returns at once when it is unchanged.</summary>
+        public void SetFinishTier(int newTier)
+        {
+            newTier = Mathf.Clamp(newTier, 0, 3);
+            if (newTier == finishTier)
+            {
+                return;
+            }
+
+            finishTier = newTier;
+            dirty = true;
+            Refresh();
+        }
+
+        /// <summary>Hides every piece (the active look does not own the site).</summary>
+        public void Clear()
+        {
+            suppressed = true;
+            plan = null;
+            HideFrom(0);
+            dirty = false;
+        }
+
+        /// <summary>Re-plans and redraws when the layout, stage or finish tier changed since the last call. Allocation-free otherwise.</summary>
+        public void Refresh()
+        {
+            if (!dirty || suppressed || sprites == null || layout == null || root == null)
+            {
+                return;
+            }
+
+            dirty = false;
+            if (!HasArt)
+            {
+                plan = null;
+                HideFrom(0);
+                return;
+            }
+
+            plan = SiteEnvironmentPlan.Build(layout, stage, finishTier);
+            var elements = plan.Elements;
+            var count = 0;
+            for (var i = 0; i < elements.Count; i++)
+            {
+                var element = elements[i];
+                if (!sprites.TryGetEntry(element.Art.Key, out var entry) || entry.Sprite == null)
+                {
+                    // A piece the catalog does not carry is simply not drawn; nothing stands in for it.
+                    continue;
+                }
+
+                var renderer = Renderer(count++);
+                renderer.sprite = entry.Sprite;
+                renderer.flipX = element.FlipX;
+                renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
+                renderer.sortingOrder = element.Order;
+                var anchor = element.Anchor;
+                renderer.transform.localPosition = new Vector3(anchor.x, anchor.y, 0f);
+                if (element.Tiled)
+                {
+                    renderer.drawMode = SpriteDrawMode.Tiled;
+                    renderer.tileMode = SpriteTileMode.Continuous;
+                    renderer.size = element.Rect.size;
+                }
+                else
+                {
+                    renderer.drawMode = SpriteDrawMode.Simple;
+                }
+
+                renderer.enabled = true;
+            }
+
+            HideFrom(count);
+            drawn = count;
+        }
+
+        private void HideFrom(int first)
+        {
+            for (var i = first; i < renderers.Count; i++)
+            {
+                renderers[i].enabled = false;
+            }
+
+            if (first == 0)
+            {
+                drawn = 0;
+            }
+        }
+
+        private SpriteRenderer Renderer(int index)
+        {
+            while (renderers.Count <= index)
+            {
+                var child = new GameObject("Site " + renderers.Count);
+                child.transform.SetParent(root, false);
+                var renderer = child.AddComponent<SpriteRenderer>();
+                renderer.sharedMaterial = slotMaterial;
+                renderer.enabled = false;
+                renderers.Add(renderer);
+            }
+
+            return renderers[index];
+        }
+
+        private void EnsureRoot()
+        {
+            if (root != null)
+            {
+                return;
+            }
+
+            slotMaterial = FactoryDeckView.ProbeSlotMaterial();
+            root = new GameObject("Site Environment").transform;
+            root.SetParent(transform, false);
+        }
+
+        private void OnDestroy() => Unbind();
+    }
+}

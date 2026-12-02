@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-sky-band",
+    "key": "F007-A-ENV-SKY-BAND",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        128,
+        288
+    ],
+    "pivot": [
+        0.5,
+        0.0
+    ]
+}

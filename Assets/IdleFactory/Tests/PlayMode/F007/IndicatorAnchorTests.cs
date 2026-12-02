@@ -119,7 +119,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             rig.Owned.Add(prototype);
             Assert.That(f006.CueAnchors, Is.EqualTo(CueAnchors.F006));
             Assert.That(prototype.CueAnchors, Is.EqualTo(CueAnchors.F006), "a prototype at the F006 pitch has the F006 anchors");
-            prototype.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.Dense.PitchWorld });
+            prototype.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.Dense.PitchWorld, depthSelectsOverlap = true });
             Assert.That(prototype.CueAnchors, Is.EqualTo(CueAnchors.For(DenseLayouts.Dense)));
             Assert.That(prototype.CueAnchors, Is.Not.EqualTo(f006.CueAnchors));
             Assert.That(f006.UsesPlatedIndicators, Is.False);

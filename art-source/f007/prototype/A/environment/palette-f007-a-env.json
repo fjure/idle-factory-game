@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "paletteId": "f007-a-prototype-palette-env",
+  "version": "0.1.0",
+  "cap": 96,
+  "license": "authored",
+  "extends": {
+    "path": "art-source/f007/prototype/A/palette-f007-a.json",
+    "paletteId": "f007-a-prototype-palette",
+    "version": "0.1.0"
+  },
+  "note": "T619 environment extension of the A prototype palette. It adds only the tones that brief section 3 reserves for the ground and the mood: two seam tones within 1.15:1 of floor_2 (brief section 8, item 2), the three mood swatches of WB v0.3 section 9 and the four sky steps between dusk_sky_0 and dusk_sky_1. 73 base colours + 9 = 82 of the 96 cap.",
+  "groups": [
+    {
+      "id": "ground_ext",
+      "budget": 2,
+      "colors": [
+        { "id": "floor_s0", "hex": "#3f4654", "emissive": false },
+        { "id": "floor_s1", "hex": "#495161", "emissive": false }
+      ]
+    },
+    {
+      "id": "mood",
+      "budget": 3,
+      "colors": [
+        { "id": "dusk_sky_0", "hex": "#4f6483", "emissive": false },
+        { "id": "dusk_sky_1", "hex": "#a08a98", "emissive": false },
+        { "id": "dusk_far_0", "hex": "#3a4358", "emissive": false }
+      ]
+    },
+    {
+      "id": "sky_steps",
+      "budget": 4,
+      "colors": [
+        { "id": "dusk_sky_s1", "hex": "#5f6c87", "emissive": false },
+        { "id": "dusk_sky_s2", "hex": "#6f738b", "emissive": false },
+        { "id": "dusk_sky_s3", "hex": "#807b90", "emissive": false },
+        { "id": "dusk_sky_s4", "hex": "#908294", "emissive": false }
+      ]
+    }
+  ]
+}

@@ -22,9 +22,9 @@ namespace IdleFactory.Tests.EditMode.F007
 
         // 70 x 46 art px: the plate width is the pitch (neighbouring plates touch), and the rows are 8 px closer than F006. The hit area is the 45 px diamond clipped
         // to the 46 px cell, so the 44 pt floor still holds at the minimum zoom.
-        private static readonly LayoutPitch Dense = new LayoutPitch(new Vector2(70f / Art, 46f / Art), string.Empty, LayoutPitch.HitPointsFloor);
+        private static readonly LayoutPitch Dense = new LayoutPitch(new Vector2(70f / Art, 46f / Art), string.Empty, LayoutPitch.HitPointsFloor, true);
 
-        private static readonly LayoutPitch DenseBays = new LayoutPitch(Dense.PitchWorld, LayoutPitch.BaysRule, LayoutPitch.HitPointsFloor);
+        private static readonly LayoutPitch DenseBays = new LayoutPitch(Dense.PitchWorld, LayoutPitch.BaysRule, LayoutPitch.HitPointsFloor, true);
 
         private static readonly float[] PixelsPerPointValues = { 1f, 1.68f, 2f, 2.625f, 3f };
 
@@ -125,9 +125,12 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(atBound.Problems().Any(p => p.Contains("pitch height")), Is.False, "35 art px is the bound itself");
             Assert.That(LayoutPitch.DepthMinPitchHeightPixels, Is.EqualTo(35f));
 
-            // The same dimensions without the flag raise no depth problem: the dense pitches of T610 stay clean, and F006 is untouched.
-            Assert.That(new LayoutPitch(narrow.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("depthSelectsOverlap")), Is.False);
-            Assert.That(new LayoutPitch(low.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("depthSelectsOverlap")), Is.False);
+            // T619 (look-profile D1): the same dimensions without the flag raise no closed-form depth problem (no "pitch width"/"pitch height" text), but a pitch lower than the 54 px body envelope
+            // without the flag is itself a problem, so a dense pitch must set depthSelectsOverlap. F006 is untouched.
+            Assert.That(new LayoutPitch(narrow.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("pitch width")), Is.False);
+            Assert.That(new LayoutPitch(low.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("needs a pitch height")), Is.False);
+            Assert.That(new LayoutPitch(Dense.PitchWorld, string.Empty, floor).Problems().Any(p => p.Contains("needs depthSelectsOverlap")), Is.True, "D1: a dense pitch without the flag is a problem");
+            Assert.That(new LayoutPitch(new Vector2(SlotGridLayout.PitchX, SlotGridLayout.PitchY), string.Empty, floor).Problems(), Is.Empty, "the 54 px envelope height itself needs no flag");
             Assert.That(Dense.Problems(), Is.Empty);
             Assert.That(DenseBays.Problems(), Is.Empty);
             Assert.That(LayoutPitch.F006.Problems(), Is.Empty);
@@ -402,7 +405,7 @@ namespace IdleFactory.Tests.EditMode.F007
         {
             Assert.That(new LayoutPitch(Dense.PitchWorld, string.Empty, 40f).Problems(), Is.Not.Empty, "minHitPoints under 44");
             Assert.That(new LayoutPitch(new Vector2(70f / Art, 44f / Art), string.Empty, 44f).Problems(), Is.Not.Empty, "44 px rows reach only 43.6 pt at the minimum zoom");
-            Assert.That(new LayoutPitch(new Vector2(70f / Art, 45f / Art), string.Empty, 44f).Problems(), Is.Empty, "45 px rows still do");
+            Assert.That(new LayoutPitch(new Vector2(70f / Art, 45f / Art), string.Empty, 44f, true).Problems(), Is.Empty, "45 px rows still do");
             Assert.That(new LayoutPitch(new Vector2(0f, 2f), string.Empty, 44f).Problems(), Is.Not.Empty, "a zero pitch");
             Assert.That(new LayoutPitch(new Vector2(float.NaN, 2f), string.Empty, 44f).Problems(), Is.Not.Empty, "a NaN pitch");
             Assert.That(new LayoutPitch(Dense.PitchWorld, "slab", 44f).Problems(), Is.Not.Empty, "an unknown group rule");
@@ -411,7 +414,7 @@ namespace IdleFactory.Tests.EditMode.F007
             owned.Add(settings);
             settings.layoutPitch = new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = 40f };
             Assert.That(settings.Validate().Any(p => p.StartsWith("layoutPitch:")), Is.True, "the settings asset rejects it");
-            settings.layoutPitch = new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = 44f };
+            settings.layoutPitch = new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = 44f, depthSelectsOverlap = true };
             Assert.That(settings.Validate(), Is.Empty);
         }
 
@@ -440,7 +443,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
             var profile = LookProfile.Create(LookProfile.PrototypeAId, true, new PresentationSpriteCatalog(), LookProfileRequirementTable.F006());
             owned.Add(profile);
-            profile.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = LayoutPitch.HitPointsFloor });
+            profile.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = Dense.PitchWorld, minHitPoints = LayoutPitch.HitPointsFloor, depthSelectsOverlap = true });
             Assert.That(profile.FirstProblem(), Is.Null);
             Assert.That(profile.FirstProblem(20f), Does.StartWith("layoutPitch:"));
         }

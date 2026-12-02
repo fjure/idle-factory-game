@@ -1,0 +1,252 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-conduit",
+      "briefItems": "3",
+      "canvas": [
+        140,
+        40
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-conduit_00.png",
+          "sha256": "3cc7dfb764153b24fe6ccb082ecafdc118a566c46117bb8941c2ff25ca08f534"
+        }
+      ],
+      "key": "F007-A-ENV-CONDUIT",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        20
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Carries site utilities along the yard wall",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: wall-mounted, never meets two machines"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-tank",
+      "briefItems": "5",
+      "canvas": [
+        80,
+        112
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-tank_00.png",
+          "sha256": "889e6fa16924e9c322d2d5b162ed80e1e12622d40b08c9071c286dbc8c261177"
+        }
+      ],
+      "key": "F007-A-ENV-TANK",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        40,
+        112
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Stores process water for the whole site",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: stands on ground at the boundary, ends at ground"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-walkway",
+      "briefItems": "6",
+      "canvas": [
+        140,
+        40
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-walkway_00.png",
+          "sha256": "b924d20fed463490ac4758594b4809e4b742b1683b46994762449054ac675c58"
+        }
+      ],
+      "key": "F007-A-ENV-WALKWAY",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        20
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Gives the crew access along the yard wall",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: mounted on the wall"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-rail",
+      "briefItems": "7",
+      "canvas": [
+        140,
+        14
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-rail_00.png",
+          "sha256": "4d7711a537d6d17f1f1ac97aac164e208402b796733d3709f06c6b58b6c35933"
+        }
+      ],
+      "key": "F007-A-ENV-RAIL",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        7
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Keeps the crew off the deck edge",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: posts on the deck rim, boundary only"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-drain",
+      "briefItems": "8",
+      "canvas": [
+        140,
+        14
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-drain_00.png",
+          "sha256": "dbc7ab65e6074440fa3cb2162a58496c02a3a84474c81a06d027073d7a2217f4"
+        }
+      ],
+      "key": "F007-A-ENV-DRAIN",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        7
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Takes rain and wash-down water off the deck",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: in the ground along the boundary, ends at a grate"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-containers",
+      "briefItems": "12",
+      "canvas": [
+        120,
+        92
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-containers_00.png",
+          "sha256": "3afd876bb0d0c5ea29eea4abbe5400628208cbed562f2df1676af9c1a341852d"
+        }
+      ],
+      "key": "F007-A-ENV-CONTAINERS",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        60,
+        92
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "purpose": "Stores site spares",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "traceTest": "no: sits on the ground at the boundary"
+    }
+  ],
+  "family": "f007-a-env-infra",
+  "schemaVersion": 1
+}

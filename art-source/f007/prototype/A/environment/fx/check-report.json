@@ -1,0 +1,150 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "flash_rate": {
+      "maximumPerSecond": 3,
+      "passed": true,
+      "sprites": {
+        "f007-a-fx-dust": {
+          "flashEventsPerSecond": 0.0,
+          "litPixelsPerFrame": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "f007-a-fx-glint": {
+          "flashEventsPerSecond": 0.0,
+          "litPixelsPerFrame": [
+            13,
+            32,
+            48,
+            40,
+            25,
+            13
+          ]
+        },
+        "f007-a-fx-pop": {
+          "flashEventsPerSecond": 2.0,
+          "litPixelsPerFrame": [
+            92,
+            162,
+            232,
+            0,
+            0,
+            0
+          ]
+        },
+        "f007-a-fx-spark": {
+          "flashEventsPerSecond": 1.333,
+          "litPixelsPerFrame": [
+            3,
+            6,
+            6,
+            0,
+            0,
+            0
+          ]
+        },
+        "f007-a-fx-steam": {
+          "flashEventsPerSecond": 0.0,
+          "litPixelsPerFrame": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "f007-a-fx-vein-chip": {
+          "flashEventsPerSecond": 0.0,
+          "litPixelsPerFrame": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-deposit-highlight": {
+          "meanY": 0.181,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-deposit-s1": {
+          "meanY": 0.0947,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-deposit-s2": {
+          "meanY": 0.0988,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-deposit-s3": {
+          "meanY": 0.1039,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-dust": {
+          "meanY": 0.2486,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-glint": {
+          "meanY": 0.7028,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-highlight": {
+          "meanY": 0.5681,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-pop": {
+          "meanY": 0.8671,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-spark": {
+          "meanY": 0.6891,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-steam": {
+          "meanY": 0.2444,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-fx-vein-chip": {
+          "meanY": 0.4214,
+          "shareAtOrAbove0.028": 1.0
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    }
+  },
+  "family": "fx",
+  "passed": true
+}

@@ -1,0 +1,121 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T619 sections 8 to 11"
+  },
+  "assetId": "f007-a-env-accent-press",
+  "briefVersion": "F007-A prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic scripted drawing, no candidates, no seed",
+  "generatedTextures": [],
+  "knownGaps": [
+    "Process effect only: sparks at the strike, drawn on the machine clock while running."
+  ],
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_00.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_01.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_02.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_03.png",
+      "sha256": "764bab9d56db31593b94567eaf8c8f161f4001b0caccce6dcba451a1267014bf"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_04.png",
+      "sha256": "73d73d15f046ae606f55e4d2d6a0dcf43a3c1d0d6c79fc90bfb2b7faecfeff4b"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_05.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_06.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/accent-press/pixel/f007-a-accent-press_07.png",
+      "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-a-accent-press": [
+        160,
+        128
+      ]
+    },
+    "density": "D48 (48 art px per world unit)",
+    "purpose": "process effect on the machine's own clock",
+    "randomness": "none (coordinate hash for speckle)"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "hard-pixel drawing with palette entries only (A palette plus palette-f007-a-env.json); no anti-aliasing, alpha is 0 or 255",
+      "check: palette membership, alpha, canvas and pivot, mood anchors, infrastructure without lit tones, determinism (env_checks.py)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route) and Technical Artist, MAQA T619 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "0594a0ed4561341582768ea06fcf0767f0e2884f04b88777cd521a1d3aee1520"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_checks.py",
+      "sha256": "6c4979160e43b49336d283ccc76848a1c80fc16ea1228485a57be324ed553135"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/pipeline_a_environment.py",
+      "sha256": "cdf08f81df89e2a3f088e5587ae966088a980e62fb9a9b8b4bf9ef7b5b7cfdf8"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/A/environment/env_draw.py",
+      "version": "t619-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

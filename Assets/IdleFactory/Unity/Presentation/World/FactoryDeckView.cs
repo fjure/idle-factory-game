@@ -45,6 +45,7 @@ namespace IdleFactory.Unity.Presentation
         private bool dirty;
         private bool pitchUnsupported;
         private bool pitchReported;
+        private bool siteOwned;
 
         private Grid grid;
         private Tilemap baseTilemap;
@@ -118,6 +119,30 @@ namespace IdleFactory.Unity.Presentation
         /// </summary>
         public bool PitchUnsupported => pitchUnsupported;
 
+        /// <summary>
+        /// T619: true while the active look owns its floor, boundary and background through a <see cref="SiteEnvironmentView"/> (F007-A). The deck then draws no tile, prop or edge and logs no
+        /// F006-lattice error for a dense layout; the milestone feedback (the foundation highlight) still works, because it reads only the layout. Set by <c>LookProfileWorldViews</c> before it binds.
+        /// </summary>
+        public bool SiteOwned => siteOwned;
+
+        /// <summary>Switches the site-owned mode (see <see cref="SiteOwned"/>). Clears what the F006 deck drew when it turns on.</summary>
+        public void UseSiteEnvironment(bool owned)
+        {
+            if (siteOwned == owned)
+            {
+                return;
+            }
+
+            siteOwned = owned;
+            pitchReported = false;
+            if (layout != null)
+            {
+                var current = layout;
+                layout = null;
+                SetLayout(current);
+            }
+        }
+
         /// <summary>The cell size of the grid in world units. <b>F006 lattice only</b>: this view refuses a layout of another pitch.</summary>
         public static Vector3 CellSize => new Vector3(SlotGridLayout.PitchX, SlotGridLayout.PitchY, 0f);
 
@@ -176,7 +201,16 @@ namespace IdleFactory.Unity.Presentation
             }
 
             layout = newLayout;
-            pitchUnsupported = !newLayout.IsF006Lattice;
+            pitchUnsupported = !newLayout.IsF006Lattice && !siteOwned;
+            if (siteOwned)
+            {
+                // The site view draws the world; this view keeps only the milestone feedback.
+                dirty = false;
+                plan = null;
+                ClearAll();
+                return;
+            }
+
             if (pitchUnsupported)
             {
                 // Fail closed: log once, clear what the F006 layout drew, and draw nothing until a layout of the F006 pitch comes back.
@@ -411,7 +445,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Re-plans and redraws when the layout, stage or a condition changed since the last call. Allocation-free otherwise.</summary>
         public void Refresh()
         {
-            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported)
+            if (!dirty || sprites == null || layout == null || grid == null || pitchUnsupported || siteOwned)
             {
                 return;
             }

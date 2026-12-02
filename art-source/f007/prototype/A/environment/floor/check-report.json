@@ -1,0 +1,65 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-env-floor": {
+          "hue": 220.9,
+          "meanY": 0.0701,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-ground": {
+          "hue": 221.9,
+          "meanY": 0.0468,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-site-patch-t1": {
+          "meanY": 0.1705,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9732
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    },
+    "tile_seam_contrast": {
+      "limit": 1.15,
+      "passed": true,
+      "tiles": {
+        "f007-a-env-floor": {
+          "edgeContrastX": 1.0029,
+          "edgeContrastY": 1.0004
+        },
+        "f007-a-env-ground": {
+          "edgeContrastX": 1.0233,
+          "edgeContrastY": 1.0116
+        }
+      }
+    }
+  },
+  "family": "floor",
+  "passed": true
+}

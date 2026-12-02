@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-env-silhouette": {
+          "meanY": 0.0562,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-sky-band": {
+          "meanY": 0.1981,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-sky-zenith": {
+          "meanY": 0.1242,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    },
+    "silhouette_uses_dusk_far_0_only": {
+      "passed": true
+    }
+  },
+  "family": "background",
+  "passed": true
+}
