@@ -1,0 +1,68 @@
+{
+  "note": "renders at 512 px are not committed; they reproduce from the script",
+  "outputs": [
+    {
+      "beauty": "depot-00.png",
+      "beautySha256": "2dca233343b1d13636cb8a8ba351b1358787b14ce1b690af12aea15f42d8df72",
+      "frame": 0,
+      "keep": "depot-00.keep.png",
+      "keepSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637",
+      "moving": "depot-00.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "depot-01.png",
+      "beautySha256": "25e09de69bf062f37467d3b771e62c8850e25a903778f6bba7e1c740a2f23afc",
+      "frame": 1,
+      "keep": "depot-01.keep.png",
+      "keepSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637",
+      "moving": "depot-01.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "depot-02.png",
+      "beautySha256": "25893210b3e7a951ac9a17e2eda61a7e8be194b64f371b1324add3c60f665ab9",
+      "frame": 2,
+      "keep": "depot-02.keep.png",
+      "keepSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637",
+      "moving": "depot-02.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "depot-03.png",
+      "beautySha256": "cb9a1cb37fe944d11d2412337bea71a90a98a4204799afe6d35bfa7f505ef4a8",
+      "frame": 3,
+      "keep": "depot-03.keep.png",
+      "keepSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637",
+      "moving": "depot-03.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    }
+  ],
+  "parameters": {
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "libraryScript": "art-source/f007/prototype/A/miner/miner_render.py",
+    "libraryScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
+    "machine": "depot",
+    "materials": "emission, exact palette colours",
+    "orthoScale": 5.33333,
+    "projection": "isometric-2-1",
+    "renderPx": 512,
+    "renderPxPerWorldUnit": 96.0,
+    "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
+    "rigFile": "rig-v2.blend",
+    "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "rigVersion": "rig-v2",
+    "samples": 16,
+    "seed": 0,
+    "threads": "auto"
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

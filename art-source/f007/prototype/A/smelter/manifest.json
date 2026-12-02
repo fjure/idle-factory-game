@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-smelter-run",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-smelter-run_00.png",
+          "sha256": "b83f9f16e124c4649b3c33fa67d162dceaab7559257b55c627ea42ac883fd4dd"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_01.png",
+          "sha256": "f25cfbd24b4d93d94d97cac89f435f21f510c34109bcc5134eed58847addd09f"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_02.png",
+          "sha256": "78e18d976d997b451cafc17b9ab215c4f28779a55eeaba899818ceec1755d5c4"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_03.png",
+          "sha256": "0a0fa2ce3cae73f9c54ffe1d9c20d2cd7ea8229150332c73015d401e36cc9820"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_04.png",
+          "sha256": "4f28a915dfefabe4292e432d9b3fbca93b8d7441331df0db5817913c3e5cb60b"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_05.png",
+          "sha256": "1c1be0f093408b2ed7b23a59522898e34866f260c35a0b60a3d19ff3246261ad"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_06.png",
+          "sha256": "77696ed38bd7cc2c79ab584ecd11a974b1c3bc32088206d679d40b85028f7945"
+        },
+        {
+          "file": "pixel/f007-a-smelter-run_07.png",
+          "sha256": "cbc14d0d1196e98f317ce5f928af7e3276e4c999ec4eac7eddbff1556c63b3c9"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F003-MACHINE-SMELTER",
+      "look": "F007-A",
+      "machineDefinitionId": "smelter",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    },
+    {
+      "assetId": "f007-a-smelter-still",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-smelter-still_00.png",
+          "sha256": "59c2579fbeb209d16e19312c30a03dc7d6fbcdf10da7dc09855da212d1b7da2e"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-SMELTER-STILL",
+      "look": "F007-A",
+      "machineDefinitionId": "smelter",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    }
+  ],
+  "family": "f007-a-smelter",
+  "pagePlan": {
+    "contentSize": [
+      488,
+      392
+    ],
+    "contentSizedBytes": 765184,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      160,
+      128
+    ],
+    "frames": 9,
+    "grid": [
+      3,
+      3
+    ],
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1
+}

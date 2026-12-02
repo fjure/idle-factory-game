@@ -1,0 +1,182 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-assembler-run",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-assembler-run_00.png",
+          "sha256": "03bb241e7b2f84dba3c84a4978835e74beed9ff3b9cafcdab7227aa626e112a9"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_01.png",
+          "sha256": "3e899d2f2174a87cf78fac1e9d1a50a9cd161d4954e6ffaf1f31949929840548"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_02.png",
+          "sha256": "4756629de308db7896a35a8b838381a17b0d7d4ecd965631b8c3b1df56c3ac31"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_03.png",
+          "sha256": "6f368197af9d0842e2a195e8da0a29ced54a603260d67bcfc9894803f9f0e014"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_04.png",
+          "sha256": "9fa076617a9304fee7768965973f0fb63011c7d43a50a60992e20e4bd33d64a4"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_05.png",
+          "sha256": "008a936e9e3a12af568b3ceeba2f20ac2f15df78116e6ebfb83b0e81e86890f6"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_06.png",
+          "sha256": "8fc48b84174175df95a2746f7a0b433f081de330fbfb12a413ca0f30a1abc4ed"
+        },
+        {
+          "file": "pixel/f007-a-assembler-run_07.png",
+          "sha256": "5eca28f0745aa27b2f0b8137b304e95d70e56101e57c404dee2c7285a09d71cd"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F003-MACHINE-ASSEMBLER",
+      "look": "F007-A",
+      "machineDefinitionId": "assembler",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    },
+    {
+      "assetId": "f007-a-assembler-still",
+      "canvas": [
+        160,
+        128
+      ],
+      "finishTier": 0,
+      "footprintPx": [
+        112,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-assembler-still_00.png",
+          "sha256": "4f0d9443f80b1116b7aed67e8b0184439fc23782787cf927a9ce8c9c1156127a"
+        }
+      ],
+      "indicatorAnchor": [
+        120,
+        74
+      ],
+      "key": "F007-A-MACHINE-ASSEMBLER-STILL",
+      "look": "F007-A",
+      "machineDefinitionId": "assembler",
+      "markerKeepOut": [
+        47,
+        31,
+        92,
+        52
+      ],
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotFromBottomPx": [
+        80,
+        30
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      },
+      "upgradeGlyphAnchor": [
+        64,
+        112
+      ]
+    }
+  ],
+  "family": "f007-a-assembler",
+  "pagePlan": {
+    "contentSize": [
+      488,
+      392
+    ],
+    "contentSizedBytes": 765184,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      160,
+      128
+    ],
+    "frames": 9,
+    "grid": [
+      3,
+      3
+    ],
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1
+}

@@ -1,0 +1,226 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-a-depot-empty",
+      "canvas": [
+        224,
+        160
+      ],
+      "fillState": "EMPTY",
+      "finishTier": 0,
+      "footprintPx": [
+        168,
+        84
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-depot-empty_00.png",
+          "sha256": "1c7703f079c08ae34c96119fca69d2b8b22d15b4f9d419692fd31a28ef0f1b79"
+        }
+      ],
+      "key": "F006-DEPOT-S1-EMPTY",
+      "look": "F007-A",
+      "machineDefinitionId": "depot",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.3
+      ],
+      "pivotFromBottomPx": [
+        112,
+        48
+      ],
+      "pivotPx": [
+        112,
+        112
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "assetId": "f007-a-depot-low",
+      "canvas": [
+        224,
+        160
+      ],
+      "fillState": "LOW",
+      "finishTier": 0,
+      "footprintPx": [
+        168,
+        84
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-depot-low_00.png",
+          "sha256": "737579fe4faf566c48408d02787eadbc9aa42374afac6649869c9151c59f917b"
+        }
+      ],
+      "key": "F006-DEPOT-S1-LOW",
+      "look": "F007-A",
+      "machineDefinitionId": "depot",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.3
+      ],
+      "pivotFromBottomPx": [
+        112,
+        48
+      ],
+      "pivotPx": [
+        112,
+        112
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "assetId": "f007-a-depot-high",
+      "canvas": [
+        224,
+        160
+      ],
+      "fillState": "HIGH",
+      "finishTier": 0,
+      "footprintPx": [
+        168,
+        84
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-depot-high_00.png",
+          "sha256": "883f4eb87b51c9fb72bb3ed7503e2bdddec83fda7f484e43bb7af8bea73348ff"
+        }
+      ],
+      "key": "F006-DEPOT-S1-HIGH",
+      "look": "F007-A",
+      "machineDefinitionId": "depot",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.3
+      ],
+      "pivotFromBottomPx": [
+        112,
+        48
+      ],
+      "pivotPx": [
+        112,
+        112
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "assetId": "f007-a-depot-full",
+      "canvas": [
+        224,
+        160
+      ],
+      "fillState": "FULL",
+      "finishTier": 0,
+      "footprintPx": [
+        168,
+        84
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-depot-full_00.png",
+          "sha256": "577f40123d768b6786e9aaf096be4561e31bcf6b40395345c84b5bce3fb04321"
+        }
+      ],
+      "key": "F006-DEPOT-S1-FULL",
+      "look": "F007-A",
+      "machineDefinitionId": "depot",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.3
+      ],
+      "pivotFromBottomPx": [
+        112,
+        48
+      ],
+      "pivotPx": [
+        112,
+        112
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "pixel",
+      "stage": 0,
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-depot",
+  "pagePlan": {
+    "contentSize": [
+      454,
+      488
+    ],
+    "contentSizedBytes": 886208,
+    "fitsPage": true,
+    "format": "RGBA32",
+    "frameSize": [
+      224,
+      160
+    ],
+    "frames": 4,
+    "grid": [
+      2,
+      3
+    ],
+    "padding": 2,
+    "pageBytes": 1048576,
+    "pageSize": [
+      512,
+      512
+    ]
+  },
+  "schemaVersion": 1
+}

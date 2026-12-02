@@ -32,5 +32,8 @@ namespace IdleFactory.Editor.Art
 
         /// <summary>Direction A: a single-key machine (the animated Miner key); it has no further layer.</summary>
         public static LayeredMachineLayout LayoutForA() => LayeredMachineLayout.SingleKey("miner", F007AArtIntegration.MinerKey);
+
+        /// <summary>Direction A, any other machine of the F007-A profile (T618): a single-key layout over one catalog key (Smelter, Press, Assembler, a stage or tier of the Miner, a Depot state).</summary>
+        public static LayeredMachineLayout LayoutForAKey(string machineId, string key) => LayeredMachineLayout.SingleKey(machineId, key);
     }
 }

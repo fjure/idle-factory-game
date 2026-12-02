@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-miner-s1-still",
+    "key": "F007-A-MACHINE-MINER-S1-STILL",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        160,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.234375
+    ]
+}

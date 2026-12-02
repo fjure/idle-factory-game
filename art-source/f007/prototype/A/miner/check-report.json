@@ -4,7 +4,7 @@
       {
         "details": {
           "cap": 96,
-          "colors": 56,
+          "colors": 73,
           "problems": []
         },
         "name": "palette_definition",
@@ -61,7 +61,7 @@
           "idAllowances": [],
           "overBudget": {},
           "paletteCap": 96,
-          "paletteColours": 56,
+          "paletteColours": 73,
           "perSpriteLimit": 28,
           "unknown": [],
           "usedColors": 17
@@ -143,8 +143,8 @@
               74
             ],
             "upgrade": [
-              44,
-              74
+              64,
+              112
             ]
           },
           "bad": []
@@ -251,7 +251,7 @@
     ]
   },
   "colours": {
-    "paletteColours": 56,
+    "paletteColours": 73,
     "usedFrame0": 17
   },
   "flash": {

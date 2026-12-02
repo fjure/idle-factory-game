@@ -374,8 +374,32 @@ namespace IdleFactory.DevTools
             min = new Vector2(Mathf.Min(min.x, origin.x + glyph.xMin), Mathf.Min(min.y, origin.y + glyph.yMin));
             max = new Vector2(Mathf.Max(max.x, origin.x + glyph.xMax), Mathf.Max(max.y, origin.y + glyph.yMax));
             contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             FitToScreen();
+        }
+
+        /// <summary>
+        /// Draws another machine of the selected sprite direction in place of its first machine (T618: the Smelter, Press, Assembler, the Miner stage and tier, the Depot of look A), from the
+        /// direction's own validated catalog. The plate, the indicator and the camera stay as they are. Returns false (with <see cref="StatusMessage"/> unchanged) for a mesh direction, a
+        /// direction that is not ready or a layout whose key the catalog lacks; the first machine stays drawn then.
+        /// </summary>
+        public bool ShowMachine(LayeredMachineLayout layout)
+        {
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || entry.IsMesh || layout == null)
+            {
+                return false;
+            }
+
+            if (!machineView.Configure(entry.Catalog, layout, additiveMaterial, multiplyMaterial))
+            {
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                return false;
+            }
+
+            infoFrameKey = -1;
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+            return true;
         }
 
         /// <summary>The next of the six machine states (Running, Waiting, Missing input, Storage full, Paused, Inactive); the indicator follows.</summary>
@@ -385,6 +409,7 @@ namespace IdleFactory.DevTools
             infoFrameKey = -1;
             RenderIndicator();
             StepLamps(0f);
+            RefreshMachineMotion();
         }
 
         public void SetState(MachineVisualState state)
@@ -393,6 +418,18 @@ namespace IdleFactory.DevTools
             infoFrameKey = -1;
             RenderIndicator();
             StepLamps(0f);
+            RefreshMachineMotion();
+        }
+
+        /// <summary>Only a Running machine animates (T618): every other state holds the still frame 0 of the layered machine (A and B). The motion of direction C mesh is T627.</summary>
+        public bool MachineRunning => machineState == MachineVisualState.Running;
+
+        private void RefreshMachineMotion()
+        {
+            if (machineView != null && machineView.IsConfigured)
+            {
+                machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+            }
         }
 
         public void ToggleUpgradeGlyph()
@@ -406,7 +443,7 @@ namespace IdleFactory.DevTools
         {
             reducedMotion = !reducedMotion;
             infoFrameKey = -1;
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             AdvanceMesh();
         }
 
@@ -414,7 +451,7 @@ namespace IdleFactory.DevTools
         {
             reducedMotion = value;
             infoFrameKey = -1;
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             AdvanceMesh();
         }
 
@@ -449,7 +486,7 @@ namespace IdleFactory.DevTools
             lastMilliseconds = presentationMilliseconds;
             if (machineView != null && machineView.IsConfigured)
             {
-                machineView.Advance(presentationMilliseconds, reducedMotion);
+                machineView.Advance(presentationMilliseconds, reducedMotion, MachineRunning);
             }
 
             AdvanceMesh();
