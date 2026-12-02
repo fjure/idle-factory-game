@@ -681,7 +681,6 @@ namespace IdleFactory.Unity.Bootstrap
                 markerView = markerObject.AddComponent<AttentionMarkerView>();
                 markerView.Configure(worldCatalog, ResourceKeyOf);
                 markerView.Bind(grid);
-                // T609: the one switch path. A profile change re-gives every view the active catalog; the camera refits and the shell re-renders from the same state.
                 var siteObject = new GameObject("Site Environment View");
                 siteObject.transform.SetParent(transform, false);
                 siteView = siteObject.AddComponent<SiteEnvironmentView>();
@@ -691,6 +690,7 @@ namespace IdleFactory.Unity.Bootstrap
                     siteView.Bind(grid);
                 }
 
+                // T609: the one switch path. A profile change re-gives every view the active catalog; the camera refits and the shell re-renders from the same state.
                 lookViews = new LookProfileWorldViews(grid, deckView, worldCompositionApplied ? worldComposition : null, effectView, effectPool, depotLinkView, depositView, markerView, ResourceKeyOf);
                 lookViews.UseSiteView(siteView);
                 // T617: a look that draws the plated indicator family (a prototype profile) gets the indicator view at its per-look anchors; the shipped F006 look never builds one.
@@ -821,7 +821,7 @@ namespace IdleFactory.Unity.Bootstrap
                 EnsureIndicatorView(slotGrid, lookResolver.ActiveCatalog, profile.CueAnchors);
             }
 
-            lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors, profile.UsesSiteEnvironment);
+            lookViews.Apply(profile, lookResolver.ActiveCatalog);
             ConfigureRunCamera(true);
             shellPresenter?.Invalidate();
             shellPresenter?.Refresh();

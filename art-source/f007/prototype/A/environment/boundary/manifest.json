@@ -210,14 +210,14 @@
       "assetId": "f007-a-env-buttress",
       "briefItems": "4",
       "canvas": [
-        28,
-        60
+        24,
+        78
       ],
       "fps": 1,
       "frames": [
         {
           "file": "pixel/f007-a-env-buttress_00.png",
-          "sha256": "7112b10bd437a299cc9ee9517c94706ebda612821e8f35ec68e51febfeb3878e"
+          "sha256": "c14c04d5b94d936ad86cc9d8afeb1b18f70ed7398c75cc9380f9ef3e06fdc340"
         }
       ],
       "key": "F007-A-ENV-BUTTRESS",
@@ -233,12 +233,12 @@
         0.0
       ],
       "pivotPx": [
-        14,
-        60
+        12,
+        78
       ],
       "ppu": 48,
       "provenanceRef": "provenance.json",
-      "purpose": "Braces the yard wall",
+      "purpose": "Braces the yard wall (a pilaster that rises above the coping)",
       "route": "scripted",
       "textureFormat": {
         "android": "RGBA32",
@@ -361,7 +361,7 @@
       ],
       "ppu": 48,
       "provenanceRef": "provenance.json",
-      "purpose": "Lights the yard for the evening shift (baked ramp, no light source)",
+      "purpose": "Lights the back of the yard and the wall from above the wall (baked ramp, no light source)",
       "route": "scripted",
       "textureFormat": {
         "android": "RGBA32",

@@ -1254,8 +1254,8 @@ MonoBehaviour:
       required: 1
       canvasLayer: 0
     - key: F007-A-ENV-BUTTRESS
-      worldWidth: 0.5833333
-      worldHeight: 1.25
+      worldWidth: 0.5
+      worldHeight: 1.625
       pivotX: 0.5
       pivotY: 0
       minFrames: 1
@@ -2236,6 +2236,7 @@ MonoBehaviour:
     minHitPoints: 44
     depthSelectsOverlap: 1
   environmentFamily: f007-a-site
+  ownsSiteEnvironment: 1
   indicatorSet: f007-plated
   lightingMood: dusk, L2 Light2D accent over baked ramps (route 1, prototype build only)
   overridesUpgradeGlyphCentre: 1

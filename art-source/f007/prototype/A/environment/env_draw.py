@@ -386,15 +386,25 @@ def wall_side() -> Image.Image:
 
 
 def buttress() -> Image.Image:
-    """A wall buttress (28 x 60, pivot at the bottom centre): a stepped concrete leaning wedge against the wall."""
-    img = new(28, 60)
-    for i, (w, y0) in enumerate([(12, 40), (18, 24), (24, 8), (28, 0)]):
-        x0 = (28 - w) // 2
-        rect(img, x0, y0, x0 + w - 1, 59, "conc_1")
-        rect(img, x0, y0, x0 + w - 1, y0 + 1, "conc_3")
-        rect(img, x0, y0, x0, 59, "conc_2")
-        rect(img, x0 + w - 1, y0, x0 + w - 1, 59, "conc_0")
-    rect(img, 0, 57, 27, 59, "conc_0")
+    """A wall pilaster (24 x 78, pivot at the bottom centre): a vertical shaft with a lit left edge and a dark right edge, a projecting cap that stands above the wall coping (the wall is 72 high) and a wider plinth."""
+    img = new(24, 78)
+    # shaft: 16 wide, centred
+    rect(img, 4, 8, 19, 75, "conc_1")
+    rect(img, 4, 8, 5, 75, "conc_3")
+    rect(img, 18, 8, 19, 75, "conc_0")
+    rect(img, 4, 8, 4, 75, "conc_3")
+    for y in (28, 50):
+        rect(img, 6, y, 17, y, "conc_0")
+        rect(img, 6, y + 1, 17, y + 1, "conc_2")
+    # cap: a slab wider than the shaft with an ink line under it
+    rect(img, 1, 0, 22, 5, "conc_2")
+    rect(img, 1, 0, 22, 1, "conc_3")
+    rect(img, 1, 6, 22, 6, "ink_0")
+    rect(img, 1, 2, 1, 5, "conc_3")
+    rect(img, 22, 2, 22, 5, "conc_0")
+    # plinth
+    rect(img, 1, 70, 22, 77, "conc_0")
+    rect(img, 1, 70, 22, 71, "conc_2")
     return img
 
 

@@ -301,7 +301,7 @@ namespace IdleFactory.Tests.EditMode.F007
             var root = Directory.GetParent(Application.dataPath).FullName;
             var bootstrap = File.ReadAllText(Path.Combine(root, "Assets/IdleFactory/Unity/Bootstrap/CoreGameFoundationBootstrap.cs"));
             Assert.That(bootstrap, Does.Contain("EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors)"));
-            Assert.That(bootstrap, Does.Contain("lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors, profile.UsesSiteEnvironment)"));
+            Assert.That(bootstrap, Does.Contain("lookViews.Apply(profile, lookResolver.ActiveCatalog)"));
             Assert.That(bootstrap, Does.Contain("UsesPlatedIndicators"));
             Assert.That(typeof(CoreGameFoundationBootstrap).GetField("indicatorView", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic), Is.Not.Null);
         }

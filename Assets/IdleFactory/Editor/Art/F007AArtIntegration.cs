@@ -449,6 +449,7 @@ namespace IdleFactory.Editor.Art
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("environmentFamily").stringValue = LookProfile.SiteEnvironmentFamily;
+            serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
             serialized.FindProperty("lightingMood").stringValue = "dusk, L2 Light2D accent over baked ramps (route 1, prototype build only)";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

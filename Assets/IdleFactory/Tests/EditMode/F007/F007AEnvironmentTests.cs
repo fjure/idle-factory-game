@@ -50,7 +50,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(pitch.DepthSelectsOverlap, Is.True, "a pitch below the 54 px envelope must set the flag (rule 7)");
             Assert.That(pitch.MinHitPoints, Is.EqualTo(LayoutPitch.HitPointsFloor));
             Assert.That(pitch.Problems(), Is.Empty);
-            Assert.That(pitch.PitchWorld.y * SlotGridLayout.Density, Is.LessThan(LayoutPitch.BodyEnvelopeHeightPixels), "this is the denser pitch");
+            Assert.That(pitch.PitchWorld.y * SlotGridLayout.Density, Is.LessThan(LayoutPitch.F006RowPitchPixels), "this is the denser pitch");
         }
 
         [Test]
@@ -202,7 +202,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(open.CountOf(SiteElementKind.KerbBack), Is.EqualTo(1), "the open deck has its back lip");
             Assert.That(open.CountOf(SiteElementKind.GantryUpright), Is.EqualTo(0));
             Assert.That(walled.CountOf(SiteElementKind.WallBack), Is.EqualTo(1));
-            Assert.That(walled.CountOf(SiteElementKind.WallSide), Is.EqualTo(2));
+            Assert.That(walled.CountOf(SiteElementKind.WallSide), Is.EqualTo(2 * Mathf.RoundToInt(walled.Deck.height / layout.CellHeight)), "one piece per row on each side");
             Assert.That(walled.CountOf(SiteElementKind.KerbBack), Is.EqualTo(0), "the wall replaces the back lip");
             Assert.That(walled.CountOf(SiteElementKind.Buttress), Is.GreaterThan(0));
             Assert.That(walled.CountOf(SiteElementKind.GantryUpright), Is.EqualTo(0));
@@ -290,6 +290,79 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(a.Elements[i].Rect, Is.EqualTo(b.Elements[i].Rect));
                 Assert.That(a.Elements[i].Order, Is.EqualTo(b.Elements[i].Order));
             }
+        }
+
+        // ---- ownership of the site (S7, S8) and the finish tier source (S9) ------------------------------------------------------------------------
+
+        [Test]
+        public void TheAProfileOwnsTheSiteByAnExplicitFlagThatAgreesWithItsFamilyAndNoOtherLookDoes()
+        {
+            Assert.That(profile.UsesSiteEnvironment, Is.True, "the F007-A asset is pinned to own the site");
+            Assert.That(profile.EnvironmentFamily, Is.EqualTo(LookProfile.SiteEnvironmentFamily));
+            Assert.That(profile.FirstProblem(), Is.Null);
+            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-B.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset" })
+            {
+                var other = AssetDatabase.LoadAssetAtPath<LookProfile>(path);
+                Assert.That(other, Is.Not.Null, path);
+                Assert.That(other.UsesSiteEnvironment, Is.False, path);
+                Assert.That(other.EnvironmentFamily, Is.Not.EqualTo(LookProfile.SiteEnvironmentFamily), path);
+            }
+        }
+
+        [Test]
+        public void AFlagAndAFamilyThatDisagreeFailValidationClosedInBothDirections()
+        {
+            var copy = Object.Instantiate(profile);
+            try
+            {
+                var serialized = new SerializedObject(copy);
+                serialized.FindProperty("ownsSiteEnvironment").boolValue = false;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(copy.FirstProblem(), Does.Contain("disagree"), "the family says site, the flag says no");
+                serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
+                serialized.FindProperty("environmentFamily").stringValue = "f006-deck";
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(copy.FirstProblem(), Does.Contain("disagree"), "the flag says site, the family says F006");
+            }
+            finally
+            {
+                Object.DestroyImmediate(copy);
+            }
+        }
+
+        [Test]
+        public void TheAuthoredFinishTierThresholdsEqualTheDefaultsTheBootstrapUsesUntilTheSettingsAreInjected()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<FacilityFinishTierSettings>(FacilityFinishTierSettings.AssetPath);
+            Assert.That(settings, Is.Not.Null, FacilityFinishTierSettings.AssetPath);
+            Assert.That(settings.TryCreate(out var authored, out var problem), Is.True, problem);
+            var fallback = FacilityFinishTiers.Default;
+            Assert.That(authored.ThresholdCount, Is.EqualTo(fallback.ThresholdCount));
+            for (var i = 0; i < fallback.ThresholdCount; i++)
+            {
+                Assert.That(authored.ThresholdAt(i), Is.EqualTo(fallback.ThresholdAt(i)), "threshold " + i);
+            }
+        }
+
+        [Test]
+        public void TheSideWallsRunToTheCornersOnEveryRowAndTheSparesStandOutsideTheLeftWall()
+        {
+            var layout = Layout();
+            var plan = SiteEnvironmentPlan.Build(layout, 1, 0);
+            var deck = plan.Deck;
+            var rows = Mathf.RoundToInt(deck.height / layout.CellHeight);
+            var walls = plan.Elements.Where(e => e.Kind == SiteElementKind.WallSide).ToList();
+            Assert.That(walls.Count, Is.EqualTo(2 * rows), "one piece per row on each side");
+            Assert.That(walls.Min(w => w.Rect.yMin), Is.EqualTo(deck.yMin).Within(1e-4f));
+            Assert.That(walls.Max(w => w.Rect.yMax), Is.EqualTo(deck.yMax).Within(1e-4f), "to the back corner");
+            foreach (var wall in walls)
+            {
+                Assert.That(wall.Tiled, Is.False);
+                Assert.That(wall.Rect.xMax <= deck.xMin + 1e-4f || wall.Rect.xMin >= deck.xMax - 1e-4f, Is.True, "flush against the kerb, outside the deck");
+            }
+
+            var spares = plan.Elements.Single(e => e.Kind == SiteElementKind.Containers);
+            Assert.That(spares.Rect.xMax, Is.LessThan(deck.xMin), "left of the wall, away from the depot");
         }
     }
 }

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
+using IdleFactory.Run.Application;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
 using NUnit.Framework;
@@ -77,12 +78,43 @@ namespace IdleFactory.Tests.PlayMode.F007
             var siteHost = new GameObject("capture-site");
             owned.Add(siteHost);
             var site = siteHost.AddComponent<SiteEnvironmentView>();
-            site.Configure(catalog);
-            site.Bind(grid);
+            var depotHost = new GameObject("capture-depot");
+            owned.Add(depotHost);
+            var links = depotHost.AddComponent<DepotLinkView>();
+            var depositHost = new GameObject("capture-deposit");
+            owned.Add(depositHost);
+            var deposit = depositHost.AddComponent<DepositView>();
+            var indicatorHost = new GameObject("capture-indicators");
+            owned.Add(indicatorHost);
+            var indicators = indicatorHost.AddComponent<MachineIndicatorView>();
+            var views = new LookProfileWorldViews(grid, null, null, null, null, links, deposit, null, null);
+            views.UseSiteView(site);
+            views.UseIndicatorView(indicators);
+            views.Apply(profile, catalog);
             site.SetStage(stage);
             site.SetFinishTier(tier);
+            links.SetStage(stage);
+            deposit.SetStage(stage);
+            var model = new DepotLinkModel();
+            model.Refresh(layout.LocationCount, new MachineStateView[0], 0, null, 60, 100);
+            links.Present(model, 0, reduced);
+            deposit.Present(false, 0, reduced);
             grid.SetProjectedPixelsPerCell(48f);
             grid.Render(Visuals(running));
+            if (name == "a-normal-stage2")
+            {
+                var dump = new System.Text.StringBuilder();
+                foreach (var r in site.Renderers)
+                {
+                    if (r.enabled)
+                    {
+                        dump.AppendLine(r.sprite.name + " " + r.drawMode + " size=" + r.size + " bounds=" + r.bounds + " order=" + r.sortingOrder + " layer=" + r.sortingLayerName + " flip=" + r.flipX);
+                    }
+                }
+
+                dump.AppendLine("depot " + (links.DepotRenderer.enabled ? links.DepotRenderer.sprite.name + " " + links.DepotRenderer.bounds : "off") + " anchor=" + layout.DepotAnchor + " cell=" + layout.DepotCell + " deckBounds=" + layout.DeckBounds + " deposit=" + layout.DepositCell);
+                File.WriteAllText(Path.Combine(OutDir(), "site-dump.txt"), dump.ToString());
+            }
 
             var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default) { antiAliasing = 1, filterMode = FilterMode.Point };
             target.Create();

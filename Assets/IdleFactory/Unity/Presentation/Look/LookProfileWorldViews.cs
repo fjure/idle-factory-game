@@ -62,13 +62,24 @@ namespace IdleFactory.Unity.Presentation.Look
         public MachineIndicatorView IndicatorView => indicators;
 
         /// <summary>Configures every view with <paramref name="catalog"/> and binds it to the grid again. The next render shows the new art.</summary>
-        public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006);
+        public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006, false);
+
+        /// <summary>Configures every view for <paramref name="profile"/>: its cue anchors and whether it owns the site, both read from the profile (the one derivation for the bootstrap, the switch and the tests).</summary>
+        public void Apply(LookProfile profile, PresentationSpriteCatalog catalog)
+        {
+            if (profile == null)
+            {
+                throw new ArgumentNullException(nameof(profile));
+            }
+
+            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment);
+        }
 
         /// <summary>
         /// As <see cref="Apply(PresentationSpriteCatalog)"/>, and gives the optional <see cref="MachineIndicatorView"/> the cue anchors of the active look
         /// (<c>LookProfile.CueAnchors</c>, T611). Without an indicator view the anchors are unused and the F006 draw path is untouched.
         /// </summary>
-        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite = false)
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite)
         {
             if (catalog == null)
             {

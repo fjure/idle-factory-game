@@ -25,6 +25,7 @@ namespace IdleFactory.Unity.Presentation
         private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
         private int drawn;
         private bool suppressed;
+        private bool missingArtLogged;
 
         /// <summary>The plan the view currently draws, or null before a layout arrived or while the catalog has no site art.</summary>
         public SiteEnvironmentPlan Plan => plan;
@@ -45,6 +46,7 @@ namespace IdleFactory.Unity.Presentation
         {
             sprites = catalog ?? throw new ArgumentNullException(nameof(catalog));
             suppressed = false;
+            missingArtLogged = false;
             EnsureRoot();
             dirty = true;
             Refresh();
@@ -134,6 +136,13 @@ namespace IdleFactory.Unity.Presentation
             dirty = false;
             if (!HasArt)
             {
+                // Look-profile rule 3: a look that owns the site and lacks its floor or ground art is an error, logged once, never another look's art.
+                if (!missingArtLogged)
+                {
+                    missingArtLogged = true;
+                    Debug.LogError("world.site.art.missing: the active look owns the site environment but its catalog has no " + SiteEnvironmentPlan.FloorKey + " or " + SiteEnvironmentPlan.Ground.Key + ".");
+                }
+
                 plan = null;
                 HideFrom(0);
                 return;

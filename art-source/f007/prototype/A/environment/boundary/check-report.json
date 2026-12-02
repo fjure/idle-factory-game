@@ -24,9 +24,9 @@
       "passed": true,
       "sprites": {
         "f007-a-env-buttress": {
-          "meanY": 0.1623,
+          "meanY": 0.1774,
           "passed": true,
-          "shareAtOrAbove0.028": 1.0
+          "shareAtOrAbove0.028": 0.9834
         },
         "f007-a-env-gantry-lamp": {
           "meanY": 0.3766,

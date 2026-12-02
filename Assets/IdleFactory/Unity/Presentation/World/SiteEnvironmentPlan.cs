@@ -120,7 +120,7 @@ namespace IdleFactory.Unity.Presentation
         public const int GroundFrontCells = 6;
 
         /// <summary>The rows between the back of the deck and the horizon (the ground ends there, the silhouette stands on it).</summary>
-        public const int HorizonRows = 3;
+        public const int HorizonRows = 1;
 
         public const string FloorKey = "F007-A-ENV-FLOOR";
 
@@ -146,8 +146,8 @@ namespace IdleFactory.Unity.Presentation
         public static readonly SiteArt WallSide = new SiteArt(SiteElementKind.WallSide, "F007-A-ENV-WALL-SIDE", 20, 92, 0.5f, 0.5f,
             "The yard wall on a side of the site", "No: boundary, ends at the corners");
 
-        public static readonly SiteArt Buttress = new SiteArt(SiteElementKind.Buttress, "F007-A-ENV-BUTTRESS", 28, 60, 0.5f, 0f,
-            "Braces the yard wall", "No: part of the wall");
+        public static readonly SiteArt Buttress = new SiteArt(SiteElementKind.Buttress, "F007-A-ENV-BUTTRESS", 24, 78, 0.5f, 0f,
+            "Braces the yard wall (a pilaster that rises above the coping)", "No: part of the wall");
 
         public static readonly SiteArt Conduit = new SiteArt(SiteElementKind.Conduit, "F007-A-ENV-CONDUIT", 140, 40, 0.5f, 0.5f,
             "Carries site utilities along the yard wall", "No: wall-mounted, never meets two machines");
@@ -174,7 +174,7 @@ namespace IdleFactory.Unity.Presentation
             "Spans between the uprights", "No: frame structure, no run touches a machine");
 
         public static readonly SiteArt GantryLamp = new SiteArt(SiteElementKind.GantryLamp, "F007-A-ENV-GANTRY-LAMP", 24, 28, 0.5f, 1f,
-            "Lights the yard for the evening shift (baked ramp, no light source)", "No: a lamp is not a run");
+            "Lights the back of the yard and the wall from above the wall (baked ramp, no light source)", "No: a lamp is not a run");
 
         /// <summary>Every art of the site, in a stable order (the catalog keys the A profile must carry).</summary>
         public static readonly IReadOnlyList<SiteArt> AllArt = new[]
@@ -350,15 +350,22 @@ namespace IdleFactory.Unity.Presentation
             else
             {
                 Add(WallBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, WallBack.Height), true, false, DeckLayer, OrderWall);
-                Add(WallSide, new Rect(deckRect.xMin - WallSide.Width, deckRect.yMin, WallSide.Width, deckRect.height), true, false, DeckLayer, OrderWall);
-                Add(WallSide, new Rect(deckRect.xMax, deckRect.yMin, WallSide.Width, deckRect.height), true, true, DeckLayer, OrderWall);
+                // One wall piece per lattice row (a thin tiled run of the 20 px side wall rendered as a sliver in the engine), flush on the kerb and running to the corners.
+                for (var row = 0; row < rows; row++)
+                {
+                    var y = deckRect.yMin + row * ch;
+                    Add(WallSide, new Rect(deckRect.xMin - WallSide.Width, y, WallSide.Width, ch), false, false, DeckLayer, OrderWall);
+                    Add(WallSide, new Rect(deckRect.xMax, y, WallSide.Width, ch), false, true, DeckLayer, OrderWall);
+                }
+
                 Add(Conduit, new Rect(deckRect.xMin, deckRect.yMax + 28 * u, deckRect.width, Conduit.Height), true, false, DeckLayer, OrderConduit);
                 Add(Walkway, new Rect(deckRect.xMin, deckRect.yMax + 4 * u, deckRect.width, Walkway.Height), true, false, DeckLayer, OrderWalkway);
                 AddButtresses(deckRect, cw);
             }
 
             AddTank(deckRect, cw);
-            Add(Containers, new Rect(deckRect.xMax + 1.5f - Containers.Width * 0.5f, deckRect.yMin + ch, Containers.Width, Containers.Height), false, false, DeckLayer, OrderContainers);
+            // The spares stand outside the left wall on the ground, away from the depot (right) and clear of the vein (a left margin cell on a back row).
+            Add(Containers, new Rect(deckRect.xMin - WallSide.Width - 0.4f - Containers.Width, deckRect.yMin + ch, Containers.Width, Containers.Height), false, false, DeckLayer, OrderContainers);
 
             if (Stage >= 2)
             {

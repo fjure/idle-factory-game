@@ -113,13 +113,16 @@ namespace IdleFactory.Unity.Presentation
         public bool DepthSelectsOverlap { get; }
 
         /// <summary>
+        /// The row pitch in art px (54, the F006 pitch height) that the layout-owned body envelope is sized for: a pitch below it makes the envelopes of neighbouring rows overlap. This is the F006 pitch,
+        /// not a measured envelope of any art; the envelope itself is <see cref="FactoryWorldLayout.MachineRectOf"/>.
+        /// </summary>
+        public const float F006RowPitchPixels = SlotGridLayout.PitchYPixels;
+
+        /// <summary>
         /// The least pitch height in art px a flagged pitch may have: twice the reach of a body envelope below the plate centre (the pivot sits 15 px above the plate bottom
         /// and the plate centre 2.5 px above the pivot, so 17.5 px), which keeps the envelope of every location within the three rows that
         /// <see cref="FactoryWorldLayout.TryHitByDepth"/> inspects. At the F007 dense pitch of 46 px the bound holds with room to spare.
         /// </summary>
-        /// <summary>The body envelope height in art px that a layout-owned machine occupies (the F006 pitch height, 54 px): a smaller pitch height overlaps neighbouring rows.</summary>
-        public const float BodyEnvelopeHeightPixels = SlotGridLayout.PitchYPixels;
-
         public const float DepthMinPitchHeightPixels = 2f * (SlotGridLayout.PivotAbovePlateBottomPixels + SlotGridLayout.PlateCentreAbovePivot * SlotGridLayout.Density);
 
         /// <summary>The lattice cell size in world units (cells of one unit; 24 F006 art pixels).</summary>
@@ -189,10 +192,11 @@ namespace IdleFactory.Unity.Presentation
                 problems.Add("groupRule must be empty or '" + BaysRule + "'.");
             }
 
-            // T619 (look-profile rule 7, carry-over D1): a pitch below the 54 px body envelope makes neighbouring rows overlap, so it must say that depth decides the tap.
-            if (!DepthSelectsOverlap && PitchWorld.y * SlotGridLayout.Density < BodyEnvelopeHeightPixels - 1e-3f)
+            // T619 (look-profile rule 7, carry-over D1): a pitch below the 54 px row pitch makes neighbouring rows overlap, so it must say that depth decides the tap. There is no symmetric width rule here:
+            // a pitch narrower than the plate is already refused by the layout (the footprints overlap) and by the 44 pt hit-width rule, and an unflagged 45 px wide cell is a legal hit-width test case.
+            if (!DepthSelectsOverlap && PitchWorld.y * SlotGridLayout.Density < F006RowPitchPixels - 1e-3f)
             {
-                problems.Add("a pitch height below the " + BodyEnvelopeHeightPixels + " px body envelope needs depthSelectsOverlap: the envelopes of neighbouring rows overlap.");
+                problems.Add("a pitch height below the " + F006RowPitchPixels + " px body envelope needs depthSelectsOverlap: the envelopes of neighbouring rows overlap.");
             }
 
             if (DepthSelectsOverlap)

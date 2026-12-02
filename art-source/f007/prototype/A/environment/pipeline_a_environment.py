@@ -41,7 +41,7 @@ INFRA_PURPOSES = {
     "F007-A-ENV-KERB-BACK": ("1", "Marks the back edge of the deck while no wall stands", "runs along the boundary only"),
     "F007-A-ENV-WALL-BACK": ("4", "The yard wall that bounds the site", "boundary, ends at the corners"),
     "F007-A-ENV-WALL-SIDE": ("4", "The yard wall on a side of the site", "boundary, ends at the corners"),
-    "F007-A-ENV-BUTTRESS": ("4", "Braces the yard wall", "part of the wall"),
+    "F007-A-ENV-BUTTRESS": ("4", "Braces the yard wall (a pilaster that rises above the coping)", "part of the wall"),
     "F007-A-ENV-CONDUIT": ("3", "Carries site utilities along the yard wall", "wall-mounted, never meets two machines"),
     "F007-A-ENV-WALKWAY": ("6", "Gives the crew access along the yard wall", "mounted on the wall"),
     "F007-A-ENV-TANK": ("5", "Stores process water for the whole site", "stands on ground at the boundary, ends at ground"),
@@ -50,7 +50,7 @@ INFRA_PURPOSES = {
     "F007-A-ENV-CONTAINERS": ("12", "Stores site spares", "sits on the ground at the boundary"),
     "F007-A-ENV-GANTRY-UPRIGHT": ("9", "Carries the overhead frame above the yard", "frame structure on the boundary ground"),
     "F007-A-ENV-GANTRY-TRUSS": ("9", "Spans between the uprights", "frame structure, no run touches a machine"),
-    "F007-A-ENV-GANTRY-LAMP": ("10", "Lights the yard for the evening shift (baked ramp, no light source)", "a lamp is not a run"),
+    "F007-A-ENV-GANTRY-LAMP": ("10", "Lights the back of the yard and the wall from above the wall (baked ramp, no light source)", "a lamp is not a run"),
 }
 
 
