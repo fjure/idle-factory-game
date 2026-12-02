@@ -1,0 +1,41 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md",
+    "version": "C-brief draft with the owner answers of 2026-11-29 (checkpoint 1) and 2026-11-30 (T643)"
+  },
+  "assetId": "f007-c-miner-s1",
+  "blobMargin": 0.35,
+  "builder": "art-source/f007/prototype/C/machines/c_machines_build.py",
+  "finishTier": 0,
+  "generatedTextures": [],
+  "key": "F007-C-MACHINE-MINER-S1",
+  "limits": {
+    "maxMaterials": 1,
+    "maxPrimitives": 3,
+    "maxTriangles": 3000,
+    "maxVariants": 2
+  },
+  "lods": 1,
+  "look": "F007-C",
+  "machine": "miner-s1",
+  "machineDefinitionId": "miner",
+  "pipeline": "v2-prototype",
+  "requiredNodes": [
+    "Body",
+    "LampWork",
+    "IndicatorAnchor",
+    "Carriage",
+    "Spinner",
+    "RailStart",
+    "RailEnd",
+    "SpinnerPivot"
+  ],
+  "shadowCaster": false,
+  "stage": 1,
+  "textureFormat": {
+    "android": "ASTC_6x6 (the Miner's albedo swatches), ASTC_4x4 (its emissive mask), uncompressed RGBA32 (its ramp, 4 x 5); ASTC_6x6 blob",
+    "windows": "BC7 (the Miner's albedo swatches and emissive mask), uncompressed RGBA32 (its ramp, 4 x 5); BC7 blob"
+  },
+  "variants": 2
+}

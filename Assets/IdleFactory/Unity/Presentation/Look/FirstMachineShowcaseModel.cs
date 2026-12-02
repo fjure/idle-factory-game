@@ -230,7 +230,7 @@ namespace IdleFactory.Unity.Presentation.Look
                 return Invalid(directionId, profile, null, problem.StartsWith(LookProfile.RendererMissingCode, StringComparison.Ordinal) ? problem : LookProfileResolver.InvalidProfileCode + ": " + profile.Id + ": " + problem);
             }
 
-            var prefab = profile.MeshSet[0];
+            var prefab = profile.MeshPrefabFor(MeshMachineCatalog.MinerKey);
             if (prefab == null)
             {
                 return Invalid(directionId, profile, null, LookProfileResolver.InvalidProfileCode + ": " + profile.Id + ": the mesh set has no Miner prefab");
@@ -381,9 +381,9 @@ namespace IdleFactory.Unity.Presentation.Look
         /// numbers, and the clay frame flag.
         /// </summary>
         public static string MeshInfoText(string directionId, string profileId, int pixelsPerUnit, int scale, int fitScale, MachineVisualState state, bool reducedMotion,
-            float carriageS, float spinDegrees, float lampLevel, int realLights, bool clay)
+            float carriageS, float spinDegrees, float lampLevel, int realLights, bool clay, string machineLabel = null)
         {
-            return directionId + " " + profileId + ", " + pixelsPerUnit + " ppu, Universal renderer" + (clay ? ", CLAY" : string.Empty) + "\n"
+            return directionId + " " + profileId + (machineLabel != null ? " " + machineLabel : string.Empty) + ", " + pixelsPerUnit + " ppu, Universal renderer" + (clay ? ", CLAY" : string.Empty) + "\n"
                 + "Scale " + scale + "x (fit " + fitScale + "x), " + StateLabel(state) + "\n"
                 + "Rail " + carriageS.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " spin " + Mathf.RoundToInt(spinDegrees) + ", lamp "
                 + lampLevel.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " (" + realLights + " light), motion " + (reducedMotion ? "reduced" : "on");

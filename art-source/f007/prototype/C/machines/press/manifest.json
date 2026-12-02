@@ -1,0 +1,137 @@
+{
+  "assetId": "f007-c-press",
+  "blobPx": [
+    126,
+    42
+  ],
+  "boundsMax": [
+    0.955,
+    2.07,
+    0.53
+  ],
+  "boundsMin": [
+    -0.955,
+    0,
+    -0.53
+  ],
+  "files": [
+    {
+      "file": "f007-c-press.fbx",
+      "sha256": "3f210612baffc9a0a25044de6307c5a2bc0576c1c3a499ca0a48e7d6e13c58b1"
+    },
+    {
+      "file": "f007-c-press.glb",
+      "sha256": "a17229e83916f79794957a00daea25ca77b1ded00c9e655a3df72d7202506f8c"
+    },
+    {
+      "file": "f007-c-press.nodes.json",
+      "sha256": "2b0719f88601eacdb1df2eebb1140fbe9d34510290e00bdd7ed24ee0024167eb"
+    },
+    {
+      "file": "f007-c-press.blob.png",
+      "sha256": "d0d8b6daeb79385fe1367afd1c86b0435bd7ffc41d7c091cd38a0e5d37f209c1"
+    },
+    {
+      "file": "f007-c-press.mesh-sidecar.json",
+      "sha256": "0b5647bda2f23ed0fc8bc0295388db6c8576fab63b2167ba687b50dfde24bfc7"
+    }
+  ],
+  "finishTier": 0,
+  "indicatorAnchor": [
+    0.9279999732971191,
+    -0.3799999952316284,
+    0.4000000059604645
+  ],
+  "key": "F003-MACHINE-PRESS",
+  "lampAnchor": [
+    0.7949999570846558,
+    -0.4649999737739563,
+    0.8999999761581421
+  ],
+  "look": "F007-C",
+  "machineDefinitionId": "press",
+  "machineId": "press",
+  "materials": 1,
+  "motion": {
+    "profile": "press",
+    "sMax": 1.0,
+    "sMin": 0.0,
+    "sRest": 0.0,
+    "spinPeriodDegrees": 90.0,
+    "spinRidesCarriage": false
+  },
+  "nodes": {
+    "IndicatorAnchor": [
+      0.9279999732971191,
+      -0.3799999952316284,
+      0.4000000059604645
+    ],
+    "LampWork": [
+      0.7949999570846558,
+      -0.4649999737739563,
+      0.8999999761581421
+    ],
+    "RailEnd": [
+      -0.055000025779008865,
+      -0.18000000715255737,
+      0.6800000071525574
+    ],
+    "RailStart": [
+      -0.055000025779008865,
+      -0.18000000715255737,
+      1.100000023841858
+    ],
+    "SpinnerAxis": [
+      -0.2250000238418579,
+      0.1900000125169754,
+      1.2999999523162842
+    ],
+    "SpinnerPivot": [
+      -0.7250000238418579,
+      0.1900000125169754,
+      1.2999999523162842
+    ]
+  },
+  "pipeline": "v2-prototype",
+  "provenanceRef": "provenance.json",
+  "rail": {
+    "end": [
+      -0.055000025779008865,
+      -0.18000000715255737,
+      0.6800000071525574
+    ],
+    "length": 0.42000002466496894,
+    "sMax": 1.0,
+    "sMin": 0.0,
+    "sRest": 0.0,
+    "start": [
+      -0.055000025779008865,
+      -0.18000000715255737,
+      1.100000023841858
+    ]
+  },
+  "route": "mesh-export",
+  "shadowCaster": false,
+  "sharedTextures": [
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.emissive.png",
+      "sha256": "913bb42c1025870a91310a0d21af618826add6a493dda57208713ac4e2e8906b"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-ramp.png",
+      "sha256": "af89d9e2c6b80769f61e3b985b109ae236e4ecdacd22009d136ba08df5756a77"
+    }
+  ],
+  "stage": 0,
+  "triangles": 768,
+  "unitsPerWorldUnit": 1.0,
+  "upgradeGlyphAnchorF006Px": [
+    14,
+    3
+  ],
+  "variants": 2
+}

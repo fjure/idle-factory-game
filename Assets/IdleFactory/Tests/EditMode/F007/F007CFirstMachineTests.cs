@@ -73,7 +73,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(AssetDatabase.GetAssetPath(profile.WorldRendererAsset), Is.EqualTo(F007CArtIntegration.DevPipelinePath), "the dev-only second URP asset (rule 9)");
             Assert.That(profile.UsesPlatedIndicators, Is.True);
             Assert.That(profile.DrawsMeshes, Is.True);
-            Assert.That(profile.MeshSet, Has.Length.EqualTo(1));
+            Assert.That(profile.MeshSet, Has.Length.EqualTo(10), "T627: the ten mesh machines, the Miner first");
             Assert.That(AssetDatabase.GetAssetPath(profile.MeshSet[0]), Is.EqualTo(F007CArtIntegration.PrefabPath));
             Assert.That(profile.FirstProblem(), Is.Null);
             Assert.That(profile.RendererProblem(), Is.Null);

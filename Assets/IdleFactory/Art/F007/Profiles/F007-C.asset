@@ -113,6 +113,36 @@ MonoBehaviour:
       canvasLayer: 0
   meshSet:
   - {fileID: 5855137922190085747, guid: 3febd7ca9c2b0bd458b8c40cd60ddc71, type: 3}
+  - {fileID: 2703168168346734857, guid: b2d89d12cf738b24da7e84eeec13b89f, type: 3}
+  - {fileID: 6359419172998893948, guid: 219c0958539013f41a6ccd3c2e21e71c, type: 3}
+  - {fileID: 6460824801178624754, guid: a7e43f503c3488b48b6aa36e4f668cdc, type: 3}
+  - {fileID: 7336873344863126651, guid: ee313cbbd42162348bc6acd59214ef7a, type: 3}
+  - {fileID: 5810688898117827189, guid: 5dec83c5b59e989459ea2a7e653d26de, type: 3}
+  - {fileID: 5886037658542873755, guid: 15ac091546207b44da0a61bba796cc9b, type: 3}
+  - {fileID: 7265403543966286779, guid: 3e5728723f894fe429263ae7165a6d59, type: 3}
+  - {fileID: 3622400259786977381, guid: 776c4392dfb009241803474066a4a2b0, type: 3}
+  - {fileID: 6883507803638099836, guid: 4409337034ab6324a84f2157f0c75d0f, type: 3}
+  meshMachines:
+  - key: F003-MACHINE-MINER
+    prefab: {fileID: 5855137922190085747, guid: 3febd7ca9c2b0bd458b8c40cd60ddc71, type: 3}
+  - key: F007-C-MACHINE-MINER-S1
+    prefab: {fileID: 2703168168346734857, guid: b2d89d12cf738b24da7e84eeec13b89f, type: 3}
+  - key: F007-C-MACHINE-MINER-T1
+    prefab: {fileID: 6359419172998893948, guid: 219c0958539013f41a6ccd3c2e21e71c, type: 3}
+  - key: F003-MACHINE-SMELTER
+    prefab: {fileID: 6460824801178624754, guid: a7e43f503c3488b48b6aa36e4f668cdc, type: 3}
+  - key: F003-MACHINE-PRESS
+    prefab: {fileID: 7336873344863126651, guid: ee313cbbd42162348bc6acd59214ef7a, type: 3}
+  - key: F003-MACHINE-ASSEMBLER
+    prefab: {fileID: 5810688898117827189, guid: 5dec83c5b59e989459ea2a7e653d26de, type: 3}
+  - key: F007-C-DEPOT-EMPTY
+    prefab: {fileID: 5886037658542873755, guid: 15ac091546207b44da0a61bba796cc9b, type: 3}
+  - key: F007-C-DEPOT-LOW
+    prefab: {fileID: 7265403543966286779, guid: 3e5728723f894fe429263ae7165a6d59, type: 3}
+  - key: F007-C-DEPOT-HIGH
+    prefab: {fileID: 3622400259786977381, guid: 776c4392dfb009241803474066a4a2b0, type: 3}
+  - key: F007-C-DEPOT-FULL
+    prefab: {fileID: 6883507803638099836, guid: 4409337034ab6324a84f2157f0c75d0f, type: 3}
   worldRenderer: 1
   worldRendererAsset: {fileID: 11400000, guid: 14ec025bc7a26f04cbf43ed315d5f8d9, type: 2}
   sortOrders:
@@ -142,3 +172,5 @@ MonoBehaviour:
   environmentFamily: f007-c-floor
   indicatorSet: f007-plated
   lightingMood: cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)
+  overridesUpgradeGlyphCentre: 1
+  upgradeGlyphCentrePixels: {x: 14, y: 3}

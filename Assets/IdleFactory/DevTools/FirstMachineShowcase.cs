@@ -94,6 +94,7 @@ namespace IdleFactory.DevTools
         private GameObject meshRig;
         private Light keyLight;
         private bool meshLookActive;
+        private string meshKey = MeshMachineCatalog.MinerKey;
         private bool clayOn;
         private float emissiveLevel = 1f;
         private C1WholeWorldFixture fixture;
@@ -528,6 +529,8 @@ namespace IdleFactory.DevTools
             {
                 machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             }
+
+            AdvanceMesh();
         }
 
         public void ToggleUpgradeGlyph()
@@ -594,9 +597,42 @@ namespace IdleFactory.DevTools
         {
             if (meshLookActive && meshView != null && meshView.IsConfigured)
             {
-                meshView.Advance(lastMilliseconds, reducedMotion);
+                // T627 (checkpoint-2 finding 2): the mesh holds its rest pose, as the layered view does, when reduced motion is on or the machine is not running.
+                meshView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             }
         }
+
+        /// <summary>The content key of the C machine drawn now (the Miner until another is shown).</summary>
+        public string MeshMachineKey => meshKey;
+
+        /// <summary>
+        /// Draws another mesh machine of direction C (T627: Smelter, Press, Assembler, Miner stage 1 and tier 1, the Depot in one fill state) in place of the Miner, from the profile's own binding of the key.
+        /// The state, the upgrade glyph, reduced motion and the clay frame stay. Returns false (nothing changes) outside the one-machine look of C or for a key that the profile does not bind.
+        /// </summary>
+        public bool ShowMeshMachine(string key)
+        {
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || !entry.IsMesh || fixtureActive || MeshMachineCatalog.For(key) == null || entry.Profile.MeshPrefabFor(key) == null)
+            {
+                return false;
+            }
+
+            var previous = meshKey;
+            meshKey = key;
+            SelectDirection(directionIndex);
+            if (meshKey == key && meshView != null && meshView.IsConfigured)
+            {
+                return true;
+            }
+
+            // the configure failed: the key goes back to the one that was drawn, and that machine is drawn again
+            meshKey = previous;
+            SelectDirection(directionIndex);
+            return false;
+        }
+
+        /// <summary>Shows the next mesh machine of the cycle (the Miner, its stage and tier, Smelter, Press, Assembler, the four Depot states); the info block of direction C is the button for it on the device.</summary>
+        public bool CycleMeshMachine() => ShowMeshMachine(MeshMachineCatalog.Next(meshKey).Key);
 
         private void Update()
         {
@@ -638,9 +674,10 @@ namespace IdleFactory.DevTools
             meshLookActive = true;
             EnsureMeshRig();
             machineView.Configure(null, null, null, null);
-            if (!meshView.Configure(entry.MeshPrefab, profile.SortOrders, profile.MeshDepth, clayMaterial))
+            var meshPrefab = meshKey == MeshMachineCatalog.MinerKey ? entry.MeshPrefab : profile.MeshPrefabFor(meshKey);
+            if (meshPrefab == null || !meshView.Configure(meshPrefab, profile.SortOrders, profile.MeshDepth, clayMaterial, MeshMachineCatalog.For(meshKey)))
             {
-                viewProblem = "Direction " + entry.DirectionId + ": mesh view failed: " + meshView.Problem;
+                viewProblem = "Direction " + entry.DirectionId + ": mesh view failed: " + (meshPrefab == null ? "no mesh prefab for " + meshKey : meshView.Problem);
                 LeaveMeshLook();
                 plateRenderer.enabled = false;
                 SetIndicator(null);
@@ -1150,6 +1187,10 @@ namespace IdleFactory.DevTools
 
             RefreshInfo(ppp);
             GUI.Box(rects.Info, infoText, infoStyle);
+            if (meshLookActive && !fixtureActive && GUI.Button(rects.Info, GUIContent.none, GUIStyle.none))
+            {
+                CycleMeshMachine();
+            }
 
             var previousBackground = GUI.backgroundColor;
             for (var i = 0; i < rects.Directions.Length; i++)
@@ -1161,6 +1202,7 @@ namespace IdleFactory.DevTools
                 var label = FirstMachineShowcaseModel.DirectionLabel(id, selected, available);
                 if (GUI.Button(rects.Directions[i], label, selected ? selectedStyle : buttonStyle))
                 {
+                    meshKey = MeshMachineCatalog.MinerKey;
                     SelectDirection(i);
                 }
             }
@@ -1236,16 +1278,16 @@ namespace IdleFactory.DevTools
 
             if (entry != null && entry.IsReady && entry.IsMesh && meshLookActive && meshView.IsConfigured)
             {
-                var meshKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
+                var poseKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
                     + lampPool.ActiveCount * 1000000000;
-                if (meshKey == infoFrameKey)
+                if (poseKey == infoFrameKey)
                 {
                     return;
                 }
 
-                infoFrameKey = meshKey;
+                infoFrameKey = poseKey;
                 infoText = FirstMachineShowcaseModel.MeshInfoText(entry.DirectionId, entry.Profile.Id, entry.Profile.PixelsPerUnit, scale, fitScale, machineState, reducedMotion,
-                    meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn);
+                    meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn, meshView.Spec.Label);
                 return;
             }
 
