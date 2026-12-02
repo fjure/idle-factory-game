@@ -1,0 +1,75 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-b-miner-s1-base",
+      "canvas": [
+        448,
+        300
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-miner-s1.base.png",
+          "sha256": "8ebe4ea2d5617a1b960c666b17d8c5fe71fa8d6c3571b1f41705a92f85220d3f"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        336.667,
+        80.0
+      ],
+      "key": "F007-B-MACHINE-MINER-S1",
+      "layer": "base",
+      "look": "F007-B",
+      "machineDefinitionId": "miner",
+      "markerKeepOut": [
+        142.0,
+        -34.66,
+        264.66,
+        24.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.513393,
+        0.52
+      ],
+      "pivotPx": [
+        230.0,
+        144.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 1,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        187.333,
+        186.667
+      ]
+    }
+  ],
+  "family": "f007-b-miner-s1",
+  "look": "F007-B",
+  "memoryBudget": {
+    "bytes": 16777216,
+    "bytesDecimal": 16000000,
+    "source": "owner answer OQ-1, checkpoint 1 (2026-11-29)"
+  },
+  "pipeline": "v2-prototype",
+  "route": "render-hd",
+  "schemaVersion": 1,
+  "textureMemory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 79645,
+      "bytesNoMips": 59734,
+      "bytesOneMipLevel": 74667,
+      "setPassMaterials": 1
+    }
+  }
+}

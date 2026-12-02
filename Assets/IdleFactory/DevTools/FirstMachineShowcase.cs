@@ -402,6 +402,79 @@ namespace IdleFactory.DevTools
             return true;
         }
 
+        private GameObject ppu192Object;
+        private Vector3 ppu192RestoreOrigin;
+        private Rect ppu192RestoreBounds;
+
+        /// <summary>True while the one-machine 192 px test is on screen (see <see cref="ToggleMinerPpu192SideBySide"/>).</summary>
+        public bool Ppu192SideBySideShown => ppu192Object != null;
+
+        /// <summary>The key of the 192 px Miner base of direction B (dev only).</summary>
+        public const string Ppu192Key = "F007-B-MACHINE-MINER-PPU192";
+
+        /// <summary>
+        /// T622 (brief B section 14, dev only): shows the B Miner base at 128 px per unit (left) and at 192 px per unit (right, drawn at 2/3 scale of its 128 PPU import, which is 192 PPU) side by side at
+        /// the same world size, for the owner-run Pixel session. Returns the new state (true = shown). It needs the B direction and the 192 px sprite in its catalog (the prototype profile only, never
+        /// a release build) and does nothing else: a second call restores the single machine.
+        /// </summary>
+        public bool ToggleMinerPpu192SideBySide()
+        {
+            if (ppu192Object != null)
+            {
+                Destroy(ppu192Object);
+                ppu192Object = null;
+                var restored = SelectedEntry;
+                machineView.transform.position = ppu192RestoreOrigin;
+                machineView.Configure(restored.Catalog, restored.Layout, additiveMaterial, multiplyMaterial);
+                contentBounds = ppu192RestoreBounds;
+                infoFrameKey = -1;
+                machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+                FitToScreen();
+                return false;
+            }
+
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || entry.IsMesh || entry.DirectionId != "B" || !entry.Catalog.TryGetEntry(Ppu192Key, out _) || !entry.Catalog.TryGetEntry("F003-MACHINE-MINER", out _))
+            {
+                return false;
+            }
+
+            ppu192RestoreOrigin = machineView.transform.position;
+            ppu192RestoreBounds = contentBounds;
+            const float HalfGap = 1.9f;
+            machineView.transform.position = ppu192RestoreOrigin + new Vector3(-HalfGap, 0f, 0f);
+            if (!machineView.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-128", "F003-MACHINE-MINER"), additiveMaterial, multiplyMaterial))
+            {
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                machineView.transform.position = ppu192RestoreOrigin;
+                return false;
+            }
+
+            ppu192Object = new GameObject("ppu192-miner");
+            ppu192Object.transform.SetParent(machineView.transform.parent, false);
+            ppu192Object.transform.position = ppu192RestoreOrigin + new Vector3(HalfGap, 0f, 0f);
+            ppu192Object.transform.localScale = new Vector3(128f / 192f, 128f / 192f, 1f);
+            var second = ppu192Object.AddComponent<LayeredMachineView>();
+            second.SetSorting(SortingLayer.NameToID("Default"), MachineOrder);
+            if (!second.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-192", Ppu192Key), additiveMaterial, multiplyMaterial))
+            {
+                Destroy(ppu192Object);
+                ppu192Object = null;
+                machineView.transform.position = ppu192RestoreOrigin;
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                return false;
+            }
+
+            var left = machineView.WorldBounds;
+            var right = second.WorldBounds;
+            var min = Vector2.Min(Vector2.Min(left.min, right.min), contentBounds.min);
+            var max = Vector2.Max(Vector2.Max(left.max, right.max), contentBounds.max);
+            contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            infoFrameKey = -1;
+            FitToScreen();
+            return true;
+        }
+
         /// <summary>The next of the six machine states (Running, Waiting, Missing input, Storage full, Paused, Inactive); the indicator follows.</summary>
         public void CycleState()
         {

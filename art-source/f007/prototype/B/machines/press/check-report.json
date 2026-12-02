@@ -1,0 +1,336 @@
+{
+  "assets": {
+    "f007-b-press": [
+      {
+        "details": {
+          "badFrames": [],
+          "expected": [
+            434,
+            342
+          ]
+        },
+        "name": "canvas",
+        "passed": true
+      },
+      {
+        "details": {
+          "actual": 14,
+          "expected": 14
+        },
+        "name": "frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "canvas": [
+            434,
+            342
+          ],
+          "pivotPx": [
+            160.0002,
+            124.0
+          ]
+        },
+        "name": "pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "alphaTolerance": 2,
+          "canvas": [
+            434,
+            342
+          ],
+          "emissiveOutsideBeauty": 0,
+          "overlayOffset": [
+            216,
+            63
+          ],
+          "problems": []
+        },
+        "name": "layer_alignment",
+        "passed": true
+      },
+      {
+        "details": {
+          "hits": [],
+          "key": [
+            255,
+            0,
+            255
+          ]
+        },
+        "name": "key_colour_absent",
+        "passed": true
+      },
+      {
+        "details": {
+          "fps": 8,
+          "limit": 3,
+          "maxFlashesPerSecond": 0,
+          "transitions": [
+            0.000414,
+            0.000947,
+            0.002393,
+            0.000293,
+            0.00039,
+            0.001321,
+            0.002334,
+            0.002845,
+            0.002711,
+            0.002889,
+            0.001812,
+            0.000394,
+            0.000246,
+            0.000233
+          ]
+        },
+        "name": "flash",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "boxPx": [
+            72,
+            39,
+            195,
+            98
+          ]
+        },
+        "name": "marker_keepout",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchors": {
+            "indicator": [
+              266.67,
+              154.0
+            ],
+            "upgrade": [
+              117.33,
+              260.67
+            ]
+          },
+          "bad": []
+        },
+        "name": "indicator_anchor",
+        "passed": true
+      },
+      {
+        "details": {
+          "gateVerdict": false,
+          "need": 3.0,
+          "note": "informational for the T622 families; the share of ring pixels with 3:1 is reported, see knownGaps",
+          "perFillShareOk": {
+            "cue_alert": 0.9599,
+            "cue_dim": 0.9608,
+            "cue_info": 1.0,
+            "cue_neutral": 1.0,
+            "cue_ok": 1.0,
+            "cue_warn": 1.0
+          },
+          "worstBest": 2.287,
+          "worstShareOk": 0.9599
+        },
+        "name": "indicator_contrast_info",
+        "passed": true
+      },
+      {
+        "details": {
+          "baseShare": 0.00867,
+          "level": 250,
+          "limit": 0.02,
+          "worstShare": 0.00872
+        },
+        "name": "highlight_clip",
+        "passed": true
+      },
+      {
+        "details": {
+          "bandPx": 2,
+          "hullSeamMeanLum": 0.2164,
+          "hullSeamPixels": 595,
+          "need": 1.5,
+          "plateSeamMeanLum": 0.4488,
+          "plateSeamPixels": 663,
+          "ratio": 1.872,
+          "scale": 0.43,
+          "thumbnail": [
+            187,
+            147
+          ]
+        },
+        "name": "seam_separation",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchorPx": [
+            117.33,
+            260.67
+          ],
+          "boxPx": [
+            48,
+            191,
+            186,
+            330
+          ],
+          "centreOnBody": true,
+          "disjointFromIndicator": true,
+          "glyphCentreF006Px": [
+            -8,
+            -8
+          ],
+          "overlayPixelsUnderPlateWorst": 0
+        },
+        "name": "upgrade_glyph_body",
+        "passed": true
+      },
+      {
+        "details": {
+          "budgetBytes": 16777216,
+          "bytes": 185318,
+          "maxSetPassMaterials": 3,
+          "rows": [
+            {
+              "bytes": 65968,
+              "name": "base"
+            },
+            {
+              "bytes": 45136,
+              "name": "overlay"
+            },
+            {
+              "bytes": 37107,
+              "name": "emissive"
+            },
+            {
+              "bytes": 37107,
+              "name": "shadow"
+            }
+          ],
+          "setPassMaterials": [
+            "body",
+            "emissive-additive",
+            "shadow-multiply"
+          ]
+        },
+        "name": "texture_memory",
+        "passed": true
+      },
+      {
+        "details": {
+          "layersCompared": 5,
+          "pixelShareMin": 1.0,
+          "secondRun": "one thread, same script, same rig, same seed; base, emissive, shadow and overlay frames [0, 7]",
+          "ssimMin": 1.0,
+          "tolerance": {
+            "deltaE": 2.0,
+            "share": 0.99,
+            "ssim": 0.995
+          },
+          "worstDeltaE": 0.0
+        },
+        "name": "reproducibility",
+        "passed": true
+      },
+      {
+        "details": {
+          "coveredPixels": 45095,
+          "deltaEMax": 2.0,
+          "pixelShare": 0.99969,
+          "pixelShareMin": 0.99,
+          "worstDeltaE": 3.2774
+        },
+        "name": "noise",
+        "passed": true
+      },
+      {
+        "details": {
+          "generatedInputs": 0,
+          "note": "no generative model, prompt or reference image is used (ComfyUI is not approved)"
+        },
+        "name": "prompt_lint",
+        "passed": true
+      },
+      {
+        "details": {
+          "distinct": 14,
+          "frames": 14
+        },
+        "name": "distinct_frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "missing": [],
+          "note": "reviewedBy is written after the independent review",
+          "problems": []
+        },
+        "name": "provenance",
+        "passed": true
+      }
+    ]
+  },
+  "global": [],
+  "memory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 247096,
+      "bytesNoMips": 185318,
+      "bytesOneMipLevel": 231648,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.011
+    },
+    "unlevered": {
+      "bytesFullChain": 2660728,
+      "bytesNoMips": 1995532,
+      "bytesOneMipLevel": 2494415,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.1189
+    }
+  },
+  "metrics": {
+    "distinctFrames": 14,
+    "glyph": {
+      "anchor": [
+        117.33333333333334,
+        260.6666666666667
+      ],
+      "box": [
+        48,
+        191,
+        186,
+        330
+      ],
+      "centreOnBody": true,
+      "disjointFromIndicator": true,
+      "inside": true,
+      "overlayPixelsUnderPlateWorst": 0
+    },
+    "overlayOffsetPx": [
+      216,
+      63
+    ],
+    "overlayPivotPx": [
+      -56.0,
+      155.0
+    ],
+    "pivotNormalised": [
+      0.368664,
+      0.362573
+    ]
+  },
+  "passed": true,
+  "schemaVersion": 1
+}

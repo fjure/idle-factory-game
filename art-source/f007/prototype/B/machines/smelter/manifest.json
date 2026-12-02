@@ -1,0 +1,317 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-b-smelter-base",
+      "canvas": [
+        398,
+        344
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-smelter.base.png",
+          "sha256": "8d4171e3ab5b88e425fdaf58935482fe3bc1459665b0eabb3b7cc510d815f527"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        274.667,
+        132.0
+      ],
+      "key": "F003-MACHINE-SMELTER",
+      "layer": "base",
+      "look": "F007-B",
+      "machineDefinitionId": "smelter",
+      "markerKeepOut": [
+        80.0,
+        17.34,
+        202.66,
+        76.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.422111,
+        0.430233
+      ],
+      "pivotPx": [
+        168.0,
+        196.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        125.333,
+        238.667
+      ]
+    },
+    {
+      "assetId": "f007-b-smelter-overlay",
+      "canvas": [
+        86,
+        140
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-smelter-overlay_00.png",
+          "sha256": "41bd3e7d791decb126ce3f093e0d3c91b99fa2d99ddb6f81e31afd3318b1edb2"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_01.png",
+          "sha256": "e2775dda5c2b3e54d2b9f4e6dd3bf6a4a33e8165d518127563d360be3a9654c1"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_02.png",
+          "sha256": "ea9a923f044a9e0786e2ee60ecbae6d8aa7caa84b99daf83b3bdf2cd627851a6"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_03.png",
+          "sha256": "840b49e461140aae05fd11c8330b6773bf3e2a86af94e766538501a92b578c67"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_04.png",
+          "sha256": "d15f315359b1caf8848a96aef5250c0e3c1e589b33a99c39c53c51c0295008a0"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_05.png",
+          "sha256": "1b75ef9bc28f979e3ed0357550336f0d79ddb45513a068ef340b0731888cea8e"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_06.png",
+          "sha256": "ae0d366cffc82de4c1abd9ecf70665d4f6368592a8a4d75cacb2ca5616018dfd"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_07.png",
+          "sha256": "1ea33cc56d29fac7ceeac5432fb1299f9328a7cf66964ff8b07a54a3238f6b37"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_08.png",
+          "sha256": "e204e5aa38802ce41349457e2781e60c58ecd99bf69088fdef9568ca89cbd287"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_09.png",
+          "sha256": "0956f24a2e01159df3bab4a1bca17764f3d43944d8b0a193f0c882938ea8212f"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_10.png",
+          "sha256": "035c37341517305bf8a1f080af0fdb4f135aaf1d6cde290d7e41d4ad6e1f4a47"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_11.png",
+          "sha256": "a9aabce90972a8ed96f36c548681aee6dcbccee5d8a6854912e24d43f292a722"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_12.png",
+          "sha256": "561288609681759d3afe04bd7bb65c98b7578a3468db717d35fd794231de1098"
+        },
+        {
+          "file": "layers/f007-b-smelter-overlay_13.png",
+          "sha256": "c299339732f7aea55341266574d1a2df5cc07c3b4766842d9a7f0a80fcf6e4f8"
+        }
+      ],
+      "fps": 8,
+      "frames": 14,
+      "indicatorAnchor": [
+        274.667,
+        132.0
+      ],
+      "key": "F007-B-MACHINE-SMELTER-OVERLAY",
+      "layer": "overlay",
+      "look": "F007-B",
+      "machineDefinitionId": "smelter",
+      "machineOriginNormalisedInOverlay": [
+        -0.255814,
+        0.45
+      ],
+      "markerKeepOut": [
+        80.0,
+        17.34,
+        202.66,
+        76.0
+      ],
+      "offsetInBaseCanvasPx": [
+        190,
+        119
+      ],
+      "originFromPivotPx": [
+        -65.0,
+        7.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        43.0,
+        70.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        125.333,
+        238.667
+      ]
+    },
+    {
+      "assetId": "f007-b-smelter-emissive",
+      "canvas": [
+        199,
+        172
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-smelter.emissive.png",
+          "sha256": "f24ce6858992593be4df0c7003faf299a6bd1e90a5ef3fc4db1f0bac23f231d0"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        274.667,
+        132.0
+      ],
+      "key": "F007-B-MACHINE-SMELTER-EMISSIVE",
+      "layer": "emissive",
+      "look": "F007-B",
+      "machineDefinitionId": "smelter",
+      "markerKeepOut": [
+        80.0,
+        17.34,
+        202.66,
+        76.0
+      ],
+      "pass": "emissiveMask",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.422111,
+        0.430233
+      ],
+      "pivotPx": [
+        168.0,
+        196.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_4x4",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        125.333,
+        238.667
+      ]
+    },
+    {
+      "assetId": "f007-b-smelter-shadow",
+      "canvas": [
+        199,
+        172
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-smelter.shadow.png",
+          "sha256": "29a758821e882727a9519f0dd1f062957a150b51ed9ea1cf51b05808c079dc37"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        274.667,
+        132.0
+      ],
+      "key": "F007-B-MACHINE-SMELTER-SHADOW",
+      "layer": "shadow",
+      "look": "F007-B",
+      "machineDefinitionId": "smelter",
+      "markerKeepOut": [
+        80.0,
+        17.34,
+        202.66,
+        76.0
+      ],
+      "multiplyTint": [
+        62,
+        80,
+        118
+      ],
+      "pass": "shadow",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.422111,
+        0.430233
+      ],
+      "pivotPx": [
+        168.0,
+        196.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "shadowStrengthCap": 0.3,
+      "stage": 0,
+      "textureFormat": {
+        "android": "R8",
+        "windows": "R8"
+      },
+      "upgradeGlyphAnchor": [
+        125.333,
+        238.667
+      ]
+    }
+  ],
+  "family": "f007-b-smelter",
+  "look": "F007-B",
+  "memoryBudget": {
+    "bytes": 16777216,
+    "bytesDecimal": 16000000,
+    "source": "owner answer OQ-1, checkpoint 1 (2026-11-29)"
+  },
+  "pipeline": "v2-prototype",
+  "route": "render-hd",
+  "schemaVersion": 1,
+  "textureMemory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 272300,
+      "bytesNoMips": 204234,
+      "bytesOneMipLevel": 255293,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0122
+    },
+    "unlevered": {
+      "bytesFullChain": 2454302,
+      "bytesNoMips": 1840712,
+      "bytesOneMipLevel": 2300890,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.1097
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "glyphCentreF006Px": {
+    "after": [
+      -8,
+      -8
+    ],
+    "before": [
+      -18,
+      12
+    ]
+  },
+  "machines": {
+    "assembler": {
+      "after": {
+        "anchorPx": [
+          131.33,
+          158.67
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "before": {
+        "anchorPx": [
+          78.0,
+          52.0
+        ],
+        "centreOnBody": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "plateBoxPixels": 19228
+    },
+    "depot": {
+      "after": {
+        "anchorPx": [
+          173.33,
+          228.67
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "before": {
+        "anchorPx": [
+          120.0,
+          122.0
+        ],
+        "centreOnBody": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "plateBoxPixels": 19228
+    },
+    "miner": {
+      "after": {
+        "anchorPx": [
+          187.33,
+          186.67
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "overlayPixelsUnderPlate": 2304
+      },
+      "before": {
+        "anchorPx": [
+          134.0,
+          80.0
+        ],
+        "centreOnBody": false,
+        "overlayPixelsUnderPlate": 2778
+      },
+      "plateBoxPixels": 19228
+    },
+    "press": {
+      "after": {
+        "anchorPx": [
+          117.33,
+          260.67
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "before": {
+        "anchorPx": [
+          64.0,
+          154.0
+        ],
+        "centreOnBody": false,
+        "overlayPixelsUnderPlate": 0
+      },
+      "plateBoxPixels": 19228
+    },
+    "smelter": {
+      "after": {
+        "anchorPx": [
+          125.33,
+          238.67
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "overlayPixelsUnderPlate": 0
+      },
+      "before": {
+        "anchorPx": [
+          72.0,
+          132.0
+        ],
+        "centreOnBody": false,
+        "overlayPixelsUnderPlate": 0
+      },
+      "plateBoxPixels": 19228
+    }
+  },
+  "note": "The plate is 26 F006 px (139 px at 128 PPU) on a footprint of about 1.3 units: the T622 machines keep every moving overlay pixel out of it; the T621 Miner (its overlay is not changed here) has its carriage sweep reaching the front of the deck, so its count is above zero (known gap), against a shared anchor that lay off the body. Supersedes the upgrade-glyph note of the T621 knownGaps."
+}

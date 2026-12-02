@@ -1,0 +1,297 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
+  },
+  "assetId": "f007-b-press",
+  "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render per layer, no candidates",
+  "decisions": [
+    "Layers as the T621 Miner: base (static body, lamps unlit), a 14-frame overlay strip (the moving assembly alone, the static body a holdout so no front occluder sprite is needed), a half-resolution emissive still and a half-resolution shadow still.",
+    "The upgrade glyph centre of look B is (-8, -8) F006 px from the footprint pivot (the front of the footprint), one value for every B machine: it lies on the plinth, outside the state indicator box, and no moving overlay pixel lies under the 26 px plate (brief B 9.3).",
+    "The moving assembly sits in the rear right half of the machine and the front left of the deck is a static plate: that keeps the glyph plate clear of every sweep and the marker keep-out empty in every frame.",
+    "Tall parts stand to the right of the marker keep-out (screen x of the pivot plus 35 px); the state indicator pad is a clean light panel at the indicator anchor (control cabinet or furnace wall).",
+    "Reproducibility: the second render uses one thread on the base, the emissive, the shadow and two overlay frames; the check compares those layers (delta E and SSIM).",
+    "Tileable textures are procedural Blender nodes (deviation from the ComfyUI-or-procedural wording of brief section 16; ComfyUI is not approved)."
+  ],
+  "generatedTextures": [],
+  "knownGaps": [
+    "The throat is 0.8 units wide and 1.28 high; the ram is hidden behind the cabinet in the lowest strike frames when seen from the front, the bed plate stays visible.",
+    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press.base.png",
+      "sha256": "21d431538c42856e93d18a8108cc630fdb80baf83c2d13a19cbe8eda04295d58"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press.emissive.png",
+      "sha256": "6171a10bc7a20c340676df86df3ae28669b869a595fcf9c26cf77bdb32bfb4e6"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_00.png",
+      "sha256": "9e2f5c0a66fe1a92c236325d9a532240753c8207a9f138e60a4bfd212e0de546"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_01.png",
+      "sha256": "79d845772fe3bc673d182060690a2bf5d5395884fe89e2accc583730169021b7"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_02.png",
+      "sha256": "4edd33cc4ff08396d67345ebfadc323deb939c1b8ea16dc4db78f57db70459cc"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_03.png",
+      "sha256": "a3575cb0b04ea2b66f331406cecd58356b0837bb0299ee16b03a043e86527998"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_04.png",
+      "sha256": "5643c4b9afc7a61ac5d232b52c8154dec93b604cae3436bf1b8f1d1819ae6944"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_05.png",
+      "sha256": "c98dfaade062dbe9c00951ee76ba649d01a6baee05cb84cbfcdb53414b7cde23"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_06.png",
+      "sha256": "e14eec274f04ce5f5f94f6e53265ac9f396467ed571fef50f6ad77d2f7c9c7aa"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_07.png",
+      "sha256": "b1e43484ccbd1b1ddc63fc626683a01fbc90e099f79948fb54152e0f195aa5f7"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_08.png",
+      "sha256": "674ebad7c64e429837d0c544aac2f24e25961a3075cbf3d1295829e7f03688c1"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_09.png",
+      "sha256": "bf0f4926ed938f098377939014d7e9e8ba591df22bffadb9134a83425ee459d8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_10.png",
+      "sha256": "84addcfed978dd3b3a98a11dcd00e59256eb21d9e0ace0b11d2e3d12e9b78f02"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_11.png",
+      "sha256": "e6239a4b0a556eeea1a772e7e17d3443d9d447d85070cee81cdac249e704acc4"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_12.png",
+      "sha256": "fa81401b30fe73dd1f62fc96236e4357dba0e0c68b6fd13bbdbedf37913c58db"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press-overlay_13.png",
+      "sha256": "6914a44a6e2bdf764db6c245082230183a77ef8ef4dcb3a1addf1a30a108e69f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/check-aux/seam-mask.png",
+      "sha256": "8769a937a0f00d1fa54441a382b17c50317b0e75ae843cd474dfb49f9903c304"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/press/layers/f007-b-press.shadow.png",
+      "sha256": "8e63d451fac431bad43f97831a77b039ec0dc5c39d9cb813736098b8f2e72a3e"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "lamp0": [
+        273.388,
+        183.426
+      ]
+    },
+    "canvasRule": "union of base, emissive and shadow content plus 4 px, even-aligned",
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "press",
+    "frames": 14,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "metrics": {
+      "distinctFrames": 14,
+      "glyph": {
+        "anchor": [
+          117.33333333333334,
+          260.6666666666667
+        ],
+        "box": [
+          48,
+          191,
+          186,
+          330
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "inside": true,
+        "overlayPixelsUnderPlateWorst": 0
+      },
+      "overlayOffsetPx": [
+        216,
+        63
+      ],
+      "overlayPivotPx": [
+        -56.0,
+        155.0
+      ],
+      "pivotNormalised": [
+        0.368664,
+        0.362573
+      ]
+    },
+    "parts": {
+      "base": 45
+    },
+    "ppu": 128.0,
+    "proceduralTextures": "all material textures are Blender node networks; no image texture is loaded",
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "summary": "Portal: two posts and a crown over an open throat, a ram descends on a bed plate",
+    "threads": "auto",
+    "triangles": {
+      "base": 4484
+    },
+    "upgradeGlyphCentreF006Px": [
+      -8,
+      -8
+    ],
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop every layer to the canvas of the union, even-aligned",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "shadow: scale the catcher alpha by the cap 0.30 and cut strengths below 3/255",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist, MAQA T622 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty",
+    "shadow",
+    "emissiveMask"
+  ],
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned to the neutral-cool colours of the T621 Miner",
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/machines/machines_render.py",
+      "sha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/pipeline_b_machines.py",
+      "sha256": "4809c0324ca731a253cd55ca89e51b6512edcde5ace85c86c8ab574f71d74230"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
+      "sha256": "5cf4c47beed4ef60f1d4351fc3ba59d76173a99774738103e60cfc8d94fe2046"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+      "sha256": "e17b101cc600947e949a933332664b9b49d69f0ed9b203d77beef707f7aa517b"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    },
+    {
+      "path": "tools/art-pipeline/palette/palette-v1.json",
+      "sha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6 (base, overlay), ASTC_4x4 (emissive), R8 (shadow)",
+    "windows": "BC7 (base, overlay, emissive), R8 (shadow)"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.render_hd_layers",
+      "version": "t622-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)"
+}

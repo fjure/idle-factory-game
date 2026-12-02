@@ -1,0 +1,34 @@
+{
+  "limit": 0.7,
+  "rule": "bodies only (shadow, emissive, indicator excluded), pivot-aligned; IoU = intersection over union of the alpha masks; limit 0.70 (Art Bible 6.5 owner decision), aim 0.60",
+  "scales": {
+    "0.5": {
+      "worst": 0.6666,
+      "worstPerPair": {
+        "assembler/miner": 0.6127,
+        "assembler/press": 0.5993,
+        "assembler/smelter": 0.6,
+        "miner/press": 0.5375,
+        "miner/smelter": 0.5649,
+        "press/smelter": 0.6666
+      }
+    },
+    "1.0": {
+      "worst": 0.6664,
+      "worstPerPair": {
+        "assembler/miner": 0.6122,
+        "assembler/press": 0.6001,
+        "assembler/smelter": 0.5978,
+        "miner/press": 0.5358,
+        "miner/smelter": 0.5645,
+        "press/smelter": 0.6664
+      }
+    }
+  },
+  "typeFrameCounts": {
+    "assembler": 14,
+    "miner": 42,
+    "press": 14,
+    "smelter": 14
+  }
+}

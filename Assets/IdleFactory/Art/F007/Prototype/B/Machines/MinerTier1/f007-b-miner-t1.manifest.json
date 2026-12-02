@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-miner-t1-base",
+    "key": "F007-B-MACHINE-MINER-T1",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        448,
+        300
+    ],
+    "pivot": [
+        0.513392984867096,
+        0.5199999809265137
+    ]
+}

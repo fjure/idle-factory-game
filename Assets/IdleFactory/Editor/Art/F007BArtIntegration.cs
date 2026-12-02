@@ -38,6 +38,91 @@ namespace IdleFactory.Editor.Art
 
         public const int Ppu = 128;
 
+        /// <summary>
+        /// T622 (checkpoint 2, parent scope 2): the upgrade glyph of look B is centred at (-8, -8) F006 art pixels from the footprint pivot (y up), at the front of the footprint on the plinth,
+        /// outside every overlay sweep. The one value of this constant, the <c>F007-B</c> profile asset and the <c>upgradeGlyphAnchor</c> of every B manifest (5.333 px per F006 px at 128 PPU).
+        /// </summary>
+        public const int UpgradeGlyphCentreXF006Pixels = -8;
+
+        public const int UpgradeGlyphCentreYF006Pixels = -8;
+
+        public const string MachinesSourceRoot = "art-source/f007/prototype/B/machines";
+        public const string MachinesRoot = F007ImportRules.PrototypeRoot + "/B/Machines";
+
+        /// <summary>The Depot keys: the body with the fill window EMPTY (the key of the shipped deck plan), the three fill stills and the two half-resolution layers.</summary>
+        public const string DepotBaseKey = "F006-DEPOT-S1-EMPTY";
+
+        public static readonly string[] DepotFillKeys = { "F007-B-DEPOT-FILL-LOW", "F007-B-DEPOT-FILL-HIGH", "F007-B-DEPOT-FILL-FULL" };
+        public const string DepotEmissiveKey = "F007-B-DEPOT-EMISSIVE";
+        public const string DepotShadowKey = "F007-B-DEPOT-SHADOW";
+        public const string MinerStage1Key = "F007-B-MACHINE-MINER-S1";
+        public const string MinerTier1Key = "F007-B-MACHINE-MINER-T1";
+
+        /// <summary>One family of look B: its pipeline folder, Unity folder, asset stem and atlas name. The Miner lives in its own T621 folders.</summary>
+        public readonly struct Family
+        {
+            public Family(string sourceDir, string unityFolder, string atlasFamily, string stem, string source, string folder)
+            {
+                SourceDir = sourceDir;
+                UnityFolder = unityFolder;
+                AtlasFamily = atlasFamily;
+                Stem = stem;
+                Source = source;
+                Folder = folder;
+            }
+
+            public string SourceDir { get; }
+
+            public string UnityFolder { get; }
+
+            public string AtlasFamily { get; }
+
+            public string Stem { get; }
+
+            public string Source { get; }
+
+            public string Folder { get; }
+        }
+
+        private static Family MakeFamily(string dir, string unity) =>
+            new Family(dir, unity, "b-" + dir, "f007-b-" + dir, MachinesSourceRoot + "/" + dir, MachinesRoot + "/" + unity);
+
+        /// <summary>Every B family in the profile: the T621 Miner first, then the T622 families.</summary>
+        public static readonly Family[] Families =
+        {
+            new Family("miner", "Miner", MinerAtlasFamily, Asset, SourceRoot, MachineFolder),
+            MakeFamily("smelter", "Smelter"),
+            MakeFamily("press", "Press"),
+            MakeFamily("assembler", "Assembler"),
+            MakeFamily("depot", "Depot"),
+            MakeFamily("miner-s1", "MinerStage1"),
+            MakeFamily("miner-t1", "MinerTier1"),
+        };
+
+        /// <summary>
+        /// The one-machine 192 px test (brief B section 14, dev only): the Miner base rendered at 192 px per world unit, imported at the B rule of 128 PPU and drawn by the showcase at 2/3 scale,
+        /// which is 192 PPU. It lives under the Prototype folder and in the prototype profile only, so no release build carries it (<c>check-release-build.ps1</c>).
+        /// </summary>
+        public const string Ppu192Source = "art-source/f007/prototype/B/miner/comparison";
+
+        public const string Ppu192Folder = F007ImportRules.PrototypeRoot + "/B/Ppu192";
+        public const string Ppu192Key = "F007-B-MACHINE-MINER-PPU192";
+        public const string Ppu192Stem = "f007-b-miner-ppu192";
+        public const string Ppu192Scale = "0.6667 (128 / 192)";
+
+        public static string Ppu192Path => Ppu192Folder + "/" + Ppu192Stem + ".png";
+
+        public static LayerEntry Ppu192Entry() => JsonUtility.FromJson<LayerManifest>(File.ReadAllText(Ppu192Source + "/ppu192-manifest.json")).entries[0];
+
+        public static Family FamilyOf(string sourceDir) => Families.First(f => f.SourceDir == sourceDir);
+
+        public static LayerManifest ReadManifest(Family family) => JsonUtility.FromJson<LayerManifest>(File.ReadAllText(family.Source + "/manifest.json"));
+
+        public static string SourceUpgradeGlyphAnchorKey => "upgradeGlyphAnchor";
+
+        /// <summary>The Unity asset path of a layer file of a family (the file name is the manifest's).</summary>
+        public static string AssetPathOf(Family family, LayerFile file) => family.Folder + "/" + Path.GetFileName(file.file);
+
         public static string BasePath => MachineFolder + "/" + Asset + ".base.png";
 
         public static string EmissivePath => MachineFolder + "/" + Asset + ".emissive.png";
@@ -64,6 +149,8 @@ namespace IdleFactory.Editor.Art
             public int frames;
             public int[] canvas;
             public float[] pivot;
+            public float[] pivotPx;
+            public float[] upgradeGlyphAnchor;
             public float[] originFromPivotPx;
             public int[] offsetInBaseCanvasPx;
             public int[] multiplyTint;
@@ -98,15 +185,19 @@ namespace IdleFactory.Editor.Art
         /// </summary>
         public static List<PresentationSpriteRequirement> Requirements()
         {
-            var manifest = ReadManifest();
             var rows = new List<PresentationSpriteRequirement>();
-            foreach (var entry in manifest.entries)
+            foreach (var family in Families)
             {
-                rows.Add(new PresentationSpriteRequirement(
-                    entry.key, entry.canvas[0] / (float)entry.ppu, entry.canvas[1] / (float)entry.ppu, entry.pivot[0], entry.pivot[1], entry.frames, entry.frames, true,
-                    entry.layer == "base"));
+                foreach (var entry in ReadManifest(family).entries)
+                {
+                    rows.Add(new PresentationSpriteRequirement(
+                        entry.key, entry.canvas[0] / (float)entry.ppu, entry.canvas[1] / (float)entry.ppu, entry.pivot[0], entry.pivot[1], entry.frames, entry.frames, true,
+                        entry.layer == "base"));
+                }
             }
 
+            var test = Ppu192Entry();
+            rows.Add(new PresentationSpriteRequirement(test.key, test.canvas[0] / (float)test.ppu, test.canvas[1] / (float)test.ppu, test.pivot[0], test.pivot[1], 1, 1, true, false));
             const float Plate = IndicatorGlyphs.PlateSizePixels / (float)F007ImportRules.IndicatorPpu;
             foreach (var key in IndicatorGlyphs.AllKeys)
             {
@@ -115,6 +206,9 @@ namespace IdleFactory.Editor.Art
 
             return rows;
         }
+
+        /// <summary>The catalog keys of every machine layer of look B (every manifest entry of every family), in family order.</summary>
+        public static List<string> MachineKeys() => Families.SelectMany(f => ReadManifest(f).entries.Select(e => e.key)).ToList();
 
         public static void RunFromCommandLine()
         {
@@ -149,7 +243,7 @@ namespace IdleFactory.Editor.Art
 
             if (set.Contains("atlas"))
             {
-                CreateMinerAtlas();
+                CreateAtlases();
             }
 
             if (set.Contains("profile"))
@@ -164,25 +258,46 @@ namespace IdleFactory.Editor.Art
         /// <summary>Copies the layers byte for byte (each hash is checked against the manifest) and writes the sibling manifest rows; the postprocessor imports them at the refresh.</summary>
         public static void ImportSources()
         {
-            Directory.CreateDirectory(MachineFolder);
-            var manifest = ReadManifest();
-            foreach (var entry in manifest.entries)
+            foreach (var family in Families)
             {
-                var row = new FrameManifestRow { assetId = entry.assetId, key = entry.key, ppu = entry.ppu, fps = entry.fps, canvas = entry.canvas, pivot = entry.pivot };
-                // The base, emissive and shadow layers share the stem f007-b-miner (the postprocessor reads up to the first dot) and the one pivot; the overlay frames
-                // share f007-b-miner-overlay.manifest.json with their own centre pivot.
-                var manifestName = entry.layer == "overlay" ? Asset + "-overlay.manifest.json" : Asset + ".manifest.json";
-                if (entry.layer != "overlay" || !File.Exists(MachineFolder + "/" + manifestName))
+                Directory.CreateDirectory(family.Folder);
+                var manifest = ReadManifest(family);
+                foreach (var entry in manifest.entries)
                 {
-                    File.WriteAllText(MachineFolder + "/" + manifestName, JsonUtility.ToJson(row, true) + "\n");
-                }
+                    var row = new FrameManifestRow { assetId = entry.assetId, key = entry.key, ppu = entry.ppu, fps = entry.fps, canvas = entry.canvas, pivot = entry.pivot };
+                    // The base, emissive and shadow layers share the stem of the family and the one pivot; the overlay frames share <stem>-overlay.manifest.json with their own centre
+                    // pivot; a fill still is one file with its own manifest row.
+                    string manifestName;
+                    if (entry.layer == "overlay")
+                    {
+                        manifestName = family.Stem + "-overlay.manifest.json";
+                    }
+                    else if (entry.layer == "fill")
+                    {
+                        manifestName = entry.assetId + ".manifest.json";
+                    }
+                    else
+                    {
+                        manifestName = family.Stem + ".manifest.json";
+                    }
 
-                foreach (var frame in entry.files)
-                {
-                    CopyBytes(SourceRoot + "/" + frame.file, MachineFolder + "/" + Path.GetFileName(frame.file), frame.sha256);
+                    if (entry.layer != "overlay" || !File.Exists(family.Folder + "/" + manifestName))
+                    {
+                        File.WriteAllText(family.Folder + "/" + manifestName, JsonUtility.ToJson(row, true) + "\n");
+                    }
+
+                    foreach (var frame in entry.files)
+                    {
+                        CopyBytes(family.Source + "/" + frame.file, family.Folder + "/" + Path.GetFileName(frame.file), frame.sha256);
+                    }
                 }
             }
 
+            var test = Ppu192Entry();
+            Directory.CreateDirectory(Ppu192Folder);
+            var testRow = new FrameManifestRow { assetId = test.assetId, key = test.key, ppu = test.ppu, fps = 1, canvas = test.canvas, pivot = test.pivot };
+            File.WriteAllText(Ppu192Folder + "/" + Ppu192Stem + ".manifest.json", JsonUtility.ToJson(testRow, true) + "\n");
+            CopyBytes(Ppu192Source + "/" + test.files[0].file, Ppu192Path, test.files[0].sha256);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
@@ -227,12 +342,27 @@ namespace IdleFactory.Editor.Art
         /// The Sprite Atlas v2 of the beauty family: the base and the overlay frames, bilinear, no mips, compressed per platform, padding 2, pages of at most 512 x 512 (1 MiB as
         /// RGBA32). The emissive and shadow layers are not packed (own formats). Reports the packed pages.
         /// </summary>
-        public static void CreateMinerAtlas()
+        public static void CreateMinerAtlas() => CreateAtlas(Families[0]);
+
+        public static void CreateAtlases()
         {
-            var manifest = ReadManifest();
-            var packables = BeautySprites(EntryOf(manifest, "overlay").frames).Cast<UnityEngine.Object>().ToArray();
-            F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.B, MinerAtlasFamily, F007ImportRules.PrototypeRoot, packables);
-            var path = F007SpriteAtlasSettings.AtlasPath(F007Look.B, MinerAtlasFamily, F007ImportRules.PrototypeRoot);
+            foreach (var family in Families)
+            {
+                CreateAtlas(family);
+            }
+        }
+
+        public static void CreateAtlas(Family family)
+        {
+            var manifest = ReadManifest(family);
+            var packables = new List<UnityEngine.Object>();
+            foreach (var entry in manifest.entries.Where(e => e.layer == "base" || e.layer == "overlay" || e.layer == "fill"))
+            {
+                packables.AddRange(entry.files.Select(f => (UnityEngine.Object)Load(AssetPathOf(family, f))));
+            }
+
+            F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.B, family.AtlasFamily, F007ImportRules.PrototypeRoot, packables.ToArray());
+            var path = F007SpriteAtlasSettings.AtlasPath(F007Look.B, family.AtlasFamily, F007ImportRules.PrototypeRoot);
             var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(path);
             if (atlas == null)
             {
@@ -252,7 +382,7 @@ namespace IdleFactory.Editor.Art
                     bytes += (long)page.width * page.height * 4;
                 }
 
-                Debug.Log("[F007BArtIntegration] atlas " + MinerAtlasFamily + ": sprites " + atlas.spriteCount + ", pages " + pages.Length + " (" + string.Join(", ", sizes)
+                Debug.Log("[F007BArtIntegration] atlas " + family.AtlasFamily + ": sprites " + atlas.spriteCount + ", pages " + pages.Length + " (" + string.Join(", ", sizes)
                           + "), " + (bytes / (1024.0 * 1024.0)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " MiB as RGBA32");
             }
             catch (Exception exception)
@@ -264,16 +394,18 @@ namespace IdleFactory.Editor.Art
         /// <summary>Builds or updates <see cref="ProfilePath"/>: the F007-B prototype profile (isPrototype, 128 PPU, bilinear, the plated indicator set) over the B keys that exist.</summary>
         public static LookProfile BuildProfile()
         {
-            var manifest = ReadManifest();
             var table = LookProfileRequirementTable.FromRows(Requirements());
-            var overlay = EntryOf(manifest, "overlay");
-            var entries = new List<PresentationSpriteEntry>
+            var entries = new List<PresentationSpriteEntry>();
+            foreach (var family in Families)
             {
-                new PresentationSpriteEntry(BaseKey, Load(BasePath)),
-                new PresentationSpriteEntry(OverlayKey, Enumerable.Range(0, overlay.frames).Select(i => Load(OverlayPath(i))), overlay.fps),
-                new PresentationSpriteEntry(EmissiveKey, Load(EmissivePath)),
-                new PresentationSpriteEntry(ShadowKey, Load(ShadowPath)),
-            };
+                foreach (var entry in ReadManifest(family).entries)
+                {
+                    var sprites = entry.files.Select(f => Load(AssetPathOf(family, f))).ToList();
+                    entries.Add(entry.frames > 1 ? new PresentationSpriteEntry(entry.key, sprites, entry.fps) : new PresentationSpriteEntry(entry.key, sprites[0]));
+                }
+            }
+
+            entries.Add(new PresentationSpriteEntry(Ppu192Key, Load(Ppu192Path)));
             foreach (var id in F007AArtIntegration.GlyphAssetIds)
             {
                 entries.Add(new PresentationSpriteEntry(F007AArtIntegration.GlyphKeyOf(id), Load(F007AArtIntegration.GlyphPath(id))));
@@ -289,6 +421,7 @@ namespace IdleFactory.Editor.Art
 
             var built = LookProfile.Create(LookProfile.PrototypeBId, true, catalog, table, Ppu);
             built.ConfigureRendering(LookWorldRenderer.Renderer2D, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
+            built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("environmentFamily").stringValue = "f007-b-deck";

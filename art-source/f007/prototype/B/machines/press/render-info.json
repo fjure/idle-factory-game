@@ -1,0 +1,158 @@
+{
+  "note": "the 640 x 512 renders are not committed: they reproduce within the tolerance from the scripts",
+  "outputs": [
+    {
+      "file": "base.png",
+      "sha256": "ef1da782cba149e249f9e103128f6899101ab1acd114c5e44615b252ba564b83"
+    },
+    {
+      "file": "overlay-00.png",
+      "sha256": "4cf8b65d0ecc09f5bb833ed0034cbb2c4ee917a217e795a872c6430d43acf0d3"
+    },
+    {
+      "file": "overlay-01.png",
+      "sha256": "2133e80c1b4bd8ea6a3b50e9a39621a566b707fdba608c92ad7b62b71fd47bf3"
+    },
+    {
+      "file": "overlay-02.png",
+      "sha256": "a2d50636973389be0c9158457177075a46291e7fa8431c5f2f7e5ffc23558c6d"
+    },
+    {
+      "file": "overlay-03.png",
+      "sha256": "979961d00d9d65c36cf80ece93ff0c4fed4b0d976ee6b4d25f8b7afb30536614"
+    },
+    {
+      "file": "overlay-04.png",
+      "sha256": "9f1e6d20a34ded65cce12edf8c0d01303ee9aa8e970a9b470cd8ddf93a846e00"
+    },
+    {
+      "file": "overlay-05.png",
+      "sha256": "d80d4d1ad298cefd198ab23ae4723c38c89c9375a46b3c0974f63bae96e3e5bc"
+    },
+    {
+      "file": "overlay-06.png",
+      "sha256": "4616d98ecd117f06843a473d55f56fad2d87b4196f3e7c819548cf100f925951"
+    },
+    {
+      "file": "overlay-07.png",
+      "sha256": "9bbfdef99ede02da39c999a778267aadb9f527b285d5391b61c1701e6ec39570"
+    },
+    {
+      "file": "overlay-08.png",
+      "sha256": "3d6249da140118c2a04f7712f25f7ce990b58a59d5ca1a9a3beac6ada9caea9f"
+    },
+    {
+      "file": "overlay-09.png",
+      "sha256": "5cb9c95b5e12db21e068410c4561707fdb970972fbd52e25183f0ed0acddb073"
+    },
+    {
+      "file": "overlay-10.png",
+      "sha256": "5ba3c74f7f3143fb9c2e55d0b1406a135d887621ea8fcc22586bb88a87d4efcf"
+    },
+    {
+      "file": "overlay-11.png",
+      "sha256": "f9d86cfe4765b06199fdf593ae9aa0776e02a0f77bdf0df3b4c62d47558bde73"
+    },
+    {
+      "file": "overlay-12.png",
+      "sha256": "d2675d2b9a7c3fe3081f2b027dcf9517b9a6cb209b9244c47363d4ee34e1cac4"
+    },
+    {
+      "file": "overlay-13.png",
+      "sha256": "0a4ad7c58a19e1e50b65a2749f5b727957d71ffb5d03964f897113b523d6be59"
+    },
+    {
+      "file": "emissive.png",
+      "sha256": "039efa25e7dad1bec30797b16ef39ca67713004c48b5add432bf463c192b5480"
+    },
+    {
+      "file": "mask.png",
+      "sha256": "383e454af539b3591e2be5e95fcbc4c360b745dd9e12636304bb6bb4b342ac40"
+    },
+    {
+      "file": "shadow.png",
+      "sha256": "1f1f9d579abb7a2ab12f15c5bd7b30404d34f1aab9007108c14005b9d9027545"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "lamp0": [
+        273.388,
+        183.426
+      ]
+    },
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "press",
+    "frames": 14,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "parts": {
+      "base": 45
+    },
+    "ppu": 128.0,
+    "projection": "isometric-2-1",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "threads": "auto",
+    "triangles": {
+      "base": 4484
+    },
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

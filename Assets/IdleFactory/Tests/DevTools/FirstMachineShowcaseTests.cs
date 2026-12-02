@@ -812,5 +812,90 @@ namespace IdleFactory.Tests.DevTools
             showcase.ToggleUpgradeGlyph();
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator TheShowcaseDrawsTheBMachinesAndTheDepotStatesFromTheProfileCatalogAndOnlyARunningMachineAnimatesItsOverlay()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(1);
+            showcase.SetReducedMotion(false);
+            var overlay = new Vector2Int(0, 0);
+            var machines = new[]
+            {
+                ("F003-MACHINE-MINER", "F007-B-MACHINE-MINER-OVERLAY"), ("F007-B-MACHINE-MINER-S1", "F007-B-MACHINE-MINER-OVERLAY"), ("F007-B-MACHINE-MINER-T1", "F007-B-MACHINE-MINER-OVERLAY"),
+                ("F003-MACHINE-SMELTER", "F007-B-MACHINE-SMELTER-OVERLAY"), ("F003-MACHINE-PRESS", "F007-B-MACHINE-PRESS-OVERLAY"), ("F003-MACHINE-ASSEMBLER", "F007-B-MACHINE-ASSEMBLER-OVERLAY"),
+            };
+            foreach (var (baseKey, overlayKey) in machines)
+            {
+                var layout = new LayeredMachineLayout("test", baseKey, overlayKey, string.Empty, string.Empty, overlay, new Color32(62, 80, 118, 255), 0.30f);
+                Assert.That(showcase.ShowMachine(layout), Is.True, baseKey);
+                showcase.SetState(MachineVisualState.Running);
+                showcase.Tick(500L);
+                Assert.That(showcase.MachineView.OverlayFrame, Is.EqualTo(4), baseKey + " running at 500 ms and 8 fps");
+                foreach (var state in FirstMachineShowcaseModel.StateOrder.Where(s => s != MachineVisualState.Running))
+                {
+                    showcase.SetState(state);
+                    foreach (var ms in new[] { 500L, 875L, 2000L })
+                    {
+                        showcase.Tick(ms);
+                        Assert.That(showcase.MachineView.OverlayFrame, Is.Zero, baseKey + " " + state + " at " + ms + " ms: the overlay holds frame 0");
+                        Assert.That(showcase.MachineView.BaseFrame, Is.Zero, baseKey + " " + state);
+                    }
+                }
+            }
+
+            foreach (var fill in new[] { string.Empty, "F007-B-DEPOT-FILL-LOW", "F007-B-DEPOT-FILL-HIGH", "F007-B-DEPOT-FILL-FULL" })
+            {
+                var layout = new LayeredMachineLayout("test", "F006-DEPOT-S1-EMPTY", fill, string.Empty, string.Empty, overlay, new Color32(62, 80, 118, 255), 0.30f);
+                Assert.That(showcase.ShowMachine(layout), Is.True, fill);
+                showcase.SetState(MachineVisualState.Running);
+                showcase.Tick(875L);
+                Assert.That(showcase.MachineView.BaseFrame, Is.Zero, fill);
+                Assert.That(showcase.MachineView.OverlayFrame, Is.LessThanOrEqualTo(0), fill);
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheUpgradeGlyphOfBIsDrawnOnThePlinthAtTheProfileAnchor()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(1);
+            showcase.SetState(MachineVisualState.Running);
+            showcase.ToggleUpgradeGlyph();
+            Assert.That(showcase.UpgradeGlyphVisible, Is.True);
+            var anchors = showcase.SelectedEntry.Profile.CueAnchors;
+            Assert.That(anchors.UpgradeGlyphOffset.x, Is.EqualTo(-8f / 24f).Within(1e-5f));
+            Assert.That(anchors.UpgradeGlyphOffset.y, Is.EqualTo(-8f / 24f).Within(1e-5f));
+            showcase.ToggleUpgradeGlyph();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheDevOnlyMinerSideBySideShowsThe128And192PixelSpritesAtTheSameWorldSizeOnlyForDirectionB()
+        {
+            yield return LoadShowcase();
+            var showcase = Showcase();
+            showcase.SelectDirection(0);
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.False, "direction A has no 192 px sprite");
+            showcase.SelectDirection(1);
+            var origin = showcase.MachineView.transform.position;
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.True);
+            Assert.That(showcase.Ppu192SideBySideShown, Is.True);
+            var second = GameObject.Find("ppu192-miner").GetComponent<LayeredMachineView>();
+            Assert.That(second.IsConfigured, Is.True);
+            var left = showcase.MachineView.WorldBounds;
+            var right = second.WorldBounds;
+            Assert.That(right.size.x, Is.EqualTo(left.size.x).Within(0.02f), "the 192 px sprite is drawn at the same world size as the 128 px sprite");
+            Assert.That(right.size.y, Is.EqualTo(left.size.y).Within(0.02f));
+            Assert.That(right.center.x, Is.GreaterThan(left.center.x), "128 on the left, 192 on the right");
+            Assert.That(showcase.ToggleMinerPpu192SideBySide(), Is.False);
+            Assert.That(showcase.Ppu192SideBySideShown, Is.False);
+            Assert.That(showcase.MachineView.transform.position, Is.EqualTo(origin));
+            yield return null;
+        }
     }
 }
