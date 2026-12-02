@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-slot-occupied",
+    "key": "F003-SLOT-OCCUPIED-BASE",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        160,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.234375
+    ]
+}

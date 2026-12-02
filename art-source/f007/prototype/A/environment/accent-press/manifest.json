@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-accent-press",
+      "canvas": [
+        160,
+        128
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-accent-press_00.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_01.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_02.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_03.png",
+          "sha256": "764bab9d56db31593b94567eaf8c8f161f4001b0caccce6dcba451a1267014bf"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_04.png",
+          "sha256": "73d73d15f046ae606f55e4d2d6a0dcf43a3c1d0d6c79fc90bfb2b7faecfeff4b"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_05.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_06.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-press_07.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        }
+      ],
+      "key": "F004-ACCENT-PRESS",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "process effect of the press, drawn on the machine's own clock only while it runs",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-accent-press",
+  "schemaVersion": 1
+}

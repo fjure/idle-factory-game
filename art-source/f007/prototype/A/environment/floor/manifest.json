@@ -1,0 +1,123 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-floor",
+      "canvas": [
+        140,
+        92
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-floor_00.png",
+          "sha256": "b3acbd8ebbfbb503fb404ece9779fa4452b577d98a8c43b079017e97a35a7a45"
+        }
+      ],
+      "key": "F007-A-ENV-FLOOR",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        46
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "deck field tile, one lattice cell",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-ground",
+      "canvas": [
+        140,
+        92
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-ground_00.png",
+          "sha256": "d790cb97f699ed4abb6ad61ea94e0794ecb70df5dbee24ce45a4146613f6526a"
+        }
+      ],
+      "key": "F007-A-ENV-GROUND",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        46
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "ground tile beyond the deck",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-site-patch-t1",
+      "canvas": [
+        140,
+        92
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-site-patch-t1_00.png",
+          "sha256": "583b18d50f5ccf475af15eb37327b037dea5bfa5b26070f83bbbea1ce12e0278"
+        }
+      ],
+      "key": "F007-A-ENV-SITE-PATCH-T1",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        70,
+        46
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "finish tier 1 site patch, one cell",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-floor",
+  "schemaVersion": 1
+}

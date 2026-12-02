@@ -1,0 +1,97 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "gantry_lit_edge_is_continuous": {
+      "passed": true,
+      "truss": true,
+      "upright": true
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-env-buttress": {
+          "meanY": 0.1774,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9834
+        },
+        "f007-a-env-gantry-lamp": {
+          "meanY": 0.3766,
+          "note": "local warm light, exempt from the region mean",
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-gantry-truss": {
+          "meanY": 0.1445,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.8308
+        },
+        "f007-a-env-gantry-upright": {
+          "meanY": 0.1268,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9464
+        },
+        "f007-a-env-kerb-back": {
+          "meanY": 0.1857,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-kerb-front": {
+          "meanY": 0.128,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9375
+        },
+        "f007-a-env-kerb-side": {
+          "meanY": 0.1524,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.875
+        },
+        "f007-a-env-wall-back": {
+          "meanY": 0.1583,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9861
+        },
+        "f007-a-env-wall-side": {
+          "meanY": 0.1723,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.95
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    },
+    "stage_legibility_contrast": {
+      "minimum": 1.3,
+      "passed": true,
+      "ratios": {
+        "copingOverFar": 4.226,
+        "copingOverHaze": 1.363,
+        "copingOverZenith": 2.577,
+        "gantryLitEdgeOverFar": 3.204,
+        "gantryTopEdgeOverFar": 5.821,
+        "wallFaceOverGround": 2.212
+      }
+    }
+  },
+  "family": "boundary",
+  "passed": true
+}

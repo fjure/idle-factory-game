@@ -81,7 +81,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             // The prototype look: the glyph catalog, anchors derived from its own pitch (the F006 pitch here, so the F006 values).
             var prototype = LookProfile.Create(LookProfile.PrototypeAId, true, new PresentationSpriteCatalog(), LookProfileRequirementTable.F006(), 48);
             rig.Owned.Add(prototype);
-            views.Apply(GlyphCatalog(), prototype.CueAnchors);
+            views.Apply(GlyphCatalog(), prototype.CueAnchors, false);
             grid.Render(Stopped(layout.LocationCount));
             Assert.That(view.Anchors, Is.EqualTo(prototype.CueAnchors));
             Assert.That(view.VisibleIndicatorCount, Is.EqualTo(layout.LocationCount), "every stopped machine shows its state glyph");
@@ -91,7 +91,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 "the glyph is centred on the per-look indicator anchor");
 
             // Back to F006: the catalog has no glyph key, so the bound view draws nothing; the F006 look is unchanged by the wiring.
-            views.Apply(rig.Catalog(), CueAnchors.F006);
+            views.Apply(rig.Catalog(), CueAnchors.F006, false);
             grid.Render(Stopped(layout.LocationCount));
             Assert.That(view.VisibleIndicatorCount, Is.EqualTo(0));
         }
@@ -102,7 +102,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
             var grid = rig.NewGrid(rig.Catalog(), layout);
             var views = new LookProfileWorldViews(grid, null, null, null, null, null, null, null, null);
-            Assert.DoesNotThrow(() => views.Apply(rig.Catalog(), CueAnchors.F006));
+            Assert.DoesNotThrow(() => views.Apply(rig.Catalog(), CueAnchors.F006, false));
             Assert.DoesNotThrow(() => views.Apply(rig.Catalog()));
             Assert.That(views.IndicatorView, Is.Null);
         }

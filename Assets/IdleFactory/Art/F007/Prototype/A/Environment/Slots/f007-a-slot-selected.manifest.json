@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-slot-selected",
+    "key": "F003-SLOT-SELECTED-FRAME",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        160,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.234375
+    ]
+}

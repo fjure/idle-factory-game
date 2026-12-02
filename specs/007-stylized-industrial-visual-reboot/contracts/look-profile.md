@@ -57,6 +57,12 @@ A look profile selects which art set, environment, indicator family, layout pitc
 | Effects | The completion effect, plus one process effect per machine type |
 | Mesh data (C only: a profile with a `meshSet`) | `meshSet` (the machine prefabs), `worldRendererAsset` (the dev-only Universal pipeline asset when `worldRenderer` is `Universal`; N1), `sortOrders` (the per-profile sort-order table, F2) and `meshDepth` (the S3 depth data). A profile with a mesh set and no valid table or depth data fails `FirstProblem`; a missing pipeline asset is `lookprofile.renderer.missing`. The table's marker, effect and frame orders are defined but consumed only by the state indicator so far (T627 wires the rest). |
 
+## T619 notes (2026-12-02)
+
+- **Look-independent keys by reference.** A profile lists the resource, item and UI icon keys (`F003-RES-*`, `F003-ITEM-*`, `F003-UI-ICON-*`, the settings gear and the hub glyph) by reference to the shipped scene catalog, key by key, with the registry row they have under every look. The resolver still supplies nothing (rule 3 stands: a missing key is an error). World art, badges and markers are never listed this way.
+- **D1 (pitch rule).** `LayoutPitch.Problems` reports a pitch whose height is below the 54 px body envelope when `depthSelectsOverlap` is not set, so every dense pitch sets the flag (F007-A: 70 x 46 art px, flagged).
+- **Site environment.** A look whose `environmentFamily` is `f007-a-site` owns its floor, boundary and background (`SiteEnvironmentView`); the F006 deck and the trunk drawing stay off and no `world.layout.pitch.f006only` error is logged. No trunks or branches are drawn at the dense pitch (known gap, owner question for M3).
+
 ## Tests that own this contract
 
 | Test | Mode |

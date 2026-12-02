@@ -4,7 +4,9 @@ using System.IO;
 using System.Linq;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
+using IdleFactory.Unity.Bootstrap;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace IdleFactory.Editor.Art
@@ -27,6 +29,12 @@ namespace IdleFactory.Editor.Art
         public const string IndicatorSource = SourceRoot + "/indicators";
         public const string MachinesRoot = F007ImportRules.PrototypeRoot + "/A/Machines";
         public const string MachineFolder = MachinesRoot + "/Miner";
+
+        /// <summary>T619: the folder of the environment, slot, accent, effect and deposit families (scripted route, <c>art-source/f007/prototype/A/environment/&lt;family&gt;</c>).</summary>
+        public const string EnvironmentRoot = F007ImportRules.PrototypeRoot + "/A/Environment";
+
+        /// <summary>The scene whose serialized catalog holds the look-independent sprites (UI icons, resources, items) that the A profile lists by reference.</summary>
+        public const string ShippedScenePath = "Assets/IdleFactory/Scenes/CoreGameFoundation.unity";
         public const string IndicatorFolder = F007ImportRules.IndicatorRoot;
         public const string ProfileFolder = F007ImportRules.ArtRoot + "/Profiles";
         public const string ProfilePath = ProfileFolder + "/F007-A.asset";
@@ -70,12 +78,19 @@ namespace IdleFactory.Editor.Art
         /// <summary>One machine family of look A: its pipeline folder, its Unity folder and its atlas name.</summary>
         public readonly struct Family
         {
-            public Family(string sourceDir, string unityFolder, string atlasFamily)
+            public Family(string sourceDir, string unityFolder, string atlasFamily, bool canvasLayer = true, string unityRoot = null)
             {
                 SourceDir = sourceDir;
                 UnityFolder = unityFolder;
                 AtlasFamily = atlasFamily;
+                CanvasLayer = canvasLayer;
+                UnityRoot = unityRoot ?? MachinesRoot;
             }
+
+            /// <summary>True when the rows of the family are canvas layers (80 x 64 px at 24, the machine canvas), false for sprites that sit on their own anchor.</summary>
+            public bool CanvasLayer { get; }
+
+            public string UnityRoot { get; }
 
             public string SourceDir { get; }
 
@@ -85,7 +100,7 @@ namespace IdleFactory.Editor.Art
 
             public string Source => SourceRoot + "/A/" + SourceDir;
 
-            public string Folder => MachinesRoot + "/" + UnityFolder;
+            public string Folder => UnityRoot + "/" + UnityFolder;
         }
 
         public static readonly Family[] Families =
@@ -98,6 +113,34 @@ namespace IdleFactory.Editor.Art
             new Family("miner-t1", "MinerTier1", "a-miner-t1"),
             new Family("depot", "Depot", "a-depot"),
         };
+
+        /// <summary>
+        /// T619: the families of the real-world look under A: floors and ground, boundary, infrastructure, background (the site), the slot plates with the selection frame and the lock labels,
+        /// one accent loop per machine type, and the effects with the deposit art. Pivots, sizes and frame counts come from their manifests like every other family.
+        /// </summary>
+        public static readonly Family[] EnvironmentFamilies =
+        {
+            new Family("environment/floor", "Floor", "a-env-floor", false, EnvironmentRoot),
+            new Family("environment/boundary", "Boundary", "a-env-boundary", false, EnvironmentRoot),
+            new Family("environment/infra", "Infrastructure", "a-env-infra", false, EnvironmentRoot),
+            new Family("environment/background", "Background", "a-env-background", false, EnvironmentRoot),
+            new Family("environment/slots", "Slots", "a-slots", true, EnvironmentRoot),
+            new Family("environment/accent-miner", "AccentMiner", "a-accent-miner", true, EnvironmentRoot),
+            new Family("environment/accent-smelter", "AccentSmelter", "a-accent-smelter", true, EnvironmentRoot),
+            new Family("environment/accent-press", "AccentPress", "a-accent-press", true, EnvironmentRoot),
+            new Family("environment/accent-assembler", "AccentAssembler", "a-accent-assembler", true, EnvironmentRoot),
+            new Family("environment/fx", "Effects", "a-fx", false, EnvironmentRoot),
+        };
+
+        /// <summary>The machine families and the environment families.</summary>
+        public static IEnumerable<Family> AllFamilies => Families.Concat(EnvironmentFamilies);
+
+        /// <summary>The key prefixes of the look-independent sprites a look lists by reference: the resources and items of the content, the UI icons, the settings gear and the hub glyph.</summary>
+        public static readonly string[] SharedKeyPrefixes = { "F003-RES-", "F003-ITEM-", "F003-UI-ICON-", PresentationSpriteCatalog.SettingsIconKey, PresentationSpriteCatalog.OfficeIconKey };
+
+        /// <summary>The look-independent keys: every registry row with one of <see cref="SharedKeyPrefixes"/>, in key order.</summary>
+        public static List<string> SharedKeys() => PresentationSpriteCatalog.F006RegistryRows
+            .Select(r => r.Key).Where(k => SharedKeyPrefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal))).OrderBy(k => k, StringComparer.Ordinal).ToList();
 
         /// <summary>The glyph sprite size in art pixels at 24 per unit (<see cref="IndicatorGlyphs.PlateSizePixels"/>).</summary>
         public static readonly string[] GlyphAssetIds =
@@ -133,6 +176,7 @@ namespace IdleFactory.Editor.Art
             public int[] canvas;
             public float[] pivot;
             public ManifestFrame[] frames;
+            public string[] aliases;
         }
 
         [Serializable]
@@ -147,14 +191,24 @@ namespace IdleFactory.Editor.Art
         public static List<PresentationSpriteRequirement> Requirements()
         {
             var rows = new List<PresentationSpriteRequirement>();
-            foreach (var family in Families)
+            foreach (var family in AllFamilies)
             {
                 foreach (var entry in ReadManifest(family).entries)
                 {
                     var width = entry.canvas[0] / (float)entry.ppu;
                     var height = entry.canvas[1] / (float)entry.ppu;
-                    rows.Add(new PresentationSpriteRequirement(entry.key, width, height, entry.pivot[0], entry.pivot[1], entry.frames.Length, entry.frames.Length, true, true));
+                    foreach (var key in KeysOf(entry))
+                    {
+                        rows.Add(new PresentationSpriteRequirement(key, width, height, entry.pivot[0], entry.pivot[1], entry.frames.Length, entry.frames.Length, true, family.CanvasLayer));
+                    }
                 }
+            }
+
+            // T619: the look-independent keys keep the registry row they have under every look (same size, pivot and frame range).
+            foreach (var key in SharedKeys())
+            {
+                PresentationSpriteCatalog.TryGetRegistryRequirement(key, out var row);
+                rows.Add(row);
             }
 
             const float Plate = IndicatorGlyphs.PlateSizePixels / (float)F007ImportRules.IndicatorPpu;
@@ -164,6 +218,27 @@ namespace IdleFactory.Editor.Art
             }
 
             return rows;
+        }
+
+        /// <summary>
+        /// The keys a manifest entry answers to: its own key, the aliases it lists, and, for a Depot stage 1 fill state, the stage 2 and 3 keys of the same fill state (the A depot has one art per
+        /// fill state at every stage; the stage changes the site around it).
+        /// </summary>
+        private static IEnumerable<string> KeysOf(ManifestEntry entry)
+        {
+            yield return entry.key;
+            foreach (var alias in entry.aliases ?? Array.Empty<string>())
+            {
+                yield return alias;
+            }
+
+            const string StageOne = "F006-DEPOT-S1-";
+            if (entry.key.StartsWith(StageOne, StringComparison.Ordinal))
+            {
+                var fill = entry.key.Substring(StageOne.Length);
+                yield return "F006-DEPOT-S2-" + fill;
+                yield return "F006-DEPOT-S3-" + fill;
+            }
         }
 
         /// <summary>The catalog keys of the machine families (every manifest entry), in family order.</summary>
@@ -226,7 +301,7 @@ namespace IdleFactory.Editor.Art
         public static void ImportSources()
         {
             Directory.CreateDirectory(IndicatorFolder);
-            foreach (var family in Families)
+            foreach (var family in AllFamilies)
             {
                 Directory.CreateDirectory(family.Folder);
                 foreach (var entry in ReadManifest(family).entries)
@@ -275,7 +350,7 @@ namespace IdleFactory.Editor.Art
         /// <summary>One Sprite Atlas v2 per family: point filter, RGBA32, padding 2, one page of at most 512 x 512 (1 MiB). Reports the packed pages.</summary>
         public static void CreateAtlases()
         {
-            foreach (var family in Families)
+            foreach (var family in AllFamilies)
             {
                 CreateAtlas(family);
             }
@@ -339,16 +414,21 @@ namespace IdleFactory.Editor.Art
         {
             var table = LookProfileRequirementTable.FromRows(Requirements());
             var entries = new List<PresentationSpriteEntry>();
-            foreach (var family in Families)
+            foreach (var family in AllFamilies)
             {
                 foreach (var entry in ReadManifest(family).entries)
                 {
                     var sprites = entry.frames.Select(f => Load(family.Folder + "/" + Path.GetFileName(f.file))).ToList();
-                    entries.Add(entry.frames.Length > 1
-                        ? new PresentationSpriteEntry(entry.key, sprites, entry.fps)
-                        : new PresentationSpriteEntry(entry.key, sprites[0]));
+                    foreach (var key in KeysOf(entry))
+                    {
+                        entries.Add(entry.frames.Length > 1
+                            ? new PresentationSpriteEntry(key, sprites, entry.fps)
+                            : new PresentationSpriteEntry(key, sprites[0]));
+                    }
                 }
             }
+
+            entries.AddRange(LoadSharedEntries());
 
             foreach (var id in GlyphAssetIds)
             {
@@ -365,9 +445,11 @@ namespace IdleFactory.Editor.Art
 
             var built = LookProfile.Create(LookProfile.PrototypeAId, true, catalog, table, Ppu);
             built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
+            built.ConfigureLayoutPitch(LayoutPitchSettings.F007A());
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
-            serialized.FindProperty("environmentFamily").stringValue = "f007-a-deck";
+            serialized.FindProperty("environmentFamily").stringValue = LookProfile.SiteEnvironmentFamily;
+            serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
             serialized.FindProperty("lightingMood").stringValue = "dusk, L2 Light2D accent over baked ramps (route 1, prototype build only)";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -387,6 +469,57 @@ namespace IdleFactory.Editor.Art
             EditorUtility.SetDirty(existing);
             UnityEngine.Object.DestroyImmediate(built);
             return existing;
+        }
+
+        /// <summary>
+        /// The look-independent sprites of the shipped scene catalog (UI icons, resources, items), as entries of the A catalog. They are listed by reference, key by key, with the registry row they have under
+        /// every look: the profile names them, the resolver supplies nothing (look-profile rule 3 stays: a missing key is an error, never another profile's art). World art, badges and markers are never listed.
+        /// </summary>
+        private static List<PresentationSpriteEntry> LoadSharedEntries()
+        {
+            var result = new List<PresentationSpriteEntry>();
+            var scene = EditorSceneManager.OpenScene(ShippedScenePath, OpenSceneMode.Additive);
+            try
+            {
+                CoreGameFoundationBootstrap bootstrap = null;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    bootstrap = root.GetComponentInChildren<CoreGameFoundationBootstrap>(true);
+                    if (bootstrap != null)
+                    {
+                        break;
+                    }
+                }
+
+                if (bootstrap == null)
+                {
+                    throw new InvalidOperationException("No CoreGameFoundationBootstrap in " + ShippedScenePath + ".");
+                }
+
+                var sceneCatalog = bootstrap.SpriteCatalog;
+                if (!sceneCatalog.IsValid && !sceneCatalog.Validate())
+                {
+                    throw new InvalidOperationException("The shipped scene catalog is invalid: " + sceneCatalog.Error);
+                }
+
+                foreach (var key in SharedKeys())
+                {
+                    if (!sceneCatalog.TryGetEntry(key, out var source))
+                    {
+                        throw new InvalidOperationException("The shipped scene catalog has no entry " + key + ".");
+                    }
+
+                    var frames = Enumerable.Range(0, source.FrameCount).Select(source.GetFrame).ToList();
+                    var entry = source.FrameCount > 1 ? new PresentationSpriteEntry(key, frames, source.FramesPerSecond) : new PresentationSpriteEntry(key, frames[0]);
+                    result.Add(source.Placement != SpritePlacement.Inferred ? entry.WithPlacement(source.Placement) : entry);
+                }
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+
+            return result;
         }
 
         /// <summary>The first problem of the A profile asset as saved (null when it resolves): used by the test and by the batch log.</summary>

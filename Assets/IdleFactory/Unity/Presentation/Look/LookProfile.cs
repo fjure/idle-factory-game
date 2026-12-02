@@ -83,6 +83,8 @@ namespace IdleFactory.Unity.Presentation.Look
         [Tooltip("The lattice pitch in world units, an optional arrangement key and the hit floor (T610, data-model layoutPitch). F006: the F006 lattice. A prototype may set a denser pitch.")]
         [SerializeField] private LayoutPitchSettings layoutPitch = LayoutPitchSettings.F006();
         [SerializeField] private string environmentFamily = "f006-deck";
+        [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily == f007-a-site; a disagreement fails validation.")]
+        [SerializeField] private bool ownsSiteEnvironment;
         [SerializeField] private string indicatorSet = "f006-badges";
         [SerializeField] private string lightingMood = string.Empty;
         [Tooltip("T618: look A moves the upgrade glyph off the shared spot (the boom of its Miner lies there). The glyph centre in F006 art pixels from the footprint pivot, used when the flag is set.")]
@@ -208,6 +210,12 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public string EnvironmentFamily => environmentFamily;
 
+        /// <summary>The <see cref="EnvironmentFamily"/> value of a look that draws its own floor, boundary, infrastructure and background through the site environment (T619, F007-A at a dense pitch).</summary>
+        public const string SiteEnvironmentFamily = "f007-a-site";
+
+        /// <summary>True when the look owns the site: the world draws <see cref="SiteEnvironmentView"/> and the depot only, never the F006 deck, props, edges or links.</summary>
+        public bool UsesSiteEnvironment => ownsSiteEnvironment;
+
         public string IndicatorSet => indicatorSet;
 
         /// <summary>The <see cref="IndicatorSet"/> value of a look that draws the F007 plated indicator family (<see cref="IndicatorGlyphs"/>) through <c>MachineIndicatorView</c>.</summary>
@@ -323,6 +331,11 @@ namespace IdleFactory.Unity.Presentation.Look
             if (!usesShippedSceneCatalog && spriteCatalog == null)
             {
                 return "no sprite catalog";
+            }
+
+            if (ownsSiteEnvironment != (environmentFamily == SiteEnvironmentFamily))
+            {
+                return "ownsSiteEnvironment and environmentFamily disagree: the flag must be set exactly when the family is '" + SiteEnvironmentFamily + "'";
             }
 
             if (requirementTable == null)

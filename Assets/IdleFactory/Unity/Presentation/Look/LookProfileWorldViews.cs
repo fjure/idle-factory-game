@@ -18,6 +18,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private readonly DepotLinkView links;
         private readonly DepositView deposit;
         private readonly AttentionMarkerView markers;
+        private SiteEnvironmentView site;
         private readonly Func<string, string> resourceKeyOf;
         private MachineIndicatorView indicators;
 
@@ -51,17 +52,34 @@ namespace IdleFactory.Unity.Presentation.Look
         /// </summary>
         public void UseIndicatorView(MachineIndicatorView view) => indicators = view;
 
+        /// <summary>Gives the views the site environment view of a look that owns its floor, boundary and background (T619). The next <see cref="Apply(PresentationSpriteCatalog, CueAnchors, bool)"/> configures or clears it.</summary>
+        public void UseSiteView(SiteEnvironmentView view) => site = view;
+
+        /// <summary>The site environment view the views configure, or null (the F006 look).</summary>
+        public SiteEnvironmentView SiteView => site;
+
         /// <summary>The indicator view the views configure, or null (the F006 look).</summary>
         public MachineIndicatorView IndicatorView => indicators;
 
         /// <summary>Configures every view with <paramref name="catalog"/> and binds it to the grid again. The next render shows the new art.</summary>
-        public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006);
+        public void Apply(PresentationSpriteCatalog catalog) => Apply(catalog, CueAnchors.F006, false);
+
+        /// <summary>Configures every view for <paramref name="profile"/>: its cue anchors and whether it owns the site, both read from the profile (the one derivation for the bootstrap, the switch and the tests).</summary>
+        public void Apply(LookProfile profile, PresentationSpriteCatalog catalog)
+        {
+            if (profile == null)
+            {
+                throw new ArgumentNullException(nameof(profile));
+            }
+
+            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment);
+        }
 
         /// <summary>
         /// As <see cref="Apply(PresentationSpriteCatalog)"/>, and gives the optional <see cref="MachineIndicatorView"/> the cue anchors of the active look
         /// (<c>LookProfile.CueAnchors</c>, T611). Without an indicator view the anchors are unused and the F006 draw path is untouched.
         /// </summary>
-        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors)
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite)
         {
             if (catalog == null)
             {
@@ -71,6 +89,8 @@ namespace IdleFactory.Unity.Presentation.Look
             grid.Configure(catalog);
             if (deck != null)
             {
+                // T619: a look that owns its site (F007-A) draws the floor and boundary through the site view; the F006 deck keeps only the milestone feedback.
+                deck.UseSiteEnvironment(ownsSite);
                 deck.Configure(catalog, composition);
                 deck.Bind(grid);
             }
@@ -83,8 +103,22 @@ namespace IdleFactory.Unity.Presentation.Look
 
             if (links != null)
             {
+                links.UseDepotOnly(ownsSite);
                 links.Configure(catalog);
                 links.Bind(grid);
+            }
+
+            if (site != null)
+            {
+                if (ownsSite)
+                {
+                    site.Configure(catalog);
+                    site.Bind(grid);
+                }
+                else
+                {
+                    site.Clear();
+                }
             }
 
             if (deposit != null)

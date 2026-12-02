@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-conduit",
+    "key": "F007-A-ENV-CONDUIT",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        140,
+        40
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

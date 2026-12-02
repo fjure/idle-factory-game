@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-accent-assembler",
+      "canvas": [
+        160,
+        128
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-a-accent-assembler_00.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_01.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_02.png",
+          "sha256": "382a5de67e8c098e0afb2c843ec12ee85ac91a18103039ac5485abbd5fe5df3c"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_03.png",
+          "sha256": "31d7e4e2beef75bb9f31c591ce51848d24b01a45aa6b23a5ee9dcaf8ffa2cd26"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_04.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_05.png",
+          "sha256": "30b68bd7f8e2f5f26759d62436cc866f859664e50aa5b5897f13ae2314c5679e"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_06.png",
+          "sha256": "31d7e4e2beef75bb9f31c591ce51848d24b01a45aa6b23a5ee9dcaf8ffa2cd26"
+        },
+        {
+          "file": "pixel/f007-a-accent-assembler_07.png",
+          "sha256": "8307ca22e8696be84a76aca56b96f78aba21218104036fa9affef24c359ba425"
+        }
+      ],
+      "key": "F004-ACCENT-ASSEMBLER",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.234375
+      ],
+      "pivotPx": [
+        80,
+        98
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "role": "process effect of the assembler, drawn on the machine's own clock only while it runs",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-accent-assembler",
+  "schemaVersion": 1
+}

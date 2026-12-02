@@ -130,9 +130,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             // 64 pixels per unit and the dense pitch with bays. The taps below go through the camera of the active profile and the layout built from its pitch, so the
             // tap parity is no longer a comparison of two identical geometries.
             var prototypeA = LookProfile.Create(LookProfile.PrototypeAId, true, deckRig.Catalog(), table, 48);
-            prototypeA.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.Dense.PitchWorld, groupRule = string.Empty, minHitPoints = LayoutPitch.HitPointsFloor });
+            prototypeA.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.Dense.PitchWorld, groupRule = string.Empty, minHitPoints = LayoutPitch.HitPointsFloor, depthSelectsOverlap = true });
             var prototypeB = LookProfile.Create(LookProfile.PrototypeBId, true, deckRig.Catalog(), table, 64);
-            prototypeB.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.DenseBays.PitchWorld, groupRule = LayoutPitch.BaysRule, minHitPoints = LayoutPitch.HitPointsFloor });
+            prototypeB.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = DenseLayouts.DenseBays.PitchWorld, groupRule = LayoutPitch.BaysRule, minHitPoints = LayoutPitch.HitPointsFloor, depthSelectsOverlap = true });
             deckRig.Owned.Add(shipped);
             deckRig.Owned.Add(prototypeA);
             deckRig.Owned.Add(prototypeB);

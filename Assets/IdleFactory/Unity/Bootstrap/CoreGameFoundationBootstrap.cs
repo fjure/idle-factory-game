@@ -233,6 +233,7 @@ namespace IdleFactory.Unity.Bootstrap
 
         // T528: the depot with its links (the third Tilemap, the branch pips and the depot sprite) and the ore-vein deposit (scenery, never a hit target).
         private DepotLinkView depotLinkView;
+        private SiteEnvironmentView siteView;
         private DepotLinkModel depotLinkModel;
         private DepositView depositView;
 
@@ -245,6 +246,9 @@ namespace IdleFactory.Unity.Bootstrap
 
         /// <summary>The depot and link layer of the world (null until the run shell is composed).</summary>
         public DepotLinkView DepotLinkView => depotLinkView;
+
+        /// <summary>The site environment view of a look that owns its floor, boundary and background (F007-A, T619); created with the run shell, drawing only while such a look is active.</summary>
+        public SiteEnvironmentView SiteView => siteView;
 
         /// <summary>What the link layer and the depot show this frame (null until the run shell is composed).</summary>
         public DepotLinkModel DepotLinkModel => depotLinkModel;
@@ -646,6 +650,9 @@ namespace IdleFactory.Unity.Bootstrap
                 var deckObject = new GameObject("Factory Deck View");
                 deckObject.transform.SetParent(transform, false);
                 deckView = deckObject.AddComponent<FactoryDeckView>();
+                // T619: a look that owns its site (F007-A) draws the floor, boundary and background through the site view; the F006 deck keeps only the milestone feedback.
+                var ownsSite = lookResolver != null && lookResolver.Active != null && lookResolver.Active.UsesSiteEnvironment;
+                deckView.UseSiteEnvironment(ownsSite);
                 deckView.Configure(worldCatalog, worldCompositionApplied ? worldComposition : null);
                 deckView.Bind(grid);
                 // T529: the effect pool (3 active renderers plus 5 draining tails) draws on the Effects layer above the slots and answers the card's responses.
@@ -659,6 +666,7 @@ namespace IdleFactory.Unity.Bootstrap
                 var linkObject = new GameObject("Depot Link View");
                 linkObject.transform.SetParent(transform, false);
                 depotLinkView = linkObject.AddComponent<DepotLinkView>();
+                depotLinkView.UseDepotOnly(ownsSite);
                 depotLinkView.Configure(worldCatalog);
                 depotLinkView.Bind(grid);
                 depotLinkModel = new DepotLinkModel();
@@ -673,8 +681,18 @@ namespace IdleFactory.Unity.Bootstrap
                 markerView = markerObject.AddComponent<AttentionMarkerView>();
                 markerView.Configure(worldCatalog, ResourceKeyOf);
                 markerView.Bind(grid);
+                var siteObject = new GameObject("Site Environment View");
+                siteObject.transform.SetParent(transform, false);
+                siteView = siteObject.AddComponent<SiteEnvironmentView>();
+                if (ownsSite)
+                {
+                    siteView.Configure(worldCatalog);
+                    siteView.Bind(grid);
+                }
+
                 // T609: the one switch path. A profile change re-gives every view the active catalog; the camera refits and the shell re-renders from the same state.
                 lookViews = new LookProfileWorldViews(grid, deckView, worldCompositionApplied ? worldComposition : null, effectView, effectPool, depotLinkView, depositView, markerView, ResourceKeyOf);
+                lookViews.UseSiteView(siteView);
                 // T617: a look that draws the plated indicator family (a prototype profile) gets the indicator view at its per-look anchors; the shipped F006 look never builds one.
                 if (lookResolver.Active != null && lookResolver.Active.UsesPlatedIndicators)
                 {
@@ -803,7 +821,7 @@ namespace IdleFactory.Unity.Bootstrap
                 EnsureIndicatorView(slotGrid, lookResolver.ActiveCatalog, profile.CueAnchors);
             }
 
-            lookViews.Apply(lookResolver.ActiveCatalog, profile.CueAnchors);
+            lookViews.Apply(profile, lookResolver.ActiveCatalog);
             ConfigureRunCamera(true);
             shellPresenter?.Invalidate();
             shellPresenter?.Refresh();
@@ -1532,10 +1550,15 @@ namespace IdleFactory.Unity.Bootstrap
 
             var development = shellPresenter.Development;
             deckView?.SetDevelopment(development);
+            siteView?.SetStage(development.Stage);
+            siteView?.SetFinishTier(FinishTierNow());
             depotLinkView?.SetStage(development.Stage);
             depositView?.SetStage(development.Stage);
             deckView?.TickFeedback(animationClock.Milliseconds);
         }
+
+        // T619: the facility finish tier is a value derived from the persisted prestige count (FR-027c); the view never writes it.
+        private int FinishTierNow() => FacilityFinishTiers.Default.TierFor(runSession != null && runSession.Permanent != null ? runSession.Permanent.PrestigeCount : 0);
 
         private void HandleMilestoneRaised(PendingMilestone milestone)
         {

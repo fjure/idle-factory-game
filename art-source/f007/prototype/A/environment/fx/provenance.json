@@ -1,0 +1,312 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T619 sections 8 to 11"
+  },
+  "assetId": "f007-a-env-fx",
+  "briefVersion": "F007-A prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic scripted drawing, no candidates, no seed",
+  "generatedTextures": [],
+  "knownGaps": [
+    "BRANCH-PIP is not drawn: the dense pitch draws no trunk or branch."
+  ],
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_00.png",
+      "sha256": "5c43b627832204ef674df865450f7085d7f754044a1c0ae728e4c320ae67e384"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_01.png",
+      "sha256": "7936e1ff1fffa6e327d5f1ed37374d876c0a91124c09ede883382b051e3543ad"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_02.png",
+      "sha256": "e4849250f4580674a95205f2098baafc9208b4d38378e8c9b805519b3cc48bd9"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_03.png",
+      "sha256": "c93892b6c9db55c0b6800a6b6c15e04e577a80060dca5e2ce2dfd27b08e886e7"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_04.png",
+      "sha256": "510c89064ffa9264a20d364980674c1fce4794fda1a562b0132a70d44c80d9ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-pop_05.png",
+      "sha256": "e9d940b545415f77d071536e3f7df37ea91613fe6cb3d1020a1f02d609bd3787"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_00.png",
+      "sha256": "ed76a533fa5aa4426e3b6ebe04938c58319a2182d6355d94a3332bbeb5b15131"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_01.png",
+      "sha256": "010d616d5977d27a6007d3c0cf8d1645f2234f2b9a77c048ec599833034c902b"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_02.png",
+      "sha256": "f8e89b3c3eb8378693e10e3a026ae8d81c6fc4073e8eece9d193b6c0f59fd7f3"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_03.png",
+      "sha256": "5d23879af53033ec9de057a05366a880e6de6a99731dc7286dafe6a0c6831c43"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_04.png",
+      "sha256": "96fbbf5e1d946be3710cb539b289559c262e599396a32a9e43aa1579ac5f1caf"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-glint_05.png",
+      "sha256": "ed76a533fa5aa4426e3b6ebe04938c58319a2182d6355d94a3332bbeb5b15131"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_00.png",
+      "sha256": "1cbef9712d0e46d9dea705ad0faac066052a2cc2daaa2f9bab827d7487462082"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_01.png",
+      "sha256": "3ffd3d870b2971145299e4d1f90aac5a4d88d3cb36b03f87f2d293bfe84a8588"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_02.png",
+      "sha256": "c6eb3d97f5e11bdcfc49f9e2edd516d390ca29c9f2ab5b7f430d26531209fe9c"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_03.png",
+      "sha256": "9b1c50ffb333e16a4fcabec17ab8518842965f8245aa3f7ee8f6af9605325742"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_04.png",
+      "sha256": "9d87fb80143a6d4a68fd813f5a8c8492de63c1ccd6cd7bc34cb22bd67b641886"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-spark_05.png",
+      "sha256": "e6cb240fac045cb07c8d90c09865bad7118b41a10a3c9686d96ec19bffa98294"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_00.png",
+      "sha256": "060be8bf16974b1fb70ab083bf6158e171ac15180d63dc2e873383c1cf9e59e1"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_01.png",
+      "sha256": "4764ed165859ae873709ae041bdf0d2cc139694ba48aad98d6c0c2c337e2a182"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_02.png",
+      "sha256": "2924608621b7181b79e3b48aa4d0ba3bdc8d8da53020a68c15176acfe65b99df"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_03.png",
+      "sha256": "861ace8dffe41a805d96b0e6fa1f743dd90cfc3aaf2b099d0d0492a889a69c59"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_04.png",
+      "sha256": "390c430e5d836de62338c53e93959ea84d175d288c8b478df1114aa06c01dbbd"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-steam_05.png",
+      "sha256": "7e647580324290ac2be2f57db3768df84da7fef0c1daeb813454053f17c613b4"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_00.png",
+      "sha256": "cab8f582abe40a531d9bc921de7b08cc924c23ed6c3cc5731c4d9d17b994418a"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_01.png",
+      "sha256": "a9d38818841f42c769f416d418d2e0757ccb404cca64d5d4587c77dc52e65ea9"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_02.png",
+      "sha256": "b7245a9c681bec6cd2e435bce1ffcbf89f7d5e905712771718bd7c84b09fcb24"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_03.png",
+      "sha256": "8dacd31e8ebf397e4a3cf6450a8e6aba44de5273e42351aa1f8a84f10705373c"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_04.png",
+      "sha256": "a57d32accca5b8c94021bc097d8922047d95830d2d1c009714b2001e651be4dd"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-dust_05.png",
+      "sha256": "4af47deeb5885b8a308d776af8a8206f33c82f8c054c17bd1b0bff31a201112e"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-highlight_00.png",
+      "sha256": "3a24c7dbddfbd78bc5428cdb2a9d91103991daba6b32c32fcdbbbf5cc5046f09"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_00.png",
+      "sha256": "4fa36594f54f25f9d2ec6ede5f8e84eab3b5944d0c8f3c6dfd6a9c1a3dd535f3"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_01.png",
+      "sha256": "b48dfd9883bf58c492cee7f111bff0cc467190ef4d502c26060647dd1b16138a"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_02.png",
+      "sha256": "04963205737eacf96c90f50679dc34f51b522983619f8e463a14241689412bba"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_03.png",
+      "sha256": "fa12b52b719f912dd78229ae7de7c7f19fc78aa5177d5130046b8340f3fd6bb9"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_04.png",
+      "sha256": "39a984419106fed24bd0fa52088151e58d5a643977a80861ef3f1fa456010836"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-fx-vein-chip_05.png",
+      "sha256": "29c0db28ac03931ad8ce975cba091282bfb66097bb6525aa52e07bcad780e987"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-deposit-s1_00.png",
+      "sha256": "2b67a6b58c0be75c9fbfab19bc1a456c138cd6db1a4cfaebb2fdfb93f3befe5c"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-deposit-s2_00.png",
+      "sha256": "ad4975cd23774590b45554a5ec0e636ab1970fd61f5e1278a18f6114e056a946"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-deposit-s3_00.png",
+      "sha256": "31bd9bb7d2fd09dcfb28471fe10068c8d0a40304b6de084a562eacc060660caa"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/fx/pixel/f007-a-deposit-highlight_00.png",
+      "sha256": "17f6dd511228ee72e603b6d3c4a4bbe18bac0a1c84ba3b9d7c41d743ffc1dd3a"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-a-deposit-highlight": [
+        96,
+        68
+      ],
+      "f007-a-deposit-s1": [
+        96,
+        68
+      ],
+      "f007-a-deposit-s2": [
+        96,
+        68
+      ],
+      "f007-a-deposit-s3": [
+        96,
+        68
+      ],
+      "f007-a-fx-dust": [
+        96,
+        56
+      ],
+      "f007-a-fx-glint": [
+        48,
+        48
+      ],
+      "f007-a-fx-highlight": [
+        136,
+        72
+      ],
+      "f007-a-fx-pop": [
+        136,
+        72
+      ],
+      "f007-a-fx-spark": [
+        40,
+        32
+      ],
+      "f007-a-fx-steam": [
+        48,
+        64
+      ],
+      "f007-a-fx-vein-chip": [
+        96,
+        68
+      ]
+    },
+    "density": "D48 (48 art px per world unit)",
+    "purpose": "completion, upgrade, spark, steam, build dust, highlight, vein chip and deposit art",
+    "randomness": "none (coordinate hash for speckle)"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "hard-pixel drawing with palette entries only (A palette plus palette-f007-a-env.json); no anti-aliasing, alpha is 0 or 255",
+      "check: palette membership, alpha, canvas and pivot, mood anchors, infrastructure without lit tones, determinism (env_checks.py)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route) and Technical Artist, MAQA T619 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "Depot art 224x160 overhangs the deck kerb by about 0.9 u; no hit shape in M2 (owner deviation, A.md section 9)",
+      "Press frame overlaps its neighbour by a few px at pitch 70x46 (accepted, front machine wins the tap)",
+      "Stopped state is carried by the indicator glyphs (T611/T617), not by the environment; reduced motion holds frame 0",
+      "Zenith swatch #4f6483 lies above the default frame; the in-frame sky top is Y 0.175"
+    ],
+    "commit": "dbe0fe2c",
+    "conditions": [
+      "Re-verify the depot touch target and the keep-out in T634",
+      "Run the packed-page report to confirm the per-page size against the 1 MiB ASTC cap",
+      "Track the S9 finish-tier settings injection follow-up",
+      "Confirm that the left-side deposit sprite is in T619 scope; consider lowering the tallest silhouette blocks if the owner wants a less urban read"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t619-shots/ (six stage captures, sc007 crops, site-dump.txt); measured haze Y 0.279 hue 322, silhouette Y 0.056 hue 222, ground Y 0.048",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "A environment (floor, boundary, background, infra, slots, fx, accent machines) as integrated at the site view",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "bdbb9c71f35c5e8e4711f16ea6bd2b8f992e517b512a2f99efc8083e210e95ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_checks.py",
+      "sha256": "6c4979160e43b49336d283ccc76848a1c80fc16ea1228485a57be324ed553135"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/pipeline_a_environment.py",
+      "sha256": "5385f9c22c7978d29da7ba1af9e0cd98309de93b5fb1ebf4cf215fed55e5b826"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/A/environment/env_draw.py",
+      "version": "t619-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

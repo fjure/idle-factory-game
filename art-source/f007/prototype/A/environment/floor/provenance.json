@@ -1,0 +1,129 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T619 sections 8 to 11"
+  },
+  "assetId": "f007-a-env-floor",
+  "briefVersion": "F007-A prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic scripted drawing, no candidates, no seed",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The site patch of finish tier 1 is one cell; where it sits is decided by SiteEnvironmentPlan, not by the art.",
+    "The floor and ground tiles have no per-cell variation: the period equals the lattice pitch."
+  ],
+  "license": "authored: project-owned scripted drawing, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/environment/floor/pixel/f007-a-env-floor_00.png",
+      "sha256": "b3acbd8ebbfbb503fb404ece9779fa4452b577d98a8c43b079017e97a35a7a45"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/floor/pixel/f007-a-env-ground_00.png",
+      "sha256": "d790cb97f699ed4abb6ad61ea94e0794ecb70df5dbee24ce45a4146613f6526a"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/floor/pixel/f007-a-env-site-patch-t1_00.png",
+      "sha256": "583b18d50f5ccf475af15eb37327b037dea5bfa5b26070f83bbbea1ce12e0278"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-a-env-floor": [
+        140,
+        92
+      ],
+      "f007-a-env-ground": [
+        140,
+        92
+      ],
+      "f007-a-env-site-patch-t1": [
+        140,
+        92
+      ]
+    },
+    "density": "D48 (48 art px per world unit)",
+    "purpose": "floors and the finish tier 1 site patch",
+    "randomness": "none (coordinate hash for speckle)"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "hard-pixel drawing with palette entries only (A palette plus palette-f007-a-env.json); no anti-aliasing, alpha is 0 or 255",
+      "check: palette membership, alpha, canvas and pivot, mood anchors, infrastructure without lit tones, determinism (env_checks.py)"
+    ]
+  },
+  "producedBy": "Asset Artist (scripted route) and Technical Artist, MAQA T619 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "Depot art 224x160 overhangs the deck kerb by about 0.9 u; no hit shape in M2 (owner deviation, A.md section 9)",
+      "Press frame overlaps its neighbour by a few px at pitch 70x46 (accepted, front machine wins the tap)",
+      "Stopped state is carried by the indicator glyphs (T611/T617), not by the environment; reduced motion holds frame 0",
+      "Zenith swatch #4f6483 lies above the default frame; the in-frame sky top is Y 0.175"
+    ],
+    "commit": "dbe0fe2c",
+    "conditions": [
+      "Re-verify the depot touch target and the keep-out in T634",
+      "Run the packed-page report to confirm the per-page size against the 1 MiB ASTC cap",
+      "Track the S9 finish-tier settings injection follow-up",
+      "Confirm that the left-side deposit sprite is in T619 scope; consider lowering the tallest silhouette blocks if the owner wants a less urban read"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t619-shots/ (six stage captures, sc007 crops, site-dump.txt); measured haze Y 0.279 hue 322, silhouette Y 0.056 hue 222, ground Y 0.048",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "A environment (floor, boundary, background, infra, slots, fx, accent machines) as integrated at the site view",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "bdbb9c71f35c5e8e4711f16ea6bd2b8f992e517b512a2f99efc8083e210e95ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_checks.py",
+      "sha256": "6c4979160e43b49336d283ccc76848a1c80fc16ea1228485a57be324ed553135"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/pipeline_a_environment.py",
+      "sha256": "5385f9c22c7978d29da7ba1af9e0cd98309de93b5fb1ebf4cf215fed55e5b826"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/A/environment/env_draw.py",
+      "version": "t619-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on the scripted route"
+}

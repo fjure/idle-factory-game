@@ -1,0 +1,120 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-sky-zenith",
+      "canvas": [
+        128,
+        128
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-sky-zenith_00.png",
+          "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+        }
+      ],
+      "key": "F007-A-ENV-SKY-ZENITH",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        64,
+        64
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-sky-band",
+      "canvas": [
+        128,
+        288
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-sky-band_00.png",
+          "sha256": "2023ffec12949932c2a3ed9d7363c645a514781431931921d7acec6c505b81b2"
+        }
+      ],
+      "key": "F007-A-ENV-SKY-BAND",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        64,
+        288
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-a-env-silhouette",
+      "canvas": [
+        384,
+        96
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-a-env-silhouette_00.png",
+          "sha256": "0b6afe9239f908fdefd43c753c97c57f6082351deec61f28651439c85c3dc382"
+        }
+      ],
+      "key": "F007-A-ENV-SILHOUETTE",
+      "look": "F007-A",
+      "palette": {
+        "id": "f007-a-prototype-palette",
+        "version": "0.1.0"
+      },
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        192,
+        96
+      ],
+      "ppu": 48,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-a-env-background",
+  "schemaVersion": 1
+}

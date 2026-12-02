@@ -1,0 +1,70 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-label-lock-l2": {
+          "meanY": 0.1801,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-label-lock-l3": {
+          "meanY": 0.1776,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-label-lock-l4": {
+          "meanY": 0.1751,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-label-lock-l5": {
+          "meanY": 0.1826,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-slot-empty": {
+          "meanY": 0.0674,
+          "shareAtOrAbove0.028": 0.9733
+        },
+        "f007-a-slot-locked": {
+          "meanY": 0.0407,
+          "shareAtOrAbove0.028": 0.9311
+        },
+        "f007-a-slot-occupied": {
+          "meanY": 0.1688,
+          "shareAtOrAbove0.028": 0.9748
+        },
+        "f007-a-slot-selected": {
+          "meanY": 0.1787,
+          "shareAtOrAbove0.028": 0.5
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    },
+    "slot_keys_present": {
+      "missing": [],
+      "passed": true
+    }
+  },
+  "family": "slots",
+  "passed": true
+}

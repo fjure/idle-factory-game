@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-buttress",
+    "key": "F007-A-ENV-BUTTRESS",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        24,
+        78
+    ],
+    "pivot": [
+        0.5,
+        0.0
+    ]
+}

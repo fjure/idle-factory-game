@@ -1,0 +1,72 @@
+{
+  "checks": {
+    "alpha_is_0_or_255": {
+      "bad": [],
+      "passed": true
+    },
+    "canvas_matches_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "deterministic_second_run": {
+      "passed": true
+    },
+    "hashes_match_manifest": {
+      "bad": [],
+      "passed": true
+    },
+    "infrastructure_has_no_lit_tones": {
+      "bad": [],
+      "passed": true
+    },
+    "infrastructure_has_purpose_and_trace_answer": {
+      "missing": [],
+      "passed": true
+    },
+    "mood_anchors": {
+      "passed": true,
+      "sprites": {
+        "f007-a-env-conduit": {
+          "meanY": 0.0741,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-containers": {
+          "meanY": 0.0936,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.9587
+        },
+        "f007-a-env-drain": {
+          "meanY": 0.0405,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-rail": {
+          "meanY": 0.1584,
+          "passed": true,
+          "shareAtOrAbove0.028": 1.0
+        },
+        "f007-a-env-tank": {
+          "meanY": 0.2472,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.985
+        },
+        "f007-a-env-walkway": {
+          "meanY": 0.1238,
+          "passed": true,
+          "shareAtOrAbove0.028": 0.8986
+        }
+      }
+    },
+    "palette_membership": {
+      "bad": [],
+      "paletteColours": 82,
+      "passed": true
+    },
+    "pivot_inside_canvas": {
+      "passed": true
+    }
+  },
+  "family": "infra",
+  "passed": true
+}

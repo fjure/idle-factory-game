@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-wall-side",
+    "key": "F007-A-ENV-WALL-SIDE",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        20,
+        92
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

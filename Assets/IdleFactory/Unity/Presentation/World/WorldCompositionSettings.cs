@@ -113,6 +113,12 @@ namespace IdleFactory.Unity.Presentation
         public bool DepthSelectsOverlap { get; }
 
         /// <summary>
+        /// The row pitch in art px (54, the F006 pitch height) that the layout-owned body envelope is sized for: a pitch below it makes the envelopes of neighbouring rows overlap. This is the F006 pitch,
+        /// not a measured envelope of any art; the envelope itself is <see cref="FactoryWorldLayout.MachineRectOf"/>.
+        /// </summary>
+        public const float F006RowPitchPixels = SlotGridLayout.PitchYPixels;
+
+        /// <summary>
         /// The least pitch height in art px a flagged pitch may have: twice the reach of a body envelope below the plate centre (the pivot sits 15 px above the plate bottom
         /// and the plate centre 2.5 px above the pivot, so 17.5 px), which keeps the envelope of every location within the three rows that
         /// <see cref="FactoryWorldLayout.TryHitByDepth"/> inspects. At the F007 dense pitch of 46 px the bound holds with room to spare.
@@ -186,6 +192,13 @@ namespace IdleFactory.Unity.Presentation
                 problems.Add("groupRule must be empty or '" + BaysRule + "'.");
             }
 
+            // T619 (look-profile rule 7, carry-over D1): a pitch below the 54 px row pitch makes neighbouring rows overlap, so it must say that depth decides the tap. There is no symmetric width rule here:
+            // a pitch narrower than the plate is already refused by the layout (the footprints overlap) and by the 44 pt hit-width rule, and an unflagged 45 px wide cell is a legal hit-width test case.
+            if (!DepthSelectsOverlap && PitchWorld.y * SlotGridLayout.Density < F006RowPitchPixels - 1e-3f)
+            {
+                problems.Add("a pitch height below the " + F006RowPitchPixels + " px body envelope needs depthSelectsOverlap: the envelopes of neighbouring rows overlap.");
+            }
+
             if (DepthSelectsOverlap)
             {
                 // T645: the closed form of FactoryWorldLayout.TryHitByDepth needs both. Checked only for a flagged pitch, so no other pitch (F006 included) changes.
@@ -256,6 +269,18 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The F006 values.</summary>
         public static LayoutPitchSettings F006() => new LayoutPitchSettings();
+
+        /// <summary>
+        /// T619: the proposed denser pitch of look F007-A, 70 x 46 F006 art px (2.9167 x 1.9167 world units): the F006 column pitch with 85 % of the row pitch, so a machine overlaps
+        /// the row behind it by up to 8 art px and depth decides the tap (rule 7, <c>depthSelectsOverlap</c>). Defined once; the editor build of the A profile and the tests read it.
+        /// </summary>
+        public static LayoutPitchSettings F007A() => new LayoutPitchSettings
+        {
+            pitchWorld = new Vector2(70f / SlotGridLayout.Density, 46f / SlotGridLayout.Density),
+            groupRule = string.Empty,
+            minHitPoints = LayoutPitch.HitPointsFloor,
+            depthSelectsOverlap = true,
+        };
 
         /// <summary>The immutable value: a pitch that was never set (zero values) reads as F006.</summary>
         public LayoutPitch ToPitch() => new LayoutPitch(pitchWorld, groupRule, minHitPoints, depthSelectsOverlap).OrDefault;

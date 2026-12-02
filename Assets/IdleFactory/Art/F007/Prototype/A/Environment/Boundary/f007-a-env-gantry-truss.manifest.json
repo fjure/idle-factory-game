@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-gantry-truss",
+    "key": "F007-A-ENV-GANTRY-TRUSS",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        140,
+        28
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

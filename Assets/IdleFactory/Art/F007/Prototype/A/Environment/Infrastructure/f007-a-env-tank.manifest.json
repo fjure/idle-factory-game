@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-env-tank",
+    "key": "F007-A-ENV-TANK",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        80,
+        112
+    ],
+    "pivot": [
+        0.5,
+        0.0
+    ]
+}
