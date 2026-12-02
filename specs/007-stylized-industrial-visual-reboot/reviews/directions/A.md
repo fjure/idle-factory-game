@@ -187,6 +187,13 @@ Not used: pylons, power lines, signage or lettering, roads, gates, vehicles, peo
 - **Finish tiers (S9).** The bootstrap still reads `FacilityFinishTiers.Default` (1, 3, 6). The authored `FacilityFinishTierSettings` asset is not loaded at runtime because that needs a serialized field on the shipped scene (a scene change through Unity tooling). `F007AEnvironmentTests.TheAuthoredFinishTierThresholdsEqualTheDefaults...` pins the asset to the defaults until the injection follow-up is done.
 - **Mood anchors measured on the A capture (M1).** Sky and silhouette now render: the horizon sits one lattice row above the back wall, so the band, the zenith block and the `dusk_far_0` silhouette are in the default frame. Measured on `a-normal-stage2.png` (sRGB, masked): haze two pixels above the silhouette (153, 135, 150): Y 0.262 (limit 0.30), hue 309 (band 300 to 340), saturation 0.08 (limit 0.15). Sky rows left of the gantry: mean Y 0.189, hue 240, below 0.30. Silhouette (58, 67, 88): Y 0.056 (band 0.04 to 0.09), hue 222; contrast against the haze 2.9:1 (stage contrast at least 1.3:1). The zenith swatch `#4f6483` (Y 0.124, hue 216) is the top of the band art and lies above the default frame; the in-frame sky top is the band at Y 0.189. Ground is `#363c4a`, Y 0.045.
 
+**Reviews (T619, commit dbe0fe2c).**
+
+- **World Designer: APPROVE_WITH_CONDITIONS.** Earlier findings 1 to 6 are resolved. One WB section 11 point stays open: the far silhouette's tall stepped blocks read like a city skyline next to the "recognisable buildings" ban. Recorded as an Art Director decision: keep it, since there are no lit windows, signage, stacks or pylons. The owner may ask at checkpoint M2 for lower, flatter shed blocks.
+- **Art Director (Technical Artist lens): APPROVE_WITH_CONDITIONS.** Recorded as `reviewedBy` in the ten environment `provenance.json` files.
+- **Left-side ore deposit.** It is the F006 `DepositView`, a gameplay element drawn by the real world integration. It is in scope and is not environment art.
+- **Carried conditions.** Depot touch target and keep-out to T634; the packed-page report against the 1 MiB ASTC cap; the S9 finish-tier settings injection follow-up (the thresholds are pinned by a test until then).
+
 ## 10. Stage legibility at dusk (WB section 13)
 
 All three stages stay distinguishable in the dusk look. Contrast ratios below are derived by this brief from the WB and F004 values with `(L1 + 0.05) / (L2 + 0.05)`, and are verified by measurement in M2.
