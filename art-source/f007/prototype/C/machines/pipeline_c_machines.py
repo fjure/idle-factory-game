@@ -32,8 +32,28 @@ MINER = HERE.parent / "miner"
 BRIEF = {"path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md",
          "version": "C-brief draft with the owner answers of 2026-11-29 (checkpoint 1) and 2026-11-30 (T643)"}
 
-#: The independent Art Director review, recorded in its own commit after it happened (the T618/T622 pattern). Empty until then.
-REVIEWED_BY = {}
+# The independent Art Director review of commit 245d19a0 (2026-12-02), recorded in its own commit after it happened (the T618/T622 pattern); the three conditions were fixed in the remediation commit
+# 159abff6f3f452c4ff825c22bfedb2beb46e5540, the carried items are merged into every family's knownGaps by `--review-only`.
+REVIEWED_COMMIT = "245d19a0f8be43208b982d3ec21d7ab3a61b4f56"
+REMEDIATION_COMMIT = "159abff6f3f452c4ff825c22bfedb2beb46e5540"
+F1 = ("F1 fixed in 159abff6: the Press glyph lay over the ram and column sweep (about 8.7 percent of the plate). The profile carries ONE glyph centre for all ten machines (CueAnchors is per profile, the indicator path reads it), "
+      "so a per-machine override was not possible without plumbing; the render test now caps the Assembler and the Miner family at 4 percent of the plate and names the Press as the one exception at 10 percent, the numbers were re-run.")
+F3 = "F3 fixed in 159abff6: the stopped Smelter shows only a thin amber sliver and reads cold; the generated knownGap now says so and that the lamps-on running state carries the heat read."
+F6 = "F6 fixed in 159abff6: the builder wrote _ClayColor 0.5 against the committed 0.75; F007CArtIntegration.ClayGrey is now 0.75 and an Edit Mode test compares it with F007CClay.mat."
+REVIEW_SUMMARY = "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 245d19a0."
+REVIEWED_BY = {m: {"role": "Art Director (independent reviewer, Technical Artist secondary lens)", "session": "separate Art Director session (Medium/Sonnet)", "commit": REVIEWED_COMMIT,
+                   "date": "2026-12-02", "verdict": "APPROVE_WITH_CONDITIONS", "summary": REVIEW_SUMMARY, "conditions": ["F1", "F3", "F6"], "conditionsResolved": [F1, F3, F6],
+                   "remediationCommit": REMEDIATION_COMMIT, "carried": ["F2", "F4", "F5", "F7", "F8"]}
+               for m in ("smelter", "press", "assembler", "depot-empty", "depot-low", "depot-high", "depot-full", "miner-s1", "miner-t1")}
+# Carried, non-blocking items, per family (the T622 pattern); appended to the knownGaps by `--review-only`.
+CARRIED = {
+    "F2": "Art Director F2 (carried, non-blocking): the Smelter sets its emissive tint on the view's own material instance (the shared toon material gives a pale yellow mouth), which is one more material instance per Smelter view; re-check the SetPass count in T628.",
+    "F4": "Art Director F4 (carried, non-blocking): the T626 findings F2, F4 and F6 (rim only on bevels, faint lamp pool, edge wear as geometry) stay open.",
+    "F5": "Art Director F5 (carried, non-blocking): finish tier 1 is a finish change only (same shape as stage 0); the owner confirms on the device that colour alone reads as a tier.",
+    "F7": "Art Director F7 (carried, non-blocking): the Press loop holds the ram at the top for a fifth of the loop and dwells at the bottom, so evenly spaced whole-frame samples repeat poses; the contact-sheet samples now use the phases 0, 4.5, 6 and 10.5.",
+    "F8": "Art Director F8 (carried, non-blocking): the evidence that Depot HIGH and FULL separate at fit-all is pixel counts (3489 px between HIGH and FULL, 652 px of silhouette beyond HIGH) and captures; the owner judges it on the device.",
+}
+REVIEW_GAPS = {"smelter": ["F2", "F4"], "press": ["F4", "F7"], "assembler": ["F4"], "depot": ["F4", "F8"], "miner-s1": ["F4"], "miner-t1": ["F4", "F5"]}
 
 # machine id -> (asset id, F007 key of the machine, machine definition id, stage, finish tier, motion profile)
 MACHINES = {
@@ -238,6 +258,9 @@ def review_only() -> int:
         for src in prov["sources"]:
             src["sha256"] = sha(REPO / src["path"])
         prov["reviewedBy"] = REVIEWED_BY.get(machine, {})
+        family = "depot" if machine.startswith("depot-") else machine
+        gaps = [g for g in prov["knownGaps"] if not g.startswith("Art Director F")]
+        prov["knownGaps"] = gaps + [CARRIED[f] for f in REVIEW_GAPS[family]]
         path.write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print("T627 review metadata applied to", len(MACHINES), "provenance files")
     return 0

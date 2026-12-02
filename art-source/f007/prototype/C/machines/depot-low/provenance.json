@@ -21,7 +21,9 @@
     "HIGH and FULL are told apart by the heap above the rim, the overspill lumps on the plinth and the lit full lamp on the kerb; the owner judges the separation on the device at fit-all.",
     "Every machine shares the Miner's swatch atlas and ramp (no per-machine texture): tints and ramp rows are the ones of brief C section 3.",
     "The silhouette aliasing and edge crawl metric at fit-all scale is a device measurement (owner, checkpoint 2); with MSAA off the mesh edge is a hard stair-step.",
-    "Open from T626 and not touched here: F2 (the rim is a fresnel term, so it shows on bevels and cylinders only), F4 (the lamp pool on the floor is faint), F6 (edge wear is bevel geometry, no painted mask; blob, plate and floor are placeholders)."
+    "Open from T626 and not touched here: F2 (the rim is a fresnel term, so it shows on bevels and cylinders only), F4 (the lamp pool on the floor is faint), F6 (edge wear is bevel geometry, no painted mask; blob, plate and floor are placeholders).",
+    "Art Director F4 (carried, non-blocking): the T626 findings F2, F4 and F6 (rim only on bevels, faint lamp pool, edge wear as geometry) stay open.",
+    "Art Director F8 (carried, non-blocking): the evidence that Depot HIGH and FULL separate at fit-all is pixel counts (3489 px between HIGH and FULL, 652 px of silhouette beyond HIGH) and captures; the owner judges it on the device."
   ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-C",
@@ -75,7 +77,32 @@
     "note": "headless Blender, no render: geometry, UV layouts and node data only; the textures are the T626 Miner's"
   },
   "renderPasses": [],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "carried": [
+      "F2",
+      "F4",
+      "F5",
+      "F7",
+      "F8"
+    ],
+    "commit": "245d19a0f8be43208b982d3ec21d7ab3a61b4f56",
+    "conditions": [
+      "F1",
+      "F3",
+      "F6"
+    ],
+    "conditionsResolved": [
+      "F1 fixed in 159abff6: the Press glyph lay over the ram and column sweep (about 8.7 percent of the plate). The profile carries ONE glyph centre for all ten machines (CueAnchors is per profile, the indicator path reads it), so a per-machine override was not possible without plumbing; the render test now caps the Assembler and the Miner family at 4 percent of the plate and names the Press as the one exception at 10 percent, the numbers were re-run.",
+      "F3 fixed in 159abff6: the stopped Smelter shows only a thin amber sliver and reads cold; the generated knownGap now says so and that the lamps-on running state carries the heat read.",
+      "F6 fixed in 159abff6: the builder wrote _ClayColor 0.5 against the committed 0.75; F007CArtIntegration.ClayGrey is now 0.75 and an Edit Mode test compares it with F007CClay.mat."
+    ],
+    "date": "2026-12-02",
+    "remediationCommit": "159abff6f3f452c4ff825c22bfedb2beb46e5540",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (Medium/Sonnet)",
+    "summary": "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 245d19a0.",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
@@ -103,7 +130,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/machines/pipeline_c_machines.py",
-      "sha256": "d11b9bd2243da73c6fd1db8455e45d834b08de82de26cf59696c9adfb69cbfb4"
+      "sha256": "a0fbc82d6cc308b2e237904b153bacc330f55fbcf3fbbad6df5db7ce640b1be1"
     },
     {
       "path": "art-source/f007/prototype/C/machines/params/depot-low.params.json",
