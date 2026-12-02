@@ -19,6 +19,7 @@ import sys
 MY_DIR = os.path.dirname(os.path.abspath(__file__))
 HERE = MY_DIR
 _MINER = os.path.abspath(os.path.join(HERE, "..", "miner", "miner_render.py"))
+# The same exec-load pattern as the A pipeline precedent: art-source/f007/prototype/A/machines/a_machines_render.py reads the T617 Miner script the same way.
 _src = open(_MINER, encoding="utf-8").read()
 assert _src.rstrip().endswith("main()")
 _src = _src.rstrip()[: -len("main()")]

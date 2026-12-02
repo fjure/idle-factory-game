@@ -254,6 +254,22 @@ def test_the_provenance_of_every_family_is_complete_and_the_review_is_pending_or
             assert hashlib.sha256((REPO / out["path"]).read_bytes()).hexdigest() == out["sha256"], (fam, out["path"])
 
 
+def test_the_art_director_review_is_recorded_with_its_conditions_f1_to_f5_in_every_family_and_the_192_manifest():
+    for fam in ALL:
+        prov = json.loads((MACHINES / fam / "provenance.json").read_text(encoding="utf-8"))
+        r = prov["reviewedBy"]
+        assert r["verdict"] == "APPROVE_WITH_CONDITIONS" and r["date"] == "2026-12-02" and r["commit"] == "703db2f23a8376a74b8d7268361451b577953584", fam
+        assert r["role"].startswith("Art Director") and r["conditions"] == ["F1", "F2", "F3", "F4", "F5"] and "APPROVED WITH CONDITIONS on 703db2f2" in r["summary"]
+        assert any(g.startswith("Art Director F3") for g in prov["knownGaps"]), fam
+    smelter = json.loads((MACHINES / "smelter" / "provenance.json").read_text(encoding="utf-8"))
+    depot = json.loads((MACHINES / "depot" / "provenance.json").read_text(encoding="utf-8"))
+    assert any(g.startswith("Art Director F1") for g in smelter["knownGaps"]) and any(g.startswith("Art Director F2") for g in depot["knownGaps"])
+    for fam in ("miner-s1", "miner-t1"):
+        assert any(g.startswith("Art Director F4") for g in json.loads((MACHINES / fam / "provenance.json").read_text(encoding="utf-8"))["knownGaps"])
+    man = json.loads((MINER / "comparison" / "ppu192-manifest.json").read_text(encoding="utf-8"))
+    assert man["review"]["note"].startswith("Art Director F5")
+
+
 def test_the_known_gaps_and_decisions_are_generated_by_the_driver_so_a_hand_edit_is_detected():
     driver = (MACHINES / "pipeline_b_machines.py").read_text(encoding="utf-8")
     for fam in ALL:

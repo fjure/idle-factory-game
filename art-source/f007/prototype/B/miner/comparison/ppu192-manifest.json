@@ -37,6 +37,11 @@
   "pipeline": "v2-prototype",
   "ppuTest": 192,
   "renderSeconds": 41.3,
+  "review": {
+    "commit": "703db2f23a8376a74b8d7268361451b577953584",
+    "date": "2026-12-02",
+    "note": "Art Director F5: the 192 px Miner base is imported at PPU 128 and drawn at 2/3 scale, which is 192 PPU: intentional, dev-only, prototype folder and profile only."
+  },
   "route": "render-hd",
   "schemaVersion": 1
 }

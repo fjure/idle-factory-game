@@ -13,7 +13,9 @@
   "generatedTextures": [],
   "knownGaps": [
     "Stage 1 adds a hood, an exhaust and a guard-rail frame; the moving assembly is unchanged, so the overlay is the Miner's.",
-    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair."
+    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair.",
+    "Art Director F3: the indicator ring contrast is 2.27:1 at worst against the 3:1 floor (deviation: informational, not a gate, for the T622 families; the Miner of T621 meets the gate).",
+    "Art Director F4: the plate of the upgrade glyph lies about 13 percent over the T621 Miner carriage sweep (B.md 9.3 asks for none); the Miner overlay is unchanged here (glyph.json)."
   ],
   "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
   "look": "F007-B",
@@ -79,7 +81,7 @@
       512
     ],
     "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
-    "renderScriptSha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
@@ -124,7 +126,21 @@
   "renderPasses": [
     "beauty"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "commit": "703db2f23a8376a74b8d7268361451b577953584",
+    "conditions": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+    ],
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (Medium/Sonnet)",
+    "summary": "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 703db2f2. Conditions carried to owner checkpoint: F1 smelter glow near-white, push toward amber; F2 Depot HIGH vs FULL ambiguous at fit-all; F3 indicator ring contrast worst 2.27:1 vs 3:1 floor (deviation); F4 Miner glyph plate ~13% over carriage sweep (B.md 9.3); F5 Ppu192 imported at PPU 128 drawn at 2/3 scale, intentional.",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned to the neutral-cool colours of the T621 Miner",
@@ -135,11 +151,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/machines/machines_render.py",
-      "sha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67"
+      "sha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5"
     },
     {
       "path": "art-source/f007/prototype/B/machines/pipeline_b_machines.py",
-      "sha256": "4809c0324ca731a253cd55ca89e51b6512edcde5ace85c86c8ab574f71d74230"
+      "sha256": "b0f024f724f8c0314a82c876484f01501305e10d3cf6990857fa78ac25d0475f"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",

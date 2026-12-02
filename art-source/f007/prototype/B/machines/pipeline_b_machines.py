@@ -230,6 +230,13 @@ def distinct_frames(overlays, offset, base) -> int:
     return len(seen)
 
 
+def source_scripts() -> dict:
+    return {"art-source/f007/prototype/B/machines/machines_render.py": RENDER_SCRIPT, "art-source/f007/prototype/B/machines/pipeline_b_machines.py": Path(__file__),
+            "art-source/f007/prototype/B/miner/miner_render.py": MINER_DIR / "miner_render.py", "art-source/f007/prototype/B/miner/pipeline_miner.py": MINER_DIR / "pipeline_miner.py",
+            "tools/art-pipeline/art_pipeline/render_hd_layers.py": PM.REPO / "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+            "tools/art-pipeline/blender/rig_common.py": PM.REPO / "tools/art-pipeline/blender/rig_common.py", "tools/art-pipeline/palette/palette-v1.json": PALETTE_V1_PATH}
+
+
 def finish_family(fam, meta, tmp, here, files, results, layers, plan, pivot_px, ref_base, info, extra, n_overlay) -> dict:
     kind = meta["kind"]
     base = layers["base"]
@@ -281,10 +288,7 @@ def finish_family(fam, meta, tmp, here, files, results, layers, plan, pivot_px, 
     PM.write_lf(here / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     keep = {k: info[k] for k in ("tools", "parameters", "outputs")}
     PM.write_lf(here / "render-info.json", json.dumps({**keep, "note": "the 640 x 512 renders are not committed: they reproduce within the tolerance from the scripts"}, indent=2, sort_keys=True) + "\n")
-    scripts = {"art-source/f007/prototype/B/machines/machines_render.py": RENDER_SCRIPT, "art-source/f007/prototype/B/machines/pipeline_b_machines.py": Path(__file__),
-               "art-source/f007/prototype/B/miner/miner_render.py": MINER_DIR / "miner_render.py", "art-source/f007/prototype/B/miner/pipeline_miner.py": MINER_DIR / "pipeline_miner.py",
-               "tools/art-pipeline/art_pipeline/render_hd_layers.py": PM.REPO / "tools/art-pipeline/art_pipeline/render_hd_layers.py",
-               "tools/art-pipeline/blender/rig_common.py": PM.REPO / "tools/art-pipeline/blender/rig_common.py", "tools/art-pipeline/palette/palette-v1.json": PALETTE_V1_PATH}
+    scripts = source_scripts()
     outputs = [{"path": "art-source/f007/prototype/B/machines/%s/%s" % (fam, rel(p)), "sha256": sha(p)} for k, p in sorted(files.items())]
     prov = {
         "assetId": asset, "revision": 1, "route": "render-hd", "pipelineRoute": "render-hd", "look": "F007-B", "pipeline": "v2-prototype", "artBibleVersion": "none (prototype brief)",
@@ -314,7 +318,7 @@ def finish_family(fam, meta, tmp, here, files, results, layers, plan, pivot_px, 
     old_path = here / "provenance.json"
     old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
     if old.get("outputs") and [(o["path"], o["sha256"]) for o in old["outputs"]] == [(o["path"], o["sha256"]) for o in prov["outputs"]] and "reviewedBy" in old:
-        prov["reviewedBy"] = old["reviewedBy"]
+        prov["reviewedBy"] = old["reviewedBy"] or REVIEWED_BY.get(fam, {})
     PM.write_lf(old_path, json.dumps(prov, indent=2, sort_keys=True) + "\n")
     report = checks.build_report({asset: results}, [])
     report["memory"] = memory
@@ -352,6 +356,24 @@ RING_GAP = ("The ring contrast of the plated indicator (3:1 for the 8 px ring ar
             "is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair.")
 for _fam in KNOWN_GAPS:
     KNOWN_GAPS[_fam].append(RING_GAP)
+
+# Conditions of the Art Director review of commit 703db2f2 (2026-12-02), carried to owner checkpoint 2; merged without duplicates.
+REVIEWED_COMMIT = "703db2f23a8376a74b8d7268361451b577953584"
+F1 = "Art Director F1: the Smelter glow reads near-white at the mouth (lit_1 lens plus the glow mask over the hot plate); push it toward amber before the owner checkpoint."
+F2 = "Art Director F2: Depot HIGH against FULL is ambiguous at fit-all (the fill window is 0.63 units wide on a side wall); pixel counts strictly increase but the levels read close."
+F3 = "Art Director F3: the indicator ring contrast is 2.27:1 at worst against the 3:1 floor (deviation: informational, not a gate, for the T622 families; the Miner of T621 meets the gate)."
+F4 = "Art Director F4: the plate of the upgrade glyph lies about 13 percent over the T621 Miner carriage sweep (B.md 9.3 asks for none); the Miner overlay is unchanged here (glyph.json)."
+F5 = "Art Director F5: the 192 px Miner base is imported at PPU 128 and drawn at 2/3 scale, which is 192 PPU: intentional, dev-only, prototype folder and profile only."
+REVIEW_GAPS = {"smelter": [F1, F3], "press": [F3], "assembler": [F3], "depot": [F2, F3], "miner-s1": [F3, F4], "miner-t1": [F3, F4]}
+for _fam, _gaps in REVIEW_GAPS.items():
+    KNOWN_GAPS[_fam] += [g for g in _gaps if g not in KNOWN_GAPS[_fam]]
+
+REVIEW_SUMMARY = ("Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 703db2f2. Conditions carried to owner checkpoint: F1 smelter glow near-white, "
+                  "push toward amber; F2 Depot HIGH vs FULL ambiguous at fit-all; F3 indicator ring contrast worst 2.27:1 vs 3:1 floor (deviation); F4 Miner glyph plate ~13% over carriage sweep (B.md 9.3); "
+                  "F5 Ppu192 imported at PPU 128 drawn at 2/3 scale, intentional.")
+#: The independent Art Director review record (own commit, as T618 did in 64a88341). Applied to the provenance without a render by `--review-only`; a new render of a family drops it.
+REVIEWED_BY = {fam: {"role": "Art Director (independent reviewer, Technical Artist secondary lens)", "session": "separate Art Director session (Medium/Sonnet)", "commit": REVIEWED_COMMIT,
+                     "date": "2026-12-02", "verdict": "APPROVE_WITH_CONDITIONS", "summary": REVIEW_SUMMARY, "conditions": ["F1", "F2", "F3", "F4", "F5"]} for fam in FAMILIES}
 
 
 def silhouette_table() -> dict:
@@ -441,6 +463,33 @@ def patch_miner_manifest() -> None:
     PM.write_lf(p, json.dumps(man, indent=2, sort_keys=True) + "\n")
 
 
+def review_only() -> None:
+    """Records the review in every family's provenance without a render (T618 pattern, 64a88341): reviewedBy and the merged knownGaps from this driver, and the hashes of the sources
+    (a comment-only change of the render script is enough to move them). The PNGs, manifests and check-reports are not touched."""
+    scripts = {k: PM.sha256_file(v) for k, v in source_scripts().items()}
+    for fam in FAMILIES:
+        path = HERE / fam / "provenance.json"
+        prov = json.loads(path.read_text(encoding="utf-8"))
+        for out in prov["outputs"]:
+            assert PM.sha256_file(REPO / out["path"]) == out["sha256"], "an output changed: this is not a review-only run: " + out["path"]
+        prov["sources"] = [{"path": k, "sha256": scripts[k]} for k in sorted(scripts)]
+        for key, name in (("renderScriptSha256", "art-source/f007/prototype/B/machines/machines_render.py"), ("helperScriptSha256", "art-source/f007/prototype/B/miner/miner_render.py")):
+            if key in prov["parameters"]:
+                prov["parameters"][key] = scripts[name]
+        prov["reviewedBy"] = REVIEWED_BY[fam]
+        prov["knownGaps"] = KNOWN_GAPS[fam]
+        PM.write_lf(path, json.dumps(prov, indent=2, sort_keys=True) + chr(10))
+        info_path = HERE / fam / "render-info.json"
+        info = json.loads(info_path.read_text(encoding="utf-8"))
+        if "renderScriptSha256" in info["parameters"]:
+            info["parameters"]["renderScriptSha256"] = scripts["art-source/f007/prototype/B/machines/machines_render.py"]
+            PM.write_lf(info_path, json.dumps(info, indent=2, sort_keys=True) + chr(10))
+    man_path = MINER_DIR / "comparison" / "ppu192-manifest.json"
+    man = json.loads(man_path.read_text(encoding="utf-8"))
+    man["review"] = {"commit": REVIEWED_COMMIT, "date": "2026-12-02", "note": F5}
+    PM.write_lf(man_path, json.dumps(man, indent=2, sort_keys=True) + chr(10))
+
+
 def build_ppu192() -> dict:
     """The workstation part of the one-machine 192 px test (brief B 14): the Miner base layer rendered at 192 px per world unit (scale 8, canvas 1.5 times wider and higher, 2.25 times the texels),
     cropped with the T621 crop box scaled by 1.5, for the dev-only side-by-side of the showcase. The offline memory and sharpness figures of T621 (`miner/comparison/ppu192.json`) stay the
@@ -474,6 +523,9 @@ def build_ppu192() -> dict:
 
 def main() -> int:
     args = sys.argv[1:]
+    if "--review-only" in args:
+        review_only()
+        return 0
     if "--ppu192" in args:
         build_ppu192()
         return 0

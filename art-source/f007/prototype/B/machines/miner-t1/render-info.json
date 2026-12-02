@@ -54,7 +54,7 @@
       512
     ],
     "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
-    "renderScriptSha256": "6ccb7d0ca3bd57bb5a37c420fd48c5fb1246230a4138a9cd74788e4c4a578b67",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
