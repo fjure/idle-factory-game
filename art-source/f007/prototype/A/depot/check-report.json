@@ -4,7 +4,7 @@
       {
         "details": {
           "cap": 96,
-          "colors": 70,
+          "colors": 73,
           "problems": []
         },
         "name": "palette_definition",
@@ -33,7 +33,7 @@
           "idAllowances": [],
           "overBudget": {},
           "paletteCap": 96,
-          "paletteColours": 70,
+          "paletteColours": 73,
           "perSpriteLimit": 28,
           "unknown": [],
           "usedColors": 19
@@ -145,6 +145,7 @@
     "largestSingleToneShareFrame0": 0.2119,
     "opaquePxFrame0": 9772,
     "topRowAbovePivotPxMaxAnyFrame": 84,
+    "uniqueRunFrameHashes": null,
     "usedFrame0": 18,
     "usedPerFrame": [
       18,

@@ -176,11 +176,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
-      "sha256": "280e1ca3031a72d9b997552bf74d9a6eceb1fb9fd714e021ae015d3ced2a1173"
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "c28d2ed89150c0f13d5c1b08e0021e35d63d700ade142584acb36f8cbfe01572"
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

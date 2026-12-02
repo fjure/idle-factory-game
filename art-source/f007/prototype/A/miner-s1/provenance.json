@@ -17,11 +17,11 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/A/miner-s1/pixel/f007-a-miner-s1-run_00.png",
-      "sha256": "1aef1c0109c510288413ec006a3144a18ec070763f64c331143b94bbd0bc7ec0"
+      "sha256": "5312883f2ec605de12313eb7d834cba48be95d274db2c3971c479ba3a13a3de6"
     },
     {
       "path": "art-source/f007/prototype/A/miner-s1/pixel/f007-a-miner-s1-run_01.png",
-      "sha256": "e1b8a10b8d18d9303ff00ca9e75620237ff32ce5812ba6e9562ac541cc7542af"
+      "sha256": "76f09b73228b223f63d0dd55be10c686c4179e4f97bfe5d082d430c9827c569d"
     },
     {
       "path": "art-source/f007/prototype/A/miner-s1/pixel/f007-a-miner-s1-run_02.png",
@@ -45,11 +45,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/miner-s1/pixel/f007-a-miner-s1-run_07.png",
-      "sha256": "cdfa91a11f662bfc118b59ae6f968e3dfa5a03532aa89c5a048071b30b5c818f"
+      "sha256": "08c2140d1682ec1a59776dc144711d558eee2c99e2e741f8f517c14b7139122f"
     },
     {
       "path": "art-source/f007/prototype/A/miner-s1/pixel/f007-a-miner-s1-still_00.png",
-      "sha256": "2f934cabc918a4e342378783b98f64824d383278c6559a5f8bcb84aa05feb3b1"
+      "sha256": "144058524c7dd9b277e15cc62ef3acebb9c4e135009d64e1776fe689931e457c"
     }
   ],
   "parameters": {
@@ -68,9 +68,88 @@
     "machine": "miner-s1",
     "materials": "emission, exact palette colours",
     "metrics": {
-      "largestSingleToneShareFrame0": 0.328,
+      "amberPxNearMouthPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "amberPxPerFrame": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        0
+      ],
+      "keepClearUnderUpgradeGlyph": {
+        "box": [
+          38,
+          86,
+          90,
+          138
+        ],
+        "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+        "totalPerFrame": [
+          2071,
+          2073,
+          2082,
+          2071,
+          2066,
+          2076,
+          2074,
+          2069,
+          2071
+        ],
+        "underPerFrame": [
+          244,
+          245,
+          251,
+          244,
+          244,
+          254,
+          255,
+          248,
+          244
+        ],
+        "worstShare": 0.123
+      },
+      "largestSingleToneShareFrame0": 0.3278,
+      "movingUnderUpgradeGlyph": {
+        "totalPerFrame": [
+          2071,
+          2073,
+          2082,
+          2071,
+          2066,
+          2076,
+          2074,
+          2069,
+          2071
+        ],
+        "underPerFrame": [
+          244,
+          245,
+          251,
+          244,
+          244,
+          254,
+          255,
+          248,
+          244
+        ]
+      },
       "opaquePxFrame0": 6317,
       "topRowAbovePivotPxMaxAnyFrame": 65,
+      "uniqueRunFrameHashes": 8,
       "usedFrame0": 17,
       "usedPerFrame": [
         17,
@@ -95,7 +174,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
-    "renderScriptSha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",
@@ -140,11 +219,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/A/machines/a_machines_render.py",
-      "sha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381"
+      "sha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd"
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "75de5a5ef5634c477d3862b52a08f84ff792df6ff8687004470f7e670d64f328"
+      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
@@ -152,11 +231,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
-      "sha256": "280e1ca3031a72d9b997552bf74d9a6eceb1fb9fd714e021ae015d3ced2a1173"
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "c28d2ed89150c0f13d5c1b08e0021e35d63d700ade142584acb36f8cbfe01572"
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

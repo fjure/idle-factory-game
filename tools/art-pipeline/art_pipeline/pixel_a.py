@@ -53,7 +53,7 @@ FALLOFF_IDS = ("amber_0", "amber_1", "amber_2")
 FALLOFF_RADII = (1.5, 2.5, 3.5)
 ALLOWED_GROUPS = {"machine", "ink", "ramp_steel", "ramp_copper", "amber_falloff"}
 #: T618: the groups of the machines after the Miner. The Miner pass keeps `ALLOWED_GROUPS`, so its frames stay bit for bit what T617 reviewed.
-EXTENDED_GROUPS = ALLOWED_GROUPS | {"ramp_brick", "ramp_teal", "ramp_concrete"}
+EXTENDED_GROUPS = ALLOWED_GROUPS | {"ramp_brick", "ramp_teal", "ramp_concrete", "ramp_smoke"}
 
 #: The marker keep-out of look A at D48 (brief section 9, T617): the boxes of the markers M1 and M2 of the F006 geometry, which the F007 look keeps
 #: (`CueAnchors.KeepOutBox(1)` and `(2)`, in world units: x -0.6875..0.2708, y 0.9375..1.3958 above the footprint pivot), at 48 art px per unit.
@@ -61,7 +61,8 @@ EXTENDED_GROUPS = ALLOWED_GROUPS | {"ramp_brick", "ramp_teal", "ramp_concrete"}
 KEEPOUT_BOX = (47, 31, 92, 52)
 #: The plated indicator (26 px plate at 24 px per unit) is centred at (+20, +12) F006 px right of and above the pivot; the shared upgrade glyph at (-18, +12), which look A moves (see UPGRADE_ANCHOR).
 INDICATOR_ANCHOR = (PIVOT_TOPLEFT[0] + 40, PIVOT_TOPLEFT[1] - 24)
-#: T618 (checkpoint 2, finding 3): the upgrade glyph of look A sits at the front of the footprint, centre (-16, -14) art px from the pivot (-8, -7 F006 px), so it
+#: T618 (checkpoint 2, finding 3): the upgrade glyph of look A sits at the front of the footprint. Its centre is (-16, +14) art px from the pivot in canvas coordinates (x right, y DOWN from
+#: the top-left, so 14 px below the pivot row), i.e. (-8, -7) F006 px with y up as CueAnchors counts. It
 #: does not cover the boom (the shared F006-derived anchor (-36, +24) put its 52 px plate over the boom and the drill motor). The same offset applies to every A machine.
 UPGRADE_ANCHOR = (PIVOT_TOPLEFT[0] - 16, PIVOT_TOPLEFT[1] + 14)
 #: WB section 13 stage-legibility step for a lit edge against what lies behind it.

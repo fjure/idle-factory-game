@@ -4,7 +4,7 @@
       {
         "details": {
           "cap": 96,
-          "colors": 70,
+          "colors": 73,
           "problems": []
         },
         "name": "palette_definition",
@@ -38,7 +38,7 @@
           "idAllowances": [],
           "overBudget": {},
           "paletteCap": 96,
-          "paletteColours": 70,
+          "paletteColours": 73,
           "perSpriteLimit": 28,
           "unknown": [],
           "usedColors": 18
@@ -139,14 +139,14 @@
           "limit": 3,
           "maxFlashesPerSecond": 0,
           "transitions": [
-            0.002102,
-            0.001999,
-            0.003047,
-            0.004724,
-            0.0,
-            0.00519,
-            0.001949,
-            0.002005
+            0.003528,
+            0.003682,
+            0.004788,
+            0.006045,
+            0.001615,
+            0.006823,
+            0.003777,
+            0.003509
           ]
         },
         "name": "flash",
@@ -253,21 +253,100 @@
   "flash": {
     "maxFlashesPerSecond": 0,
     "transitions": [
-      0.002102,
-      0.001999,
-      0.003047,
-      0.004724,
-      0.0,
-      0.00519,
-      0.001949,
-      0.002005
+      0.003528,
+      0.003682,
+      0.004788,
+      0.006045,
+      0.001615,
+      0.006823,
+      0.003777,
+      0.003509
     ]
   },
   "global": [],
   "metrics": {
+    "amberPxNearMouthPerFrame": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "amberPxPerFrame": [
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      0
+    ],
+    "keepClearUnderUpgradeGlyph": {
+      "box": [
+        38,
+        86,
+        90,
+        138
+      ],
+      "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+      "totalPerFrame": [
+        1161,
+        1189,
+        1278,
+        1308,
+        1310,
+        1312,
+        1289,
+        1185,
+        1161
+      ],
+      "underPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "worstShare": 0.0
+    },
     "largestSingleToneShareFrame0": 0.2224,
+    "movingUnderUpgradeGlyph": {
+      "totalPerFrame": [
+        639,
+        667,
+        756,
+        796,
+        826,
+        828,
+        772,
+        663,
+        639
+      ],
+      "underPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
     "opaquePxFrame0": 5882,
     "topRowAbovePivotPxMaxAnyFrame": 66,
+    "uniqueRunFrameHashes": 8,
     "usedFrame0": 18,
     "usedPerFrame": [
       18,

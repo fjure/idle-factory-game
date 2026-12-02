@@ -127,13 +127,15 @@ def gear(col, name, cy, cz, r_out, r_in, teeth, phase_deg, x0, thickness, ramp, 
 
 # ------------------------------------------------------------------------------------------------------------------ smelter
 
-GLOW_LEVEL = [0, 1, 2, 2, 2, 1, 0, 0, 0]          # mouth glow per frame (0 dim .. 2 brightest, one amber step per frame at most); frame 8 (the still) is cold
+GLOW_LEVEL = [0, 1, 2, 3, 3, 2, 1, 0, 0]          # mouth glow per frame, one amber step per frame at most; frame 8 (the still) is cold
 PUFF_STEP_Z = 6.0 / 41.57                          # the plume rises 6 art px per frame
+SMOKE = ["smoke_0", "smoke_0", "smoke_0", "smoke_1", "smoke_2", "smoke_2"]
 
 
 def build_smelter(col, frame):
     """Wide stepped brick furnace block with a tall steel stack at the right rear and a glowing mouth on the front wall at the left end (brief section 7).
-    The plan stays inside x -1.00..0.82, y -0.74..0.95 so the front corner clears the canvas bottom, and the body back edge stays under U 45 inside the keep-out columns."""
+    The plan stays inside x -1.00..0.82, y -0.74..0.95 so the front corner clears the canvas bottom, and the body back edge stays under U 45 inside the keep-out columns.
+    Heat cue: the furnace mouth swells in four steps (dark, a small amber_2 core, the full opening with an amber_1 heart, amber_0 centre and a hearth spill) over the beat, one step per frame at most; the plume is smoke that rises 6 px per frame."""
     lamp_on = frame != STILL
     level = GLOW_LEVEL[frame]
     extrude(col, "plinth", rect(-1.00, 0.82, -0.74, 0.90), "z", 0.0, 0.16, STEEL, shade=-1, ao=0.04, lip=0.03)
@@ -141,21 +143,29 @@ def build_smelter(col, frame):
     extrude(col, "step", rect(0.00, 0.74, -0.66, 0.80), "z", 0.46, 0.86, BRICK, ao=0.06, lip=0.04)
     extrude(col, "firebox-roof", rect(-0.70, -0.10, -0.56, 0.30), "z", 0.46, 0.60, BRICK, shade=-1, ao=0.04, lip=0.03)
     for zz in (0.30, 0.40):
-        flat(col, "joint", [(-0.46, zz), (-0.02, zz), (-0.02, zz + 0.02), (-0.46, zz + 0.02)], "y", -0.675, -0.66, "brick_1")
+        flat(col, "joint", [(-0.34, zz), (-0.02, zz), (-0.02, zz + 0.02), (-0.34, zz + 0.02)], "y", -0.675, -0.66, "brick_1")
     for zz in (0.55, 0.66, 0.77):
         flat(col, "joint-step", [(0.04, zz), (0.70, zz), (0.70, zz + 0.02), (0.04, zz + 0.02)], "y", -0.675, -0.66, "brick_1")
     for yy in (-0.45, -0.10, 0.25, 0.60):
         flat(col, "joint-side", [(yy - 0.02, 0.52), (yy + 0.02, 0.52), (yy + 0.02, 0.82), (yy - 0.02, 0.82)], "x", 0.74, 0.76, "brick_m1")
-    # Furnace mouth at the left end of the front wall (left of the upgrade glyph box): steel frame, the opening and the glow (amber steps, one per frame at most), a bar grate.
-    flat(col, "mouth-frame", [(-0.91, 0.18), (-0.43, 0.18), (-0.43, 0.43), (-0.91, 0.43)], "y", -0.69, -0.66, "steel_2")
-    flat(col, "mouth", [(-0.87, 0.21), (-0.47, 0.21), (-0.47, 0.40), (-0.87, 0.40)], "y", -0.71, -0.66, "dim_0" if level == 0 else "amber_2")
-    if level >= 1:
-        flat(col, "mouth-glow", [(-0.85, 0.23), (-0.49, 0.23), (-0.49, 0.38), (-0.85, 0.38)], "y", -0.73, -0.66, "amber_2" if level == 1 else "amber_1")
-    if level >= 2:
-        flat(col, "mouth-core", [(-0.81, 0.26), (-0.53, 0.26), (-0.53, 0.35), (-0.81, 0.35)], "y", -0.75, -0.66, "amber_0")
-    for xx in (-0.74, -0.65, -0.56):
-        flat(col, "grate-bar", [(xx - 0.016, 0.22), (xx + 0.016, 0.22), (xx + 0.016, 0.39), (xx - 0.016, 0.39)], "y", -0.77, -0.66, "steel_1")
     extrude(col, "annex-left", diag_rect_plan(-1.62, -0.70, -0.30, 0.30), "z", 0.0, 0.58, BRICK, ao=0.06, lip=0.04)
+    # Furnace mouth on the viewer-facing wall of the left annex (it stands left of the upgrade glyph box): a steel frame, the opening and the glow, flat palette tones.
+    def face(name, s0, s1, z0, z1, tone, depth):
+        diag_prism(col, name, [(s0, z0), (s1, z0), (s1, z1), (s0, z1)], 0.30, 0.30 + depth, [tone] * 6)
+
+    face("mouth-frame", -1.54, -0.78, 0.07, 0.50, "steel_2", 0.02)
+    face("mouth", -1.48, -0.84, 0.12, 0.45, "dim_0", 0.04)
+    # The glow swells in steps (one amber step per frame at most): a small amber_2 core, the full opening in amber_2 with an amber_1 heart, then amber_0 in the middle and a spill on the hearth.
+    if level == 1:
+        face("mouth-glow", -1.36, -0.96, 0.19, 0.38, "amber_2", 0.05)
+    if level >= 2:
+        face("mouth-glow", -1.48, -0.84, 0.12, 0.45, "amber_2", 0.05)
+        face("mouth-heart", -1.40, -0.92, 0.17, 0.40, "amber_1", 0.06)
+    if level >= 3:
+        face("mouth-core", -1.32, -1.00, 0.22, 0.35, "amber_0", 0.07)
+    face("hearth", -1.54, -0.78, 0.07, 0.12, "steel_1", 0.07)
+    if level >= 3:
+        face("hearth-spill", -1.46, -0.86, 0.07, 0.11, "amber_2", 0.08)
     extrude(col, "annex-right", diag_rect_plan(0.70, 1.58, -0.30, 0.30), "z", 0.0, 0.50, BRICK, ao=0.06, lip=0.04)
     sx, sy = 0.94, 0.94
     extrude(col, "stack-collar", ngon(0.24, 10, sx, sy), "z", 0.50, 0.62, STEEL, lip=0.05)
@@ -170,14 +180,15 @@ def build_smelter(col, frame):
     flat(col, "lamp-body", rect(-0.90, -0.76, -0.62, -0.48), "z", 0.82, 0.94, body_id)
     flat(col, "lamp-core", rect(-0.87, -0.79, -0.59, -0.51), "z", 0.94, 0.99, core_id)
     if frame != STILL:
+        # Exhaust: one smoke puff per half beat, born on the stack rim and rising 6 px per frame (four frames), growing; the stack itself never changes.
         age = frame % 4
-        top = 1.74 + age * PUFF_STEP_Z
-        extrude(col, "plume", ngon(0.10 + 0.02 * age, 8, sx, sy), "z", 1.62, top, STEEL, shade=1)
+        z0 = 1.60 + age * PUFF_STEP_Z
+        extrude(col, "plume", ngon(0.11 + 0.025 * age, 8, sx, sy), "z", z0, z0 + 0.12 + 0.02 * age, SMOKE, shade=0)
 
 
 # ------------------------------------------------------------------------------------------------------------------ press
 
-PLATEN_Z = [1.50, 1.50, 1.22, 0.86, 0.50, 0.86, 1.22, 1.40, 1.50]   # platen underside: top (0-1), drops (2-3), strikes on 4, rises (5-7)
+PLATEN_Z = [1.50, 1.46, 1.22, 0.86, 0.50, 0.86, 1.22, 1.40, 1.50]   # platen underside: top (0-1), drops (2-3), strikes on 4, rises (5-7)
 DUST = [0, 0, 0, 0, 0, 1, 1, 0, 0]                                   # a 2-frame dust puff after the strike
 
 
@@ -220,7 +231,7 @@ def build_press(col, frame):
 ARM_THETA1 = [100, 108, 118, 128, 132, 132, 122, 108, 100]     # upper-arm angle from the screen-right axis (up positive): sweeps to the table on 0-3, holds, returns on 6-7
 ARM_THETA2 = [-78, -80, -82, -84, -86, -86, -82, -79, -78]     # forearm angle: the tool tip stays left of screen R -40 (outside the keep-out columns)
 SPARK = [0, 0, 0, 0, 1, 1, 0, 0, 0]
-GEAR_STEP_DEG = 45.0                                            # eight teeth: one tooth per frame, the loop closes
+GEAR_STEP_DEG = 5.625                                          # eight teeth: one tooth per 1.0 s loop (45 degrees), an eighth of a tooth per frame, so every frame differs and the loop closes
 ARM_S0, ARM_Z0, ARM_L1, ARM_L2 = -0.95, 0.80, 0.62, 0.50
 
 
@@ -292,15 +303,20 @@ def build_miner_s1(col, frame):
 
 
 def build_miner_t1(col, frame):
-    """Finish tier 1 of the Miner (FR-027c): the same machine with refined trim: bright edge strips along the plinth and hull, a nameplate, a brass ring on the stack and a polished boom band."""
+    """Finish tier 1 of the Miner (FR-027c): the same machine and silhouette with a refined finish that reads at half scale: a lit steel rail along the plinth and the hull front, copper
+    trim bands on the hull front, the cab and the right wall, a nameplate, a brass ring on the stack and a polished boom band."""
     L["build_miner"](col, frame)
     ext = L["EXTENSION"][frame]
-    flat(col, "trim-plinth", rect(-0.36, 0.68, -0.66, -0.64), "z", 0.20, 0.215, "steel_3")
-    flat(col, "trim-hull", [(-0.58, 0.215), (0.80, 0.215), (0.80, 0.235), (-0.58, 0.235)], "y", -0.625, -0.60, "steel_3")
-    flat(col, "plaque", [(0.30, 0.31), (0.46, 0.31), (0.46, 0.37), (0.30, 0.37)], "y", -0.635, -0.60, "steel_3")
-    flat(col, "trim-cab", rect(0.22, 0.58, 0.22, 0.24), "z", 1.04, 1.055, "steel_3")
+    flat(col, "trim-plinth", rect(-0.36, 0.68, -0.66, -0.62), "z", 0.20, 0.215, "steel_3")
+    flat(col, "trim-plinth-side", rect(0.64, 0.68, -0.66, 0.86), "z", 0.20, 0.215, "steel_3")
+    flat(col, "trim-hull", [(-0.58, 0.215), (0.80, 0.215), (0.80, 0.265), (-0.58, 0.265)], "y", -0.625, -0.60, "steel_3")
+    flat(col, "trim-hull-copper", [(-0.58, 0.40), (0.80, 0.40), (0.80, 0.44), (-0.58, 0.44)], "y", -0.625, -0.60, "copper_2")
+    flat(col, "plaque", [(0.28, 0.30), (0.48, 0.30), (0.48, 0.38), (0.28, 0.38)], "y", -0.635, -0.60, "steel_3")
+    flat(col, "trim-cab", rect(0.22, 0.58, 0.22, 0.26), "z", 1.04, 1.055, "steel_3")
+    flat(col, "trim-cab-copper", [(0.24, 0.90), (0.56, 0.90), (0.56, 0.94), (0.24, 0.94)], "y", 0.205, 0.225, "copper_2")
+    flat(col, "trim-side", [(-0.40, 0.46), (0.80, 0.46), (0.80, 0.50), (-0.40, 0.50)], "x", 0.62, 0.65, "copper_2")
     extrude(col, "stack-ring", ngon(0.105, 10, 0.06, 0.62), "z", 0.74, 0.80, COPPER, lip=0.03)
-    flat(col, "boom-band", beam((-0.46, 0.62), (-1.72 - 0.8 * ext, 1.95 - 1.0 * ext), 0.06), "x", 0.17, 0.19, "copper_3", moving=True)
+    flat(col, "boom-band", beam((-0.46, 0.62), (-1.72 - 0.8 * ext, 1.95 - 1.0 * ext), 0.10), "x", 0.17, 0.19, "copper_3", moving=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------ depot
@@ -340,6 +356,12 @@ def build_depot(col, level_index):
 
 
 # ------------------------------------------------------------------------------------------------------------------ driver
+
+KEEP_CLEAR = {
+    "smelter": ("mouth", "hearth"),
+    "press": ("bed", "platen", "ram", "col-a-foot", "dust"),
+    "assembler": ("table", "workpiece"),
+}
 
 MACHINES = {
     "smelter": (build_smelter, FRAMES + 1),
@@ -404,8 +426,17 @@ def main():
         mask = os.path.join(out_dir, name + ".moving.png")
         scene.render.filepath = mask
         bpy.ops.render.render(write_still=True)
+        # Keep-clear mask: the parts the upgrade glyph must not hide (the animated parts, the Press bed and foot, the Assembler table, the Smelter mouth).
+        for ob in col.objects:
+            clear = ob.get("moving") or ob.name.startswith(KEEP_CLEAR.get(opts["machine"], ()))
+            for k in range(len(ob.data.materials)):
+                ob.data.materials[k] = white if clear else holdout
+        keep = os.path.join(out_dir, name + ".keep.png")
+        scene.render.filepath = keep
+        bpy.ops.render.render(write_still=True)
         outputs.append({"frame": frame, "beauty": os.path.basename(png), "beautySha256": sha256(png),
-                        "moving": os.path.basename(mask), "movingSha256": sha256(mask)})
+                        "moving": os.path.basename(mask), "movingSha256": sha256(mask),
+                        "keep": os.path.basename(keep), "keepSha256": sha256(keep)})
         for ob in list(col.objects):
             data = ob.data
             bpy.data.objects.remove(ob, do_unlink=True)

@@ -11,46 +11,48 @@
   "generatedTextures": [],
   "knownGaps": [
     "The stack tops out near 66 px above the pivot (the canvas holds 98): the brief's 112 px stack does not fit the 160 x 128 canvas, so the Smelter is the tallest steady structure, not the tallest feature (the Miner boom reaches higher).",
-    "The mouth glow uses the three amber falloff tones; it is not a Light2D accent, so the accent route is untested for the Smelter."
+    "Heat cue: the furnace mouth swells in four steps over the beat (dark, a small amber_2 core, the full opening with an amber_1 heart, an amber_0 centre with a hearth spill), baked palette tones with no Light2D accent, so the accent route is untested for the Smelter; the work lamp on its post stays constant and is separate from the glow.",
+    "The plume is one smoke puff per half beat (smoke_0..2, born on the stack rim, rising 6 px per frame over four frames, then resetting), so frames 0 to 3 and 4 to 7 share the plume phase and differ in the glow step; all eight run frames are distinct.",
+    "The brick ramp keeps its top tones near cue_alert in value (brick_2 about Y 0.2) and only the thin lit rim (brick_3 about Y 0.33) is lighter; the hue stays brown-pink, apart from warn_0 and cue_alert."
   ],
   "license": "authored: project-owned procedural model and scripts, no third-party material",
   "look": "F007-A",
   "outputs": [
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_00.png",
-      "sha256": "15bad69d465b34246612d39bce0e68f432e9f8f2a7101a2aad15f4131a4185e0"
+      "sha256": "b83f9f16e124c4649b3c33fa67d162dceaab7559257b55c627ea42ac883fd4dd"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_01.png",
-      "sha256": "91a33b5eaaaa55bd065db914bb8c2d4e19e390886eca59d0f8a32974aeec99f8"
+      "sha256": "f25cfbd24b4d93d94d97cac89f435f21f510c34109bcc5134eed58847addd09f"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_02.png",
-      "sha256": "8fa1cb0ca0d9b6bbf2e261ac4b5f2b6190c648651c0ae95eaaa9cdfef7e4a2be"
+      "sha256": "78e18d976d997b451cafc17b9ab215c4f28779a55eeaba899818ceec1755d5c4"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_03.png",
-      "sha256": "f1c8d04ad8c4fd0e45e222841fbbb6975f58e39233a53a33bf35aaae54bb16e3"
+      "sha256": "0a0fa2ce3cae73f9c54ffe1d9c20d2cd7ea8229150332c73015d401e36cc9820"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_04.png",
-      "sha256": "15bad69d465b34246612d39bce0e68f432e9f8f2a7101a2aad15f4131a4185e0"
+      "sha256": "4f28a915dfefabe4292e432d9b3fbca93b8d7441331df0db5817913c3e5cb60b"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_05.png",
-      "sha256": "91a33b5eaaaa55bd065db914bb8c2d4e19e390886eca59d0f8a32974aeec99f8"
+      "sha256": "1c1be0f093408b2ed7b23a59522898e34866f260c35a0b60a3d19ff3246261ad"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_06.png",
-      "sha256": "8fa1cb0ca0d9b6bbf2e261ac4b5f2b6190c648651c0ae95eaaa9cdfef7e4a2be"
+      "sha256": "77696ed38bd7cc2c79ab584ecd11a974b1c3bc32088206d679d40b85028f7945"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-run_07.png",
-      "sha256": "f1c8d04ad8c4fd0e45e222841fbbb6975f58e39233a53a33bf35aaae54bb16e3"
+      "sha256": "cbc14d0d1196e98f317ce5f928af7e3276e4c999ec4eac7eddbff1556c63b3c9"
     },
     {
       "path": "art-source/f007/prototype/A/smelter/pixel/f007-a-smelter-still_00.png",
-      "sha256": "ef28b71455def7f121b183dda3442ca9ce7ce8d712e76367debeb926c138101c"
+      "sha256": "59c2579fbeb209d16e19312c30a03dc7d6fbcdf10da7dc09855da212d1b7da2e"
     }
   ],
   "parameters": {
@@ -69,24 +71,103 @@
     "machine": "smelter",
     "materials": "emission, exact palette colours",
     "metrics": {
-      "largestSingleToneShareFrame0": 0.3848,
-      "opaquePxFrame0": 8750,
-      "topRowAbovePivotPxMaxAnyFrame": 94,
-      "usedFrame0": 15,
+      "amberPxNearMouthPerFrame": [
+        0,
+        134,
+        409,
+        437,
+        437,
+        409,
+        134,
+        0,
+        0
+      ],
+      "amberPxPerFrame": [
+        12,
+        146,
+        421,
+        449,
+        449,
+        421,
+        146,
+        12,
+        0
+      ],
+      "keepClearUnderUpgradeGlyph": {
+        "box": [
+          38,
+          86,
+          90,
+          138
+        ],
+        "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+        "totalPerFrame": [
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739,
+          739
+        ],
+        "underPerFrame": [
+          90,
+          90,
+          90,
+          90,
+          90,
+          90,
+          90,
+          90,
+          90
+        ],
+        "worstShare": 0.1218
+      },
+      "largestSingleToneShareFrame0": 0.3065,
+      "movingUnderUpgradeGlyph": {
+        "totalPerFrame": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "underPerFrame": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "opaquePxFrame0": 8744,
+      "topRowAbovePivotPxMaxAnyFrame": 97,
+      "uniqueRunFrameHashes": 8,
+      "usedFrame0": 17,
       "usedPerFrame": [
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
+        17,
+        17,
+        19,
+        19,
+        19,
+        19,
+        17,
+        17,
         10
       ]
     },
     "orthoScale": 5.33333,
-    "palette": "art-source/f007/prototype/A/palette-f007-a.json (70 of 96 colours; 15 used in frame 0)",
+    "palette": "art-source/f007/prototype/A/palette-f007-a.json (70 of 96 colours; 17 used in frame 0)",
     "pivotFromBottomPx": [
       80,
       30
@@ -96,7 +177,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
-    "renderScriptSha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",
@@ -141,11 +222,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/A/machines/a_machines_render.py",
-      "sha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381"
+      "sha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd"
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "75de5a5ef5634c477d3862b52a08f84ff792df6ff8687004470f7e670d64f328"
+      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
@@ -153,11 +234,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
-      "sha256": "280e1ca3031a72d9b997552bf74d9a6eceb1fb9fd714e021ae015d3ced2a1173"
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "c28d2ed89150c0f13d5c1b08e0021e35d63d700ade142584acb36f8cbfe01572"
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

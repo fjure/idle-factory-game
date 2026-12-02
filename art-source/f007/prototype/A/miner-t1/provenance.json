@@ -17,39 +17,39 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_00.png",
-      "sha256": "328c1d1b95c1671e445c7becca2c4ee779de55ca915dd65ed5958919ad0a5345"
+      "sha256": "9fdef5f5df73d95c1e987dda1065121467eda8690954743483c26db066ce3df5"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_01.png",
-      "sha256": "53015be807afd45f584a27f37a9cbe6d8ab54689491130f1456871a8a363289e"
+      "sha256": "5bf29792e473d95cdaf651b5621171276a66a70a567d190c531e5b74c480e549"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_02.png",
-      "sha256": "aeb698918d062fb1ed2af5164ea7449b9ce37debba209a452706f9fb948cf5d7"
+      "sha256": "9ca6f9ba853c9682d2cc65b522ed2cb4d4747957d1cb8e8714b487fb140b4d6b"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_03.png",
-      "sha256": "a14080600dca652e053be22c1a8fefd150c58df8d6258d77d57daa68e37a87d4"
+      "sha256": "ab9f5919ff6c1315b00f1901a2325a91060ef9bd7c9af80222f12b805030b977"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_04.png",
-      "sha256": "71a71b478952486ac710c7104cf9dcecc8d144785ce79839c19abf8e24c64fd9"
+      "sha256": "bd2337709e2486976b4bd975684d4847c967262423736a32a81d1bd38efe67b7"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_05.png",
-      "sha256": "f1704d68cd5ad75dfcb0b89fab1916e2b68ed3e955373f93fb95ce69b0af3716"
+      "sha256": "c129ea72c02eb93841a138caeac2fbe2fb551be672b0ddfdb560cc0a816194a2"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_06.png",
-      "sha256": "a3103637e9c6d30e9d6ab5413c6ea25e0ed8d6a8f09f597bfa22c1309297398c"
+      "sha256": "b5db52e9f1a55a9c68c05ae766e4db04601f91ff27e79fb5ce76f47e7540d528"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-run_07.png",
-      "sha256": "ed4f65ac8c0cf406fd560beb781e42b149a0985d248d0fb8c1b7fa996194ca8c"
+      "sha256": "b7431abe8f0bd13d9d4cd720d518cfcf10c9f112be2cf2b22e90445e5f569c7e"
     },
     {
       "path": "art-source/f007/prototype/A/miner-t1/pixel/f007-a-miner-t1-still_00.png",
-      "sha256": "fd243c97735e5a8bb426be3a250a01e03c36842b2bbae6bfb763478e04fffadb"
+      "sha256": "c168596ea442cad4f64201689f6e7470bf798be2d2abb053763be40348d62c0f"
     }
   ],
   "parameters": {
@@ -68,9 +68,88 @@
     "machine": "miner-t1",
     "materials": "emission, exact palette colours",
     "metrics": {
-      "largestSingleToneShareFrame0": 0.3118,
-      "opaquePxFrame0": 6016,
+      "amberPxNearMouthPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "amberPxPerFrame": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        0
+      ],
+      "keepClearUnderUpgradeGlyph": {
+        "box": [
+          38,
+          86,
+          90,
+          138
+        ],
+        "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+        "totalPerFrame": [
+          2068,
+          2070,
+          2079,
+          2068,
+          2063,
+          2073,
+          2071,
+          2066,
+          2068
+        ],
+        "underPerFrame": [
+          242,
+          243,
+          249,
+          242,
+          242,
+          252,
+          253,
+          246,
+          242
+        ],
+        "worstShare": 0.1222
+      },
+      "largestSingleToneShareFrame0": 0.3004,
+      "movingUnderUpgradeGlyph": {
+        "totalPerFrame": [
+          2068,
+          2070,
+          2079,
+          2068,
+          2063,
+          2073,
+          2071,
+          2066,
+          2068
+        ],
+        "underPerFrame": [
+          242,
+          243,
+          249,
+          242,
+          242,
+          252,
+          253,
+          246,
+          242
+        ]
+      },
+      "opaquePxFrame0": 6019,
       "topRowAbovePivotPxMaxAnyFrame": 61,
+      "uniqueRunFrameHashes": 8,
       "usedFrame0": 17,
       "usedPerFrame": [
         17,
@@ -95,7 +174,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
-    "renderScriptSha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",
@@ -140,11 +219,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/A/machines/a_machines_render.py",
-      "sha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381"
+      "sha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd"
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "75de5a5ef5634c477d3862b52a08f84ff792df6ff8687004470f7e670d64f328"
+      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
@@ -152,11 +231,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
-      "sha256": "280e1ca3031a72d9b997552bf74d9a6eceb1fb9fd714e021ae015d3ced2a1173"
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "c28d2ed89150c0f13d5c1b08e0021e35d63d700ade142584acb36f8cbfe01572"
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

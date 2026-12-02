@@ -4,7 +4,7 @@
       {
         "details": {
           "cap": 96,
-          "colors": 70,
+          "colors": 73,
           "problems": []
         },
         "name": "palette_definition",
@@ -38,7 +38,7 @@
           "idAllowances": [],
           "overBudget": {},
           "paletteCap": 96,
-          "paletteColours": 70,
+          "paletteColours": 73,
           "perSpriteLimit": 28,
           "unknown": [],
           "usedColors": 17
@@ -56,7 +56,7 @@
       {
         "details": {
           "badFrames": [],
-          "litEdgePixels": 534,
+          "litEdgePixels": 543,
           "rimContrastMin": 1.3,
           "worstRimContrast": 2.393
         },
@@ -139,14 +139,14 @@
           "limit": 3,
           "maxFlashesPerSecond": 0,
           "transitions": [
-            0.002392,
-            0.038227,
-            0.038351,
-            0.002119,
-            0.03476,
-            0.035656,
-            0.024198,
-            0.002889
+            0.002391,
+            0.038383,
+            0.038429,
+            0.002118,
+            0.034834,
+            0.035786,
+            0.02423,
+            0.002888
           ]
         },
         "name": "flash",
@@ -253,21 +253,100 @@
   "flash": {
     "maxFlashesPerSecond": 0,
     "transitions": [
-      0.002392,
-      0.038227,
-      0.038351,
-      0.002119,
-      0.03476,
-      0.035656,
-      0.024198,
-      0.002889
+      0.002391,
+      0.038383,
+      0.038429,
+      0.002118,
+      0.034834,
+      0.035786,
+      0.02423,
+      0.002888
     ]
   },
   "global": [],
   "metrics": {
-    "largestSingleToneShareFrame0": 0.3118,
-    "opaquePxFrame0": 6016,
+    "amberPxNearMouthPerFrame": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "amberPxPerFrame": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      0
+    ],
+    "keepClearUnderUpgradeGlyph": {
+      "box": [
+        38,
+        86,
+        90,
+        138
+      ],
+      "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+      "totalPerFrame": [
+        2068,
+        2070,
+        2079,
+        2068,
+        2063,
+        2073,
+        2071,
+        2066,
+        2068
+      ],
+      "underPerFrame": [
+        242,
+        243,
+        249,
+        242,
+        242,
+        252,
+        253,
+        246,
+        242
+      ],
+      "worstShare": 0.1222
+    },
+    "largestSingleToneShareFrame0": 0.3004,
+    "movingUnderUpgradeGlyph": {
+      "totalPerFrame": [
+        2068,
+        2070,
+        2079,
+        2068,
+        2063,
+        2073,
+        2071,
+        2066,
+        2068
+      ],
+      "underPerFrame": [
+        242,
+        243,
+        249,
+        242,
+        242,
+        252,
+        253,
+        246,
+        242
+      ]
+    },
+    "opaquePxFrame0": 6019,
     "topRowAbovePivotPxMaxAnyFrame": 61,
+    "uniqueRunFrameHashes": 8,
     "usedFrame0": 17,
     "usedPerFrame": [
       17,

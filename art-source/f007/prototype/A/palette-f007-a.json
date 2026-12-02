@@ -12,7 +12,7 @@
     "derivedFromSha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00",
     "task": "T617"
   },
-  "note": "Prototype palette of direction A (not an Art Bible palette; ids and hex values are provisional, F007-AB v2.0 would assign them only if A is chosen). Keeps all 48 F004-palette 1.0.0 ids unchanged and adds the ramp tones the machines need: steel +2 (6-tone ramp) and copper +3 (6-tone ramp) for the Miner (T617), amber lamp falloff +3, and, with T618, brick for the Smelter (+6, 6-tone ramp), teal enamel for the Assembler (+3 around teal_0 and teal_1, 5-tone ramp) and concrete for the Depot (+5, 5-tone ramp). Ground, sky and mood tones of brief section 3 are added with the environment (planned total 79 of 96; this file holds 70).",
+  "note": "Prototype palette of direction A (not an Art Bible palette; ids and hex values are provisional, F007-AB v2.0 would assign them only if A is chosen). Keeps all 48 F004-palette 1.0.0 ids unchanged and adds the ramp tones the machines need: steel +2 (6-tone ramp) and copper +3 (6-tone ramp) for the Miner (T617), amber lamp falloff +3, and, with T618, brick for the Smelter (+6, 6-tone ramp), teal enamel for the Assembler (+3 around teal_0 and teal_1, 5-tone ramp) and concrete for the Depot (+5, 5-tone ramp), and exhaust smoke for the Smelter plume (+3). The brick ramp keeps its top tones below the state-cue fills (brick_3, the thin lit rim, stays below cue_warn and brick_2 near cue_alert). Ground, sky and mood tones of brief section 3 are added with the environment (planned total 79 of 96; this file holds 73).",
   "groups": [
     {
       "id": "ink",
@@ -370,22 +370,22 @@
         },
         {
           "id": "brick_1",
-          "hex": "#8a5f55",
+          "hex": "#80594f",
           "emissive": false
         },
         {
           "id": "brick_m1",
-          "hex": "#a67b70",
+          "hex": "#8e665c",
           "emissive": false
         },
         {
           "id": "brick_2",
-          "hex": "#c49a8c",
+          "hex": "#9a6f64",
           "emissive": false
         },
         {
           "id": "brick_3",
-          "hex": "#e0bcae",
+          "hex": "#bf9586",
           "emissive": false
         }
       ]
@@ -438,6 +438,27 @@
         {
           "id": "conc_4",
           "hex": "#c2c5c6",
+          "emissive": false
+        }
+      ]
+    },
+    {
+      "id": "ramp_smoke",
+      "budget": 3,
+      "colors": [
+        {
+          "id": "smoke_0",
+          "hex": "#6e6874",
+          "emissive": false
+        },
+        {
+          "id": "smoke_1",
+          "hex": "#8c8693",
+          "emissive": false
+        },
+        {
+          "id": "smoke_2",
+          "hex": "#aaa5ae",
           "emissive": false
         }
       ]

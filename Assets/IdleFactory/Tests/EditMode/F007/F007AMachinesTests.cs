@@ -283,6 +283,22 @@ namespace IdleFactory.Tests.EditMode.F007
             TestContext.WriteLine("copper (boom) pixels under the glyph plate, worst frame: shared anchor min " + bestOld + ", look A anchor max " + worstNew);
         }
 
+        [Test]
+        public void TheUpgradeGlyphCentreIsOneValueInTheIntegrationConstantTheProfileAssetAndThePipelineAnchor()
+        {
+            // F006 art px with y up (the constants) -> D48 art px of the 160 x 128 canvas with y down from the top: anchor = pivot + 2 * (x, -y), pivot = (80, 128 - 30).
+            var expected = new Vector2Int(80 + 2 * F007AArtIntegration.UpgradeGlyphCentreXF006Pixels, 98 - 2 * F007AArtIntegration.UpgradeGlyphCentreYF006Pixels);
+            Assert.That(expected, Is.EqualTo(new Vector2Int(64, 112)));
+            var offset = Asset().CueAnchors.UpgradeGlyphOffset * 24f;
+            Assert.That(offset.x, Is.EqualTo(F007AArtIntegration.UpgradeGlyphCentreXF006Pixels).Within(1e-3f), "the profile asset carries the integration constant");
+            Assert.That(offset.y, Is.EqualTo(F007AArtIntegration.UpgradeGlyphCentreYF006Pixels).Within(1e-3f));
+            foreach (var family in F007AArtIntegration.Families.Where(f => f.UnityFolder != "Depot"))
+            {
+                var text = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(family.Source + "/manifest.json"), "\\s+", string.Empty);
+                Assert.That(text, Does.Contain("\"upgradeGlyphAnchor\":[" + expected.x + "," + expected.y + "]"), family.UnityFolder + ": the pipeline manifest anchor is the same point");
+            }
+        }
+
         private sealed class Vector2EqualityComparer : IEqualityComparer<Vector2>
         {
             public static readonly Vector2EqualityComparer Instance = new Vector2EqualityComparer();

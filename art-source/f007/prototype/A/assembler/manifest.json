@@ -15,35 +15,35 @@
       "frames": [
         {
           "file": "pixel/f007-a-assembler-run_00.png",
-          "sha256": "c5b3c4a8aa57bf5c88ef21afab2bb863d2bd30f715b664e86fb4bb18f6c8e262"
+          "sha256": "03bb241e7b2f84dba3c84a4978835e74beed9ff3b9cafcdab7227aa626e112a9"
         },
         {
           "file": "pixel/f007-a-assembler-run_01.png",
-          "sha256": "e89d69311564e02f701611fc7d4278ca0b73cfbac8b225b3f9ba8008f7d1d54f"
+          "sha256": "3e899d2f2174a87cf78fac1e9d1a50a9cd161d4954e6ffaf1f31949929840548"
         },
         {
           "file": "pixel/f007-a-assembler-run_02.png",
-          "sha256": "c7e558460d06f91e308c209d85f5211ad5fa602b8df84cb792bcdfb6e4f9f867"
+          "sha256": "4756629de308db7896a35a8b838381a17b0d7d4ecd965631b8c3b1df56c3ac31"
         },
         {
           "file": "pixel/f007-a-assembler-run_03.png",
-          "sha256": "9ea8fec7573e87fd0c70e71821c0a9932745d89e33d449f70e38f33dd7486677"
+          "sha256": "6f368197af9d0842e2a195e8da0a29ced54a603260d67bcfc9894803f9f0e014"
         },
         {
           "file": "pixel/f007-a-assembler-run_04.png",
-          "sha256": "21d17964cba9f8cb56e4e4e2d9ef180f042bfde5428f305f811f6ca637fc30a6"
+          "sha256": "9fa076617a9304fee7768965973f0fb63011c7d43a50a60992e20e4bd33d64a4"
         },
         {
           "file": "pixel/f007-a-assembler-run_05.png",
-          "sha256": "21d17964cba9f8cb56e4e4e2d9ef180f042bfde5428f305f811f6ca637fc30a6"
+          "sha256": "008a936e9e3a12af568b3ceeba2f20ac2f15df78116e6ebfb83b0e81e86890f6"
         },
         {
           "file": "pixel/f007-a-assembler-run_06.png",
-          "sha256": "e1ea498acf0de9e820300da4dfeddb0874b3bbba1461f6f1c21dee4af94920f3"
+          "sha256": "8fc48b84174175df95a2746f7a0b433f081de330fbfb12a413ca0f30a1abc4ed"
         },
         {
           "file": "pixel/f007-a-assembler-run_07.png",
-          "sha256": "a7031798f3e81da31bc5cc8e5588e30fe91e609884465c6686f1752b745ca3b5"
+          "sha256": "5eca28f0745aa27b2f0b8137b304e95d70e56101e57c404dee2c7285a09d71cd"
         }
       ],
       "indicatorAnchor": [
@@ -105,7 +105,7 @@
       "frames": [
         {
           "file": "pixel/f007-a-assembler-still_00.png",
-          "sha256": "4fed4f0142ff51f89accedeb94ea95d84f3574eb845dd480a656f51e4ecaced6"
+          "sha256": "4f0d9443f80b1116b7aed67e8b0184439fc23782787cf927a9ce8c9c1156127a"
         }
       ],
       "indicatorAnchor": [

@@ -45,7 +45,7 @@ def still():
 
 def test_the_prototype_palette_is_valid_keeps_the_48_f004_ids_and_stays_under_96(pal):
     assert validate_palette(pal) == []
-    assert pal.cap == 96 and len(pal.colors) == 70
+    assert pal.cap == 96 and len(pal.colors) == 73
     f004 = load_palette(REPO / "tools" / "art-pipeline" / "palette" / "palette-v1.json")
     for c in f004.colors:
         assert pal.rgb(c.id) == c.rgb, c.id

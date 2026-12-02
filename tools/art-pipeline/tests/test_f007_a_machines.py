@@ -166,6 +166,109 @@ def test_the_stage_and_tier_keep_the_miner_identity_but_are_not_the_same_picture
     assert m["stage"] == 1 and m["finishTier"] == 0 and manifest_of("miner-t1")["entries"][0]["finishTier"] == 1
 
 
+# --- remediation round 1: the Smelter heat cue, distinct frames, the brick ramp, the tier-1 finish, the glyph overlap -------------------------
+
+def _amber_near_mouth(img, pal):
+    amber = {pal.rgb(i) for i in pa.FALLOFF_IDS}
+    px = img.load()
+    return sum(1 for y in range(78, 106) for x in range(4, 46) if px[x, y][3] and px[x, y][:3] in amber)
+
+
+def test_every_a_machine_loop_has_eight_distinct_frames():
+    for fam in MACHINE_FAMILIES + ["miner"]:
+        run, _ = load_set(fam)
+        assert len(run) == 8 and len({f.tobytes() for f in run}) == 8, "%s: %d unique frames of 8" % (fam, len({f.tobytes() for f in run}))
+
+
+def test_the_smelter_shows_a_heat_cue_that_swells_in_steps_across_the_beat(pal):
+    run, still = load_set("smelter")
+    counts = [_amber_near_mouth(f, pal) for f in run]
+    assert counts[0] == 0 and counts[7] == 0 and _amber_near_mouth(still, pal) == 0, "the mouth is dark at the ends of the beat and in the lamps-off still"
+    assert all(c > 100 for c in counts[2:6]), counts
+    assert counts[1] > 0 and counts[6] > 0 and len(set(counts)) >= 3, counts
+    assert counts[1] < counts[2] <= counts[3], "the glow swells"
+    # each step changes the amber area by one level only: no jump from dark to the full glow between two frames
+    assert all(abs(a - b) < 330 for a, b in zip(counts, counts[1:] + counts[:1])), counts
+    amber = {pal.rgb(i) for i in pa.FALLOFF_IDS}
+    total = [sum(1 for p in f.getdata() if p[3] and p[:3] in amber) for f in run]
+    assert min(total) < 40 and max(total) > 300, "the amber count changes across the beat, it is not the constant lamp falloff (about 12 px)"
+    assert checks.flash_rate(run, 8)["maxFlashesPerSecond"] <= 3
+
+
+def test_the_smelter_plume_rises_six_pixels_per_frame_and_the_stack_never_changes(pal):
+    run, _ = load_set("smelter")
+    smoke = {pal.rgb(i) for i in ("smoke_0", "smoke_1", "smoke_2")}
+    tops = []
+    for f in run:
+        px = f.load()
+        ys = [y for y in range(f.height) for x in range(f.width) if px[x, y][3] and px[x, y][:3] in smoke]
+        assert ys, "every run frame has a smoke plume"
+        tops.append(min(ys))
+    for i in (0, 4):                                 # one puff per half beat: it rises about 6 px per frame for four frames, then the next puff is born on the rim
+        steps = [tops[i + k] - tops[i + k + 1] for k in range(3)]
+        assert all(4 <= s <= 8 for s in steps), (tops, steps)
+    steel = {pal.rgb(i) for i in pa.RAMPS["steel"]}
+    # the stack silhouette (steel tones, below the rim) is the same in every frame
+    base = {(x, y) for y in range(40, 100) for x in range(110, 150) if run[0].getpixel((x, y))[3] and run[0].getpixel((x, y))[:3] in steel}
+    for f in run[1:]:
+        assert base == {(x, y) for y in range(40, 100) for x in range(110, 150) if f.getpixel((x, y))[3] and f.getpixel((x, y))[:3] in steel}
+
+
+def test_the_brick_ramp_stays_below_the_state_cue_fills_and_the_lightest_tone_is_a_thin_rim(pal):
+    from art_pipeline.color import relative_luminance
+    y = {i: relative_luminance(pal.rgb(i)) for i in pa.RAMPS["brick"]}
+    assert y["brick_3"] < relative_luminance(pal.rgb("cue_warn")), "the rim tone is darker than the warn fill"
+    assert y["brick_2"] <= 1.15 * relative_luminance(pal.rgb("cue_alert")), "the top tone is about as bright as the alert fill, not brighter"
+    assert y["brick_1"] >= 0.12, "the darkest body tone keeps 3:1 against the indicator ink"
+    run, _ = load_set("smelter")
+    for f in run:
+        data = [p[:3] for p in f.getdata() if p[3]]
+        share = {t: data.count(pal.rgb(t)) / len(data) for t in ("brick_2", "brick_3")}
+        assert share["brick_3"] < 0.06, share
+        assert share["brick_2"] < 0.30, share
+    from art_pipeline.color import contrast_ratio
+    for cue in ("cue_warn", "cue_alert"):
+        assert min(contrast_ratio(pal.rgb(t), pal.rgb(cue)) for t in pa.RAMPS["brick"]) > 1.2
+
+
+def test_the_miner_finish_tier_changes_enough_pixels_to_read_at_half_scale():
+    base, _ = load_set("miner")
+    t1, _ = load_set("miner-t1")
+    changed = [sum(1 for v in ImageChops.difference(a, b).convert("L").getdata() if v) for a, b in zip(base, t1)]
+    assert min(changed) >= 400, changed
+    half_changed = 0
+    for a, b in zip(base, t1):
+        ha, hb = a.resize((80, 64), Image.Resampling.BOX), b.resize((80, 64), Image.Resampling.BOX)
+        half_changed = max(half_changed, sum(1 for v in ImageChops.difference(ha, hb).convert("L").getdata() if v > 8))
+    assert half_changed >= 100, half_changed
+
+
+def test_the_moved_upgrade_glyph_hides_no_animated_part_of_the_press_the_assembler_or_the_smelter_and_the_overlap_is_recorded():
+    for fam in ("smelter", "press", "assembler"):
+        m = json.loads((A_DIR / fam / "check-report.json").read_text(encoding="utf-8"))["metrics"]
+        assert m["movingUnderUpgradeGlyph"]["underPerFrame"] == [0] * 9, (fam, m["movingUnderUpgradeGlyph"])
+        assert m["keepClearUnderUpgradeGlyph"]["worstShare"] <= 0.16, (fam, m["keepClearUnderUpgradeGlyph"])
+    press = json.loads((A_DIR / "press" / "check-report.json").read_text(encoding="utf-8"))["metrics"]["keepClearUnderUpgradeGlyph"]
+    assert press["worstShare"] > 0, "recorded: the lower front strip of the Press bed (about 150 px, under 15 % of the keep-clear parts) lies under the plate; the platen, ram and strike zone are clear"
+    asm = json.loads((A_DIR / "assembler" / "check-report.json").read_text(encoding="utf-8"))["metrics"]["keepClearUnderUpgradeGlyph"]
+    assert asm["underPerFrame"] == [0] * 9, "the Assembler table and workpiece are clear of the plate"
+
+
+def test_the_upgrade_glyph_centre_is_the_same_in_the_pipeline_the_integration_constant_and_the_profile_asset():
+    import re
+    cs = (REPO / "Assets/IdleFactory/Editor/Art/F007AArtIntegration.cs").read_text(encoding="utf-8")
+    cx = int(re.search(r"UpgradeGlyphCentreXF006Pixels = (-?\d+);", cs).group(1))
+    cy = int(re.search(r"UpgradeGlyphCentreYF006Pixels = (-?\d+);", cs).group(1))
+    asset = (REPO / "Assets/IdleFactory/Art/F007/Profiles/F007-A.asset").read_text(encoding="utf-8")
+    m = re.search(r"upgradeGlyphCentrePixels: \{x: (-?\d+), y: (-?\d+)\}", asset)
+    assert (int(m.group(1)), int(m.group(2))) == (cx, cy) == (-8, -7)
+    # F006 px (y up) -> art px at D48 (x right, y down from the top-left): anchor = pivot + 2 * (x, -y)
+    assert pa.UPGRADE_ANCHOR == (pa.PIVOT_TOPLEFT[0] + 2 * cx, pa.PIVOT_TOPLEFT[1] - 2 * cy)
+    for fam in MACHINE_FAMILIES:
+        assert manifest_of(fam)["entries"][0]["upgradeGlyphAnchor"] == list(pa.UPGRADE_ANCHOR), fam
+    assert manifest_of("miner")["entries"][0]["upgradeGlyphAnchor"] == list(pa.UPGRADE_ANCHOR)
+
+
 # --- the Depot -------------------------------------------------------------------------------------------------------
 
 def test_the_depot_has_four_fill_states_that_differ_by_shape_and_keep_one_constant_lamp(pal):

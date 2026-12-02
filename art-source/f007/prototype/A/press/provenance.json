@@ -22,7 +22,7 @@
     },
     {
       "path": "art-source/f007/prototype/A/press/pixel/f007-a-press-run_01.png",
-      "sha256": "997382e715fc779826097bc900bc9248c07297943ede8f8781dcebde342a2762"
+      "sha256": "7257820468b0f58a584a6efb5ed0eedb136b76401f1376a779cf5e064204bbdb"
     },
     {
       "path": "art-source/f007/prototype/A/press/pixel/f007-a-press-run_02.png",
@@ -69,9 +69,88 @@
     "machine": "press",
     "materials": "emission, exact palette colours",
     "metrics": {
+      "amberPxNearMouthPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "amberPxPerFrame": [
+        106,
+        106,
+        106,
+        106,
+        106,
+        106,
+        106,
+        106,
+        0
+      ],
+      "keepClearUnderUpgradeGlyph": {
+        "box": [
+          38,
+          86,
+          90,
+          138
+        ],
+        "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+        "totalPerFrame": [
+          1046,
+          1069,
+          1107,
+          1137,
+          1010,
+          1259,
+          1240,
+          1100,
+          1046
+        ],
+        "underPerFrame": [
+          150,
+          150,
+          150,
+          150,
+          150,
+          150,
+          150,
+          150,
+          150
+        ],
+        "worstShare": 0.1485
+      },
       "largestSingleToneShareFrame0": 0.4536,
+      "movingUnderUpgradeGlyph": {
+        "totalPerFrame": [
+          192,
+          215,
+          253,
+          283,
+          313,
+          283,
+          253,
+          246,
+          192
+        ],
+        "underPerFrame": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
       "opaquePxFrame0": 9340,
       "topRowAbovePivotPxMaxAnyFrame": 92,
+      "uniqueRunFrameHashes": 8,
       "usedFrame0": 13,
       "usedPerFrame": [
         13,
@@ -96,7 +175,7 @@
     "renderPx": 512,
     "renderPxPerWorldUnit": 96.0,
     "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
-    "renderScriptSha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
     "rigFile": "rig-v2.blend",
     "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
     "rigVersion": "rig-v2",
@@ -141,11 +220,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/A/machines/a_machines_render.py",
-      "sha256": "8e276637c70e1257b0a5f9a85c0d551060692b53309ba7996a6956d254610381"
+      "sha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd"
     },
     {
       "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
-      "sha256": "75de5a5ef5634c477d3862b52a08f84ff792df6ff8687004470f7e670d64f328"
+      "sha256": "e89539b5d61aba3131ae592d64fa1b147c39561b45dd972bd3725449879ce87d"
     },
     {
       "path": "art-source/f007/prototype/A/miner/miner_render.py",
@@ -153,11 +232,11 @@
     },
     {
       "path": "art-source/f007/prototype/A/palette-f007-a.json",
-      "sha256": "280e1ca3031a72d9b997552bf74d9a6eceb1fb9fd714e021ae015d3ced2a1173"
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
-      "sha256": "c28d2ed89150c0f13d5c1b08e0021e35d63d700ade142584acb36f8cbfe01572"
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
     },
     {
       "path": "tools/art-pipeline/blender/rig_common.py",

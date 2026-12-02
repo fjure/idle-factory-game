@@ -15,11 +15,11 @@
       "frames": [
         {
           "file": "pixel/f007-a-miner-s1-run_00.png",
-          "sha256": "1aef1c0109c510288413ec006a3144a18ec070763f64c331143b94bbd0bc7ec0"
+          "sha256": "5312883f2ec605de12313eb7d834cba48be95d274db2c3971c479ba3a13a3de6"
         },
         {
           "file": "pixel/f007-a-miner-s1-run_01.png",
-          "sha256": "e1b8a10b8d18d9303ff00ca9e75620237ff32ce5812ba6e9562ac541cc7542af"
+          "sha256": "76f09b73228b223f63d0dd55be10c686c4179e4f97bfe5d082d430c9827c569d"
         },
         {
           "file": "pixel/f007-a-miner-s1-run_02.png",
@@ -43,7 +43,7 @@
         },
         {
           "file": "pixel/f007-a-miner-s1-run_07.png",
-          "sha256": "cdfa91a11f662bfc118b59ae6f968e3dfa5a03532aa89c5a048071b30b5c818f"
+          "sha256": "08c2140d1682ec1a59776dc144711d558eee2c99e2e741f8f517c14b7139122f"
         }
       ],
       "indicatorAnchor": [
@@ -105,7 +105,7 @@
       "frames": [
         {
           "file": "pixel/f007-a-miner-s1-still_00.png",
-          "sha256": "2f934cabc918a4e342378783b98f64824d383278c6559a5f8bcb84aa05feb3b1"
+          "sha256": "144058524c7dd9b277e15cc62ef3acebb9c4e135009d64e1776fe689931e457c"
         }
       ],
       "indicatorAnchor": [

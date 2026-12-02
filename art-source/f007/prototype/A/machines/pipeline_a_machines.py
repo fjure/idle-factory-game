@@ -89,14 +89,18 @@ def gpu_env() -> dict:
 
 
 def frames_from(raw: Path, machine: str, count: int, palette, canvas, pivot_topleft):
-    frames, movings = [], []
+    frames, movings, keeps = [], [], []
     for f in range(count):
         beauty = Image.open(raw / ("%s-%02d.png" % (machine, f))).convert("RGBA")
         mask = Image.open(raw / ("%s-%02d.moving.png" % (machine, f))).convert("RGBA")
         img, moving = pa.run_pass(beauty, mask, palette, GROUPS, canvas, pivot_topleft)
+        keep_path = raw / ("%s-%02d.keep.png" % (machine, f))
+        keep_img = Image.open(keep_path).convert("RGBA")
+        _, keep = pa.reduce_frame(beauty, keep_img, palette, pa.SUPERSAMPLE, GROUPS, canvas, pivot_topleft)
         frames.append(img)
         movings.append(moving)
-    return frames, movings
+        keeps.append(keep)
+    return frames, movings, keeps
 
 
 def page_plan(canvas, frames: int) -> dict:
@@ -139,8 +143,8 @@ def build_family(family: str) -> int:
     try:
         info = run_blender(family, tmp / "raw", None)
         info2 = run_blender(family, tmp / "raw-repro", 1)
-        frames, movings = frames_from(tmp / "raw", family, count, palette, canvas, pivot_topleft)
-        frames2, _ = frames_from(tmp / "raw-repro", family, count, palette, canvas, pivot_topleft)
+        frames, movings, keeps = frames_from(tmp / "raw", family, count, palette, canvas, pivot_topleft)
+        frames2, _, _ = frames_from(tmp / "raw-repro", family, count, palette, canvas, pivot_topleft)
         raw_same = [o["beautySha256"] for o in info["outputs"]] == [o["beautySha256"] for o in info2["outputs"]] and \
                    [o["movingSha256"] for o in info["outputs"]] == [o["movingSha256"] for o in info2["outputs"]]
         px_same = all(a.tobytes() == b.tobytes() for a, b in zip(frames, frames2))
@@ -204,6 +208,18 @@ def build_family(family: str) -> int:
                                               {"opaquePxPerState": fp, "rule": "four different frames, silhouette area never shrinking from EMPTY to FULL: the state is a shape, never colour alone"}))
         flash = None if is_depot else checks.flash_rate(run_frames, FPS)
         metrics = tone_metrics(all_frames, pivot_topleft)
+        metrics["uniqueRunFrameHashes"] = len({hashlib.sha256(f.tobytes()).hexdigest() for f in run_frames}) if not is_depot else None
+        if not is_depot:
+            ax, ay = pa.UPGRADE_ANCHOR
+            under = [sum(1 for (x, y) in k if ax - 26 <= x < ax + 26 and ay - 26 <= y < ay + 26) for k in keeps]
+            metrics["keepClearUnderUpgradeGlyph"] = {"box": [ax - 26, ay - 26, ax + 26, ay + 26], "underPerFrame": under, "totalPerFrame": [len(k) for k in keeps],
+                                                     "worstShare": round(max((u / len(k)) if k else 0.0 for u, k in zip(under, keeps)), 4),
+                                                     "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth"}
+            metrics["movingUnderUpgradeGlyph"] = {"underPerFrame": [sum(1 for (x, y) in m if ax - 26 <= x < ax + 26 and ay - 26 <= y < ay + 26) for m in movings],
+                                                  "totalPerFrame": [len(m) for m in movings]}
+            amber = {palette.rgb(i) for i in pa.FALLOFF_IDS}
+            metrics["amberPxPerFrame"] = [sum(1 for p in f.getdata() if p[3] and p[:3] in amber) for f in all_frames]
+            metrics["amberPxNearMouthPerFrame"] = [sum(1 for y in range(78, 106) for x in range(4, 46) if f.getpixel((x, y))[3] and f.getpixel((x, y))[:3] in amber) for f in all_frames]
 
         rel = lambda p: p.relative_to(fam_dir).as_posix()  # noqa: E731
         base = {"look": "F007-A", "pipeline": "v2-prototype", "route": "pixel", "ppu": pa.PPU, "canvas": list(canvas),
@@ -290,7 +306,9 @@ def build_family(family: str) -> int:
 
 KNOWN_GAPS = {
     "smelter": ["The stack tops out near 66 px above the pivot (the canvas holds 98): the brief's 112 px stack does not fit the 160 x 128 canvas, so the Smelter is the tallest steady structure, not the tallest feature (the Miner boom reaches higher).",
-                "The mouth glow uses the three amber falloff tones; it is not a Light2D accent, so the accent route is untested for the Smelter."],
+                "Heat cue: the furnace mouth swells in four steps over the beat (dark, a small amber_2 core, the full opening with an amber_1 heart, an amber_0 centre with a hearth spill), baked palette tones with no Light2D accent, so the accent route is untested for the Smelter; the work lamp on its post stays constant and is separate from the glow.",
+                "The plume is one smoke puff per half beat (smoke_0..2, born on the stack rim, rising 6 px per frame over four frames, then resetting), so frames 0 to 3 and 4 to 7 share the plume phase and differ in the glow step; all eight run frames are distinct.",
+                "The brick ramp keeps its top tones near cue_alert in value (brick_2 about Y 0.2) and only the thin lit rim (brick_3 about Y 0.33) is lighter; the hue stays brown-pink, apart from warn_0 and cue_alert."],
     "press": ["The platen and bed stand left of the marker keep-out (R -52..-35) and the keep-out is a void between the platen and the right column: the keep-out makes a platen in the centre of the portal impossible.",
               "The Press is wide (about 150 px) rather than the narrowest machine of the brief's section 7: the portal columns must stand outside the keep-out."],
     "assembler": ["The arm and table stand left of the keep-out, so the Assembler is wide and the cell box is not the centre of the sprite."],
