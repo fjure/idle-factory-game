@@ -1,0 +1,85 @@
+{
+  "note": "the 640 x 512 renders are not committed: they reproduce within the tolerance from the scripts",
+  "outputs": [
+    {
+      "file": "base.png",
+      "sha256": "9cd3b72df44c4c062aa190653822bb4339a44267784baf6dc9439cf6747e0b15"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {},
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "miner-t1",
+    "frames": 0,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "parts": {
+      "base": 115
+    },
+    "ppu": 128.0,
+    "projection": "isometric-2-1",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "threads": "auto",
+    "triangles": {
+      "base": 8438
+    },
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

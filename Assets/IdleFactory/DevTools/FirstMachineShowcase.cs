@@ -94,6 +94,7 @@ namespace IdleFactory.DevTools
         private GameObject meshRig;
         private Light keyLight;
         private bool meshLookActive;
+        private string meshKey = MeshMachineCatalog.MinerKey;
         private bool clayOn;
         private float emissiveLevel = 1f;
         private C1WholeWorldFixture fixture;
@@ -331,6 +332,7 @@ namespace IdleFactory.DevTools
                 return;
             }
 
+            ClearPpu192SideBySide();
             directionIndex = index;
             viewProblem = string.Empty;
             infoFrameKey = -1;
@@ -374,8 +376,129 @@ namespace IdleFactory.DevTools
             min = new Vector2(Mathf.Min(min.x, origin.x + glyph.xMin), Mathf.Min(min.y, origin.y + glyph.yMin));
             max = new Vector2(Mathf.Max(max.x, origin.x + glyph.xMax), Mathf.Max(max.y, origin.y + glyph.yMax));
             contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             FitToScreen();
+        }
+
+        /// <summary>
+        /// Draws another machine of the selected sprite direction in place of its first machine (T618: the Smelter, Press, Assembler, the Miner stage and tier, the Depot of look A), from the
+        /// direction's own validated catalog. The plate, the indicator and the camera stay as they are. Returns false (with <see cref="StatusMessage"/> unchanged) for a mesh direction, a
+        /// direction that is not ready or a layout whose key the catalog lacks; the first machine stays drawn then.
+        /// </summary>
+        public bool ShowMachine(LayeredMachineLayout layout)
+        {
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || entry.IsMesh || layout == null)
+            {
+                return false;
+            }
+
+            ClearPpu192SideBySide();
+            if (!machineView.Configure(entry.Catalog, layout, additiveMaterial, multiplyMaterial))
+            {
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                return false;
+            }
+
+            infoFrameKey = -1;
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+            return true;
+        }
+
+        /// <summary>The import PPU of the B rules and the PPU of the one-machine test (brief B section 14); the 192 px sprite is drawn at <see cref="Ppu192DrawScale"/>.</summary>
+        public const float ImportPpu = 128f;
+
+        public const float TestPpu = 192f;
+        public const float Ppu192DrawScale = ImportPpu / TestPpu;
+
+        /// <summary>Half the distance between the two machines of the side-by-side, in world units: a little over the width of the Miner base (3.5 units).</summary>
+        public const float SideBySideHalfGap = 1.9f;
+
+        private GameObject ppu192Object;
+        private Vector3 ppu192RestoreOrigin;
+        private Rect ppu192RestoreBounds;
+
+        /// <summary>True while the one-machine 192 px test is on screen (see <see cref="ToggleMinerPpu192SideBySide"/>).</summary>
+        public bool Ppu192SideBySideShown => ppu192Object != null;
+
+        /// <summary>The key of the 192 px Miner base of direction B (dev only).</summary>
+        public const string Ppu192Key = "F007-B-MACHINE-MINER-PPU192";
+
+        /// <summary>Removes the 192 px side-by-side if it is shown and puts the machine view and the framing back as they were; a no-op otherwise.</summary>
+        private void ClearPpu192SideBySide()
+        {
+            if (ppu192Object == null)
+            {
+                return;
+            }
+
+            Destroy(ppu192Object);
+            ppu192Object = null;
+            machineView.transform.position = ppu192RestoreOrigin;
+            contentBounds = ppu192RestoreBounds;
+        }
+
+        /// <summary>
+        /// T622 (brief B section 14, dev only): shows the B Miner base at 128 px per unit (left) and at 192 px per unit (right, drawn at 2/3 scale of its 128 PPU import, which is 192 PPU) side by side at
+        /// the same world size, for the owner-run Pixel session. Returns the new state (true = shown). It needs the B direction and the 192 px sprite in its catalog (the prototype profile only, never
+        /// a release build) and does nothing else: a second call restores the single machine.
+        /// </summary>
+        public bool ToggleMinerPpu192SideBySide()
+        {
+            if (ppu192Object != null)
+            {
+                var restored = SelectedEntry;
+                ClearPpu192SideBySide();
+                if (restored != null && restored.IsReady && !restored.IsMesh)
+                {
+                    machineView.Configure(restored.Catalog, restored.Layout, additiveMaterial, multiplyMaterial);
+                    infoFrameKey = -1;
+                    machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+                    FitToScreen();
+                }
+
+                return false;
+            }
+
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || entry.IsMesh || entry.DirectionId != "B" || !entry.Catalog.TryGetEntry(Ppu192Key, out _) || !entry.Catalog.TryGetEntry("F003-MACHINE-MINER", out _))
+            {
+                return false;
+            }
+
+            ppu192RestoreOrigin = machineView.transform.position;
+            ppu192RestoreBounds = contentBounds;
+            machineView.transform.position = ppu192RestoreOrigin + new Vector3(-SideBySideHalfGap, 0f, 0f);
+            if (!machineView.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-128", "F003-MACHINE-MINER"), additiveMaterial, multiplyMaterial))
+            {
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                machineView.transform.position = ppu192RestoreOrigin;
+                return false;
+            }
+
+            ppu192Object = new GameObject("ppu192-miner");
+            ppu192Object.transform.SetParent(machineView.transform.parent, false);
+            ppu192Object.transform.position = ppu192RestoreOrigin + new Vector3(SideBySideHalfGap, 0f, 0f);
+            ppu192Object.transform.localScale = new Vector3(Ppu192DrawScale, Ppu192DrawScale, 1f);
+            var second = ppu192Object.AddComponent<LayeredMachineView>();
+            second.SetSorting(SortingLayer.NameToID("Default"), MachineOrder);
+            if (!second.Configure(entry.Catalog, LayeredMachineLayout.SingleKey("miner-192", Ppu192Key), additiveMaterial, multiplyMaterial))
+            {
+                Destroy(ppu192Object);
+                ppu192Object = null;
+                machineView.transform.position = ppu192RestoreOrigin;
+                machineView.Configure(entry.Catalog, entry.Layout, additiveMaterial, multiplyMaterial);
+                return false;
+            }
+
+            var left = machineView.WorldBounds;
+            var right = second.WorldBounds;
+            var min = Vector2.Min(Vector2.Min(left.min, right.min), contentBounds.min);
+            var max = Vector2.Max(Vector2.Max(left.max, right.max), contentBounds.max);
+            contentBounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            infoFrameKey = -1;
+            FitToScreen();
+            return true;
         }
 
         /// <summary>The next of the six machine states (Running, Waiting, Missing input, Storage full, Paused, Inactive); the indicator follows.</summary>
@@ -385,6 +508,7 @@ namespace IdleFactory.DevTools
             infoFrameKey = -1;
             RenderIndicator();
             StepLamps(0f);
+            RefreshMachineMotion();
         }
 
         public void SetState(MachineVisualState state)
@@ -393,6 +517,20 @@ namespace IdleFactory.DevTools
             infoFrameKey = -1;
             RenderIndicator();
             StepLamps(0f);
+            RefreshMachineMotion();
+        }
+
+        /// <summary>Only a Running machine animates (T618): every other state holds the still frame 0 of the layered machine (A and B). The motion of direction C mesh is T627.</summary>
+        public bool MachineRunning => machineState == MachineVisualState.Running;
+
+        private void RefreshMachineMotion()
+        {
+            if (machineView != null && machineView.IsConfigured)
+            {
+                machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
+            }
+
+            AdvanceMesh();
         }
 
         public void ToggleUpgradeGlyph()
@@ -406,7 +544,7 @@ namespace IdleFactory.DevTools
         {
             reducedMotion = !reducedMotion;
             infoFrameKey = -1;
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             AdvanceMesh();
         }
 
@@ -414,7 +552,7 @@ namespace IdleFactory.DevTools
         {
             reducedMotion = value;
             infoFrameKey = -1;
-            machineView.Advance(lastMilliseconds, reducedMotion);
+            machineView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             AdvanceMesh();
         }
 
@@ -449,7 +587,7 @@ namespace IdleFactory.DevTools
             lastMilliseconds = presentationMilliseconds;
             if (machineView != null && machineView.IsConfigured)
             {
-                machineView.Advance(presentationMilliseconds, reducedMotion);
+                machineView.Advance(presentationMilliseconds, reducedMotion, MachineRunning);
             }
 
             AdvanceMesh();
@@ -459,9 +597,42 @@ namespace IdleFactory.DevTools
         {
             if (meshLookActive && meshView != null && meshView.IsConfigured)
             {
-                meshView.Advance(lastMilliseconds, reducedMotion);
+                // T627 (checkpoint-2 finding 2): the mesh holds its rest pose, as the layered view does, when reduced motion is on or the machine is not running.
+                meshView.Advance(lastMilliseconds, reducedMotion, MachineRunning);
             }
         }
+
+        /// <summary>The content key of the C machine drawn now (the Miner until another is shown).</summary>
+        public string MeshMachineKey => meshKey;
+
+        /// <summary>
+        /// Draws another mesh machine of direction C (T627: Smelter, Press, Assembler, Miner stage 1 and tier 1, the Depot in one fill state) in place of the Miner, from the profile's own binding of the key.
+        /// The state, the upgrade glyph, reduced motion and the clay frame stay. Returns false (nothing changes) outside the one-machine look of C or for a key that the profile does not bind.
+        /// </summary>
+        public bool ShowMeshMachine(string key)
+        {
+            var entry = SelectedEntry;
+            if (entry == null || !entry.IsReady || !entry.IsMesh || fixtureActive || MeshMachineCatalog.For(key) == null || entry.Profile.MeshPrefabFor(key) == null)
+            {
+                return false;
+            }
+
+            var previous = meshKey;
+            meshKey = key;
+            SelectDirection(directionIndex);
+            if (meshKey == key && meshView != null && meshView.IsConfigured)
+            {
+                return true;
+            }
+
+            // the configure failed: the key goes back to the one that was drawn, and that machine is drawn again
+            meshKey = previous;
+            SelectDirection(directionIndex);
+            return false;
+        }
+
+        /// <summary>Shows the next mesh machine of the cycle (the Miner, its stage and tier, Smelter, Press, Assembler, the four Depot states); the info block of direction C is the button for it on the device.</summary>
+        public bool CycleMeshMachine() => ShowMeshMachine(MeshMachineCatalog.Next(meshKey).Key);
 
         private void Update()
         {
@@ -503,9 +674,10 @@ namespace IdleFactory.DevTools
             meshLookActive = true;
             EnsureMeshRig();
             machineView.Configure(null, null, null, null);
-            if (!meshView.Configure(entry.MeshPrefab, profile.SortOrders, profile.MeshDepth, clayMaterial))
+            var meshPrefab = meshKey == MeshMachineCatalog.MinerKey ? entry.MeshPrefab : profile.MeshPrefabFor(meshKey);
+            if (meshPrefab == null || !meshView.Configure(meshPrefab, profile.SortOrders, profile.MeshDepth, clayMaterial, MeshMachineCatalog.For(meshKey)))
             {
-                viewProblem = "Direction " + entry.DirectionId + ": mesh view failed: " + meshView.Problem;
+                viewProblem = "Direction " + entry.DirectionId + ": mesh view failed: " + (meshPrefab == null ? "no mesh prefab for " + meshKey : meshView.Problem);
                 LeaveMeshLook();
                 plateRenderer.enabled = false;
                 SetIndicator(null);
@@ -1015,6 +1187,10 @@ namespace IdleFactory.DevTools
 
             RefreshInfo(ppp);
             GUI.Box(rects.Info, infoText, infoStyle);
+            if (meshLookActive && !fixtureActive && GUI.Button(rects.Info, GUIContent.none, GUIStyle.none))
+            {
+                CycleMeshMachine();
+            }
 
             var previousBackground = GUI.backgroundColor;
             for (var i = 0; i < rects.Directions.Length; i++)
@@ -1026,6 +1202,7 @@ namespace IdleFactory.DevTools
                 var label = FirstMachineShowcaseModel.DirectionLabel(id, selected, available);
                 if (GUI.Button(rects.Directions[i], label, selected ? selectedStyle : buttonStyle))
                 {
+                    meshKey = MeshMachineCatalog.MinerKey;
                     SelectDirection(i);
                 }
             }
@@ -1101,16 +1278,16 @@ namespace IdleFactory.DevTools
 
             if (entry != null && entry.IsReady && entry.IsMesh && meshLookActive && meshView.IsConfigured)
             {
-                var meshKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
+                var poseKey = Mathf.RoundToInt(meshView.CarriageS * 100f) * 100000 + Mathf.RoundToInt(meshView.SpinDegrees) * 100 + Mathf.RoundToInt(emissiveLevel * 10f) * 2 + (clayOn ? 1 : 0)
                     + lampPool.ActiveCount * 1000000000;
-                if (meshKey == infoFrameKey)
+                if (poseKey == infoFrameKey)
                 {
                     return;
                 }
 
-                infoFrameKey = meshKey;
+                infoFrameKey = poseKey;
                 infoText = FirstMachineShowcaseModel.MeshInfoText(entry.DirectionId, entry.Profile.Id, entry.Profile.PixelsPerUnit, scale, fitScale, machineState, reducedMotion,
-                    meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn);
+                    meshView.CarriageS, meshView.SpinDegrees, emissiveLevel, lampPool.ActiveCount, clayOn, meshView.Spec.Label);
                 return;
             }
 

@@ -1,0 +1,319 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 (with the owner answers of checkpoint 1, 2026-11-29)"
+  },
+  "assetId": "f007-b-smelter",
+  "briefVersion": "B-brief 0.1 + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render per layer, no candidates",
+  "decisions": [
+    "Layers as the T621 Miner: base (static body, lamps unlit), a 14-frame overlay strip (the moving assembly alone, the static body a holdout so no front occluder sprite is needed), a half-resolution emissive still and a half-resolution shadow still.",
+    "The upgrade glyph centre of look B is (-8, -8) F006 px from the footprint pivot (the front of the footprint), one value for every B machine: it lies on the plinth, outside the state indicator box, and no moving overlay pixel lies under the 26 px plate (brief B 9.3).",
+    "The moving assembly sits in the rear right half of the machine and the front left of the deck is a static plate: that keeps the glyph plate clear of every sweep and the marker keep-out empty in every frame.",
+    "Tall parts stand to the right of the marker keep-out (screen x of the pivot plus 35 px); the state indicator pad is a clean light panel at the indicator anchor (control cabinet or furnace wall).",
+    "Reproducibility: the second render uses one thread on the base, the emissive, the shadow and two overlay frames; the check compares those layers (delta E and SSIM).",
+    "Tileable textures are procedural Blender nodes (deviation from the ComfyUI-or-procedural wording of brief section 16; ComfyUI is not approved)."
+  ],
+  "generatedTextures": [],
+  "knownGaps": [
+    "The glow swell of the furnace is carried by the beauty overlay (a hot plate behind the hatch, copper_2 scaled), not by the emissive mask, which is one still (brief 13.2 L2 allows four extra pour frames; not built).",
+    "The deck mould, ladle and mouth sit at the right of the machine so the glyph spot stays free; the front face of the furnace is plain panels.",
+    "The stack is light paint with copper caps (the indicator ring needs light surfaces), not dark steel as the brief sketch says.",
+    "The ring contrast of the plated indicator (3:1 for the 8 px ring around the 139 px plate) is informational for the T622 families, not a gate: the share of ring pixels with a 3:1 pair is in check-report.json (indicator_contrast_info); the ring crosses edges between light and dark surfaces, whose edge pixels have no 3:1 pair.",
+    "Art Director F1: the Smelter glow reads near-white at the mouth (lit_1 lens plus the glow mask over the hot plate); push it toward amber before the owner checkpoint.",
+    "Art Director F3: the indicator ring contrast is 2.27:1 at worst against the 3:1 floor (deviation: informational, not a gate, for the T622 families; the Miner of T621 meets the gate)."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter.base.png",
+      "sha256": "8d4171e3ab5b88e425fdaf58935482fe3bc1459665b0eabb3b7cc510d815f527"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter.emissive.png",
+      "sha256": "f24ce6858992593be4df0c7003faf299a6bd1e90a5ef3fc4db1f0bac23f231d0"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_00.png",
+      "sha256": "41bd3e7d791decb126ce3f093e0d3c91b99fa2d99ddb6f81e31afd3318b1edb2"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_01.png",
+      "sha256": "e2775dda5c2b3e54d2b9f4e6dd3bf6a4a33e8165d518127563d360be3a9654c1"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_02.png",
+      "sha256": "ea9a923f044a9e0786e2ee60ecbae6d8aa7caa84b99daf83b3bdf2cd627851a6"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_03.png",
+      "sha256": "840b49e461140aae05fd11c8330b6773bf3e2a86af94e766538501a92b578c67"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_04.png",
+      "sha256": "d15f315359b1caf8848a96aef5250c0e3c1e589b33a99c39c53c51c0295008a0"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_05.png",
+      "sha256": "1b75ef9bc28f979e3ed0357550336f0d79ddb45513a068ef340b0731888cea8e"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_06.png",
+      "sha256": "ae0d366cffc82de4c1abd9ecf70665d4f6368592a8a4d75cacb2ca5616018dfd"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_07.png",
+      "sha256": "1ea33cc56d29fac7ceeac5432fb1299f9328a7cf66964ff8b07a54a3238f6b37"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_08.png",
+      "sha256": "e204e5aa38802ce41349457e2781e60c58ecd99bf69088fdef9568ca89cbd287"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_09.png",
+      "sha256": "0956f24a2e01159df3bab4a1bca17764f3d43944d8b0a193f0c882938ea8212f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_10.png",
+      "sha256": "035c37341517305bf8a1f080af0fdb4f135aaf1d6cde290d7e41d4ad6e1f4a47"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_11.png",
+      "sha256": "a9aabce90972a8ed96f36c548681aee6dcbccee5d8a6854912e24d43f292a722"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_12.png",
+      "sha256": "561288609681759d3afe04bd7bb65c98b7578a3468db717d35fd794231de1098"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter-overlay_13.png",
+      "sha256": "c299339732f7aea55341266574d1a2df5cc07c3b4766842d9a7f0a80fcf6e4f8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/check-aux/seam-mask.png",
+      "sha256": "1fb1b20884b3b4459b197992deb7acd43241dd84a634d341463a060210495a6f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/smelter/layers/f007-b-smelter.shadow.png",
+      "sha256": "29a758821e882727a9519f0dd1f062957a150b51ed9ea1cf51b05808c079dc37"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "anchorsRenderPx": {
+      "lamp0": [
+        282.438,
+        166.553
+      ],
+      "lamp1": [
+        363.445,
+        252.592
+      ]
+    },
+    "canvasRule": "union of base, emissive and shadow content plus 4 px, even-aligned",
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "family": "smelter",
+    "frames": 14,
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "metrics": {
+      "distinctFrames": 14,
+      "glyph": {
+        "anchor": [
+          125.33333333333334,
+          238.66666666666666
+        ],
+        "box": [
+          56,
+          169,
+          194,
+          308
+        ],
+        "centreOnBody": true,
+        "disjointFromIndicator": true,
+        "inside": true,
+        "overlayPixelsUnderPlateWorst": 0
+      },
+      "overlayOffsetPx": [
+        190,
+        119
+      ],
+      "overlayPivotPx": [
+        -22.0,
+        77.0
+      ],
+      "pivotNormalised": [
+        0.422111,
+        0.430233
+      ]
+    },
+    "parts": {
+      "base": 46
+    },
+    "ppu": 128.0,
+    "proceduralTextures": "all material textures are Blender node networks; no image texture is loaded",
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": [
+      640,
+      512
+    ],
+    "renderScript": "art-source/f007/prototype/B/machines/machines_render.py",
+    "renderScriptSha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 512,
+    "seed": 0,
+    "summary": "Block and chimney: a furnace charged through a hatch and tapped by a ladle, one off-centre stack",
+    "threads": "auto",
+    "triangles": {
+      "base": 4178
+    },
+    "upgradeGlyphCentreF006Px": [
+      -8,
+      -8
+    ],
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop every layer to the canvas of the union, even-aligned",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "shadow: scale the catcher alpha by the cap 0.30 and cut strengths below 3/255",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist, MAQA T622 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty",
+    "shadow",
+    "emissiveMask"
+  ],
+  "reviewedBy": {
+    "commit": "703db2f23a8376a74b8d7268361451b577953584",
+    "conditions": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+    ],
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (Medium/Sonnet)",
+    "summary": "Art Director in review (Medium/Sonnet) with Technical Art lens, 2026-12-02: APPROVED WITH CONDITIONS on 703db2f2. Conditions carried to owner checkpoint: F1 smelter glow near-white, push toward amber; F2 Depot HIGH vs FULL ambiguous at fit-all; F3 indicator ring contrast worst 2.27:1 vs 3:1 floor (deviation); F4 Miner glyph plate ~13% over carriage sweep (B.md 9.3); F5 Ppu192 imported at PPU 128 drawn at 2/3 scale, intentional.",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v3 (5.0 world units across at 640 px); the three dusk lights keep their directions and are retuned to the neutral-cool colours of the T621 Miner",
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/machines/machines_render.py",
+      "sha256": "0e4e6fd447992273885994f95f4f2c0e250be7f270584c7f43c083b1624f41c5"
+    },
+    {
+      "path": "art-source/f007/prototype/B/machines/pipeline_b_machines.py",
+      "sha256": "b0f024f724f8c0314a82c876484f01501305e10d3cf6990857fa78ac25d0475f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/pipeline_miner.py",
+      "sha256": "5cf4c47beed4ef60f1d4351fc3ba59d76173a99774738103e60cfc8d94fe2046"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd_layers.py",
+      "sha256": "e17b101cc600947e949a933332664b9b49d69f0ed9b203d77beef707f7aa517b"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    },
+    {
+      "path": "tools/art-pipeline/palette/palette-v1.json",
+      "sha256": "cc3a64ee474e6cef8d3ef6d181040eaecaaa2fbe3f1d277d890bb5ec1aa10a00"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6 (base, overlay), ASTC_4x4 (emissive), R8 (shadow)",
+    "windows": "BC7 (base, overlay, emissive), R8 (shadow)"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.render_hd_layers",
+      "version": "t622-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route (ComfyUI was not used)"
+}

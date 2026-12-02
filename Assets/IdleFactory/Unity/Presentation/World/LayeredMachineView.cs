@@ -193,8 +193,15 @@ namespace IdleFactory.Unity.Presentation
         /// Shows the frames of <paramref name="presentationMilliseconds"/> (unscaled presentation time). With <paramref name="reducedMotion"/> every layer shows frame 0. Allocation-free:
         /// a sprite is assigned only when its frame index changed.
         /// </summary>
-        public void Advance(long presentationMilliseconds, bool reducedMotion)
+        public void Advance(long presentationMilliseconds, bool reducedMotion) => Advance(presentationMilliseconds, reducedMotion, true);
+
+        /// <summary>
+        /// As <see cref="Advance(long, bool)"/>, with the running state of the machine (T618, checkpoint 2 finding 2): only a running machine animates. A machine that is not running
+        /// (Waiting, Missing input, Storage full, Paused, Inactive) holds frame 0 on every layer, like reduced motion, so a stopped machine shows a still body.
+        /// </summary>
+        public void Advance(long presentationMilliseconds, bool reducedMotion, bool running)
         {
+            reducedMotion |= !running;
             if (!IsConfigured)
             {
                 return;

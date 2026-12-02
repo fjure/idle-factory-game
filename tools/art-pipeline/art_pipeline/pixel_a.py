@@ -41,21 +41,30 @@ INK_ID = "ink_0"
 RAMPS = {
     "steel": ["steel_0", "steel_m0", "steel_1", "steel_m1", "steel_2", "steel_3"],
     "copper": ["copper_0", "copper_m0", "copper_1", "copper_m1", "copper_2", "copper_3"],
+    # T618: the ramps of the Smelter (brick, 6 tones), the Assembler (teal enamel, 5) and the Depot (concrete, 5); brief section 3.
+    "brick": ["brick_0", "brick_m0", "brick_1", "brick_m1", "brick_2", "brick_3"],
+    "teal": ["teal_0", "teal_m0", "teal_m1", "teal_m2", "teal_1"],
+    "concrete": ["conc_0", "conc_1", "conc_2", "conc_3", "conc_4"],
 }
-RIM_TONE = {"steel": "steel_3", "copper": "copper_3"}
+RIM_TONE = {"steel": "steel_3", "copper": "copper_3", "brick": "brick_3", "teal": "teal_1", "concrete": "conc_4"}
 LIT_IDS = ("lit_0", "lit_1")
 FALLOFF_IDS = ("amber_0", "amber_1", "amber_2")
 #: Falloff radii in art px (Euclidean distance to the nearest lit pixel): one baked ramp step per ring.
 FALLOFF_RADII = (1.5, 2.5, 3.5)
 ALLOWED_GROUPS = {"machine", "ink", "ramp_steel", "ramp_copper", "amber_falloff"}
+#: T618: the groups of the machines after the Miner. The Miner pass keeps `ALLOWED_GROUPS`, so its frames stay bit for bit what T617 reviewed.
+EXTENDED_GROUPS = ALLOWED_GROUPS | {"ramp_brick", "ramp_teal", "ramp_concrete", "ramp_smoke"}
 
 #: The marker keep-out of look A at D48 (brief section 9, T617): the boxes of the markers M1 and M2 of the F006 geometry, which the F007 look keeps
 #: (`CueAnchors.KeepOutBox(1)` and `(2)`, in world units: x -0.6875..0.2708, y 0.9375..1.3958 above the footprint pivot), at 48 art px per unit.
 #: Pixel box of the 160 x 128 canvas, inclusive bounds: columns 47..92, rows 31..52 (rows count from the top).
 KEEPOUT_BOX = (47, 31, 92, 52)
-#: The plated indicator (26 px plate at 24 px per unit) is centred at (+20, +12) F006 px right of and above the pivot; the upgrade glyph at (-18, +12).
+#: The plated indicator (26 px plate at 24 px per unit) is centred at (+20, +12) F006 px right of and above the pivot; the shared upgrade glyph at (-18, +12), which look A moves (see UPGRADE_ANCHOR).
 INDICATOR_ANCHOR = (PIVOT_TOPLEFT[0] + 40, PIVOT_TOPLEFT[1] - 24)
-UPGRADE_ANCHOR = (PIVOT_TOPLEFT[0] - 36, PIVOT_TOPLEFT[1] - 24)
+#: T618 (checkpoint 2, finding 3): the upgrade glyph of look A sits at the front of the footprint. Its centre is (-16, +14) art px from the pivot in canvas coordinates (x right, y DOWN from
+#: the top-left, so 14 px below the pivot row), i.e. (-8, -7) F006 px with y up as CueAnchors counts. It
+#: does not cover the boom (the shared F006-derived anchor (-36, +24) put its 52 px plate over the boom and the drill motor). The same offset applies to every A machine.
+UPGRADE_ANCHOR = (PIVOT_TOPLEFT[0] - 16, PIVOT_TOPLEFT[1] + 14)
 #: WB section 13 stage-legibility step for a lit edge against what lies behind it.
 RIM_CONTRAST_MIN = 1.3
 
@@ -78,13 +87,15 @@ def crop_box(render_px: int, k: int = SUPERSAMPLE, canvas: tuple[int, int] = CAN
     return (left, top, left + canvas[0] * k, top + canvas[1] * k)
 
 
-def reduce_frame(beauty: Image.Image, moving: Image.Image, palette: Palette, k: int = SUPERSAMPLE) -> tuple[Image.Image, set]:
+def reduce_frame(beauty: Image.Image, moving: Image.Image, palette: Palette, k: int = SUPERSAMPLE,
+                 groups: set | None = None, canvas: tuple[int, int] = CANVAS,
+                 pivot_topleft: tuple[int, int] = PIVOT_TOPLEFT) -> tuple[Image.Image, set]:
     """Crop to the canvas and reduce by k: a pixel is opaque when at least half of its k x k block is, and takes the most frequent palette colour
     of the block (ties to the smallest RGB). Returns the RGBA frame and the set of (x, y) pixels that belong to a moving part."""
-    box = crop_box(beauty.width, k)
+    box = crop_box(beauty.width, k, canvas, pivot_topleft)
     b = beauty.convert("RGBA").crop(box)
     m = moving.convert("RGBA").crop(box)
-    rgbs = palette.rgbs(set(ALLOWED_GROUPS))      # a blended edge pixel never snaps to a floor, resource or UI tone
+    rgbs = palette.rgbs(set(ALLOWED_GROUPS if groups is None else groups))      # a blended edge pixel never snaps to a floor, resource or UI tone
     cache: dict[RGB, RGB] = {}
 
     def mapped(rgb: RGB) -> RGB:
@@ -92,7 +103,7 @@ def reduce_frame(beauty: Image.Image, moving: Image.Image, palette: Palette, k: 
             cache[rgb] = rgbs[nearest_palette_index(rgb, rgbs)]
         return cache[rgb]
 
-    w, h = CANVAS
+    w, h = canvas
     out = Image.new("RGBA", (w, h), TRANSPARENT)
     bp, mp, op = b.load(), m.load(), out.load()
     moving_set = set()
@@ -201,9 +212,11 @@ def selective_outline(img: Image.Image, moving: set, palette: Palette) -> Image.
     return out
 
 
-def run_pass(beauty: Image.Image, moving_mask: Image.Image, palette: Palette) -> tuple[Image.Image, set]:
-    """The A pass for one frame. Returns the finished frame and the moving-part pixel set (before outlining)."""
-    frame, moving = reduce_frame(beauty, moving_mask, palette)
+def run_pass(beauty: Image.Image, moving_mask: Image.Image, palette: Palette, groups: set | None = None,
+             canvas: tuple[int, int] = CANVAS, pivot_topleft: tuple[int, int] = PIVOT_TOPLEFT) -> tuple[Image.Image, set]:
+    """The A pass for one frame. Returns the finished frame and the moving-part pixel set (before outlining). `groups`, `canvas` and
+    `pivot_topleft` default to the Miner's (T617); the later machines pass `EXTENDED_GROUPS`, and the Depot its own canvas."""
+    frame, moving = reduce_frame(beauty, moving_mask, palette, SUPERSAMPLE, groups, canvas, pivot_topleft)
     frame = lamp_falloff(frame, palette)
     frame = lit_rim(frame, moving, palette)
     frame = selective_outline(frame, moving, palette)
@@ -287,10 +300,11 @@ def check_selective_outline(frames: list[Image.Image], moving_sets: list[set], p
         "rimContrastMin": RIM_CONTRAST_MIN})
 
 
-def check_palette_a(frames: list[Image.Image], palette: Palette, max_per_sprite: int = MAX_COLOURS_PER_SPRITE) -> CheckResult:
+def check_palette_a(frames: list[Image.Image], palette: Palette, max_per_sprite: int = MAX_COLOURS_PER_SPRITE,
+                    groups: set | None = None) -> CheckResult:
     """Every opaque pixel is an A palette colour from an allowed group (no state-cue or resource tone in a material), at most 28 colours per sprite."""
     from .checks import check_palette
-    base = check_palette(frames, palette, allowed_groups=set(ALLOWED_GROUPS))
+    base = check_palette(frames, palette, allowed_groups=set(ALLOWED_GROUPS if groups is None else groups))
     per_sprite = []
     for i, f in enumerate(frames):
         used = {p[:3] for p in f.getdata() if p[3]}

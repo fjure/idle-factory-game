@@ -1,0 +1,280 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/A.md",
+    "version": "T616 draft brief with the owner answers of checkpoint 1 (2026-11-29, section 14.1)"
+  },
+  "assetId": "f007-a-assembler",
+  "briefVersion": "F007-A prototype brief (T616) + owner checkpoint 1 answers 2026-11-29",
+  "candidateSelection": "none: one deterministic render, no candidates, no seed",
+  "clayFrameDiagnostic": "Diagnostic tag only (owner answer 14.1 item 5), no score. First render: no model-versus-render flaw has been tagged; the Art Director tags on review.",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The arm and table stand left of the keep-out, so the Assembler is wide and the cell box is not the centre of the sprite.",
+    "The arm and table stand left, so the sprite is off-centre.",
+    "The gear turns 5.625 degrees per frame (slow); a seamless loop is unverified.",
+    "The glyph overlap was checked with a placeholder plate: confirm it with the real glyph in the showcase."
+  ],
+  "license": "authored: project-owned procedural model and scripts, no third-party material",
+  "look": "F007-A",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_00.png",
+      "sha256": "03bb241e7b2f84dba3c84a4978835e74beed9ff3b9cafcdab7227aa626e112a9"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_01.png",
+      "sha256": "3e899d2f2174a87cf78fac1e9d1a50a9cd161d4954e6ffaf1f31949929840548"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_02.png",
+      "sha256": "4756629de308db7896a35a8b838381a17b0d7d4ecd965631b8c3b1df56c3ac31"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_03.png",
+      "sha256": "6f368197af9d0842e2a195e8da0a29ced54a603260d67bcfc9894803f9f0e014"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_04.png",
+      "sha256": "9fa076617a9304fee7768965973f0fb63011c7d43a50a60992e20e4bd33d64a4"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_05.png",
+      "sha256": "008a936e9e3a12af568b3ceeba2f20ac2f15df78116e6ebfb83b0e81e86890f6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_06.png",
+      "sha256": "8fc48b84174175df95a2746f7a0b433f081de330fbfb12a413ca0f30a1abc4ed"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-run_07.png",
+      "sha256": "5eca28f0745aa27b2f0b8137b304e95d70e56101e57c404dee2c7285a09d71cd"
+    },
+    {
+      "path": "art-source/f007/prototype/A/assembler/pixel/f007-a-assembler-still_00.png",
+      "sha256": "4f0d9443f80b1116b7aed67e8b0184439fc23782787cf927a9ce8c9c1156127a"
+    }
+  ],
+  "parameters": {
+    "canvas": [
+      160,
+      128
+    ],
+    "denoiser": false,
+    "density": "D48 (48 art px per cell)",
+    "engine": "CYCLES/CPU",
+    "finishTier": 0,
+    "fps": 8,
+    "frames": 9,
+    "libraryScript": "art-source/f007/prototype/A/miner/miner_render.py",
+    "libraryScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
+    "machine": "assembler",
+    "materials": "emission, exact palette colours",
+    "metrics": {
+      "amberPxNearMouthPerFrame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "amberPxPerFrame": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        0
+      ],
+      "keepClearUnderUpgradeGlyph": {
+        "box": [
+          38,
+          86,
+          90,
+          138
+        ],
+        "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+        "totalPerFrame": [
+          1161,
+          1189,
+          1278,
+          1308,
+          1310,
+          1312,
+          1289,
+          1185,
+          1161
+        ],
+        "underPerFrame": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstShare": 0.0
+      },
+      "largestSingleToneShareFrame0": 0.2224,
+      "movingUnderUpgradeGlyph": {
+        "totalPerFrame": [
+          639,
+          667,
+          756,
+          796,
+          826,
+          828,
+          772,
+          663,
+          639
+        ],
+        "underPerFrame": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "opaquePxFrame0": 5882,
+      "topRowAbovePivotPxMaxAnyFrame": 66,
+      "uniqueRunFrameHashes": 8,
+      "usedFrame0": 18,
+      "usedPerFrame": [
+        18,
+        18,
+        18,
+        18,
+        17,
+        17,
+        18,
+        18,
+        13
+      ]
+    },
+    "orthoScale": 5.33333,
+    "palette": "art-source/f007/prototype/A/palette-f007-a.json (70 of 96 colours; 18 used in frame 0)",
+    "pivotFromBottomPx": [
+      80,
+      30
+    ],
+    "projection": "isometric-2-1",
+    "randomness": "none",
+    "renderPx": 512,
+    "renderPxPerWorldUnit": 96.0,
+    "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
+    "rigFile": "rig-v2.blend",
+    "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "rigVersion": "rig-v2",
+    "samples": 16,
+    "seed": null,
+    "stage": 0,
+    "supersample": 2,
+    "threads": "auto"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "pixel",
+  "pixelPass": {
+    "paletteId": "f007-a-prototype-palette",
+    "paletteVersion": "0.1.0",
+    "steps": [
+      "crop 160x128 around the projected origin (pivot 80, 30 from the bottom), reduce by 2 (majority vote)",
+      "quantise to the A palette (exact: the renderer emits palette colours)",
+      "lamp falloff: baked amber steps amber_0..2 within 3 steps of lit_0/lit_1",
+      "lit rim: lightest ramp tone on the lit-side silhouette edge (no ink)",
+      "selective outline: ink_0 on the shadow side; all sides on moving parts",
+      "ordered dither: not applied (every machine frame animates; the Depot body has no 24 x 24 px flat area)"
+    ]
+  },
+  "producedBy": "Asset Artist, MAQA T618 (Claude Sonnet 5.5, Medium tier)",
+  "renderEnv": {
+    "driver": "621.01",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "note": "Cycles ran on the CPU; the GPU is recorded as the render host only"
+  },
+  "renderPasses": [
+    "beauty (emission, exact palette colours)",
+    "moving-part mask"
+  ],
+  "reviewedBy": {
+    "commit": "3eba68db52d3cd49b58cc52819891b3e456d70d1",
+    "date": "2026-12-02",
+    "role": "Art Director (independent reviewer, Technical Artist secondary lens)",
+    "session": "separate Art Director session (re-review of commit 3eba68db after the 27009c5a Smelter REJECT)",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "note": "same cameras and ortho scale as rig-v2; render resolution 512 px instead of 128",
+    "sha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "version": "rig-v2"
+  },
+  "route": "blender",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/A/machines/a_machines_render.py",
+      "sha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd"
+    },
+    {
+      "path": "art-source/f007/prototype/A/machines/pipeline_a_machines.py",
+      "sha256": "801ee39102e56b7081ada7b87dd0893e25075d028e4323558648f8547d487a6d"
+    },
+    {
+      "path": "art-source/f007/prototype/A/miner/miner_render.py",
+      "sha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_a.py",
+      "sha256": "a3580604d96a65c4047aa8b2d82f95ecbe145081cb86e63d3b069f03db58d40e"
+    },
+    {
+      "path": "tools/art-pipeline/blender/rig_common.py",
+      "sha256": "5e30d33070c8114409cf27467fd2bcb0ba8c212ad22b43161a6c2861c487b241"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    },
+    {
+      "name": "Python",
+      "version": ">=3.12,<3.14"
+    },
+    {
+      "name": "art_pipeline.pixel_a",
+      "version": "t618-1"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

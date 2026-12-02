@@ -1,0 +1,97 @@
+{
+  "assetId": "f007-c-depot-full",
+  "blobPx": [
+    116,
+    58
+  ],
+  "boundsMax": [
+    0.85,
+    1.72,
+    0.88218
+  ],
+  "boundsMin": [
+    -0.85,
+    0,
+    -0.85
+  ],
+  "files": [
+    {
+      "file": "f007-c-depot-full.fbx",
+      "sha256": "437d296aa7bb1d48f41653f76932191f77690c74c1e8e782b21c1589f4d18047"
+    },
+    {
+      "file": "f007-c-depot-full.glb",
+      "sha256": "5b689ceb42dd06c436832efcd46ce89bdbb1bbd3b86a65d9b28fb434b0fc53d0"
+    },
+    {
+      "file": "f007-c-depot-full.nodes.json",
+      "sha256": "f4d2f3aa922c072cbae00aa9c890d3a3da2bab4b9e050de786dab04404dd08f7"
+    },
+    {
+      "file": "f007-c-depot-full.blob.png",
+      "sha256": "0da4368505b2b81b5c0dc0dc1071bab30651ad6ef55b3b6f229baef7eb6e34cf"
+    },
+    {
+      "file": "f007-c-depot-full.mesh-sidecar.json",
+      "sha256": "af5d387c8b5e6dde39831af29fd9f05dc9738f7dbf123e7ea1e6c718617c0267"
+    }
+  ],
+  "finishTier": 0,
+  "indicatorAnchor": [
+    0.7360000014305115,
+    0.0,
+    0.5199999809265137
+  ],
+  "key": "F007-C-DEPOT-FULL",
+  "lampAnchor": [
+    0.7200000286102295,
+    -0.8050000071525574,
+    1.4600000381469727
+  ],
+  "look": "F007-C",
+  "machineDefinitionId": "depot",
+  "machineId": "depot-full",
+  "materials": 1,
+  "motion": {
+    "profile": "none"
+  },
+  "nodes": {
+    "IndicatorAnchor": [
+      0.7360000014305115,
+      0.0,
+      0.5199999809265137
+    ],
+    "LampWork": [
+      0.7200000286102295,
+      -0.8050000071525574,
+      1.4600000381469727
+    ]
+  },
+  "pipeline": "v2-prototype",
+  "provenanceRef": "provenance.json",
+  "rail": null,
+  "route": "mesh-export",
+  "shadowCaster": false,
+  "sharedTextures": [
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.emissive.png",
+      "sha256": "913bb42c1025870a91310a0d21af618826add6a493dda57208713ac4e2e8906b"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-ramp.png",
+      "sha256": "af89d9e2c6b80769f61e3b985b109ae236e4ecdacd22009d136ba08df5756a77"
+    }
+  ],
+  "stage": 0,
+  "triangles": 684,
+  "unitsPerWorldUnit": 1.0,
+  "upgradeGlyphAnchorF006Px": [
+    14,
+    3
+  ],
+  "variants": 2
+}

@@ -1,0 +1,113 @@
+{
+  "note": "renders at 512 px are not committed; they reproduce from the script",
+  "outputs": [
+    {
+      "beauty": "smelter-00.png",
+      "beautySha256": "9c1de1f7d574e2f112fa1094823128dea10ae8d409dc10b5333e4ba441f1b6de",
+      "frame": 0,
+      "keep": "smelter-00.keep.png",
+      "keepSha256": "d4ad56e1754d5b4e4c0cc873fbfb9a9431484c09f7b484bec3b3a450dc9c76f8",
+      "moving": "smelter-00.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-01.png",
+      "beautySha256": "e462a55ba8d285eb21f8471e3e7b3ac2dcb5073ab1a3be6eebe859fe29e2444f",
+      "frame": 1,
+      "keep": "smelter-01.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-01.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-02.png",
+      "beautySha256": "a30e03f53179ea24d5f330538ae1f066cd954f15689a03f02235e0f7a3f763eb",
+      "frame": 2,
+      "keep": "smelter-02.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-02.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-03.png",
+      "beautySha256": "7106a961fa5d0ed66db4d09540cf879ae1943aebb9033efa2522aec35e474f6e",
+      "frame": 3,
+      "keep": "smelter-03.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-03.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-04.png",
+      "beautySha256": "cbebeb6f27b1327251df145138df7cb7d2c8fa1a47c3ba208bba00d5869d9fd5",
+      "frame": 4,
+      "keep": "smelter-04.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-04.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-05.png",
+      "beautySha256": "e47c611bb37d2580ab75ac65151dad9cb3eb54c5f8a69575caea48f45d7cbd8c",
+      "frame": 5,
+      "keep": "smelter-05.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-05.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-06.png",
+      "beautySha256": "10be7fb49a09822997dafb7131543347dcda2ccbe8902669f7c7f993a2ac0f71",
+      "frame": 6,
+      "keep": "smelter-06.keep.png",
+      "keepSha256": "d86cbecedc50e70f1a4e6b5bcc712989d92be0fa51b8e5ae715925f9e1e7060b",
+      "moving": "smelter-06.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-07.png",
+      "beautySha256": "67dfefa16dfe880a717c129c51fc35db2f17a8ca79975a2210c66270a1f30934",
+      "frame": 7,
+      "keep": "smelter-07.keep.png",
+      "keepSha256": "d4ad56e1754d5b4e4c0cc873fbfb9a9431484c09f7b484bec3b3a450dc9c76f8",
+      "moving": "smelter-07.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    },
+    {
+      "beauty": "smelter-08.png",
+      "beautySha256": "4c85cec745ca672e767d94c82bc480a5abf8c92cc5ed92bf52b0cbcc041100aa",
+      "frame": 8,
+      "keep": "smelter-08.keep.png",
+      "keepSha256": "d4ad56e1754d5b4e4c0cc873fbfb9a9431484c09f7b484bec3b3a450dc9c76f8",
+      "moving": "smelter-08.moving.png",
+      "movingSha256": "172bdfb3b43ed8ac8cbdf9621382d2d0e2313074a282bf35158e7e801b1f9637"
+    }
+  ],
+  "parameters": {
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "libraryScript": "art-source/f007/prototype/A/miner/miner_render.py",
+    "libraryScriptSha256": "802cee1a9dff913af20abc6a211dc4a12387f54f00963944c343969e0afa86a5",
+    "machine": "smelter",
+    "materials": "emission, exact palette colours",
+    "orthoScale": 5.33333,
+    "projection": "isometric-2-1",
+    "renderPx": 512,
+    "renderPxPerWorldUnit": 96.0,
+    "renderScript": "art-source/f007/prototype/A/machines/a_machines_render.py",
+    "renderScriptSha256": "67e807dd0153a5e4f5ea7c3217693ee3cfcbdb4f92c7b51c34ab4430cee762fd",
+    "rigFile": "rig-v2.blend",
+    "rigSha256": "9075ca24da793f8b2d04e8d4642aefc139cfad3329dc1085528b2947dc412098",
+    "rigVersion": "rig-v2",
+    "samples": 16,
+    "seed": 0,
+    "threads": "auto"
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

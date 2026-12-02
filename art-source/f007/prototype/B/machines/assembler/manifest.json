@@ -1,0 +1,317 @@
+{
+  "entries": [
+    {
+      "assetId": "f007-b-assembler-base",
+      "canvas": [
+        378,
+        226
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-assembler.base.png",
+          "sha256": "49eb01ebeb0aea8a5ed1c1bed96d2d4f4f92d4e070d27d23a42b5d7d384696c8"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        280.667,
+        52.0
+      ],
+      "key": "F003-MACHINE-ASSEMBLER",
+      "layer": "base",
+      "look": "F007-B",
+      "machineDefinitionId": "assembler",
+      "markerKeepOut": [
+        86.0,
+        -62.66,
+        208.66,
+        -4.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.460317,
+        0.486726
+      ],
+      "pivotPx": [
+        174.0,
+        116.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        131.333,
+        158.667
+      ]
+    },
+    {
+      "assetId": "f007-b-assembler-overlay",
+      "canvas": [
+        102,
+        96
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-assembler-overlay_00.png",
+          "sha256": "8a86bfbdece86c19ba58d261ae3fa938c858d6e7e360357a844fb267580cdc6a"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_01.png",
+          "sha256": "6992f85ce53fc4cad34209d534150ff673c36a4344257997e809ccaf1100b67f"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_02.png",
+          "sha256": "039cd7f8a13fa84a154ab2a89374925825f63d56fbf22dec424928bbc4bf6a36"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_03.png",
+          "sha256": "9849673f4087029fb5375ce183b8d261844d26563bd26ed088b55c234d8008ff"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_04.png",
+          "sha256": "2ac133b2717d6d3e44e37421aa53da0fa7ac940b2f62b1204ee5f1b911ba890c"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_05.png",
+          "sha256": "5410e3960957af89b2bfef93cda7d154c456a46e354eedf508a7f90fd29cb2fa"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_06.png",
+          "sha256": "58fabfb47805f87cfe2d3af43f2e6f9111630afe3d33d628e6d79dad5050f2be"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_07.png",
+          "sha256": "95dc1f6d638531aaefb3fb8ea9e778e257b1fbf78cd5d0ae27d9f156474c1088"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_08.png",
+          "sha256": "660f2700377e95eaad79ddb7688074eb210131b39f2ab7d2e4bbbad9606cf373"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_09.png",
+          "sha256": "ccb5f0ce1292be152dfbc326db827f108b4f5be2276008c50b9de97552312929"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_10.png",
+          "sha256": "6d4f6e32bbc84f3e53594b11c90fd0f7e2067b40493733619888fb33d904e8d4"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_11.png",
+          "sha256": "3d5cddaa3a8533a9884522a9da0d4a174e1be3887d0ab2f12da3de23148b22e1"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_12.png",
+          "sha256": "edb689a1181bac3ee7ad59f4ab695e402aed8bb305f90d4ab429dcfe5fb99076"
+        },
+        {
+          "file": "layers/f007-b-assembler-overlay_13.png",
+          "sha256": "62319a4c3a0bdda7dbe1bcbcf35e32967a50846c98a63a402275a5ab68cb4ca5"
+        }
+      ],
+      "fps": 8,
+      "frames": 14,
+      "indicatorAnchor": [
+        280.667,
+        52.0
+      ],
+      "key": "F007-B-MACHINE-ASSEMBLER-OVERLAY",
+      "layer": "overlay",
+      "look": "F007-B",
+      "machineDefinitionId": "assembler",
+      "machineOriginNormalisedInOverlay": [
+        0.019608,
+        -0.291667
+      ],
+      "markerKeepOut": [
+        86.0,
+        -62.66,
+        208.66,
+        -4.0
+      ],
+      "offsetInBaseCanvasPx": [
+        172,
+        -8
+      ],
+      "originFromPivotPx": [
+        -49.0,
+        76.0
+      ],
+      "pass": "body",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        51.0,
+        48.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        131.333,
+        158.667
+      ]
+    },
+    {
+      "assetId": "f007-b-assembler-emissive",
+      "canvas": [
+        189,
+        113
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-assembler.emissive.png",
+          "sha256": "6755863318860a6f4d438bfc65e5b4a07e55a0628815ae1d2f0c9fb09243e5e2"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        280.667,
+        52.0
+      ],
+      "key": "F007-B-MACHINE-ASSEMBLER-EMISSIVE",
+      "layer": "emissive",
+      "look": "F007-B",
+      "machineDefinitionId": "assembler",
+      "markerKeepOut": [
+        86.0,
+        -62.66,
+        208.66,
+        -4.0
+      ],
+      "pass": "emissiveMask",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.460317,
+        0.486726
+      ],
+      "pivotPx": [
+        174.0,
+        116.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "stage": 0,
+      "textureFormat": {
+        "android": "ASTC_4x4",
+        "windows": "BC7"
+      },
+      "upgradeGlyphAnchor": [
+        131.333,
+        158.667
+      ]
+    },
+    {
+      "assetId": "f007-b-assembler-shadow",
+      "canvas": [
+        189,
+        113
+      ],
+      "files": [
+        {
+          "file": "layers/f007-b-assembler.shadow.png",
+          "sha256": "61ced9766dd725a208f9c7dc7d3f816c7cb293b2f1f4092efcc105cc5efe73fc"
+        }
+      ],
+      "fps": 1,
+      "frames": 1,
+      "indicatorAnchor": [
+        280.667,
+        52.0
+      ],
+      "key": "F007-B-MACHINE-ASSEMBLER-SHADOW",
+      "layer": "shadow",
+      "look": "F007-B",
+      "machineDefinitionId": "assembler",
+      "markerKeepOut": [
+        86.0,
+        -62.66,
+        208.66,
+        -4.0
+      ],
+      "multiplyTint": [
+        62,
+        80,
+        118
+      ],
+      "pass": "shadow",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.460317,
+        0.486726
+      ],
+      "pivotPx": [
+        174.0,
+        116.0
+      ],
+      "ppu": 64,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "shadowStrengthCap": 0.3,
+      "stage": 0,
+      "textureFormat": {
+        "android": "R8",
+        "windows": "R8"
+      },
+      "upgradeGlyphAnchor": [
+        131.333,
+        158.667
+      ]
+    }
+  ],
+  "family": "f007-b-assembler",
+  "look": "F007-B",
+  "memoryBudget": {
+    "bytes": 16777216,
+    "bytesDecimal": 16000000,
+    "source": "owner answer OQ-1, checkpoint 1 (2026-11-29)"
+  },
+  "pipeline": "v2-prototype",
+  "route": "render-hd",
+  "schemaVersion": 1,
+  "textureMemory": {
+    "budgetBytes": 16777216,
+    "levered": {
+      "bytesFullChain": 188818,
+      "bytesNoMips": 141610,
+      "bytesOneMipLevel": 177013,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0084
+    },
+    "unlevered": {
+      "bytesFullChain": 1531376,
+      "bytesNoMips": 1148532,
+      "bytesOneMipLevel": 1435665,
+      "setPassMaterials": [
+        "body",
+        "emissive-additive",
+        "shadow-multiply"
+      ],
+      "shareOfBudgetNoMips": 0.0685
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "assetId": "f007-c-miner-t1",
+  "blobPx": [
+    100,
+    86
+  ],
+  "boundsMax": [
+    0.69,
+    1.01,
+    1.42273
+  ],
+  "boundsMin": [
+    -0.69,
+    0,
+    -1.42273
+  ],
+  "files": [
+    {
+      "file": "f007-c-miner-t1.fbx",
+      "sha256": "50c9cf3f05bf719f7bd003c9859bc089c16c83c34778b0bf2bea4f8bfa6596d7"
+    },
+    {
+      "file": "f007-c-miner-t1.glb",
+      "sha256": "9a835a4f3bce7def9c15fbf11609bfbf6b69257497e6f977f2bec8aa28394fe5"
+    },
+    {
+      "file": "f007-c-miner-t1.nodes.json",
+      "sha256": "d267d1f088619a41633c5cd1547b6a98e6d33f71890ac290c0b40790dc4d9e21"
+    },
+    {
+      "file": "f007-c-miner-t1.blob.png",
+      "sha256": "f280c443716ee2df8e66f5d085336055d6bdbf204d268923670a994b06d14870"
+    },
+    {
+      "file": "f007-c-miner-t1.mesh-sidecar.json",
+      "sha256": "3b3766a794e3ec23486895982667bb3f87231224202f09072dbb5c20b6a0b15a"
+    }
+  ],
+  "finishTier": 1,
+  "indicatorAnchor": [
+    0.42799997329711914,
+    0.9927302598953247,
+    0.41999998688697815
+  ],
+  "key": "F007-C-MACHINE-MINER-T1",
+  "lampAnchor": [
+    0.18000000715255737,
+    0.11773023009300232,
+    0.7599999904632568
+  ],
+  "look": "F007-C",
+  "machineDefinitionId": "miner",
+  "machineId": "miner-t1",
+  "materials": 1,
+  "motion": {
+    "profile": "miner",
+    "sMax": 1.0,
+    "sMin": 0.52,
+    "sRest": 1.0,
+    "spinPeriodDegrees": 90.0,
+    "spinRidesCarriage": true
+  },
+  "nodes": {
+    "IndicatorAnchor": [
+      0.42799997329711914,
+      0.9927302598953247,
+      0.41999998688697815
+    ],
+    "LampWork": [
+      0.18000000715255737,
+      0.11773023009300232,
+      0.7599999904632568
+    ],
+    "RailEnd": [
+      -0.020000003278255463,
+      -0.6072697639465332,
+      0.36000001430511475
+    ],
+    "RailStart": [
+      -0.020000003278255463,
+      1.0927302837371826,
+      0.8600000143051147
+    ],
+    "SpinnerPivot": [
+      -0.020000003278255463,
+      -1.0164107084274292,
+      0.3334764242172241
+    ]
+  },
+  "pipeline": "v2-prototype",
+  "provenanceRef": "provenance.json",
+  "rail": {
+    "end": [
+      -0.020000003278255463,
+      -0.6072697639465332,
+      0.36000001430511475
+    ],
+    "length": 1.7720045442673602,
+    "sMax": 1.0,
+    "sMin": 0.52,
+    "sRest": 1.0,
+    "start": [
+      -0.020000003278255463,
+      1.0927302837371826,
+      0.8600000143051147
+    ]
+  },
+  "route": "mesh-export",
+  "shadowCaster": false,
+  "sharedTextures": [
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-miner.emissive.png",
+      "sha256": "913bb42c1025870a91310a0d21af618826add6a493dda57208713ac4e2e8906b"
+    },
+    {
+      "path": "art-source/f007/prototype/C/miner/export/f007-c-ramp.png",
+      "sha256": "af89d9e2c6b80769f61e3b985b109ae236e4ecdacd22009d136ba08df5756a77"
+    }
+  ],
+  "stage": 0,
+  "triangles": 1556,
+  "unitsPerWorldUnit": 1.0,
+  "upgradeGlyphAnchorF006Px": [
+    14,
+    3
+  ],
+  "variants": 2
+}

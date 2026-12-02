@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-press-shadow",
+    "key": "F007-B-MACHINE-PRESS-SHADOW",
+    "ppu": 64,
+    "fps": 1,
+    "canvas": [
+        217,
+        171
+    ],
+    "pivot": [
+        0.3686639964580536,
+        0.3625729978084564
+    ]
+}

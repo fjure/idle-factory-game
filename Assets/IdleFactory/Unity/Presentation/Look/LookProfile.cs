@@ -24,6 +24,24 @@ namespace IdleFactory.Unity.Presentation.Look
         Universal = 1,
     }
 
+    /// <summary>One mesh machine of a profile (T627): the content key and the prefab that draws it.</summary>
+    [Serializable]
+    public sealed class MeshMachineBinding
+    {
+        public string key;
+        public GameObject prefab;
+
+        public MeshMachineBinding()
+        {
+        }
+
+        public MeshMachineBinding(string key, GameObject prefab)
+        {
+            this.key = key;
+            this.prefab = prefab;
+        }
+    }
+
     /// <summary>
     /// A look profile (contracts/look-profile.md, data-model LookProfile): which art set, indicator family, environment and camera policy the world
     /// presentation uses. It is presentation data only. It holds no reference to the simulation and cannot change simulation inputs, outputs, timing,
@@ -50,6 +68,8 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private LookProfileRequirementTable requirementTable = LookProfileRequirementTable.F006();
         [Tooltip("Only profile C: the optional mesh prefab set.")]
         [SerializeField] private GameObject[] meshSet;
+        [Tooltip("Only profile C (T627): one prefab per mesh machine key (MeshMachineCatalog). Empty means the legacy Miner-only set, whose first prefab is the Miner.")]
+        [SerializeField] private MeshMachineBinding[] meshMachines;
         [SerializeField] private LookWorldRenderer worldRenderer;
         [Tooltip("The dev-only second URP renderer asset of a prototype that names the Universal renderer. Null for the 2D renderer.")]
         [SerializeField] private ScriptableObject worldRendererAsset;
@@ -65,6 +85,9 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private string environmentFamily = "f006-deck";
         [SerializeField] private string indicatorSet = "f006-badges";
         [SerializeField] private string lightingMood = string.Empty;
+        [Tooltip("T618: look A moves the upgrade glyph off the shared spot (the boom of its Miner lies there). The glyph centre in F006 art pixels from the footprint pivot, used when the flag is set.")]
+        [SerializeField] private bool overridesUpgradeGlyphCentre;
+        [SerializeField] private Vector2Int upgradeGlyphCentrePixels;
 
         public string Id => id;
 
@@ -78,6 +101,67 @@ namespace IdleFactory.Unity.Presentation.Look
         public LookProfileRequirementTable RequirementTable => requirementTable;
 
         public GameObject[] MeshSet => meshSet;
+
+        /// <summary>The per-machine prefab bindings of a profile that draws meshes (T627); null or empty for the legacy single-Miner set.</summary>
+        public MeshMachineBinding[] MeshMachines => meshMachines;
+
+        /// <summary>True when the profile binds its mesh machines by key.</summary>
+        public bool HasMeshBindings => meshMachines != null && meshMachines.Length > 0;
+
+        /// <summary>
+        /// The prefab that draws a mesh machine, or null when this profile has none for the key (rule 3: a missing key is an error, never another machine's prefab). A profile with bindings answers only for
+        /// its bound keys; the legacy single-Miner set answers only for the Miner key.
+        /// </summary>
+        public GameObject MeshPrefabFor(string key)
+        {
+            if (HasMeshBindings)
+            {
+                foreach (var binding in meshMachines)
+                {
+                    if (binding != null && string.Equals(binding.key, key, StringComparison.Ordinal))
+                    {
+                        return binding.prefab;
+                    }
+                }
+
+                return null;
+            }
+
+            return string.Equals(key, MeshMachineCatalog.MinerKey, StringComparison.Ordinal) && meshSet != null && meshSet.Length > 0 ? meshSet[0] : null;
+        }
+
+        /// <summary>The first problem of the mesh machine bindings (a missing, duplicate, unknown or empty one), or null when every key of <see cref="MeshMachineCatalog"/> resolves.</summary>
+        public string MeshBindingProblem()
+        {
+            if (!HasMeshBindings)
+            {
+                return null;
+            }
+
+            var seen = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+            foreach (var binding in meshMachines)
+            {
+                if (binding == null || string.IsNullOrEmpty(binding.key) || MeshMachineCatalog.For(binding.key) == null)
+                {
+                    return "meshMachines: a binding names no known mesh machine key";
+                }
+
+                if (!seen.Add(binding.key))
+                {
+                    return "meshMachines: the key " + binding.key + " is bound twice";
+                }
+            }
+
+            foreach (var key in MeshMachineCatalog.AllKeys())
+            {
+                if (MeshPrefabFor(key) == null)
+                {
+                    return "meshMachines: the key " + key + " has no mesh prefab";
+                }
+            }
+
+            return null;
+        }
 
         public LookWorldRenderer WorldRenderer => worldRenderer;
 
@@ -136,7 +220,9 @@ namespace IdleFactory.Unity.Presentation.Look
         /// The cue anchors and keep-outs of this look (T611, AD-7): the F006 constants at the F006 pitch, otherwise derived from this profile's own
         /// <see cref="LayoutPitch"/> so that the indicator, the markers and the badge stay inside their own cell. Instance data, never a static.
         /// </summary>
-        public CueAnchors CueAnchors => CueAnchors.For(LayoutPitch);
+        public CueAnchors CueAnchors => overridesUpgradeGlyphCentre
+            ? CueAnchors.For(LayoutPitch).WithUpgradeGlyphCentrePixels(upgradeGlyphCentrePixels.x, upgradeGlyphCentrePixels.y)
+            : CueAnchors.For(LayoutPitch);
 
         public string LightingMood => lightingMood;
 
@@ -170,6 +256,13 @@ namespace IdleFactory.Unity.Presentation.Look
             return profile;
         }
 
+        /// <summary>Tooling hook (T618): the upgrade glyph centre of this look, in F006 art pixels from the footprint pivot (y up).</summary>
+        public void ConfigureUpgradeGlyphCentre(int x, int y)
+        {
+            overridesUpgradeGlyphCentre = true;
+            upgradeGlyphCentrePixels = new Vector2Int(x, y);
+        }
+
         /// <summary>Test and tooling hook: gives the profile a lattice pitch (and with it a denser or arranged layout). Null restores the F006 lattice.</summary>
         public void ConfigureLayoutPitch(LayoutPitchSettings pitch) => layoutPitch = pitch ?? LayoutPitchSettings.F006();
 
@@ -180,6 +273,22 @@ namespace IdleFactory.Unity.Presentation.Look
             worldRendererAsset = rendererAsset;
             sortOrders = sorts;
             meshDepth = depth;
+        }
+
+        /// <summary>Tooling hook (T627): binds one prefab per mesh machine key; the mesh set becomes the bound prefabs (the Miner first).</summary>
+        public void ConfigureMeshMachines(MeshMachineBinding[] bindings)
+        {
+            meshMachines = bindings;
+            if (bindings != null && bindings.Length > 0)
+            {
+                var prefabs = new GameObject[bindings.Length];
+                for (var i = 0; i < prefabs.Length; i++)
+                {
+                    prefabs[i] = bindings[i]?.prefab;
+                }
+
+                meshSet = prefabs;
+            }
         }
 
         /// <summary>Test and tooling hook for the fields that the factory methods do not take.</summary>
@@ -270,6 +379,12 @@ namespace IdleFactory.Unity.Presentation.Look
                 if (depthProblem != null)
                 {
                     return depthProblem;
+                }
+
+                var bindingProblem = MeshBindingProblem();
+                if (bindingProblem != null)
+                {
+                    return bindingProblem;
                 }
             }
 

@@ -1,0 +1,365 @@
+{
+  "assets": {
+    "f007-a-miner-s1": [
+      {
+        "details": {
+          "cap": 96,
+          "colors": 73,
+          "problems": []
+        },
+        "name": "palette_definition",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "expected": [
+            160,
+            128
+          ]
+        },
+        "name": "canvas",
+        "passed": true
+      },
+      {
+        "details": {
+          "coloursPerSprite": [
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            17,
+            12
+          ],
+          "disallowedGroups": [],
+          "idAllowances": [],
+          "overBudget": {},
+          "paletteCap": 96,
+          "paletteColours": 73,
+          "perSpriteLimit": 28,
+          "unknown": [],
+          "usedColors": 17
+        },
+        "name": "palette_a",
+        "passed": true
+      },
+      {
+        "details": {
+          "partialAlpha": []
+        },
+        "name": "alpha",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "litEdgePixels": 678,
+          "rimContrastMin": 1.3,
+          "worstRimContrast": 2.393
+        },
+        "name": "selective_outline",
+        "passed": true
+      },
+      {
+        "details": {
+          "hits": [],
+          "key": [
+            255,
+            0,
+            255
+          ]
+        },
+        "name": "key_colour_absent",
+        "passed": true
+      },
+      {
+        "details": {
+          "budgetBytes": 16777216,
+          "bytes": 1048576,
+          "maxSetPassMaterials": 3,
+          "rows": [
+            {
+              "bytes": 1048576,
+              "name": "page"
+            }
+          ],
+          "setPassMaterials": [
+            "body"
+          ]
+        },
+        "name": "texture_memory",
+        "passed": true
+      },
+      {
+        "details": {
+          "pixelFramesIdentical": true,
+          "renderHashesEqual": true,
+          "secondRun": "one thread, same script, same rig"
+        },
+        "name": "reproducibility",
+        "passed": true
+      },
+      {
+        "details": {
+          "generatedInputs": 0,
+          "note": "no generative model, prompt or reference image is used"
+        },
+        "name": "prompt_lint",
+        "passed": true
+      },
+      {
+        "details": {
+          "actual": 8,
+          "expected": 8
+        },
+        "name": "frames",
+        "passed": true
+      },
+      {
+        "details": {
+          "expectedNormalised": [
+            0.5,
+            0.234375
+          ],
+          "integral": true,
+          "pivotPx": [
+            80.0,
+            30.0
+          ]
+        },
+        "name": "pivot",
+        "passed": true
+      },
+      {
+        "details": {
+          "fps": 8,
+          "limit": 3,
+          "maxFlashesPerSecond": 0,
+          "transitions": [
+            0.002278,
+            0.032256,
+            0.031969,
+            0.002019,
+            0.030859,
+            0.03179,
+            0.022874,
+            0.002751
+          ]
+        },
+        "name": "flash",
+        "passed": true
+      },
+      {
+        "details": {
+          "litPixelsPerFrame": [
+            68,
+            68,
+            68,
+            68,
+            68,
+            68,
+            68,
+            68
+          ],
+          "stillLitPixels": 0
+        },
+        "name": "lamp",
+        "passed": true
+      },
+      {
+        "details": {
+          "badFrames": [],
+          "box": [
+            47,
+            31,
+            92,
+            52
+          ]
+        },
+        "name": "marker_keepout",
+        "passed": true
+      },
+      {
+        "details": {
+          "anchors": {
+            "indicator": [
+              120,
+              74
+            ],
+            "upgrade": [
+              64,
+              112
+            ]
+          },
+          "bad": []
+        },
+        "name": "indicator_anchor",
+        "passed": true
+      },
+      {
+        "details": {
+          "bandPx": 3,
+          "need": 3.0,
+          "perFill": {
+            "cue_alert": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.081
+            },
+            "cue_dim": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.081
+            },
+            "cue_info": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.081
+            },
+            "cue_neutral": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.926
+            },
+            "cue_ok": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.246
+            },
+            "cue_warn": {
+              "pixels": 3312,
+              "shareOk": 1.0,
+              "worstBest": 3.184
+            }
+          },
+          "plateHalfPx": 26
+        },
+        "name": "indicator_contrast",
+        "passed": true
+      },
+      {
+        "details": {
+          "missing": [],
+          "note": "reviewedBy is written after the independent review"
+        },
+        "name": "provenance",
+        "passed": true
+      }
+    ]
+  },
+  "flash": {
+    "maxFlashesPerSecond": 0,
+    "transitions": [
+      0.002278,
+      0.032256,
+      0.031969,
+      0.002019,
+      0.030859,
+      0.03179,
+      0.022874,
+      0.002751
+    ]
+  },
+  "global": [],
+  "metrics": {
+    "amberPxNearMouthPerFrame": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "amberPxPerFrame": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      0
+    ],
+    "keepClearUnderUpgradeGlyph": {
+      "box": [
+        38,
+        86,
+        90,
+        138
+      ],
+      "parts": "animated parts plus the Press bed, foot and platen, the Assembler table and workpiece, the Smelter mouth",
+      "totalPerFrame": [
+        2071,
+        2073,
+        2082,
+        2071,
+        2066,
+        2076,
+        2074,
+        2069,
+        2071
+      ],
+      "underPerFrame": [
+        244,
+        245,
+        251,
+        244,
+        244,
+        254,
+        255,
+        248,
+        244
+      ],
+      "worstShare": 0.123
+    },
+    "largestSingleToneShareFrame0": 0.3278,
+    "movingUnderUpgradeGlyph": {
+      "totalPerFrame": [
+        2071,
+        2073,
+        2082,
+        2071,
+        2066,
+        2076,
+        2074,
+        2069,
+        2071
+      ],
+      "underPerFrame": [
+        244,
+        245,
+        251,
+        244,
+        244,
+        254,
+        255,
+        248,
+        244
+      ]
+    },
+    "opaquePxFrame0": 6317,
+    "topRowAbovePivotPxMaxAnyFrame": 65,
+    "uniqueRunFrameHashes": 8,
+    "usedFrame0": 17,
+    "usedPerFrame": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      12
+    ]
+  },
+  "passed": true,
+  "schemaVersion": 1
+}

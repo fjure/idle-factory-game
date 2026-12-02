@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-a-depot-empty",
+    "key": "F006-DEPOT-S1-EMPTY",
+    "ppu": 48,
+    "fps": 1,
+    "canvas": [
+        224,
+        160
+    ],
+    "pivot": [
+        0.5,
+        0.30000001192092896
+    ]
+}

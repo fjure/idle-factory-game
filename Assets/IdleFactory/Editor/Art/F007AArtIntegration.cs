@@ -10,22 +10,23 @@ using UnityEngine;
 namespace IdleFactory.Editor.Art
 {
     /// <summary>
-    /// T617 (F007, direction A; FR-008, FR-020, FR-021): the reproducible import of the first machine of look A and of the T611 indicator glyphs, and the
-    /// <c>F007-A</c> look profile that names them. One run (1) copies the Miner frames (<c>art-source/f007/prototype/A/miner/pixel</c>) into
-    /// <c>Art/F007/Prototype/A/Machines/Miner/</c> with one sibling manifest row per frame set, and the six indicator glyphs
-    /// (<c>art-source/f007/prototype/indicators</c>) into <c>Art/F007/Prototype/Indicators/</c>; <see cref="F007SpriteImportPostprocessor"/> applies PPU 48 and the
-    /// manifest pivot to the machine, PPU 24 and the centre pivot to the glyphs; (2) creates the one Sprite Atlas v2 of the Miner family (nine frames, one page of at
-    /// most 1 MiB); (3) builds <c>Art/F007/Profiles/F007-A.asset</c>: a prototype <see cref="LookProfile"/> whose requirement table lists exactly the keys that
-    /// exist so far (the Miner body and still, and the six glyphs, all required), so the profile fails closed when one of them is missing or has the wrong size.
-    /// Later A machines add their rows with their art. Batch entry:
-    /// <c>-executeMethod IdleFactory.Editor.Art.F007AArtIntegration.RunFromCommandLine</c> (optional <c>-f007aSteps import,atlas,profile</c>, default all three).
+    /// T617 and T618 (F007, direction A; FR-008, FR-020, FR-021, FR-027a, FR-027c): the reproducible import of the A machine families and of the T611 indicator glyphs, and the
+    /// <c>F007-A</c> look profile that names them. One run (1) copies the frames of every family (<see cref="Families"/>: Miner, Smelter, Press, Assembler, the Miner at build-out
+    /// stage 1 and at finish tier 1, and the Depot fill states, each under <c>art-source/f007/prototype/A/&lt;dir&gt;/pixel</c>) into <c>Art/F007/Prototype/A/Machines/&lt;Folder&gt;/</c> with one
+    /// sibling manifest row per frame set, and the six indicator glyphs (<c>art-source/f007/prototype/indicators</c>) into <c>Art/F007/Prototype/Indicators/</c>;
+    /// <see cref="F007SpriteImportPostprocessor"/> applies PPU 48 and the manifest pivot to a machine, PPU 24 and the centre pivot to the glyphs; (2) creates one Sprite Atlas v2 per
+    /// family (one page of at most 1 MiB); (3) builds <c>Art/F007/Profiles/F007-A.asset</c>: a prototype <see cref="LookProfile"/> whose requirement table lists exactly the keys that
+    /// exist so far (every key of every manifest, and the six glyphs, all required), so the profile fails closed when one of them is missing or has the wrong size. The sizes, pivots and
+    /// frame counts of the rows are read from the pipeline manifests, never typed twice. The profile also moves the upgrade glyph off the shared spot (see <see cref="UpgradeGlyphCentreXF006Pixels"/>).
+    /// Batch entry: <c>-executeMethod IdleFactory.Editor.Art.F007AArtIntegration.RunFromCommandLine</c> (optional <c>-f007aSteps import,atlas,profile</c>, default all three).
     /// </summary>
     public static class F007AArtIntegration
     {
         public const string SourceRoot = "art-source/f007/prototype";
         public const string MinerSource = SourceRoot + "/A/miner";
         public const string IndicatorSource = SourceRoot + "/indicators";
-        public const string MachineFolder = F007ImportRules.PrototypeRoot + "/A/Machines/Miner";
+        public const string MachinesRoot = F007ImportRules.PrototypeRoot + "/A/Machines";
+        public const string MachineFolder = MachinesRoot + "/Miner";
         public const string IndicatorFolder = F007ImportRules.IndicatorRoot;
         public const string ProfileFolder = F007ImportRules.ArtRoot + "/Profiles";
         public const string ProfilePath = ProfileFolder + "/F007-A.asset";
@@ -35,19 +36,68 @@ namespace IdleFactory.Editor.Art
         public const string MinerKey = "F003-MACHINE-MINER";
 
         public const string MinerStillKey = "F007-A-MACHINE-MINER-STILL";
+        public const string SmelterKey = "F003-MACHINE-SMELTER";
+        public const string PressKey = "F003-MACHINE-PRESS";
+        public const string AssemblerKey = "F003-MACHINE-ASSEMBLER";
+        public const string MinerStage1Key = "F007-A-MACHINE-MINER-S1";
+        public const string MinerTier1Key = "F007-A-MACHINE-MINER-T1";
+
+        /// <summary>The Depot fill-state keys (stage 1 of the site, EMPTY, LOW, HIGH, FULL): the keys the shipped deck plan draws, so the look can replace the art by key.</summary>
+        public static readonly string[] DepotKeys = { "F006-DEPOT-S1-EMPTY", "F006-DEPOT-S1-LOW", "F006-DEPOT-S1-HIGH", "F006-DEPOT-S1-FULL" };
 
         public const string RunAssetId = "f007-a-miner-run";
         public const string StillAssetId = "f007-a-miner-still";
         public const int RunFrames = 8;
         public const float RunFramesPerSecond = 8f;
 
-        /// <summary>The 160 x 128 canvas at 48 PPU and the F006 pivot (40, 15) at twice the density: (80, 30) of the canvas, a whole art pixel.</summary>
+        /// <summary>The 160 x 128 machine canvas at 48 PPU and the F006 pivot (40, 15) at twice the density: (80, 30) of the canvas, a whole art pixel.</summary>
         public const int CanvasWidthPixels = 160;
 
         public const int CanvasHeightPixels = 128;
         public const int Ppu = 48;
         public const int PivotXPixels = 80;
         public const int PivotYFromBottomPixels = 30;
+
+        /// <summary>
+        /// T618 (checkpoint 2, finding 3): the upgrade glyph of look A is centred at (-8, -7) F006 art pixels from the footprint pivot, at the front of the footprint, so that its 26 px plate
+        /// does not cover the boom (the shared anchor (-18, +12) put it over the boom and the drill motor). The same offset serves every A machine. The pipeline anchor is
+        /// <c>pixel_a.UPGRADE_ANCHOR</c> (-16, -14 art px at D48).
+        /// </summary>
+        public const int UpgradeGlyphCentreXF006Pixels = -8;
+
+        public const int UpgradeGlyphCentreYF006Pixels = -7;
+
+        /// <summary>One machine family of look A: its pipeline folder, its Unity folder and its atlas name.</summary>
+        public readonly struct Family
+        {
+            public Family(string sourceDir, string unityFolder, string atlasFamily)
+            {
+                SourceDir = sourceDir;
+                UnityFolder = unityFolder;
+                AtlasFamily = atlasFamily;
+            }
+
+            public string SourceDir { get; }
+
+            public string UnityFolder { get; }
+
+            public string AtlasFamily { get; }
+
+            public string Source => SourceRoot + "/A/" + SourceDir;
+
+            public string Folder => MachinesRoot + "/" + UnityFolder;
+        }
+
+        public static readonly Family[] Families =
+        {
+            new Family("miner", "Miner", MinerAtlasFamily),
+            new Family("smelter", "Smelter", "a-smelter"),
+            new Family("press", "Press", "a-press"),
+            new Family("assembler", "Assembler", "a-assembler"),
+            new Family("miner-s1", "MinerStage1", "a-miner-s1"),
+            new Family("miner-t1", "MinerTier1", "a-miner-t1"),
+            new Family("depot", "Depot", "a-depot"),
+        };
 
         /// <summary>The glyph sprite size in art pixels at 24 per unit (<see cref="IndicatorGlyphs.PlateSizePixels"/>).</summary>
         public static readonly string[] GlyphAssetIds =
@@ -66,16 +116,47 @@ namespace IdleFactory.Editor.Art
             public float[] pivot;
         }
 
-        /// <summary>The requirement rows of the A keys that exist now: the Miner body (8 frames), its still and the six glyphs. Every row is required.</summary>
+        [Serializable]
+        private sealed class ManifestFrame
+        {
+            public string file;
+            public string sha256;
+        }
+
+        [Serializable]
+        private sealed class ManifestEntry
+        {
+            public string assetId;
+            public string key;
+            public int ppu;
+            public int fps;
+            public int[] canvas;
+            public float[] pivot;
+            public ManifestFrame[] frames;
+        }
+
+        [Serializable]
+        private sealed class Manifest
+        {
+            public ManifestEntry[] entries;
+        }
+
+        private static Manifest ReadManifest(Family family) => JsonUtility.FromJson<Manifest>(File.ReadAllText(family.Source + "/manifest.json"));
+
+        /// <summary>The requirement rows of the A keys that exist now: every key of every family manifest and the six glyphs. Every row is required.</summary>
         public static List<PresentationSpriteRequirement> Requirements()
         {
             var rows = new List<PresentationSpriteRequirement>();
-            const float Width = CanvasWidthPixels / (float)Ppu;
-            const float Height = CanvasHeightPixels / (float)Ppu;
-            const float PivotX = PivotXPixels / (float)CanvasWidthPixels;
-            const float PivotY = PivotYFromBottomPixels / (float)CanvasHeightPixels;
-            rows.Add(new PresentationSpriteRequirement(MinerKey, Width, Height, PivotX, PivotY, RunFrames, RunFrames, true, true));
-            rows.Add(new PresentationSpriteRequirement(MinerStillKey, Width, Height, PivotX, PivotY, 1, 1, true, true));
+            foreach (var family in Families)
+            {
+                foreach (var entry in ReadManifest(family).entries)
+                {
+                    var width = entry.canvas[0] / (float)entry.ppu;
+                    var height = entry.canvas[1] / (float)entry.ppu;
+                    rows.Add(new PresentationSpriteRequirement(entry.key, width, height, entry.pivot[0], entry.pivot[1], entry.frames.Length, entry.frames.Length, true, true));
+                }
+            }
+
             const float Plate = IndicatorGlyphs.PlateSizePixels / (float)F007ImportRules.IndicatorPpu;
             foreach (var key in IndicatorGlyphs.AllKeys)
             {
@@ -84,6 +165,9 @@ namespace IdleFactory.Editor.Art
 
             return rows;
         }
+
+        /// <summary>The catalog keys of the machine families (every manifest entry), in family order.</summary>
+        public static List<string> MachineKeys() => Families.SelectMany(f => ReadManifest(f).entries.Select(e => e.key)).ToList();
 
         public static string GlyphKeyOf(string assetId) => assetId.ToUpperInvariant();
 
@@ -126,7 +210,7 @@ namespace IdleFactory.Editor.Art
 
             if (set.Contains("atlas"))
             {
-                CreateMinerAtlas();
+                CreateAtlases();
             }
 
             if (set.Contains("profile"))
@@ -141,19 +225,21 @@ namespace IdleFactory.Editor.Art
         /// <summary>Copies the sources byte for byte and writes the sibling manifest rows; the postprocessor imports them at the refresh.</summary>
         public static void ImportSources()
         {
-            Directory.CreateDirectory(MachineFolder);
             Directory.CreateDirectory(IndicatorFolder);
-            var manifest = JsonUtility.FromJson<MinerManifest>(File.ReadAllText(MinerSource + "/manifest.json"));
-            foreach (var entry in manifest.entries)
+            foreach (var family in Families)
             {
-                var row = new FrameManifestRow
+                Directory.CreateDirectory(family.Folder);
+                foreach (var entry in ReadManifest(family).entries)
                 {
-                    assetId = entry.assetId, key = entry.key, ppu = entry.ppu, fps = entry.fps, canvas = entry.canvas, pivot = entry.pivot,
-                };
-                File.WriteAllText(MachineFolder + "/" + entry.assetId + ".manifest.json", JsonUtility.ToJson(row, true) + "\n");
-                foreach (var frame in entry.frames)
-                {
-                    CopyBytes(MinerSource + "/" + frame.file, MachineFolder + "/" + Path.GetFileName(frame.file), frame.sha256);
+                    var row = new FrameManifestRow
+                    {
+                        assetId = entry.assetId, key = entry.key, ppu = entry.ppu, fps = entry.fps, canvas = entry.canvas, pivot = entry.pivot,
+                    };
+                    File.WriteAllText(family.Folder + "/" + entry.assetId + ".manifest.json", JsonUtility.ToJson(row, true) + "\n");
+                    foreach (var frame in entry.frames)
+                    {
+                        CopyBytes(family.Source + "/" + frame.file, family.Folder + "/" + Path.GetFileName(frame.file), frame.sha256);
+                    }
                 }
             }
 
@@ -163,31 +249,6 @@ namespace IdleFactory.Editor.Art
             }
 
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        }
-
-        [Serializable]
-        private sealed class MinerFrame
-        {
-            public string file;
-            public string sha256;
-        }
-
-        [Serializable]
-        private sealed class MinerEntry
-        {
-            public string assetId;
-            public string key;
-            public int ppu;
-            public int fps;
-            public int[] canvas;
-            public float[] pivot;
-            public MinerFrame[] frames;
-        }
-
-        [Serializable]
-        private sealed class MinerManifest
-        {
-            public MinerEntry[] entries;
         }
 
         private static void CopyBytes(string source, string destination, string expectedSha256)
@@ -211,17 +272,25 @@ namespace IdleFactory.Editor.Art
             }
         }
 
-        /// <summary>The Sprite Atlas v2 of the Miner family: the nine frames, point filter, RGBA32, padding 2, one page of at most 512 x 512 (1 MiB). Reports the packed pages.</summary>
-        public static void CreateMinerAtlas()
+        /// <summary>One Sprite Atlas v2 per family: point filter, RGBA32, padding 2, one page of at most 512 x 512 (1 MiB). Reports the packed pages.</summary>
+        public static void CreateAtlases()
         {
-            var folder = AssetDatabase.LoadAssetAtPath<DefaultAsset>(MachineFolder);
+            foreach (var family in Families)
+            {
+                CreateAtlas(family);
+            }
+        }
+
+        public static void CreateAtlas(Family family)
+        {
+            var folder = AssetDatabase.LoadAssetAtPath<DefaultAsset>(family.Folder);
             if (folder == null)
             {
-                throw new InvalidOperationException("The Miner folder is not imported yet: run the import step first.");
+                throw new InvalidOperationException("The folder " + family.Folder + " is not imported yet: run the import step first.");
             }
 
-            F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.A, MinerAtlasFamily, F007ImportRules.PrototypeRoot, folder);
-            var path = F007SpriteAtlasSettings.AtlasPath(F007Look.A, MinerAtlasFamily, F007ImportRules.PrototypeRoot);
+            F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.A, family.AtlasFamily, F007ImportRules.PrototypeRoot, folder);
+            var path = F007SpriteAtlasSettings.AtlasPath(F007Look.A, family.AtlasFamily, F007ImportRules.PrototypeRoot);
             var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(path);
             if (atlas == null)
             {
@@ -242,7 +311,7 @@ namespace IdleFactory.Editor.Art
                     bytes += (long)page.width * page.height * 4;
                 }
 
-                Debug.Log("[F007AArtIntegration] atlas " + MinerAtlasFamily + ": sprites " + atlas.spriteCount + ", pages " + pages.Length + " (" + string.Join(", ", sizes)
+                Debug.Log("[F007AArtIntegration] atlas " + family.AtlasFamily + ": sprites " + atlas.spriteCount + ", pages " + pages.Length + " (" + string.Join(", ", sizes)
                           + "), " + (bytes / (1024.0 * 1024.0)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " MiB as RGBA32");
             }
             catch (Exception exception)
@@ -250,6 +319,9 @@ namespace IdleFactory.Editor.Art
                 Debug.LogWarning("[F007AArtIntegration] packing the atlas for the page report failed (" + exception.GetType().Name + "): " + exception.Message);
             }
         }
+
+        /// <summary>The Miner atlas alone (T617 entry point, kept for the tests and the batch log).</summary>
+        public static void CreateMinerAtlas() => CreateAtlas(Families[0]);
 
         private static Sprite Load(string path)
         {
@@ -266,11 +338,18 @@ namespace IdleFactory.Editor.Art
         public static LookProfile BuildProfile()
         {
             var table = LookProfileRequirementTable.FromRows(Requirements());
-            var entries = new List<PresentationSpriteEntry>
+            var entries = new List<PresentationSpriteEntry>();
+            foreach (var family in Families)
             {
-                new PresentationSpriteEntry(MinerKey, Enumerable.Range(0, RunFrames).Select(i => Load(RunFramePath(i))), RunFramesPerSecond),
-                new PresentationSpriteEntry(MinerStillKey, Load(StillPath)),
-            };
+                foreach (var entry in ReadManifest(family).entries)
+                {
+                    var sprites = entry.frames.Select(f => Load(family.Folder + "/" + Path.GetFileName(f.file))).ToList();
+                    entries.Add(entry.frames.Length > 1
+                        ? new PresentationSpriteEntry(entry.key, sprites, entry.fps)
+                        : new PresentationSpriteEntry(entry.key, sprites[0]));
+                }
+            }
+
             foreach (var id in GlyphAssetIds)
             {
                 entries.Add(new PresentationSpriteEntry(GlyphKeyOf(id), Load(GlyphPath(id))));
@@ -285,6 +364,7 @@ namespace IdleFactory.Editor.Art
             }
 
             var built = LookProfile.Create(LookProfile.PrototypeAId, true, catalog, table, Ppu);
+            built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("environmentFamily").stringValue = "f007-a-deck";
