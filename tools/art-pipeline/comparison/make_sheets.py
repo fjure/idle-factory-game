@@ -35,7 +35,7 @@ STATES = ("partial", "dense")
 NON_SIDECAR_SUFFIXES = ("-bodymask", "-layout", "-raw")
 # T629: whole-site context frames (`rig: "whole-site-context"`, motion/ and context/ folders) are supplements, never cells; the loader skips a stem that carries the rig name.
 CONTEXT_RIG = "whole-site-context"
-NON_SIDECAR_STEMS = ("baseline-metrics", "index")
+NON_SIDECAR_STEMS = ("baseline-metrics", "index", "fixtures")  # fixtures.json lives next to the captures in reviews/comparison/
 
 CELL_H = 360
 CAPTION_H = 22
