@@ -140,6 +140,7 @@ def test_helper_files_of_the_capture_driver_are_not_sidecars(tmp_path):
     (tmp_path / f"{stem}-layout.json").write_text("{}", encoding="utf-8")
     (tmp_path / f"{stem}-raw.json").write_text("{}", encoding="utf-8")
     (tmp_path / "baseline-metrics.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "fixtures.json").write_text(json.dumps(FIXTURES), encoding="utf-8")  # reviews/comparison/ keeps the pinned fixtures next to the captures
     accepted, rejected = ms.load_captures(tmp_path, FIXTURES, SHA_DIR)
     assert list(accepted) == [stem] and rejected == {}
 

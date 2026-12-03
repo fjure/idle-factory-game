@@ -640,6 +640,10 @@ namespace IdleFactory.Tests.PlayMode.F007
                 bootstrap.DeckView.SetDevelopment(development);
             }
 
+            // Two updates after the last Render: the clock applies its state (frame 0 under reduced motion) before the first kept frame. Without them frame 0 of a reduced-motion capture
+            // still showed the frames the forced Render chose and differed from every later frame.
+            yield return null;
+            yield return null;
             var effective = bootstrap.AnimationClock.ReducedMotion;
             Assert.That(effective, Is.EqualTo(job.motionReduced), job.stem + ": the effective reduced-motion state is the requested one");
             var kept = (job.frames + every - 1) / every; // frames 0, every, 2 * every, ... below job.frames
