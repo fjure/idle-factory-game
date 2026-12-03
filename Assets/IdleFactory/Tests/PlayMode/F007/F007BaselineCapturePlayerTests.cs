@@ -12,6 +12,7 @@ using IdleFactory.Unity.Presentation.Look;
 using IdleFactory.Unity.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -262,6 +263,9 @@ namespace IdleFactory.Tests.PlayMode.F007
 #else
                 Screen.SetResolution(first.w, first.h, FullScreenMode.Windowed);
 #endif
+                // T629: every scene starts with the shipped F006 selection. A selection left over from the last job of the previous group (look C) would be applied at start-up, where the
+                // start-up content-key check refuses it and disables the bootstrap.
+                lookSource?.Reset();
                 for (var i = 0; i < 90; i++) yield return null;
                 Log("T603 window " + first.w + "x" + first.h + " requested; Screen=" + Screen.width + "x" + Screen.height + " dpi=" + Screen.dpi.ToString(CultureInfo.InvariantCulture) + " display=" + Screen.currentResolution);
 
@@ -406,6 +410,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
             finally
             {
+                SetDuskLighting(false);
                 camera.clearFlags = clearFlags;
                 camera.backgroundColor = background;
                 bootstrap.DisplayPreferences.TrySave(reducedBefore);
@@ -488,8 +493,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 for (var slot = 0; slot < job.slots.Length; slot++)
                 {
                     if (job.slots[slot].cond != "occupied") continue;
-                    var renderer = bootstrap.SlotGrid.RendererOf(slot, SlotGridView.SlotRendererRole.Machine);
-                    if (renderer != null && renderer.enabled && renderer.sprite != null) keep.Add(renderer);
+                    foreach (var renderer in MachineBodyRenderers(bootstrap, slot)) keep.Add(renderer);
                 }
 
                 target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default) { antiAliasing = 1, filterMode = FilterMode.Point };
@@ -545,7 +549,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     route = job.route,
                     layout = job.stem + "-layout.json",
                     bodyMask = job.stem + "-bodymask.png",
-                    notes = job.notes + " | reducedMotion=on timeScale=0 markersHidden=true clear=key(0,255,0) cardSlot=" + job.cardSlot,
+                    notes = job.notes + LookNote(job) + " | reducedMotion=on timeScale=0 markersHidden=true clear=key(0,255,0) cardSlot=" + job.cardSlot,
                     pixelsPerPoint = layout.pixelsPerPoint,
                     dpi = job.dpi,
                     scaleReason = decision.ToString(),
@@ -728,7 +732,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 buildId = (Application.isEditor ? "editor-playmode " : "windows-test-player ") + Application.unityVersion + " " + Application.version + " " + job.commit.Substring(0, 8),
                 framingRect = layout.framingRect,
                 route = job.route,
-                notes = job.notes + " | motion " + job.frames + " frames at " + job.fps + " fps sampled by the animation clock, every " + every + ", " + kept + " kept at 1/" + down + " size, reducedMotion=" + (job.motionReduced ? "on" : "off") + " timeScale=1 markersHidden=true clear=real cardSlot=" + job.cardSlot + " variant=" + job.variant,
+                notes = job.notes + LookNote(job) + " | motion " + job.frames + " frames at " + job.fps + " fps sampled by the animation clock, every " + every + ", " + kept + " kept at 1/" + down + " size, reducedMotion=" + (job.motionReduced ? "on" : "off") + " timeScale=1 markersHidden=true clear=real cardSlot=" + job.cardSlot + " variant=" + job.variant,
                 pixelsPerPoint = layout.pixelsPerPoint,
                 dpi = job.dpi,
                 scaleReason = decision.ToString(),
@@ -798,7 +802,11 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(shipped || LookProfileResolver.DevelopmentBuild, Is.True,
                 job.stem + ": a look other than F006 needs a build with the IDLEFACTORY_DEV define (the resolver ignores look sources otherwise, ARCH-11)");
             Assert.That(shipped || CaptureSource.Has(id), Is.True, job.stem + ": no profile '" + id + "' was found (the dev holder scene or Assets/IdleFactory/Art/F007)");
+            // T629: look C draws its machines as meshes and its sprite catalog has no machine keys, so the content-key check of a development switch (N2, every presentation key of the run content
+            // must resolve in the sprite catalog) refuses it ("presentation.key.unresolved"). The capture clears that check for look C only and the finding goes to the report; A and B keep it.
+            if (job.look == "C" && bootstrap.LookProfiles != null) bootstrap.LookProfiles.SetContentKeyCheck(null);
             CaptureSource.Select(shipped ? string.Empty : id, job.geometry);
+            SetDuskLighting(job.look == "C");
             for (var i = 0; i < 40; i++) yield return null;
 
             var resolver = bootstrap.LookProfiles;
@@ -807,6 +815,44 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(resolver.Active.Id, Is.EqualTo(id), job.stem + ": the look is active (" + resolver.Error + ")");
             if (job.geometry == "same") Assert.That(resolver.LayoutPitch.Equals(LayoutPitch.F006), Is.True, job.stem + ": the same geometry is the F006 lattice");
         }
+
+        private static GameObject duskKey;
+        private static AmbientMode savedAmbientMode;
+        private static Color savedAmbientLight;
+
+        /// <summary>
+        /// T629: look C draws lit meshes, and the real scene has neither a key light nor an ambient colour for them: only the dev rigs (<c>F007CSpikeRig</c>, <c>FirstMachineShowcase</c>, the C world capture
+        /// tests) create the dusk key light and set the flat ambient (0.20, 0.23, 0.30). Without them the C machines come out black in the real scene. The capture supplies exactly those two, for look C
+        /// only, and says so in the notes of its sidecar (<see cref="LookNote"/>).
+        /// </summary>
+        private static void SetDuskLighting(bool on)
+        {
+            if (on && duskKey == null)
+            {
+                savedAmbientMode = RenderSettings.ambientMode;
+                savedAmbientLight = RenderSettings.ambientLight;
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.30f);
+                duskKey = new GameObject("capture-dusk-key");
+                var key = duskKey.AddComponent<Light>();
+                key.type = LightType.Directional;
+                key.color = DuskKeyLight.Colour;
+                key.intensity = 1f;
+                key.shadows = LightShadows.None;
+                duskKey.transform.rotation = DuskKeyLight.LightRotation();
+            }
+            else if (!on && duskKey != null)
+            {
+                UnityEngine.Object.Destroy(duskKey);
+                duskKey = null;
+                RenderSettings.ambientMode = savedAmbientMode;
+                RenderSettings.ambientLight = savedAmbientLight;
+            }
+        }
+
+        private static string LookNote(Job job) => job.look == "C"
+            ? " | lookC: dusk key light and flat ambient 0.20,0.23,0.30 supplied by the capture (the dev rigs set them; the real scene has none), development-switch content-key check cleared (the C sprite catalog has no machine keys)"
+            : string.Empty;
 
         /// <summary>
         /// The capture-only look source (installed before the scene composes): the profiles come from the project (editor: the LookProfile assets; player: the dev holder scene), and each
@@ -825,6 +871,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             public string SelectedProfileId { get; private set; } = string.Empty;
 
             public bool Has(string id) => proposed.ContainsKey(id);
+
+            /// <summary>Back to the shipped F006 selection without telling a resolver (the next scene reads it at start-up).</summary>
+            public void Reset()
+            {
+                geometry = "same";
+                SelectedProfileId = string.Empty;
+            }
 
             public bool TryGetProfile(string id, out LookProfile profile) =>
                 (geometry == "same" ? same : proposed).TryGetValue(id, out profile);
@@ -926,14 +979,49 @@ namespace IdleFactory.Tests.PlayMode.F007
                 if (job.slots[slot].cond != "occupied") continue;
                 var cell = SlotGridLayout.SlotRect(slot, columns);
                 var cellPx = WorldToScreenRect(camera, new Vector3(cell.xMin, cell.yMin, 0f), new Vector3(cell.xMax, cell.yMax, 0f), height);
-                var renderer = bootstrap.SlotGrid.RendererOf(slot, SlotGridView.SlotRendererRole.Machine);
-                if (renderer == null || !renderer.enabled || renderer.sprite == null) continue;
-                var b = renderer.bounds;
+                var body = MachineBodyRenderers(bootstrap, slot);
+                if (body.Count == 0) continue;
+                var b = body[0].bounds;
+                for (var part = 1; part < body.Count; part++) b.Encapsulate(body[part].bounds);
                 var bodyPx = WorldToScreenRect(camera, b.min, b.max, height);
                 layout.machines.Add(new MachineRect { slot = slot, machine = job.slots[slot].machine, cell = cellPx, body = bodyPx });
             }
 
             return layout;
+        }
+
+        /// <summary>
+        /// T629: the renderers that draw the machine body of one slot, whatever the look draws it with: the one sprite of look A and F006, the layers of look B (base, overlay and emissive; the contact
+        /// shadow is not the body), the meshes of look C. T615 used the sprite renderer only, so B and C would have had no body mask (machines=0).
+        /// </summary>
+        private static List<Renderer> MachineBodyRenderers(CoreGameFoundationBootstrap bootstrap, int slot)
+        {
+            var list = new List<Renderer>();
+            var layered = bootstrap.SlotGrid.LayeredViewOf(slot);
+            if (layered != null)
+            {
+                foreach (var layer in new[] { layered.BaseRenderer, layered.OverlayRenderer, layered.EmissiveRenderer })
+                {
+                    if (layer != null && layer.enabled && layer.sprite != null) list.Add(layer);
+                }
+
+                return list;
+            }
+
+            var mesh = bootstrap.SlotGrid.MeshViewOf(slot);
+            if (mesh != null)
+            {
+                foreach (var renderer in mesh.MeshRenderers)
+                {
+                    if (renderer != null && renderer.enabled) list.Add(renderer);
+                }
+
+                return list;
+            }
+
+            var sprite = bootstrap.SlotGrid.RendererOf(slot, SlotGridView.SlotRendererRole.Machine);
+            if (sprite != null && sprite.enabled && sprite.sprite != null) list.Add(sprite);
+            return list;
         }
 
         private static R WorldToScreenRect(Camera camera, Vector3 a, Vector3 b, int height)
