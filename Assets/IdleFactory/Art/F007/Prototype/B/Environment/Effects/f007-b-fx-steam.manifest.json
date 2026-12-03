@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-fx-steam",
+    "key": "F006-FX-STEAM",
+    "ppu": 128,
+    "fps": 8,
+    "canvas": [
+        128,
+        171
+    ],
+    "pivot": [
+        0.5,
+        0.0
+    ]
+}

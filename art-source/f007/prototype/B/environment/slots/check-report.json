@@ -1,0 +1,81 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {}
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {}
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-b-slot-empty": {
+            "hue": 223.0,
+            "meanY": 0.0662,
+            "ok": true,
+            "shareAbove": 0.9965
+          },
+          "f007-b-slot-locked": {
+            "hue": 224.5,
+            "meanY": 0.101,
+            "ok": true,
+            "shareAbove": 0.9881
+          },
+          "f007-b-slot-occupied": {
+            "hue": 223.2,
+            "meanY": 0.0693,
+            "ok": true,
+            "shareAbove": 0.9926
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {},
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {}
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-b-env-slots",
+  "passed": true
+}

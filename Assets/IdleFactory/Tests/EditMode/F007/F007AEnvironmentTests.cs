@@ -300,13 +300,19 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(profile.UsesSiteEnvironment, Is.True, "the F007-A asset is pinned to own the site");
             Assert.That(profile.EnvironmentFamily, Is.EqualTo(LookProfile.SiteEnvironmentFamily));
             Assert.That(profile.FirstProblem(), Is.Null);
-            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-B.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset" })
+            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<LookProfile>(path);
                 Assert.That(other, Is.Not.Null, path);
                 Assert.That(other.UsesSiteEnvironment, Is.False, path);
                 Assert.That(other.EnvironmentFamily, Is.Not.EqualTo(LookProfile.SiteEnvironmentFamily), path);
             }
+
+            // T623: look B owns its own site now, under its own family; it never draws the A set.
+            var b = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-B.asset");
+            Assert.That(b.UsesSiteEnvironment, Is.True);
+            Assert.That(b.EnvironmentFamily, Is.EqualTo(LookProfile.SiteEnvironmentFamilyB));
+            Assert.That(b.SiteArt, Is.Not.SameAs(SiteArtSet.A));
         }
 
         [Test]

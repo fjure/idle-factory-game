@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-env-floor",
+    "key": "F007-B-ENV-FLOOR",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        384,
+        256
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

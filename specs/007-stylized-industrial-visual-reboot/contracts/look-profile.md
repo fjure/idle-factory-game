@@ -63,6 +63,12 @@ A look profile selects which art set, environment, indicator family, layout pitc
 - **D1 (pitch rule).** `LayoutPitch.Problems` reports a pitch whose height is below the 54 px body envelope when `depthSelectsOverlap` is not set, so every dense pitch sets the flag (F007-A: 70 x 46 art px, flagged).
 - **Site environment.** A look whose `environmentFamily` is `f007-a-site` owns its floor, boundary and background (`SiteEnvironmentView`); the F006 deck and the trunk drawing stay off and no `world.layout.pitch.f006only` error is logged. No trunks or branches are drawn at the dense pitch (known gap, owner question for M3).
 
+## T623 notes (2026-12-03)
+
+- **Site environment, second family.** `environmentFamily` `f007-b-site` is the B site; `ownsSiteEnvironment` must be true exactly when the family is a site family (`f007-a-site` or `f007-b-site`), otherwise `FirstProblem` fails the profile closed. `SiteArtSet` (A at 48 PPU, B at 128 PPU) is data only; `SiteEnvironmentPlan` and `SiteEnvironmentView` are shared.
+- **Layered machines.** A profile may carry `layeredMachines` (`LayeredMachineSet`): one `LayeredMachineLayout` per catalog key the world asks for (machine body keys and the depot keys per stage and fill) and the two blend materials. A bound key is drawn from its layers; every other key, and every other look, draws the plain sprite. A bound key whose layer is missing draws nothing (rule 3), never a plain body. The materials are referenced only by the prototype B profile, so the release closure is unchanged.
+- **Pitch.** F007-B: 72 x 48 art px, `depthSelectsOverlap`.
+
 ## Tests that own this contract
 
 | Test | Mode |

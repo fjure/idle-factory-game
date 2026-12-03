@@ -502,8 +502,10 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(sprite.pixelsPerUnit, Is.EqualTo(ppu), key);
             }
 
-            Assert.That(profile.RequirementTable.Rows.Count(r => BMachineKeys.All(k => k.Key != r.Key) && !r.Key.StartsWith("F007-IND-", System.StringComparison.Ordinal)), Is.Zero,
-                "the table lists no B key that this test does not name");
+            var environment = new System.Collections.Generic.HashSet<string>(IdleFactory.Editor.Art.F007BArtIntegration.EnvironmentKeys());
+            environment.UnionWith(IdleFactory.Editor.Art.F007AArtIntegration.SharedKeys());
+            Assert.That(profile.RequirementTable.Rows.Count(r => BMachineKeys.All(k => k.Key != r.Key) && !r.Key.StartsWith("F007-IND-", System.StringComparison.Ordinal) && !environment.Contains(r.Key)), Is.Zero,
+                "the table lists no B key that this test does not name (T623: the environment, slot, deposit and effect keys and the shared keys are covered by F007BEnvironmentTests)");
             Assert.That(log, Is.Empty);
             foreach (var (key, _, _) in BMachineKeys)
             {

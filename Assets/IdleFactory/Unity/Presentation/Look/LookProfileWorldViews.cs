@@ -55,6 +55,13 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>Gives the views the site environment view of a look that owns its floor, boundary and background (T619). The next <see cref="Apply(PresentationSpriteCatalog, CueAnchors, bool)"/> configures or clears it.</summary>
         public void UseSiteView(SiteEnvironmentView view) => site = view;
 
+        /// <summary>Gives the slot grid and the depot the layered machines of the look (null for a look that draws one sprite per machine). Called by <c>Apply</c>; the bootstrap also calls it before the first render.</summary>
+        public void UseLayeredMachines(LayeredMachineSet layered)
+        {
+            grid.UseLayeredMachines(layered);
+            links?.UseLayeredMachines(layered);
+        }
+
         /// <summary>The site environment view the views configure, or null (the F006 look).</summary>
         public SiteEnvironmentView SiteView => site;
 
@@ -72,20 +79,27 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(profile));
             }
 
-            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment);
+            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
         }
 
         /// <summary>
         /// As <see cref="Apply(PresentationSpriteCatalog)"/>, and gives the optional <see cref="MachineIndicatorView"/> the cue anchors of the active look
         /// (<c>LookProfile.CueAnchors</c>, T611). Without an indicator view the anchors are unused and the F006 draw path is untouched.
         /// </summary>
-        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite)
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite) => Apply(catalog, cueAnchors, ownsSite, null, null);
+
+        /// <summary>
+        /// As <see cref="Apply(PresentationSpriteCatalog, CueAnchors, bool)"/>, with the site art of the look (T623: the A or the B set, null reads as A) and its layered machines (null draws every
+        /// machine as one sprite). Both come from the profile; the bootstrap, the switch and the tests read them with the one derivation <see cref="Apply(LookProfile, PresentationSpriteCatalog)"/>.
+        /// </summary>
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
         {
             if (catalog == null)
             {
                 throw new ArgumentNullException(nameof(catalog));
             }
 
+            UseLayeredMachines(layered);
             grid.Configure(catalog);
             if (deck != null)
             {
@@ -112,7 +126,7 @@ namespace IdleFactory.Unity.Presentation.Look
             {
                 if (ownsSite)
                 {
-                    site.Configure(catalog);
+                    site.Configure(catalog, siteArt);
                     site.Bind(grid);
                 }
                 else

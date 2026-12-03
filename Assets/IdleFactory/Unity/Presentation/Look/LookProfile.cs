@@ -83,9 +83,11 @@ namespace IdleFactory.Unity.Presentation.Look
         [Tooltip("The lattice pitch in world units, an optional arrangement key and the hit floor (T610, data-model layoutPitch). F006: the F006 lattice. A prototype may set a denser pitch.")]
         [SerializeField] private LayoutPitchSettings layoutPitch = LayoutPitchSettings.F006();
         [SerializeField] private string environmentFamily = "f006-deck";
-        [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily == f007-a-site; a disagreement fails validation.")]
+        [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily being a site family (f007-a-site or f007-b-site); a disagreement fails validation.")]
         [SerializeField] private bool ownsSiteEnvironment;
         [SerializeField] private string indicatorSet = "f006-badges";
+        [Tooltip("T623 (look B): the machines that the world draws from layers (base, overlay strip, emissive, shadow), one binding per catalog key the world asks for. Empty for every other look.")]
+        [SerializeField] private LayeredMachineSet layeredMachines = new LayeredMachineSet();
         [SerializeField] private string lightingMood = string.Empty;
         [Tooltip("T618: look A moves the upgrade glyph off the shared spot (the boom of its Miner lies there). The glyph centre in F006 art pixels from the footprint pivot, used when the flag is set.")]
         [SerializeField] private bool overridesUpgradeGlyphCentre;
@@ -213,8 +215,27 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The <see cref="EnvironmentFamily"/> value of a look that draws its own floor, boundary, infrastructure and background through the site environment (T619, F007-A at a dense pitch).</summary>
         public const string SiteEnvironmentFamily = "f007-a-site";
 
+        /// <summary>The <see cref="EnvironmentFamily"/> value of look B when it owns the site (T623: Blender renders at 128 PPU through the same planner and view).</summary>
+        public const string SiteEnvironmentFamilyB = "f007-b-site";
+
+        /// <summary>True when <paramref name="family"/> names a look that draws its own site environment.</summary>
+        public static bool IsSiteFamily(string family) => family == SiteEnvironmentFamily || family == SiteEnvironmentFamilyB;
+
+        /// <summary>The site art of the look (A or B), or null when the look does not own the site.</summary>
+        public SiteArtSet SiteArt => ownsSiteEnvironment ? SiteArtSet.ForFamily(environmentFamily) : null;
+
         /// <summary>True when the look owns the site: the world draws <see cref="SiteEnvironmentView"/> and the depot only, never the F006 deck, props, edges or links.</summary>
         public bool UsesSiteEnvironment => ownsSiteEnvironment;
+
+        /// <summary>True when the profile draws machines from layers (look B).</summary>
+        public bool HasLayeredMachines => layeredMachines != null && layeredMachines.Count > 0;
+
+        /// <summary>The layered machines of the look, or null for a look that draws every machine as one sprite.</summary>
+        public LayeredMachineSet LayeredMachines => HasLayeredMachines ? layeredMachines : null;
+
+        /// <summary>Tooling hook (T623): binds the layered machines and their blend materials.</summary>
+        public void ConfigureLayeredMachines(LayeredMachineBinding[] bindings, Material additive, Material multiply) =>
+            layeredMachines = new LayeredMachineSet(bindings, additive, multiply);
 
         public string IndicatorSet => indicatorSet;
 
@@ -333,9 +354,15 @@ namespace IdleFactory.Unity.Presentation.Look
                 return "no sprite catalog";
             }
 
-            if (ownsSiteEnvironment != (environmentFamily == SiteEnvironmentFamily))
+            if (ownsSiteEnvironment != IsSiteFamily(environmentFamily))
             {
-                return "ownsSiteEnvironment and environmentFamily disagree: the flag must be set exactly when the family is '" + SiteEnvironmentFamily + "'";
+                return "ownsSiteEnvironment and environmentFamily disagree: the flag must be set exactly when the family is '" + SiteEnvironmentFamily + "' or '" + SiteEnvironmentFamilyB + "'";
+            }
+
+            var layeredProblem = layeredMachines?.FirstProblem();
+            if (layeredProblem != null)
+            {
+                return layeredProblem;
             }
 
             if (requirementTable == null)

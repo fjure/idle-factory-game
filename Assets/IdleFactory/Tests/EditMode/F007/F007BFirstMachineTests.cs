@@ -89,7 +89,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(resolver.Active, Is.SameAs(profile));
             Assert.That(resolver.ActiveCatalog.IsValid, Is.True, resolver.ActiveCatalog.Error);
             Assert.That(profile.RequirementTable.Source, Is.EqualTo(LookRequirementSource.Authored));
-            Assert.That(profile.RequirementTable.Rows.Select(r => r.Key), Is.EquivalentTo(PresentKeys), "the table lists exactly the keys that exist");
+            Assert.That(profile.RequirementTable.Rows.Select(r => r.Key), Is.EquivalentTo(PresentKeys.Concat(F007BArtIntegration.EnvironmentKeys()).Concat(IdleFactory.Editor.Art.F007AArtIntegration.SharedKeys()).Distinct()), "the table lists exactly the keys that exist (T623: plus the environment, slot, deposit and effect keys and the keys shared with look A)");
             foreach (var key in PresentKeys)
             {
                 Assert.That(profile.RequirementTable.TryGet(key, out var row), Is.True, key);

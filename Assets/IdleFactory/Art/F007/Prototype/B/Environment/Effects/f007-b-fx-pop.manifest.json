@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-fx-pop",
+    "key": "F006-FX-COMPLETION-POP",
+    "ppu": 128,
+    "fps": 12,
+    "canvas": [
+        363,
+        192
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

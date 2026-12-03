@@ -477,3 +477,40 @@ Every R05 bullet (Rig, Renderer, Shadows, Materials, Resolution, Animation, Stat
 ### 19.3 Prompt lint record
 
 Command, run from `tools/art-pipeline` (`PYTHONPATH=.`): `uv run --frozen --offline python <script>`, which calls `art_pipeline.checks_v2.check_prompt_lint({"prompt": ..., "seed": ...})` for each of P-B1 to P-B10 against `tools/art-pipeline/prompt-denylist.json`, and also matches the whole of this file against the same denylist (case-insensitive, word-bounded). Result: **10 of 10 prompts pass, 0 problems; 0 denylist hits in the whole file**. No game, studio or artist name appears in this brief.
+
+---
+
+## 20. T623: the B environment and world integration (2026-12-03)
+
+**Status**: implemented under `F007-B`, awaiting independent Art Director, World Designer and QA review. `reviewedBy` is empty in every provenance file of `art-source/f007/prototype/B/environment/`.
+
+### 20.1 What was built
+
+- **Art (route `render-hd`, 128 PPU, Blender 5.2.1 Cycles, rig-v3, Standard view transform)**: floor, ground, site patch, kerbs, back wall, side wall, buttress, gantry (upright, truss, lamp), conduit, walkway, tank, rail, drain, the three slot plates and the three deposits. **Route `scripted`**: sky zenith, sky band, the far silhouette (low shed profile), the selection frame, the lock labels and the effects (the A effects resampled to 128 PPU with Lanczos on premultiplied alpha; any pure key-colour pixel is moved one step). Sources: `art-source/f007/prototype/B/environment/` (`env_render.py`, `env_draw_b.py`, `env_checks_b.py`, `pipeline_b_environment.py`). All eight families pass their checks (hashes, canvas and pivot, alpha, atlas cap 508 px, mood anchors, void floor, tile seams, warm pixels, purpose lines, determinism for the scripted ones).
+- **Pitch**: 72 x 48 F006 art px (3.0 x 2.0 world units; `LayoutPitchSettings.F007B()`, `depthSelectsOverlap`).
+- **World wiring**: `SiteArtSet` (A and B sets) drives the one `SiteEnvironmentPlan` and `SiteEnvironmentView`; look B has its own family `f007-b-site` with the same fail-closed ownership rule as A. B machines and the Depot are drawn from layers by `LayeredMachineView` through `SlotGridView` and `DepotLinkView` (`LookProfile.LayeredMachines`, bound in the real bootstrap and in `LookProfileWorldViews.Apply`). Only the prototype B profile references the F007 layer materials, so the release closure is unchanged (`LookProfileIsolationTests`, release check).
+- **Importer**: assets under `/Environment/` import with a full-rect mesh, because Unity tiles only full-rect sprites.
+
+### 20.2 Carry-overs
+
+1. **Running state.** `running` is read from the cue row of the read model in `SlotRenderers.ShowLayered`: a machine that is not running holds frame 0 on every layer and its emissive level is 0 (lamps dark); a running machine advances and has level 1. Tested in the real grid path (`F007BSiteWorldTests.AStoppedMachineHoldsFrame0AndDarkLamps...`) and over 120 frames by pixel comparison (`AWorldOfStoppedMachinesIsStillWithMotionAllowed`).
+2. **Bootstrap.** `CoreGameFoundationBootstrap` hands the active profile's `LayeredMachines` to the grid and the depot, and its `SiteArt` to the site view, before the first render, like T619 does for A.
+3. **Lit floor.** There is no lit floor in B, so there is nothing to re-measure here. The lit floor (`F007CLitFloor.shader`, `F007CLitFloorTests`) belongs to look C only (Universal dev pipeline): `grep F007CLitFloor Assets` lists only `F007CArtIntegration`, `F007CFirstMachineTests`, `LookProfileIsolationTests` and `F007CLitFloorTests`. B is Renderer2D with sprites, and light enters only through the additive emissive and multiply shadow layers of the machines (no per-pixel light on the floor). The real-world lit-floor measurement therefore moves to **T628** (C world).
+   - **Pixel device protocol for the owner (not run):** (a) acquire `unity,emulator,gpu`; (b) build the prototype player with the B profile selected and `-noProfilerAutoconnect`; (c) install on the Pixel 11 Pro (`adb -s <serial>`), start the first-run journey with 9 machines at stage 2, reduced motion off; (d) record 60 s with `scripts/android-emulator-journey.ps1 -Serial <phone>` frame timing, then repeat with the slots grid stopped; (e) compare frame time and draw count against the B world budget row of the performance brief. The B world draws about 40 site renderers plus 4 per machine; no lit-floor delta applies.
+
+### 20.3 UX-7 interaction check (B pitch 72 x 48, front, back and edge)
+
+`F007BSiteWorldTests.Ux7TheDepthTapSelectsTheFrontMachine...` (PlayMode, standalone-player category): the centre of the front body and the overlap strip select the front machine; the visible part of the back machine selects the back machine; a point outside every body and a point below the front row select nothing. The site renderers carry no collider and sit on `WorldBase`/`WorldDeck`, below machines, cues and frames. **Status: T623 part passed; the device pass stays with T634.**
+
+### 20.4 Purpose lines against placement (SC-007)
+
+Each infrastructure piece has a purpose line in its manifest and in `SiteArtSet.B`; `F007BEnvironmentTests` checks that every line is non-empty and that no placement reads as a trunk, gate or exit. The tank stands at the back on the ground line, the conduit and walkway are wall-mounted, the rail and the drain run along the front rim only, the buttress is a pilaster above the coping, the lamp lights the back of the yard. Labelled crops: `test-results/t623-shots/sc007-*.png` (gantry and silhouette, tank wall and conduit, deck front rail and kerb, depot and deposit).
+
+### 20.5 Deviations and known gaps
+
+- **Effects** are the A effects resampled (no B-specific effects were drawn); **accent keys** are not provided for B (the layered overlay and emissive carry the process; `SlotRenderers` hides a missing accent).
+- **Slot plates** are screen-aligned rectangles (a diamond plate against the rectangular deck floor looked wrong).
+- **Depot** draws from layers with a stage-independent body (the same four fill stills for stages 1 to 3).
+- **Side walls** are stacked per lattice row and are narrow at the capture scale; the Art Director should judge the corner read.
+- The finish tiers still read `FacilityFinishTiers.Default` as under A (S9).
+- 48 samples per render, one frame per piece; no denoiser.

@@ -1,0 +1,112 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T623 sections 10 to 12"
+  },
+  "assetId": "f007-b-env-background",
+  "briefVersion": "F007-B prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The silhouette repeats after 496 px, with no parallax.",
+    "The sky band is a smooth gradient, not a banded ramp; the zenith block is one flat tone."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-sky-zenith_00.png",
+      "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-sky-band_00.png",
+      "sha256": "2eec517461d2b791c25f677ca3701af94603672557b0e36230ee83dbc82b3c06"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-silhouette_00.png",
+      "sha256": "0aeb1d4687ac1866a6742fdd8f877bd96512dad51a9941f3f964f13ab834dfb3"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-b-env-silhouette": [
+        496,
+        128
+      ],
+      "f007-b-env-sky-band": [
+        128,
+        504
+      ],
+      "f007-b-env-sky-zenith": [
+        128,
+        128
+      ]
+    },
+    "density": "D128 (128 art px per world unit)",
+    "purpose": "sky and far silhouette",
+    "randomness": "none"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "steps": [
+      "scripted drawing or A resampling with a Lanczos filter on premultiplied alpha",
+      "check: canvas and pivot, mood anchors, void floor, determinism (env_checks_b.py)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T623 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
+      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
+      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/env_draw_b.py",
+      "sha256": "6273ba697f74083b078492d335cfe959e048a0dc9b4bc1eb937f14304bde8841"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "bdbb9c71f35c5e8e4711f16ea6bd2b8f992e517b512a2f99efc8083e210e95ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/B/environment/env_draw_b.py",
+      "version": "t623-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

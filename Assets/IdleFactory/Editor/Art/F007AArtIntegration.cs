@@ -475,7 +475,7 @@ namespace IdleFactory.Editor.Art
         /// The look-independent sprites of the shipped scene catalog (UI icons, resources, items), as entries of the A catalog. They are listed by reference, key by key, with the registry row they have under
         /// every look: the profile names them, the resolver supplies nothing (look-profile rule 3 stays: a missing key is an error, never another profile's art). World art, badges and markers are never listed.
         /// </summary>
-        private static List<PresentationSpriteEntry> LoadSharedEntries()
+        public static List<PresentationSpriteEntry> LoadSharedEntries()
         {
             var result = new List<PresentationSpriteEntry>();
             var scene = EditorSceneManager.OpenScene(ShippedScenePath, OpenSceneMode.Additive);

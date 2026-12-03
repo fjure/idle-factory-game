@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-deposit-s3",
+    "key": "F006-DEPOSIT-REST-S3",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        256,
+        181
+    ],
+    "pivot": [
+        0.5,
+        0.3535909950733185
+    ]
+}

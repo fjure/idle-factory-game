@@ -157,6 +157,12 @@ namespace IdleFactory.Editor.Art
             return result;
         }
 
+        /// <summary>
+        /// T623: the environment pieces (floor, ground, kerbs, walls, gantry) are drawn as tiled runs, and Unity tiles only a sprite with a full-rect mesh, so a path under an
+        /// <c>/Environment/</c> folder imports full-rect even for a look that otherwise uses tight meshes (B).
+        /// </summary>
+        public static bool UsesFullRectMesh(string assetPath) => assetPath.IndexOf("/Environment/", StringComparison.Ordinal) >= 0;
+
         public static bool IsShadowPass(string assetPath) => assetPath.IndexOf(ShadowMarker, StringComparison.OrdinalIgnoreCase) >= 0;
 
         public static bool IsNormalPass(string assetPath) => assetPath.IndexOf(NormalMarker, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -224,7 +230,7 @@ namespace IdleFactory.Editor.Art
 
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            settings.spriteMeshType = rules.TightMesh ? SpriteMeshType.Tight : SpriteMeshType.FullRect;
+            settings.spriteMeshType = rules.TightMesh && !UsesFullRectMesh(assetPath) ? SpriteMeshType.Tight : SpriteMeshType.FullRect;
             if (pivot.HasValue)
             {
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;

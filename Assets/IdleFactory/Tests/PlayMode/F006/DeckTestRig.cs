@@ -118,7 +118,10 @@ namespace IdleFactory.Tests.PlayMode.F006
         }
 
         /// <summary>A catalog with every key the grid and the deck draw: the slot keys, a 6-frame Miner and its accent, the badges and markers, and the placed F006 keys.</summary>
-        public PresentationSpriteCatalog Catalog()
+        public PresentationSpriteCatalog Catalog() => Catalog(null);
+
+        /// <summary>As <see cref="Catalog()"/>, with the entries and requirements that <paramref name="extend"/> adds (T623: the layer sprites of a layered machine).</summary>
+        public PresentationSpriteCatalog Catalog(Action<List<PresentationSpriteEntry>, List<PresentationSpriteRequirement>> extend)
         {
             var entries = new List<PresentationSpriteEntry>();
             var requirements = new List<PresentationSpriteRequirement>();
@@ -215,6 +218,7 @@ namespace IdleFactory.Tests.PlayMode.F006
                 requirements.Add(highlightRow);
             }
 
+            extend?.Invoke(entries, requirements);
             var catalog = new PresentationSpriteCatalog();
             catalog.Configure(entries, requirements);
             if (!catalog.IsValid)

@@ -1,0 +1,112 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-b-slot-empty",
+      "canvas": [
+        288,
+        176
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-slot-empty_00.png",
+          "sha256": "d6bd179e97e02d5cddedaa67772db831b80adac73492c79407818b6ed4198375"
+        }
+      ],
+      "key": "F003-SLOT-EMPTY",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        144.0,
+        88.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-slot-occupied",
+      "canvas": [
+        288,
+        176
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-slot-occupied_00.png",
+          "sha256": "0a75b3ec79ba5f49c580ba2a42db58c03804c8f2bbbd545d695083ef4c9bf4ab"
+        }
+      ],
+      "key": "F003-SLOT-OCCUPIED-BASE",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        144.0,
+        88.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    },
+    {
+      "aliases": [
+        "F003-SLOT-LOCKED-L3",
+        "F003-SLOT-LOCKED-L4",
+        "F003-SLOT-LOCKED-L5"
+      ],
+      "assetId": "f007-b-slot-locked",
+      "canvas": [
+        288,
+        176
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-slot-locked_00.png",
+          "sha256": "d5f824e8107acfc33c7f219bca2de9a6ab3ac440a85135f6f287df89d78bfd5e"
+        }
+      ],
+      "key": "F003-SLOT-LOCKED-L2",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        144.0,
+        88.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    }
+  ],
+  "family": "f007-b-env-slots",
+  "schemaVersion": 1
+}

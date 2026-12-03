@@ -1,0 +1,399 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-pop",
+      "canvas": [
+        363,
+        192
+      ],
+      "fps": 12,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-pop_00.png",
+          "sha256": "585740c54555555c6007f748148c92782669dfadaab7efc1a6c7c7b0656b3981"
+        },
+        {
+          "file": "pixel/f007-b-fx-pop_01.png",
+          "sha256": "f70103c1561043fc1546d1d42d935df1890250b4ff74a04c19e1a33282ae1bcf"
+        },
+        {
+          "file": "pixel/f007-b-fx-pop_02.png",
+          "sha256": "bf0028383834b7ff3e22cd3f5ae24344eabe895cf8ec92485e86eba9dd3177bf"
+        },
+        {
+          "file": "pixel/f007-b-fx-pop_03.png",
+          "sha256": "d2ca7dee47ace8327163ae187bce309998cc7c2efcc976a63fc411c91d54e893"
+        },
+        {
+          "file": "pixel/f007-b-fx-pop_04.png",
+          "sha256": "ae9c07f7544b6e2ce831f3ea12dbd554a308acab775e7d2cf86aaf05b930c246"
+        },
+        {
+          "file": "pixel/f007-b-fx-pop_05.png",
+          "sha256": "f3b46dd6c477ca2ba1c4fd44d8c4df3f20e7202e2eda6ba55b935673b1a15e6c"
+        }
+      ],
+      "key": "F006-FX-COMPLETION-POP",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        181.5,
+        96.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "role": "completion effect",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-glint",
+      "canvas": [
+        128,
+        128
+      ],
+      "fps": 12,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-glint_00.png",
+          "sha256": "a24d22c8fdc4672ffb42896336720b1482a141de3df4b2b72892f7d31dc2cbb9"
+        },
+        {
+          "file": "pixel/f007-b-fx-glint_01.png",
+          "sha256": "6a3150717602d639bd78b044c1ba7931e7bf8e853d85902a24945122f6fca09a"
+        },
+        {
+          "file": "pixel/f007-b-fx-glint_02.png",
+          "sha256": "cdab85f0991801263bd0fff43b78c729cc8a202e3e2d5dd059bad01b7628f5f6"
+        },
+        {
+          "file": "pixel/f007-b-fx-glint_03.png",
+          "sha256": "42db3b6486304eff8f27856528e9f5836941424cf7318b317edb6bd8d803dc18"
+        },
+        {
+          "file": "pixel/f007-b-fx-glint_04.png",
+          "sha256": "d2b08db53fa23827063d6880aef0cd968b212036dd50415ae5758465345c9e07"
+        },
+        {
+          "file": "pixel/f007-b-fx-glint_05.png",
+          "sha256": "a24d22c8fdc4672ffb42896336720b1482a141de3df4b2b72892f7d31dc2cbb9"
+        }
+      ],
+      "key": "F006-FX-UPGRADE-GLINT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        64.0,
+        64.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-spark",
+      "canvas": [
+        107,
+        85
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-spark_00.png",
+          "sha256": "6962b90f03f3da0727f74ed14f5992ce13b080ed58f7cdead32e47186ec502a9"
+        },
+        {
+          "file": "pixel/f007-b-fx-spark_01.png",
+          "sha256": "50cac43fb526b310f95eca12e7747d54fc28d46842ee8c9024850037d64730f5"
+        },
+        {
+          "file": "pixel/f007-b-fx-spark_02.png",
+          "sha256": "51f426ea95a53efe83449d97bdfd0fe1169dbc70c2f9146768684fa6948a3a0b"
+        },
+        {
+          "file": "pixel/f007-b-fx-spark_03.png",
+          "sha256": "3f5a3a8f9d89f1af2b0f080a82e582dcd168f58b0b0e59c4bcc98a0a7bc1811e"
+        },
+        {
+          "file": "pixel/f007-b-fx-spark_04.png",
+          "sha256": "08139a66e0a1a9bb605b4cefe74985a71e299d6819348c4d747c0480df23189c"
+        },
+        {
+          "file": "pixel/f007-b-fx-spark_05.png",
+          "sha256": "41426b42893a44380280de2eb0f3406c178f7c5e889aee5cfa3b60d5cd5f2066"
+        }
+      ],
+      "key": "F006-FX-SPARK",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        53.5,
+        42.5
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-steam",
+      "canvas": [
+        128,
+        171
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-steam_00.png",
+          "sha256": "5def9bf7e8b7c618fee7d9e2a05b29f2a00b2ffaf2267e953ac0ca8777ffc242"
+        },
+        {
+          "file": "pixel/f007-b-fx-steam_01.png",
+          "sha256": "dfd5e1dcfcaf1158fee52d3d7495b44299b90c12d1c280d381f28f20c88454d5"
+        },
+        {
+          "file": "pixel/f007-b-fx-steam_02.png",
+          "sha256": "0c26b1a9a3fdff097c00a2415fbbc7809c83d99b1f4dd1bd5159f38a9ccc6291"
+        },
+        {
+          "file": "pixel/f007-b-fx-steam_03.png",
+          "sha256": "d44e987161121216387c768980d8e6903c513645287bcedc361041442e8e5dd3"
+        },
+        {
+          "file": "pixel/f007-b-fx-steam_04.png",
+          "sha256": "bdc081284988a14b9d4f57bb0fa7d52b84887a6fe6af26d584c83bd9982d4743"
+        },
+        {
+          "file": "pixel/f007-b-fx-steam_05.png",
+          "sha256": "7357c8d7f42dc579a0d3c67db63eb1b5c689c16a1b9b2d095dce0c09b62d3267"
+        }
+      ],
+      "key": "F006-FX-STEAM",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        64.0,
+        171.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-dust",
+      "canvas": [
+        256,
+        149
+      ],
+      "fps": 12,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-dust_00.png",
+          "sha256": "e149344c60ed24fbe0cb1788368060e68f5d25a8930da0c65f71eb3f2ec32d2d"
+        },
+        {
+          "file": "pixel/f007-b-fx-dust_01.png",
+          "sha256": "26357cb5fc47992dcf7b85178ce8e5e60ceb4e92a308844420fbd1ce0fc7a9ba"
+        },
+        {
+          "file": "pixel/f007-b-fx-dust_02.png",
+          "sha256": "57ea373eb04da07fbe3ff2e6d178d9bb808f2032037853abb1fe6835cbae7bcf"
+        },
+        {
+          "file": "pixel/f007-b-fx-dust_03.png",
+          "sha256": "e81711b7faffadb0e9b134860c672e0e8cecd797a91ee2365ae5805092744065"
+        },
+        {
+          "file": "pixel/f007-b-fx-dust_04.png",
+          "sha256": "791835929f06d9f33b8715823badd63ed6295cf0ebe055ae3f793316f94af1ef"
+        },
+        {
+          "file": "pixel/f007-b-fx-dust_05.png",
+          "sha256": "b5ab27cad3a3abf1b09e154aebbae3d1da6b0a1c708079758cf6cf2e136370ce"
+        }
+      ],
+      "key": "F006-FX-BUILD-DUST",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        128.0,
+        74.5
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-highlight",
+      "canvas": [
+        363,
+        192
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-highlight_00.png",
+          "sha256": "058cc37c7683c8d494687cb9d679d9655d1996215109da224c3d6c5083bdb668"
+        }
+      ],
+      "key": "F006-FX-COMPLETION-HIGHLIGHT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        181.5,
+        96.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-fx-vein-chip",
+      "canvas": [
+        256,
+        181
+      ],
+      "fps": 8,
+      "frames": [
+        {
+          "file": "pixel/f007-b-fx-vein-chip_00.png",
+          "sha256": "8c9f0147525a768926f827c27dfb6cd4aead1e2bff4ec0feae9c3ea903193c3c"
+        },
+        {
+          "file": "pixel/f007-b-fx-vein-chip_01.png",
+          "sha256": "0a12f0f4300bef9d15866ed2010efa5547d6a095ad5cbab0023b96332cdb74bd"
+        },
+        {
+          "file": "pixel/f007-b-fx-vein-chip_02.png",
+          "sha256": "d44bcd4e5fc702a626f74c16ec000e6783543ec7ab6e0b45dcd7b83f84cee126"
+        },
+        {
+          "file": "pixel/f007-b-fx-vein-chip_03.png",
+          "sha256": "665c9ace8cb60b0e302824acd4490c05b42af6518903bee0b104a2b953b1d8ac"
+        },
+        {
+          "file": "pixel/f007-b-fx-vein-chip_04.png",
+          "sha256": "3fc3612f279cc4d60ef1b300fab6950b1f70ad686a024b8e5ccb33e277d890e4"
+        },
+        {
+          "file": "pixel/f007-b-fx-vein-chip_05.png",
+          "sha256": "4367f0ec9b34ec4f6f6e0bde6099ec974a56df5269d4e9da5138ed819de48a0f"
+        }
+      ],
+      "key": "F006-FX-VEIN-CHIP",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.352941
+      ],
+      "pivotPx": [
+        128.0,
+        117.118
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-deposit-highlight",
+      "canvas": [
+        256,
+        181
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-deposit-highlight_00.png",
+          "sha256": "262e44c1fb5aa11ff7a84fd9f528fdf521bd1557d5146dc6585a6f0c26fc3b85"
+        }
+      ],
+      "key": "F006-DEPOSIT-HIGHLIGHT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.352941
+      ],
+      "pivotPx": [
+        128.0,
+        117.118
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-b-env-fx",
+  "schemaVersion": 1
+}

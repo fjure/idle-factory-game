@@ -1,0 +1,90 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "determinism": {
+      "details": {
+        "differs": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {}
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {}
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-b-env-silhouette": {
+            "hue": 222.0,
+            "meanY": 0.0562,
+            "ok": true,
+            "shareAbove": 1.0
+          },
+          "f007-b-env-sky-band": {
+            "hue": 241.3,
+            "meanY": 0.1961,
+            "ok": true,
+            "shareAbove": 1.0
+          },
+          "f007-b-env-sky-zenith": {
+            "hue": 215.8,
+            "meanY": 0.1242,
+            "ok": true,
+            "shareAbove": 1.0
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {},
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {
+          "f007-b-env-sky-band": 0,
+          "f007-b-env-sky-zenith": 0
+        }
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-b-env-background",
+  "passed": true
+}

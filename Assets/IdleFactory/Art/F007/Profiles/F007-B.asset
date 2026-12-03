@@ -223,6 +223,660 @@ MonoBehaviour:
       hasFramesPerSecond: 0
       framesPerSecond: 0
       placement: 0
+    - key: F007-B-ENV-FLOOR
+      sprite: {fileID: 21300000, guid: 06736a0363456c945ac9bd4afeb7d447, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-GROUND
+      sprite: {fileID: 21300000, guid: e7dc82c2c5babfd4ca209a665b8c5c3e, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-SITE-PATCH-T1
+      sprite: {fileID: 21300000, guid: 38fd19158089cd4469f3ce5a6f112d3c, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-KERB-FRONT
+      sprite: {fileID: 21300000, guid: d3d0b17d2a47b504e9ec8b69c0ee1b6d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-KERB-SIDE
+      sprite: {fileID: 21300000, guid: 11e88768162d06f41805720f219789b0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-KERB-BACK
+      sprite: {fileID: 21300000, guid: 2bd5c7408c183bf42bc04d1c91e10fac, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-WALL-BACK
+      sprite: {fileID: 21300000, guid: 72ae295485866c64dbf9f6d994c319a3, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-WALL-SIDE
+      sprite: {fileID: 21300000, guid: 0583363aee6ee664dac935e0c020f927, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-BUTTRESS
+      sprite: {fileID: 21300000, guid: 52ed8436a15e4aa4abc41aaee84d3328, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-GANTRY-UPRIGHT
+      sprite: {fileID: 21300000, guid: cc44b9d2eee249540bacf40f9c5b46c6, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-GANTRY-TRUSS
+      sprite: {fileID: 21300000, guid: b730175c73daaf748bfc89988a3a99d8, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-GANTRY-LAMP
+      sprite: {fileID: 21300000, guid: 47caed9ee0efcfe448c6fb9471b3872b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-CONDUIT
+      sprite: {fileID: 21300000, guid: 4cebdd73676367246bc84ea4cb0fa93b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-TANK
+      sprite: {fileID: 21300000, guid: 3a9e3de85db49d943b76c2eedfee185f, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-WALKWAY
+      sprite: {fileID: 21300000, guid: b37ec1b3d0aa705468a1579a77f74020, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-RAIL
+      sprite: {fileID: 21300000, guid: ed55a3ca85a12fe4b9edd7be84a75762, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-DRAIN
+      sprite: {fileID: 21300000, guid: 7e36b2bf273f0184598957be88664465, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-SKY-ZENITH
+      sprite: {fileID: 21300000, guid: eceab9b5168325445bbaf0ad2deb8465, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-SKY-BAND
+      sprite: {fileID: 21300000, guid: d3f3b43659f7d0f44a22c4591b45d9a1, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-B-ENV-SILHOUETTE
+      sprite: {fileID: 21300000, guid: 016bf3a5701dfbe4db344b2327eecfdf, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-EMPTY
+      sprite: {fileID: 21300000, guid: bf37661c2991d9d479494ef981ccf03a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-OCCUPIED-BASE
+      sprite: {fileID: 21300000, guid: 2900460b0ec2f19468a7a2af51ab4013, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-LOCKED-L2
+      sprite: {fileID: 21300000, guid: 09201a55f79228f448778f211f0c1d9d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-LOCKED-L3
+      sprite: {fileID: 21300000, guid: 09201a55f79228f448778f211f0c1d9d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-LOCKED-L4
+      sprite: {fileID: 21300000, guid: 09201a55f79228f448778f211f0c1d9d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-LOCKED-L5
+      sprite: {fileID: 21300000, guid: 09201a55f79228f448778f211f0c1d9d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-SLOT-SELECTED-FRAME
+      sprite: {fileID: 21300000, guid: a626f07c86523094ea522c753afa33ac, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F004-LABEL-LOCK-L2
+      sprite: {fileID: 21300000, guid: 2141d854db851774faa2ea72cb949e07, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F004-LABEL-LOCK-L3
+      sprite: {fileID: 21300000, guid: e65c14b8bccd6aa45bb8a24464bcda9f, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F004-LABEL-LOCK-L4
+      sprite: {fileID: 21300000, guid: 2bc864933467fb44c8b78ccb660a4dd0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F004-LABEL-LOCK-L5
+      sprite: {fileID: 21300000, guid: 0555a534dd91496408d2219499cc02a1, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOSIT-REST-S1
+      sprite: {fileID: 21300000, guid: 3687b464dd074444aaace1427b090955, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOSIT-REST-S2
+      sprite: {fileID: 21300000, guid: 89bdb8705d4e67749bf1c6f8fd5920eb, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-DEPOSIT-REST-S3
+      sprite: {fileID: 21300000, guid: 4a835ba185af60d4fb3568191088d0dc, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-FX-COMPLETION-POP
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 6d81f4584a1bfca4cb168d0ff2fdbb23, type: 3}
+      - {fileID: 21300000, guid: dff43cf73235b4c41a0fa573576cb602, type: 3}
+      - {fileID: 21300000, guid: 9a47ba68660e2044cb77ffdeb03cedfc, type: 3}
+      - {fileID: 21300000, guid: 08b9d5dfd3ad7224c99a59c624d64134, type: 3}
+      - {fileID: 21300000, guid: 95b5f0e26ea8d854e98e4396f7933f2f, type: 3}
+      - {fileID: 21300000, guid: 3eafdb7f9e597fc4eb7a1a40907238ed, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 12
+      placement: 0
+    - key: F006-FX-UPGRADE-GLINT
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: c8c6a2d017e0ff64eb03288005ded678, type: 3}
+      - {fileID: 21300000, guid: 65801f367111aed42a7ddf413c4f4acf, type: 3}
+      - {fileID: 21300000, guid: f01c692c8f9f0624ca5048a050e812dc, type: 3}
+      - {fileID: 21300000, guid: 0467e68c45dfb7f498abcc4d22f3c477, type: 3}
+      - {fileID: 21300000, guid: 1b6a574c9b72560489cc828356f0f07d, type: 3}
+      - {fileID: 21300000, guid: 49346e8393454104a87f456a99e6398f, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 12
+      placement: 0
+    - key: F006-FX-SPARK
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 95154dd71ca9c874ba4e589737e2738e, type: 3}
+      - {fileID: 21300000, guid: 37bf4964ff2d44e42b08376f9eab28f6, type: 3}
+      - {fileID: 21300000, guid: 6c401cdb30a70004fbe41480e8590d34, type: 3}
+      - {fileID: 21300000, guid: c7ec368a7d3a485408b93a39b77e359d, type: 3}
+      - {fileID: 21300000, guid: 54a134ccaa57242438daedc004cfc4c0, type: 3}
+      - {fileID: 21300000, guid: fc340d7b57d4da249ba0e61a560d11bb, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F006-FX-STEAM
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: de5dde13bdabe5f4ea3a5894ba29443c, type: 3}
+      - {fileID: 21300000, guid: aa20a81dc5ca1e440a90f6b68b588194, type: 3}
+      - {fileID: 21300000, guid: 016a773c32b40ad438c083954edbc4c3, type: 3}
+      - {fileID: 21300000, guid: 55d25277b6cc26443aa606470a52c08e, type: 3}
+      - {fileID: 21300000, guid: cb76e253c35d63243916bc61d9fc2fe2, type: 3}
+      - {fileID: 21300000, guid: 3449f4aede592484d9a248b6af58337e, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F006-FX-BUILD-DUST
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 32d7b3576266bb64eb0e80bda4acdcdb, type: 3}
+      - {fileID: 21300000, guid: d086348f807014542a929a0cc028e34f, type: 3}
+      - {fileID: 21300000, guid: 9c1f4dd04747acd4bb52f3a2afa937d7, type: 3}
+      - {fileID: 21300000, guid: 7af051cae77c2e74e9b94ecf1395a5cd, type: 3}
+      - {fileID: 21300000, guid: 0f6bb6ae63815d24daa198f93891983b, type: 3}
+      - {fileID: 21300000, guid: 5ed725cb6460ebc4aa839efb2026c6d1, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 12
+      placement: 0
+    - key: F006-FX-COMPLETION-HIGHLIGHT
+      sprite: {fileID: 21300000, guid: 79936dda1d8699d47a43540acca31d0b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-FX-VEIN-CHIP
+      sprite: {fileID: 0}
+      frames:
+      - {fileID: 21300000, guid: 2f894f45646d7d845ac0ff8bc85a4b75, type: 3}
+      - {fileID: 21300000, guid: 70c5114571687fd4481fb42f31246701, type: 3}
+      - {fileID: 21300000, guid: f94d0bacb8c4bc34aa62e18b9257278d, type: 3}
+      - {fileID: 21300000, guid: 908dba88d90acb8489bcdd93da4c1290, type: 3}
+      - {fileID: 21300000, guid: 1d73f23dccb08184a85143a98cf49a60, type: 3}
+      - {fileID: 21300000, guid: 43c1c9ec0a647404fa9f4168ba282aea, type: 3}
+      hasFramesPerSecond: 1
+      framesPerSecond: 8
+      placement: 0
+    - key: F006-DEPOSIT-HIGHLIGHT
+      sprite: {fileID: 21300000, guid: 9645153503362e7478c9dcf7c91d9de4, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-DIAMOND-DRILL-HEAD
+      sprite: {fileID: 21300000, guid: d62509f22e8d5f24b9ddc991c5c84d58, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-FLUX-CATALYST
+      sprite: {fileID: 21300000, guid: 7125271e31f168f4d90c648951f5beb8, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-OVERCLOCK-CORE
+      sprite: {fileID: 21300000, guid: 5c8c29e7ca35992488926605e35414c0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-TIER-1
+      sprite: {fileID: 21300000, guid: fcac6a45881858041a75b5875fd90f91, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-TIER-2
+      sprite: {fileID: 21300000, guid: e5b222690475769478ce9c21ea1e873b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-ITEM-TIER-3
+      sprite: {fileID: 21300000, guid: 41945e6768dca70498f5de6dee131c6e, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-RES-GEAR
+      sprite: {fileID: 21300000, guid: 6db5b43e64bd0b045b3b943ca6c13f62, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-RES-IRON-BAR
+      sprite: {fileID: 21300000, guid: 0a0ee3564824cdf46915bb9cc236f11e, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-RES-IRON-ORE
+      sprite: {fileID: 21300000, guid: 1b5d8fa101a498b4d81717ada0c1f265, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-RES-IRON-PLATE
+      sprite: {fileID: 21300000, guid: 3d8518c2e76553540b723cb91343abd6, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-ABANDON
+      sprite: {fileID: 21300000, guid: edc42f19a9429a64a9f34afbfef54061, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-ACCEPT
+      sprite: {fileID: 21300000, guid: e187ea7512099354ab64a1435e93fca5, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-ACTIVATE
+      sprite: {fileID: 21300000, guid: 15e5bcdedd84ff347b4f1fb23e7c5cd6, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-AUTOSELL
+      sprite: {fileID: 21300000, guid: 8bb4454468fcb6d42b20be14ffc15dc5, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-BUILD
+      sprite: {fileID: 21300000, guid: 49e99fc4cf84fe848aa87839914dbda2, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-CANCEL
+      sprite: {fileID: 21300000, guid: a27ec611d18951b43a4180f51155e60f, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-CASH
+      sprite: {fileID: 21300000, guid: c93230929c4c8854099c96bf666d93b7, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-CLOSE
+      sprite: {fileID: 21300000, guid: 8853a59377050d84e87b952c658bdaae, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-CONFIRM
+      sprite: {fileID: 21300000, guid: 6aef68f464dc9fe448452353f7cf702a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-DELIVER
+      sprite: {fileID: 21300000, guid: 844d89d81d1c7b94fbbb66a240cb3788, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-DRAG-HANDLE
+      sprite: {fileID: 21300000, guid: 8707bf8765c7b564191d8e525480b7f2, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-EFFECT-OUTPUT
+      sprite: {fileID: 21300000, guid: 3a588b3684e43ef4791e10b508d974cf, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-EFFECT-SALE-PRICE
+      sprite: {fileID: 21300000, guid: 6b2b540c38d6db34fa1ae41d062d48da, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-EFFECT-SPEED
+      sprite: {fileID: 21300000, guid: 7fe4f31f86e04ed4e94d4edb8d84a4ec, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-EFFECT-UPGRADE-COST
+      sprite: {fileID: 21300000, guid: 05047051bf7b664459c2630a597f53fc, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-EXPAND-FACTORY
+      sprite: {fileID: 21300000, guid: 0ad01ae989537744c99a81da7d7bfb58, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-FV
+      sprite: {fileID: 21300000, guid: 942fe3bcf48f3cd47a4acce42f93e7ac, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-IMPORT
+      sprite: {fileID: 21300000, guid: aec906726af94a24ca9abe264a4916cd, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-INDUSTRY
+      sprite: {fileID: 21300000, guid: 77a8bc207f2057a45ae80ae355c93236, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-INFO
+      sprite: {fileID: 21300000, guid: efab21c2497c8f24b8ea8394002e97e0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-IP
+      sprite: {fileID: 21300000, guid: d529c98c9a5764048995b1963426e9d3, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-LOCK
+      sprite: {fileID: 21300000, guid: a673352003bd2e34dad0257c5741a441, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-OFFLINE
+      sprite: {fileID: 21300000, guid: 578f0a770e67a084692aa5a944da2efe, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-OVERDRIVE-ACTIVE
+      sprite: {fileID: 21300000, guid: 7efb4b73350d97846af0ce4d407500be, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-OVERDRIVE-COOLDOWN
+      sprite: {fileID: 21300000, guid: 79cb56b7912c33b4c8d6e44910769ad3, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-OVERDRIVE-LOCKED
+      sprite: {fileID: 21300000, guid: 8f8ae2f171b71ed4db70b404a77857c7, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-OVERDRIVE-READY
+      sprite: {fileID: 21300000, guid: 9d9fb2aa634cfce499ec4f1c89767836, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-PRIORITY-DOWN
+      sprite: {fileID: 21300000, guid: 034ab16f6bcf22c46990acdc2db77290, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-PRIORITY-UP
+      sprite: {fileID: 21300000, guid: bf7b22d7e15249d49beb2e4b9d2fded4, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-REMOVE
+      sprite: {fileID: 21300000, guid: 7b810101d7e9e8e4cb30a2e851d0c2c7, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-AVAILABLE
+      sprite: {fileID: 21300000, guid: 95d7e8e99a01870408226f4f6d25647c, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-LOCKED
+      sprite: {fileID: 21300000, guid: 61f9691896b97664583a77481432efb4, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-MAXED
+      sprite: {fileID: 21300000, guid: e89dd67c0c0f02c448d5ab47d2db5d3b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-OWNED
+      sprite: {fileID: 21300000, guid: 6a5d48391297e9849b877bf00475f143, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RETRY
+      sprite: {fileID: 21300000, guid: 0159d292cd9be4d428770ec1b252d682, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-RP
+      sprite: {fileID: 21300000, guid: 5e99f89a84fe7344d9dbe55fc647e399, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-SPINNER
+      sprite: {fileID: 21300000, guid: 257263116eb258844b0e2819fdc9c32a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-STORAGE
+      sprite: {fileID: 21300000, guid: 9beec5c9964ef074da7b3e37efb1042f, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-CONTRACTS
+      sprite: {fileID: 21300000, guid: 132cfaa6e03974d41ab7ae80353a9aae, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-FACTORY
+      sprite: {fileID: 21300000, guid: 48a1521bb0a258a418f24ed6c975c2a9, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-ITEMS
+      sprite: {fileID: 21300000, guid: 74d842e19d3b8c8419dd60c0c71a387d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-MARKET
+      sprite: {fileID: 21300000, guid: a611f5b5910935d41b081f02691fc952, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-PRESTIGE
+      sprite: {fileID: 21300000, guid: 19f5989a7480e53468cf81bd0b94758b, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TAB-RESEARCH
+      sprite: {fileID: 21300000, guid: 1851c53d50a82fb46b2aae4936ecb066, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TIMER
+      sprite: {fileID: 21300000, guid: 0a6a0bae2e4490c4998eea1ffeb304b0, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TOGGLE-OFF
+      sprite: {fileID: 21300000, guid: e9762077343001941881c28c1897051c, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-TOGGLE-ON
+      sprite: {fileID: 21300000, guid: 55730c7adbfbed844a6f106f1cf77a34, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-UPGRADE
+      sprite: {fileID: 21300000, guid: 43179345e6cba7b409077f360b7032f2, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F003-UI-ICON-WARNING
+      sprite: {fileID: 21300000, guid: c8db732f4375ca84b860a82e2ee6932d, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F004-UI-ICON-SETTINGS
+      sprite: {fileID: 21300000, guid: 7dc3309f7d0fc874897555507793493a, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F006-UI-OFFICE
+      sprite: {fileID: 21300000, guid: 9f0e1cbb9819e0f44b5356840d0424cb, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
     - key: F007-IND-WAITING
       sprite: {fileID: 21300000, guid: dc70cdb8d4a47e64db802c1aa69bc5d8, type: 3}
       frames: []
@@ -488,6 +1142,933 @@ MonoBehaviour:
       maxFrames: 1
       required: 1
       canvasLayer: 0
+    - key: F007-B-ENV-FLOOR
+      worldWidth: 3
+      worldHeight: 2
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-GROUND
+      worldWidth: 3
+      worldHeight: 2
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-SITE-PATCH-T1
+      worldWidth: 3
+      worldHeight: 2
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-KERB-FRONT
+      worldWidth: 3
+      worldHeight: 0.3125
+      pivotX: 0.5
+      pivotY: 1
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-KERB-SIDE
+      worldWidth: 0.125
+      worldHeight: 2
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-KERB-BACK
+      worldWidth: 3
+      worldHeight: 0.125
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-WALL-BACK
+      worldWidth: 3
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-WALL-SIDE
+      worldWidth: 0.375
+      worldHeight: 2.875
+      pivotX: 0.5
+      pivotY: 0.345109
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-BUTTRESS
+      worldWidth: 0.5
+      worldHeight: 1.5625
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-GANTRY-UPRIGHT
+      worldWidth: 0.625
+      worldHeight: 3.8125
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-GANTRY-TRUSS
+      worldWidth: 3
+      worldHeight: 0.625
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-GANTRY-LAMP
+      worldWidth: 0.375
+      worldHeight: 0.421875
+      pivotX: 0.5
+      pivotY: 1
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-CONDUIT
+      worldWidth: 3
+      worldHeight: 0.4375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-TANK
+      worldWidth: 1.75
+      worldHeight: 2.3359375
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-WALKWAY
+      worldWidth: 3
+      worldHeight: 0.4375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-RAIL
+      worldWidth: 3
+      worldHeight: 0.28125
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-DRAIN
+      worldWidth: 3
+      worldHeight: 0.28125
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-SKY-ZENITH
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-SKY-BAND
+      worldWidth: 1
+      worldHeight: 3.9375
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F007-B-ENV-SILHOUETTE
+      worldWidth: 3.875
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-SLOT-EMPTY
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-OCCUPIED-BASE
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-LOCKED-L2
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-LOCKED-L3
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-LOCKED-L4
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-LOCKED-L5
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F003-SLOT-SELECTED-FRAME
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F004-LABEL-LOCK-L2
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F004-LABEL-LOCK-L3
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F004-LABEL-LOCK-L4
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F004-LABEL-LOCK-L5
+      worldWidth: 2.25
+      worldHeight: 1.375
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F006-DEPOSIT-REST-S1
+      worldWidth: 2
+      worldHeight: 1.4140625
+      pivotX: 0.5
+      pivotY: 0.353591
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F006-DEPOSIT-REST-S2
+      worldWidth: 2
+      worldHeight: 1.4140625
+      pivotX: 0.5
+      pivotY: 0.353591
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F006-DEPOSIT-REST-S3
+      worldWidth: 2
+      worldHeight: 1.4140625
+      pivotX: 0.5
+      pivotY: 0.353591
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-COMPLETION-POP
+      worldWidth: 2.8359375
+      worldHeight: 1.5
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-UPGRADE-GLINT
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-SPARK
+      worldWidth: 0.8359375
+      worldHeight: 0.6640625
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-STEAM
+      worldWidth: 1
+      worldHeight: 1.3359375
+      pivotX: 0.5
+      pivotY: 0
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-BUILD-DUST
+      worldWidth: 2
+      worldHeight: 1.1640625
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-COMPLETION-HIGHLIGHT
+      worldWidth: 2.8359375
+      worldHeight: 1.5
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F006-FX-VEIN-CHIP
+      worldWidth: 2
+      worldHeight: 1.4140625
+      pivotX: 0.5
+      pivotY: 0.352941
+      minFrames: 6
+      maxFrames: 6
+      required: 1
+      canvasLayer: 0
+    - key: F006-DEPOSIT-HIGHLIGHT
+      worldWidth: 2
+      worldHeight: 1.4140625
+      pivotX: 0.5
+      pivotY: 0.352941
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-DIAMOND-DRILL-HEAD
+      worldWidth: 1.3333334
+      worldHeight: 1.3333334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-FLUX-CATALYST
+      worldWidth: 1.3333334
+      worldHeight: 1.3333334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-OVERCLOCK-CORE
+      worldWidth: 1.3333334
+      worldHeight: 1.3333334
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-TIER-1
+      worldWidth: 1.3333334
+      worldHeight: 0.6666667
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-TIER-2
+      worldWidth: 1.3333334
+      worldHeight: 0.6666667
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-ITEM-TIER-3
+      worldWidth: 1.3333334
+      worldHeight: 0.6666667
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-RES-GEAR
+      worldWidth: 1.3333334
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.20833333
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-RES-IRON-BAR
+      worldWidth: 1.3333334
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.20833333
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-RES-IRON-ORE
+      worldWidth: 1.3333334
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.20833333
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-RES-IRON-PLATE
+      worldWidth: 1.3333334
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.20833333
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-ABANDON
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-ACCEPT
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-ACTIVATE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-AUTOSELL
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-BUILD
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-CANCEL
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-CASH
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-CLOSE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-CONFIRM
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-DELIVER
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-DRAG-HANDLE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-EFFECT-OUTPUT
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-EFFECT-SALE-PRICE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-EFFECT-SPEED
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-EFFECT-UPGRADE-COST
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-EXPAND-FACTORY
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-FV
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-IMPORT
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-INDUSTRY
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-INFO
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-IP
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-LOCK
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-OFFLINE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-OVERDRIVE-ACTIVE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-OVERDRIVE-COOLDOWN
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-OVERDRIVE-LOCKED
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-OVERDRIVE-READY
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-PRIORITY-DOWN
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-PRIORITY-UP
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-REMOVE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-AVAILABLE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-LOCKED
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-MAXED
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RESEARCH-NODE-OWNED
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RETRY
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-RP
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-SPINNER
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 16
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-STORAGE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-CONTRACTS
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-FACTORY
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-ITEMS
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-MARKET
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-PRESTIGE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TAB-RESEARCH
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TIMER
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TOGGLE-OFF
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-TOGGLE-ON
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-UPGRADE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F003-UI-ICON-WARNING
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
+    - key: F004-UI-ICON-SETTINGS
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 0
+      canvasLayer: 0
+    - key: F006-UI-OFFICE
+      worldWidth: 1
+      worldHeight: 1
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 0
     - key: F007-IND-WAITING
       worldWidth: 1.0833334
       worldHeight: 1.0833334
@@ -543,6 +2124,7 @@ MonoBehaviour:
       required: 1
       canvasLayer: 0
   meshSet: []
+  meshMachines: []
   worldRenderer: 0
   worldRendererAsset: {fileID: 0}
   sortOrders:
@@ -565,12 +2147,209 @@ MonoBehaviour:
   filtering: 1
   cameraPolicy: 0
   layoutPitch:
-    pitchWorld: {x: 2.9166667, y: 2.25}
+    pitchWorld: {x: 3, y: 2}
     groupRule: 
     minHitPoints: 44
-    depthSelectsOverlap: 0
-  environmentFamily: f007-b-deck
+    depthSelectsOverlap: 1
+  environmentFamily: f007-b-site
+  ownsSiteEnvironment: 1
   indicatorSet: f007-plated
+  layeredMachines:
+    bindings:
+    - key: F003-MACHINE-MINER
+      layout:
+        machineId: miner
+        baseKey: F003-MACHINE-MINER
+        overlayKey: F007-B-MACHINE-MINER-OVERLAY
+        emissiveKey: F007-B-MACHINE-MINER-EMISSIVE
+        shadowKey: F007-B-MACHINE-MINER-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 60, y: 41}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F003-MACHINE-SMELTER
+      layout:
+        machineId: smelter
+        baseKey: F003-MACHINE-SMELTER
+        overlayKey: F007-B-MACHINE-SMELTER-OVERLAY
+        emissiveKey: F007-B-MACHINE-SMELTER-EMISSIVE
+        shadowKey: F007-B-MACHINE-SMELTER-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 190, y: 119}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F003-MACHINE-PRESS
+      layout:
+        machineId: press
+        baseKey: F003-MACHINE-PRESS
+        overlayKey: F007-B-MACHINE-PRESS-OVERLAY
+        emissiveKey: F007-B-MACHINE-PRESS-EMISSIVE
+        shadowKey: F007-B-MACHINE-PRESS-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 216, y: 63}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F003-MACHINE-ASSEMBLER
+      layout:
+        machineId: assembler
+        baseKey: F003-MACHINE-ASSEMBLER
+        overlayKey: F007-B-MACHINE-ASSEMBLER-OVERLAY
+        emissiveKey: F007-B-MACHINE-ASSEMBLER-EMISSIVE
+        shadowKey: F007-B-MACHINE-ASSEMBLER-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 172, y: -8}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S1-EMPTY
+      layout:
+        machineId: depot-empty
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: 
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 0, y: 0}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S1-LOW
+      layout:
+        machineId: depot-low
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-LOW
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S1-HIGH
+      layout:
+        machineId: depot-high
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-HIGH
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S1-FULL
+      layout:
+        machineId: depot-full
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-FULL
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S2-EMPTY
+      layout:
+        machineId: depot-empty
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: 
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 0, y: 0}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S2-LOW
+      layout:
+        machineId: depot-low
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-LOW
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S2-HIGH
+      layout:
+        machineId: depot-high
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-HIGH
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S2-FULL
+      layout:
+        machineId: depot-full
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-FULL
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S3-EMPTY
+      layout:
+        machineId: depot-empty
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: 
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 0, y: 0}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S3-LOW
+      layout:
+        machineId: depot-low
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-LOW
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S3-HIGH
+      layout:
+        machineId: depot-high
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-HIGH
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    - key: F006-DEPOT-S3-FULL
+      layout:
+        machineId: depot-full
+        baseKey: F006-DEPOT-S1-EMPTY
+        overlayKey: F007-B-DEPOT-FILL-FULL
+        emissiveKey: F007-B-DEPOT-EMISSIVE
+        shadowKey: F007-B-DEPOT-SHADOW
+        overlayOffsetInBaseCanvasPx: {x: 254, y: 142}
+        shadowMultiplyTint:
+          serializedVersion: 2
+          rgba: 4285943870
+        shadowStrengthCap: 0.3
+    additiveMaterial: {fileID: 2100000, guid: e2d3bc2554090d248a5d9b28d18bd6b3, type: 2}
+    multiplyMaterial: {fileID: 2100000, guid: 59eeb5bee60562540bd6722ae35a814e, type: 2}
   lightingMood: neutral-cool dusk, key upper left, lamps through an additive emissive mask without bloom, soft multiply shadow layer (prototype build only)
   overridesUpgradeGlyphCentre: 1
   upgradeGlyphCentrePixels: {x: -8, y: -8}

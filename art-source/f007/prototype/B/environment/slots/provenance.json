@@ -1,0 +1,203 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T623 sections 10 to 12"
+  },
+  "assetId": "f007-b-env-slots",
+  "briefVersion": "F007-B prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "One locked plate serves L2 to L5 (aliases); only the label differs.",
+    "The plates are screen-aligned rectangles under the isometric machines, like the floor plates; the machine footprint is a diamond inside the rectangle."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/environment/slots/pixel/f007-b-slot-empty_00.png",
+      "sha256": "d6bd179e97e02d5cddedaa67772db831b80adac73492c79407818b6ed4198375"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/slots/pixel/f007-b-slot-occupied_00.png",
+      "sha256": "0a75b3ec79ba5f49c580ba2a42db58c03804c8f2bbbd545d695083ef4c9bf4ab"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/slots/pixel/f007-b-slot-locked_00.png",
+      "sha256": "d5f824e8107acfc33c7f219bca2de9a6ab3ac440a85135f6f287df89d78bfd5e"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-b-slot-empty": [
+        288,
+        176
+      ],
+      "f007-b-slot-locked": [
+        288,
+        176
+      ],
+      "f007-b-slot-occupied": [
+        288,
+        176
+      ]
+    },
+    "density": "D128 (128 art px per world unit)",
+    "purpose": "foundations (slot plates)",
+    "randomness": "none",
+    "render": {
+      "adaptiveSampling": false,
+      "assets": [
+        "floor",
+        "ground",
+        "site-patch",
+        "kerb-front",
+        "kerb-side",
+        "kerb-back",
+        "wall-back",
+        "wall-side",
+        "buttress",
+        "conduit",
+        "walkway",
+        "tank",
+        "rail",
+        "drain",
+        "gantry-upright",
+        "gantry-truss",
+        "gantry-lamp",
+        "slot-empty",
+        "slot-occupied",
+        "slot-locked",
+        "deposit-s1",
+        "deposit-s2",
+        "deposit-s3"
+      ],
+      "denoiser": false,
+      "engine": "CYCLES/CPU",
+      "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+      "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+      "lights": {
+        "fill": {
+          "angleDeg": 12.0,
+          "color": [
+            0.7,
+            0.78,
+            1.0
+          ],
+          "energy": 3.6
+        },
+        "key": {
+          "angleDeg": 2.5,
+          "color": [
+            0.93,
+            0.95,
+            0.98
+          ],
+          "energy": 1.25
+        },
+        "rim": {
+          "angleDeg": 4.0,
+          "color": [
+            0.8,
+            0.88,
+            1.0
+          ],
+          "energy": 1.0
+        }
+      },
+      "ppu": 128.0,
+      "projection": "isometric-2-1",
+      "renderPx": [
+        1536,
+        1280
+      ],
+      "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
+      "renderScriptSha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c",
+      "rigFile": "rig-v3.blend",
+      "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+      "rigVersion": "rig-v3",
+      "samples": 48,
+      "seed": 0,
+      "threads": "auto",
+      "viewTransform": "Standard",
+      "world": {
+        "color": [
+          0.48,
+          0.49,
+          0.5,
+          1.0
+        ],
+        "strength": 0.85
+      }
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop the raw render to the canvas of the piece (fixed boxes in pipeline_b_environment.py CROPS, the origin of the render is the origin of the piece)",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T623 (Claude Sonnet 5.5, Medium tier)",
+  "renderPasses": [
+    "beauty"
+  ],
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
+      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
+      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/env_render.py",
+      "sha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd.py",
+      "sha256": "5336c2db9b8ea3b81a7aa37b77368914027b82ff096071ac967585ebbebcac53"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6",
+    "windows": "BC7"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "art-source/f007/prototype/B/environment/env_render.py",
+      "version": "t623-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}
