@@ -25,7 +25,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-silhouette_00.png",
-      "sha256": "0aeb1d4687ac1866a6742fdd8f877bd96512dad51a9941f3f964f13ab834dfb3"
+      "sha256": "f804eef5bbb610697b44ee1579464b25df8eb43cc4b74096253731532adb392b"
     }
   ],
   "parameters": {
@@ -66,11 +66,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
-      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
-      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -78,7 +78,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/env_draw_b.py",
-      "sha256": "6273ba697f74083b078492d335cfe959e048a0dc9b4bc1eb937f14304bde8841"
+      "sha256": "6ba94e9861ebc3905003f02a4d9c7896e3aa5f784679a2fff8bb6b00a52b9719"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",

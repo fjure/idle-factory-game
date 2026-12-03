@@ -18,39 +18,39 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-kerb-front_00.png",
-      "sha256": "79944c919f2dae0be8dd76a61cafe1dce91ab9fff218be01cd0f1ce5eed04281"
+      "sha256": "e27a446714fb7645ca56a5e4d8bb7ca95a94e9b6c4de88512227751c8ba64bdc"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-kerb-side_00.png",
-      "sha256": "bd2431f985482cbcce268b182b3d23f79725656af0ef0ed1c4e73fa0d540eb3f"
+      "sha256": "e5b13e87580cc7be8bc9bd027b411650bfa228ec2abf1ff1c0c9f737fba00e00"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-kerb-back_00.png",
-      "sha256": "412d873fc2e58d871261b53bd3daa76461a6936517539012117709b6ebfe36ea"
+      "sha256": "41a97c7b8dd7a2609eb01334dae93ed82b2ab8184293089dc66d51ec0e9499d1"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-wall-back_00.png",
-      "sha256": "6235225d76c647ea161f51bbcb32f274854f9229c62a939f5d5740e0901b152e"
+      "sha256": "18c6c5afc0aacf8ae4de0894d1943a226d5d46748ee904ad82a1feab2774d3d9"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-wall-side_00.png",
-      "sha256": "b82ff914db2310e6726a2d7d9f614aa0d3a360eca4b4d305e2b7d408bcfe2c6f"
+      "sha256": "5ec5104c320fd7ec5ea87f80c5e1a60fdc12817d835e3d354f9db853b0ab089b"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-buttress_00.png",
-      "sha256": "8e939fe9b9be35de0c09384f4bd6e8893a06e04f406bd7a4d8e7bd1774bbefde"
+      "sha256": "bc7d7e9848c461aac18679dac490945849b4e465849b62a6b81f8739fbaf38cf"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-gantry-upright_00.png",
-      "sha256": "f74b4495222b2e10790a6b194b889f1063d34a336ac783240bc807ce3a12eef1"
+      "sha256": "75c08b205ff2a00e36ea2d2b86dd9e1616da5991fb4a6bccfc83db07ba0edbd9"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-gantry-truss_00.png",
-      "sha256": "e093c8fcf32eb37de5681ede99268d3d891b4086f5b42e4371abf12902f5c172"
+      "sha256": "caa7daf7ba1166e8f8eb6ee7c5d41635d8bdae69353e5b0078174d00c580cdbb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/boundary/pixel/f007-b-env-gantry-lamp_00.png",
-      "sha256": "e308731c665a1a18d4c2ebdee7805e95abc9ac265a29e4d88ef2d10429d636d0"
+      "sha256": "dbe2936277e3563b1665a6a08cb1f72fa6b1bd57e9c517bdbe5d0d6daa2a0563"
     }
   ],
   "parameters": {
@@ -88,7 +88,7 @@
         176
       ],
       "f007-b-env-wall-side": [
-        48,
+        64,
         368
       ]
     },
@@ -162,11 +162,11 @@
         1280
       ],
       "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
-      "renderScriptSha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c",
+      "renderScriptSha256": "3f5bbf7844b66c860e5f67925dddad698c0fa58a23c1bfbb7201f8a116c2d2cd",
       "rigFile": "rig-v3.blend",
       "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
       "rigVersion": "rig-v3",
-      "samples": 48,
+      "samples": 96,
       "seed": 0,
       "threads": "auto",
       "viewTransform": "Standard",
@@ -204,11 +204,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
-      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
-      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -216,7 +216,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/env_render.py",
-      "sha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c"
+      "sha256": "f0d86e017bb3fb252b45468f2d8ebceb26b9458a2025da0dd9ee7939862594c5"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",

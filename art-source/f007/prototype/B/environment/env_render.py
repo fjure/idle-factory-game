@@ -117,12 +117,13 @@ def env_mats():
     p = (CELL[0], CELL[1])
     m["deck"] = periodic_material("b-env-deck", "floor_2", p[0], p[1], mul=1.0, rough=0.7, grain=0.16, scale=1.6, bump=0.0)
     m["deck_gap"] = material("b-env-deck-gap", "floor_0", rough=0.9, ao_dark=0.8, wear=0.0, base_mul=0.95)
-    m["ground"] = periodic_material("b-env-ground", "floor_1", p[0], p[1], mul=1.0, rough=0.92, grain=0.22, scale=2.4, pits=0.35, bump=0.5)
+    m["ground"] = periodic_material("b-env-ground", "floor_1", p[0], p[1], mul=0.76, rough=0.95, grain=0.34, scale=3.2, pits=0.55, bump=0.7)
     m["ground_joint"] = material("b-env-ground-joint", "floor_0", rough=0.95, ao_dark=0.8, wear=0.0, base_mul=0.5)
     m["wall_face"] = periodic_material("b-env-wall-face", "steel_0", 3.0, 3.0, mul=2.4, rough=0.82, grain=0.16, scale=1.2, pits=0.2, bump=0.25, ao_dark=0.75)
     m["wall_cap"] = material("b-env-wall-cap", "steel_1", rough=0.6, metallic=0.1, grain=0.10, ao_dark=0.85, wear=0.9, base_mul=0.62, wear_to="steel_2")
     m["plate"] = material("b-env-plate", "plate_0", rough=0.55, metallic=0.1, grain=0.12, ao_dark=0.8, wear=0.9, base_mul=1.0, wear_to="plate_1")
     m["plate_lt"] = material("b-env-plate-light", "plate_1", rough=0.5, metallic=0.1, grain=0.12, ao_dark=0.8, wear=0.9, base_mul=0.95, wear_to="plate_2")
+    m["patch_plate"] = material("b-env-patch-plate", "floor_2", rough=0.6, metallic=0.1, grain=0.12, ao_dark=0.8, wear=0.8, base_mul=1.12, wear_to="plate_0")
     m["pad_dark"] = material("b-env-pad-dark", "floor_1", rough=0.7, metallic=0.1, grain=0.12, ao_dark=0.75, wear=0.8, base_mul=1.15, wear_to="plate_0")
     m["pad_occ"] = material("b-env-pad-occ", "floor_0", rough=0.7, metallic=0.1, grain=0.12, ao_dark=0.75, wear=0.8, base_mul=1.2, wear_to="floor_2")
     m["steel_dk"] = material("b-env-steel-dark", "steel_0", rough=0.55, metallic=0.2, grain=0.12, ao_dark=0.7, wear=0.9, base_mul=1.0, wear_to="steel_2", cavity=0.3)
@@ -173,24 +174,26 @@ def build_floor(col, m):
 def build_ground(col, m):
     b = B(col, m)
     b.box("ground-slab", (0, 0, -0.01), (13.0, 17.0, 0.04), "ground", bevel=0.0)
-    for k in range(-2, 3):
-        b.box("joint-x", (k * CELL[0], 0, 0.011), (0.035, 17.0, 0.006), "ground_joint", bevel=0.0)
-        b.box("joint-y", (0, k * CELL[1], 0.011), (13.0, 0.035, 0.006), "ground_joint", bevel=0.0)
+    # gravel and concrete, no panel seams: a different surface from the steel deck (T623 remediation M1)
     return b.count
 
 
 def build_site_patch(col, m):
+    """A reinforced hardstanding for the depot approach: a chamfered steel rim, four plates on the deck grid, a contact shadow under the rim and a threshold strip (T623 remediation M3)."""
     b = B(col, m)
-    b.box("patch-base", (0, 0, 0.012), (2.92, 3.90, 0.024), "deck_gap", bevel=0.01)
+    b.box("patch-ao", (0, 0, 0.004), (3.00, 3.98, 0.008), "deck_gap", bevel=0.0)
+    b.box("patch-base", (0, 0, 0.016), (2.88, 3.86, 0.032), "deck_gap", bevel=0.012, segments=2)
     for (px, py) in ((-0.72, -0.95), (0.72, -0.95), (-0.72, 0.95), (0.72, 0.95)):
-        b.box("patch-plate", (px, py, 0.045), (1.38, 1.80, 0.04), "plate_lt", bevel=0.014, segments=2)
-        for sx, sy in ((-0.58, -0.78), (0.58, -0.78), (-0.58, 0.78), (0.58, 0.78)):
-            b.cyl("patch-bolt", (px + sx, py + sy, 0.072), 0.034, 0.014, "z", "bare", bevel=0.003, verts=8)
-    # a darker threshold strip along the edge of the bay: the new plating reads as laid onto the deck, not as part of it
+        b.box("patch-plate", (px, py, 0.05), (1.30, 1.72, 0.044), "patch_plate", bevel=0.02, segments=3)
+        for sx, sy in ((-0.54, -0.74), (0.54, -0.74), (-0.54, 0.74), (0.54, 0.74)):
+            b.cyl("patch-bolt", (px + sx, py + sy, 0.077), 0.034, 0.014, "z", "bare", bevel=0.003, verts=8)
+    # the rim: a chamfered steel frame all round, higher than the plates, so the patch is a framed pad and never a hatch or an opening
     for sx in (-1, 1):
-        b.box("patch-edge-x", (sx * 1.40, 0, 0.05), (0.12, 3.9, 0.04), "steel_dk", bevel=0.01)
+        b.box("patch-rim-x", (sx * 1.40, 0, 0.055), (0.12, 3.98, 0.07), "steel_dk", bevel=0.022, segments=3)
     for sy in (-1, 1):
-        b.box("patch-edge-y", (0, sy * 1.90, 0.05), (2.92, 0.12, 0.04), "steel_dk", bevel=0.01)
+        b.box("patch-rim-y", (0, sy * 1.87, 0.055), (2.92, 0.12, 0.07), "steel_dk", bevel=0.022, segments=3)
+    b.box("patch-seam-x", (0, 0, 0.05), (0.03, 3.6, 0.046), "deck_gap", bevel=0.0)
+    b.box("patch-seam-y", (0, 0, 0.05), (2.7, 0.03, 0.046), "deck_gap", bevel=0.0)
     return b.count
 
 
@@ -242,8 +245,9 @@ SIDE_H = 0.95
 
 def build_wall_side(col, m):
     b = B(col, m)
-    b.box("wall-side-body", (0, 0, SIDE_H / 2), (0.30, 4.0, SIDE_H), "wall_face", bevel=0.012)
-    b.box("wall-side-coping", (0, 0, SIDE_H + 0.04), (0.375, 4.0, 0.08), "wall_cap", bevel=0.015)
+    b.box("wall-side-body", (0, 0, SIDE_H / 2), (0.42, 4.0, SIDE_H), "wall_face", bevel=0.014)
+    b.box("wall-side-plinth", (0, 0, 0.06), (0.50, 4.0, 0.12), "wall_cap", bevel=0.012)
+    b.box("wall-side-coping", (0, 0, SIDE_H + 0.05), (0.50, 4.0, 0.10), "wall_cap", bevel=0.02, segments=2)
     return b.count
 
 

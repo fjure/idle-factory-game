@@ -96,7 +96,16 @@ def run_checks(family: str, family_dir: Path, regenerate=None) -> dict:
     checks["hashes"] = _result(not bad_hash, mismatched=bad_hash)
     checks["canvas_and_pivot"] = _result(not bad_canvas, problems=bad_canvas)
     checks["alpha_mode"] = _result(not bad_alpha, problems=bad_alpha)
-    checks["atlas_page_cap"] = _result(not oversize, over=oversize, cap=ATLAS_MAX_CANVAS)
+    max_canvas = max((max(e["canvas"]) for e in entries), default=0)
+    checks["atlas_page_cap"] = _result(not oversize and max_canvas <= ATLAS_MAX_CANVAS, over=oversize, cap=ATLAS_MAX_CANVAS, maxCanvas=max_canvas)
+
+    # the reserved key colour (0, 255, 0): no opaque pixel of any frame lies within distance 1 of it (QA-8 forbids the exact key; T623 remediation S5 keeps the resampled neighbours away too)
+    near_key = []
+    for e in entries:
+        for f, img in zip(e["frames"], images[e["assetId"]]):
+            if any(p[3] > 0 and p[0] <= 1 and p[1] >= 254 and p[2] <= 1 for p in img.getdata()):
+                near_key.append(f["file"])
+    checks["key_colour_distance"] = _result(not near_key, nearKey=near_key)
 
     # mood anchors: the floor and the ground sit in the dark band at a cool hue, no region is brighter than 0.30, at least 99.5 percent of opaque pixels are above Y 0.028
     mood, void = {}, {}
@@ -164,3 +173,42 @@ def run_checks(family: str, family_dir: Path, regenerate=None) -> dict:
                     differs.append("%s_%02d" % (item["assetId"], i))
         checks["determinism"] = _result(not differs, differs=differs)
     return {"family": "f007-b-env-" + family, "passed": all(c["passed"] for c in checks.values()), "checks": checks}
+
+
+def cross_family_checks(env_dir: Path) -> dict:
+    """The value steps between surfaces of different families (T623 remediation M1, M2; WB v0.3 section 13): measured on the committed art, so a change of a material cannot silently lose them.
+
+    ground against deck: the outer ground is darker than the deck (a visible edge at the kerb); the wall face against the ground and the wall coping against the sky band reach 1.3:1;
+    the far silhouette is darker than the sky band at its horizon and than the ground.
+    """
+    def mean_y(img, box=None):
+        px = [p for p in (img.crop(box) if box else img).getdata() if p[3] == 255]
+        return luminance(_mean_rgb(px))
+
+    def load(family, asset):
+        manifest = json.loads((env_dir / family / "manifest.json").read_text(encoding="utf-8"))
+        row = next(e for e in manifest["entries"] if e["assetId"] == asset)
+        return Image.open(env_dir / family / row["frames"][0]["file"]).convert("RGBA")
+
+    floor, ground = load("floor", "f007-b-env-floor"), load("floor", "f007-b-env-ground")
+    wall = load("boundary", "f007-b-env-wall-back")
+    band = load("background", "f007-b-env-sky-band")
+    shed = load("background", "f007-b-env-silhouette")
+    y_floor, y_ground = mean_y(floor), mean_y(ground)
+    face = mean_y(wall, (0, int(wall.height * 0.35), wall.width, int(wall.height * 0.85)))
+    coping = mean_y(wall, (0, 0, wall.width, max(8, int(wall.height * 0.12))))
+    y_band_low = mean_y(band, (0, band.height - 8, band.width, band.height))
+    shed_px = [p for p in shed.getdata() if p[3] == 255]
+    y_shed = luminance(_mean_rgb(shed_px))
+    foot_rows = [p for p in shed.crop((0, shed.height - 6, shed.width, shed.height)).getdata() if p[3] == 255]
+    y_foot = luminance(_mean_rgb(foot_rows)) if foot_rows else y_shed
+    off = 0.05
+    ratios = {
+        "deckOverGround": round((y_floor + off) / (y_ground + off), 3),
+        "wallFaceVsGround": round(contrast(face, y_ground), 3),
+        "wallCopingVsSkyBand": round(contrast(coping, y_band_low), 3),
+        "skylineFootVsGround": round(contrast(y_ground, y_foot), 3),
+        "skylineFootVsSkyBand": round(contrast(y_band_low, y_foot), 3),
+    }
+    return {"ratios": ratios, "floorY": round(y_floor, 4), "groundY": round(y_ground, 4), "wallFaceY": round(face, 4), "wallCopingY": round(coping, 4),
+            "skyBandLowY": round(y_band_low, 4), "skylineFootY": round(y_foot, 4)}

@@ -9,6 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
+        "maxCanvas": 384,
         "over": []
       },
       "passed": true
@@ -49,6 +50,12 @@
       },
       "passed": true
     },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
     "mood_anchors": {
       "details": {
         "assets": {
@@ -56,31 +63,31 @@
             "hue": 223.7,
             "meanY": 0.0861,
             "ok": true,
-            "shareAbove": 0.7601
+            "shareAbove": 0.7616
           },
           "f007-b-env-drain": {
             "hue": 223.8,
             "meanY": 0.0476,
             "ok": true,
-            "shareAbove": 0.8346
+            "shareAbove": 0.832
           },
           "f007-b-env-rail": {
-            "hue": 221.5,
-            "meanY": 0.1141,
+            "hue": 221.4,
+            "meanY": 0.1142,
             "ok": true,
-            "shareAbove": 0.9953
+            "shareAbove": 0.9949
           },
           "f007-b-env-tank": {
             "hue": 223.6,
             "meanY": 0.0921,
             "ok": true,
-            "shareAbove": 0.973
+            "shareAbove": 0.9726
           },
           "f007-b-env-walkway": {
-            "hue": 221.0,
+            "hue": 221.1,
             "meanY": 0.1056,
             "ok": true,
-            "shareAbove": 0.947
+            "shareAbove": 0.9467
           }
         }
       },
@@ -89,10 +96,10 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-b-env-conduit": 1.04,
-          "f007-b-env-drain": 1.012,
-          "f007-b-env-rail": 1.029,
-          "f007-b-env-walkway": 1.029
+          "f007-b-env-conduit": 1.041,
+          "f007-b-env-drain": 1.014,
+          "f007-b-env-rail": 1.026,
+          "f007-b-env-walkway": 1.026
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

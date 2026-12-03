@@ -88,3 +88,27 @@ def test_atlas_pages_stay_within_one_page():
             w, h = row["canvas"]
             assert w <= 508 and h <= 508, row["key"]
 
+
+
+def test_the_surfaces_keep_their_value_steps():
+    # T623 remediation M1, M2 (WB v0.3 section 13): deck over ground, wall over ground, wall coping over the sky band, skyline foot under the ground
+    report = env_checks_b.cross_family_checks(ENV)
+    ratios = report["ratios"]
+    assert ratios["deckOverGround"] >= 1.25, report
+    assert ratios["wallFaceVsGround"] >= 1.3, report
+    assert ratios["wallCopingVsSkyBand"] >= 1.3, report
+    assert ratios["skylineFootVsGround"] >= 1.3, report
+    assert 0.045 <= report["groundY"] <= 0.115, report
+
+
+def test_no_frame_has_a_pixel_within_one_step_of_the_key_colour():
+    for family in FAMILIES:
+        report = json.loads((ENV / family / "check-report.json").read_text(encoding="utf-8"))
+        assert report["checks"]["key_colour_distance"]["passed"], family
+        assert report["checks"]["atlas_page_cap"]["details"]["maxCanvas"] <= 508, family
+
+
+def test_the_site_patch_carries_its_purpose_line():
+    manifest = json.loads((ENV / "floor" / "manifest.json").read_text(encoding="utf-8"))
+    row = next(e for e in manifest["entries"] if e["assetId"] == "f007-b-env-site-patch-t1")
+    assert "hardstanding" in json.dumps(row).lower()

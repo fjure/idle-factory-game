@@ -29,15 +29,15 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-pop_03.png",
-      "sha256": "d2ca7dee47ace8327163ae187bce309998cc7c2efcc976a63fc411c91d54e893"
+      "sha256": "b0625c202bf8f823be36dfae378176be4f0a81993eaee54f43c7ab691c0a2e97"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-pop_04.png",
-      "sha256": "ae9c07f7544b6e2ce831f3ea12dbd554a308acab775e7d2cf86aaf05b930c246"
+      "sha256": "ee7214e496fe1ffbaa3640eea46523131df17e4bf356e23c88fc5c21a2c56fa1"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-pop_05.png",
-      "sha256": "f3b46dd6c477ca2ba1c4fd44d8c4df3f20e7202e2eda6ba55b935673b1a15e6c"
+      "sha256": "f1035ee6d5add249c05885adee501669a9a8f89543348469fa8d3c30ebd5ea9d"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-glint_00.png",
@@ -113,11 +113,11 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-dust_00.png",
-      "sha256": "e149344c60ed24fbe0cb1788368060e68f5d25a8930da0c65f71eb3f2ec32d2d"
+      "sha256": "e5e7f818b8083cbf095fed7eebf11c23f9faae9248d5451e5b88351a35ac384b"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-dust_01.png",
-      "sha256": "26357cb5fc47992dcf7b85178ce8e5e60ceb4e92a308844420fbd1ce0fc7a9ba"
+      "sha256": "3c05c7b1105e435e7c76b27bb93ab04f59975d8979b54370360fcbfd1e6b393f"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-dust_02.png",
@@ -129,15 +129,15 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-dust_04.png",
-      "sha256": "791835929f06d9f33b8715823badd63ed6295cf0ebe055ae3f793316f94af1ef"
+      "sha256": "27da6601407506f99a86b4b9a22abfe0fd61f29f974161cdb1dbd78c997ba924"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-dust_05.png",
-      "sha256": "b5ab27cad3a3abf1b09e154aebbae3d1da6b0a1c708079758cf6cf2e136370ce"
+      "sha256": "eda7387e92d66285210edd79b2504b34b14971b322297b30dcba4c2450b1317c"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-highlight_00.png",
-      "sha256": "058cc37c7683c8d494687cb9d679d9655d1996215109da224c3d6c5083bdb668"
+      "sha256": "bed54a10c140b87029ec181e444effb527532c6e9db390a17351b02dca32c4b9"
     },
     {
       "path": "art-source/f007/prototype/B/environment/fx/pixel/f007-b-fx-vein-chip_00.png",
@@ -226,11 +226,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
-      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
-      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -238,7 +238,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/env_draw_b.py",
-      "sha256": "6273ba697f74083b078492d335cfe959e048a0dc9b4bc1eb937f14304bde8841"
+      "sha256": "6ba94e9861ebc3905003f02a4d9c7896e3aa5f784679a2fff8bb6b00a52b9719"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",

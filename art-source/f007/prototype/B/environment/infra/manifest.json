@@ -12,7 +12,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-conduit_00.png",
-          "sha256": "3ea6529dc1dfd3568b2d57a9379de688b95a1e872981991f776a89285f7700d4"
+          "sha256": "71e8ffc56ae2d47ea2e5391d87d0f1facebb6086b6eb0cf4c9c625e7fb7f82a5"
         }
       ],
       "key": "F007-B-ENV-CONDUIT",
@@ -49,7 +49,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-tank_00.png",
-          "sha256": "3b966b7fcc938d59d6d7b37fc73b3bc7ce4b51cb724a555ac1dd97fe16432ab1"
+          "sha256": "ceebb28769f2120f205eba820b02249efd50c44158a8a2ab6a0c393dcb42e1d1"
         }
       ],
       "key": "F007-B-ENV-TANK",
@@ -86,7 +86,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-walkway_00.png",
-          "sha256": "86fff4f544d2e377834513da630eaf114f4b883fa0aa76b586009350f3bb5019"
+          "sha256": "5ec0417d24f6844c890ee41f28a53ecc47e0c9ba6ee4123b997b6906e6ff4a01"
         }
       ],
       "key": "F007-B-ENV-WALKWAY",
@@ -123,7 +123,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-rail_00.png",
-          "sha256": "50e1149a467666df321cb221063dcdf269f9225cad10c32488d45c59f4161b0e"
+          "sha256": "73497b24d3b7331a5763424148edd4f43662e3fe0678fcca56fcc2120fe2eb03"
         }
       ],
       "key": "F007-B-ENV-RAIL",
@@ -160,7 +160,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-drain_00.png",
-          "sha256": "32e20c4d59ab505c28ca33422012703751b9d45f4f14656cb71a651f468c059e"
+          "sha256": "b2b9a34b81c53ab7517a6816d2dc28e9b96fd0157001e175310d07b23b61e396"
         }
       ],
       "key": "F007-B-ENV-DRAIN",

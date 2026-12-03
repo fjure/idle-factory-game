@@ -9,6 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
+        "maxCanvas": 384,
         "over": []
       },
       "passed": true
@@ -37,7 +38,15 @@
     },
     "infrastructure_purposes": {
       "details": {
-        "keys": {}
+        "keys": {
+          "F007-B-ENV-SITE-PATCH-T1": true
+        }
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
       },
       "passed": true
     },
@@ -48,19 +57,19 @@
             "hue": 222.8,
             "meanY": 0.107,
             "ok": true,
-            "shareAbove": 0.9987
+            "shareAbove": 0.9988
           },
           "f007-b-env-ground": {
-            "hue": 223.7,
-            "meanY": 0.0766,
+            "hue": 224.1,
+            "meanY": 0.0622,
             "ok": true,
-            "shareAbove": 0.9999
+            "shareAbove": 1.0
           },
           "f007-b-env-site-patch-t1": {
-            "hue": 220.3,
-            "meanY": 0.2038,
+            "hue": 223.4,
+            "meanY": 0.1022,
             "ok": true,
-            "shareAbove": 0.9832
+            "shareAbove": 0.9662
           }
         }
       },
@@ -69,8 +78,8 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-b-env-floor": 1.057,
-          "f007-b-env-ground": 1.069
+          "f007-b-env-floor": 1.058,
+          "f007-b-env-ground": 1.056
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

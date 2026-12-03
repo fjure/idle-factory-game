@@ -16,15 +16,15 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/B/environment/deposits/pixel/f007-b-deposit-s1_00.png",
-      "sha256": "918c65f7920c8785354e697aeb027a369fb723c6e91fc0ce43158de4976e2666"
+      "sha256": "7c19d9464d92b3dc1c8b3311fda405cfb1932ce7537a3efdb781090a169c45fc"
     },
     {
       "path": "art-source/f007/prototype/B/environment/deposits/pixel/f007-b-deposit-s2_00.png",
-      "sha256": "73c25f7a7bd303ed6d44678eea54a401eaf503c447abce8935c6b592c1584db4"
+      "sha256": "f80247663b8993da54a6c1d683dc2d51f05457f7727869169e68dfbf2f2e10ff"
     },
     {
       "path": "art-source/f007/prototype/B/environment/deposits/pixel/f007-b-deposit-s3_00.png",
-      "sha256": "b4d6bff8f3faad240cf436bc96f1b527163ec26e8e3e313df5e5d353badb6319"
+      "sha256": "3b35cc969f97d11fa2f25e572d82ae5e842fdf095a440bf7ed2fb82d2bcb9345"
     }
   ],
   "parameters": {
@@ -112,11 +112,11 @@
         1280
       ],
       "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
-      "renderScriptSha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c",
+      "renderScriptSha256": "3f5bbf7844b66c860e5f67925dddad698c0fa58a23c1bfbb7201f8a116c2d2cd",
       "rigFile": "rig-v3.blend",
       "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
       "rigVersion": "rig-v3",
-      "samples": 48,
+      "samples": 96,
       "seed": 0,
       "threads": "auto",
       "viewTransform": "Standard",
@@ -154,11 +154,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
-      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
-      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -166,7 +166,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/env_render.py",
-      "sha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c"
+      "sha256": "f0d86e017bb3fb252b45468f2d8ebceb26b9458a2025da0dd9ee7939862594c5"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",

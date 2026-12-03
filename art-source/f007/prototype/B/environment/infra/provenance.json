@@ -17,23 +17,23 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/B/environment/infra/pixel/f007-b-env-conduit_00.png",
-      "sha256": "3ea6529dc1dfd3568b2d57a9379de688b95a1e872981991f776a89285f7700d4"
+      "sha256": "71e8ffc56ae2d47ea2e5391d87d0f1facebb6086b6eb0cf4c9c625e7fb7f82a5"
     },
     {
       "path": "art-source/f007/prototype/B/environment/infra/pixel/f007-b-env-tank_00.png",
-      "sha256": "3b966b7fcc938d59d6d7b37fc73b3bc7ce4b51cb724a555ac1dd97fe16432ab1"
+      "sha256": "ceebb28769f2120f205eba820b02249efd50c44158a8a2ab6a0c393dcb42e1d1"
     },
     {
       "path": "art-source/f007/prototype/B/environment/infra/pixel/f007-b-env-walkway_00.png",
-      "sha256": "86fff4f544d2e377834513da630eaf114f4b883fa0aa76b586009350f3bb5019"
+      "sha256": "5ec0417d24f6844c890ee41f28a53ecc47e0c9ba6ee4123b997b6906e6ff4a01"
     },
     {
       "path": "art-source/f007/prototype/B/environment/infra/pixel/f007-b-env-rail_00.png",
-      "sha256": "50e1149a467666df321cb221063dcdf269f9225cad10c32488d45c59f4161b0e"
+      "sha256": "73497b24d3b7331a5763424148edd4f43662e3fe0678fcca56fcc2120fe2eb03"
     },
     {
       "path": "art-source/f007/prototype/B/environment/infra/pixel/f007-b-env-drain_00.png",
-      "sha256": "32e20c4d59ab505c28ca33422012703751b9d45f4f14656cb71a651f468c059e"
+      "sha256": "b2b9a34b81c53ab7517a6816d2dc28e9b96fd0157001e175310d07b23b61e396"
     }
   ],
   "parameters": {
@@ -129,11 +129,11 @@
         1280
       ],
       "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
-      "renderScriptSha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c",
+      "renderScriptSha256": "3f5bbf7844b66c860e5f67925dddad698c0fa58a23c1bfbb7201f8a116c2d2cd",
       "rigFile": "rig-v3.blend",
       "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
       "rigVersion": "rig-v3",
-      "samples": 48,
+      "samples": 96,
       "seed": 0,
       "threads": "auto",
       "viewTransform": "Standard",
@@ -171,11 +171,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
-      "sha256": "faf08fba38a8370d4daf40345171c2b2aced3f6873d5430d5461534e541a2b2c"
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
     },
     {
       "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
-      "sha256": "38445609bf15b9e645dd0efda3d74ded099ef39933c6d210dc1efb680c015b01"
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -183,7 +183,7 @@
     },
     {
       "path": "art-source/f007/prototype/B/environment/env_render.py",
-      "sha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c"
+      "sha256": "f0d86e017bb3fb252b45468f2d8ebceb26b9458a2025da0dd9ee7939862594c5"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",

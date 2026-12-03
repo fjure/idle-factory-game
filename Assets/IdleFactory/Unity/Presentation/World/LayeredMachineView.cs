@@ -58,7 +58,7 @@ namespace IdleFactory.Unity.Presentation
         public float EmissiveLevel => emissiveLevel;
 
         /// <summary>
-        /// T623: the lamp level of the emissive layer, set by the world from the machine state (lit while it runs, dim while paused, dark otherwise). It scales the additive contribution, so
+        /// T623: the lamp level of the emissive layer, set by the world from the machine state: 1 (lit) while the machine runs and 0 (dark) in every other state. The view accepts any level in between; the world does not use one today. It scales the additive contribution, so
         /// 0 draws no light. Allocation-free; a level that did not change does nothing.
         /// </summary>
         public void SetEmissiveLevel(float level)

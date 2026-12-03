@@ -86,10 +86,10 @@ namespace IdleFactory.Unity.Presentation.Look
         /// As <see cref="Apply(PresentationSpriteCatalog)"/>, and gives the optional <see cref="MachineIndicatorView"/> the cue anchors of the active look
         /// (<c>LookProfile.CueAnchors</c>, T611). Without an indicator view the anchors are unused and the F006 draw path is untouched.
         /// </summary>
-        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite) => Apply(catalog, cueAnchors, ownsSite, null, null);
+        public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite) => Apply(catalog, cueAnchors, ownsSite, ownsSite ? SiteArtSet.A : null, null);
 
         /// <summary>
-        /// As <see cref="Apply(PresentationSpriteCatalog, CueAnchors, bool)"/>, with the site art of the look (T623: the A or the B set, null reads as A) and its layered machines (null draws every
+        /// As <see cref="Apply(PresentationSpriteCatalog, CueAnchors, bool)"/>, with the site art of the look (T623: the A or the B set; a look that owns its site must name its set, otherwise this throws) and its layered machines (null draws every
         /// machine as one sprite). Both come from the profile; the bootstrap, the switch and the tests read them with the one derivation <see cref="Apply(LookProfile, PresentationSpriteCatalog)"/>.
         /// </summary>
         public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
@@ -97,6 +97,11 @@ namespace IdleFactory.Unity.Presentation.Look
             if (catalog == null)
             {
                 throw new ArgumentNullException(nameof(catalog));
+            }
+
+            if (ownsSite && siteArt == null)
+            {
+                throw new ArgumentException("A look that owns its site environment must name its site art set.", nameof(siteArt));
             }
 
             UseLayeredMachines(layered);

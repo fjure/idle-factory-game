@@ -11,7 +11,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-floor_00.png",
-          "sha256": "02a122d539517e78d080cafb6a71d6b365025232ed13361a9449c2de25048249"
+          "sha256": "926ef9cbc063f10d9ddd9779e117495c5125be223b3a839c9561fe14a6d7fe99"
         }
       ],
       "key": "F007-B-ENV-FLOOR",
@@ -46,7 +46,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-ground_00.png",
-          "sha256": "f6e98bbc45681f7e5cf1d1eb19f4116f300d97ead811e28167624d383224ac61"
+          "sha256": "8d05180086393beba13703cedec9967ff9eac44780226a205cd446547ca8e5eb"
         }
       ],
       "key": "F007-B-ENV-GROUND",
@@ -63,7 +63,7 @@
       ],
       "ppu": 128,
       "provenanceRef": "provenance.json",
-      "role": "ground tile beyond the deck",
+      "role": "ground tile beyond the deck (gravel and concrete: a different surface from the steel deck, no panel seams)",
       "route": "render-hd",
       "textureFormat": {
         "android": "ASTC_6x6",
@@ -81,7 +81,7 @@
       "frames": [
         {
           "file": "pixel/f007-b-env-site-patch-t1_00.png",
-          "sha256": "0c1e995a1d68418a84a362c0c8f19ce8e3ee25e74731e36d2771d349d37bb18c"
+          "sha256": "d3a6c72f20605e83d7c8335a68c106e473deb6cf4c4ed925647d248084ebdbb3"
         }
       ],
       "key": "F007-B-ENV-SITE-PATCH-T1",
@@ -98,12 +98,14 @@
       ],
       "ppu": 128,
       "provenanceRef": "provenance.json",
+      "purpose": "Reinforced hardstanding for the depot approach: a framed steel-rimmed pad laid on the deck grid",
       "role": "finish tier 1 site patch, one cell",
       "route": "render-hd",
       "textureFormat": {
         "android": "ASTC_6x6",
         "windows": "BC7"
-      }
+      },
+      "traceTest": "no: a framed pad on the deck, no run enters or leaves it"
     }
   ],
   "family": "f007-b-env-floor",

@@ -9,6 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
+        "maxCanvas": 504,
         "over": []
       },
       "passed": true
@@ -43,14 +44,20 @@
       },
       "passed": true
     },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
     "mood_anchors": {
       "details": {
         "assets": {
           "f007-b-env-silhouette": {
-            "hue": 222.0,
-            "meanY": 0.0562,
+            "hue": 221.9,
+            "meanY": 0.0485,
             "ok": true,
-            "shareAbove": 1.0
+            "shareAbove": 0.9038
           },
           "f007-b-env-sky-band": {
             "hue": 241.3,

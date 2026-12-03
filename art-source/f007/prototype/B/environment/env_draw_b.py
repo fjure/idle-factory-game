@@ -38,8 +38,8 @@ def resample(img: Image.Image, scale: float = SCALE) -> Image.Image:
     for y in range(out.height):
         for x in range(out.width):
             r, g, b, a = px[x, y]
-            if a > 0 and (r, g, b) == (0, 255, 0):
-                px[x, y] = (1, 254, 1, a)
+            if a > 0 and r <= 1 and g >= 254 and b <= 1:
+                px[x, y] = (2, 252, 2, a)  # Chebyshev distance 3 from the key (T623 remediation S5: nothing within distance 1)
     return out
 
 
@@ -62,6 +62,10 @@ def sky_band() -> Image.Image:
 
 #: (width, height, sawtooth teeth) of the far sheds, left to right; the widths sum to the 496 px tile so the silhouette repeats seamlessly
 SHEDS = [(48, 44, 0), (64, 60, 4), (40, 36, 0), (72, 52, 4), (56, 40, 0), (64, 56, 4), (48, 32, 0), (40, 48, 0), (64, 38, 4)]
+
+
+FOOT_ROWS = 18
+FOOT_MUL = 0.62
 
 
 def silhouette() -> Image.Image:
@@ -88,6 +92,14 @@ def silhouette() -> Image.Image:
         x += width
     mask = mask.resize((w, h), Image.BOX)
     img = Image.new("RGBA", (w, h), colour("dusk_far_0") + (0,))
+    # a base haze row: the foot of the skyline is darker than the ground and the sky band, so the horizon reads as an edge and not as a seam (T623 remediation M2)
+    foot = tuple(round(c * FOOT_MUL) for c in colour("dusk_far_0"))
+    px = img.load()
+    for y in range(h - FOOT_ROWS, h):
+        t = (y - (h - FOOT_ROWS)) / max(FOOT_ROWS - 1, 1)
+        for x in range(w):
+            base = colour("dusk_far_0")
+            px[x, y] = tuple(round(base[i] + (foot[i] - base[i]) * t) for i in range(3)) + (0,)
     img.putalpha(mask)
     return img
 

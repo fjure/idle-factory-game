@@ -257,6 +257,37 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(grid.RendererOf(0, SlotGridView.SlotRendererRole.Machine).enabled, Is.True, "switching the look back restores the plain sprite");
         }
 
+        [Test]
+        public void ASiteOwnedProfileNeverReachesTheF006DeckPitchPathAndAnUnnamedSiteSetFailsExplicitly()
+        {
+            // tasks.md F2: FactoryDeckView.CellSize and the DeckPlan pitch constants stay F006; a site-owned look bypasses them. The B pitch is not the F006 lattice, yet the deck draws nothing and logs nothing.
+            var layout = DenseLayout();
+            Assert.That(layout.IsF006Lattice, Is.False);
+            var grid = NewLayeredGrid(layout);
+            var host = new GameObject("f007b-deck");
+            rig.Owned.Add(host);
+            var deck = host.AddComponent<FactoryDeckView>();
+            using (var captured = new CapturedLog())
+            {
+                deck.UseSiteEnvironment(true);
+                deck.Configure(rig.Catalog(), rig.Settings());
+                deck.Bind(grid);
+                Assert.That(captured.Errors, Is.Empty, "no world.layout.pitch.f006only error for a site-owned look");
+            }
+
+            Assert.That(deck.SiteOwned, Is.True);
+            Assert.That(deck.PitchUnsupported, Is.False);
+            Assert.That(DeckTestRig.TileCount(deck.BaseTilemap) + DeckTestRig.TileCount(deck.DeckTilemap), Is.Zero, "the F006 deck draws no tile at the B pitch");
+
+            // a look that owns its site must name its art set: no silent default to the A set
+            var siteHost = new GameObject("f007b-site-unnamed");
+            rig.Owned.Add(siteHost);
+            var site = siteHost.AddComponent<SiteEnvironmentView>();
+            Assert.Throws<System.ArgumentNullException>(() => site.Configure(SiteCatalog(), null));
+            var views = new IdleFactory.Unity.Presentation.Look.LookProfileWorldViews(grid, null, null, null, null, null, null, null, null);
+            Assert.Throws<System.ArgumentException>(() => views.Apply(rig.Catalog(), IdleFactory.Unity.Presentation.Look.CueAnchors.F006, true, null, null));
+        }
+
         // ---------------------------------------------------------------------------------------------- reduced motion over 120 frames
 
         private SlotGridView BuildWorld(SlotVisual[] visuals)

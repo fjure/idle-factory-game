@@ -3,95 +3,95 @@
   "outputs": [
     {
       "file": "floor.png",
-      "sha256": "25ee2f2300a8daef67956817ca423e577042c9d16e88d6e322a3cde5ef50a2a5"
+      "sha256": "ee3ad025151b57c29c14da82b811b3760207d73a7a525d5277f6781bd274755d"
     },
     {
       "file": "ground.png",
-      "sha256": "ca5c6dd63f6757c1699224dd6b6bd1d8843913fd22c191e6ceaae4ce219a2368"
+      "sha256": "cf5c503e7bdce2994510da404f0680f68869c132144933ad5087f5c24f4384a6"
     },
     {
       "file": "site-patch.png",
-      "sha256": "c18cf3845509ff33aa66161b0368d9c57a38a0dde84aec8c2a90bde33f1282ab"
+      "sha256": "46b3c17cbb6fab903399b3237b95ce36df32dd2c8f4026a2ea8ac824319a148a"
     },
     {
       "file": "kerb-front.png",
-      "sha256": "a051bcdbef4602c916f47975dd288282204f6fd84e3e06dfd8620bb54cf6c30c"
+      "sha256": "9d00c8f6ea869fe9526f04d27d8899830e9055f1dafa4693c0f58f58062564cc"
     },
     {
       "file": "kerb-side.png",
-      "sha256": "5b545c4b374d9b33c597d8534f8a9e6e4f043084ec277099729798b16f3309d5"
+      "sha256": "e2f4862b6035ade5850eec607fac14d0e75e817af456332e702db5cd29ad613d"
     },
     {
       "file": "kerb-back.png",
-      "sha256": "6e991a7e8aa4c4880b93f4eabe13e143ef342a8db2c600f5593ef1a83510409d"
+      "sha256": "c1979dec28739ce552117882e0a1b2ed049b9c05430464fb6c6d628e3bf2905d"
     },
     {
       "file": "wall-back.png",
-      "sha256": "3916c3c6a587e6117e0e00a719d653a301dfd3cb923607b32c110a5cccc2845b"
+      "sha256": "437d4ea35a9147be28771b2466c2f84cbd511a3e25a942208ff06da34be7b3ae"
     },
     {
       "file": "wall-side.png",
-      "sha256": "d8c467b417e9c727ce4ff184078d7cd2c0ac06766c49c9918802ccdfe353e732"
+      "sha256": "3e0d790de929ab5747238680c5de05f78faddf618223a61e48634c1f78a764c1"
     },
     {
       "file": "buttress.png",
-      "sha256": "c147dcf8896baa76bd059511d92ac75f414c5f1055a7398d1c0353d81d4c2cd2"
+      "sha256": "a4da306b9dbb5fc0569e7024bb6bf1e88a88c3cac5ba070347a85a901c342300"
     },
     {
       "file": "conduit.png",
-      "sha256": "5ea2a80017d0ec90611b9cc8cfd9afa7e84c0f76693fc289356c4e91112fed71"
+      "sha256": "a7e1aa71d402507d6cf0e72de5124ed77ff128f6ced54b6f730e2d39daf9a538"
     },
     {
       "file": "walkway.png",
-      "sha256": "50b66327a5b8be5a4bc39d0b5945470aaa801f6a202e99e68dfefffbb4b0d155"
+      "sha256": "183e79e43bd1283d40a873e4c32bb462d6463f296be428ec29f3f9af3d5a936a"
     },
     {
       "file": "tank.png",
-      "sha256": "d263e3ecf4ea9cfa6bcf79205d6c82e0fbd477625b4c7fe83a8408ce0f7bb0ba"
+      "sha256": "b8f56b18cca9b90cc704c4d77448071f85ed451ef8fea3306d53a4b35dc8df9e"
     },
     {
       "file": "rail.png",
-      "sha256": "67351fb98835021aef46c0d5a13ba6578ac807986ead7836b568265315fabc42"
+      "sha256": "83d5017436a7b2793a68580164db411ce6c27ae90833e18623a0cd12957ae773"
     },
     {
       "file": "drain.png",
-      "sha256": "33406ec3897bd11fcc19de6e6e8bc84e4182c468c03bbee8154b96a9c93a0c47"
+      "sha256": "a9108e4467340d23668d187d450cfd690768ad787241ae8ca33792903b3764b5"
     },
     {
       "file": "gantry-upright.png",
-      "sha256": "fc35a4cd6671490011515509ecacfa208aef7d8fee3de4f10c3e557a2b346525"
+      "sha256": "a47151e35316f9e85447d7592e207bf3b22bda692d4d5f4f791ab147ae091a42"
     },
     {
       "file": "gantry-truss.png",
-      "sha256": "16baa29838fc7ce908f2190a62831cf7a0d0e019fffb022508c6491afb877a2c"
+      "sha256": "35d884307a09f4f9c0bf57eeead33cfa5fbd138979c07a1d4e06979a601042c9"
     },
     {
       "file": "gantry-lamp.png",
-      "sha256": "4aac8b99684602a1f796d2ad2f28c7e8b15dcc5df58c314574029c82946e7c51"
+      "sha256": "a3ac009102aa502d64201def8513078ef7cc879e127762744202ca9390cc0c42"
     },
     {
       "file": "slot-empty.png",
-      "sha256": "8852767cfe3e2880406caf6a4797634b4d9e724ac11b0759d46c9afd7d0dc679"
+      "sha256": "9cd71456d4546cf6b31fd3fecc00cd91de4d6fe3996fdfdcadb99fc45b65d85f"
     },
     {
       "file": "slot-occupied.png",
-      "sha256": "523097cf32e30ef4b3bc64f5bd89feee74eb45bcb4d46246e30b7096e96ad826"
+      "sha256": "00970214f661dd58deea14432bc33f1c98df960883d8677193400cc085886b9f"
     },
     {
       "file": "slot-locked.png",
-      "sha256": "7186fe02bade5be65f6317c1eb123d3bbebd0985ebcf8a02d40919cc37aa7256"
+      "sha256": "ce8e43b855df1c0767ed54766b495f96c400c197e5c1c435667ff6c82bf622ae"
     },
     {
       "file": "deposit-s1.png",
-      "sha256": "420aeab4f262a2903df80a83d6b020127547d0dd36151f9443d9cc9855ba4cfd"
+      "sha256": "0fa6a157d047cf68887769f3899d5c580ad83aca95f439aecc4a7815e1df86f0"
     },
     {
       "file": "deposit-s2.png",
-      "sha256": "78e8cd93db5163b02473d41b608555cfb9c761d00d03b3441d6a623f4416ebad"
+      "sha256": "2a759122010ca5d973446a54b407583b122fe74d4f3207b3b06861536774646d"
     },
     {
       "file": "deposit-s3.png",
-      "sha256": "e5a3ca5cb875a22152a251cba30a1f2582abe7c00539e636c2f1e97d6212881e"
+      "sha256": "8b7e0b3e6aa17c662a90226c3533b70057a6a6eba9022681d032be802c8f72b4"
     }
   ],
   "parameters": {
@@ -165,19 +165,19 @@
       "gantry-lamp": 4,
       "gantry-truss": 74,
       "gantry-upright": 9,
-      "ground": 11,
+      "ground": 1,
       "kerb-back": 6,
       "kerb-front": 20,
       "kerb-side": 6,
       "rail": 14,
-      "site-patch": 25,
+      "site-patch": 28,
       "slot-empty": 6,
       "slot-locked": 8,
       "slot-occupied": 5,
       "tank": 19,
       "walkway": 73,
       "wall-back": 52,
-      "wall-side": 2
+      "wall-side": 3
     },
     "ppu": 128.0,
     "projection": "isometric-2-1",
@@ -186,11 +186,11 @@
       1280
     ],
     "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
-    "renderScriptSha256": "cca199a9c373723ae91f69f74028bac807168a3dc0e37e0cb36c2307ddee191c",
+    "renderScriptSha256": "3f5bbf7844b66c860e5f67925dddad698c0fa58a23c1bfbb7201f8a116c2d2cd",
     "rigFile": "rig-v3.blend",
     "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
     "rigVersion": "rig-v3",
-    "samples": 48,
+    "samples": 96,
     "seed": 0,
     "threads": "auto",
     "viewTransform": "Standard",
@@ -204,7 +204,7 @@
       "strength": 0.85
     }
   },
-  "renderSeconds": 366.678,
+  "renderSeconds": 265.697,
   "tools": {
     "blender": {
       "addons": [],

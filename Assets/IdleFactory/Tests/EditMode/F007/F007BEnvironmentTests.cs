@@ -457,6 +457,16 @@ namespace IdleFactory.Tests.EditMode.F007
         {
             Assert.That(F007ImportRules.UsesFullRectMesh(F007BArtIntegration.EnvironmentRoot + "/Floor/f007-b-env-floor_00.png"), Is.True);
             Assert.That(F007ImportRules.UsesFullRectMesh(F007BArtIntegration.MachinesRoot + "/Miner/f007-b-miner.base.png"), Is.False);
+            foreach (var folder in new[] { "Floor", "Boundary", "Infrastructure", "Background" })
+            {
+                Assert.That(F007ImportRules.UsesFullRectMesh(F007BArtIntegration.EnvironmentRoot + "/" + folder + "/x_00.png"), Is.True, folder + " is tiled");
+                Assert.That(F007ImportRules.UsesFullRectMesh("Assets/IdleFactory/Art/F007/Prototype/A/Environment/" + folder + "/x_00.png"), Is.True, "A " + folder + " (same tiled names; T628 reuses them for C)");
+            }
+
+            foreach (var folder in new[] { "Slots", "Marks", "Deposits", "Effects" })
+            {
+                Assert.That(F007ImportRules.UsesFullRectMesh(F007BArtIntegration.EnvironmentRoot + "/" + folder + "/x_00.png"), Is.False, folder + " keeps the look's mesh type");
+            }
             var floor = AssetImporter.GetAtPath(F007BArtIntegration.EnvironmentRoot + "/Floor/f007-b-env-floor_00.png") as TextureImporter;
             Assert.That(floor, Is.Not.Null);
             var settings = new TextureImporterSettings();

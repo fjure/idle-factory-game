@@ -9,6 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
+        "maxCanvas": 256,
         "over": []
       },
       "passed": true
@@ -37,6 +38,12 @@
       },
       "passed": true
     },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
     "mood_anchors": {
       "details": {
         "assets": {
@@ -44,19 +51,19 @@
             "hue": 244.9,
             "meanY": 0.0506,
             "ok": true,
-            "shareAbove": 0.7816
+            "shareAbove": 0.7812
           },
           "f007-b-deposit-s2": {
-            "hue": 241.9,
+            "hue": 241.8,
             "meanY": 0.0521,
             "ok": true,
-            "shareAbove": 0.7946
+            "shareAbove": 0.7955
           },
           "f007-b-deposit-s3": {
-            "hue": 235.2,
-            "meanY": 0.0493,
+            "hue": 235.3,
+            "meanY": 0.0494,
             "ok": true,
-            "shareAbove": 0.7768
+            "shareAbove": 0.7771
           }
         }
       },

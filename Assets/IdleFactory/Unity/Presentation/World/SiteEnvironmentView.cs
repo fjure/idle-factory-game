@@ -46,13 +46,14 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The art set the view draws (the A set until <see cref="Configure(PresentationSpriteCatalog, SiteArtSet)"/> names another).</summary>
         public SiteArtSet ArtSet => artSet;
 
-        public void Configure(PresentationSpriteCatalog catalog) => Configure(catalog, null);
+        /// <summary>The explicit A shortcut of the T619 callers: configures the view with the A art set. A look that owns a site names its set through <see cref="Configure(PresentationSpriteCatalog, SiteArtSet)"/>.</summary>
+        public void Configure(PresentationSpriteCatalog catalog) => Configure(catalog, SiteArtSet.A);
 
-        /// <summary>Configures the view with the catalog of the active look and the site art of that look (T623: the A or the B set; null reads as A).</summary>
+        /// <summary>Configures the view with the catalog of the active look and the site art of that look (T623: the A or the B set; a null set fails explicitly, there is no default look).</summary>
         public void Configure(PresentationSpriteCatalog catalog, SiteArtSet set)
         {
             sprites = catalog ?? throw new ArgumentNullException(nameof(catalog));
-            artSet = set ?? SiteArtSet.A;
+            artSet = set ?? throw new ArgumentNullException(nameof(set), "a site environment needs the art set of its look");
             suppressed = false;
             missingArtLogged = false;
             EnsureRoot();

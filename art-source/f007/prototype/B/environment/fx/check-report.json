@@ -9,6 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
+        "maxCanvas": 363,
         "over": []
       },
       "passed": true
@@ -40,6 +41,12 @@
     "infrastructure_purposes": {
       "details": {
         "keys": {}
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
       },
       "passed": true
     },

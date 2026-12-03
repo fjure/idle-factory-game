@@ -1206,7 +1206,7 @@ MonoBehaviour:
       required: 1
       canvasLayer: 0
     - key: F007-B-ENV-WALL-SIDE
-      worldWidth: 0.375
+      worldWidth: 0.5
       worldHeight: 2.875
       pivotX: 0.5
       pivotY: 0.345109

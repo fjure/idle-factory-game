@@ -61,7 +61,7 @@ CROPS = {
     "kerb-side": ("kerb-side", (760, 512, 776, 768), (0.5, 0.5)),
     "kerb-back": ("kerb-back", (768, 624, 1152, 640), (0.5, 0.0)),
     "wall-back": ("wall-back", (768, 464, 1152, 640), (0.5, 0.0)),
-    "wall-side": ("wall-side", (744, 399, 792, 767), ORIGIN),
+    "wall-side": ("wall-side", (736, 399, 800, 767), ORIGIN),
     "buttress": ("buttress", (736, 454, 800, 654), (0.5, 0.0)),
     "conduit": ("conduit", (768, 604, 1152, 660), (0.5, 0.5)),
     "walkway": ("walkway", (768, 612, 1152, 668), (0.5, 0.5)),
@@ -124,8 +124,8 @@ def families() -> dict:
     fam = {}
     fam["floor"] = [
         piece("f007-b-env-floor", "F007-B-ENV-FLOOR", "floor", role="deck field tile, one lattice cell"),
-        piece("f007-b-env-ground", "F007-B-ENV-GROUND", "ground", role="ground tile beyond the deck"),
-        piece("f007-b-env-site-patch-t1", "F007-B-ENV-SITE-PATCH-T1", "site-patch", role="finish tier 1 site patch, one cell"),
+        piece("f007-b-env-ground", "F007-B-ENV-GROUND", "ground", role="ground tile beyond the deck (gravel and concrete: a different surface from the steel deck, no panel seams)"),
+        piece("f007-b-env-site-patch-t1", "F007-B-ENV-SITE-PATCH-T1", "site-patch", role="finish tier 1 site patch, one cell", purpose="Reinforced hardstanding for the depot approach: a framed steel-rimmed pad laid on the deck grid", traceTest="no: a framed pad on the deck, no run enters or leaves it"),
     ]
     fam["boundary"] = [
         piece("f007-b-env-kerb-front", "F007-B-ENV-KERB-FRONT", "kerb-front"),
@@ -321,6 +321,8 @@ def build(family: str) -> int:
         "touchUp": [],
         "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route",
     }
+    if family == "floor":
+        prov["parameters"]["purposeLines"] = {"f007-b-env-site-patch-t1": "Reinforced hardstanding for the depot approach (finish tier 1): a framed steel-rimmed pad laid on the deck grid, no run enters or leaves it"}
     if render:
         prov["renderPasses"] = ["beauty"]
         prov["tools"].insert(0, {"name": "Blender", "version": info["tools"]["blender"]["version"], "hash": info["tools"]["blender"]["hash"], "addons": []})

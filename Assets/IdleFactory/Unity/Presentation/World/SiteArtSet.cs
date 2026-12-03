@@ -136,7 +136,7 @@ namespace IdleFactory.Unity.Presentation
                 Art(SiteElementKind.KerbSide, "F007-B-ENV-KERB-SIDE", 16, 256, 0.5f, 0.5f, "Marks the side edge of the working deck", "No: runs along the boundary only"),
                 Art(SiteElementKind.KerbBack, "F007-B-ENV-KERB-BACK", 384, 16, 0.5f, 0f, "Marks the back edge of the deck while no wall stands", "No: runs along the boundary only"),
                 Art(SiteElementKind.WallBack, "F007-B-ENV-WALL-BACK", 384, 176, 0.5f, 0f, "The yard wall that bounds the site", "No: boundary, ends at the corners"),
-                Art(SiteElementKind.WallSide, "F007-B-ENV-WALL-SIDE", 48, 368, 0.5f, 0.345109f, "The yard wall on a side of the site", "No: boundary, ends at the corners"),
+                Art(SiteElementKind.WallSide, "F007-B-ENV-WALL-SIDE", 64, 368, 0.5f, 0.345109f, "The yard wall on a side of the site", "No: boundary, ends at the corners"),
                 Art(SiteElementKind.Buttress, "F007-B-ENV-BUTTRESS", 64, 200, 0.5f, 0f, "Braces the yard wall (a pilaster that rises above the coping)", "No: part of the wall"),
                 Art(SiteElementKind.Conduit, "F007-B-ENV-CONDUIT", 384, 56, 0.5f, 0.5f, "Carries site utilities along the yard wall", "No: wall-mounted, never meets two machines"),
                 Art(SiteElementKind.Walkway, "F007-B-ENV-WALKWAY", 384, 56, 0.5f, 0.5f, "Gives the crew access along the yard wall", "No: mounted on the wall"),

@@ -399,6 +399,7 @@ namespace IdleFactory.Unity.Presentation
             shownDepotKey = key;
         }
 
+        /// <summary>Draws the depot from its layers at the depot anchor. The depot keeps its lamps lit at every fill state: that is a look-B choice (the depot is the one fixed light source of the site), not a rule of the layered view or of any other look.</summary>
         private void PresentLayeredDepot(string key, LayeredMachineLayout layoutOfKey)
         {
             depotRenderer.enabled = false;
