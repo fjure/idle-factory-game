@@ -150,7 +150,40 @@
   "renderPasses": [
     "beauty"
   ],
-  "reviewedBy": {},
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
+      "F6 and F7 accepted as recorded in C.md section 19",
+      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
+    ],
+    "additionalReviews": [
+      {
+        "commit": "c1a42f59",
+        "date": "2026-12-03",
+        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
+        "role": "World Designer",
+        "verdict": "APPROVE_WITH_CONDITIONS"
+      },
+      {
+        "commit": "f5def896",
+        "date": "2026-12-03",
+        "note": "no conditions",
+        "role": "Software Architect",
+        "verdict": "APPROVE"
+      }
+    ],
+    "commit": "f5def896",
+    "conditions": [
+      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
+      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
+      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
+    "verdict": "APPROVE"
+  },
   "revision": 1,
   "rigVersion": {
     "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",

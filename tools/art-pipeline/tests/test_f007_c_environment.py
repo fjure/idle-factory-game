@@ -132,7 +132,7 @@ def test_the_render_ran_at_96_samples_at_96_ppu_without_a_denoiser():
         prov = json.loads((ENV / family / "provenance.json").read_text(encoding="utf-8"))
         render = prov["parameters"]["render"]
         assert render["ppu"] == 96 and render["samples"] >= 96 and render["denoiser"] is False, family
-        assert prov["route"] == "render-hd" and prov["reviewedBy"] == {}, family
+        assert prov["route"] == "render-hd" and prov["reviewedBy"]["role"].startswith("Art Director") and prov["reviewedBy"]["verdict"] == "APPROVE", family
 
 
 def test_the_unity_site_art_set_matches_the_manifests():

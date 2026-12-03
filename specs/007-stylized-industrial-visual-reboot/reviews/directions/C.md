@@ -446,3 +446,22 @@ Status: `reviewedBy` stays empty in every provenance file (the independent Art D
 **R4, atlas page cap.** `check-report.json` of every C family already carries `atlas_page_cap.details` with `cap` 508 and `maxCanvas` (largest 378, background; 366 boundary, 280 floor and infra, 272 fx, 240 marks and slots, 192 deposits), asserted at most 508 by the C art tests; the Unity atlas pages are measured separately by the atlas step. Nothing needed to change; the value is not null.
 
 **R1b, sky join (round 2b).** The stretched sky quads still showed a horizontal line at the zenith/band join (column x 100 of `c-normal-stage2`: (78,100,131), (73,93,123), (57,74,100), (79,100,131), a step of about 22 of 255): the edge texels of a quad blend with the empty atlas padding, which is a partial alpha over the clear colour, and the two quads only abutted. Fix: each stretched sky quad runs 0.1 world units below its rect (`SiteEnvironmentView.SkyOverlap`), so its lower edge lies under the quad drawn after it (zenith under band, band under the ground and skyline). Test `TheSkyHasNoLineAtTheTileJoinsAndTheZenithBandJoin` now measures the whole window including the join: max horizontal step 0.00, max vertical kink (pixel against the mean of its neighbours two pixels away) 1.00 of 255, limit 2. The retaken captures show flat (78,100,131) across rows 72 to 75 in c-normal, c-stage0, c-stage1 and c-finish-tier1.
+
+### 19.7 Reviews (T628, commit f5def896)
+
+The final verdicts are on `f5def8963e20cca800d74d488d5f2bfb9eaad832` (remediation rounds 1, 2 and 2b). QA PASS was on `0e3ef277`; the final QA follows on the commit that records these reviews.
+
+- **Art Director (Technical Artist lens): APPROVE.** F1 (capture rig), F2, F4, F5, N1 and F9 are resolved. F3 (wall over ground about 1.25 on the engine capture, short of +10 %), F6 and F7 are accepted, and the run-camera cropping of F1 is accepted as an owner decision (section 19.5). The Art Director did not verify F8, the T626 and T627 items, or F11. Recorded as `reviewedBy` in the eight `provenance.json` files under `art-source/f007/prototype/C/environment/` (the driver has no review-only mode; the field was written directly, no output hash changed).
+- **World Designer: APPROVE_WITH_CONDITIONS** (on `c1a42f59`). Both conditions have since been met: the sky seams (R1, R1b) and the run-camera note in `A.md` and `B.md`. WD1, WD2 (rig), WD3 and WD5 to WD7 are resolved or accepted. WD5, the subtle finish-tier-1 patch, stays carried as T627 F5.
+- **Software Architect: APPROVE**, no conditions. Nits, not changed: an exception inside `Apply` before `SetWorldVisible(true)` would leave the views hidden; the sky test thresholds are pixel-sensitive across GPUs.
+
+**Accepted deviations.** Wall over ground about 1.25 (F3); F6 and F7; the run camera crops the site (F1).
+
+**Carried items.**
+
+- The run camera crops the site for all looks: owner decision at M2 and T639.
+- The lit-floor GPU cost on the Pixel: owner device protocol, section 19.2 (d).
+- T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner.
+- The depot touch target goes to T634.
+- The ghost preview draws nothing in mesh mode.
+- The mesh path is covered only by editor tests (the player suite covers the site-owned and refusal paths).
