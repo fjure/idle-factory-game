@@ -79,6 +79,8 @@ page files, not here.
 - [F007 B5 direction briefs A, B, C](pages/f007-batch-5-direction-briefs.md) — T616/T620/T624 core choices, derived memory totals, shared memory-table lesson.
 - [F007 B1 indicators and build-out](pages/f007-batch-1-indicators-and-buildout.md) — T611 MachineIndicatorView and review conditions; T612 stage/tier pure functions, SO settings, corrected costs.
 - [F007 batch 6 first machines](pages/f007-batch-6-first-machines.md) — Owner checkpoints 1 and 3 (Q1-Q10, G1-G3), N1, C sort table, S3 depth, lamp pool, lit floor chunking and open G2, T647 showcase, pitfalls, T627 entry conditions.
+- [F007 batch 7 remaining machines](pages/f007-batch-7-remaining-machines.md) — T618/T622/T627 A, B, C Smelter, Press, Assembler, Depot; running flag, glyph centres, A key convention, Art Director conditions and cross-direction rules, T648/T649, workflow pitfalls.
+- [F007 batch 8 environments and world integration](pages/f007-batch-8-environments-and-world-integration.md) — T619/T623/T628 A, B, C site environments and world wiring; SiteArtSet seam, fail-closed hooks, scale-on-drawMode seam, value-step rule, F2 closed, run-camera owner decision pending.
 - [F007 B1 art pipeline v2 and release check](pages/f007-batch-1-art-pipeline-v2-and-release-check.md) — T613 mesh-export and per-family atlas, T615 capture matrix, release isolation, per-API variant baselines.
 - [F007 B1 gates and owner decisions](pages/f007-batch-1-gates-and-owner-decisions.md) — Merged Issues, owner decisions, review carry-overs, pitfalls pointer.
 - [Feature 006 plan overview (planned)](pages/f006-plan-overview.md) — Phases P0-P4, owner decisions OD-1..OD-16, binding versus guidance criteria, World Bible gate.
