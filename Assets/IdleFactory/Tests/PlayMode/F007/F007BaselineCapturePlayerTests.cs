@@ -199,6 +199,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         /// IDLEFACTORY_DEV define (the resolver ignores every look source otherwise, ARCH-11), for example <c>scripts/test-unity.ps1 -DevTools</c>-style editor runs.
         /// </summary>
         [UnityTest]
+        [Timeout(5400000)] // T629: 78 still jobs and the motion plan take longer than the 180 s default of a UnityTest
         public IEnumerator TheComparisonMatrixIsCapturedPerLookGeometryClassAndFactoryState() => CaptureAll(CaptureSpecVariable, CaptureOutVariable);
 
         private static IEnumerator CaptureAll(string specVariable, string outVariable)
