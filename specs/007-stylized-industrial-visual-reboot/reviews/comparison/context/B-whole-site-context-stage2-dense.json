@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "rig": "whole-site-context",
+  "isMatrixCell": false,
+  "look": "B",
+  "stage": 2,
+  "factoryState": "dense",
+  "commit": "14515036435fb759d56cb0b7069bbe8f99113dd0",
+  "buildKind": "editor-playmode",
+  "source": "F007BWorldCaptureTests.CaptureBWorld",
+  "capturedAt": "2026-12-03T15:52:57Z",
+  "resolution": {
+    "w": 1280,
+    "h": 960
+  },
+  "file": "B-whole-site-context-stage2-dense.png",
+  "bytes": 734258,
+  "sha256": "84b2b5cfc7ec382c2b2bdf6ce34571f215dfefa01d9efb0c60524db1f4dd9cc6",
+  "note": "The whole-site rig frames the full stage-2 site, which the real run camera does not: RunCameraFraming fits only the lattice bounds into the unobstructed rectangle, so the sky, the gantry and the front kerb, rail and drain lie outside the game's frame for every look (direction C.md section 19.5, owner decision at M2 and T639). This frame is context, never a matrix cell."
+}
