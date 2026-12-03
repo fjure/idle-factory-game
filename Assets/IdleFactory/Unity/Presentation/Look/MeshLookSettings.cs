@@ -187,6 +187,12 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public static Color Colour => Color.HSVToRGB(HueDegrees / 360f, 0.18f, 1f);
 
+        /// <summary>The key intensity of look C.</summary>
+        public const float Intensity = 1f;
+
+        /// <summary>The flat ambient of look C (brief C section 5): the colour the shade faces get. Owned here with the key so a look that draws lit meshes sets both from one definition (T650, <see cref="MeshLookLighting"/>).</summary>
+        public static readonly Color AmbientColour = new Color(0.20f, 0.23f, 0.30f);
+
         /// <summary>The direction towards the key light in world space for a view whose ground has <paramref name="groundElevationDegrees"/> (30 for a 2:1 plate).</summary>
         public static Vector3 DirectionToLight(float groundElevationDegrees = 30f, float azimuthDegrees = AzimuthDegrees, float elevationDegrees = ElevationDegrees)
         {
