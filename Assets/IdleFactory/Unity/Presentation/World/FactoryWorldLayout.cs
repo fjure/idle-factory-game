@@ -459,6 +459,31 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The sorting depth of a location: its row counted from the back (top) row; a front row draws later.</summary>
         public int SortKeyOf(BuildingLocationId id) => rowCount - 1 - cells[Checked(id)].y;
 
+        /// <summary>The sorting row of a lattice cell (T628: the depot cell is not a location but sorts like one).</summary>
+        public int SortKeyOfCell(Vector2Int cell) => Mathf.Max(0, rowCount - 1 - cell.y);
+
+        /// <summary>The world y of the plate centre of the front row: the reference of the mesh depth (S3, <c>MeshDepthSettings.DepthFor</c>).</summary>
+        public float FrontRowPlateY
+        {
+            get
+            {
+                if (float.IsNaN(frontRowPlateY))
+                {
+                    var y = float.MaxValue;
+                    for (var i = 0; i < LocationCount; i++)
+                    {
+                        y = Mathf.Min(y, PlateCentreOf(new BuildingLocationId(i)).y);
+                    }
+
+                    frontRowPlateY = y;
+                }
+
+                return frontRowPlateY;
+            }
+        }
+
+        private float frontRowPlateY = float.NaN;
+
         /// <summary>The row of a location counted from the back (0); the index <see cref="TrunkOf"/> takes.</summary>
         public int RowOf(BuildingLocationId id) => SortKeyOf(id);
 

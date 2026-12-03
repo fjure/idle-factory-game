@@ -1,0 +1,108 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-c-env-sky-zenith",
+      "canvas": [
+        128,
+        128
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-env-sky-zenith_00.png",
+          "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+        }
+      ],
+      "key": "F007-C-ENV-SKY-ZENITH",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        64.0,
+        64.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-env-sky-band",
+      "canvas": [
+        128,
+        378
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-env-sky-band_00.png",
+          "sha256": "0a15979d152a0e6ff9d7d160f1171c0f58d40cf917ba3f07f3304bd2f5b75c52"
+        }
+      ],
+      "key": "F007-C-ENV-SKY-BAND",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        64.0,
+        378.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-env-silhouette",
+      "canvas": [
+        372,
+        96
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-env-silhouette_00.png",
+          "sha256": "12c2fa807bfe67cf3632eef3e1195fe7ecde1ae288090258cffadea432233569"
+        }
+      ],
+      "key": "F007-C-ENV-SILHOUETTE",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        186.0,
+        96.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-c-env-background",
+  "schemaVersion": 1
+}

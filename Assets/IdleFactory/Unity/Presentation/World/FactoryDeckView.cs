@@ -507,6 +507,12 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The material a slot renderer (a plain sprite renderer) gets by default: the one the deck must share.</summary>
         public static Material ProbeSlotMaterial()
         {
+            // T628: a look that draws through the Universal renderer names its explicit sprite material (C1 spike finding F1); every world view reads it through this one probe.
+            if (SpriteMaterialPolicy.Explicit != null)
+            {
+                return SpriteMaterialPolicy.Explicit;
+            }
+
             var probe = new GameObject("slot-material-probe") { hideFlags = HideFlags.HideAndDontSave };
             try
             {

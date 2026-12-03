@@ -1,0 +1,100 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "maxCanvas": 280,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {
+          "f007-c-env-floor": 0,
+          "f007-c-env-ground": 0,
+          "f007-c-env-site-patch-t1": 0
+        }
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {
+          "F007-C-ENV-SITE-PATCH-T1": true
+        }
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-c-env-floor": {
+            "hue": 222.8,
+            "meanY": 0.1076,
+            "ok": true,
+            "shareAbove": 0.9956
+          },
+          "f007-c-env-ground": {
+            "hue": 224.1,
+            "meanY": 0.0587,
+            "ok": true,
+            "shareAbove": 1.0
+          },
+          "f007-c-env-site-patch-t1": {
+            "hue": 223.3,
+            "meanY": 0.1035,
+            "ok": true,
+            "shareAbove": 0.9715
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {
+          "f007-c-env-floor": 1.085,
+          "f007-c-env-ground": 1.07
+        },
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {
+          "f007-c-env-floor": 0,
+          "f007-c-env-ground": 0
+        }
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-c-env-floor",
+  "passed": true
+}

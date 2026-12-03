@@ -71,9 +71,10 @@ namespace IdleFactory.Unity.Presentation.Look
                 return "sortOrders: the overlay layer must not be the Effects layer, which sorts above the selection frame (F2)";
             }
 
-            if (rowStride < 2)
+            if (rowStride < 4)
             {
-                return "sortOrders: rowStride must be at least 2";
+                // The overlay offsets of the real views (a marker draws at MarkerOrder + 1 to + 3, a pop effect at EffectOrder + 1, the world markers above the indicator band) stay inside their row band only with a stride of 4 or more.
+                return "sortOrders: rowStride must be at least 4";
             }
 
             var bases = new[] { blobOrder, meshOrderBase, markerOrderBase, effectOrderBase, frameOrderBase, indicatorOrderBase };

@@ -1,0 +1,88 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "maxCanvas": 192,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {}
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {}
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-c-deposit-s1": {
+            "hue": 245.1,
+            "meanY": 0.0508,
+            "ok": true,
+            "shareAbove": 0.7802
+          },
+          "f007-c-deposit-s2": {
+            "hue": 241.8,
+            "meanY": 0.052,
+            "ok": true,
+            "shareAbove": 0.7916
+          },
+          "f007-c-deposit-s3": {
+            "hue": 235.1,
+            "meanY": 0.0493,
+            "ok": true,
+            "shareAbove": 0.7763
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {},
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {}
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-c-env-deposits",
+  "passed": true
+}

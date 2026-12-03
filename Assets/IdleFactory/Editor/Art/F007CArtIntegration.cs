@@ -30,6 +30,90 @@ namespace IdleFactory.Editor.Art
         public const string DevPipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
         public const string Asset = "f007-c-miner";
 
+        /// <summary>T628: the pipeline folder of the environment, slot, deposit and effect families of look C (route render-hd at 96 PPU for the 3D pieces, scripted for the rest) and the Unity folder that holds them.</summary>
+        public const string EnvironmentSource = "art-source/f007/prototype/C/environment";
+
+        public const string EnvironmentRoot = CRoot + "/Environment";
+
+        /// <summary>The environment families, the same folder names as look B: pipeline folder name to Unity folder name.</summary>
+        public static readonly (string Source, string Unity)[] EnvironmentFolders = F007BArtIntegration.EnvironmentFolders;
+
+        [Serializable]
+        private sealed class EnvFrame
+        {
+            public string file;
+            public string sha256;
+        }
+
+        [Serializable]
+        private sealed class EnvEntry
+        {
+            public string assetId;
+            public string key;
+            public int ppu;
+            public int fps;
+            public int[] canvas;
+            public float[] pivot;
+            public EnvFrame[] frames;
+            public string[] aliases;
+        }
+
+        [Serializable]
+        private sealed class EnvManifest
+        {
+            public EnvEntry[] entries;
+        }
+
+        [Serializable]
+        private sealed class FrameManifestRow
+        {
+            public string assetId;
+            public string key;
+            public int ppu;
+            public int fps;
+            public int[] canvas;
+            public float[] pivot;
+        }
+
+        public static string EnvSourceDir(string source) => EnvironmentSource + "/" + source;
+
+        public static string EnvFolder(string unity) => EnvironmentRoot + "/" + unity;
+
+        public static string EnvAtlasFamily(string source) => "c-env-" + source;
+
+        private static EnvManifest ReadEnvManifest(string source) => JsonUtility.FromJson<EnvManifest>(File.ReadAllText(EnvSourceDir(source) + "/manifest.json"));
+
+        private static IEnumerable<string> KeysOf(EnvEntry entry)
+        {
+            yield return entry.key;
+            foreach (var alias in entry.aliases ?? Array.Empty<string>())
+            {
+                yield return alias;
+            }
+        }
+
+        /// <summary>The catalog keys of every environment entry (a key and its aliases), in family order.</summary>
+        public static List<string> EnvironmentKeys() => EnvironmentFolders.SelectMany(f => ReadEnvManifest(f.Source).entries.SelectMany(KeysOf)).ToList();
+
+        /// <summary>The canvas, pivot and frame count of an environment key from its pipeline manifest, or null when no family lists it.</summary>
+        public static (int[] Canvas, float[] Pivot, int Frames, int Fps)? EnvironmentRowOf(string key)
+        {
+            foreach (var family in EnvironmentFolders)
+            {
+                foreach (var entry in ReadEnvManifest(family.Source).entries)
+                {
+                    if (KeysOf(entry).Contains(key))
+                    {
+                        return (entry.canvas, entry.pivot, entry.frames.Length, entry.fps);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsCanvasFamily(string source) => source == "slots" || source == "marks";
+
         /// <summary>T627: the pipeline folder of the remaining machines (<c>&lt;id&gt;/manifest.json</c> and the exports next to it).</summary>
         public const string MachinesSourceRoot = "art-source/f007/prototype/C/machines";
 
@@ -145,10 +229,31 @@ namespace IdleFactory.Editor.Art
         /// <summary>The Blender-space node positions and the rail, as the pipeline wrote them (<c>export/f007-c-miner.nodes.json</c>), read as text for the tests.</summary>
         public static string NodesJson() => File.ReadAllText(SourceRoot + "/export/" + Asset + ".nodes.json");
 
-        /// <summary>The requirement rows of the keys that exist so far: the six look-independent glyphs (the machine is a mesh, so no sprite row), all required.</summary>
+        /// <summary>
+        /// The requirement rows of the keys that exist: the six look-independent glyphs, the environment, slot, deposit and effect keys of the C pipeline manifests (T628; the machine is a mesh, so no sprite row)
+        /// and the shared look-independent registry rows, all required. Sizes and pivots are the manifests' own, never typed twice.
+        /// </summary>
         public static List<PresentationSpriteRequirement> Requirements()
         {
             var rows = new List<PresentationSpriteRequirement>();
+            foreach (var family in EnvironmentFolders)
+            {
+                foreach (var entry in ReadEnvManifest(family.Source).entries)
+                {
+                    foreach (var key in KeysOf(entry))
+                    {
+                        rows.Add(new PresentationSpriteRequirement(
+                            key, entry.canvas[0] / (float)entry.ppu, entry.canvas[1] / (float)entry.ppu, entry.pivot[0], entry.pivot[1], entry.frames.Length, entry.frames.Length, true, IsCanvasFamily(family.Source)));
+                    }
+                }
+            }
+
+            foreach (var key in F007AArtIntegration.SharedKeys())
+            {
+                PresentationSpriteCatalog.TryGetRegistryRequirement(key, out var shared);
+                rows.Add(shared);
+            }
+
             const float Plate = IndicatorGlyphs.PlateSizePixels / (float)F007ImportRules.IndicatorPpu;
             foreach (var key in IndicatorGlyphs.AllKeys)
             {
@@ -163,7 +268,7 @@ namespace IdleFactory.Editor.Art
             try
             {
                 var arguments = Environment.GetCommandLineArgs();
-                var steps = new[] { "import", "materials", "prefab", "profile" };
+                var steps = new[] { "import", "materials", "prefab", "atlas", "profile" };
                 for (var i = 0; i + 1 < arguments.Length; i++)
                 {
                     if (arguments[i] == "-f007cSteps")
@@ -199,6 +304,11 @@ namespace IdleFactory.Editor.Art
                 BuildPrefab();
             }
 
+            if (set.Contains("atlas"))
+            {
+                CreateEnvironmentAtlases();
+            }
+
             if (set.Contains("profile"))
             {
                 BuildProfile();
@@ -230,7 +340,56 @@ namespace IdleFactory.Editor.Art
                 }
             }
 
+            foreach (var family in EnvironmentFolders)
+            {
+                var folder = EnvFolder(family.Unity);
+                Directory.CreateDirectory(folder);
+                foreach (var entry in ReadEnvManifest(family.Source).entries)
+                {
+                    var row = new FrameManifestRow { assetId = entry.assetId, key = entry.key, ppu = entry.ppu, fps = entry.fps, canvas = entry.canvas, pivot = entry.pivot };
+                    File.WriteAllText(folder + "/" + entry.assetId + ".manifest.json", JsonUtility.ToJson(row, true) + "\n");
+                    foreach (var frame in entry.frames)
+                    {
+                        CopyBytes(EnvSourceDir(family.Source) + "/" + frame.file, folder + "/" + Path.GetFileName(frame.file), frame.sha256);
+                    }
+                }
+            }
+
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        /// <summary>One Sprite Atlas v2 per environment family (the C rules: bilinear, compressed per platform, padding 2, pages of at most 512 x 512). Reports the packed pages.</summary>
+        public static void CreateEnvironmentAtlases()
+        {
+            foreach (var family in EnvironmentFolders)
+            {
+                var folder = AssetDatabase.LoadAssetAtPath<DefaultAsset>(EnvFolder(family.Unity));
+                if (folder == null)
+                {
+                    throw new InvalidOperationException("The folder " + EnvFolder(family.Unity) + " is not imported yet: run the import step first.");
+                }
+
+                var atlasFamily = EnvAtlasFamily(family.Source);
+                F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.C, atlasFamily, F007ImportRules.PrototypeRoot, folder);
+                var path = F007SpriteAtlasSettings.AtlasPath(F007Look.C, atlasFamily, F007ImportRules.PrototypeRoot);
+                var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(path);
+                if (atlas == null)
+                {
+                    Debug.LogWarning("[F007CArtIntegration] the atlas " + path + " could not be loaded as a SpriteAtlas; page sizes are not reported.");
+                    continue;
+                }
+
+                try
+                {
+                    UnityEditor.U2D.SpriteAtlasUtility.PackAtlases(new[] { atlas }, EditorUserBuildSettings.activeBuildTarget);
+                    var pages = AssetDatabase.LoadAllAssetRepresentationsAtPath(path).OfType<Texture2D>().ToArray();
+                    Debug.Log("[F007CArtIntegration] atlas " + atlasFamily + ": sprites " + atlas.spriteCount + ", pages " + pages.Length + " (" + string.Join(", ", pages.Select(p => p.width + "x" + p.height)) + ")");
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning("[F007CArtIntegration] packing the atlas for the page report failed (" + exception.GetType().Name + "): " + exception.Message);
+                }
+            }
         }
 
         private static void CopyBytes(string source, string destination, string expectedSha256)
@@ -364,6 +523,19 @@ namespace IdleFactory.Editor.Art
                 entries.Add(new PresentationSpriteEntry(F007AArtIntegration.GlyphKeyOf(id), Load<Sprite>(F007AArtIntegration.GlyphPath(id))));
             }
 
+            foreach (var family in EnvironmentFolders)
+            {
+                foreach (var entry in ReadEnvManifest(family.Source).entries)
+                {
+                    var sprites = entry.frames.Select(f => Load<Sprite>(EnvFolder(family.Unity) + "/" + Path.GetFileName(f.file))).ToList();
+                    foreach (var key in KeysOf(entry))
+                    {
+                        entries.Add(entry.frames.Length > 1 ? new PresentationSpriteEntry(key, sprites, entry.fps) : new PresentationSpriteEntry(key, sprites[0]));
+                    }
+                }
+            }
+
+            entries.AddRange(F007AArtIntegration.LoadSharedEntries());
             var catalog = new PresentationSpriteCatalog();
             catalog.UseRequirementTable(table);
             catalog.Configure(entries);
@@ -375,13 +547,16 @@ namespace IdleFactory.Editor.Art
             var built = LookProfile.Create(LookProfile.PrototypeCId, true, catalog, table, Ppu);
             built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
             var bindings = Machines.Select(m => new MeshMachineBinding(m.Key, Load<GameObject>(m.PrefabPath))).ToArray();
-            built.ConfigureMeshes(bindings.Select(b => b.prefab).ToArray(), Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+            // T628: the bindings are the one store of the mesh set (the legacy prefab array stays empty).
+            built.ConfigureMeshes(null, Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
             built.ConfigureMeshMachines(bindings);
+            built.ConfigureMeshMaterials(Load<Material>(SpriteMaterialPath), Load<Material>(FloorKeyMaterialPath), Load<Material>(FloorLampMaterialPath));
             built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
             built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
-            serialized.FindProperty("environmentFamily").stringValue = "f007-c-floor";
+            serialized.FindProperty("environmentFamily").stringValue = LookProfile.SiteEnvironmentFamilyC;
+            serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
             serialized.FindProperty("lightingMood").stringValue = "cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 

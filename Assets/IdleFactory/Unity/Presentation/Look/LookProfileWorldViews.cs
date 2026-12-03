@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace IdleFactory.Unity.Presentation.Look
 {
@@ -79,7 +80,61 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(profile));
             }
 
-            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
+            // T628: a mesh look (F007-C) needs its renderer first. A build that cannot apply it REFUSES the profile: the coded error is logged, the mesh world and the site are cleared and every view is hidden (its game object
+            // is deactivated, T628 R3), so the world draws nothing for this profile and never the previous look's machines without a site (look-profile rule 3: no fallback between profiles, no machine-less half world).
+            // The views keep the previous look's configuration in memory, hidden; the next successful Apply reconfigures and shows them again.
+            MeshMachineWorld meshes = null;
+            if (profile.DrawsMeshes)
+            {
+                if (!LookRendererHook.TryApply(profile))
+                {
+                    SpriteMaterialPolicy.Explicit = null;
+                    ApplyMeshWorld(profile, null);
+                    site?.Clear();
+                    SetWorldVisible(false);
+                    return;
+                }
+
+                meshes = new MeshMachineWorld(profile, grid.transform);
+            }
+
+            SetWorldVisible(true);
+            SpriteMaterialPolicy.Explicit = meshes != null ? profile.SpriteMaterial : null;
+            ApplyCore(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
+            ApplyMeshWorld(profile, meshes);
+        }
+
+        /// <summary>The mesh world the views draw now, or null.</summary>
+        public MeshMachineWorld MeshWorld => grid.MeshWorld;
+
+        private void SetWorldVisible(bool visible)
+        {
+            foreach (var view in new Component[] { grid, deck, effects, links, deposit, markers, indicators, site })
+            {
+                if (view != null && view.gameObject.activeSelf != visible)
+                {
+                    view.gameObject.SetActive(visible);
+                }
+            }
+        }
+
+        private void ApplyMeshWorld(LookProfile profile, MeshMachineWorld meshes)
+        {
+            grid.UseMeshMachines(meshes);
+            links?.UseMeshMachines(meshes);
+            var sorts = meshes != null && profile != null ? profile.SortOrders : null;
+            effects?.SetSortOrders(sorts);
+            markers?.SetSortOrders(sorts);
+            indicators?.SetSortOrders(sorts);
+            if (site != null)
+            {
+                var floor = meshes != null && profile != null && profile.FloorKeyMaterial != null ? new LitFloorChunks(profile.FloorKeyMaterial, profile.FloorLampMaterial) : null;
+                site.UseLitFloor(floor);
+                if (meshes != null)
+                {
+                    meshes.Floor = floor;
+                }
+            }
         }
 
         /// <summary>
@@ -93,6 +148,15 @@ namespace IdleFactory.Unity.Presentation.Look
         /// machine as one sprite). Both come from the profile; the bootstrap, the switch and the tests read them with the one derivation <see cref="Apply(LookProfile, PresentationSpriteCatalog)"/>.
         /// </summary>
         public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
+        {
+            // A direct call is a look without meshes: the explicit sprite material of an earlier look must not leak into it.
+            SpriteMaterialPolicy.Explicit = null;
+            SetWorldVisible(true);
+            ApplyCore(catalog, cueAnchors, ownsSite, siteArt, layered);
+            ApplyMeshWorld(null, null);
+        }
+
+        private void ApplyCore(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
         {
             if (catalog == null)
             {

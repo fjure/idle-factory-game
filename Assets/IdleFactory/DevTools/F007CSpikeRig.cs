@@ -20,32 +20,43 @@ namespace IdleFactory.DevTools
     /// </summary>
     public static class C1SortTable
     {
+        // T628 (carry-over b): the spike's duplicate numbers are retired. Every value reads the F007-C profile's table (SortOrderTable.ForPrototypeC), so the spike rig and the real world cannot differ.
+        private static readonly IdleFactory.Unity.Presentation.Look.SortOrderTable Table = IdleFactory.Unity.Presentation.Look.SortOrderTable.ForPrototypeC();
+
         public const string FloorBaseLayer = "WorldBase";
         public const string FloorDeckLayer = "WorldDeck";
-        public const string MeshLayer = "Default";
-        public const string OverlayLayer = "Overlay";
-
         public const int FloorOrder = 0;
-        public const int BlobOrder = -100;
-        public const int MeshOrderBase = 0;
-        public const int MarkerOrderBase = 1000;
-        public const int EffectOrderBase = 2000;
-        public const int FrameOrderBase = 3000;
-        public const int IndicatorOrderBase = 4000;
-        public const int RowStride = 8;
 
-        public static int MeshOrder(int sortKey) => MeshOrderBase + sortKey * RowStride;
+        public static string MeshLayer => Table.MeshLayer;
 
-        /// <summary>The order of a 2D sprite that draws after the meshes of rows up to <paramref name="sortKey"/> and before the meshes of the row in front of it (half a stride above the mesh of <paramref name="sortKey"/>).</summary>
-        public static int InterleaveOrder(int sortKey) => MeshOrder(sortKey) + RowStride / 2;
+        public static string OverlayLayer => Table.OverlayLayer;
 
-        public static int MarkerOrder(int sortKey) => MarkerOrderBase + sortKey * RowStride;
+        public static int BlobOrder => Table.BlobOrder;
 
-        public static int EffectOrder(int sortKey) => EffectOrderBase + sortKey * RowStride;
+        public static int MeshOrderBase => Table.MeshOrder(0);
 
-        public static int FrameOrder(int sortKey) => FrameOrderBase + sortKey * RowStride;
+        public static int MarkerOrderBase => Table.MarkerOrder(0);
 
-        public static int IndicatorOrder(int sortKey) => IndicatorOrderBase + sortKey * RowStride;
+        public static int EffectOrderBase => Table.EffectOrder(0);
+
+        public static int FrameOrderBase => Table.FrameOrder(0);
+
+        public static int IndicatorOrderBase => Table.IndicatorOrder(0);
+
+        public static int RowStride => Table.RowStride;
+
+        public static int MeshOrder(int sortKey) => Table.MeshOrder(sortKey);
+
+        /// <summary>The order of a 2D sprite that draws after the meshes of rows up to <paramref name="sortKey"/> and before the meshes of the row in front of it.</summary>
+        public static int InterleaveOrder(int sortKey) => Table.InterleaveOrder(sortKey);
+
+        public static int MarkerOrder(int sortKey) => Table.MarkerOrder(sortKey);
+
+        public static int EffectOrder(int sortKey) => Table.EffectOrder(sortKey);
+
+        public static int FrameOrder(int sortKey) => Table.FrameOrder(sortKey);
+
+        public static int IndicatorOrder(int sortKey) => Table.IndicatorOrder(sortKey);
     }
 
     /// <summary>The run options of the spike player, read from the command line (<c>-f007c-floor lit</c>) or from <c>f007c.txt</c> under the persistent data path.</summary>

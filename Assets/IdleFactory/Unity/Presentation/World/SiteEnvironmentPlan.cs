@@ -28,6 +28,8 @@ namespace IdleFactory.Unity.Presentation
         GantryUpright,
         GantryTruss,
         GantryLamp,
+        /// <summary>T628 (look C): the corner pilaster where the back wall meets a side wall. Only a set that draws it (<see cref="SiteArtSet.HasWallCorner"/>) places it.</summary>
+        WallCorner,
     }
 
     /// <summary>
@@ -214,6 +216,7 @@ namespace IdleFactory.Unity.Presentation
         private const int OrderConduit = 12;
         private const int OrderWalkway = 14;
         private const int OrderButtress = 16;
+        private const int OrderCorner = 17;
         private const int OrderTank = 18;
         private const int OrderContainers = 18;
         private const int OrderKerb = 20;
@@ -379,6 +382,7 @@ namespace IdleFactory.Unity.Presentation
                 Add(S.Conduit, new Rect(deckRect.xMin, deckRect.yMax + 28 * u, deckRect.width, S.Conduit.Height), true, false, DeckLayer, OrderConduit);
                 Add(S.Walkway, new Rect(deckRect.xMin, deckRect.yMax + 4 * u, deckRect.width, S.Walkway.Height), true, false, DeckLayer, OrderWalkway);
                 AddButtresses(deckRect, cw);
+                AddCorners(deckRect);
             }
 
             AddTank(deckRect, cw);
@@ -396,6 +400,21 @@ namespace IdleFactory.Unity.Presentation
             if (FinishTier >= 1)
             {
                 AddPatch();
+            }
+        }
+
+        private void AddCorners(Rect deckRect)
+        {
+            // T628: a corner pilaster at both back corners, so the back wall and the side wall read as one enclosure (T623 lesson: legible side walls with a corner treatment).
+            if (!S.HasWallCorner)
+            {
+                return;
+            }
+
+            var half = S.WallSide.Width * 0.5f;
+            foreach (var x in new[] { deckRect.xMin - half, deckRect.xMax + half })
+            {
+                Add(S.WallCorner, new Rect(x - S.WallCorner.Width * 0.5f, deckRect.yMax, S.WallCorner.Width, S.WallCorner.Height), false, false, DeckLayer, OrderCorner);
             }
         }
 

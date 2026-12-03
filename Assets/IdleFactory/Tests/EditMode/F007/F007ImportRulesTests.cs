@@ -119,7 +119,7 @@ namespace IdleFactory.Tests.EditMode.F007
             foreach (var look in new[] { F007Look.B, F007Look.C })
             {
                 var r = F007ImportRules.For(look);
-                Assert.That(r.Ppu, Is.EqualTo(128), look.ToString());
+                Assert.That(r.Ppu, Is.EqualTo(look == F007Look.C ? 96 : 128), look.ToString());
                 Assert.That(r.Filter, Is.EqualTo(FilterMode.Bilinear), look.ToString());
                 Assert.That(r.TightMesh, Is.True, look.ToString());
                 Assert.That(r.AndroidFormat, Is.EqualTo(TextureImporterFormat.ASTC_6x6), look.ToString());

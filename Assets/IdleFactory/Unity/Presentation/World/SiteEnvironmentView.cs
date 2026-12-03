@@ -25,8 +25,24 @@ namespace IdleFactory.Unity.Presentation
         private Transform root;
         private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
         private int drawn;
+        private const float SkyOverlap = 0.1f;
         private bool suppressed;
         private bool missingArtLogged;
+        private LitFloorChunks litFloor;
+
+        /// <summary>
+        /// T628 (look C): the lit floor. While set, the deck floor is drawn as chunk renderers of two by two cells that the lamp pool picks the material variant of (<see cref="LitFloorChunks"/>); null draws one tiled run, as
+        /// every other look does.
+        /// </summary>
+        public void UseLitFloor(LitFloorChunks chunks)
+        {
+            litFloor = chunks;
+            dirty = true;
+            Refresh();
+        }
+
+        /// <summary>The lit floor chunks, or null.</summary>
+        public LitFloorChunks LitFloor => litFloor;
 
         /// <summary>The plan the view currently draws, or null before a layout arrived or while the catalog has no site art.</summary>
         public SiteEnvironmentPlan Plan => plan;
@@ -158,6 +174,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             plan = SiteEnvironmentPlan.Build(layout, stage, finishTier, artSet);
+            litFloor?.Clear();
             var elements = plan.Elements;
             var count = 0;
             for (var i = 0; i < elements.Count; i++)
@@ -169,14 +186,30 @@ namespace IdleFactory.Unity.Presentation
                     continue;
                 }
 
+                if (litFloor != null && element.Kind == SiteElementKind.Floor && element.Tiled)
+                {
+                    count = DrawFloorChunks(element, entry, count);
+                    continue;
+                }
+
                 var renderer = Renderer(count++);
+                renderer.sharedMaterial = SpriteMaterialPolicy.Explicit != null ? SpriteMaterialPolicy.Explicit : slotMaterial;
                 renderer.sprite = entry.Sprite;
                 renderer.flipX = element.FlipX;
                 renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
                 renderer.sortingOrder = element.Order;
                 var anchor = element.Anchor;
                 renderer.transform.localPosition = new Vector3(anchor.x, anchor.y, 0f);
-                if (element.Tiled)
+                if (element.Tiled && artSet.StretchesSky && (element.Kind == SiteElementKind.SkyZenith || element.Kind == SiteElementKind.SkyBand))
+                {
+                    // Each sky quad runs SkyOverlap below its rect: the edge texels of a quad blend with the empty atlas padding (a partial alpha over the clear colour, a dark line), so the lower edge of every sky quad lies
+                    // under the quad drawn after it (zenith under band, band under ground and skyline), where it shows nothing (T628 R1b).
+                    renderer.drawMode = SpriteDrawMode.Sliced;
+                    var extended = new Vector2(element.Rect.width, element.Rect.height + SkyOverlap);
+                    renderer.size = extended;
+                    renderer.transform.localPosition = new Vector3(element.Rect.xMin + element.Art.PivotX * extended.x, element.Rect.yMin - SkyOverlap + element.Art.PivotY * extended.y, 0f);
+                }
+                else if (element.Tiled)
                 {
                     renderer.drawMode = SpriteDrawMode.Tiled;
                     renderer.tileMode = SpriteTileMode.Continuous;
@@ -188,10 +221,47 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 renderer.enabled = true;
+                renderer.transform.localScale = Vector3.one;
+                if (litFloor != null && element.Kind == SiteElementKind.SitePatch)
+                {
+                    // The finish-tier patch is part of the deck: it reads the same key, ambient and lamp light as the floor around it (T628 S3), so it sits at deck value and never darker than the lit deck.
+                    litFloor.Add(renderer, element.Rect);
+                }
             }
 
             HideFrom(count);
             drawn = count;
+        }
+
+        // The deck floor as chunk renderers of Span x Span tiles each (the last row and column may be smaller): every chunk is a whole number of tiles, so the chunk edges are tile edges and show no seam.
+        private int DrawFloorChunks(SiteElement element, PresentationSpriteEntry entry, int count)
+        {
+            const int Span = 2;
+            var tileWidth = element.Art.Width;
+            var tileHeight = element.Art.Height;
+            var columns = Mathf.Max(1, Mathf.RoundToInt(element.Rect.width / tileWidth));
+            var rows = Mathf.Max(1, Mathf.RoundToInt(element.Rect.height / tileHeight));
+            for (var row = 0; row < rows; row += Span)
+            {
+                for (var column = 0; column < columns; column += Span)
+                {
+                    var rect = new Rect(element.Rect.xMin + column * tileWidth, element.Rect.yMin + row * tileHeight, Mathf.Min(Span, columns - column) * tileWidth, Mathf.Min(Span, rows - row) * tileHeight);
+                    var renderer = Renderer(count++);
+                    renderer.sprite = entry.Sprite;
+                    renderer.flipX = false;
+                    renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
+                    renderer.sortingOrder = element.Order;
+                    renderer.transform.localPosition = new Vector3(rect.center.x, rect.center.y, 0f);
+                    renderer.drawMode = SpriteDrawMode.Tiled;
+                    renderer.tileMode = SpriteTileMode.Continuous;
+                    renderer.size = rect.size;
+                    renderer.enabled = true;
+                    renderer.transform.localScale = Vector3.one;
+                    litFloor.Add(renderer, rect);
+                }
+            }
+
+            return count;
         }
 
         private void HideFrom(int first)

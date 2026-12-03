@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-fx-dust",
+    "key": "F006-FX-BUILD-DUST",
+    "ppu": 96,
+    "fps": 12,
+    "canvas": [
+        192,
+        112
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-fx-vein-chip",
+    "key": "F006-FX-VEIN-CHIP",
+    "ppu": 96,
+    "fps": 8,
+    "canvas": [
+        192,
+        136
+    ],
+    "pivot": [
+        0.5,
+        0.35294100642204285
+    ]
+}

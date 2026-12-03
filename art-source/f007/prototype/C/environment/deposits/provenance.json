@@ -1,0 +1,236 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md",
+    "version": "C-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29), T628 sections"
+  },
+  "assetId": "f007-c-env-deposits",
+  "briefVersion": "F007-C prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The vein rocks are scattered by fixed tables (no random numbers); S1 to S3 differ by count and height."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-C",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s1_00.png",
+      "sha256": "a3df28b20103ddd7ac49973fa9c9e209c023ec5fbecabbd4be859dc819abc9e4"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s2_00.png",
+      "sha256": "edee877397838b584435f2da47d00d53927fe6251d58a8440ba81a6f91849176"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s3_00.png",
+      "sha256": "19cf26bfa8ff7d541b380e5d1e701eebae55c177403938c7048395d7aa4f2e07"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-c-deposit-s1": [
+        192,
+        136
+      ],
+      "f007-c-deposit-s2": [
+        192,
+        136
+      ],
+      "f007-c-deposit-s3": [
+        192,
+        136
+      ]
+    },
+    "density": "D96 (96 art px per world unit)",
+    "purpose": "the ore vein at rest, three stages",
+    "randomness": "none",
+    "render": {
+      "adaptiveSampling": false,
+      "assets": [
+        "floor",
+        "ground",
+        "site-patch",
+        "kerb-front",
+        "kerb-side",
+        "kerb-back",
+        "wall-back",
+        "wall-side",
+        "buttress",
+        "wall-corner",
+        "conduit",
+        "walkway",
+        "tank",
+        "rail",
+        "drain",
+        "gantry-upright",
+        "gantry-truss",
+        "gantry-lamp",
+        "slot-empty",
+        "slot-occupied",
+        "slot-locked",
+        "deposit-s1",
+        "deposit-s2",
+        "deposit-s3"
+      ],
+      "denoiser": false,
+      "engine": "CYCLES/CPU",
+      "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+      "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+      "lights": {
+        "fill": {
+          "angleDeg": 12.0,
+          "color": [
+            0.7,
+            0.78,
+            1.0
+          ],
+          "energy": 3.6
+        },
+        "key": {
+          "angleDeg": 2.5,
+          "color": [
+            0.93,
+            0.95,
+            0.98
+          ],
+          "energy": 1.25
+        },
+        "rim": {
+          "angleDeg": 4.0,
+          "color": [
+            0.8,
+            0.88,
+            1.0
+          ],
+          "energy": 1.0
+        }
+      },
+      "ppu": 96,
+      "projection": "isometric-2-1",
+      "renderPx": [
+        1152,
+        960
+      ],
+      "renderScript": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "renderScriptSha256": "1e923769c9413f0ada510acdd36cab1c078427fd803c2f565db1c4dd6af98240",
+      "rigFile": "rig-v3.blend",
+      "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+      "rigVersion": "rig-v3",
+      "samples": 96,
+      "seed": 0,
+      "threads": "auto",
+      "viewTransform": "Standard",
+      "world": {
+        "color": [
+          0.48,
+          0.49,
+          0.5,
+          1.0
+        ],
+        "strength": 0.85
+      }
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop the raw render to the canvas of the piece (fixed boxes in pipeline_c_environment.py CROPS, the origin of the render is the origin of the piece)",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
+  "renderPasses": [
+    "beauty"
+  ],
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
+      "F6 and F7 accepted as recorded in C.md section 19",
+      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
+    ],
+    "additionalReviews": [
+      {
+        "commit": "c1a42f59",
+        "date": "2026-12-03",
+        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
+        "role": "World Designer",
+        "verdict": "APPROVE_WITH_CONDITIONS"
+      },
+      {
+        "commit": "f5def896",
+        "date": "2026-12-03",
+        "note": "no conditions",
+        "role": "Software Architect",
+        "verdict": "APPROVE"
+      }
+    ],
+    "commit": "f5def896",
+    "conditions": [
+      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
+      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
+      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
+    "verdict": "APPROVE"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
+      "sha256": "48cef2a8762f9ea0e29898483f3a31987faf322920baf6fc3bac49bc2f54acfe"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
+      "sha256": "4ccd5cb50b1c58d58efab60c049961369b0ebf648a613bed7744f2a4f5bb9072"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "sha256": "1e923769c9413f0ada510acdd36cab1c078427fd803c2f565db1c4dd6af98240"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd.py",
+      "sha256": "5336c2db9b8ea3b81a7aa37b77368914027b82ff096071ac967585ebbebcac53"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6",
+    "windows": "BC7"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "version": "t628-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

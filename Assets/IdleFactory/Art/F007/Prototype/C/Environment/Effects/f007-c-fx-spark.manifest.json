@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-fx-spark",
+    "key": "F006-FX-SPARK",
+    "ppu": 96,
+    "fps": 8,
+    "canvas": [
+        80,
+        64
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

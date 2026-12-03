@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using IdleFactory.Run.Application;
+using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -44,12 +45,22 @@ namespace IdleFactory.Unity.Presentation
         private string layeredKey;
         private bool layeredOn;
         private bool layeredProblemLogged;
+        private readonly int slotIndex;
+        private MeshMachineWorld meshWorld;
+        private MeshMachineView meshView;
+        private string meshKey;
+        private bool meshOn;
+        private bool meshProblemLogged;
+        private Vector2 platePosition;
+        private float yFrontRow;
+        private int sortKey;
 
         /// <summary>The tint of an occupied or locked location while the build card is open (C-44): about half brightness.</summary>
         public static readonly Color MutedTint = new Color(0.5f, 0.5f, 0.5f, 1f);
 
         public SlotRenderers(Transform parent, int index, int overlayLayerId)
         {
+            slotIndex = index;
             var slotObject = new GameObject("Slot " + (index + 1));
             slotObject.transform.SetParent(parent, false);
             root = slotObject.transform;
@@ -81,6 +92,43 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The layered machine view of this slot while the look draws the machine from layers (T623), or null.</summary>
         public LayeredMachineView LayeredView => layeredOn ? layered : null;
 
+        /// <summary>The mesh machine view of this slot while the look draws the machine as a mesh (T628), or null.</summary>
+        public MeshMachineView MeshView => meshOn ? meshView : null;
+
+        /// <summary>
+        /// T628 (look C): the mesh machines of the active look, or null for a look that draws sprites. The plate moves under the meshes (on the links layer, in row order) and the overlays take their
+        /// orders from the profile's sort-order table; the next <see cref="Show"/> draws a bound machine key as a mesh.
+        /// </summary>
+        public void UseMeshes(MeshMachineWorld world)
+        {
+            if (!ReferenceEquals(meshWorld, null) && !ReferenceEquals(meshWorld, world))
+            {
+                meshWorld.ClearSlotLamp(slotIndex);
+            }
+
+            meshWorld = world;
+            meshKey = null;
+            meshProblemLogged = false;
+            DeactivateMesh();
+            if (meshView != null)
+            {
+                meshView.Clear();
+            }
+
+            ApplyOrders();
+        }
+
+        /// <summary>The plate centre and the world y of the front row, which the depth of a mesh follows (S3).</summary>
+        public void SetMeshPlacement(Vector2 plateCentre, float frontRowY)
+        {
+            platePosition = plateCentre;
+            yFrontRow = frontRowY;
+            if (meshOn)
+            {
+                meshView.Place(platePosition, yFrontRow, sortKey);
+            }
+        }
+
         /// <summary>
         /// T623 (look B): the layered machines of the active look, or null for a look that draws every machine as one sprite. The next <see cref="Show"/> draws a bound key with the layers.
         /// </summary>
@@ -102,7 +150,7 @@ namespace IdleFactory.Unity.Presentation
                     count += renderer.enabled ? 1 : 0;
                 }
 
-                return count + (layeredOn ? layered.ActiveRendererCount : 0);
+                return count + (layeredOn ? layered.ActiveRendererCount : 0) + (meshOn ? 1 : 0);
             }
         }
 
@@ -127,6 +175,30 @@ namespace IdleFactory.Unity.Presentation
         {
             // The slot root sits on the footprint pivot; canvas layers and overlay anchors are relative to it.
             root.localPosition = new Vector3(pivot.x, pivot.y, 0f);
+            sortKey = row;
+            ApplyOrders();
+        }
+
+        // The sorting orders of the slot: the shipped constants plus the row, or, while the look draws meshes, the profile's sort-order table (category-major, row-minor, FR-010).
+        private void ApplyOrders()
+        {
+            var row = sortKey;
+            if (meshWorld != null)
+            {
+                var table = meshWorld.Sorts;
+                // The plate lies on the links layer: above the floor, below every blob and mesh of the Default layer.
+                bodyGroup.sortingLayerID = SortingLayer.NameToID(DepotLinkView.LinksSortingLayer);
+                bodyGroup.sortingOrder = row;
+                frame.sortingOrder = table.FrameOrder(row);
+                label.sortingOrder = table.MarkerOrder(row);
+                boosted.sortingOrder = table.MarkerOrder(row) + 1;
+                overdrive.sortingOrder = table.MarkerOrder(row) + 2;
+                badge.sortingOrder = table.MarkerOrder(row) + 3;
+                upgrade.sortingOrder = table.IndicatorOrder(row);
+                return;
+            }
+
+            bodyGroup.sortingLayerID = SortingLayer.NameToID("Default");
             bodyGroup.sortingOrder = row;
             frame.sortingOrder = SlotGridView.FrameOrder + row;
             label.sortingOrder = SlotGridView.OverlayOrder + row * 4;
@@ -155,6 +227,7 @@ namespace IdleFactory.Unity.Presentation
             machine.color = ghost && machineEntry != null ? new Color(1f, 1f, 1f, SlotGridView.PreviewAlpha) : body;
             machineCanvas = IsCanvas(machineEntry, machine);
             ShowLayered(catalog, ghost ? null : visual.MachineKey, running, hasRow ? cueRow.State : MachineVisualState.Inactive, body);
+            ShowMesh(ghost ? null : visual.MachineKey, hasRow ? cueRow.State : MachineVisualState.Inactive, visual.Selected);
             accentEntry = running ? Apply(accent, catalog, StateCueSet.AccentKeyFor(visual.MachineKey)) : Apply(accent, catalog, null);
             accentCanvas = IsCanvas(accentEntry, accent);
             animated = running;
@@ -202,6 +275,7 @@ namespace IdleFactory.Unity.Presentation
             machineEntry = accentEntry = null;
             animated = false;
             DeactivateLayered();
+            DeactivateMesh();
         }
 
         public void Advance(long milliseconds, bool frozen)
@@ -210,6 +284,12 @@ namespace IdleFactory.Unity.Presentation
             {
                 // A machine that is not running holds frame 0 on every layer (T618 finding 2, T623 carry-over 1): animated is the running state of the cue row of the read model.
                 layered.Advance(milliseconds, frozen, animated);
+            }
+
+            if (meshOn)
+            {
+                // T628 carry-over a: the running flag of the read model (the cue row of this slot) reaches the mesh. A machine that is not running holds its still pose, like every other look.
+                meshView.Advance(milliseconds, frozen, animated);
             }
 
             if (!animated)
@@ -286,6 +366,66 @@ namespace IdleFactory.Unity.Presentation
             {
                 layered.Advance(0L, true, false);
             }
+        }
+
+        private void ShowMesh(string key, MachineVisualState state, bool selected)
+        {
+            if (meshWorld == null || key == null)
+            {
+                DeactivateMesh();
+                return;
+            }
+
+            var prefab = meshWorld.PrefabFor(key);
+            if (prefab == null)
+            {
+                // Fail closed (look-profile rule 3): a machine key that the profile binds no mesh for draws nothing, never another machine's mesh or a sprite of another look.
+                DeactivateMesh();
+                machine.enabled = false;
+                return;
+            }
+
+            if (meshView == null)
+            {
+                var host = new GameObject("Mesh");
+                host.transform.SetParent(root, false);
+                meshView = host.AddComponent<MeshMachineView>();
+            }
+
+            if (!meshView.IsConfigured || !string.Equals(meshKey, key, StringComparison.Ordinal))
+            {
+                meshKey = key;
+                if (!meshView.Configure(prefab, meshWorld.Sorts, meshWorld.Depth, null, meshWorld.SpecFor(key)))
+                {
+                    if (!meshProblemLogged)
+                    {
+                        meshProblemLogged = true;
+                        Debug.LogError(meshView.Problem);
+                    }
+
+                    DeactivateMesh();
+                    return;
+                }
+
+                meshView.SetSpriteMaterial(meshWorld.SpriteMaterial);
+            }
+
+            meshView.SetVisible(true);
+            meshOn = true;
+            machine.enabled = false;
+            meshView.Place(platePosition, yFrontRow, sortKey);
+            meshWorld.SetSlotLamp(slotIndex, meshView, MachineLampLevel.For(state), selected, sortKey, platePosition);
+        }
+
+        private void DeactivateMesh()
+        {
+            meshOn = false;
+            if (meshView != null && meshView.IsConfigured)
+            {
+                meshView.SetVisible(false);
+            }
+
+            meshWorld?.ClearSlotLamp(slotIndex);
         }
 
         private void DeactivateLayered()

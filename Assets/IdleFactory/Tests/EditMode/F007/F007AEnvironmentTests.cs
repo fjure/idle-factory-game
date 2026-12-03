@@ -300,7 +300,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(profile.UsesSiteEnvironment, Is.True, "the F007-A asset is pinned to own the site");
             Assert.That(profile.EnvironmentFamily, Is.EqualTo(LookProfile.SiteEnvironmentFamily));
             Assert.That(profile.FirstProblem(), Is.Null);
-            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset" })
+            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<LookProfile>(path);
                 Assert.That(other, Is.Not.Null, path);

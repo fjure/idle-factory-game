@@ -44,7 +44,16 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Every art of the set, in a stable order (the catalog keys the profile of the look must carry).</summary>
         public IReadOnlyList<SiteArt> AllArt { get; }
 
+        /// <summary>
+        /// True when the sky pieces (zenith block, sky band) are horizontally uniform art that the view draws as ONE stretched sprite instead of a tiled run (C). A tiled run samples the edge texel of every tile with the
+        /// neighbouring atlas texel at each join, which draws a thin dark line along every tile join (T628 R1); one quad has no inner join.
+        /// </summary>
+        public bool StretchesSky { get; private set; }
+
         public bool HasContainers => present[(int)SiteElementKind.Containers];
+
+        /// <summary>True when the set draws a corner pilaster (look C, T628).</summary>
+        public bool HasWallCorner => present[(int)SiteElementKind.WallCorner];
 
         public SiteArt SkyZenith => byKind[(int)SiteElementKind.SkyZenith];
         public SiteArt SkyBand => byKind[(int)SiteElementKind.SkyBand];
@@ -67,6 +76,7 @@ namespace IdleFactory.Unity.Presentation
         public SiteArt GantryUpright => byKind[(int)SiteElementKind.GantryUpright];
         public SiteArt GantryTruss => byKind[(int)SiteElementKind.GantryTruss];
         public SiteArt GantryLamp => byKind[(int)SiteElementKind.GantryLamp];
+        public SiteArt WallCorner => byKind[(int)SiteElementKind.WallCorner];
 
         /// <summary>The cosmetic infrastructure elements of the set: each has a purpose line and answers "no" to the trace test.</summary>
         public IEnumerable<SiteArt> Infrastructure
@@ -105,6 +115,9 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The B set (T623): the Blender renders at 128 per unit, canvases and pivots of <c>art-source/f007/prototype/B/environment/&lt;family&gt;/manifest.json</c>.</summary>
         public static readonly SiteArtSet B = BuildB();
 
+        /// <summary>The C set (T628): the Blender renders at 96 per unit, canvases and pivots of <c>art-source/f007/prototype/C/environment/&lt;family&gt;/manifest.json</c>.</summary>
+        public static readonly SiteArtSet C = BuildC();
+
         /// <summary>The set of a site environment family, or null when the family draws no site (the F006 deck).</summary>
         public static SiteArtSet ForFamily(string environmentFamily)
         {
@@ -113,13 +126,23 @@ namespace IdleFactory.Unity.Presentation
                 return A;
             }
 
-            return string.Equals(environmentFamily, B.EnvironmentFamily, StringComparison.Ordinal) ? B : null;
+            if (string.Equals(environmentFamily, B.EnvironmentFamily, StringComparison.Ordinal))
+            {
+                return B;
+            }
+
+            return string.Equals(environmentFamily, C.EnvironmentFamily, StringComparison.Ordinal) ? C : null;
         }
 
         private const int BPpu = 128;
 
         private static SiteArt Art(SiteElementKind kind, string key, int w, int h, float px, float py, string purpose = null, string trace = null) =>
             new SiteArt(kind, key, w, h, px, py, purpose, trace, BPpu);
+
+        private const int CPpu = 96;
+
+        private static SiteArt ArtC(SiteElementKind kind, string key, int w, int h, float px, float py, string purpose = null, string trace = null) =>
+            new SiteArt(kind, key, w, h, px, py, purpose, trace, CPpu);
 
         private static SiteArtSet BuildB()
         {
@@ -149,6 +172,36 @@ namespace IdleFactory.Unity.Presentation
                     "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)", "No: a lamp is not a run"),
             };
             return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyB, BPpu, true, arts);
+        }
+        private static SiteArtSet BuildC()
+        {
+            var arts = new[]
+            {
+                ArtC(SiteElementKind.SkyZenith, "F007-C-ENV-SKY-ZENITH", 128, 128, 0.5f, 0.5f),
+                ArtC(SiteElementKind.SkyBand, "F007-C-ENV-SKY-BAND", 128, 378, 0.5f, 0f),
+                ArtC(SiteElementKind.Silhouette, "F007-C-ENV-SILHOUETTE", 372, 96, 0.5f, 0f),
+                ArtC(SiteElementKind.Ground, "F007-C-ENV-GROUND", 280, 216, 0.5f, 0.5f),
+                ArtC(SiteElementKind.Floor, "F007-C-ENV-FLOOR", 280, 216, 0.5f, 0.5f),
+                ArtC(SiteElementKind.SitePatch, "F007-C-ENV-SITE-PATCH-T1", 280, 216, 0.5f, 0.5f),
+                ArtC(SiteElementKind.KerbFront, "F007-C-ENV-KERB-FRONT", 280, 30, 0.5f, 1f,
+                    "Marks the edge of the working deck and holds the plating; the guard rail posts stand on it", "No: runs along the boundary only"),
+                ArtC(SiteElementKind.KerbSide, "F007-C-ENV-KERB-SIDE", 12, 216, 0.5f, 0.5f, "Marks the side edge of the working deck", "No: runs along the boundary only"),
+                ArtC(SiteElementKind.KerbBack, "F007-C-ENV-KERB-BACK", 280, 12, 0.5f, 0f, "Marks the back edge of the deck while no wall stands", "No: runs along the boundary only"),
+                ArtC(SiteElementKind.WallBack, "F007-C-ENV-WALL-BACK", 280, 132, 0.5f, 0f, "The yard wall that bounds the site", "No: boundary, ends at the corners"),
+                ArtC(SiteElementKind.WallSide, "F007-C-ENV-WALL-SIDE", 48, 276, 0.5f, 0.344203f, "The yard wall on a side of the site", "No: boundary, ends at the corners"),
+                ArtC(SiteElementKind.Buttress, "F007-C-ENV-BUTTRESS", 48, 150, 0.5f, 0f, "Braces the yard wall (a pilaster that rises above the coping)", "No: part of the wall"),
+                ArtC(SiteElementKind.WallCorner, "F007-C-ENV-WALL-CORNER", 60, 170, 0.5f, 0f, "Closes the yard enclosure at the corner where the back wall meets a side wall (a corner pilaster)", "No: part of the wall"),
+                ArtC(SiteElementKind.Conduit, "F007-C-ENV-CONDUIT", 280, 42, 0.5f, 0.5f, "Carries site utilities along the yard wall", "No: wall-mounted, never meets two machines"),
+                ArtC(SiteElementKind.Walkway, "F007-C-ENV-WALKWAY", 280, 42, 0.5f, 0.5f, "Gives the crew access along the yard wall", "No: mounted on the wall"),
+                ArtC(SiteElementKind.Tank, "F007-C-ENV-TANK", 168, 224, 0.5f, 0f, "Stores process water for the whole site", "No: stands on ground at the boundary, ends at ground"),
+                ArtC(SiteElementKind.Rail, "F007-C-ENV-RAIL", 280, 27, 0.5f, 0.5f, "Keeps the crew off the deck edge", "No: posts on the deck rim, boundary only"),
+                ArtC(SiteElementKind.Drain, "F007-C-ENV-DRAIN", 280, 28, 0.5f, 0.5f, "Takes rain and wash-down water off the deck", "No: in the ground along the boundary, ends at a grate"),
+                ArtC(SiteElementKind.GantryUpright, "F007-C-ENV-GANTRY-UPRIGHT", 60, 366, 0.5f, 0f, "Carries the overhead frame above the yard", "No: frame structure on the boundary ground"),
+                ArtC(SiteElementKind.GantryTruss, "F007-C-ENV-GANTRY-TRUSS", 280, 60, 0.5f, 0.5f, "Spans between the uprights", "No: frame structure, no run touches a machine"),
+                ArtC(SiteElementKind.GantryLamp, "F007-C-ENV-GANTRY-LAMP", 36, 41, 0.5f, 1f,
+                    "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)", "No: a lamp is not a run"),
+            };
+            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true };
         }
     }
 }

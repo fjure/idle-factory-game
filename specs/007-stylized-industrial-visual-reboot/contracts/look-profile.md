@@ -55,7 +55,7 @@ A look profile selects which art set, environment, indicator family, layout pitc
 | Indicators | Indicator glyphs for the five non-running states (every `MachineVisualState` except Running), plus the upgrade-available glyph: six sprites (corrected 2026-11-28, T611 QA) |
 | Selection | The selection frame and the build preview (ghost) |
 | Effects | The completion effect, plus one process effect per machine type |
-| Mesh data (C only: a profile with a `meshSet`) | `meshSet` (the machine prefabs), `worldRendererAsset` (the dev-only Universal pipeline asset when `worldRenderer` is `Universal`; N1), `sortOrders` (the per-profile sort-order table, F2) and `meshDepth` (the S3 depth data). A profile with a mesh set and no valid table or depth data fails `FirstProblem`; a missing pipeline asset is `lookprofile.renderer.missing`. The table's marker, effect and frame orders are defined but consumed only by the state indicator so far (T627 wires the rest). |
+| Mesh data (C only: a profile with a `meshSet`) | `meshSet` (the machine prefabs), `worldRendererAsset` (the dev-only Universal pipeline asset when `worldRenderer` is `Universal`; N1), `sortOrders` (the per-profile sort-order table, F2) and `meshDepth` (the S3 depth data). A profile with a mesh set and no valid table or depth data fails `FirstProblem`; a missing pipeline asset is `lookprofile.renderer.missing`. The table's marker, effect, frame and indicator orders are consumed by the real world views (T628). |
 
 ## T619 notes (2026-12-02)
 
@@ -68,6 +68,14 @@ A look profile selects which art set, environment, indicator family, layout pitc
 - **Site environment, second family.** `environmentFamily` `f007-b-site` is the B site; `ownsSiteEnvironment` must be true exactly when the family is a site family (`f007-a-site` or `f007-b-site`), otherwise `FirstProblem` fails the profile closed. `SiteArtSet` (A at 48 PPU, B at 128 PPU) is data only; `SiteEnvironmentPlan` and `SiteEnvironmentView` are shared.
 - **Layered machines.** A profile may carry `layeredMachines` (`LayeredMachineSet`): one `LayeredMachineLayout` per catalog key the world asks for (machine body keys and the depot keys per stage and fill) and the two blend materials. A bound key is drawn from its layers; every other key, and every other look, draws the plain sprite. A bound key whose layer is missing draws nothing (rule 3), never a plain body. The materials are referenced only by the prototype B profile, so the release closure is unchanged.
 - **Pitch.** F007-B: 72 x 48 art px, `depthSelectsOverlap`.
+
+## T628 notes (2026-12-03)
+
+- **Site environment, third family.** `environmentFamily` `f007-c-site` is the C site (`SiteArtSet.C`, 96 PPU, plus the wall corner); `ownsSiteEnvironment` must still equal `IsSiteFamily(family)`. A look that owns its site and names no art set throws in `LookProfileWorldViews.Apply`.
+- **One store for the mesh set.** `meshSet` is derived from `meshMachines`; the legacy array is used only when there are no bindings. `DrawsMeshes` is true for either. The profile also carries the explicit sprite material and the two floor materials of the lit floor (`spriteMaterial`, `floorKeyMaterial`, `floorLampMaterial`).
+- **Renderer seam.** `LookProfileWorldViews.Apply(profile, catalog)` asks `LookRendererHook.TryApply` before it builds the mesh world. The DevTools assembly registers the applier (`DevRenderPipelineSwitch`); a build without it logs `lookprofile.renderer.unavailable` and draws no meshes (no fallback between profiles, rule 3).
+- **Sort-order table consumers.** The marker, effect, frame and indicator orders of the table are now consumed by the real views (they were defined but unused after T626).
+- **Pitch.** F007-C: 70 x 54 F006 art px, equal to the F006 pitch.
 
 ## Tests that own this contract
 
