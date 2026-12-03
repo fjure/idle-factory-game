@@ -282,6 +282,18 @@ namespace IdleFactory.Unity.Presentation
             depthSelectsOverlap = true,
         };
 
+        /// <summary>
+        /// T623: the proposed pitch of look F007-B, 72 x 48 F006 art px (3.0 x 2.0 world units, 384 x 256 px at 128 PPU, whole pixels): the deck tile is one cell. It is 89 % of the F006 row pitch,
+        /// so a machine overlaps the row behind it and depth decides the tap (rule 7, <c>depthSelectsOverlap</c>). Defined once; the editor build of the B profile and the tests read it.
+        /// </summary>
+        public static LayoutPitchSettings F007B() => new LayoutPitchSettings
+        {
+            pitchWorld = new Vector2(72f / SlotGridLayout.Density, 48f / SlotGridLayout.Density),
+            groupRule = string.Empty,
+            minHitPoints = LayoutPitch.HitPointsFloor,
+            depthSelectsOverlap = true,
+        };
+
         /// <summary>The immutable value: a pitch that was never set (zero values) reads as F006.</summary>
         public LayoutPitch ToPitch() => new LayoutPitch(pitchWorld, groupRule, minHitPoints, depthSelectsOverlap).OrDefault;
     }

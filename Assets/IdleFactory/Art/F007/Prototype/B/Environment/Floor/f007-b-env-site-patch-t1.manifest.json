@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-env-site-patch-t1",
+    "key": "F007-B-ENV-SITE-PATCH-T1",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        384,
+        256
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

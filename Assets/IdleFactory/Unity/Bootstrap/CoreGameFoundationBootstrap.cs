@@ -652,6 +652,9 @@ namespace IdleFactory.Unity.Bootstrap
                 deckView = deckObject.AddComponent<FactoryDeckView>();
                 // T619: a look that owns its site (F007-A) draws the floor, boundary and background through the site view; the F006 deck keeps only the milestone feedback.
                 var ownsSite = lookResolver != null && lookResolver.Active != null && lookResolver.Active.UsesSiteEnvironment;
+                // T623: a look that draws layered machines (F007-B) hands them to the slot grid and the depot before the first render, like the site art below.
+                var activeProfile = lookResolver != null ? lookResolver.Active : null;
+                grid.UseLayeredMachines(activeProfile?.LayeredMachines);
                 deckView.UseSiteEnvironment(ownsSite);
                 deckView.Configure(worldCatalog, worldCompositionApplied ? worldComposition : null);
                 deckView.Bind(grid);
@@ -667,6 +670,7 @@ namespace IdleFactory.Unity.Bootstrap
                 linkObject.transform.SetParent(transform, false);
                 depotLinkView = linkObject.AddComponent<DepotLinkView>();
                 depotLinkView.UseDepotOnly(ownsSite);
+                depotLinkView.UseLayeredMachines(activeProfile?.LayeredMachines);
                 depotLinkView.Configure(worldCatalog);
                 depotLinkView.Bind(grid);
                 depotLinkModel = new DepotLinkModel();
@@ -686,7 +690,7 @@ namespace IdleFactory.Unity.Bootstrap
                 siteView = siteObject.AddComponent<SiteEnvironmentView>();
                 if (ownsSite)
                 {
-                    siteView.Configure(worldCatalog);
+                    siteView.Configure(worldCatalog, activeProfile.SiteArt);
                     siteView.Bind(grid);
                 }
 

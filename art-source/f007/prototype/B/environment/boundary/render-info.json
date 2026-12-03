@@ -1,0 +1,215 @@
+{
+  "note": "the 1536 x 1280 renders are not committed: they reproduce from env_render.py with the command in this file's parameters",
+  "outputs": [
+    {
+      "file": "floor.png",
+      "sha256": "ee3ad025151b57c29c14da82b811b3760207d73a7a525d5277f6781bd274755d"
+    },
+    {
+      "file": "ground.png",
+      "sha256": "cf5c503e7bdce2994510da404f0680f68869c132144933ad5087f5c24f4384a6"
+    },
+    {
+      "file": "site-patch.png",
+      "sha256": "46b3c17cbb6fab903399b3237b95ce36df32dd2c8f4026a2ea8ac824319a148a"
+    },
+    {
+      "file": "kerb-front.png",
+      "sha256": "9d00c8f6ea869fe9526f04d27d8899830e9055f1dafa4693c0f58f58062564cc"
+    },
+    {
+      "file": "kerb-side.png",
+      "sha256": "e2f4862b6035ade5850eec607fac14d0e75e817af456332e702db5cd29ad613d"
+    },
+    {
+      "file": "kerb-back.png",
+      "sha256": "c1979dec28739ce552117882e0a1b2ed049b9c05430464fb6c6d628e3bf2905d"
+    },
+    {
+      "file": "wall-back.png",
+      "sha256": "437d4ea35a9147be28771b2466c2f84cbd511a3e25a942208ff06da34be7b3ae"
+    },
+    {
+      "file": "wall-side.png",
+      "sha256": "3e0d790de929ab5747238680c5de05f78faddf618223a61e48634c1f78a764c1"
+    },
+    {
+      "file": "buttress.png",
+      "sha256": "a4da306b9dbb5fc0569e7024bb6bf1e88a88c3cac5ba070347a85a901c342300"
+    },
+    {
+      "file": "conduit.png",
+      "sha256": "a7e1aa71d402507d6cf0e72de5124ed77ff128f6ced54b6f730e2d39daf9a538"
+    },
+    {
+      "file": "walkway.png",
+      "sha256": "183e79e43bd1283d40a873e4c32bb462d6463f296be428ec29f3f9af3d5a936a"
+    },
+    {
+      "file": "tank.png",
+      "sha256": "b8f56b18cca9b90cc704c4d77448071f85ed451ef8fea3306d53a4b35dc8df9e"
+    },
+    {
+      "file": "rail.png",
+      "sha256": "83d5017436a7b2793a68580164db411ce6c27ae90833e18623a0cd12957ae773"
+    },
+    {
+      "file": "drain.png",
+      "sha256": "a9108e4467340d23668d187d450cfd690768ad787241ae8ca33792903b3764b5"
+    },
+    {
+      "file": "gantry-upright.png",
+      "sha256": "a47151e35316f9e85447d7592e207bf3b22bda692d4d5f4f791ab147ae091a42"
+    },
+    {
+      "file": "gantry-truss.png",
+      "sha256": "35d884307a09f4f9c0bf57eeead33cfa5fbd138979c07a1d4e06979a601042c9"
+    },
+    {
+      "file": "gantry-lamp.png",
+      "sha256": "a3ac009102aa502d64201def8513078ef7cc879e127762744202ca9390cc0c42"
+    },
+    {
+      "file": "slot-empty.png",
+      "sha256": "9cd71456d4546cf6b31fd3fecc00cd91de4d6fe3996fdfdcadb99fc45b65d85f"
+    },
+    {
+      "file": "slot-occupied.png",
+      "sha256": "00970214f661dd58deea14432bc33f1c98df960883d8677193400cc085886b9f"
+    },
+    {
+      "file": "slot-locked.png",
+      "sha256": "ce8e43b855df1c0767ed54766b495f96c400c197e5c1c435667ff6c82bf622ae"
+    },
+    {
+      "file": "deposit-s1.png",
+      "sha256": "0fa6a157d047cf68887769f3899d5c580ad83aca95f439aecc4a7815e1df86f0"
+    },
+    {
+      "file": "deposit-s2.png",
+      "sha256": "2a759122010ca5d973446a54b407583b122fe74d4f3207b3b06861536774646d"
+    },
+    {
+      "file": "deposit-s3.png",
+      "sha256": "8b7e0b3e6aa17c662a90226c3533b70057a6a6eba9022681d032be802c8f72b4"
+    }
+  ],
+  "parameters": {
+    "adaptiveSampling": false,
+    "assets": [
+      "floor",
+      "ground",
+      "site-patch",
+      "kerb-front",
+      "kerb-side",
+      "kerb-back",
+      "wall-back",
+      "wall-side",
+      "buttress",
+      "conduit",
+      "walkway",
+      "tank",
+      "rail",
+      "drain",
+      "gantry-upright",
+      "gantry-truss",
+      "gantry-lamp",
+      "slot-empty",
+      "slot-occupied",
+      "slot-locked",
+      "deposit-s1",
+      "deposit-s2",
+      "deposit-s3"
+    ],
+    "denoiser": false,
+    "engine": "CYCLES/CPU",
+    "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+    "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+    "lights": {
+      "fill": {
+        "angleDeg": 12.0,
+        "color": [
+          0.7,
+          0.78,
+          1.0
+        ],
+        "energy": 3.6
+      },
+      "key": {
+        "angleDeg": 2.5,
+        "color": [
+          0.93,
+          0.95,
+          0.98
+        ],
+        "energy": 1.25
+      },
+      "rim": {
+        "angleDeg": 4.0,
+        "color": [
+          0.8,
+          0.88,
+          1.0
+        ],
+        "energy": 1.0
+      }
+    },
+    "parts": {
+      "buttress": 6,
+      "conduit": 16,
+      "deposit-s1": 9,
+      "deposit-s2": 11,
+      "deposit-s3": 12,
+      "drain": 64,
+      "floor": 181,
+      "gantry-lamp": 4,
+      "gantry-truss": 74,
+      "gantry-upright": 9,
+      "ground": 1,
+      "kerb-back": 6,
+      "kerb-front": 20,
+      "kerb-side": 6,
+      "rail": 14,
+      "site-patch": 28,
+      "slot-empty": 6,
+      "slot-locked": 8,
+      "slot-occupied": 5,
+      "tank": 19,
+      "walkway": 73,
+      "wall-back": 52,
+      "wall-side": 3
+    },
+    "ppu": 128.0,
+    "projection": "isometric-2-1",
+    "renderPx": [
+      1536,
+      1280
+    ],
+    "renderScript": "art-source/f007/prototype/B/environment/env_render.py",
+    "renderScriptSha256": "3f5bbf7844b66c860e5f67925dddad698c0fa58a23c1bfbb7201f8a116c2d2cd",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "samples": 96,
+    "seed": 0,
+    "threads": "auto",
+    "viewTransform": "Standard",
+    "world": {
+      "color": [
+        0.48,
+        0.49,
+        0.5,
+        1.0
+      ],
+      "strength": 0.85
+    }
+  },
+  "renderSeconds": 265.697,
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

@@ -37,6 +37,7 @@ namespace IdleFactory.Unity.Presentation
         private int overlayFrame = -1;
         private int sortingLayerId;
         private int sortingOrder;
+        private float emissiveLevel = 1f;
 
         /// <summary>The coded problem of the last <see cref="Configure"/>, or empty when it drew.</summary>
         public string Problem { get; private set; } = "The layered machine view has not been configured.";
@@ -52,6 +53,53 @@ namespace IdleFactory.Unity.Presentation
         public SpriteRenderer EmissiveRenderer => emissiveRenderer;
 
         public SpriteRenderer ShadowRenderer => shadowRenderer;
+
+        /// <summary>The level of the additive emissive layer, 0 (lamps dark) to 1 (lamps lit), as <see cref="SetEmissiveLevel"/> last set it.</summary>
+        public float EmissiveLevel => emissiveLevel;
+
+        /// <summary>
+        /// T623: the lamp level of the emissive layer, set by the world from the machine state: 1 (lit) while the machine runs and 0 (dark) in every other state. The view accepts any level in between; the world does not use one today. It scales the additive contribution, so
+        /// 0 draws no light. Allocation-free; a level that did not change does nothing.
+        /// </summary>
+        public void SetEmissiveLevel(float level)
+        {
+            level = Mathf.Clamp01(level);
+            if (Mathf.Approximately(level, emissiveLevel))
+            {
+                return;
+            }
+
+            emissiveLevel = level;
+            ApplyEmissiveLevel();
+        }
+
+        /// <summary>The number of layer renderers that draw now (base, overlay, emissive, shadow).</summary>
+        public int ActiveRendererCount => Count(shadowRenderer) + Count(baseRenderer) + Count(overlayRenderer) + Count(emissiveRenderer);
+
+        private static int Count(SpriteRenderer renderer) => renderer != null && renderer.enabled ? 1 : 0;
+
+        /// <summary>The tint of the body layers (base and overlay): white normally, the muted tint while the build card is open (C-44). The blend layers keep their own colours.</summary>
+        public void SetBodyTint(Color tint)
+        {
+            if (baseRenderer != null)
+            {
+                baseRenderer.color = tint;
+            }
+
+            if (overlayRenderer != null)
+            {
+                overlayRenderer.color = tint;
+            }
+        }
+
+        private void ApplyEmissiveLevel()
+        {
+            if (emissiveRenderer != null)
+            {
+                emissiveRenderer.color = new Color(1f, 1f, 1f, emissiveLevel);
+                emissiveRenderer.enabled = emissiveLevel > 0f && emissiveRenderer.sprite != null;
+            }
+        }
 
         /// <summary>The frame the base layer shows now (always 0 for a still base), or -1 before the first <see cref="Advance"/>.</summary>
         public int BaseFrame => baseFrame;
@@ -153,7 +201,7 @@ namespace IdleFactory.Unity.Presentation
                 emissiveRenderer = EnsureRenderer(emissiveRenderer, "Emissive", additiveMaterial);
                 emissiveRenderer.sprite = sprite;
                 emissiveRenderer.transform.localPosition = new Vector3(local.x, local.y, 0f);
-                emissiveRenderer.enabled = true;
+                ApplyEmissiveLevel();
             }
 
             if (layout.HasShadow)

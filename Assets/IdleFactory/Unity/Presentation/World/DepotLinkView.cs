@@ -48,6 +48,9 @@ namespace IdleFactory.Unity.Presentation
         private bool pitchUnsupported;
         private bool pitchReported;
         private bool depotOnly;
+        private LayeredMachineSet layeredMachines;
+        private LayeredMachineView layeredDepot;
+        private string layeredDepotKey;
 
         private Grid grid;
         private Tilemap tilemap;
@@ -97,6 +100,24 @@ namespace IdleFactory.Unity.Presentation
                 SetLayout(current);
             }
         }
+
+        /// <summary>
+        /// T623 (look B): the layered machines of the active look. A depot key that has a binding is drawn from its layers (body, fill still, emissive, shadow) at the depot anchor; every
+        /// other look draws the plain depot sprite as before.
+        /// </summary>
+        public void UseLayeredMachines(LayeredMachineSet set)
+        {
+            layeredMachines = set;
+            shownDepotKey = null;
+            layeredDepotKey = null;
+            if (layeredDepot != null)
+            {
+                layeredDepot.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>The layered view that draws the depot now, or null.</summary>
+        public LayeredMachineView LayeredDepot => layeredDepot != null && layeredDepot.gameObject.activeSelf ? layeredDepot : null;
 
         public int Stage => stage;
         public Grid Grid => grid;
@@ -353,6 +374,18 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
+            if (layeredMachines != null && layeredMachines.TryGet(key, out var layeredLayout))
+            {
+                PresentLayeredDepot(key, layeredLayout);
+                shownDepotKey = key;
+                return;
+            }
+
+            if (layeredDepot != null)
+            {
+                layeredDepot.gameObject.SetActive(false);
+            }
+
             if (!sprites.TryGetEntry(key, out var entry) || entry.Sprite == null)
             {
                 depotRenderer.enabled = false;
@@ -364,6 +397,33 @@ namespace IdleFactory.Unity.Presentation
             depotRenderer.transform.localPosition = new Vector3(layout.DepotAnchor.x, layout.DepotAnchor.y, 0f);
             depotRenderer.enabled = true;
             shownDepotKey = key;
+        }
+
+        /// <summary>Draws the depot from its layers at the depot anchor. The depot keeps its lamps lit at every fill state: that is a look-B choice (the depot is the one fixed light source of the site), not a rule of the layered view or of any other look.</summary>
+        private void PresentLayeredDepot(string key, LayeredMachineLayout layoutOfKey)
+        {
+            depotRenderer.enabled = false;
+            if (layeredDepot == null)
+            {
+                var child = new GameObject("Depot Layered");
+                child.transform.SetParent(transform, false);
+                layeredDepot = child.AddComponent<LayeredMachineView>();
+            }
+
+            layeredDepot.gameObject.SetActive(true);
+            layeredDepot.transform.localPosition = new Vector3(layout.DepotAnchor.x, layout.DepotAnchor.y, 0f);
+            if (!layeredDepot.IsConfigured || !string.Equals(layeredDepotKey, key, StringComparison.Ordinal))
+            {
+                layeredDepotKey = key;
+                layeredDepot.Configure(sprites, layoutOfKey, layeredMachines.AdditiveMaterial, layeredMachines.MultiplyMaterial);
+                layeredDepot.SetSorting(SortingLayer.NameToID(LinksSortingLayer), DepotOrder);
+                layeredDepot.SetEmissiveLevel(1f);
+            }
+
+            if (!layeredDepot.IsConfigured)
+            {
+                Debug.LogError(layeredDepot.Problem);
+            }
         }
 
         // ------------------------------------------------------------------------------------------------------------------------------

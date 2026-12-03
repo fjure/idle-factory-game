@@ -157,6 +157,26 @@ namespace IdleFactory.Editor.Art
             return result;
         }
 
+        /// <summary>The environment folders whose pieces are drawn as tiled runs (floor, ground, kerbs, walls, gantry, rails and the sky): the slot plates, marks, deposits and effects are single sprites and keep the look's mesh type.</summary>
+        public static readonly string[] TiledEnvironmentFolders = { "Floor", "Boundary", "Infrastructure", "Background" };
+
+        /// <summary>
+        /// T623: Unity tiles only a sprite with a full-rect mesh, so a path under <c>/Environment/&lt;tiled folder&gt;/</c> imports full-rect even for a look that otherwise uses tight meshes (B; the C
+        /// environment folders of T628 follow the same names). Other environment folders and the machine layers keep their mesh type.
+        /// </summary>
+        public static bool UsesFullRectMesh(string assetPath)
+        {
+            foreach (var folder in TiledEnvironmentFolders)
+            {
+                if (assetPath.IndexOf("/Environment/" + folder + "/", StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public static bool IsShadowPass(string assetPath) => assetPath.IndexOf(ShadowMarker, StringComparison.OrdinalIgnoreCase) >= 0;
 
         public static bool IsNormalPass(string assetPath) => assetPath.IndexOf(NormalMarker, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -224,7 +244,7 @@ namespace IdleFactory.Editor.Art
 
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            settings.spriteMeshType = rules.TightMesh ? SpriteMeshType.Tight : SpriteMeshType.FullRect;
+            settings.spriteMeshType = rules.TightMesh && !UsesFullRectMesh(assetPath) ? SpriteMeshType.Tight : SpriteMeshType.FullRect;
             if (pivot.HasValue)
             {
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;

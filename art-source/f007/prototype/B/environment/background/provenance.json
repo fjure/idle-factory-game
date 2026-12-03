@@ -1,0 +1,132 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/B.md",
+    "version": "B-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29, section 14.1), T623 sections 10 to 12"
+  },
+  "assetId": "f007-b-env-background",
+  "briefVersion": "F007-B prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The silhouette repeats after 496 px, with no parallax.",
+    "The sky band is a smooth gradient, not a banded ramp; the zenith block is one flat tone."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-B",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-sky-zenith_00.png",
+      "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-sky-band_00.png",
+      "sha256": "2eec517461d2b791c25f677ca3701af94603672557b0e36230ee83dbc82b3c06"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/background/pixel/f007-b-env-silhouette_00.png",
+      "sha256": "f804eef5bbb610697b44ee1579464b25df8eb43cc4b74096253731532adb392b"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-b-env-silhouette": [
+        496,
+        128
+      ],
+      "f007-b-env-sky-band": [
+        128,
+        504
+      ],
+      "f007-b-env-sky-zenith": [
+        128,
+        128
+      ]
+    },
+    "density": "D128 (128 art px per world unit)",
+    "purpose": "sky and far silhouette",
+    "randomness": "none"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "steps": [
+      "scripted drawing or A resampling with a Lanczos filter on premultiplied alpha",
+      "check: canvas and pivot, mood anchors, void floor, determinism (env_checks_b.py)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T623 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "F4: no corner posts and narrow side walls (0.5 u against a 3.0 u cell); owner-visible deviation, B.md section 20.6, for the owner at M2 and T639",
+      "F5: slot plates are screen-aligned rectangles, not diamonds",
+      "F6: the depot body is stage-independent (the same four fill stills at every stage); the fx are the A set resampled to 128 PPU, no native B effects",
+      "Stopped state is carried by the indicator glyphs (T611/T617), not by the environment; reduced motion holds frame 0",
+      "Ground shows faint tile banding at the seams (optional polish, left as is)"
+    ],
+    "commit": "f82af9d8",
+    "conditions": [
+      "Keep F4 (corner posts, side-wall width) recorded in B.md section 20.6 for the owner at T639",
+      "Re-verify the depot touch target and the keep-out in T634",
+      "Native B effects are a follow-up",
+      "The lit-floor real-world re-measure moves to T628 (look B has no lit floor)"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t623-shots/ (six stage captures, sc007 crops, site-dump.txt); measured on b-stage1 and b-stage0: deck over ground 1.36, wall face over ground 1.65, wall top over sky haze 1.81, skyline foot under ground 1.47; findings F1, F2, F3, F7, F9 and F10 resolved",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "B environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-B",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/B/environment/env_checks_b.py",
+      "sha256": "f6a3768893e057aa6f0f4a1466cb4d2de03a318cf4b561f980c72a555eacd5cb"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/pipeline_b_environment.py",
+      "sha256": "f598ff48b79db3e9942d6ac810377a647cdf475ab02967a7cca683cbd02c2264"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/B/environment/env_draw_b.py",
+      "sha256": "6ba94e9861ebc3905003f02a4d9c7896e3aa5f784679a2fff8bb6b00a52b9719"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "bdbb9c71f35c5e8e4711f16ea6bd2b8f992e517b512a2f99efc8083e210e95ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/B/environment/env_draw_b.py",
+      "version": "t623-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

@@ -477,3 +477,84 @@ Every R05 bullet (Rig, Renderer, Shadows, Materials, Resolution, Animation, Stat
 ### 19.3 Prompt lint record
 
 Command, run from `tools/art-pipeline` (`PYTHONPATH=.`): `uv run --frozen --offline python <script>`, which calls `art_pipeline.checks_v2.check_prompt_lint({"prompt": ..., "seed": ...})` for each of P-B1 to P-B10 against `tools/art-pipeline/prompt-denylist.json`, and also matches the whole of this file against the same denylist (case-insensitive, word-bounded). Result: **10 of 10 prompts pass, 0 problems; 0 denylist hits in the whole file**. No game, studio or artist name appears in this brief.
+
+---
+
+## 20. T623: the B environment and world integration (2026-12-03)
+
+**Status**: implemented under `F007-B`, awaiting independent Art Director, World Designer and QA review. `reviewedBy` is empty in every provenance file of `art-source/f007/prototype/B/environment/`.
+
+### 20.1 What was built
+
+- **Art (route `render-hd`, 128 PPU, Blender 5.2.1 Cycles, rig-v3, Standard view transform)**: floor, ground, site patch, kerbs, back wall, side wall, buttress, gantry (upright, truss, lamp), conduit, walkway, tank, rail, drain, the three slot plates and the three deposits. **Route `scripted`**: sky zenith, sky band, the far silhouette (low shed profile), the selection frame, the lock labels and the effects (the A effects resampled to 128 PPU with Lanczos on premultiplied alpha; any pure key-colour pixel is moved one step). Sources: `art-source/f007/prototype/B/environment/` (`env_render.py`, `env_draw_b.py`, `env_checks_b.py`, `pipeline_b_environment.py`). All eight families pass their checks (hashes, canvas and pivot, alpha, atlas cap 508 px, mood anchors, void floor, tile seams, warm pixels, purpose lines, determinism for the scripted ones).
+- **Pitch**: 72 x 48 F006 art px (3.0 x 2.0 world units; `LayoutPitchSettings.F007B()`, `depthSelectsOverlap`).
+- **World wiring**: `SiteArtSet` (A and B sets) drives the one `SiteEnvironmentPlan` and `SiteEnvironmentView`; look B has its own family `f007-b-site` with the same fail-closed ownership rule as A. B machines and the Depot are drawn from layers by `LayeredMachineView` through `SlotGridView` and `DepotLinkView` (`LookProfile.LayeredMachines`, bound in the real bootstrap and in `LookProfileWorldViews.Apply`). Only the prototype B profile references the F007 layer materials, so the release closure is unchanged (`LookProfileIsolationTests`, release check).
+- **Importer**: assets under `/Environment/` import with a full-rect mesh, because Unity tiles only full-rect sprites.
+
+### 20.2 Carry-overs
+
+1. **Running state.** `running` is read from the cue row of the read model in `SlotRenderers.ShowLayered`: a machine that is not running holds frame 0 on every layer and its emissive level is 0 (lamps dark); a running machine advances and has level 1. Tested in the real grid path (`F007BSiteWorldTests.AStoppedMachineHoldsFrame0AndDarkLamps...`) and over 120 frames by pixel comparison (`AWorldOfStoppedMachinesIsStillWithMotionAllowed`).
+2. **Bootstrap.** `CoreGameFoundationBootstrap` hands the active profile's `LayeredMachines` to the grid and the depot, and its `SiteArt` to the site view, before the first render, like T619 does for A.
+3. **Lit floor.** There is no lit floor in B, so there is nothing to re-measure here. The lit floor (`F007CLitFloor.shader`, `F007CLitFloorTests`) belongs to look C only (Universal dev pipeline): `grep F007CLitFloor Assets` lists only `F007CArtIntegration`, `F007CFirstMachineTests`, `LookProfileIsolationTests` and `F007CLitFloorTests`. B is Renderer2D with sprites, and light enters only through the additive emissive and multiply shadow layers of the machines (no per-pixel light on the floor). The real-world lit-floor measurement therefore moves to **T628** (C world).
+   - **Pixel device protocol for the owner (not run):** (a) acquire `unity,emulator,gpu`; (b) build the prototype player with the B profile selected and `-noProfilerAutoconnect`; (c) install on the Pixel 11 Pro (`adb -s <serial>`), start the first-run journey with 9 machines at stage 2, reduced motion off; (d) record 60 s with `scripts/android-emulator-journey.ps1 -Serial <phone>` frame timing, then repeat with the slots grid stopped; (e) compare frame time and draw count against the B world budget row of the performance brief. The B world draws about 40 site renderers plus 4 per machine; no lit-floor delta applies.
+
+### 20.3 UX-7 interaction check (B pitch 72 x 48, front, back and edge)
+
+`F007BSiteWorldTests.Ux7TheDepthTapSelectsTheFrontMachine...` (PlayMode, standalone-player category): the centre of the front body and the overlap strip select the front machine; the visible part of the back machine selects the back machine; a point outside every body and a point below the front row select nothing. The site renderers carry no collider and sit on `WorldBase`/`WorldDeck`, below machines, cues and frames. **Status: T623 part passed; the device pass stays with T634.**
+
+### 20.4 Purpose lines against placement (SC-007)
+
+Each infrastructure piece has a purpose line in its manifest and in `SiteArtSet.B`; `F007BEnvironmentTests` checks that every line is non-empty and that no placement reads as a trunk, gate or exit. The tank stands at the back on the ground line, the conduit and walkway are wall-mounted, the rail and the drain run along the front rim only, the buttress is a pilaster above the coping, the lamp lights the back of the yard. Labelled crops: `test-results/t623-shots/sc007-*.png` (gantry and silhouette, tank wall and conduit, deck front rail and kerb, depot and deposit).
+
+### 20.5 Deviations and known gaps
+
+- **Effects** are the A effects resampled (no B-specific effects were drawn); **accent keys** are not provided for B (the layered overlay and emissive carry the process; `SlotRenderers` hides a missing accent).
+- **Slot plates** are screen-aligned rectangles (a diamond plate against the rectangular deck floor looked wrong).
+- **Depot** draws from layers with a stage-independent body (the same four fill stills for stages 1 to 3).
+- **Side walls** are stacked per lattice row and are narrow at the capture scale; the Art Director should judge the corner read.
+- The finish tiers still read `FacilityFinishTiers.Default` as under A (S9).
+- 48 samples per render, one frame per piece; no denoiser.
+
+### 20.6 T623 remediation round 1 (2026-12-03)
+
+Measured on the engine captures `test-results/t623-shots/b-stage1.png` and `b-stage0.png` (sRGB samples, contrast `(Y1 + 0.05) / (Y2 + 0.05)` as in WB v0.3 section 13). Before the change the outer ground (72, 79, 97) was within about 15 % of the deck (84, 91, 111) and carried the same seam grid.
+
+| Pair (b-stage1 unless noted) | Samples | Ratio | Rule |
+|---|---|---|---|
+| Deck over outer ground | (84, 92, 111) over (66, 72, 88) | 1.36 | step pinned at 1.25 or more |
+| Wall face over ground | (94, 104, 132) over (66, 72, 88) | 1.65 | at least 1.3 |
+| Wall top (coping) over sky haze | (92, 100, 125) against (157, 137, 151) | 1.81 | at least 1.3 |
+| Wall top over the ground behind it | (92, 100, 125) over (66, 72, 88) | 1.55 | - |
+| Skyline body against the haze (stage 0) | (58, 67, 88) against (157, 137, 151) | 3.04 | - |
+| Skyline foot under the ground (stage 0) | (40, 47, 61) against (66, 72, 88) | 1.47 | at least 1.3 |
+
+- **M1 (ground against deck).** The outer ground is now a different surface (gravel and concrete: no panel joints, a rougher and darker material, mul 0.76). Art-level means: deck Y 0.1056, ground Y 0.0622 (band 0.045 to 0.115, hue 223.7). `env_checks_b.cross_family_checks` and `test_f007_b_environment.py::test_the_surfaces_keep_their_value_steps` pin deck over ground (1.388 against 1.25), wall face over ground (1.354 against 1.3), wall coping over the sky band (1.938 against 1.3) and skyline foot under the ground (1.461 against 1.3).
+- **M2 (skyline foot).** The silhouette carries a base haze: its bottom 18 rows darken to 0.62 of `dusk_far_0`, so the skyline ends in a visible dark foot (Y 0.027) under the haze and above the lighter ground. The foot is a few rows, so the silhouette body stays at Y 0.056 in the band.
+- **M3 (finish tier 1 patch).** The patch is a framed pad: a contact shadow, a chamfered steel rim (four bars, the long ones overlapping the corners), four plates on the deck grid with bolts and seams, a gap base. It reads as laid on the deck and cannot read as a hatch or gate. Purpose line: "Reinforced hardstanding for the depot approach: a framed steel-rimmed pad laid on the deck grid" (trace test: no run enters or leaves it), in the manifest row and in the floor provenance (`parameters.purposeLines`). Crop: `sc007-finish-tier1-patch.png`.
+- **S1 (side walls).** The side wall canvas grows from 48 to 64 px (0.375 to 0.5 units): a 0.42 body, a 0.50 plinth and a 0.50 coping with a rim. The lattice margin does not allow more without moving the kerb and the gantry uprights. **Remaining limit, owner-visible deviation:** the side wall is still narrow against a 3.0 unit cell and has no separate corner post: the gantry uprights (stage 2) stand at the back corners, and the front corners end at the kerb and the rail, not at a capped post. Crops: `sc007-deck-edge-left-corner-and-ground.png`, `sc007-deck-edge-front-corners.png`.
+- **S2 (importer rule).** `F007ImportRules.UsesFullRectMesh` now matches only `/Environment/{Floor,Boundary,Infrastructure,Background}/` (the tiled families); Slots, Marks, Deposits and Effects, and the machine layers, keep the look's mesh type. The rule applies to any look's Environment folder with those names (A and the C folders of T628). `F007BEnvironmentTests.TheEnvironmentPiecesImportFullRect...` covers both sets, including an A path.
+- **S3 (F2, deck pitch).** `FactoryDeckView.CellSize` and the `DeckPlan` pitch constants stay F006. F2 is met by the site-owned bypass: a site-owned profile never reaches the F006 deck pitch path. `F007BSiteWorldTests.ASiteOwnedProfileNeverReachesTheF006DeckPitchPath...` proves that the deck at the B pitch is `SiteOwned`, draws no tile and logs no `world.layout.pitch.f006only` error. Migrating the F006 constants stays open for a later look that draws the F006 deck at another pitch.
+- **S4 (no silent A).** `SiteEnvironmentView.Configure(catalog, set)` throws `ArgumentNullException` for a null set (`Configure(catalog)` is the explicit A shortcut) and `LookProfileWorldViews.Apply(..., ownsSite: true, siteArt: null, ...)` throws `ArgumentException`. The 3-argument legacy overload names the A set itself when `ownsSite` is true.
+- **S5 (key colour).** After the Lanczos resample no pixel of an effect frame lies within distance 1 of (0, 255, 0): such a pixel moves to (2, 252, 2). `env_checks_b` asserts it for every family (`key_colour_distance`), and the repository-wide key colour test passes.
+- **S6 (atlas cap).** The check was already asserted (`atlas_page_cap.passed` with `details.cap` 508); the report did not expose the largest canvas. `details.maxCanvas` is now written (the largest is 496), and the test file asserts it is at most 508.
+- **S7 (render noise).** The final render uses 96 samples (up from 48) for every piece and no denoiser. The large floor, ground, tank and infrastructure renders were inspected at 100 %: no Monte Carlo noise is visible beyond the intended material grain. The sample count is recorded in `render-info.json` and in `parameters.render` of every render provenance.
+- **N1.** The `SetEmissiveLevel` documentation now says that the world sets 1 while a machine runs and 0 otherwise. **N2.** `DepotLinkView.PresentLayeredDepot` documents that the always-lit depot is a look-B choice, not a rule. **N3.** The `size (1.75, 2.34)` of the first wall-side entry in `site-dump.txt` is a stale `SpriteRenderer.size` of a pooled renderer that drew the tank earlier: the renderer is in `Simple` draw mode, which ignores `size`, and its bounds and sprite are correct (the entry's bounds are 0.375 wide and 2.88 high). **N4.** The capture rigs omit the trunks by design, as under A; the trunks are carried to M2 and T634.
+
+Accepted prototype gaps (also in 20.5): rectangular slot plates (F5) and the stage-independent depot body.
+
+### 20.7 Reviews (T623, commit f82af9d8)
+
+All three reviews were on `f82af9d85bbdcfd3e772f6c331a55cba60fc6461` (remediation round 1). QA PASS was on `b0aaefcc`; the final QA follows on the commit that records these reviews.
+
+- **Art Director (Technical Artist lens): APPROVE_WITH_CONDITIONS.** Findings F1, F2, F3, F7, F9 and F10 are resolved. F4 (no corner posts, narrow side walls), F5 (rectangular slot plates) and F6 (the depot is stage-independent; the fx are the A set resampled) are accepted as owner-visible deviations. The one condition: F4 stays recorded in section 20.6 for the owner at T639. The ground banding is optional and stays as is. Recorded as `reviewedBy` in the eight `provenance.json` files under `art-source/f007/prototype/B/environment/`.
+- **World Designer: APPROVE_WITH_CONDITIONS.** WD1, WD3 and WD6 are resolved. WD2 (narrow side walls and the corner read), WD4 (trunks omitted in the capture rigs) and WD5 are accepted. WD2 stays an owner-visible deviation at M2 and T639.
+- **Software Architect: APPROVE.** Findings 1 to 5 are resolved. Nit, not changed: the A shortcuts (`SiteEnvironmentView.Configure(catalog)` and the 3-argument `Apply`) could be marked test-only.
+
+**Accepted deviations.** Corner posts and side-wall width (F4, WD2); rectangular slot plates (F5); the stage-independent depot body and the resampled A effects (F6); the optional faint ground banding.
+
+**Carried items.**
+
+- The depot touch target and keep-out go to T634.
+- Corner posts and side-wall width go to the owner at M2 and T639.
+- Native B effects are a follow-up.
+- The lit-floor real-world re-measure goes to T628 (look B has no lit floor).

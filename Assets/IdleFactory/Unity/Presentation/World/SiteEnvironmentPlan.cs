@@ -36,8 +36,9 @@ namespace IdleFactory.Unity.Presentation
     /// </summary>
     public readonly struct SiteArt
     {
-        public SiteArt(SiteElementKind kind, string key, int widthPixels, int heightPixels, float pivotX, float pivotY, string purpose = null, string traceTest = null)
+        public SiteArt(SiteElementKind kind, string key, int widthPixels, int heightPixels, float pivotX, float pivotY, string purpose = null, string traceTest = null, int pixelsPerUnit = SiteEnvironmentPlan.PixelsPerUnit)
         {
+            PixelsPerUnit = pixelsPerUnit;
             Kind = kind;
             Key = key;
             WidthPixels = widthPixels;
@@ -55,6 +56,9 @@ namespace IdleFactory.Unity.Presentation
         public float PivotX { get; }
         public float PivotY { get; }
 
+        /// <summary>The art pixels per world unit of this art: 48 for the A set, 128 for the B set (T623).</summary>
+        public int PixelsPerUnit { get; }
+
         /// <summary>The one purpose line of a cosmetic infrastructure element; null for floors, ground, sky and the finish tier patch.</summary>
         public string Purpose { get; }
 
@@ -63,8 +67,8 @@ namespace IdleFactory.Unity.Presentation
 
         public bool IsInfrastructure => Purpose != null;
 
-        public float Width => WidthPixels / (float)SiteEnvironmentPlan.PixelsPerUnit;
-        public float Height => HeightPixels / (float)SiteEnvironmentPlan.PixelsPerUnit;
+        public float Width => WidthPixels / (float)PixelsPerUnit;
+        public float Height => HeightPixels / (float)PixelsPerUnit;
     }
 
     /// <summary>One drawn piece of the site: a sprite, or a tiled run of one sprite, with its world rectangle and sort order.</summary>
@@ -220,14 +224,20 @@ namespace IdleFactory.Unity.Presentation
 
         private readonly List<SiteElement> elements = new List<SiteElement>();
 
-        private SiteEnvironmentPlan(FactoryWorldLayout layout, int stage, int finishTier)
+        private SiteEnvironmentPlan(FactoryWorldLayout layout, int stage, int finishTier, SiteArtSet artSet)
         {
+            ArtSet = artSet;
             Layout = layout;
             Stage = stage;
             FinishTier = finishTier;
         }
 
         public FactoryWorldLayout Layout { get; }
+
+        /// <summary>The art set the plan was built with (T623: the A set or the B set; the same plan code places both).</summary>
+        public SiteArtSet ArtSet { get; }
+
+        private SiteArtSet S => ArtSet;
 
         /// <summary>The development stage drawn: 0 Open deck, 1 Walled yard, 2 Gantry line.</summary>
         public int Stage { get; }
@@ -288,15 +298,19 @@ namespace IdleFactory.Unity.Presentation
             return false;
         }
 
-        /// <summary>Builds the plan of a layout. The stage is clamped to 0 to 2 and the finish tier to 0 to 3.</summary>
-        public static SiteEnvironmentPlan Build(FactoryWorldLayout layout, int stage, int finishTier)
+        /// <summary>Builds the plan of a layout with the A art set. The stage is clamped to 0 to 2 and the finish tier to 0 to 3.</summary>
+        public static SiteEnvironmentPlan Build(FactoryWorldLayout layout, int stage, int finishTier) => Build(layout, stage, finishTier, SiteArtSet.A);
+
+        /// <summary>Builds the plan of a layout with the art of <paramref name="artSet"/> (A or B). The stage is clamped to 0 to 2 and the finish tier to 0 to 3.</summary>
+        public static SiteEnvironmentPlan Build(FactoryWorldLayout layout, int stage, int finishTier, SiteArtSet artSet)
         {
+            artSet = artSet ?? SiteArtSet.A;
             if (layout == null)
             {
                 throw new ArgumentNullException(nameof(layout));
             }
 
-            var plan = new SiteEnvironmentPlan(layout, Mathf.Clamp(stage, 0, WorldCompositionSettings.StageCount - 1), Mathf.Clamp(finishTier, 0, 3));
+            var plan = new SiteEnvironmentPlan(layout, Mathf.Clamp(stage, 0, WorldCompositionSettings.StageCount - 1), Mathf.Clamp(finishTier, 0, 3), artSet);
             plan.Fill();
             return plan;
         }
@@ -321,51 +335,58 @@ namespace IdleFactory.Unity.Presentation
             HorizonY = groundRect.yMax;
 
             // Background: a zenith block over a six-tone band over the far silhouette, all behind the ground.
-            var skyTilesWide = Mathf.CeilToInt(groundRect.width / SkyBand.Width);
-            var skyWidth = skyTilesWide * SkyBand.Width;
+            var skyTilesWide = Mathf.CeilToInt(groundRect.width / S.SkyBand.Width);
+            var skyWidth = skyTilesWide * S.SkyBand.Width;
             var skyX = centreX - skyWidth * 0.5f;
             const int ZenithTilesHigh = 9;
-            Add(SkyZenith, new Rect(skyX, HorizonY + SkyBand.Height, skyWidth, ZenithTilesHigh * SkyZenith.Height), true, false, BaseLayer, OrderSkyZenith);
-            Add(SkyBand, new Rect(skyX, HorizonY, skyWidth, SkyBand.Height), true, false, BaseLayer, OrderSkyBand);
-            var silhouetteTiles = Mathf.CeilToInt(groundRect.width / Silhouette.Width);
-            var silhouetteWidth = silhouetteTiles * Silhouette.Width;
-            Add(Silhouette, new Rect(centreX - silhouetteWidth * 0.5f, HorizonY, silhouetteWidth, Silhouette.Height), true, false, BaseLayer, OrderSilhouette);
-            Add(Ground, groundRect, true, false, BaseLayer, OrderGround);
+            Add(S.SkyZenith, new Rect(skyX, HorizonY + S.SkyBand.Height, skyWidth, ZenithTilesHigh * S.SkyZenith.Height), true, false, BaseLayer, OrderSkyZenith);
+            Add(S.SkyBand, new Rect(skyX, HorizonY, skyWidth, S.SkyBand.Height), true, false, BaseLayer, OrderSkyBand);
+            var silhouetteTiles = Mathf.CeilToInt(groundRect.width / S.Silhouette.Width);
+            var silhouetteWidth = silhouetteTiles * S.Silhouette.Width;
+            Add(S.Silhouette, new Rect(centreX - silhouetteWidth * 0.5f, HorizonY, silhouetteWidth, S.Silhouette.Height), true, false, BaseLayer, OrderSilhouette);
+            Add(S.Ground, groundRect, true, false, BaseLayer, OrderGround);
 
             // The deck field: one tile per lattice cell (the tile period equals the pitch).
             var deckRect = new Rect(centreX - deckWidth * 0.5f, deck.yMin, deckWidth, deckHeight);
-            Add(Floor, deckRect, true, false, BaseLayer, OrderFloor);
+            Add(S.Floor, deckRect, true, false, BaseLayer, OrderFloor);
 
             // Boundary: the deck kerb at every stage, the yard wall from stage 1, the gantry at stage 2.
-            Add(KerbFront, new Rect(deckRect.xMin, deckRect.yMin - KerbFront.Height, deckRect.width, KerbFront.Height), true, false, DeckLayer, OrderKerb);
-            Add(KerbSide, new Rect(deckRect.xMin, deckRect.yMin, KerbSide.Width, deckRect.height), true, false, DeckLayer, OrderKerb);
-            Add(KerbSide, new Rect(deckRect.xMax - KerbSide.Width, deckRect.yMin, KerbSide.Width, deckRect.height), true, true, DeckLayer, OrderKerb);
-            Add(Rail, new Rect(deckRect.xMin, deckRect.yMin + 3 * u, deckRect.width, Rail.Height), true, false, DeckLayer, OrderRail);
-            Add(Drain, new Rect(deckRect.xMin, deckRect.yMin - KerbFront.Height - 4 * u - Drain.Height, deckRect.width, Drain.Height), true, false, DeckLayer, OrderDrain);
+            Add(S.KerbFront, new Rect(deckRect.xMin, deckRect.yMin - S.KerbFront.Height, deckRect.width, S.KerbFront.Height), true, false, DeckLayer, OrderKerb);
+            Add(S.KerbSide, new Rect(deckRect.xMin, deckRect.yMin, S.KerbSide.Width, deckRect.height), true, false, DeckLayer, OrderKerb);
+            Add(S.KerbSide, new Rect(deckRect.xMax - S.KerbSide.Width, deckRect.yMin, S.KerbSide.Width, deckRect.height), true, true, DeckLayer, OrderKerb);
+            Add(S.Rail, new Rect(deckRect.xMin, deckRect.yMin + 3 * u, deckRect.width, S.Rail.Height), true, false, DeckLayer, OrderRail);
+            Add(S.Drain, new Rect(deckRect.xMin, deckRect.yMin - S.KerbFront.Height - 4 * u - S.Drain.Height, deckRect.width, S.Drain.Height), true, false, DeckLayer, OrderDrain);
 
             if (Stage == 0)
             {
-                Add(KerbBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, KerbBack.Height), true, false, DeckLayer, OrderKerb);
+                Add(S.KerbBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, S.KerbBack.Height), true, false, DeckLayer, OrderKerb);
             }
             else
             {
-                Add(WallBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, WallBack.Height), true, false, DeckLayer, OrderWall);
-                // One wall piece per lattice row (a thin tiled run of the 20 px side wall rendered as a sliver in the engine), flush on the kerb and running to the corners.
+                Add(S.WallBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, S.WallBack.Height), true, false, DeckLayer, OrderWall);
+                // One wall piece per lattice row, flush on the kerb and running to the corners. The A segment is as tall as the row; the B segment rises above its row (T623), so it
+                // is placed by its pivot (the middle of the row footprint) and the rows nearer the viewer draw later, so each covers the foot of the segment behind it.
                 for (var row = 0; row < rows; row++)
                 {
                     var y = deckRect.yMin + row * ch;
-                    Add(WallSide, new Rect(deckRect.xMin - WallSide.Width, y, WallSide.Width, ch), false, false, DeckLayer, OrderWall);
-                    Add(WallSide, new Rect(deckRect.xMax, y, WallSide.Width, ch), false, true, DeckLayer, OrderWall);
+                    var order = S.StackedSideWall ? OrderWall + (rows - 1 - row) : OrderWall;
+                    var bottom = S.StackedSideWall ? y + ch * 0.5f - S.WallSide.PivotY * S.WallSide.Height : y;
+                    var height = S.StackedSideWall ? S.WallSide.Height : ch;
+                    Add(S.WallSide, new Rect(deckRect.xMin - S.WallSide.Width, bottom, S.WallSide.Width, height), false, false, DeckLayer, order);
+                    Add(S.WallSide, new Rect(deckRect.xMax, bottom, S.WallSide.Width, height), false, true, DeckLayer, order);
                 }
 
-                Add(Conduit, new Rect(deckRect.xMin, deckRect.yMax + 28 * u, deckRect.width, Conduit.Height), true, false, DeckLayer, OrderConduit);
-                Add(Walkway, new Rect(deckRect.xMin, deckRect.yMax + 4 * u, deckRect.width, Walkway.Height), true, false, DeckLayer, OrderWalkway);
+                Add(S.Conduit, new Rect(deckRect.xMin, deckRect.yMax + 28 * u, deckRect.width, S.Conduit.Height), true, false, DeckLayer, OrderConduit);
+                Add(S.Walkway, new Rect(deckRect.xMin, deckRect.yMax + 4 * u, deckRect.width, S.Walkway.Height), true, false, DeckLayer, OrderWalkway);
                 AddButtresses(deckRect, cw);
             }
 
             AddTank(deckRect, cw);
             // The spares stand outside the left wall on the ground, away from the depot (right) and clear of the vein (a left margin cell on a back row).
-            Add(Containers, new Rect(deckRect.xMin - WallSide.Width - 0.4f - Containers.Width, deckRect.yMin + ch, Containers.Width, Containers.Height), false, false, DeckLayer, OrderContainers);
+            if (S.HasContainers)
+            {
+                Add(S.Containers, new Rect(deckRect.xMin - S.WallSide.Width - 0.4f - S.Containers.Width, deckRect.yMin + ch, S.Containers.Width, S.Containers.Height), false, false, DeckLayer, OrderContainers);
+            }
 
             if (Stage >= 2)
             {
@@ -385,13 +406,13 @@ namespace IdleFactory.Unity.Presentation
             var deposit = Layout.DepositRect;
             for (var x = deckRect.xMin + 1.5f * cw; x < deckRect.xMax - cw; x += 3f * cw)
             {
-                var rect = new Rect(x - Buttress.Width * 0.5f, deckRect.yMax, Buttress.Width, Buttress.Height);
+                var rect = new Rect(x - S.Buttress.Width * 0.5f, deckRect.yMax, S.Buttress.Width, S.Buttress.Height);
                 if (FactoryWorldLayout.Overlaps(rect, depot) || FactoryWorldLayout.Overlaps(rect, deposit))
                 {
                     continue;
                 }
 
-                Add(Buttress, rect, false, false, DeckLayer, OrderButtress);
+                Add(S.Buttress, rect, false, false, DeckLayer, OrderButtress);
             }
         }
 
@@ -408,13 +429,13 @@ namespace IdleFactory.Unity.Presentation
                     break;
                 }
 
-                var rect = new Rect(x - Tank.Width * 0.5f, deckRect.yMax, Tank.Width, Tank.Height);
+                var rect = new Rect(x - S.Tank.Width * 0.5f, deckRect.yMax, S.Tank.Width, S.Tank.Height);
                 if (FactoryWorldLayout.Overlaps(rect, depot) || FactoryWorldLayout.Overlaps(rect, deposit))
                 {
                     continue;
                 }
 
-                Add(Tank, rect, false, false, DeckLayer, OrderTank);
+                Add(S.Tank, rect, false, false, DeckLayer, OrderTank);
                 return;
             }
         }
@@ -422,18 +443,18 @@ namespace IdleFactory.Unity.Presentation
         private void AddGantry(Rect deckRect)
         {
             var baseY = deckRect.yMax;
-            var uprightHeight = GantryUpright.Height;
-            Add(GantryUpright, new Rect(deckRect.xMin - GantryUpright.Width * 0.5f, baseY, GantryUpright.Width, uprightHeight), false, false, DeckLayer, OrderUpright);
-            Add(GantryUpright, new Rect(deckRect.xMax - GantryUpright.Width * 0.5f, baseY, GantryUpright.Width, uprightHeight), false, false, DeckLayer, OrderUpright);
-            var cols = Mathf.Max(1, Mathf.RoundToInt(deckRect.width / GantryTruss.Width));
-            var trussWidth = cols * GantryTruss.Width;
+            var uprightHeight = S.GantryUpright.Height;
+            Add(S.GantryUpright, new Rect(deckRect.xMin - S.GantryUpright.Width * 0.5f, baseY, S.GantryUpright.Width, uprightHeight), false, false, DeckLayer, OrderUpright);
+            Add(S.GantryUpright, new Rect(deckRect.xMax - S.GantryUpright.Width * 0.5f, baseY, S.GantryUpright.Width, uprightHeight), false, false, DeckLayer, OrderUpright);
+            var cols = Mathf.Max(1, Mathf.RoundToInt(deckRect.width / S.GantryTruss.Width));
+            var trussWidth = cols * S.GantryTruss.Width;
             var trussCentre = deckRect.center.x;
-            var trussY = baseY + uprightHeight - 12f / PixelsPerUnit - GantryTruss.Height;
-            Add(GantryTruss, new Rect(trussCentre - trussWidth * 0.5f, trussY, trussWidth, GantryTruss.Height), true, false, DeckLayer, OrderTruss);
+            var trussY = baseY + uprightHeight - 12f / PixelsPerUnit - S.GantryTruss.Height;
+            Add(S.GantryTruss, new Rect(trussCentre - trussWidth * 0.5f, trussY, trussWidth, S.GantryTruss.Height), true, false, DeckLayer, OrderTruss);
             for (var i = 0; i < 2; i++)
             {
                 var x = deckRect.xMin + deckRect.width * (i + 1) / 3f;
-                Add(GantryLamp, new Rect(x - GantryLamp.Width * 0.5f, trussY - GantryLamp.Height, GantryLamp.Width, GantryLamp.Height), false, false, DeckLayer, OrderLamp);
+                Add(S.GantryLamp, new Rect(x - S.GantryLamp.Width * 0.5f, trussY - S.GantryLamp.Height, S.GantryLamp.Width, S.GantryLamp.Height), false, false, DeckLayer, OrderLamp);
             }
         }
 
@@ -450,7 +471,7 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 var centre = Layout.PlateCentreAt(cell);
-                Add(SitePatch, new Rect(centre.x - SitePatch.Width * 0.5f, centre.y - SitePatch.Height * 0.5f, SitePatch.Width, SitePatch.Height), false, false, DeckLayer, OrderPatch);
+                Add(S.SitePatch, new Rect(centre.x - S.SitePatch.Width * 0.5f, centre.y - S.SitePatch.Height * 0.5f, S.SitePatch.Width, S.SitePatch.Height), false, false, DeckLayer, OrderPatch);
                 PatchCell = cell;
                 return;
             }

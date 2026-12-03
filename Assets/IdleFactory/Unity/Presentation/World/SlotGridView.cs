@@ -38,6 +38,7 @@ namespace IdleFactory.Unity.Presentation
         private PresentationSpriteCatalog sprites;
         private StateCueSet cueSet = StateCueSet.Default;
         private SlotRenderers[] slots;
+        private LayeredMachineSet layeredMachines;
         private SlotVisual[] visuals = Array.Empty<SlotVisual>();
         private FactoryWorldLayout layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
         private float pixelsPerCell = 64f;
@@ -116,6 +117,27 @@ namespace IdleFactory.Unity.Presentation
             Reposition();
         }
 
+        /// <summary>
+        /// T623 (look B): the layered machines of the active look, or null for a look that draws every machine as one sprite. Applies to every slot now and to every slot built later; the next
+        /// <see cref="Render"/> draws a bound machine key from its layers. Gameplay state is not involved: only how a machine key is drawn changes.
+        /// </summary>
+        public void UseLayeredMachines(LayeredMachineSet set)
+        {
+            layeredMachines = set;
+            if (slots == null)
+            {
+                return;
+            }
+
+            foreach (var slot in slots)
+            {
+                slot.UseLayered(set);
+            }
+        }
+
+        /// <summary>The layered machine view of a slot while it draws a machine from layers, or null (an empty or locked slot, or a look without layered machines).</summary>
+        public LayeredMachineView LayeredViewOf(int slot) => slots != null && slot >= 0 && slot < slots.Length ? slots[slot].LayeredView : null;
+
         private void BuildSlots(int slotCount)
         {
             var overlayLayerId = SortingLayer.NameToID(OverlaySortingLayer);
@@ -131,6 +153,7 @@ namespace IdleFactory.Unity.Presentation
             for (var i = 0; i < slots.Length; i++)
             {
                 slots[i] = new SlotRenderers(transform, i, overlayLayerId);
+                slots[i].UseLayered(layeredMachines);
             }
         }
 

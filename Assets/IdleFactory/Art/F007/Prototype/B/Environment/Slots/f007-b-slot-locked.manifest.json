@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-slot-locked",
+    "key": "F003-SLOT-LOCKED-L2",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        288,
+        176
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

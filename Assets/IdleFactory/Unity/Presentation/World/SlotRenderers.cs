@@ -38,6 +38,12 @@ namespace IdleFactory.Unity.Presentation
         private bool animated;
         private int machineFrame;
         private int accentFrame;
+        private readonly Transform body;
+        private LayeredMachineSet layeredSet;
+        private LayeredMachineView layered;
+        private string layeredKey;
+        private bool layeredOn;
+        private bool layeredProblemLogged;
 
         /// <summary>The tint of an occupied or locked location while the build card is open (C-44): about half brightness.</summary>
         public static readonly Color MutedTint = new Color(0.5f, 0.5f, 0.5f, 1f);
@@ -49,12 +55,13 @@ namespace IdleFactory.Unity.Presentation
             root = slotObject.transform;
 
             // The machine's one Sorting Group: plate, machine and accent sort among themselves and, as a unit, by slot row.
-            var body = new GameObject("Body");
-            body.transform.SetParent(root, false);
-            bodyGroup = body.AddComponent<SortingGroup>();
-            plate = Create(body.transform, "Plate", SlotGridView.PlateOrder, 0);
-            machine = Create(body.transform, "Machine", SlotGridView.MachineOrder, 0);
-            accent = Create(body.transform, "Accent", SlotGridView.AccentOrder, 0);
+            var bodyObject = new GameObject("Body");
+            bodyObject.transform.SetParent(root, false);
+            body = bodyObject.transform;
+            bodyGroup = bodyObject.AddComponent<SortingGroup>();
+            plate = Create(body, "Plate", SlotGridView.PlateOrder, 0);
+            machine = Create(body, "Machine", SlotGridView.MachineOrder, 0);
+            accent = Create(body, "Accent", SlotGridView.AccentOrder, 0);
 
             // Overlays are outside the group, on the overlay layer, so no machine art of any row can cover them.
             frame = Create(root, "Selection", SlotGridView.FrameOrder, overlayLayerId);
@@ -71,6 +78,20 @@ namespace IdleFactory.Unity.Presentation
 
         public bool AccentActive => accent.enabled;
 
+        /// <summary>The layered machine view of this slot while the look draws the machine from layers (T623), or null.</summary>
+        public LayeredMachineView LayeredView => layeredOn ? layered : null;
+
+        /// <summary>
+        /// T623 (look B): the layered machines of the active look, or null for a look that draws every machine as one sprite. The next <see cref="Show"/> draws a bound key with the layers.
+        /// </summary>
+        public void UseLayered(LayeredMachineSet set)
+        {
+            layeredSet = set;
+            layeredKey = null;
+            layeredProblemLogged = false;
+            DeactivateLayered();
+        }
+
         public int ActiveCount
         {
             get
@@ -81,7 +102,7 @@ namespace IdleFactory.Unity.Presentation
                     count += renderer.enabled ? 1 : 0;
                 }
 
-                return count;
+                return count + (layeredOn ? layered.ActiveRendererCount : 0);
             }
         }
 
@@ -133,6 +154,7 @@ namespace IdleFactory.Unity.Presentation
             plate.color = body;
             machine.color = ghost && machineEntry != null ? new Color(1f, 1f, 1f, SlotGridView.PreviewAlpha) : body;
             machineCanvas = IsCanvas(machineEntry, machine);
+            ShowLayered(catalog, ghost ? null : visual.MachineKey, running, hasRow ? cueRow.State : MachineVisualState.Inactive, body);
             accentEntry = running ? Apply(accent, catalog, StateCueSet.AccentKeyFor(visual.MachineKey)) : Apply(accent, catalog, null);
             accentCanvas = IsCanvas(accentEntry, accent);
             animated = running;
@@ -179,10 +201,17 @@ namespace IdleFactory.Unity.Presentation
             hasBoosted = hasOverdrive = hasUpgrade = hasLabel = false;
             machineEntry = accentEntry = null;
             animated = false;
+            DeactivateLayered();
         }
 
         public void Advance(long milliseconds, bool frozen)
         {
+            if (layeredOn)
+            {
+                // A machine that is not running holds frame 0 on every layer (T618 finding 2, T623 carry-over 1): animated is the running state of the cue row of the read model.
+                layered.Advance(milliseconds, frozen, animated);
+            }
+
             if (!animated)
             {
                 return;
@@ -211,6 +240,60 @@ namespace IdleFactory.Unity.Presentation
             if (root != null)
             {
                 UnityEngine.Object.Destroy(root.gameObject);
+            }
+        }
+
+        private void ShowLayered(PresentationSpriteCatalog catalog, string key, bool running, MachineVisualState state, Color tint)
+        {
+            if (layeredSet == null || key == null || !layeredSet.TryGet(key, out var layout))
+            {
+                DeactivateLayered();
+                return;
+            }
+
+            if (layered == null)
+            {
+                var child = new GameObject("Layered");
+                child.transform.SetParent(body, false);
+                layered = child.AddComponent<LayeredMachineView>();
+            }
+
+            layered.gameObject.SetActive(true);
+            if (!layered.IsConfigured || !string.Equals(layeredKey, key, StringComparison.Ordinal))
+            {
+                layeredKey = key;
+                layered.Configure(catalog, layout, layeredSet.AdditiveMaterial, layeredSet.MultiplyMaterial);
+                layered.SetSorting(0, SlotGridView.MachineOrder);
+            }
+
+            layeredOn = layered.IsConfigured;
+            // Fail closed (look-profile rule 3): a layered machine that cannot resolve a layer draws nothing, never the plain body of another look.
+            machine.enabled = false;
+            if (!layeredOn)
+            {
+                if (!layeredProblemLogged)
+                {
+                    layeredProblemLogged = true;
+                    Debug.LogError(layered.Problem);
+                }
+
+                return;
+            }
+
+            layered.SetBodyTint(tint);
+            layered.SetEmissiveLevel(state == MachineVisualState.Running ? 1f : 0f);
+            if (!running)
+            {
+                layered.Advance(0L, true, false);
+            }
+        }
+
+        private void DeactivateLayered()
+        {
+            layeredOn = false;
+            if (layered != null)
+            {
+                layered.gameObject.SetActive(false);
             }
         }
 

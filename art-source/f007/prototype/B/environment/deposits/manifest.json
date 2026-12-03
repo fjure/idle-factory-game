@@ -1,0 +1,108 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-b-deposit-s1",
+      "canvas": [
+        256,
+        181
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-deposit-s1_00.png",
+          "sha256": "7c19d9464d92b3dc1c8b3311fda405cfb1932ce7537a3efdb781090a169c45fc"
+        }
+      ],
+      "key": "F006-DEPOSIT-REST-S1",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.353591
+      ],
+      "pivotPx": [
+        128.0,
+        117.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-deposit-s2",
+      "canvas": [
+        256,
+        181
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-deposit-s2_00.png",
+          "sha256": "f80247663b8993da54a6c1d683dc2d51f05457f7727869169e68dfbf2f2e10ff"
+        }
+      ],
+      "key": "F006-DEPOSIT-REST-S2",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.353591
+      ],
+      "pivotPx": [
+        128.0,
+        117.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-deposit-s3",
+      "canvas": [
+        256,
+        181
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-deposit-s3_00.png",
+          "sha256": "3b35cc969f97d11fa2f25e572d82ae5e842fdf095a440bf7ed2fb82d2bcb9345"
+        }
+      ],
+      "key": "F006-DEPOSIT-REST-S3",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.353591
+      ],
+      "pivotPx": [
+        128.0,
+        117.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      }
+    }
+  ],
+  "family": "f007-b-env-deposits",
+  "schemaVersion": 1
+}

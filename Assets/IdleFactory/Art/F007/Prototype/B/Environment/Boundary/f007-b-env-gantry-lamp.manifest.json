@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-b-env-gantry-lamp",
+    "key": "F007-B-ENV-GANTRY-LAMP",
+    "ppu": 128,
+    "fps": 1,
+    "canvas": [
+        48,
+        54
+    ],
+    "pivot": [
+        0.5,
+        1.0
+    ]
+}

@@ -1,0 +1,191 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-conduit",
+      "briefItems": "I3",
+      "canvas": [
+        384,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-conduit_00.png",
+          "sha256": "71e8ffc56ae2d47ea2e5391d87d0f1facebb6086b6eb0cf4c9c625e7fb7f82a5"
+        }
+      ],
+      "key": "F007-B-ENV-CONDUIT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        192.0,
+        28.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Carries site utilities along the yard wall",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: wall-mounted, never meets two machines"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-tank",
+      "briefItems": "I5",
+      "canvas": [
+        224,
+        299
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-tank_00.png",
+          "sha256": "ceebb28769f2120f205eba820b02249efd50c44158a8a2ab6a0c393dcb42e1d1"
+        }
+      ],
+      "key": "F007-B-ENV-TANK",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        112.0,
+        299.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Stores process water for the whole site",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: stands on ground at the boundary, ends at ground"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-walkway",
+      "briefItems": "I6",
+      "canvas": [
+        384,
+        56
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-walkway_00.png",
+          "sha256": "5ec0417d24f6844c890ee41f28a53ecc47e0c9ba6ee4123b997b6906e6ff4a01"
+        }
+      ],
+      "key": "F007-B-ENV-WALKWAY",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        192.0,
+        28.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Gives the crew access along the yard wall",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: mounted on the wall"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-rail",
+      "briefItems": "I7",
+      "canvas": [
+        384,
+        36
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-rail_00.png",
+          "sha256": "73497b24d3b7331a5763424148edd4f43662e3fe0678fcca56fcc2120fe2eb03"
+        }
+      ],
+      "key": "F007-B-ENV-RAIL",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        192.0,
+        18.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Keeps the crew off the deck edge",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: posts on the deck rim, boundary only"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-drain",
+      "briefItems": "I8",
+      "canvas": [
+        384,
+        36
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-drain_00.png",
+          "sha256": "b2b9a34b81c53ab7517a6816d2dc28e9b96fd0157001e175310d07b23b61e396"
+        }
+      ],
+      "key": "F007-B-ENV-DRAIN",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        192.0,
+        18.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Takes rain and wash-down water off the deck",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: in the ground along the boundary, ends at a grate"
+    }
+  ],
+  "family": "f007-b-env-infra",
+  "schemaVersion": 1
+}

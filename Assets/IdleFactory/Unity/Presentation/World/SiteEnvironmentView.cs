@@ -20,6 +20,7 @@ namespace IdleFactory.Unity.Presentation
         private int finishTier;
         private bool dirty;
         private SiteEnvironmentPlan plan;
+        private SiteArtSet artSet = SiteArtSet.A;
         private Material slotMaterial;
         private Transform root;
         private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
@@ -40,11 +41,19 @@ namespace IdleFactory.Unity.Presentation
         public int DrawnCount => drawn;
 
         /// <summary>True when the catalog carries the floor and ground art of the site, so the view draws.</summary>
-        public bool HasArt => sprites != null && sprites.TryGetEntry(SiteEnvironmentPlan.FloorKey, out _) && sprites.TryGetEntry(SiteEnvironmentPlan.Ground.Key, out _);
+        public bool HasArt => sprites != null && sprites.TryGetEntry(artSet.Floor.Key, out _) && sprites.TryGetEntry(artSet.Ground.Key, out _);
 
-        public void Configure(PresentationSpriteCatalog catalog)
+        /// <summary>The art set the view draws (the A set until <see cref="Configure(PresentationSpriteCatalog, SiteArtSet)"/> names another).</summary>
+        public SiteArtSet ArtSet => artSet;
+
+        /// <summary>The explicit A shortcut of the T619 callers: configures the view with the A art set. A look that owns a site names its set through <see cref="Configure(PresentationSpriteCatalog, SiteArtSet)"/>.</summary>
+        public void Configure(PresentationSpriteCatalog catalog) => Configure(catalog, SiteArtSet.A);
+
+        /// <summary>Configures the view with the catalog of the active look and the site art of that look (T623: the A or the B set; a null set fails explicitly, there is no default look).</summary>
+        public void Configure(PresentationSpriteCatalog catalog, SiteArtSet set)
         {
             sprites = catalog ?? throw new ArgumentNullException(nameof(catalog));
+            artSet = set ?? throw new ArgumentNullException(nameof(set), "a site environment needs the art set of its look");
             suppressed = false;
             missingArtLogged = false;
             EnsureRoot();
@@ -140,7 +149,7 @@ namespace IdleFactory.Unity.Presentation
                 if (!missingArtLogged)
                 {
                     missingArtLogged = true;
-                    Debug.LogError("world.site.art.missing: the active look owns the site environment but its catalog has no " + SiteEnvironmentPlan.FloorKey + " or " + SiteEnvironmentPlan.Ground.Key + ".");
+                    Debug.LogError("world.site.art.missing: the active look owns the site environment but its catalog has no " + artSet.Floor.Key + " or " + artSet.Ground.Key + ".");
                 }
 
                 plan = null;
@@ -148,7 +157,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            plan = SiteEnvironmentPlan.Build(layout, stage, finishTier);
+            plan = SiteEnvironmentPlan.Build(layout, stage, finishTier, artSet);
             var elements = plan.Elements;
             var count = 0;
             for (var i = 0; i < elements.Count; i++)

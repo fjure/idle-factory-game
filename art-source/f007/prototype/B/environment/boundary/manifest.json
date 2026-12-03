@@ -1,0 +1,340 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-kerb-front",
+      "briefItems": "I1, I7",
+      "canvas": [
+        384,
+        40
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-kerb-front_00.png",
+          "sha256": "e27a446714fb7645ca56a5e4d8bb7ca95a94e9b6c4de88512227751c8ba64bdc"
+        }
+      ],
+      "key": "F007-B-ENV-KERB-FRONT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "pivotPx": [
+        192.0,
+        0.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Marks the edge of the working deck and holds the plating; the guard rail posts stand on it",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: runs along the boundary only"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-kerb-side",
+      "briefItems": "I1",
+      "canvas": [
+        16,
+        256
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-kerb-side_00.png",
+          "sha256": "e5b13e87580cc7be8bc9bd027b411650bfa228ec2abf1ff1c0c9f737fba00e00"
+        }
+      ],
+      "key": "F007-B-ENV-KERB-SIDE",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        8.0,
+        128.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Marks the side edge of the working deck",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: runs along the boundary only"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-kerb-back",
+      "briefItems": "I1",
+      "canvas": [
+        384,
+        16
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-kerb-back_00.png",
+          "sha256": "41a97c7b8dd7a2609eb01334dae93ed82b2ab8184293089dc66d51ec0e9499d1"
+        }
+      ],
+      "key": "F007-B-ENV-KERB-BACK",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        192.0,
+        16.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Marks the back edge of the deck while no wall stands",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: runs along the boundary only"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-wall-back",
+      "briefItems": "I4",
+      "canvas": [
+        384,
+        176
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-wall-back_00.png",
+          "sha256": "18c6c5afc0aacf8ae4de0894d1943a226d5d46748ee904ad82a1feab2774d3d9"
+        }
+      ],
+      "key": "F007-B-ENV-WALL-BACK",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        192.0,
+        176.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "The yard wall that bounds the site",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: boundary, ends at the corners"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-wall-side",
+      "briefItems": "I4",
+      "canvas": [
+        64,
+        368
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-wall-side_00.png",
+          "sha256": "5ec5104c320fd7ec5ea87f80c5e1a60fdc12817d835e3d354f9db853b0ab089b"
+        }
+      ],
+      "key": "F007-B-ENV-WALL-SIDE",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.345109
+      ],
+      "pivotPx": [
+        32.0,
+        241.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "The yard wall on a side of the site",
+      "role": "one wall segment per lattice row; the footprint of a segment is one row, the wall rises above it",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: boundary, ends at the corners"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-buttress",
+      "briefItems": "I4",
+      "canvas": [
+        64,
+        200
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-buttress_00.png",
+          "sha256": "bc7d7e9848c461aac18679dac490945849b4e465849b62a6b81f8739fbaf38cf"
+        }
+      ],
+      "key": "F007-B-ENV-BUTTRESS",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        32.0,
+        200.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Braces the yard wall (a pilaster that rises above the coping)",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: part of the wall"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-gantry-upright",
+      "briefItems": "I9",
+      "canvas": [
+        80,
+        488
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-gantry-upright_00.png",
+          "sha256": "75c08b205ff2a00e36ea2d2b86dd9e1616da5991fb4a6bccfc83db07ba0edbd9"
+        }
+      ],
+      "key": "F007-B-ENV-GANTRY-UPRIGHT",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.0
+      ],
+      "pivotPx": [
+        40.0,
+        488.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Carries the overhead frame above the yard",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: frame structure on the boundary ground"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-gantry-truss",
+      "briefItems": "I9",
+      "canvas": [
+        384,
+        80
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-gantry-truss_00.png",
+          "sha256": "caa7daf7ba1166e8f8eb6ee7c5d41635d8bdae69353e5b0078174d00c580cdbb"
+        }
+      ],
+      "key": "F007-B-ENV-GANTRY-TRUSS",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        192.0,
+        40.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Spans between the uprights",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: frame structure, no run touches a machine"
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-b-env-gantry-lamp",
+      "briefItems": "I10",
+      "canvas": [
+        48,
+        54
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-b-env-gantry-lamp_00.png",
+          "sha256": "dbe2936277e3563b1665a6a08cb1f72fa6b1bd57e9c517bdbe5d0d6daa2a0563"
+        }
+      ],
+      "key": "F007-B-ENV-GANTRY-LAMP",
+      "look": "F007-B",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        1.0
+      ],
+      "pivotPx": [
+        24.0,
+        0.0
+      ],
+      "ppu": 128,
+      "provenanceRef": "provenance.json",
+      "purpose": "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)",
+      "route": "render-hd",
+      "textureFormat": {
+        "android": "ASTC_6x6",
+        "windows": "BC7"
+      },
+      "traceTest": "no: a lamp is not a run"
+    }
+  ],
+  "family": "f007-b-env-boundary",
+  "schemaVersion": 1
+}
