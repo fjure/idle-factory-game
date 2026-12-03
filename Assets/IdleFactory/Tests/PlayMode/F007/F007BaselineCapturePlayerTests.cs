@@ -80,6 +80,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             public string route;
             public string notes;
             public SpecSlot[] slots;
+            // T629 motion jobs (kind "motion"): a frame sequence from the same real run camera, reduced motion per job, sampled by the animation clock at a fixed frame rate.
+            public string kind;
+            public string variant;
+            public int frames;
+            public int fps;
+            public int sampleEvery;
+            public bool motionReduced;
         }
 
         [Serializable]
@@ -148,6 +155,25 @@ namespace IdleFactory.Tests.PlayMode.F007
             public int columns;
             public string cardOpen;
             public int realStage;
+            // T629 motion jobs.
+            public string kind;
+            public string variant;
+            public int fps;
+            public int frames;
+            public int sampleEvery;
+            public int framesWritten;
+            public bool reducedMotionRequested;
+            public bool reducedMotionEffective;
+            public long clockStartMs;
+            public long clockEndMs;
+            public float timeScale;
+            public string rig;
+            public string frameFiles;
+            public string frameMs;
+            public int frameWidth;
+            public int frameHeight;
+            public int downscale;
+            public float realSeconds;
         }
 
         [Serializable]
@@ -391,6 +417,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         {
             var shell = bootstrap.RunShell;
             var presenter = bootstrap.ShellPresenter;
+            var motion = job.kind == "motion";
             Assert.That(Screen.width, Is.EqualTo(job.w), job.stem + ": the window width is the class width");
             Assert.That(Screen.height, Is.EqualTo(job.h), job.stem + ": the window height is the class height");
 
@@ -412,6 +439,18 @@ namespace IdleFactory.Tests.PlayMode.F007
                 presenter.OpenSlot(job.cardSlot);
                 for (var i = 0; i < 300 && !shell.IsCardOpen; i++) yield return null;
                 for (var i = 0; i < 60; i++) yield return null;
+            }
+
+            if (motion)
+            {
+                yield return CaptureMotion(bootstrap, job, outDir, profile, decision);
+                if (job.cardSlot >= 0)
+                {
+                    shell.HandleBack();
+                    for (var i = 0; i < 20; i++) yield return null;
+                }
+
+                yield break;
             }
 
             var camera = bootstrap.FactoryCamera;
@@ -538,6 +577,190 @@ namespace IdleFactory.Tests.PlayMode.F007
                 shell.HandleBack();
                 for (var i = 0; i < 20; i++) yield return null;
             }
+        }
+
+        // ---- motion (T629) ----------------------------------------------------------------------------------------------------------------
+
+        /// <summary>
+        /// T629 (rubric D7, SC-010): a frame sequence of one fixture from the REAL run camera (<c>bootstrap.FactoryCamera</c> with the shipped framing of the class), with the animation clock
+        /// running (not suspended), real time, reduced motion per job (<c>motionReduced</c>: off for the D7 clips and strips, on for the SC-010 captures). The bootstrap drives the clock from
+        /// <c>Time.unscaledTimeAsDouble</c>, which <c>Time.captureFramerate</c> does not fix, so the frames are sampled by the clock: frame j is the first rendered frame whose
+        /// presentation time is at least j * sampleEvery * 1000 / fps ms after the first one; the measured times go to the sidecar and the finalizer refuses a sequence that missed its schedule.
+        /// The capture is cheap per frame (a GPU copy, at half resolution when many frames are kept, held in memory) and written after the loop, so the loop keeps the frame rate of the rig.
+        /// The simulation stays stopped, so every machine keeps the state the fixture forces; the camera keeps its real clear colour (no key colour). Variant "one-stopped" keeps the first occupied slot as
+        /// the fixture has it (stopped) and runs every other machine. The first kept frame is also written at full resolution (<c>stem-f0000-full.png</c>) as the reference of the downscale check.
+        /// </summary>
+        private static IEnumerator CaptureMotion(CoreGameFoundationBootstrap bootstrap, Job job, string outDir, ShellDeviceProfile profile, ShellScaleDecision decision)
+        {
+            var shell = bootstrap.RunShell;
+            var presenter = bootstrap.ShellPresenter;
+            var camera = bootstrap.FactoryCamera;
+            Assert.That(job.frames, Is.GreaterThan(0), job.stem + ": a motion job has frames");
+            Assert.That(job.fps, Is.GreaterThan(0), job.stem + ": a motion job has a frame rate");
+            var every = Math.Max(1, job.sampleEvery);
+            if (job.variant == "one-stopped")
+            {
+                var first = true;
+                foreach (var slot in job.slots)
+                {
+                    if (slot.cond != "occupied") continue;
+                    if (first)
+                    {
+                        first = false;
+                        continue;
+                    }
+
+                    slot.state = "running";
+                }
+            }
+
+            var requested = job.motionReduced ? ReducedMotionPreference.On : ReducedMotionPreference.Off;
+            bootstrap.DisplayPreferences.TrySave(requested);
+            for (var i = 0; i < 30; i++) yield return null;
+            if (bootstrap.MarkerView != null) bootstrap.MarkerView.gameObject.SetActive(false);
+            var visuals = Visuals(bootstrap, job.slots, job.cardSlot);
+            var development = Development(job.slots, job.stage);
+            Time.timeScale = 1f;
+            bootstrap.AnimationClock.SetSuspended(false);
+            for (var pass = 0; pass < 4; pass++)
+            {
+                yield return null;
+                bootstrap.SlotGrid.Render(visuals);
+                bootstrap.DeckView.SetDevelopment(development);
+            }
+
+            var effective = bootstrap.AnimationClock.ReducedMotion;
+            Assert.That(effective, Is.EqualTo(job.motionReduced), job.stem + ": the effective reduced-motion state is the requested one");
+            var kept = (job.frames + every - 1) / every; // frames 0, every, 2 * every, ... below job.frames
+            var down = kept > 8 ? 2 : 1;
+            var shots = new List<Texture2D>();
+            var shotMs = new List<long>();
+            var shotWidth = job.w / down;
+            var shotHeight = job.h / down;
+            var small = down == 1 ? null : new RenderTexture(shotWidth, shotHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default) { antiAliasing = 1, filterMode = FilterMode.Bilinear };
+            if (small != null) small.Create();
+            Texture2D reference = null;
+            long clockStart = 0;
+            long clockEnd = 0;
+            var started = Time.realtimeSinceStartupAsDouble;
+            var limit = started + 60.0 + 4.0 * (job.frames / (double)job.fps);
+            try
+            {
+                while (shots.Count < kept)
+                {
+                    yield return new WaitForEndOfFrame();
+                    Assert.That(Time.realtimeSinceStartupAsDouble, Is.LessThan(limit), job.stem + ": the motion capture missed its schedule (" + shots.Count + " of " + kept + " frames)");
+                    var now = bootstrap.AnimationClock.Milliseconds;
+                    if (shots.Count == 0) clockStart = now;
+                    var due = shots.Count * (long)every * 1000L / job.fps;
+                    if (now - clockStart < due) continue;
+                    var full = ScreenCapture.CaptureScreenshotAsTexture();
+                    Assert.That(full.width, Is.EqualTo(job.w), job.stem + ": captured width");
+                    Assert.That(full.height, Is.EqualTo(job.h), job.stem + ": captured height");
+                    if (shots.Count == 0) reference = full;
+                    if (down == 1)
+                    {
+                        shots.Add(full);
+                    }
+                    else
+                    {
+                        Graphics.Blit(full, small);
+                        var previousActive = RenderTexture.active;
+                        RenderTexture.active = small;
+                        var shot = new Texture2D(shotWidth, shotHeight, TextureFormat.RGB24, false, false);
+                        shot.ReadPixels(new Rect(0, 0, shotWidth, shotHeight), 0, 0, false);
+                        shot.Apply(false);
+                        RenderTexture.active = previousActive;
+                        shots.Add(shot);
+                        if (shots.Count > 1) UnityEngine.Object.Destroy(full);
+                    }
+
+                    shotMs.Add(now - clockStart);
+                    clockEnd = now;
+                }
+            }
+            finally
+            {
+                if (small != null)
+                {
+                    small.Release();
+                    UnityEngine.Object.Destroy(small);
+                }
+            }
+
+            var files = new List<string>();
+            var written = 0;
+            try
+            {
+                if (reference != null && down > 1)
+                {
+                    File.WriteAllBytes(Path.Combine(outDir, job.stem + "-f0000-full.png"), reference.EncodeToPNG());
+                }
+
+                for (var index = 0; index < shots.Count; index++)
+                {
+                    var name = job.stem + "-f" + (index * every).ToString("0000", CultureInfo.InvariantCulture) + ".png";
+                    File.WriteAllBytes(Path.Combine(outDir, name), shots[index].EncodeToPNG());
+                    files.Add(name);
+                    written++;
+                }
+            }
+            finally
+            {
+                foreach (var shot in shots) if (shot != null) UnityEngine.Object.Destroy(shot);
+                if (reference != null) UnityEngine.Object.Destroy(reference);
+            }
+
+            var layout = BuildLayout(bootstrap, job, camera);
+            var raw = new Raw
+            {
+                look = job.look,
+                geometry = job.geometry,
+                @class = job.cls,
+                textScale = job.textScale,
+                factoryState = job.state,
+                seed = job.seed,
+                commit = job.commit,
+                device = (Application.isEditor ? "unity-editor-playmode | " : "") + SystemInfo.operatingSystem + " | " + SystemInfo.graphicsDeviceName + " | " + Screen.width + "x" + Screen.height + " window, class dpi " + job.dpi.ToString(CultureInfo.InvariantCulture),
+                resolution = new RawRes { w = job.w, h = job.h },
+                capturedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+                profile = job.profile + " (" + profile + ")",
+                buildId = (Application.isEditor ? "editor-playmode " : "windows-test-player ") + Application.unityVersion + " " + Application.version + " " + job.commit.Substring(0, 8),
+                framingRect = layout.framingRect,
+                route = job.route,
+                notes = job.notes + " | motion " + job.frames + " frames at " + job.fps + " fps sampled by the animation clock, every " + every + ", " + kept + " kept at 1/" + down + " size, reducedMotion=" + (job.motionReduced ? "on" : "off") + " timeScale=1 markersHidden=true clear=real cardSlot=" + job.cardSlot + " variant=" + job.variant,
+                pixelsPerPoint = layout.pixelsPerPoint,
+                dpi = job.dpi,
+                scaleReason = decision.ToString(),
+                columns = SlotGridLayout.ColumnsFor(Screen.width, Screen.height),
+                cardOpen = shell.IsCardOpen ? "yes" : "no",
+                realStage = presenter.Development.Stage,
+                kind = "motion",
+                variant = job.variant ?? string.Empty,
+                fps = job.fps,
+                frames = job.frames,
+                sampleEvery = every,
+                framesWritten = written,
+                reducedMotionRequested = job.motionReduced,
+                reducedMotionEffective = effective,
+                clockStartMs = clockStart,
+                clockEndMs = clockEnd,
+                frameMs = string.Join(",", shotMs.Select(ms => ms.ToString(CultureInfo.InvariantCulture))),
+                frameWidth = shotWidth,
+                frameHeight = shotHeight,
+                downscale = down,
+                realSeconds = (float)(Time.realtimeSinceStartupAsDouble - started),
+                timeScale = Time.timeScale,
+                rig = "real-run-camera",
+                frameFiles = string.Join(",", files),
+            };
+            File.WriteAllText(Path.Combine(outDir, job.stem + "-motion.json"), JsonUtility.ToJson(raw, true));
+            Log("T629 motion " + job.stem + " frames=" + job.frames + " written=" + written + " reduced=" + effective + " clockMs=" + clockStart + ".." + clockEnd + " cardOpen=" + shell.IsCardOpen);
+            bootstrap.AnimationClock.SetSuspended(true);
+            Time.timeScale = 1f;
+            if (bootstrap.MarkerView != null) bootstrap.MarkerView.gameObject.SetActive(true);
+            bootstrap.DisplayPreferences.TrySave(ReducedMotionPreference.On);
+            for (var i = 0; i < 10; i++) yield return null;
         }
 
         // ---- look and geometry (T615) ---------------------------------------------------------------------------------------------------
