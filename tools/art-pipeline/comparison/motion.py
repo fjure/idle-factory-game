@@ -1,13 +1,13 @@
 """Motion evidence and whole-site context frames of the F007 comparison (T629; rubric D7, SC-010, research R08 "Motion", FR-011, QA-9).
 
-    python -m comparison.motion motion <scratch-dir> <dest-dir> <fixtures.json> [--width 270]
+    python -m comparison.motion motion <scratch-dir> <dest-dir> <fixtures.json> [--width 216]
     python -m comparison.motion context <png> <dest-dir> --look A|B|C --commit <sha> --source <test name> [--captured-at <utc>]
 
 `motion` reads what the T603/T629 capture driver wrote for a motion plan (`capture_plan --motion`): per job `<stem>-motion.json` and the frame files `<stem>-fNNNN.png`
 (full resolution, from the real run camera). Per job it writes into `<dest-dir>` (the `motion/` folder of `reviews/comparison/`):
 
 * kind `motion` (the rubric D7 clip: 300 frames at 30 fps = 10 s, reduced motion off) and `strip` (the APNG strip of the animated process, 60 frames): `<stem>.apng`,
-  the frames downscaled to `--width` pixels, 33 ms per frame (30.3 fps), looping; the sidecar records how many frames differ from the previous one, so a still clip is detected;
+  the frames downscaled to `--width` pixels and reduced to one shared 256-colour palette, 33 ms per frame (30.3 fps), looping; the sidecar records how many frames differ from the previous one, so a still clip is detected;
 * kind `reduced` and `reduced-onestopped` (the SC-010 capture, reduced motion on): `<stem>.png`, the first frame at full resolution, and the proof that the frames 0, 5 and 10 s
   are byte-identical (a frozen clock);
 * `<stem>.json`, the sidecar, validated by `validate_motion_sidecar`.
@@ -84,16 +84,31 @@ def frame_stats(frames: list[Path]) -> dict:
     }
 
 
+PALETTE_COLOURS = 256
+PALETTE_SAMPLES = 12
+
+
 def build_apng(frames: list[Path], out: Path, width: int) -> dict:
-    """Writes the frames as one looping APNG, downscaled to `width` pixels (Lanczos). Returns the size of the result."""
+    """Writes the frames as one looping APNG, downscaled to `width` pixels (Lanczos) and reduced to one shared 256-colour palette (median cut from a sample of the frames, no dithering): a
+    full-colour APNG of a lit look is 10 MB and more per clip, the palette version about a quarter of that. The sidecar says so; the full-resolution frames stay in the capture session."""
     images = []
     for path in frames:
         with Image.open(path) as source:
             image = source.convert("RGB")
         height = max(1, round(image.height * width / image.width))
         images.append(image.resize((width, height), Image.LANCZOS))
-    images[0].save(out, format="PNG", save_all=True, append_images=images[1:], duration=FRAME_MS, loop=0)
-    return {"width": images[0].width, "height": images[0].height, "frameDurationMs": FRAME_MS, "effectiveFps": round(1000 / FRAME_MS, 2), "frames": len(images)}
+    step = max(1, len(images) // PALETTE_SAMPLES)
+    picked = images[::step]
+    sample = Image.new("RGB", (width, images[0].height * len(picked)))
+    for index, image in enumerate(picked):
+        sample.paste(image, (0, index * images[0].height))
+    palette = sample.quantize(colors=PALETTE_COLOURS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    reduced = [image.quantize(palette=palette, dither=Image.Dither.NONE) for image in images]
+    reduced[0].save(out, format="PNG", save_all=True, append_images=reduced[1:], duration=FRAME_MS, loop=0)
+    return {
+        "width": images[0].width, "height": images[0].height, "frameDurationMs": FRAME_MS, "effectiveFps": round(1000 / FRAME_MS, 2), "frames": len(images),
+        "colours": PALETTE_COLOURS, "palette": "one shared palette (median cut over a sample of the frames), no dithering",
+    }
 
 
 def validate_motion_sidecar(side: dict, fixtures: dict | None = None, file_name: str | None = None) -> list[str]:
@@ -167,7 +182,7 @@ def downscale_check(full: Path, half: Path) -> float:
         return round(sum(v * n for v, n in enumerate(histogram)) / (stored.width * stored.height), 4)
 
 
-def finalize_motion(scratch: Path, dest: Path, fixtures: dict, width: int = 270) -> list[dict]:
+def finalize_motion(scratch: Path, dest: Path, fixtures: dict, width: int = 216) -> list[dict]:
     """Turns the driver's motion output into the files of `reviews/comparison/motion/`. Raises SystemExit on a capture that is not valid evidence."""
     dest.mkdir(parents=True, exist_ok=True)
     out = []
@@ -243,7 +258,7 @@ def main(argv: list[str]) -> int:
     m.add_argument("scratch")
     m.add_argument("dest")
     m.add_argument("fixtures")
-    m.add_argument("--width", type=int, default=270)
+    m.add_argument("--width", type=int, default=216)
     c = sub.add_parser("context")
     c.add_argument("png")
     c.add_argument("dest")
