@@ -1,8 +1,8 @@
 ---
 title: F007 batch 6 first machines (A, B, C), owner checkpoints and the dev showcase
 type: decision
-sources: [S070, S071]
-updated: 2026-12-02
+sources: [S070, S071, S072]
+updated: 2026-12-03
 ---
 
 # F007 batch 6: owner checkpoints 1 and 3, first machines A, B, C, showcase T647
@@ -50,3 +50,5 @@ Wire marker, effect and frame orders of the table into `AttentionMarkerView`, `S
 See [directions and measurement plan](./f007-directions-and-measurement-plan.md), [direction briefs](./f007-batch-5-direction-briefs.md), [look profile and layout](./f007-batch-1-look-profile-and-layout.md), [plan overview](./f007-plan-overview.md).
 
 > Follow-up: the T627 entry conditions above were worked in [batch 7](./f007-batch-7-remaining-machines.md) (per-machine mesh mapping done; world wiring moved to T628). (S071)
+
+> Follow-up: G2 (lit floor) was wired into the real C world and measured on the workstation in [batch 8](./f007-batch-8-environments-and-world-integration.md) (1.572 ms lit against 1.588 ms unlit, within noise); the Pixel GPU cost stays an owner device step. (S072)

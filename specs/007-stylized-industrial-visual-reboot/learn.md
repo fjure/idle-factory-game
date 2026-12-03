@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-02 for batches B2 to B7
-**Scope**: Batches B0 to B7 (B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
-**Implementation status**: 33/50 tasks checked in tasks.md (B7: T618, T622, T627, T648, T649 merged; B6: T617, T621, T625, T626, T647 merged plus owner checkpoints T639 and T643, T624 merged; B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-03 for batches B2 to B8
+**Scope**: Batches B0 to B8 (B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Implementation status**: 36/50 tasks checked in tasks.md (B8: T619, T623, T628 merged; B7: T618, T622, T627, T648, T649 merged; B6: T617, T621, T625, T626, T647 merged plus owner checkpoints T639 and T643, T624 merged; B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
 
 ---
 
@@ -324,6 +324,16 @@
 **Where we used it**: T618 (#819, PR #876), T622 (#821, PR #877), T627 (#823, PR #878), T648 (`F007CClay`), T649 (`mesh_export.py`); records in `reviews/directions/` and the A, B and C `provenance.json` `knownGaps`. Wiki: `f007-batch-7-remaining-machines.md`.
 
 **Why it matters**: Write the lessons of one direction's review into the brief of the next before building it, keep one source of truth for a constant that appears in code and in an asset, and test the stopped state as carefully as the running one. Open items go to the owner checkpoint: B F1 to F5, C F2, F4, F6 to F8, and T623's lit-floor re-measure.
+
+---
+
+### Process lessons from B8
+
+**What it is**: Site environments and world wiring for A, B and C. (1) The environment is one seam: `SiteEnvironmentPlan.Build(layout, stage, tier, SiteArtSet)` plus a serialized `ownsSiteEnvironment` flag tied to a site family, checked in both directions; a site-owning profile with a null art set throws, and only the explicit A shortcuts default. That closed F2 (A and B bypass the deck tile, C sits on the lattice). (2) Fail-closed choices: an unmapped mesh logs once and draws nothing; with no `LookRendererHook`, `Apply` refuses a mesh profile, logs `lookprofile.renderer.unavailable` and hides the world views, and the Universal renderer is allowed only on prototype profiles. (3) Unity rewrites a `SpriteRenderer`'s scale when `drawMode` leaves Tiled or Sliced, so a pooled renderer must reset `localScale` after the setters; this caused the C lit-floor chunk seams (45.9 down to 1.64 of 255). (4) A seam test must compare neighbour steps in both axes (the first sky test missed a 22/255 vertical join) and needs a negative control. (5) Contrast between layers is a value-step rule with numbers (deck/ground 1.25, wall face and wall top and skyline foot 1.3), pinned by pytest. (6) Reviewers must open each capture they cite; `maqa-merge.ps1` needs the full 40-character SHA and does not release `gpu`; a review commit must not edit hashed sources.
+
+**Where we used it**: T619 (#820, PR #880), T623 (#822, PR #881), T628 (#824, PR #882); `reviews/directions/A.md` section 9, `B.md` section 20, `C.md` section 19; `contracts/look-profile.md`. Wiki: `f007-batch-8-environments-and-world-integration.md`.
+
+**Why it matters**: A seam that owns one decision (who draws the environment) is easier to fail closed than a pile of per-look branches, and a test is only as good as the axes and controls it checks. Carried to the owner: the run camera frames only about 41 % of the site height (sky, gantry and front kerb are cropped in play), the Pixel cost of the C lit floor (1.572 ms lit against 1.588 ms unlit on the workstation), and the accepted deviations in the direction records.
 
 ---
 

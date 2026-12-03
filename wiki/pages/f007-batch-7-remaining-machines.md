@@ -1,8 +1,8 @@
 ---
 title: F007 batch 7 remaining machines (A, B, C), glyph placement and Art Director lessons
 type: decision
-sources: [S071]
-updated: 2026-12-02
+sources: [S071, S072]
+updated: 2026-12-03
 ---
 
 # F007 batch 7: remaining machines for directions A, B and C
@@ -46,3 +46,5 @@ A content keys pair a new key with the F003 base key it replaces, for example `F
 - **Noise:** the UI Toolkit folder and `ProjectSettings` noise appear after every Unity run; clean before committing. (S071)
 
 See [batch 6](./f007-batch-6-first-machines.md), [direction briefs](./f007-batch-5-direction-briefs.md), [directions and measurement plan](./f007-directions-and-measurement-plan.md), [indicators and build-out](./f007-batch-1-indicators-and-buildout.md).
+
+> Follow-up: T619, T623 and T628 (batch 8) closed the carry-overs: `running` now comes from the read model for B and C, T628 wired the C world (mesh mapping, sort orders, lamp pool, depot mesh), and the B lit-floor re-measure moved to T628 because B has no lit floor. See [batch 8](./f007-batch-8-environments-and-world-integration.md). (S072)
