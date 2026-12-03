@@ -2,6 +2,7 @@
 
     python -m metrics.capture_plan <fixtures.json> <plan.json> [--repeat <stem>]
     python -m metrics.capture_plan <fixtures.json> <plan.json> --matrix --commit <sha> [--looks F006,A,B,C] [--repeat <stem>]
+    python -m metrics.capture_plan <fixtures.json> <plan.json> --motion --commit <sha>
 
 The plan is the driver's input (`F007BaselineCapturePlayerTests`, environment variable IDLEFACTORY_T603_SPEC). One job per class variant and factory state:
 emuP, emuL, tabL, phoneP-card at 100 % and 200 % text (machine card open), phoneL640 at 100 % and 200 % text. `--repeat` adds a second capture of one cell
@@ -77,6 +78,45 @@ def build_matrix_plan(fixtures: dict, commit: str, looks: tuple[str, ...] = MATR
     return {"schema": 1, "jobs": jobs}
 
 
+MOTION_FPS = 30
+MOTION_FRAMES = 300  # 10 s at 30 fps
+STRIP_FRAMES = 60  # 2 s at 30 fps: the APNG strip of the animated process
+REDUCED_FRAMES = 301  # frames 0, 150 and 300 = 0, 5 and 10 s (SC-010)
+REDUCED_EVERY = 150
+MOTION_CLASSES = (("emuP", 100), ("phoneP-card", 100))
+
+
+def build_motion_plan(fixtures: dict, commit: str) -> dict:
+    """The T629 motion plan, dense state, from the real run camera (the driver's `FactoryCamera` with the shipped framing of the class):
+
+    * D7 clips: per look (F006, A, B, C) and per class (emuP, phoneP-card at 100 %), same geometry, reduced motion off, 10 s at 30 fps (300 frames);
+    * APNG strips: per direction, emuP, proposed geometry, reduced motion off, 2 s at 30 fps;
+    * SC-010: per look and class, same geometry, reduced motion on, frames 0, 5 and 10 s, once with the dense fixture as it is and once as variant "one-stopped"
+      (one stopped machine among running machines).
+    """
+    base = build_plan(fixtures)
+    template = {(j["cls"], j["textScale"], j["state"]): j for j in base["jobs"]}
+    jobs = []
+
+    def add(look: str, geometry: str, cls: str, text: int, suffix: str, **motion) -> None:
+        job = {**template[(cls, text, "dense")]}
+        stem = f"{look}-{geometry}-{cls}-t{text}-dense-{suffix}"
+        job.update(look=look, geometry=geometry, commit=commit, stem=stem, kind="motion", fps=MOTION_FPS, **motion)
+        job["profile"] = f"{look} look, {geometry} geometry, motion {suffix}; " + job["profile"]
+        jobs.append(job)
+
+    for look in MATRIX_LOOKS:
+        for cls, text in MOTION_CLASSES:
+            add(look, "same", cls, text, "motion", frames=MOTION_FRAMES, sampleEvery=1, motionReduced=False, variant="")
+    for look in DIRECTIONS:
+        add(look, "proposed", "emuP", 100, "strip", frames=STRIP_FRAMES, sampleEvery=1, motionReduced=False, variant="")
+    for look in MATRIX_LOOKS:
+        for cls, text in MOTION_CLASSES:
+            add(look, "same", cls, text, "reduced", frames=REDUCED_FRAMES, sampleEvery=REDUCED_EVERY, motionReduced=True, variant="")
+            add(look, "same", cls, text, "reduced-onestopped", frames=REDUCED_FRAMES, sampleEvery=REDUCED_EVERY, motionReduced=True, variant="one-stopped")
+    return {"schema": 1, "jobs": jobs}
+
+
 def build_plan(fixtures: dict, repeat: str | None = None) -> dict:
     jobs = []
     repeat_all = repeat == "all"
@@ -109,10 +149,15 @@ def main(argv: list[str]) -> int:
     p.add_argument("--repeat")
     p.add_argument("--matrix", action="store_true", help="the T615 comparison matrix (all looks and geometries) instead of the F006 baseline")
     p.add_argument("--commit", help="with --matrix: the commit under capture (a 40-character sha)")
+    p.add_argument("--motion", action="store_true", help="the T629 motion plan (D7 clips, APNG strips, SC-010 reduced-motion captures); needs --commit")
     p.add_argument("--looks", default=",".join(MATRIX_LOOKS), help="with --matrix: the looks to plan")
     args = p.parse_args(argv)
     fixtures = json.loads(Path(args.fixtures).read_text(encoding="utf-8"))
-    if args.matrix:
+    if args.motion:
+        if not args.commit or len(args.commit) != 40:
+            raise SystemExit("--motion needs --commit <40-character sha>")
+        plan = build_motion_plan(fixtures, args.commit)
+    elif args.matrix:
         if not args.commit or len(args.commit) != 40:
             raise SystemExit("--matrix needs --commit <40-character sha>")
         looks = tuple(x for x in args.looks.split(",") if x)
