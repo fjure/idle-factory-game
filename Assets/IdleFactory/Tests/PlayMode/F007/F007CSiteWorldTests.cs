@@ -206,6 +206,9 @@ namespace IdleFactory.Tests.PlayMode.F007
                 Assert.That(views.MeshWorld, Is.Null, "the profile is refused: no mesh world, no machine-less half world");
                 Assert.That(grid.MeshWorld, Is.Null);
                 Assert.That(SpriteMaterialPolicy.Explicit, Is.Null, "the explicit sprite material of the refused profile is not left behind");
+                Assert.That(grid.gameObject.activeSelf, Is.False, "the previous look's machines are hidden with the refused profile, never shown without a site (R3)");
+                views.Apply(rig.Catalog(), CueAnchors.F006, false);
+                Assert.That(grid.gameObject.activeSelf, Is.True, "a later successful Apply shows the world again");
             }
             finally
             {

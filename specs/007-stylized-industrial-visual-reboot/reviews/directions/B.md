@@ -558,3 +558,5 @@ All three reviews were on `f82af9d85bbdcfd3e772f6c331a55cba60fc6461` (remediatio
 - Corner posts and side-wall width go to the owner at M2 and T639.
 - Native B effects are a follow-up.
 - The lit-floor real-world re-measure goes to T628 (look B has no lit floor).
+
+- **Run camera (T628 finding, owner decision at M2 and T639).** The run camera frames only `layout.Bounds`, which is about 41 % of the site height, so the sky, the gantry and the front kerb are cropped in play for every look. This is not specific to this look; see `C.md` section 19.5.

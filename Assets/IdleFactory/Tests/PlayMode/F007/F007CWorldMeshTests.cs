@@ -214,6 +214,89 @@ namespace IdleFactory.Tests.PlayMode.F007
             return (camera, target);
         }
 
+        // R2: every pooled site renderer has unit scale after a Refresh that re-uses the pool and switches the draw mode between tiled, sliced and simple, across stage and finish-tier changes.
+        [UnityTest]
+        public IEnumerator EveryPooledSiteRendererHasUnitScaleAfterRefreshesThatSwitchTheDrawMode()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            grid.SetProjectedPixelsPerCell(30f);
+            var seen = new HashSet<SpriteDrawMode>();
+            foreach (var (stage, tier) in new[] { (2, 0), (0, 0), (1, 1), (2, 3), (0, 2), (2, 1), (1, 0) })
+            {
+                site.SetStage(stage);
+                site.SetFinishTier(tier);
+                yield return null;
+                foreach (var r in site.Renderers)
+                {
+                    Assert.That(r.transform.localScale, Is.EqualTo(Vector3.one), r.name + " at stage " + stage + " tier " + tier);
+                    if (r.enabled)
+                    {
+                        seen.Add(r.drawMode);
+                    }
+                }
+            }
+
+            Assert.That(seen.Contains(SpriteDrawMode.Tiled) && seen.Contains(SpriteDrawMode.Simple) && seen.Contains(SpriteDrawMode.Sliced), Is.True, "the pool really switched between the three draw modes");
+        }
+
+        // R2 probe: what Unity itself does to the transform scale when a pooled renderer switches draw mode and size (logged; the view resets the scale after its setters either way).
+        [Test]
+        public void TheProbeLogsWhatTheSpriteRendererSettersDoToTheTransformScale()
+        {
+            var go = new GameObject("t628-scale-probe");
+            rig.Owned.Add(go);
+            var r = go.AddComponent<SpriteRenderer>();
+            profile.SpriteCatalog.TryGetEntry(profile.SiteArt.Floor.Key, out var floor);
+            profile.SpriteCatalog.TryGetEntry(profile.SiteArt.SkyBand.Key, out var band);
+            var log = new StringBuilder();
+            void Step(string what) => log.Append(what).Append(" -> ").Append(go.transform.localScale.ToString("F3")).Append("; ");
+            r.sprite = band.Sprite; Step("sprite band");
+            r.drawMode = SpriteDrawMode.Sliced; Step("Sliced");
+            r.size = new Vector2(30f, 9f); Step("size 30x9");
+            r.sprite = floor.Sprite; Step("sprite floor");
+            r.drawMode = SpriteDrawMode.Tiled; Step("Tiled");
+            r.size = new Vector2(5.83f, 4.5f); Step("size 5.83x4.5");
+            r.drawMode = SpriteDrawMode.Simple; Step("Simple");
+            r.sprite = band.Sprite; Step("sprite band");
+            r.drawMode = SpriteDrawMode.Tiled; Step("Tiled");
+            r.size = new Vector2(5.83f, 4.5f); Step("size");
+            Debug.Log("T628-MEASURE renderer setter probe: " + log);
+        }
+
+        // R1: the sky has no step at a tile join. The upper sky is rendered with the sky drawn as one quad; any column or row of the zenith that differs from its neighbours by more than 2 of 255 is a seam.
+        [UnityTest]
+        public IEnumerator TheSkyHasNoStepAcrossTheTileJoins()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            site.SetStage(2);
+            grid.SetProjectedPixelsPerCell(30f);
+            var deck = site.Plan.Deck;
+            var zenith = site.Plan.Elements.First(e => e.Kind == SiteElementKind.SkyZenith);
+            var centre = new Vector2(deck.center.x, zenith.Rect.yMin + 6f);
+            var (camera, target) = ProbeCamera(centre, 3.5f);
+            yield return null;
+            var shot = ReadTarget(camera, target);
+            var worst = 0f;
+            var where = string.Empty;
+            // Every row and column across the frame: the largest difference between a pixel and its neighbour, over the flat zenith (the gradient is smooth and horizontally constant).
+            for (var y = 20; y < 460; y++)
+            {
+                for (var x = 20; x < 620; x++)
+                {
+                    var a = shot.GetPixel(x, y);
+                    var h = Mathf.Max(Mathf.Abs(a.r - shot.GetPixel(x + 1, y).r), Mathf.Abs(a.g - shot.GetPixel(x + 1, y).g), Mathf.Abs(a.b - shot.GetPixel(x + 1, y).b)) * 255f;
+                    var v = Mathf.Max(Mathf.Abs(a.r - shot.GetPixel(x, y + 1).r), Mathf.Abs(a.g - shot.GetPixel(x, y + 1).g), Mathf.Abs(a.b - shot.GetPixel(x, y + 1).b)) * 255f;
+                    var m = Mathf.Max(h, v);
+                    if (m > worst) { worst = m; where = x + "," + y; }
+                }
+            }
+
+            Debug.Log("T628-MEASURE max sky step between neighbouring pixels (0..255): " + worst.ToString("F2") + " at " + where);
+            Assert.That(worst, Is.LessThanOrEqualTo(2f), "the sky is smooth, no tile join line at " + where);
+        }
+
         private static bool Differs(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 6;
 
         [UnityTest]

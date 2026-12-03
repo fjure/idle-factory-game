@@ -44,6 +44,12 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Every art of the set, in a stable order (the catalog keys the profile of the look must carry).</summary>
         public IReadOnlyList<SiteArt> AllArt { get; }
 
+        /// <summary>
+        /// True when the sky pieces (zenith block, sky band) are horizontally uniform art that the view draws as ONE stretched sprite instead of a tiled run (C). A tiled run samples the edge texel of every tile with the
+        /// neighbouring atlas texel at each join, which draws a thin dark line along every tile join (T628 R1); one quad has no inner join.
+        /// </summary>
+        public bool StretchesSky { get; private set; }
+
         public bool HasContainers => present[(int)SiteElementKind.Containers];
 
         /// <summary>True when the set draws a corner pilaster (look C, T628).</summary>
@@ -195,7 +201,7 @@ namespace IdleFactory.Unity.Presentation
                 ArtC(SiteElementKind.GantryLamp, "F007-C-ENV-GANTRY-LAMP", 36, 41, 0.5f, 1f,
                     "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)", "No: a lamp is not a run"),
             };
-            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts);
+            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true };
         }
     }
 }

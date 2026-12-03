@@ -193,6 +193,7 @@ Not used: pylons, power lines, signage or lettering, roads, gates, vehicles, peo
 - **Art Director (Technical Artist lens): APPROVE_WITH_CONDITIONS.** Recorded as `reviewedBy` in the ten environment `provenance.json` files.
 - **Left-side ore deposit.** It is the F006 `DepositView`, a gameplay element drawn by the real world integration. It is in scope and is not environment art.
 - **Carried conditions.** Depot touch target and keep-out to T634; the packed-page report against the 1 MiB ASTC cap; the S9 finish-tier settings injection follow-up (the thresholds are pinned by a test until then).
+- **Run camera (T628 finding, owner decision at M2 and T639).** The run camera frames only `layout.Bounds`, which is about 41 % of the site height, so the sky, the gantry and the front kerb are cropped in play for every look. This is not specific to this look; see `C.md` section 19.5.
 
 ## 10. Stage legibility at dusk (WB section 13)
 

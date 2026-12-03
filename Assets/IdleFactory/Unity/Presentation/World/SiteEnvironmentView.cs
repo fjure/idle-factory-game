@@ -199,7 +199,12 @@ namespace IdleFactory.Unity.Presentation
                 renderer.sortingOrder = element.Order;
                 var anchor = element.Anchor;
                 renderer.transform.localPosition = new Vector3(anchor.x, anchor.y, 0f);
-                if (element.Tiled)
+                if (element.Tiled && artSet.StretchesSky && (element.Kind == SiteElementKind.SkyZenith || element.Kind == SiteElementKind.SkyBand))
+                {
+                    renderer.drawMode = SpriteDrawMode.Sliced;
+                    renderer.size = element.Rect.size;
+                }
+                else if (element.Tiled)
                 {
                     renderer.drawMode = SpriteDrawMode.Tiled;
                     renderer.tileMode = SpriteTileMode.Continuous;
