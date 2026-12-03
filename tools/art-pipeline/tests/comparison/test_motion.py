@@ -157,3 +157,20 @@ def test_a_half_size_capture_is_checked_against_its_full_size_reference(tmp_path
     brighter.save(scratch / f"{stem}-f0000-full.png")
     with pytest.raises(SystemExit, match="changed the colours"):
         mo.finalize_motion(scratch, tmp_path / "d2", FIXTURES, 54)
+
+
+def test_static_drift_tolerates_single_level_noise_but_not_motion(tmp_path):
+    from PIL import Image
+    from comparison import motion
+    a = Image.new("RGB", (64, 64), (10, 20, 30))
+    b = a.copy()
+    b.putpixel((3, 3), (11, 20, 30))
+    c = a.copy()
+    for x in range(40):
+        c.putpixel((x, 5), (90, 20, 30))
+    for name, img in (("a", a), ("b", b), ("c", c)):
+        img.save(tmp_path / f"{name}.png")
+    noise = motion.static_drift([tmp_path / "a.png", tmp_path / "b.png"])
+    assert noise == {"maxChannelDiff": 1, "differingPixels": 1}
+    moved = motion.static_drift([tmp_path / "a.png", tmp_path / "c.png"])
+    assert moved["maxChannelDiff"] > motion.STATIC_MAX_CHANNEL_DIFF and moved["differingPixels"] > motion.STATIC_MAX_PIXELS

@@ -171,6 +171,25 @@ def timing(frame_ms: list[int], fps: int, every: int) -> dict:
     return {"maxTimingErrorMs": round(max(errors), 2) if errors else 0.0, "meanTimingErrorMs": round(sum(errors) / len(errors), 2) if errors else 0.0}
 
 
+STATIC_MAX_CHANNEL_DIFF = 1
+STATIC_MAX_PIXELS = 16
+
+
+def static_drift(frames: list[Path]) -> dict:
+    """Largest per-channel difference and the number of differing pixels between the first and every later reduced-motion frame.
+    A GPU can dither one pixel by one level between frames of an unchanged scene; that is rendering noise, no motion."""
+    with Image.open(frames[0]) as first:
+        base = first.convert("RGB")
+    biggest, pixels = 0, 0
+    for frame in frames[1:]:
+        with Image.open(frame) as other:
+            diff = ImageChops.difference(base, other.convert("RGB"))
+        biggest = max(biggest, max(hi for _, hi in diff.getextrema()))
+        mask = ImageChops.lighter(ImageChops.lighter(*[c.point(lambda v: 255 if v else 0) for c in diff.split()[:2]]), diff.split()[2].point(lambda v: 255 if v else 0))
+        pixels = max(pixels, mask.histogram()[255])
+    return {"maxChannelDiff": biggest, "differingPixels": pixels}
+
+
 def downscale_check(full: Path, half: Path) -> float:
     """Mean absolute difference between the box-downscaled full-size reference frame and the stored half-size frame (0 = identical)."""
     with Image.open(full) as a, Image.open(half) as b:
@@ -216,7 +235,9 @@ def finalize_motion(scratch: Path, dest: Path, fixtures: dict, width: int = 216)
             target = dest / f"{stem}.png"
             hashes = [sha256_file(f) for f in frames]
             side["frameSha256"] = hashes
-            side["identicalOver10s"] = len(set(hashes)) == 1
+            drift = static_drift(frames)
+            side.update(drift)
+            side["identicalOver10s"] = len(set(hashes)) == 1 or (drift["maxChannelDiff"] <= STATIC_MAX_CHANNEL_DIFF and drift["differingPixels"] <= STATIC_MAX_PIXELS)
             side["sampledAtSeconds"] = [round(int(re.search(r"-f(\d+)\.png$", f.name).group(1)) / raw["fps"], 3) for f in frames]
             (dest / target.name).write_bytes(frames[0].read_bytes())
         side["file"] = target.name
