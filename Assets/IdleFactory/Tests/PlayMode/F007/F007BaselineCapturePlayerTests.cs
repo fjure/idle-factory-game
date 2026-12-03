@@ -255,6 +255,11 @@ namespace IdleFactory.Tests.PlayMode.F007
             CaptureSource = lookSource;
             yield return PrewarmFonts();
 
+            // T629: a build with IDLEFACTORY_DEV (needed for every look but F006) adds the development overlay (time-scale buttons, look picker) over the game. It is no part of the look under
+            // capture and would sit on every frame, so the capture hides its host object for the whole run (the F006 baseline was captured without the define).
+            var devHost = GameObject.Find("IdleFactory DevTools");
+            if (devHost != null) devHost.SetActive(false);
+
             foreach (var group in spec.jobs.GroupBy(j => j.w + "x" + j.h))
             {
                 var first = group.First();
@@ -317,6 +322,7 @@ namespace IdleFactory.Tests.PlayMode.F007
 #endif
             }
 
+            if (devHost != null) devHost.SetActive(true);
             DeleteIfExists(checkpoints);
             DeleteIfExists(runCheckpoints);
 #if !UNITY_EDITOR
