@@ -56,7 +56,27 @@
     ]
   },
   "producedBy": "3D and Render Artist and Technical Artist, MAQA T623 (Claude Sonnet 5.5, Medium tier)",
-  "reviewedBy": {},
+  "reviewedBy": {
+    "acceptedDeviations": [
+      "F4: no corner posts and narrow side walls (0.5 u against a 3.0 u cell); owner-visible deviation, B.md section 20.6, for the owner at M2 and T639",
+      "F5: slot plates are screen-aligned rectangles, not diamonds",
+      "F6: the depot body is stage-independent (the same four fill stills at every stage); the fx are the A set resampled to 128 PPU, no native B effects",
+      "Stopped state is carried by the indicator glyphs (T611/T617), not by the environment; reduced motion holds frame 0",
+      "Ground shows faint tile banding at the seams (optional polish, left as is)"
+    ],
+    "commit": "f82af9d8",
+    "conditions": [
+      "Keep F4 (corner posts, side-wall width) recorded in B.md section 20.6 for the owner at T639",
+      "Re-verify the depot touch target and the keep-out in T634",
+      "Native B effects are a follow-up",
+      "The lit-floor real-world re-measure moves to T628 (look B has no lit floor)"
+    ],
+    "date": "2026-12-03",
+    "evidence": "test-results/t623-shots/ (six stage captures, sc007 crops, site-dump.txt); measured on b-stage1 and b-stage0: deck over ground 1.36, wall face over ground 1.65, wall top over sky haze 1.81, skyline foot under ground 1.47; findings F1, F2, F3, F7, F9 and F10 resolved",
+    "role": "Art Director (Technical Artist lens)",
+    "scope": "B environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-B",
+    "verdict": "APPROVE_WITH_CONDITIONS"
+  },
   "revision": 1,
   "rigVersion": {
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",

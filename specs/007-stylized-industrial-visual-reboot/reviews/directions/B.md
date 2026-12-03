@@ -541,3 +541,20 @@ Measured on the engine captures `test-results/t623-shots/b-stage1.png` and `b-st
 - **N1.** The `SetEmissiveLevel` documentation now says that the world sets 1 while a machine runs and 0 otherwise. **N2.** `DepotLinkView.PresentLayeredDepot` documents that the always-lit depot is a look-B choice, not a rule. **N3.** The `size (1.75, 2.34)` of the first wall-side entry in `site-dump.txt` is a stale `SpriteRenderer.size` of a pooled renderer that drew the tank earlier: the renderer is in `Simple` draw mode, which ignores `size`, and its bounds and sprite are correct (the entry's bounds are 0.375 wide and 2.88 high). **N4.** The capture rigs omit the trunks by design, as under A; the trunks are carried to M2 and T634.
 
 Accepted prototype gaps (also in 20.5): rectangular slot plates (F5) and the stage-independent depot body.
+
+### 20.7 Reviews (T623, commit f82af9d8)
+
+All three reviews were on `f82af9d85bbdcfd3e772f6c331a55cba60fc6461` (remediation round 1). QA PASS was on `b0aaefcc`; the final QA follows on the commit that records these reviews.
+
+- **Art Director (Technical Artist lens): APPROVE_WITH_CONDITIONS.** Findings F1, F2, F3, F7, F9 and F10 are resolved. F4 (no corner posts, narrow side walls), F5 (rectangular slot plates) and F6 (the depot is stage-independent; the fx are the A set resampled) are accepted as owner-visible deviations. The one condition: F4 stays recorded in section 20.6 for the owner at T639. The ground banding is optional and stays as is. Recorded as `reviewedBy` in the eight `provenance.json` files under `art-source/f007/prototype/B/environment/`.
+- **World Designer: APPROVE_WITH_CONDITIONS.** WD1, WD3 and WD6 are resolved. WD2 (narrow side walls and the corner read), WD4 (trunks omitted in the capture rigs) and WD5 are accepted. WD2 stays an owner-visible deviation at M2 and T639.
+- **Software Architect: APPROVE.** Findings 1 to 5 are resolved. Nit, not changed: the A shortcuts (`SiteEnvironmentView.Configure(catalog)` and the 3-argument `Apply`) could be marked test-only.
+
+**Accepted deviations.** Corner posts and side-wall width (F4, WD2); rectangular slot plates (F5); the stage-independent depot body and the resampled A effects (F6); the optional faint ground banding.
+
+**Carried items.**
+
+- The depot touch target and keep-out go to T634.
+- Corner posts and side-wall width go to the owner at M2 and T639.
+- Native B effects are a follow-up.
+- The lit-floor real-world re-measure goes to T628 (look B has no lit floor).
