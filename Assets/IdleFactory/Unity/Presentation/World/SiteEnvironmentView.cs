@@ -25,6 +25,7 @@ namespace IdleFactory.Unity.Presentation
         private Transform root;
         private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
         private int drawn;
+        private const float SkyOverlap = 0.1f;
         private bool suppressed;
         private bool missingArtLogged;
         private LitFloorChunks litFloor;
@@ -201,8 +202,12 @@ namespace IdleFactory.Unity.Presentation
                 renderer.transform.localPosition = new Vector3(anchor.x, anchor.y, 0f);
                 if (element.Tiled && artSet.StretchesSky && (element.Kind == SiteElementKind.SkyZenith || element.Kind == SiteElementKind.SkyBand))
                 {
+                    // Each sky quad runs SkyOverlap below its rect: the edge texels of a quad blend with the empty atlas padding (a partial alpha over the clear colour, a dark line), so the lower edge of every sky quad lies
+                    // under the quad drawn after it (zenith under band, band under ground and skyline), where it shows nothing (T628 R1b).
                     renderer.drawMode = SpriteDrawMode.Sliced;
-                    renderer.size = element.Rect.size;
+                    var extended = new Vector2(element.Rect.width, element.Rect.height + SkyOverlap);
+                    renderer.size = extended;
+                    renderer.transform.localPosition = new Vector3(element.Rect.xMin + element.Art.PivotX * extended.x, element.Rect.yMin - SkyOverlap + element.Art.PivotY * extended.y, 0f);
                 }
                 else if (element.Tiled)
                 {

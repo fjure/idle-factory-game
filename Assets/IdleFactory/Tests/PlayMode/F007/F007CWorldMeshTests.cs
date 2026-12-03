@@ -264,9 +264,10 @@ namespace IdleFactory.Tests.PlayMode.F007
             Debug.Log("T628-MEASURE renderer setter probe: " + log);
         }
 
-        // R1: the sky has no step at a tile join. The upper sky is rendered with the sky drawn as one quad; any column or row of the zenith that differs from its neighbours by more than 2 of 255 is a seam.
+        // R1: the sky has no line at a tile join. The window runs from the band up through the zenith/band join (the skyline stays below it). A sky pixel may differ from the mean of its vertical neighbours two pixels away
+        // only by the curvature of the gradient (the cross-join difference minus the slope, as in the chunk test), and from its horizontal neighbour not at all (the sky is horizontally constant).
         [UnityTest]
-        public IEnumerator TheSkyHasNoStepAcrossTheTileJoins()
+        public IEnumerator TheSkyHasNoLineAtTheTileJoinsAndTheZenithBandJoin()
         {
             var site = NewSite();
             views.Apply(profile, profile.SpriteCatalog);
@@ -274,27 +275,31 @@ namespace IdleFactory.Tests.PlayMode.F007
             grid.SetProjectedPixelsPerCell(30f);
             var deck = site.Plan.Deck;
             var zenith = site.Plan.Elements.First(e => e.Kind == SiteElementKind.SkyZenith);
-            var centre = new Vector2(deck.center.x, zenith.Rect.yMin + 6f);
-            var (camera, target) = ProbeCamera(centre, 3.5f);
+            var centre = new Vector2(deck.center.x, zenith.Rect.yMin + 2f);
+            var (camera, target) = ProbeCamera(centre, 3.2f);
             yield return null;
             var shot = ReadTarget(camera, target);
-            var worst = 0f;
+            float C(int x, int y, int ch) { var c = shot.GetPixel(x, y); return (ch == 0 ? c.r : ch == 1 ? c.g : c.b) * 255f; }
+            var worstH = 0f;
+            var worstV = 0f;
             var where = string.Empty;
-            // Every row and column across the frame: the largest difference between a pixel and its neighbour, over the flat zenith (the gradient is smooth and horizontally constant).
-            for (var y = 20; y < 460; y++)
+            var joinRow = Mathf.RoundToInt(camera.WorldToScreenPoint(new Vector3(centre.x, zenith.Rect.yMin, 0f)).y);
+            for (var y = 4; y < 476; y++)
             {
                 for (var x = 20; x < 620; x++)
                 {
-                    var a = shot.GetPixel(x, y);
-                    var h = Mathf.Max(Mathf.Abs(a.r - shot.GetPixel(x + 1, y).r), Mathf.Abs(a.g - shot.GetPixel(x + 1, y).g), Mathf.Abs(a.b - shot.GetPixel(x + 1, y).b)) * 255f;
-                    var v = Mathf.Max(Mathf.Abs(a.r - shot.GetPixel(x, y + 1).r), Mathf.Abs(a.g - shot.GetPixel(x, y + 1).g), Mathf.Abs(a.b - shot.GetPixel(x, y + 1).b)) * 255f;
-                    var m = Mathf.Max(h, v);
-                    if (m > worst) { worst = m; where = x + "," + y; }
+                    for (var ch = 0; ch < 3; ch++)
+                    {
+                        worstH = Mathf.Max(worstH, Mathf.Abs(C(x, y, ch) - C(x + 1, y, ch)));
+                        var kink = Mathf.Abs(C(x, y, ch) - 0.5f * (C(x, y - 2, ch) + C(x, y + 2, ch)));
+                        if (kink > worstV) { worstV = kink; where = x + "," + y; }
+                    }
                 }
             }
 
-            Debug.Log("T628-MEASURE max sky step between neighbouring pixels (0..255): " + worst.ToString("F2") + " at " + where);
-            Assert.That(worst, Is.LessThanOrEqualTo(2f), "the sky is smooth, no tile join line at " + where);
+            Debug.Log("T628-MEASURE sky: max horizontal step " + worstH.ToString("F2") + ", max vertical kink " + worstV.ToString("F2") + " at " + where + " (zenith/band join row " + joinRow + ")");
+            Assert.That(worstH, Is.LessThanOrEqualTo(2f), "no vertical line in the sky");
+            Assert.That(worstV, Is.LessThanOrEqualTo(2f), "no horizontal line in the sky (tile join or the zenith/band join) at " + where);
         }
 
         private static bool Differs(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 6;
