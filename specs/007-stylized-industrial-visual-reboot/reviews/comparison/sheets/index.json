@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "expected": 76,
+ "matrix": 70,
+ "reduced640x360": 6,
+ "present": 76,
+ "missing": [],
+ "rejected": {},
+ "extra": [
+  "F006-same-phoneL640-t100-dense",
+  "F006-same-phoneL640-t100-partial",
+  "F006-same-phoneL640-t200-dense",
+  "F006-same-phoneL640-t200-partial"
+ ],
+ "sheets": [
+  "sheet-emuP-t100-partial.png",
+  "sheet-emuP-t100-dense.png",
+  "sheet-emuL-t100-partial.png",
+  "sheet-emuL-t100-dense.png",
+  "sheet-tabL-t100-partial.png",
+  "sheet-tabL-t100-dense.png",
+  "sheet-phoneP-card-t100-partial.png",
+  "sheet-phoneP-card-t100-dense.png",
+  "sheet-phoneP-card-t200-partial.png",
+  "sheet-phoneP-card-t200-dense.png",
+  "sheet-phoneL640-t100-dense.png",
+  "sheet-phoneL640-t200-dense.png"
+ ]
+}
