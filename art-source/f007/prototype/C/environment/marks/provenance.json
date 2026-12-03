@@ -1,0 +1,128 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md",
+    "version": "C-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29), T628 sections"
+  },
+  "assetId": "f007-c-env-marks",
+  "briefVersion": "F007-C prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The selection frame is a rounded rectangle on the plate canvas, not a diamond.",
+    "The lock labels are the A drawings resampled by 2."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-C",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-slot-selected_00.png",
+      "sha256": "8f3b3f8cf080a87e70037deb872f23b8f63007e246509215ec0d85b506216026"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l2_00.png",
+      "sha256": "a14fabe2b34db5f3e7bb334983b4b6c69ff6ded98fcf36ae8186832654b89444"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l3_00.png",
+      "sha256": "1f1c25a0920b7ac4f726286a942f4197dd80ecb621cec018b8d8aa53be486cbd"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l4_00.png",
+      "sha256": "05dd5d60df410b547393110df6691423536e18c01fd55873c02a5e35833f269d"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l5_00.png",
+      "sha256": "f533ad4f28eaf1d0dea6e4a96032db9efa3329a0a9ba8d7227762f5bc6671f57"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-c-label-lock-l2": [
+        240,
+        136
+      ],
+      "f007-c-label-lock-l3": [
+        240,
+        136
+      ],
+      "f007-c-label-lock-l4": [
+        240,
+        136
+      ],
+      "f007-c-label-lock-l5": [
+        240,
+        136
+      ],
+      "f007-c-slot-selected": [
+        240,
+        136
+      ]
+    },
+    "density": "D96 (96 art px per world unit)",
+    "purpose": "selection frame and lock labels",
+    "randomness": "none"
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "scripted",
+  "pixelPass": {
+    "steps": [
+      "scripted drawing or A resampling with a Lanczos filter on premultiplied alpha",
+      "check: canvas and pivot, mood anchors, void floor, determinism (env_checks_c.py)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "none: scripted route, no rig"
+  },
+  "route": "scripted",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
+      "sha256": "48cef2a8762f9ea0e29898483f3a31987faf322920baf6fc3bac49bc2f54acfe"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
+      "sha256": "4ccd5cb50b1c58d58efab60c049961369b0ebf648a613bed7744f2a4f5bb9072"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/env_draw_c.py",
+      "sha256": "5ad08b4fc21aae7a1f4e256cbfbf63aa6ad3b527fba1ffea969edc2cbeb175a5"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/env_draw.py",
+      "sha256": "bdbb9c71f35c5e8e4711f16ea6bd2b8f992e517b512a2f99efc8083e210e95ab"
+    },
+    {
+      "path": "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
+      "sha256": "cdd2a103fe2dc1d08549ef41e3c64ffa7df24e09e92fd55b335ede31ff5946e6"
+    },
+    {
+      "path": "art-source/f007/prototype/A/palette-f007-a.json",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    }
+  ],
+  "textureFormat": {
+    "android": "RGBA32",
+    "windows": "RGBA32"
+  },
+  "tools": [
+    {
+      "name": "art-source/f007/prototype/C/environment/env_draw_c.py",
+      "version": "t628-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

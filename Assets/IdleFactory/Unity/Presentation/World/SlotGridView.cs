@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using IdleFactory.Run.Application;
+using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -39,6 +40,7 @@ namespace IdleFactory.Unity.Presentation
         private StateCueSet cueSet = StateCueSet.Default;
         private SlotRenderers[] slots;
         private LayeredMachineSet layeredMachines;
+        private MeshMachineWorld meshWorld;
         private SlotVisual[] visuals = Array.Empty<SlotVisual>();
         private FactoryWorldLayout layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
         private float pixelsPerCell = 64f;
@@ -138,6 +140,37 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The layered machine view of a slot while it draws a machine from layers, or null (an empty or locked slot, or a look without layered machines).</summary>
         public LayeredMachineView LayeredViewOf(int slot) => slots != null && slot >= 0 && slot < slots.Length ? slots[slot].LayeredView : null;
 
+        /// <summary>
+        /// T628 (look C): the mesh machines of the active look, or null for a look that draws sprites. Applies to every slot now and to every slot built later; the next <see cref="Render"/> draws a machine key the
+        /// profile binds as a mesh, on its plate, sorted by the table of the profile, and registers its lamp with the world's lamp pool.
+        /// </summary>
+        public void UseMeshMachines(MeshMachineWorld world)
+        {
+            if (!ReferenceEquals(meshWorld, null) && !ReferenceEquals(meshWorld, world))
+            {
+                meshWorld.Clear();
+            }
+
+            meshWorld = world;
+            if (slots == null)
+            {
+                return;
+            }
+
+            foreach (var slot in slots)
+            {
+                slot.UseMeshes(world);
+            }
+
+            Reposition();
+        }
+
+        /// <summary>The mesh world of the active look, or null.</summary>
+        public MeshMachineWorld MeshWorld => meshWorld;
+
+        /// <summary>The mesh machine view of a slot while it draws a machine as a mesh, or null.</summary>
+        public MeshMachineView MeshViewOf(int slot) => slots != null && slot >= 0 && slot < slots.Length ? slots[slot].MeshView : null;
+
         private void BuildSlots(int slotCount)
         {
             var overlayLayerId = SortingLayer.NameToID(OverlaySortingLayer);
@@ -154,6 +187,7 @@ namespace IdleFactory.Unity.Presentation
             {
                 slots[i] = new SlotRenderers(transform, i, overlayLayerId);
                 slots[i].UseLayered(layeredMachines);
+                slots[i].UseMeshes(meshWorld);
             }
         }
 
@@ -227,6 +261,8 @@ namespace IdleFactory.Unity.Presentation
             {
                 slot.Advance(presentationMilliseconds, frozen);
             }
+
+            meshWorld?.Step(presentationMilliseconds, frozen, layout.Bounds.center);
         }
 
         /// <summary><c>floor(t * fps) mod frameCount</c> for integer milliseconds; 0 for a still entry or a non-positive rate.</summary>
@@ -423,10 +459,17 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
+            var frontRowY = float.MaxValue;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                frontRowY = Mathf.Min(frontRowY, layout.PlateCentreOf(new BuildingLocationId(i)).y);
+            }
+
             for (var i = 0; i < slots.Length && i < layout.LocationCount; i++)
             {
                 var id = new BuildingLocationId(i);
                 slots[i].SetOrigin(layout.AnchorOf(id), layout.SortKeyOf(id));
+                slots[i].SetMeshPlacement(layout.PlateCentreOf(id), frontRowY);
             }
         }
 

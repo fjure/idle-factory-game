@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-env-sky-zenith",
+    "key": "F007-C-ENV-SKY-ZENITH",
+    "ppu": 96,
+    "fps": 1,
+    "canvas": [
+        128,
+        128
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -51,6 +52,10 @@ namespace IdleFactory.Unity.Presentation
         private LayeredMachineSet layeredMachines;
         private LayeredMachineView layeredDepot;
         private string layeredDepotKey;
+        private MeshMachineWorld meshWorld;
+        private MeshMachineView meshDepot;
+        private string meshDepotKey;
+        private bool meshProblemLogged;
 
         private Grid grid;
         private Tilemap tilemap;
@@ -113,6 +118,47 @@ namespace IdleFactory.Unity.Presentation
             if (layeredDepot != null)
             {
                 layeredDepot.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>
+        /// T628 (look C): the mesh machines of the active look. A depot key that the profile binds draws as a mesh at the depot cell (the four fill states are four meshes), its lamp is the depot lamp of the world's lamp pool,
+        /// and an unbound key draws nothing (rule 3). Null draws the sprite depot as before.
+        /// </summary>
+        public void UseMeshMachines(MeshMachineWorld world)
+        {
+            if (!ReferenceEquals(meshWorld, null) && !ReferenceEquals(meshWorld, world))
+            {
+                meshWorld.SetDepotLamp(null);
+            }
+
+            meshWorld = world;
+            shownDepotKey = null;
+            meshDepotKey = null;
+            meshProblemLogged = false;
+            if (meshDepot != null)
+            {
+                meshDepot.SetVisible(false);
+            }
+
+            if (world == null && meshDepot != null)
+            {
+                meshDepot.Clear();
+            }
+        }
+
+        /// <summary>The mesh view that draws the depot now, or null.</summary>
+        public MeshMachineView MeshDepot => meshWorld != null && meshDepot != null && meshDepot.IsConfigured && shownDepotKey != null ? meshDepot : null;
+
+        /// <summary>The mesh machine key of a depot fill state (the four <see cref="MeshMachineCatalog"/> depot keys).</summary>
+        public static string MeshKeyOf(DepotFillState fill)
+        {
+            switch (fill)
+            {
+                case DepotFillState.Low: return MeshMachineCatalog.DepotLowKey;
+                case DepotFillState.High: return MeshMachineCatalog.DepotHighKey;
+                case DepotFillState.Full: return MeshMachineCatalog.DepotFullKey;
+                default: return MeshMachineCatalog.DepotEmptyKey;
             }
         }
 
@@ -374,6 +420,12 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
+            if (meshWorld != null)
+            {
+                PresentMeshDepot(key, MeshKeyOf(fill));
+                return;
+            }
+
             if (layeredMachines != null && layeredMachines.TryGet(key, out var layeredLayout))
             {
                 PresentLayeredDepot(key, layeredLayout);
@@ -397,6 +449,58 @@ namespace IdleFactory.Unity.Presentation
             depotRenderer.transform.localPosition = new Vector3(layout.DepotAnchor.x, layout.DepotAnchor.y, 0f);
             depotRenderer.enabled = true;
             shownDepotKey = key;
+        }
+
+        private void PresentMeshDepot(string key, string meshKey)
+        {
+            depotRenderer.enabled = false;
+            if (layeredDepot != null)
+            {
+                layeredDepot.gameObject.SetActive(false);
+            }
+
+            shownDepotKey = key;
+            var prefab = meshWorld.PrefabFor(meshKey);
+            if (prefab == null)
+            {
+                // Fail closed: no mesh for this fill state draws nothing, never another fill's mesh.
+                if (meshDepot != null)
+                {
+                    meshDepot.SetVisible(false);
+                }
+
+                meshWorld.SetDepotLamp(null);
+                return;
+            }
+
+            if (meshDepot == null)
+            {
+                var host = new GameObject("Depot Mesh");
+                host.transform.SetParent(transform, false);
+                meshDepot = host.AddComponent<MeshMachineView>();
+            }
+
+            if (!meshDepot.IsConfigured || !string.Equals(meshDepotKey, meshKey, StringComparison.Ordinal))
+            {
+                meshDepotKey = meshKey;
+                if (!meshDepot.Configure(prefab, meshWorld.Sorts, meshWorld.Depth, null, meshWorld.SpecFor(meshKey)))
+                {
+                    if (!meshProblemLogged)
+                    {
+                        meshProblemLogged = true;
+                        Debug.LogError(meshDepot.Problem);
+                    }
+
+                    meshWorld.SetDepotLamp(null);
+                    return;
+                }
+
+                meshDepot.SetSpriteMaterial(meshWorld.SpriteMaterial);
+            }
+
+            meshDepot.SetVisible(true);
+            meshDepot.Place(layout.PlateCentreAt(layout.DepotCell), layout.FrontRowPlateY, layout.SortKeyOfCell(layout.DepotCell));
+            meshWorld.SetDepotLamp(meshDepot);
         }
 
         /// <summary>Draws the depot from its layers at the depot anchor. The depot keeps its lamps lit at every fill state: that is a look-B choice (the depot is the one fixed light source of the site), not a rule of the layered view or of any other look.</summary>
@@ -459,6 +563,7 @@ namespace IdleFactory.Unity.Presentation
             depot.transform.SetParent(transform, false);
             depotRenderer = depot.AddComponent<SpriteRenderer>();
             depotRenderer.sharedMaterial = slotMaterial;
+            SpriteMaterialPolicy.Apply(depotRenderer);
             depotRenderer.sortingLayerID = SortingLayer.NameToID(LinksSortingLayer);
             depotRenderer.sortingOrder = DepotOrder;
             depotRenderer.enabled = false;

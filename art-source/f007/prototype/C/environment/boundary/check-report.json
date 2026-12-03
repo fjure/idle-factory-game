@@ -1,0 +1,157 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "maxCanvas": 366,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {
+          "f007-c-env-buttress": 0,
+          "f007-c-env-gantry-lamp": 0,
+          "f007-c-env-gantry-truss": 0,
+          "f007-c-env-gantry-upright": 0,
+          "f007-c-env-kerb-back": 0,
+          "f007-c-env-kerb-front": 0,
+          "f007-c-env-kerb-side": 0,
+          "f007-c-env-wall-back": 0,
+          "f007-c-env-wall-corner": 0,
+          "f007-c-env-wall-side": 0
+        }
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {
+          "F007-C-ENV-BUTTRESS": true,
+          "F007-C-ENV-GANTRY-LAMP": true,
+          "F007-C-ENV-GANTRY-TRUSS": true,
+          "F007-C-ENV-GANTRY-UPRIGHT": true,
+          "F007-C-ENV-KERB-BACK": true,
+          "F007-C-ENV-KERB-FRONT": true,
+          "F007-C-ENV-KERB-SIDE": true,
+          "F007-C-ENV-WALL-BACK": true,
+          "F007-C-ENV-WALL-CORNER": true,
+          "F007-C-ENV-WALL-SIDE": true
+        }
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-c-env-buttress": {
+            "hue": 225.4,
+            "meanY": 0.1063,
+            "ok": true,
+            "shareAbove": 0.9883
+          },
+          "f007-c-env-gantry-lamp": {
+            "hue": 223.2,
+            "meanY": 0.0255,
+            "ok": true,
+            "shareAbove": 0.4032
+          },
+          "f007-c-env-gantry-truss": {
+            "hue": 225.4,
+            "meanY": 0.0456,
+            "ok": true,
+            "shareAbove": 0.6452
+          },
+          "f007-c-env-gantry-upright": {
+            "hue": 223.5,
+            "meanY": 0.0864,
+            "ok": true,
+            "shareAbove": 0.9431
+          },
+          "f007-c-env-kerb-back": {
+            "hue": 223.5,
+            "meanY": 0.097,
+            "ok": true,
+            "shareAbove": 0.9168
+          },
+          "f007-c-env-kerb-front": {
+            "hue": 222.3,
+            "meanY": 0.1058,
+            "ok": true,
+            "shareAbove": 0.7806
+          },
+          "f007-c-env-kerb-side": {
+            "hue": 223.4,
+            "meanY": 0.1338,
+            "ok": true,
+            "shareAbove": 1.0
+          },
+          "f007-c-env-wall-back": {
+            "hue": 225.9,
+            "meanY": 0.1012,
+            "ok": true,
+            "shareAbove": 0.976
+          },
+          "f007-c-env-wall-corner": {
+            "hue": 225.7,
+            "meanY": 0.1029,
+            "ok": true,
+            "shareAbove": 0.9831
+          },
+          "f007-c-env-wall-side": {
+            "hue": 224.1,
+            "meanY": 0.1268,
+            "ok": true,
+            "shareAbove": 0.9969
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {
+          "f007-c-env-gantry-truss": 1.0,
+          "f007-c-env-kerb-back": 1.108,
+          "f007-c-env-kerb-front": 1.003,
+          "f007-c-env-wall-back": 1.111
+        },
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {}
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-c-env-boundary",
+  "passed": true
+}

@@ -1,0 +1,261 @@
+{
+  "artBibleVersion": "none (prototype brief)",
+  "artDirectionBrief": {
+    "path": "specs/007-stylized-industrial-visual-reboot/reviews/directions/C.md",
+    "version": "C-brief 0.1 with the owner answers of checkpoint 1 (2026-11-29), T628 sections"
+  },
+  "assetId": "f007-c-env-boundary",
+  "briefVersion": "F007-C prototype brief (T616) + World Bible v0.3 sections 9 to 13",
+  "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
+  "generatedTextures": [],
+  "knownGaps": [
+    "The gantry uprights are one sprite per upright, not a multi-row mesh.",
+    "The side wall is one segment per lattice row; the segments overlap on screen by the wall height and are ordered front to back.",
+    "The lamp lens is dark glass: no light source, no glow (the lamp lights of C are the dev pool of the C look, not part of this art)."
+  ],
+  "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
+  "look": "F007-C",
+  "outputs": [
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-kerb-front_00.png",
+      "sha256": "c46a87d3552c11819a00c5a7dfffe84d913d78fbba021d438deb4c61a41eb891"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-kerb-side_00.png",
+      "sha256": "781f493098e0f4335b23dd8092c8ede4381f0e1dd36e5c40c8e443d4502a9b9a"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-kerb-back_00.png",
+      "sha256": "714069f89a050e70646bffd0cd1f31348cec0687f0be730d2edc055c4112065f"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-wall-back_00.png",
+      "sha256": "6a78ee570329b7ba358d072709a999294597887d0413063fea98cbca6cb11425"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-wall-side_00.png",
+      "sha256": "58b7f5973f3fdd81bd25d4124ccf0e203ee777f542036fc19920c12f2c72a633"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-buttress_00.png",
+      "sha256": "886f96ed6b9d59e68552a0bd3613bf5f9d83509ddcdbe60540c3d536e5d71f9c"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-wall-corner_00.png",
+      "sha256": "cc86f1df7a500a3011ff78205d6efdabb681463a20e3baeb62f940d2a76cf098"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-gantry-upright_00.png",
+      "sha256": "b13d19c8d6400652b3a9fd0edf50f17daf279b02353558060f3ce740d7555af4"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-gantry-truss_00.png",
+      "sha256": "6501f73df0ce73fb75d9342a2a8b16e30cabec6030aa82461167bcb6d877b7d5"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/boundary/pixel/f007-c-env-gantry-lamp_00.png",
+      "sha256": "1e5401bfe0562bd1327ae140dc6b818b4a4b97d5aada02e2947b159e9c8d9c50"
+    }
+  ],
+  "parameters": {
+    "canvases": {
+      "f007-c-env-buttress": [
+        48,
+        150
+      ],
+      "f007-c-env-gantry-lamp": [
+        36,
+        41
+      ],
+      "f007-c-env-gantry-truss": [
+        280,
+        60
+      ],
+      "f007-c-env-gantry-upright": [
+        60,
+        366
+      ],
+      "f007-c-env-kerb-back": [
+        280,
+        12
+      ],
+      "f007-c-env-kerb-front": [
+        280,
+        30
+      ],
+      "f007-c-env-kerb-side": [
+        12,
+        216
+      ],
+      "f007-c-env-wall-back": [
+        280,
+        132
+      ],
+      "f007-c-env-wall-corner": [
+        60,
+        170
+      ],
+      "f007-c-env-wall-side": [
+        48,
+        276
+      ]
+    },
+    "density": "D96 (96 art px per world unit)",
+    "purpose": "foundation boundary: kerbs, yard walls, buttress, gantry (stage 2)",
+    "randomness": "none",
+    "render": {
+      "adaptiveSampling": false,
+      "assets": [
+        "floor",
+        "ground",
+        "site-patch",
+        "kerb-front",
+        "kerb-side",
+        "kerb-back",
+        "wall-back",
+        "wall-side",
+        "buttress",
+        "wall-corner",
+        "conduit",
+        "walkway",
+        "tank",
+        "rail",
+        "drain",
+        "gantry-upright",
+        "gantry-truss",
+        "gantry-lamp",
+        "slot-empty",
+        "slot-occupied",
+        "slot-locked",
+        "deposit-s1",
+        "deposit-s2",
+        "deposit-s3"
+      ],
+      "denoiser": false,
+      "engine": "CYCLES/CPU",
+      "helperScript": "art-source/f007/prototype/B/miner/miner_render.py",
+      "helperScriptSha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f",
+      "lights": {
+        "fill": {
+          "angleDeg": 12.0,
+          "color": [
+            0.7,
+            0.78,
+            1.0
+          ],
+          "energy": 3.6
+        },
+        "key": {
+          "angleDeg": 2.5,
+          "color": [
+            0.93,
+            0.95,
+            0.98
+          ],
+          "energy": 1.25
+        },
+        "rim": {
+          "angleDeg": 4.0,
+          "color": [
+            0.8,
+            0.88,
+            1.0
+          ],
+          "energy": 1.0
+        }
+      },
+      "ppu": 96,
+      "projection": "isometric-2-1",
+      "renderPx": [
+        1152,
+        960
+      ],
+      "renderScript": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "renderScriptSha256": "1c8747ae5f370c5c89961649c155b9bcaea5bb5ca405c236ce85ede449edc4c1",
+      "rigFile": "rig-v3.blend",
+      "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+      "rigVersion": "rig-v3",
+      "samples": 96,
+      "seed": 0,
+      "threads": "12",
+      "viewTransform": "Standard",
+      "world": {
+        "color": [
+          0.48,
+          0.49,
+          0.5,
+          1.0
+        ],
+        "strength": 0.85
+      }
+    }
+  },
+  "pipeline": "v2-prototype",
+  "pipelineRoute": "render-hd",
+  "pixelPass": {
+    "steps": [
+      "crop the raw render to the canvas of the piece (fixed boxes in pipeline_c_environment.py CROPS, the origin of the render is the origin of the piece)",
+      "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
+      "no palette quantisation, no outline, no dither (brief section 4)"
+    ]
+  },
+  "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
+  "renderPasses": [
+    "beauty"
+  ],
+  "reviewedBy": {},
+  "revision": 1,
+  "rigVersion": {
+    "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "version": "rig-v3"
+  },
+  "route": "render-hd",
+  "sources": [
+    {
+      "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
+      "sha256": "48cef2a8762f9ea0e29898483f3a31987faf322920baf6fc3bac49bc2f54acfe"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
+      "sha256": "4ccd5cb50b1c58d58efab60c049961369b0ebf648a613bed7744f2a4f5bb9072"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
+      "sha256": "9efc4080d877f0fe5457036c27b99211efcbdd48ca81ee79d5bfb209937318b8"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "sha256": "1c8747ae5f370c5c89961649c155b9bcaea5bb5ca405c236ce85ede449edc4c1"
+    },
+    {
+      "path": "art-source/f007/prototype/B/miner/miner_render.py",
+      "sha256": "8264943a8bca912bef31c014737fec096ca5e272762196bc86c9896dd8a2c14f"
+    },
+    {
+      "path": "tools/art-pipeline/art_pipeline/render_hd.py",
+      "sha256": "5336c2db9b8ea3b81a7aa37b77368914027b82ff096071ac967585ebbebcac53"
+    }
+  ],
+  "textureFormat": {
+    "android": "ASTC_6x6",
+    "windows": "BC7"
+  },
+  "tools": [
+    {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "name": "Blender",
+      "version": "5.2.1 LTS"
+    },
+    {
+      "name": "art-source/f007/prototype/C/environment/env_render_c.py",
+      "version": "t628-1"
+    },
+    {
+      "name": "Pillow",
+      "version": "11.3.0 (pinned in tools/art-pipeline/pyproject.toml)"
+    }
+  ],
+  "touchUp": [],
+  "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route"
+}

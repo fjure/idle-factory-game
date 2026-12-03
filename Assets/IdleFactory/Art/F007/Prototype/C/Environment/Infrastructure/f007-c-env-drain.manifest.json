@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-env-drain",
+    "key": "F007-C-ENV-DRAIN",
+    "ppu": 96,
+    "fps": 1,
+    "canvas": [
+        280,
+        28
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

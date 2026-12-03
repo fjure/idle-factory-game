@@ -1,0 +1,176 @@
+{
+  "entries": [
+    {
+      "aliases": [],
+      "assetId": "f007-c-slot-selected",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-slot-selected_00.png",
+          "sha256": "8f3b3f8cf080a87e70037deb872f23b8f63007e246509215ec0d85b506216026"
+        }
+      ],
+      "key": "F003-SLOT-SELECTED-FRAME",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-label-lock-l2",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-label-lock-l2_00.png",
+          "sha256": "a14fabe2b34db5f3e7bb334983b4b6c69ff6ded98fcf36ae8186832654b89444"
+        }
+      ],
+      "key": "F004-LABEL-LOCK-L2",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-label-lock-l3",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-label-lock-l3_00.png",
+          "sha256": "1f1c25a0920b7ac4f726286a942f4197dd80ecb621cec018b8d8aa53be486cbd"
+        }
+      ],
+      "key": "F004-LABEL-LOCK-L3",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-label-lock-l4",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-label-lock-l4_00.png",
+          "sha256": "05dd5d60df410b547393110df6691423536e18c01fd55873c02a5e35833f269d"
+        }
+      ],
+      "key": "F004-LABEL-LOCK-L4",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-label-lock-l5",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-label-lock-l5_00.png",
+          "sha256": "f533ad4f28eaf1d0dea6e4a96032db9efa3329a0a9ba8d7227762f5bc6671f57"
+        }
+      ],
+      "key": "F004-LABEL-LOCK-L5",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    }
+  ],
+  "family": "f007-c-env-marks",
+  "schemaVersion": 1
+}

@@ -25,7 +25,8 @@ RENDER = pipe.RENDER_FAMILIES
 
 @pytest.mark.parametrize("family", FAMILIES)
 def test_family_checks_pass_on_committed_files(family):
-    report = env_checks_b.run_checks(family, ENV / family, regenerate=(lambda: pipe.families()[family]) if family not in RENDER else None)
+    # The raw renders live in the untracked test-results folder; without them (a fresh worktree) the scripted families are checked on the committed files only.
+    report = env_checks_b.run_checks(family, ENV / family, regenerate=(lambda: pipe.families()[family]) if family not in RENDER and pipe.RAW_DIR.exists() else None)
     failed = {k: v for k, v in report["checks"].items() if not v["passed"]}
     assert not failed, failed
 

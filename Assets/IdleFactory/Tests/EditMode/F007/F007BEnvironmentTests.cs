@@ -419,7 +419,7 @@ namespace IdleFactory.Tests.EditMode.F007
             var a = AssetDatabase.LoadAssetAtPath<LookProfile>(F007AArtIntegration.ProfilePath);
             Assert.That(a.SiteArt, Is.SameAs(SiteArtSet.A), "look A is unchanged");
             Assert.That(a.HasLayeredMachines, Is.False);
-            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset" })
+            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F006.asset" })
             {
                 var other = AssetDatabase.LoadAssetAtPath<LookProfile>(path);
                 Assert.That(other, Is.Not.Null, path);

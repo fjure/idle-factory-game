@@ -1,0 +1,88 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "maxCanvas": 240,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {}
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {}
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-c-slot-empty": {
+            "hue": 223.1,
+            "meanY": 0.0692,
+            "ok": true,
+            "shareAbove": 0.9939
+          },
+          "f007-c-slot-locked": {
+            "hue": 224.7,
+            "meanY": 0.1034,
+            "ok": true,
+            "shareAbove": 0.9939
+          },
+          "f007-c-slot-occupied": {
+            "hue": 223.2,
+            "meanY": 0.07,
+            "ok": true,
+            "shareAbove": 0.9998
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {},
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {}
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-c-env-slots",
+  "passed": true
+}

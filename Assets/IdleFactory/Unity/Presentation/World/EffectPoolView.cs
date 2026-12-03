@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
 
 namespace IdleFactory.Unity.Presentation
@@ -26,6 +27,24 @@ namespace IdleFactory.Unity.Presentation
         private EffectPool pool;
         private FactoryWorldLayout layout;
         private SlotGridView bound;
+        private SortOrderTable sortOrders;
+
+        /// <summary>
+        /// T628 (look C): the profile's sort-order table. While set, an effect draws on the table's overlay layer at the effect order of its location's row (category-major, row-minor, FR-010) instead of on the
+        /// <c>Effects</c> layer; null restores the shipped layer and orders.
+        /// </summary>
+        public void SetSortOrders(SortOrderTable table)
+        {
+            sortOrders = table;
+            var layerId = SortingLayer.NameToID(table != null ? table.OverlayLayer : EffectsSortingLayer);
+            foreach (var renderer in renderers)
+            {
+                if (renderer != null)
+                {
+                    renderer.sortingLayerID = layerId;
+                }
+            }
+        }
 
         /// <summary>The pool this view draws.</summary>
         public EffectPool Pool => pool;
@@ -116,7 +135,9 @@ namespace IdleFactory.Unity.Presentation
                 colour.a = pool.AlphaOf(i);
                 renderer.color = colour;
                 renderer.sprite = entry.GetFrame(frame);
-                renderer.sortingOrder = OrderBase + (EffectPool.PriorityOf(pool.KindOf(i)) > 0 ? PopOrderOffset : 0) + i;
+                renderer.sortingOrder = sortOrders != null
+                    ? sortOrders.EffectOrder(layout.SortKeyOf(new BuildingLocationId(pool.LocationOf(i)))) + (EffectPool.PriorityOf(pool.KindOf(i)) > 0 ? 1 : 0)
+                    : OrderBase + (EffectPool.PriorityOf(pool.KindOf(i)) > 0 ? PopOrderOffset : 0) + i;
                 renderer.transform.localPosition = new Vector3(centre.x, centre.y, 0f);
                 renderer.enabled = true;
             }
@@ -129,7 +150,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            var layerId = SortingLayer.NameToID(EffectsSortingLayer);
+            var layerId = SortingLayer.NameToID(sortOrders != null ? sortOrders.OverlayLayer : EffectsSortingLayer);
             if (layerId == 0)
             {
                 Debug.LogWarning("The \"" + EffectsSortingLayer + "\" sorting layer is missing: the world effects would draw on the wrong layer.");
@@ -141,6 +162,7 @@ namespace IdleFactory.Unity.Presentation
                 child.transform.SetParent(transform, false);
                 var renderer = child.AddComponent<SpriteRenderer>();
                 renderer.sortingLayerID = layerId;
+                SpriteMaterialPolicy.Apply(renderer);
                 renderer.enabled = false;
                 renderers[i] = renderer;
             }

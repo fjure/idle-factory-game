@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-env-gantry-upright",
+    "key": "F007-C-ENV-GANTRY-UPRIGHT",
+    "ppu": 96,
+    "fps": 1,
+    "canvas": [
+        60,
+        366
+    ],
+    "pivot": [
+        0.5,
+        0.0
+    ]
+}

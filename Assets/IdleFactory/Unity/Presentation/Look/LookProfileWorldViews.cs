@@ -79,7 +79,33 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(profile));
             }
 
+            // T628: a mesh look (F007-C) needs its renderer first; a build without it draws no meshes (the coded error is logged) and the world keeps the sprite path.
+            var meshes = profile.DrawsMeshes && LookRendererHook.TryApply(profile) ? new MeshMachineWorld(profile, grid.transform) : null;
+            SpriteMaterialPolicy.Explicit = meshes != null ? profile.SpriteMaterial : null;
             Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
+            ApplyMeshWorld(profile, meshes);
+        }
+
+        /// <summary>The mesh world the views draw now, or null.</summary>
+        public MeshMachineWorld MeshWorld => grid.MeshWorld;
+
+        private void ApplyMeshWorld(LookProfile profile, MeshMachineWorld meshes)
+        {
+            grid.UseMeshMachines(meshes);
+            links?.UseMeshMachines(meshes);
+            var sorts = meshes != null ? profile.SortOrders : null;
+            effects?.SetSortOrders(sorts);
+            markers?.SetSortOrders(sorts);
+            indicators?.SetSortOrders(sorts);
+            if (site != null)
+            {
+                var floor = meshes != null && profile.FloorKeyMaterial != null ? new LitFloorChunks(profile.FloorKeyMaterial, profile.FloorLampMaterial) : null;
+                site.UseLitFloor(floor);
+                if (meshes != null)
+                {
+                    meshes.Floor = floor;
+                }
+            }
         }
 
         /// <summary>

@@ -87,3 +87,7 @@ All eleven buttons registered on first tap in A, B and C. The panel sits clear o
 ## Evidence location
 
 The screenshots, contact sheets, timestats, Perfetto traces, meminfo and `[F007C]` log lines are kept locally under `test-results/checkpoint-2/pixel/` (with `litfloor/` and `litfloor-rerun/`) in the coordination worktree. `test-results/` is not committed. The traces were decoded with `scripts/f007-t604/summarize-timestats.py` and `scripts/f007-t604/pftrace-gpu.py --uid 10358`.
+
+## Addendum T628: lit floor on the real C world (workstation, 2026-12-03)
+
+The synthetic-fixture caveat of the G2 section above is closed on the workstation: the real C world (site view, lit floor chunks, mesh machines, depot, lamp pool) was measured against the unlit floor in `F007CWorldMeshTests` (details in `reviews/directions/C.md` section 19.2, items c and d). CPU render mean over twelve Miners: 1.572 ms with the lit floor, 1.588 ms with the unlit floor (difference within the noise of the harness). One Smelter instance adds 2 SetPass calls over the world without machines, and twelve Smelters add 2 as well (shared toon material). The GPU cost on the Pixel is not re-measured; the Pixel protocol for the owner is in section 19.2 item d (not run by T628).

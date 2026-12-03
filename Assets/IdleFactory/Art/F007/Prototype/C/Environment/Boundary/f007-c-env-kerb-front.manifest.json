@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-env-kerb-front",
+    "key": "F007-C-ENV-KERB-FRONT",
+    "ppu": 96,
+    "fps": 1,
+    "canvas": [
+        280,
+        30
+    ],
+    "pivot": [
+        0.5,
+        1.0
+    ]
+}

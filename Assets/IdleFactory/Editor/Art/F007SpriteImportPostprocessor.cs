@@ -64,8 +64,8 @@ namespace IdleFactory.Editor.Art
     /// F004 and F006 asset. Pure and testable; the postprocessor and the atlas settings only apply what is decided here.
     /// </summary>
     /// <remarks>
-    /// Assumptions recorded in tools/art-pipeline/README-v2.md: PPU per look follows R05 (A 48, B 128); C reuses 128 because its floor and
-    /// environment sprites are in the B style. Mips stay off in M2 (limited to zero) until the M2 measurement says otherwise.
+    /// Assumptions recorded in tools/art-pipeline/README-v2.md: PPU per look follows R05 (A 48, B 128); C draws at 96 (T628: its 2D floor and
+    /// environment are rendered at the lower density that its pitch and lit-floor cost call for, brief C section 6). Mips stay off in M2 (limited to zero) until the M2 measurement says otherwise.
     /// </remarks>
     public static class F007ImportRules
     {
@@ -97,7 +97,8 @@ namespace IdleFactory.Editor.Art
                 case F007Look.B:
                     return new F007LookImport(128, FilterMode.Bilinear, 0, true, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7, true);
                 case F007Look.C:
-                    return new F007LookImport(128, FilterMode.Bilinear, 0, true, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7);
+                    // T628: look C draws its 2D world (floor, environment, slots, effects) at 96 PPU, the pitch of its layout (2.9166667 x 2.25 world units over 280 x 216 px tiles).
+                    return new F007LookImport(96, FilterMode.Bilinear, 0, true, TextureImporterFormat.ASTC_6x6, TextureImporterFormat.BC7);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(look));
             }

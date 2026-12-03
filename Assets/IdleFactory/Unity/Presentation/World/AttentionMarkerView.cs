@@ -40,6 +40,30 @@ namespace IdleFactory.Unity.Presentation
         private SlotGridView bound;
         private FactoryWorldLayout pendingLayout;
         private float pendingSince;
+        private IdleFactory.Unity.Presentation.Look.SortOrderTable sortOrders;
+
+        /// <summary>
+        /// T628 (look C): the profile's sort-order table. The attention markers are the world's top cue, above every slot overlay of every row, so with a table they draw above the highest indicator order of the
+        /// table (still on the overlay layer); null keeps the shipped orders. Applies to the renderers now and to those <see cref="Configure"/> builds later.
+        /// </summary>
+        public void SetSortOrders(IdleFactory.Unity.Presentation.Look.SortOrderTable table)
+        {
+            sortOrders = table;
+            if (renderers == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                {
+                    renderers[i].sortingOrder = OrderOf(i);
+                }
+            }
+        }
+
+        private int OrderOf(int index) => sortOrders != null ? sortOrders.IndicatorOrder(sortOrders.MaxSortKey) + sortOrders.RowStride + index : SlotGridView.OverlayOrder + MarkerOrderOffset + index;
 
         /// <summary>True between a layout change of the bound grid and the first render of a model computed on that layout (C-39): nothing is drawn then.</summary>
         public bool AwaitingModelLayout => pendingLayout != null;
@@ -73,7 +97,7 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
 
-            var layerId = SortingLayer.NameToID(SlotGridView.OverlaySortingLayer);
+            var layerId = SortingLayer.NameToID(sortOrders != null ? sortOrders.OverlayLayer : SlotGridView.OverlaySortingLayer);
             renderers = new SpriteRenderer[AttentionModel.MaxMarkers];
             for (var i = 0; i < renderers.Length; i++)
             {
@@ -81,7 +105,8 @@ namespace IdleFactory.Unity.Presentation
                 child.transform.SetParent(transform, false);
                 var renderer = child.AddComponent<SpriteRenderer>();
                 renderer.sortingLayerID = layerId;
-                renderer.sortingOrder = SlotGridView.OverlayOrder + MarkerOrderOffset + i;
+                renderer.sortingOrder = OrderOf(i);
+                SpriteMaterialPolicy.Apply(renderer);
                 renderer.enabled = false;
                 renderers[i] = renderer;
             }

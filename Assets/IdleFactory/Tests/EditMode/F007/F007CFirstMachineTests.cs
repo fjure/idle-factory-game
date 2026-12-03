@@ -109,7 +109,9 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(resolver.Resolve(), Is.True, resolver.Error);
             Assert.That(resolver.Active, Is.SameAs(profile));
             Assert.That(profile.RequirementTable.Source, Is.EqualTo(LookRequirementSource.Authored));
-            Assert.That(profile.RequirementTable.Rows.Select(r => r.Key), Is.EquivalentTo(PresentKeys), "the machine is a mesh: the table lists the six look-independent glyphs");
+            var rowKeys = profile.RequirementTable.Rows.Select(r => r.Key).ToList();
+            Assert.That(rowKeys, Is.SupersetOf(PresentKeys), "the table lists the six look-independent glyphs");
+            Assert.That(rowKeys.Where(k => k.StartsWith("F003-MACHINE-", StringComparison.Ordinal)), Is.Empty, "the machine is a mesh: no row for a machine sprite (T628: the table adds the C environment and the shared registry rows)");
             foreach (var key in PresentKeys)
             {
                 Assert.That(resolver.TryGetSprite(key, out var sprite), Is.True, key);

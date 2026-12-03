@@ -1,0 +1,117 @@
+{
+  "checks": {
+    "alpha_mode": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "atlas_page_cap": {
+      "details": {
+        "cap": 508,
+        "maxCanvas": 280,
+        "over": []
+      },
+      "passed": true
+    },
+    "canvas_and_pivot": {
+      "details": {
+        "problems": []
+      },
+      "passed": true
+    },
+    "hashes": {
+      "details": {
+        "mismatched": []
+      },
+      "passed": true
+    },
+    "infra_without_lit_tones": {
+      "details": {
+        "warmPixels": {
+          "f007-c-env-conduit": 0,
+          "f007-c-env-drain": 0,
+          "f007-c-env-rail": 0,
+          "f007-c-env-tank": 0,
+          "f007-c-env-walkway": 0
+        }
+      },
+      "passed": true
+    },
+    "infrastructure_purposes": {
+      "details": {
+        "keys": {
+          "F007-C-ENV-CONDUIT": true,
+          "F007-C-ENV-DRAIN": true,
+          "F007-C-ENV-RAIL": true,
+          "F007-C-ENV-TANK": true,
+          "F007-C-ENV-WALKWAY": true
+        }
+      },
+      "passed": true
+    },
+    "key_colour_distance": {
+      "details": {
+        "nearKey": []
+      },
+      "passed": true
+    },
+    "mood_anchors": {
+      "details": {
+        "assets": {
+          "f007-c-env-conduit": {
+            "hue": 223.7,
+            "meanY": 0.0863,
+            "ok": true,
+            "shareAbove": 0.7707
+          },
+          "f007-c-env-drain": {
+            "hue": 223.9,
+            "meanY": 0.0469,
+            "ok": true,
+            "shareAbove": 0.8283
+          },
+          "f007-c-env-rail": {
+            "hue": 221.5,
+            "meanY": 0.114,
+            "ok": true,
+            "shareAbove": 0.9946
+          },
+          "f007-c-env-tank": {
+            "hue": 223.6,
+            "meanY": 0.0922,
+            "ok": true,
+            "shareAbove": 0.974
+          },
+          "f007-c-env-walkway": {
+            "hue": 221.1,
+            "meanY": 0.1069,
+            "ok": true,
+            "shareAbove": 0.9491
+          }
+        }
+      },
+      "passed": true
+    },
+    "tile_seams": {
+      "details": {
+        "columnContrast": {
+          "f007-c-env-conduit": 1.002,
+          "f007-c-env-drain": 1.013,
+          "f007-c-env-rail": 1.037,
+          "f007-c-env-walkway": 1.025
+        },
+        "note": "mean first column against mean last column of each tiled piece"
+      },
+      "passed": true
+    },
+    "void_floor": {
+      "details": {
+        "transparentPixels": {}
+      },
+      "passed": true
+    }
+  },
+  "family": "f007-c-env-infra",
+  "passed": true
+}

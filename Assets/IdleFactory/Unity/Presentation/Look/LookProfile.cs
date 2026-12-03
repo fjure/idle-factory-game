@@ -66,7 +66,7 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private bool usesShippedSceneCatalog;
         [SerializeField] private PresentationSpriteCatalog spriteCatalog = new PresentationSpriteCatalog();
         [SerializeField] private LookProfileRequirementTable requirementTable = LookProfileRequirementTable.F006();
-        [Tooltip("Only profile C: the optional mesh prefab set.")]
+        [Tooltip("Only profile C: the legacy single-Miner prefab set. A profile that binds its machines by key (meshMachines, T627) keeps this empty (T628 retired the duplicate); the set is then derived from the bindings.")]
         [SerializeField] private GameObject[] meshSet;
         [Tooltip("Only profile C (T627): one prefab per mesh machine key (MeshMachineCatalog). Empty means the legacy Miner-only set, whose first prefab is the Miner.")]
         [SerializeField] private MeshMachineBinding[] meshMachines;
@@ -77,13 +77,17 @@ namespace IdleFactory.Unity.Presentation.Look
         [SerializeField] private SortOrderTable sortOrders;
         [Tooltip("Only a profile that draws meshes (F007-C): the mesh depth data (S3: zBase, elevation, tallest mesh, margin, yaw). Null for a sprite look.")]
         [SerializeField] private MeshDepthSettings meshDepth;
+        [Tooltip("Only a profile that draws meshes (F007-C, T628): the explicit unlit sprite material that every sprite renderer of the world gets under the Universal renderer (C-spike finding F1), and the two floor materials of the lit floor (key and lamp variant, owner decision G2).")]
+        [SerializeField] private Material spriteMaterial;
+        [SerializeField] private Material floorKeyMaterial;
+        [SerializeField] private Material floorLampMaterial;
         [Min(1)] [SerializeField] private int pixelsPerUnit = 24;
         [SerializeField] private LookFiltering filtering;
         [SerializeField] private LookCameraPolicy cameraPolicy;
         [Tooltip("The lattice pitch in world units, an optional arrangement key and the hit floor (T610, data-model layoutPitch). F006: the F006 lattice. A prototype may set a denser pitch.")]
         [SerializeField] private LayoutPitchSettings layoutPitch = LayoutPitchSettings.F006();
         [SerializeField] private string environmentFamily = "f006-deck";
-        [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily being a site family (f007-a-site or f007-b-site); a disagreement fails validation.")]
+        [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily being a site family (f007-a-site, f007-b-site or f007-c-site); a disagreement fails validation.")]
         [SerializeField] private bool ownsSiteEnvironment;
         [SerializeField] private string indicatorSet = "f006-badges";
         [Tooltip("T623 (look B): the machines that the world draws from layers (base, overlay strip, emissive, shadow), one binding per catalog key the world asks for. Empty for every other look.")]
@@ -104,7 +108,28 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public LookProfileRequirementTable RequirementTable => requirementTable;
 
-        public GameObject[] MeshSet => meshSet;
+        /// <summary>
+        /// The mesh prefabs of the profile. A profile with per-key bindings derives the set from them (T628: <c>meshMachines</c> is the one source, the Miner first); only the legacy
+        /// single-Miner profile stores a set of its own.
+        /// </summary>
+        public GameObject[] MeshSet
+        {
+            get
+            {
+                if (!HasMeshBindings)
+                {
+                    return meshSet;
+                }
+
+                var prefabs = new GameObject[meshMachines.Length];
+                for (var i = 0; i < prefabs.Length; i++)
+                {
+                    prefabs[i] = meshMachines[i]?.prefab;
+                }
+
+                return prefabs;
+            }
+        }
 
         /// <summary>The per-machine prefab bindings of a profile that draws meshes (T627); null or empty for the legacy single-Miner set.</summary>
         public MeshMachineBinding[] MeshMachines => meshMachines;
@@ -174,11 +199,28 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The per-profile sort-order table (marker, effect, frame, indicator over every mesh), or null for the shipped constants and for every profile without a mesh set (Unity may default-instantiate the serialized field of a sprite look on a round trip, so the field is only read for a profile that draws meshes).</summary>
         public SortOrderTable SortOrders => DrawsMeshes ? sortOrders : null;
 
+        /// <summary>The explicit unlit sprite material of a mesh look (T628), or null.</summary>
+        public Material SpriteMaterial => DrawsMeshes ? spriteMaterial : null;
+
+        /// <summary>The key variant of the lit floor material of a mesh look, or null.</summary>
+        public Material FloorKeyMaterial => DrawsMeshes ? floorKeyMaterial : null;
+
+        /// <summary>The lamp variant of the lit floor material of a mesh look, or null.</summary>
+        public Material FloorLampMaterial => DrawsMeshes ? floorLampMaterial : null;
+
+        /// <summary>Tooling hook (T628): the materials of a mesh look.</summary>
+        public void ConfigureMeshMaterials(Material sprite, Material floorKey, Material floorLamp)
+        {
+            spriteMaterial = sprite;
+            floorKeyMaterial = floorKey;
+            floorLampMaterial = floorLamp;
+        }
+
         /// <summary>The mesh depth data (S3), or null for a sprite look.</summary>
         public MeshDepthSettings MeshDepth => DrawsMeshes ? meshDepth : null;
 
         /// <summary>True when the profile draws meshes: it has a mesh prefab set.</summary>
-        public bool DrawsMeshes => meshSet != null && meshSet.Length > 0;
+        public bool DrawsMeshes => HasMeshBindings || (meshSet != null && meshSet.Length > 0);
 
         /// <summary>
         /// N1 (C1 spike, T626): a profile that names the Universal renderer needs its dev-only pipeline asset. Returns the coded problem when the asset is missing (null or not a render
@@ -218,8 +260,11 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The <see cref="EnvironmentFamily"/> value of look B when it owns the site (T623: Blender renders at 128 PPU through the same planner and view).</summary>
         public const string SiteEnvironmentFamilyB = "f007-b-site";
 
+        /// <summary>The <see cref="EnvironmentFamily"/> value of look C when it owns the site (T628: Blender renders at 96 PPU through the same planner and view).</summary>
+        public const string SiteEnvironmentFamilyC = "f007-c-site";
+
         /// <summary>True when <paramref name="family"/> names a look that draws its own site environment.</summary>
-        public static bool IsSiteFamily(string family) => family == SiteEnvironmentFamily || family == SiteEnvironmentFamilyB;
+        public static bool IsSiteFamily(string family) => family == SiteEnvironmentFamily || family == SiteEnvironmentFamilyB || family == SiteEnvironmentFamilyC;
 
         /// <summary>The site art of the look (A or B), or null when the look does not own the site.</summary>
         public SiteArtSet SiteArt => ownsSiteEnvironment ? SiteArtSet.ForFamily(environmentFamily) : null;
@@ -304,19 +349,13 @@ namespace IdleFactory.Unity.Presentation.Look
             meshDepth = depth;
         }
 
-        /// <summary>Tooling hook (T627): binds one prefab per mesh machine key; the mesh set becomes the bound prefabs (the Miner first).</summary>
+        /// <summary>Tooling hook (T627): binds one prefab per mesh machine key. T628: the bindings are the only store of the mesh set; the legacy set is cleared.</summary>
         public void ConfigureMeshMachines(MeshMachineBinding[] bindings)
         {
             meshMachines = bindings;
             if (bindings != null && bindings.Length > 0)
             {
-                var prefabs = new GameObject[bindings.Length];
-                for (var i = 0; i < prefabs.Length; i++)
-                {
-                    prefabs[i] = bindings[i]?.prefab;
-                }
-
-                meshSet = prefabs;
+                meshSet = null; // T628: the bindings are the one source of the mesh set
             }
         }
 
@@ -356,7 +395,7 @@ namespace IdleFactory.Unity.Presentation.Look
 
             if (ownsSiteEnvironment != IsSiteFamily(environmentFamily))
             {
-                return "ownsSiteEnvironment and environmentFamily disagree: the flag must be set exactly when the family is '" + SiteEnvironmentFamily + "' or '" + SiteEnvironmentFamilyB + "'";
+                return "ownsSiteEnvironment and environmentFamily disagree: the flag must be set exactly when the family is '" + SiteEnvironmentFamily + "', '" + SiteEnvironmentFamilyB + "' or '" + SiteEnvironmentFamilyC + "'";
             }
 
             var layeredProblem = layeredMachines?.FirstProblem();
@@ -392,7 +431,7 @@ namespace IdleFactory.Unity.Presentation.Look
                 return "only a prototype profile may name the Universal renderer";
             }
 
-            if (meshSet != null && meshSet.Length > 0 && id != PrototypeCId)
+            if (DrawsMeshes && id != PrototypeCId)
             {
                 return "only profile F007-C has a mesh set";
             }

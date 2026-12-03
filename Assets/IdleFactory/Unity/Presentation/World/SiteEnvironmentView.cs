@@ -27,6 +27,21 @@ namespace IdleFactory.Unity.Presentation
         private int drawn;
         private bool suppressed;
         private bool missingArtLogged;
+        private LitFloorChunks litFloor;
+
+        /// <summary>
+        /// T628 (look C): the lit floor. While set, the deck floor is drawn as chunk renderers of two by two cells that the lamp pool picks the material variant of (<see cref="LitFloorChunks"/>); null draws one tiled run, as
+        /// every other look does.
+        /// </summary>
+        public void UseLitFloor(LitFloorChunks chunks)
+        {
+            litFloor = chunks;
+            dirty = true;
+            Refresh();
+        }
+
+        /// <summary>The lit floor chunks, or null.</summary>
+        public LitFloorChunks LitFloor => litFloor;
 
         /// <summary>The plan the view currently draws, or null before a layout arrived or while the catalog has no site art.</summary>
         public SiteEnvironmentPlan Plan => plan;
@@ -158,6 +173,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             plan = SiteEnvironmentPlan.Build(layout, stage, finishTier, artSet);
+            litFloor?.Clear();
             var elements = plan.Elements;
             var count = 0;
             for (var i = 0; i < elements.Count; i++)
@@ -169,7 +185,14 @@ namespace IdleFactory.Unity.Presentation
                     continue;
                 }
 
+                if (litFloor != null && element.Kind == SiteElementKind.Floor && element.Tiled)
+                {
+                    count = DrawFloorChunks(element, entry, count);
+                    continue;
+                }
+
                 var renderer = Renderer(count++);
+                renderer.sharedMaterial = SpriteMaterialPolicy.Explicit != null ? SpriteMaterialPolicy.Explicit : slotMaterial;
                 renderer.sprite = entry.Sprite;
                 renderer.flipX = element.FlipX;
                 renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
@@ -192,6 +215,36 @@ namespace IdleFactory.Unity.Presentation
 
             HideFrom(count);
             drawn = count;
+        }
+
+        // The deck floor as chunk renderers of Span x Span tiles each (the last row and column may be smaller): every chunk is a whole number of tiles, so the chunk edges are tile edges and show no seam.
+        private int DrawFloorChunks(SiteElement element, PresentationSpriteEntry entry, int count)
+        {
+            const int Span = 2;
+            var tileWidth = element.Art.Width;
+            var tileHeight = element.Art.Height;
+            var columns = Mathf.Max(1, Mathf.RoundToInt(element.Rect.width / tileWidth));
+            var rows = Mathf.Max(1, Mathf.RoundToInt(element.Rect.height / tileHeight));
+            for (var row = 0; row < rows; row += Span)
+            {
+                for (var column = 0; column < columns; column += Span)
+                {
+                    var rect = new Rect(element.Rect.xMin + column * tileWidth, element.Rect.yMin + row * tileHeight, Mathf.Min(Span, columns - column) * tileWidth, Mathf.Min(Span, rows - row) * tileHeight);
+                    var renderer = Renderer(count++);
+                    renderer.sprite = entry.Sprite;
+                    renderer.flipX = false;
+                    renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
+                    renderer.sortingOrder = element.Order;
+                    renderer.transform.localPosition = new Vector3(rect.center.x, rect.center.y, 0f);
+                    renderer.drawMode = SpriteDrawMode.Tiled;
+                    renderer.tileMode = SpriteTileMode.Continuous;
+                    renderer.size = rect.size;
+                    renderer.enabled = true;
+                    litFloor.Add(renderer, rect);
+                }
+            }
+
+            return count;
         }
 
         private void HideFrom(int first)

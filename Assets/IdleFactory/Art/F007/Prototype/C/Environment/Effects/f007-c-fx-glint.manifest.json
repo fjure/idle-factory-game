@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-fx-glint",
+    "key": "F006-FX-UPGRADE-GLINT",
+    "ppu": 96,
+    "fps": 12,
+    "canvas": [
+        96,
+        96
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}
