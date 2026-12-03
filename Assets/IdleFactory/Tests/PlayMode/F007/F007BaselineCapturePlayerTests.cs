@@ -644,6 +644,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             // still showed the frames the forced Render chose and differed from every later frame.
             yield return null;
             yield return null;
+            bootstrap.SlotGrid.Render(visuals);
+            bootstrap.DeckView.SetDevelopment(development);
             var effective = bootstrap.AnimationClock.ReducedMotion;
             Assert.That(effective, Is.EqualTo(job.motionReduced), job.stem + ": the effective reduced-motion state is the requested one");
             var kept = (job.frames + every - 1) / every; // frames 0, every, 2 * every, ... below job.frames
@@ -663,6 +665,11 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 while (shots.Count < kept)
                 {
+                    // The presenter rebuilds the slot visuals from the live session (the W005-L checkpoint: every machine running, upgrade chevrons) every few frames of real time, which a still never
+                    // sees (time scale 0, one frame). So the fixture's visuals are forced again after every update, before the frame renders; Render keeps the animation frame (it advances with the stored clock).
+                    yield return null;
+                    bootstrap.SlotGrid.Render(visuals);
+                    bootstrap.DeckView.SetDevelopment(development);
                     yield return new WaitForEndOfFrame();
                     Assert.That(Time.realtimeSinceStartupAsDouble, Is.LessThan(limit), job.stem + ": the motion capture missed its schedule (" + shots.Count + " of " + kept + " frames)");
                     var now = bootstrap.AnimationClock.Milliseconds;
