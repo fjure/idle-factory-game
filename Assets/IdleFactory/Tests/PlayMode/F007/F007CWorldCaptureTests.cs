@@ -213,14 +213,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             grid.SetProjectedPixelsPerCell(scale);
             grid.Render(Visuals(running));
 
-            var keyObject = new GameObject("capture-key");
-            owned.Add(keyObject);
-            var key = keyObject.AddComponent<Light>();
-            key.type = LightType.Directional;
-            key.color = DuskKeyLight.Colour;
-            key.intensity = 1f;
-            key.shadows = LightShadows.None;
-            keyObject.transform.rotation = DuskKeyLight.LightRotation();
+            // T650: the key light is the one the look owns (MeshLookLighting); the capture adds none.
 
             if (name == "c-normal-stage2")
             {

@@ -314,12 +314,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var visuals = Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12);
             visuals[4] = new SlotVisual(4, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, true, true, 0, "Slot 5");
             grid.Render(visuals);
-            var key = new GameObject("t628-probe-key");
-            rig.Owned.Add(key);
-            var light = key.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1f;
-            key.transform.rotation = DuskKeyLight.LightRotation();
+            // T650: the key light and the ambient come from the look (MeshLookLighting), not from the test.
             var view = grid.MeshViewOf(4);
             var rect = view.WorldRect;
             var (camera, target) = ProbeCamera(rect.center, 3.2f);
@@ -395,12 +390,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             site.SetStage(0);
             grid.SetProjectedPixelsPerCell(60f);
             var (camera, target) = ProbeCamera(layout.DeckBounds.center, 7.2f);
-            var bareKey = new GameObject("t628-seam-bare-key");
-            rig.Owned.Add(bareKey);
-            var bareLight = bareKey.AddComponent<Light>();
-            bareLight.type = LightType.Directional;
-            bareLight.intensity = 1f;
-            bareKey.transform.rotation = DuskKeyLight.LightRotation();
+            // T650: the bare floor is lit by the key light the look owns (MeshLookLighting); the test adds none.
             var bare = ReadTarget(camera, target);
             var visuals = Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12);
             visuals[4] = new SlotVisual(4, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, true, false, 0, "Slot 5");
