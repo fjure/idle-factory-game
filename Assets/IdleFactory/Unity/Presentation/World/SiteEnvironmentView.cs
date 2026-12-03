@@ -211,6 +211,12 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 renderer.enabled = true;
+                renderer.transform.localScale = Vector3.one;
+                if (litFloor != null && element.Kind == SiteElementKind.SitePatch)
+                {
+                    // The finish-tier patch is part of the deck: it reads the same key, ambient and lamp light as the floor around it (T628 S3), so it sits at deck value and never darker than the lit deck.
+                    litFloor.Add(renderer, element.Rect);
+                }
             }
 
             HideFrom(count);
@@ -240,6 +246,7 @@ namespace IdleFactory.Unity.Presentation
                     renderer.tileMode = SpriteTileMode.Continuous;
                     renderer.size = rect.size;
                     renderer.enabled = true;
+                    renderer.transform.localScale = Vector3.one;
                     litFloor.Add(renderer, rect);
                 }
             }

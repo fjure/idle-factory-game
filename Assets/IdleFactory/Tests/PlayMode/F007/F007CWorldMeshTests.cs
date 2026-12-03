@@ -42,6 +42,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             rig = new DeckTestRig();
             profile = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfilePath);
             Assert.That(profile, Is.Not.Null);
+            profile.SpriteCatalog.UseRequirementTable(profile.RequirementTable);
+            Assert.That(profile.SpriteCatalog.Validate(), Is.True, profile.SpriteCatalog.Error);
             previousPipeline = QualitySettings.renderPipeline;
             previousApplier = LookRendererHook.Applier;
             LookRendererHook.Applier = (p, log) =>
@@ -129,28 +131,28 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Assert.That(moved, Is.True, "the running Miner advances");
-            var heldCarriage = running.CarriageS;
-            var heldSpin = running.SpinDegrees;
+            // Reduced motion is switched on at 60 x 125 ms: the pose of that frame is the held pose, and it must not change for the next 30 steps.
             grid.AdvanceFrames(60 * 125L, true);
+            var reducedCarriage = running.CarriageS;
+            var reducedSpin = running.SpinDegrees;
             for (var step = 61; step <= 90; step++)
             {
                 grid.AdvanceFrames(step * 125L, true);
+                Assert.That(running.CarriageS, Is.EqualTo(reducedCarriage).Within(1e-5f), "reduced motion holds the carriage at " + step * 125L + " ms");
+                Assert.That(running.SpinDegrees, Is.EqualTo(reducedSpin).Within(1e-5f), "and the spinner");
             }
-
-            Assert.That(running.CarriageS, Is.EqualTo(0f).Within(1e-5f).Or.EqualTo(heldCarriage).Within(1.1f), "reduced motion stops the carriage");
-            var frozen = running.SpinDegrees;
-            grid.AdvanceFrames(100 * 125L, true);
-            Assert.That(running.SpinDegrees, Is.EqualTo(frozen).Within(1e-5f), "reduced motion holds the spinner");
-            Assert.That(heldSpin, Is.Not.Null);
         }
 
         [Test]
-        public void TheOrdersOfTheSlotMeshAndItsOverlaysComeFromTheCSortTable()
+        public void TheOrdersOfTheSlotMeshAndItsOverlaysAreTheExactValuesOfTheCSortTable()
         {
             views.Apply(profile, profile.SpriteCatalog);
             grid.SetProjectedPixelsPerCell(24f);
-            grid.Render(Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12));
+            var visuals = Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12);
+            visuals[4] = new SlotVisual(4, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, true, false, 0, "Slot 5");
+            grid.Render(visuals);
             var table = profile.SortOrders;
+            Assert.That(table.FirstProblem(), Is.Null);
             for (var slot = 0; slot < 12; slot++)
             {
                 var view = grid.MeshViewOf(slot);
@@ -159,16 +161,267 @@ namespace IdleFactory.Tests.PlayMode.F007
                 foreach (var renderer in view.MeshRenderers)
                 {
                     Assert.That(renderer.sortingLayerName, Is.EqualTo(table.MeshLayer));
-                    Assert.That(renderer.sortingOrder, Is.EqualTo(table.MeshOrder(row)).Or.GreaterThan(table.MeshOrder(row) - 1), "mesh of slot " + slot);
+                    Assert.That(renderer.sortingOrder, Is.EqualTo(table.MeshOrder(row)), "mesh of slot " + slot);
+                }
+
+                Assert.That(view.BlobRenderer.sortingOrder, Is.EqualTo(table.BlobOrder), "blob of slot " + slot);
+                var label = grid.RendererOf(slot, SlotGridView.SlotRendererRole.Label);
+                Assert.That(label.sortingLayerName, Is.EqualTo(table.OverlayLayer));
+                Assert.That(label.sortingOrder, Is.EqualTo(table.MarkerOrder(row)), "label of slot " + slot);
+                Assert.That(grid.RendererOf(slot, SlotGridView.SlotRendererRole.Badge).sortingOrder, Is.EqualTo(table.MarkerOrder(row) + 3));
+                Assert.That(grid.RendererOf(slot, SlotGridView.SlotRendererRole.Frame).sortingOrder, Is.EqualTo(table.FrameOrder(row)), "frame of slot " + slot);
+                Assert.That(grid.RendererOf(slot, SlotGridView.SlotRendererRole.UpgradeMarker).sortingOrder, Is.EqualTo(table.IndicatorOrder(row)), "upgrade marker of slot " + slot);
+            }
+
+            Assert.That(table.BlobOrder, Is.LessThan(table.MeshOrder(0)));
+            Assert.That(table.MeshOrder(table.MaxSortKey), Is.LessThan(table.MarkerOrder(0)), "a marker is above every mesh");
+            Assert.That(table.MarkerOrder(table.MaxSortKey) + 3, Is.LessThan(table.EffectOrder(0)));
+            Assert.That(table.EffectOrder(table.MaxSortKey) + 1, Is.LessThan(table.FrameOrder(0)));
+            Assert.That(table.FrameOrder(table.MaxSortKey), Is.LessThan(table.IndicatorOrder(0)));
+            Assert.That(table.RowStride, Is.GreaterThanOrEqualTo(4), "the +1 to +3 offsets of markers and the +1 of a pop effect stay inside a row band");
+        }
+
+        private Texture2D ReadTarget(Camera camera, RenderTexture target)
+        {
+            camera.Render();
+            var texture = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false, false);
+            var previous = RenderTexture.active;
+            RenderTexture.active = target;
+            texture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+            texture.Apply(false);
+            RenderTexture.active = previous;
+            rig.Owned.Add(texture);
+            return texture;
+        }
+
+        private (Camera camera, RenderTexture target) ProbeCamera(Vector2 centre, float size)
+        {
+            var cameraObject = new GameObject("t628-probe-camera");
+            rig.Owned.Add(cameraObject);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = size;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.07f, 0.09f, 0.15f, 1f);
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 60f;
+            camera.allowMSAA = false;
+            camera.allowHDR = false;
+            var target = new RenderTexture(640, 480, 24);
+            camera.targetTexture = target;
+            rig.Owned.Add(target);
+            cameraObject.transform.position = new Vector3(centre.x, centre.y, -10f);
+            return (camera, target);
+        }
+
+        private static bool Differs(Color32 a, Color32 b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 6;
+
+        [UnityTest]
+        public IEnumerator PixelProbeTheDrawOrderOnTheRealWorldIsFloorThenMeshThenMarkerAndFrame()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            site.SetStage(1);
+            grid.SetProjectedPixelsPerCell(60f);
+            var visuals = Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12);
+            visuals[4] = new SlotVisual(4, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, true, true, 0, "Slot 5");
+            grid.Render(visuals);
+            var key = new GameObject("t628-probe-key");
+            rig.Owned.Add(key);
+            var light = key.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1f;
+            key.transform.rotation = DuskKeyLight.LightRotation();
+            var view = grid.MeshViewOf(4);
+            var rect = view.WorldRect;
+            var (camera, target) = ProbeCamera(rect.center, 3.2f);
+            for (var i = 0; i < 4; i++)
+            {
+                grid.AdvanceFrames(1000 + i * 125L, false);
+                yield return null;
+            }
+
+            Vector2Int Screen(Vector2 world)
+            {
+                var p = camera.WorldToScreenPoint(new Vector3(world.x, world.y, 0f));
+                return new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y));
+            }
+
+            var body = Screen(rect.center);
+            var frameRenderer = grid.RendererOf(4, SlotGridView.SlotRendererRole.Frame);
+            Assert.That(frameRenderer.enabled, Is.True, "the selected slot shows its frame");
+            var frameBounds = frameRenderer.bounds;
+            var framePoint = Screen(new Vector2(frameBounds.min.x + 0.04f, frameBounds.center.y));
+
+            // 1. everything on
+            var all = ReadTarget(camera, target);
+            // 2. floor only: the meshes and the frame hidden
+            view.SetVisible(false);
+            frameRenderer.enabled = false;
+            var floorOnly = ReadTarget(camera, target);
+            Assert.That(Differs(all.GetPixel(body.x, body.y), floorOnly.GetPixel(body.x, body.y)), Is.True, "the mesh draws above the floor at the body of the machine");
+            // 3. mesh without the frame: the frame pixel on the plate edge differs from the mesh-only image
+            view.SetVisible(true);
+            var meshOnly = ReadTarget(camera, target);
+            frameRenderer.enabled = true;
+            var withFrame = ReadTarget(camera, target);
+            Assert.That(Differs(withFrame.GetPixel(framePoint.x, framePoint.y), meshOnly.GetPixel(framePoint.x, framePoint.y)), Is.True, "the frame draws above the floor and the mesh at the edge of the plate");
+            // 4. at the body the mesh covers the frame renderer's own area when the frame is a plain rim: with the frame the body pixel must equal the mesh-only pixel (the mesh is not under the frame sprite interior)
+            Assert.That(Differs(all.GetPixel(body.x, body.y), meshOnly.GetPixel(body.x, body.y)), Is.False, "the frame rim does not paint over the body of the machine");
+            // 5. the label (marker category) above the mesh: hide the label and compare in its box when it is drawn
+            var label = grid.RendererOf(4, SlotGridView.SlotRendererRole.Label);
+            if (label.enabled && label.sprite != null)
+            {
+                var c = Screen(label.bounds.center);
+                var withLabel = ReadTarget(camera, target);
+                label.enabled = false;
+                var noLabel = ReadTarget(camera, target);
+                label.enabled = true;
+                Assert.That(Differs(withLabel.GetPixel(c.x, c.y), noLabel.GetPixel(c.x, c.y)), Is.True, "the label draws above everything below the marker band");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AfterAFrameOnlyTheLampPoolOfTheLiveWorldRemains()
+        {
+            views.Apply(profile, profile.SpriteCatalog);
+            grid.SetProjectedPixelsPerCell(24f);
+            for (var i = 0; i < 3; i++)
+            {
+                views.Apply(profile, profile.SpriteCatalog);
+                grid.Render(Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 4));
+                grid.AdvanceFrames(1000 + i, false);
+                yield return null;
+            }
+
+            Assert.That(grid.GetComponentsInChildren<LampPool>(true).Length, Is.EqualTo(1));
+        }
+
+        // M2: the lamp light on the floor is continuous across every chunk boundary. The lit world and the same world with every chunk forced to the key variant are rendered; their difference is the lamp
+        // light alone (the machines and the rest cancel), and it must not step across a chunk edge.
+        [UnityTest]
+        public IEnumerator TheLampLightOnTheFloorHasNoStepAcrossAChunkBoundary()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            site.SetStage(0);
+            grid.SetProjectedPixelsPerCell(60f);
+            var (camera, target) = ProbeCamera(layout.DeckBounds.center, 7.2f);
+            var bareKey = new GameObject("t628-seam-bare-key");
+            rig.Owned.Add(bareKey);
+            var bareLight = bareKey.AddComponent<Light>();
+            bareLight.type = LightType.Directional;
+            bareLight.intensity = 1f;
+            bareKey.transform.rotation = DuskKeyLight.LightRotation();
+            var bare = ReadTarget(camera, target);
+            var visuals = Machines(DeckTestRig.MinerKey, MachineVisualState.Running, 12);
+            visuals[4] = new SlotVisual(4, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, true, false, 0, "Slot 5");
+            grid.Render(visuals);
+            var chunks = site.LitFloor;
+            Assert.That(chunks, Is.Not.Null);
+            for (var i = 0; i < 10; i++)
+            {
+                grid.AdvanceFrames(1000 + i * 125L, false);
+                yield return null;
+            }
+
+            var lit = ReadTarget(camera, target);
+            var litMaterials = chunks.Chunks.Select(c => c.sharedMaterial).ToArray();
+            Assert.That(chunks.LampChunkCount, Is.GreaterThan(0), "a lamp reaches at least one chunk");
+            foreach (var chunk in chunks.Chunks)
+            {
+                chunk.sharedMaterial = chunks.Key;
+            }
+
+            var keyOnly = ReadTarget(camera, target);
+            for (var i = 0; i < litMaterials.Length; i++)
+            {
+                chunks.Chunks[i].sharedMaterial = litMaterials[i];
+            }
+
+            float Lum(Color32 c) => 0.299f * c.r + 0.587f * c.g + 0.114f * c.b;
+            float Diff(int x, int y) => Lum(lit.GetPixel(x, y)) - Lum(keyOnly.GetPixel(x, y));
+            // A pixel a machine plate or mesh covers (the key-only image differs from the bare floor) says nothing about the floor: a plate edge that falls on a chunk edge is not a lamp step.
+            // The jump of the lamp light across an edge beyond the slope of the falloff on both sides: the cross-edge difference minus the mean of the two same-side differences. A smooth falloff gives about 0, a variant step gives its height.
+            float Kink(float far0, float near0, float near1, float far1) => Mathf.Abs((near1 - near0) - 0.5f * ((near0 - far0) + (far1 - near1)));
+
+            bool Covered(int x, int y)
+            {
+                for (var dy = -2; dy <= 2; dy++)
+                {
+                    for (var dx = -2; dx <= 2; dx++)
+                    {
+                        if (Differs(bare.GetPixel(x + dx, y + dy), keyOnly.GetPixel(x + dx, y + dy)))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }
+
+            var worst = 0f;
+            var where = string.Empty;
+            foreach (var chunk in chunks.Chunks)
+            {
+                var b = chunk.bounds;
+                foreach (var (edgeX, horizontal) in new[] { (b.min.x, false), (b.max.x, false), (b.min.y, true), (b.max.y, true) })
+                {
+                    var sA = camera.WorldToScreenPoint(horizontal ? new Vector3(b.center.x, edgeX, 0f) : new Vector3(edgeX, b.center.y, 0f));
+                    var steps = 40;
+                    for (var i = 0; i < steps; i++)
+                    {
+                        var t = (i + 0.5f) / steps;
+                        int px, py;
+                        if (horizontal)
+                        {
+                            var x = camera.WorldToScreenPoint(new Vector3(Mathf.Lerp(b.min.x, b.max.x, t), edgeX, 0f));
+                            px = Mathf.RoundToInt(x.x);
+                            py = Mathf.RoundToInt(x.y);
+                            if (px < 10 || px >= 630 || py < 10 || py >= 470) continue;
+                            if (Covered(px, py + 2) || Covered(px, py - 2) || Covered(px, py + 6) || Covered(px, py - 6)) continue;
+                            var step = Kink(Diff(px, py - 6), Diff(px, py - 2), Diff(px, py + 2), Diff(px, py + 6));
+                            if (step > worst) { worst = step; where = chunk.name + " h " + px + "," + py; }
+                        }
+                        else
+                        {
+                            var x = camera.WorldToScreenPoint(new Vector3(edgeX, Mathf.Lerp(b.min.y, b.max.y, t), 0f));
+                            px = Mathf.RoundToInt(x.x);
+                            py = Mathf.RoundToInt(x.y);
+                            if (px < 10 || px >= 630 || py < 10 || py >= 470) continue;
+                            if (Covered(px + 2, py) || Covered(px - 2, py) || Covered(px + 6, py) || Covered(px - 6, py)) continue;
+                            var step = Kink(Diff(px - 6, py), Diff(px - 2, py), Diff(px + 2, py), Diff(px + 6, py));
+                            if (step > worst) { worst = step; where = chunk.name + " v " + px + "," + py; }
+                        }
+                    }
                 }
             }
 
-            var front = grid.MeshViewOf(11).MeshRenderers[0].sortingOrder;
-            var back = grid.MeshViewOf(0).MeshRenderers[0].sortingOrder;
-            Assert.That(front, Is.LessThan(back + 1000), "no category passes another");
-            Assert.That(table.MarkerOrder(0), Is.GreaterThan(table.MeshOrder(table.MaxSortKey)), "a marker is above every mesh");
+            {
+                var dir = System.IO.Path.Combine("test-results", "t628-shots");
+                System.IO.Directory.CreateDirectory(dir);
+                var diff = new Texture2D(lit.width, lit.height, TextureFormat.RGBA32, false);
+                for (var y = 0; y < lit.height; y++)
+                {
+                    for (var x = 0; x < lit.width; x++)
+                    {
+                        var d = (byte)Mathf.Clamp(Mathf.Abs(Diff(x, y)) * 4f, 0f, 255f);
+                        diff.SetPixel(x, y, new Color32(d, d, d, 255));
+                    }
+                }
+
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "seam-diff.png"), diff.EncodeToPNG());
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "seam-lit.png"), lit.EncodeToPNG());
+                Object.DestroyImmediate(diff);
+            }
+
+            Debug.Log("T628-MEASURE max lamp-light luminance step across a chunk boundary (0..255): " + worst.ToString("F2") + " at " + where);
+            Assert.That(worst, Is.LessThanOrEqualTo(MaxChunkStep), "the lamp light steps by " + worst + " at " + where);
         }
 
+        // The largest jump of the lamp light across a chunk edge beyond the slope of the falloff itself (second difference over 4 px steps); 3 of 255 is below what the eye reads as an edge on the deck.
+        private const float MaxChunkStep = 3f;
         [Test]
         public void AMachineKeyWithoutAMeshBindingDrawsNothingAndIsReportedOnce()
         {

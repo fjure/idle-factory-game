@@ -467,15 +467,22 @@ namespace IdleFactory.Unity.Presentation
         {
             get
             {
-                var y = float.MaxValue;
-                for (var i = 0; i < LocationCount; i++)
+                if (float.IsNaN(frontRowPlateY))
                 {
-                    y = Mathf.Min(y, PlateCentreOf(new BuildingLocationId(i)).y);
+                    var y = float.MaxValue;
+                    for (var i = 0; i < LocationCount; i++)
+                    {
+                        y = Mathf.Min(y, PlateCentreOf(new BuildingLocationId(i)).y);
+                    }
+
+                    frontRowPlateY = y;
                 }
 
-                return y;
+                return frontRowPlateY;
             }
         }
+
+        private float frontRowPlateY = float.NaN;
 
         /// <summary>The row of a location counted from the back (0); the index <see cref="TrunkOf"/> takes.</summary>
         public int RowOf(BuildingLocationId id) => SortKeyOf(id);

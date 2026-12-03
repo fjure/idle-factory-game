@@ -123,7 +123,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-back_00.png",
-          "sha256": "6a78ee570329b7ba358d072709a999294597887d0413063fea98cbca6cb11425"
+          "sha256": "a0230cc5e7a1ef9d2cff6f91be57370dfbd925fef7e939f7e73242f389bd1fcb"
         }
       ],
       "key": "F007-C-ENV-WALL-BACK",
@@ -160,7 +160,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-side_00.png",
-          "sha256": "58b7f5973f3fdd81bd25d4124ccf0e203ee777f542036fc19920c12f2c72a633"
+          "sha256": "8540d066fc36dadd9901698a3902e4fc47dab63d6883d160b2fc5b2e7e83f355"
         }
       ],
       "key": "F007-C-ENV-WALL-SIDE",
@@ -198,7 +198,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-buttress_00.png",
-          "sha256": "886f96ed6b9d59e68552a0bd3613bf5f9d83509ddcdbe60540c3d536e5d71f9c"
+          "sha256": "e1501404caef248eacca50d86f48ea69f3bda0118654cd4ce1ca8f0fd3d51481"
         }
       ],
       "key": "F007-C-ENV-BUTTRESS",
@@ -235,7 +235,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-corner_00.png",
-          "sha256": "cc86f1df7a500a3011ff78205d6efdabb681463a20e3baeb62f940d2a76cf098"
+          "sha256": "2467c5335607e7e6f0dfaae1448a1dde26c6acea02260dadd573eb2c2bee61ff"
         }
       ],
       "key": "F007-C-ENV-WALL-CORNER",

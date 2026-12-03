@@ -79,10 +79,24 @@ namespace IdleFactory.Unity.Presentation.Look
                 throw new ArgumentNullException(nameof(profile));
             }
 
-            // T628: a mesh look (F007-C) needs its renderer first; a build without it draws no meshes (the coded error is logged) and the world keeps the sprite path.
-            var meshes = profile.DrawsMeshes && LookRendererHook.TryApply(profile) ? new MeshMachineWorld(profile, grid.transform) : null;
+            // T628: a mesh look (F007-C) needs its renderer first. A build that cannot apply it REFUSES the profile: the coded error is logged, the mesh world is cleared and nothing is configured, so the world draws nothing
+            // for this profile (look-profile rule 3: no fallback between profiles, no machine-less half world).
+            MeshMachineWorld meshes = null;
+            if (profile.DrawsMeshes)
+            {
+                if (!LookRendererHook.TryApply(profile))
+                {
+                    SpriteMaterialPolicy.Explicit = null;
+                    ApplyMeshWorld(profile, null);
+                    site?.Clear();
+                    return;
+                }
+
+                meshes = new MeshMachineWorld(profile, grid.transform);
+            }
+
             SpriteMaterialPolicy.Explicit = meshes != null ? profile.SpriteMaterial : null;
-            Apply(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
+            ApplyCore(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
             ApplyMeshWorld(profile, meshes);
         }
 
@@ -93,13 +107,13 @@ namespace IdleFactory.Unity.Presentation.Look
         {
             grid.UseMeshMachines(meshes);
             links?.UseMeshMachines(meshes);
-            var sorts = meshes != null ? profile.SortOrders : null;
+            var sorts = meshes != null && profile != null ? profile.SortOrders : null;
             effects?.SetSortOrders(sorts);
             markers?.SetSortOrders(sorts);
             indicators?.SetSortOrders(sorts);
             if (site != null)
             {
-                var floor = meshes != null && profile.FloorKeyMaterial != null ? new LitFloorChunks(profile.FloorKeyMaterial, profile.FloorLampMaterial) : null;
+                var floor = meshes != null && profile != null && profile.FloorKeyMaterial != null ? new LitFloorChunks(profile.FloorKeyMaterial, profile.FloorLampMaterial) : null;
                 site.UseLitFloor(floor);
                 if (meshes != null)
                 {
@@ -119,6 +133,14 @@ namespace IdleFactory.Unity.Presentation.Look
         /// machine as one sprite). Both come from the profile; the bootstrap, the switch and the tests read them with the one derivation <see cref="Apply(LookProfile, PresentationSpriteCatalog)"/>.
         /// </summary>
         public void Apply(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
+        {
+            // A direct call is a look without meshes: the explicit sprite material of an earlier look must not leak into it.
+            SpriteMaterialPolicy.Explicit = null;
+            ApplyCore(catalog, cueAnchors, ownsSite, siteArt, layered);
+            ApplyMeshWorld(null, null);
+        }
+
+        private void ApplyCore(PresentationSpriteCatalog catalog, CueAnchors cueAnchors, bool ownsSite, SiteArtSet siteArt, LayeredMachineSet layered)
         {
             if (catalog == null)
             {

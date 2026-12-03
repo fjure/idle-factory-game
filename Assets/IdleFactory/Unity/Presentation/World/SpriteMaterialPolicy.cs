@@ -12,6 +12,10 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The material every sprite renderer of the world gets, or null for the engine default.</summary>
         public static Material Explicit { get; set; }
 
+        /// <summary>The static must not outlive a session or a profile: it is reset at start-up, by every <c>LookProfileWorldViews.Apply</c> overload and by the tests that set it.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAtStart() => Explicit = null;
+
         /// <summary>Gives <paramref name="renderer"/> the explicit material when one is set. Writes only when it differs (a steady frame writes nothing).</summary>
         public static void Apply(SpriteRenderer renderer)
         {

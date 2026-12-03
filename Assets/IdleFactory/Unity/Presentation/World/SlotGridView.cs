@@ -148,7 +148,7 @@ namespace IdleFactory.Unity.Presentation
         {
             if (!ReferenceEquals(meshWorld, null) && !ReferenceEquals(meshWorld, world))
             {
-                meshWorld.Clear();
+                meshWorld.Dispose();
             }
 
             meshWorld = world;

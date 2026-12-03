@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using IdleFactory.Tests.PlayMode.F006;
 using IdleFactory.Unity.Presentation;
+using IdleFactory.Unity.Presentation.Look;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -175,6 +176,42 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.Throws<System.ArgumentNullException>(() => site.Configure(SiteCatalog(), null));
             var views = new IdleFactory.Unity.Presentation.Look.LookProfileWorldViews(grid, null, null, null, null, null, null, null, null);
             Assert.Throws<System.ArgumentException>(() => views.Apply(rig.Catalog(), IdleFactory.Unity.Presentation.Look.CueAnchors.F006, true, null, null));
+        }
+
+        // ---------------------------------------------------------------------------------------------- a mesh look without its renderer is refused
+
+        [Test]
+        public void AMeshProfileWithNoRendererHookIsRefusedWithTheCodedErrorAndTheWorldDrawsNothingForIt()
+        {
+            var previous = LookRendererHook.Applier;
+            var profile = LookProfile.Create(LookProfile.PrototypeCId, true, rig.Catalog(), null, 96);
+            rig.Owned.Add(profile);
+            try
+            {
+                LookRendererHook.Applier = null;
+                profile.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
+                var prefab = new GameObject("t628-dummy-mesh");
+                rig.Owned.Add(prefab);
+                profile.ConfigureMeshes(new[] { prefab }, null, SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+                Assert.That(profile.DrawsMeshes, Is.True);
+                var grid = rig.NewGrid(rig.Catalog(), DenseLayout());
+                var views = new LookProfileWorldViews(grid, null, null, null, null, null, null, null, null);
+                using (var captured = new CapturedLog())
+                {
+                    views.Apply(profile, rig.Catalog());
+                    Assert.That(captured.Errors, Has.Count.EqualTo(1));
+                    Assert.That(captured.Errors[0], Does.Contain(LookRendererHook.UnavailableCode));
+                }
+
+                Assert.That(views.MeshWorld, Is.Null, "the profile is refused: no mesh world, no machine-less half world");
+                Assert.That(grid.MeshWorld, Is.Null);
+                Assert.That(SpriteMaterialPolicy.Explicit, Is.Null, "the explicit sprite material of the refused profile is not left behind");
+            }
+            finally
+            {
+                LookRendererHook.Applier = previous;
+                SpriteMaterialPolicy.Explicit = null;
+            }
         }
 
         // ---------------------------------------------------------------------------------------------- reduced motion over 120 frames

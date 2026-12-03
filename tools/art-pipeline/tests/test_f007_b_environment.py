@@ -6,6 +6,7 @@ regeneration of the render families is not repeated here (the render takes minut
 from __future__ import annotations
 
 import json
+import warnings
 import sys
 from pathlib import Path
 
@@ -26,7 +27,12 @@ RENDER = pipe.RENDER_FAMILIES
 @pytest.mark.parametrize("family", FAMILIES)
 def test_family_checks_pass_on_committed_files(family):
     # The raw renders live in the untracked test-results folder; without them (a fresh worktree) the scripted families are checked on the committed files only.
-    report = env_checks_b.run_checks(family, ENV / family, regenerate=(lambda: pipe.families()[family]) if family not in RENDER and pipe.RAW_DIR.exists() else None)
+    regenerate = (lambda: pipe.families()[family]) if family not in RENDER else None
+    if regenerate is not None and not pipe.RAW_DIR.exists():
+        # The scripted families are regenerated from the untracked raw renders. Without them (a fresh worktree) the committed files are still checked, and the skipped regeneration is reported.
+        warnings.warn("raw renders " + str(pipe.RAW_DIR) + " are missing: regeneration of the scripted family " + family + " skipped")
+        regenerate = None
+    report = env_checks_b.run_checks(family, ENV / family, regenerate=regenerate)
     failed = {k: v for k, v in report["checks"].items() if not v["passed"]}
     assert not failed, failed
 

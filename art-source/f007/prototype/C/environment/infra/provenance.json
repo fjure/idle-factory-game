@@ -130,13 +130,13 @@
         960
       ],
       "renderScript": "art-source/f007/prototype/C/environment/env_render_c.py",
-      "renderScriptSha256": "1c8747ae5f370c5c89961649c155b9bcaea5bb5ca405c236ce85ede449edc4c1",
+      "renderScriptSha256": "1e923769c9413f0ada510acdd36cab1c078427fd803c2f565db1c4dd6af98240",
       "rigFile": "rig-v3.blend",
       "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
       "rigVersion": "rig-v3",
       "samples": 96,
       "seed": 0,
-      "threads": "12",
+      "threads": "auto",
       "viewTransform": "Standard",
       "world": {
         "color": [
@@ -184,7 +184,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/env_render_c.py",
-      "sha256": "1c8747ae5f370c5c89961649c155b9bcaea5bb5ca405c236ce85ede449edc4c1"
+      "sha256": "1e923769c9413f0ada510acdd36cab1c078427fd803c2f565db1c4dd6af98240"
     },
     {
       "path": "art-source/f007/prototype/B/miner/miner_render.py",

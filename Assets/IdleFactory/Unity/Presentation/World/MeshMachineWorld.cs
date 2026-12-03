@@ -184,6 +184,25 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>Turns every lamp off (the look is left or the world is rebuilt).</summary>
+        /// <summary>Destroys the lamp pool host this world created (one pool per world; a replaced world must not leave its pool behind).</summary>
+        public void Dispose()
+        {
+            Clear();
+            if (lamps != null)
+            {
+                if (Application.isPlaying)
+                {
+                    UnityEngine.Object.Destroy(lamps.gameObject);
+                }
+                else
+                {
+                    UnityEngine.Object.DestroyImmediate(lamps.gameObject);
+                }
+
+                lamps = null;
+            }
+        }
+
         public void Clear()
         {
             slotViews.Clear();

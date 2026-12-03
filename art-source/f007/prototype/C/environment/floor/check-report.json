@@ -61,7 +61,7 @@
           },
           "f007-c-env-ground": {
             "hue": 224.1,
-            "meanY": 0.0619,
+            "meanY": 0.0587,
             "ok": true,
             "shareAbove": 1.0
           },
@@ -79,7 +79,7 @@
       "details": {
         "columnContrast": {
           "f007-c-env-floor": 1.085,
-          "f007-c-env-ground": 1.073
+          "f007-c-env-ground": 1.07
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

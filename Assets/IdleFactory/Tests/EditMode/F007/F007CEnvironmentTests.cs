@@ -272,5 +272,17 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(floor.spritePixelsPerUnit, Is.EqualTo(96f));
             Assert.That(floor.filterMode, Is.EqualTo(FilterMode.Bilinear));
         }
+
+        [Test]
+        public void TheSortOrderTableRequiresARowStrideOfAtLeastFourSoTheOverlayOffsetsStayInTheirRowBand()
+        {
+            var table = SortOrderTable.ForPrototypeC();
+            Assert.That(table.FirstProblem(), Is.Null);
+            Assert.That(table.RowStride, Is.GreaterThanOrEqualTo(4));
+            var field = typeof(SortOrderTable).GetField("rowStride", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.That(field, Is.Not.Null);
+            field.SetValue(table, 3);
+            Assert.That(table.FirstProblem(), Does.Contain("rowStride must be at least 4"));
+        }
     }
 }

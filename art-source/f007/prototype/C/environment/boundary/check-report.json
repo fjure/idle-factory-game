@@ -70,10 +70,10 @@
       "details": {
         "assets": {
           "f007-c-env-buttress": {
-            "hue": 225.4,
-            "meanY": 0.1063,
+            "hue": 225.5,
+            "meanY": 0.1149,
             "ok": true,
-            "shareAbove": 0.9883
+            "shareAbove": 0.9916
           },
           "f007-c-env-gantry-lamp": {
             "hue": 223.2,
@@ -112,20 +112,20 @@
             "shareAbove": 1.0
           },
           "f007-c-env-wall-back": {
-            "hue": 225.9,
-            "meanY": 0.1012,
+            "hue": 226.0,
+            "meanY": 0.1121,
             "ok": true,
-            "shareAbove": 0.976
+            "shareAbove": 0.9838
           },
           "f007-c-env-wall-corner": {
             "hue": 225.7,
-            "meanY": 0.1029,
+            "meanY": 0.1127,
             "ok": true,
-            "shareAbove": 0.9831
+            "shareAbove": 0.9886
           },
           "f007-c-env-wall-side": {
-            "hue": 224.1,
-            "meanY": 0.1268,
+            "hue": 224.2,
+            "meanY": 0.1299,
             "ok": true,
             "shareAbove": 0.9969
           }
