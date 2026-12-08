@@ -417,7 +417,6 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
             finally
             {
-                SetDuskLighting(false);
                 camera.clearFlags = clearFlags;
                 camera.backgroundColor = background;
                 bootstrap.DisplayPreferences.TrySave(reducedBefore);
@@ -820,12 +819,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(shipped || LookProfileResolver.DevelopmentBuild, Is.True,
                 job.stem + ": a look other than F006 needs a build with the IDLEFACTORY_DEV define (the resolver ignores look sources otherwise, ARCH-11)");
             Assert.That(shipped || CaptureSource.Has(id), Is.True, job.stem + ": no profile '" + id + "' was found (the dev holder scene or Assets/IdleFactory/Art/F007)");
-            // T629: look C draws its machines as meshes and its sprite catalog has no machine keys, so the content-key check of a development switch (N2, every presentation key of the run content
-            // must resolve in the sprite catalog) refuses it ("presentation.key.unresolved"). The capture clears that check for look C only and the finding goes to the report; A and B keep it.
-            if (job.look == "C" && bootstrap.LookProfiles != null) bootstrap.LookProfiles.SetContentKeyCheck(null);
             CaptureSource.Select(shipped ? string.Empty : id, job.geometry);
-            SetDuskLighting(job.look == "C");
             for (var i = 0; i < 40; i++) yield return null;
+            AssertShippedLookCLighting(job);
 
             var resolver = bootstrap.LookProfiles;
             Assert.That(resolver, Is.Not.Null, job.stem);
@@ -834,42 +830,27 @@ namespace IdleFactory.Tests.PlayMode.F007
             if (job.geometry == "same") Assert.That(resolver.LayoutPitch.Equals(LayoutPitch.F006), Is.True, job.stem + ": the same geometry is the F006 lattice");
         }
 
-        private static GameObject duskKey;
-        private static AmbientMode savedAmbientMode;
-        private static Color savedAmbientLight;
-
         /// <summary>
-        /// T629: look C draws lit meshes, and the real scene has neither a key light nor an ambient colour for them: only the dev rigs (<c>F007CSpikeRig</c>, <c>FirstMachineShowcase</c>, the C world capture
-        /// tests) create the dusk key light and set the flat ambient (0.20, 0.23, 0.30). Without them the C machines come out black in the real scene. The capture supplies exactly those two, for look C
-        /// only, and says so in the notes of its sidecar (<see cref="LookNote"/>).
+        /// T650/T629: look C owns its key light and ambient in the real scene (<see cref="MeshLookLighting"/>, acquired by the mesh world). The capture adds nothing: a C capture must run on exactly
+        /// one shipped key light and the shipped flat ambient, and fails instead of capturing a dark scene when either is missing.
         /// </summary>
-        private static void SetDuskLighting(bool on)
+        private static void AssertShippedLookCLighting(Job job)
         {
-            if (on && duskKey == null)
+            if (job.look != "C") return;
+            var shipped = 0;
+            foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
             {
-                savedAmbientMode = RenderSettings.ambientMode;
-                savedAmbientLight = RenderSettings.ambientLight;
-                RenderSettings.ambientMode = AmbientMode.Flat;
-                RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.30f);
-                duskKey = new GameObject("capture-dusk-key");
-                var key = duskKey.AddComponent<Light>();
-                key.type = LightType.Directional;
-                key.color = DuskKeyLight.Colour;
-                key.intensity = 1f;
-                key.shadows = LightShadows.None;
-                duskKey.transform.rotation = DuskKeyLight.LightRotation();
+                if (light.gameObject.name == MeshLookLighting.KeyLightName) shipped++;
             }
-            else if (!on && duskKey != null)
-            {
-                UnityEngine.Object.Destroy(duskKey);
-                duskKey = null;
-                RenderSettings.ambientMode = savedAmbientMode;
-                RenderSettings.ambientLight = savedAmbientLight;
-            }
+
+            Assert.That(shipped, Is.EqualTo(1), job.stem + ": look C needs exactly one '" + MeshLookLighting.KeyLightName + "' light from the shipped look path");
+            Assert.That(MeshLookLighting.Active, Is.True, job.stem + ": the look C light is held by a mesh world");
+            Assert.That(RenderSettings.ambientMode, Is.EqualTo(AmbientMode.Flat), job.stem + ": flat ambient");
+            Assert.That(RenderSettings.ambientLight, Is.EqualTo(DuskKeyLight.AmbientColour), job.stem + ": the ambient equals DuskKeyLight.AmbientColour");
         }
 
         private static string LookNote(Job job) => job.look == "C"
-            ? " | lookC: dusk key light and flat ambient 0.20,0.23,0.30 supplied by the capture (the dev rigs set them; the real scene has none), development-switch content-key check cleared (the C sprite catalog has no machine keys)"
+            ? " | lookC: shipped key light and ambient (MeshLookLighting, T650), shipped content-key check (LookPresentationKeyResolver, T651); the capture injects and clears nothing"
             : string.Empty;
 
         /// <summary>
