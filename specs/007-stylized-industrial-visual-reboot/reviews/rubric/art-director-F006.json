@@ -1,0 +1,101 @@
+{
+  "reviewer": {
+    "role": "Art Director",
+    "session": "t631-ad-fresh-01",
+    "date": "2026-12-08"
+  },
+  "look": "F006",
+  "captureSet": {
+    "commit": "e0c7b02377b32646d170696882718f0374413646",
+    "captures": [
+      "reviews/comparison/F006/F006-same-emuL-t100-dense.png",
+      "reviews/comparison/F006/F006-same-emuL-t100-partial.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-dense.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-partial.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-dense.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-partial.png",
+      "reviews/comparison/F006/F006-same-emuL-t100-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-emuL-t100-partial-bodymask.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-partial-bodymask.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-partial-bodymask.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-partial-bodymask.png",
+      "reviews/comparison/sheets/sheet-emuL-t100-dense.png",
+      "reviews/comparison/sheets/sheet-emuL-t100-partial.png",
+      "reviews/comparison/sheets/sheet-emuP-t100-dense.png",
+      "reviews/comparison/sheets/sheet-emuP-t100-partial.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t100-dense.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t100-partial.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t200-dense.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t200-partial.png",
+      "reviews/comparison/sheets/sheet-tabL-t100-dense.png",
+      "reviews/comparison/sheets/sheet-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-motion.json",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced-onestopped.json",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced.json",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-motion.json",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced-onestopped.json",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced.json",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced.png"
+    ],
+    "presentationOrder": {
+      "seed": 63101,
+      "order": [
+        "F006",
+        "F007-B",
+        "F007-C",
+        "F007-A"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 2,
+      "justification": "3(b) fails: press plate and miner wedge have no part that changes the black-fill outline of their main block; four shapes nameable in grayscale, no 1-property; 3(d) no IoU supplied. Weakest: F006-same-emuP-t100-dense."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: no surface reads as iron, concrete plates sit close to steel greys (by eye, SC-005 not run); two face values; 3(c) holds (copper 0.62 < red 0.76). Weakest: F006-same-emuP-t100-dense."
+    },
+    "environmentCoherence": {
+      "score": 1,
+      "justification": "1(a): the deck is a block over the key/clear colour with hard straight cuts (top, bottom, right) on emuP, emuL, tabL and phoneP-card. Weakest: F006-same-emuP-t100-dense."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(a): deadAreaShare 0.4236 > 0.30 on emuP, both states. Weakest: F006-same-emuP-t100-dense."
+    },
+    "densityAndClutter": {
+      "score": 1,
+      "justification": "1(b): the checker floor (two tones, summed) is 73 % of world-art pixels, measured by colour count; 3(c) fails too. Weakest: F006-same-emuP-t100-dense."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(c) fails: unplated chevron 2.82:1 against the tone it touches (measured); glyphs distinct, 26.2 pt, pause glyph finds the stopped machine. 5(i) not run. Weakest: F006-same-emuP-t100-dense."
+    },
+    "animation": {
+      "score": 1,
+      "justification": "Revised (6 step 3): 1(a) holds. Press and miner run only a fixed 4-12 px yellow glint that blinks in place (bar and wedge pixels do not move; measured per frame), a lamp blink per D7 Terms. Disc and smelter animate. F006-same-emuP-t100-dense-motion."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: the chevron 3(c) contrast failure repeats on emuL, tabL and phoneP-card; no 200 % covering (0 body px under UI), same pixel style, no artefacts. Weakest: F006-same-phoneP-card-t200-dense."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}
