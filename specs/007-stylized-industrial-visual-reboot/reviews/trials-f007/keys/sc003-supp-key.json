@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "series": "sc003-supp",
+  "required": 9,
+  "sets": {
+    "h5u5": {
+      "direction": "B",
+      "geometry": "proposed",
+      "replaces": "b8f7",
+      "replacesTiles": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        17,
+        23,
+        24,
+        25,
+        27,
+        28,
+        29,
+        31,
+        33,
+        34,
+        37,
+        40
+      ],
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "assembler",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 6,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 2,
+          "machine": "press",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 4,
+          "neighbourBleed": 0.0243,
+          "duplicateSilhouette": false
+        },
+        {
+          "number": 3,
+          "machine": "press",
+          "source": "B-proposed-tabL-t100-dense",
+          "slot": 4,
+          "neighbourBleed": 0.0243,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 4,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 9,
+          "neighbourBleed": 0.022,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 5,
+          "machine": "press",
+          "source": "B-proposed-tabL-t100-dense",
+          "slot": 7,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 6,
+          "machine": "press",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 1,
+          "neighbourBleed": 0.0263,
+          "duplicateSilhouette": false
+        },
+        {
+          "number": 7,
+          "machine": "assembler",
+          "source": "B-proposed-tabL-t100-dense",
+          "slot": 11,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 8,
+          "machine": "assembler",
+          "source": "B-proposed-emuL-t100-partial",
+          "slot": 0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 9,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t100-partial",
+          "slot": 7,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 10,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t100-partial",
+          "slot": 5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 11,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t200-partial",
+          "slot": 5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 12,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t200-dense",
+          "slot": 9,
+          "neighbourBleed": 0.022,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 13,
+          "machine": "miner",
+          "source": "B-proposed-emuP-t100-partial",
+          "slot": 5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 14,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t200-partial",
+          "slot": 7,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 15,
+          "machine": "press",
+          "source": "B-proposed-tabL-t100-dense",
+          "slot": 1,
+          "neighbourBleed": 0.0263,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 16,
+          "machine": "assembler",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 11,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 17,
+          "machine": "miner",
+          "source": "B-proposed-emuL-t100-partial",
+          "slot": 1,
+          "neighbourBleed": 0.0748,
+          "duplicateSilhouette": false
+        }
+      ]
+    },
+    "b5y4": {
+      "direction": "C",
+      "geometry": "proposed",
+      "replaces": "z6b4",
+      "replacesTiles": [
+        6,
+        9,
+        10,
+        11,
+        16,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27,
+        29,
+        34,
+        35
+      ],
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 3,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 2,
+          "machine": "assembler",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 6,
+          "neighbourBleed": 0.0493,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 3,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t200-partial",
+          "slot": 5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 4,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 9,
+          "neighbourBleed": 0.2232,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 5,
+          "machine": "miner",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 3,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 6,
+          "machine": "assembler",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 6,
+          "neighbourBleed": 0.0493,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 7,
+          "machine": "press",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 1,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 8,
+          "machine": "miner",
+          "source": "C-proposed-emuP-t100-partial",
+          "slot": 5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 9,
+          "machine": "assembler",
+          "source": "C-proposed-emuL-t100-partial",
+          "slot": 0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 10,
+          "machine": "assembler",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 6,
+          "neighbourBleed": 0.0493,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 11,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 9,
+          "neighbourBleed": 0.2232,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 12,
+          "machine": "press",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 1,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 13,
+          "machine": "press",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 7,
+          "neighbourBleed": 0.2227,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 14,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        },
+        {
+          "number": 15,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 3,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1632 @@
+{
+  "schema": 1,
+  "series": "sc003",
+  "required": 9,
+  "perType": 10,
+  "sets": {
+    "m6f7": {
+      "direction": "F006",
+      "geometry": "same",
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "press",
+          "source": "F006-same-emuL-t100-dense",
+          "slot": 4,
+          "scale": 0.75,
+          "neighbourBleed": 0.2739,
+          "duplicateSilhouette": false,
+          "hash": "9453fea7d9"
+        },
+        {
+          "number": 2,
+          "machine": "miner",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 2,
+          "scale": 3.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "8b637b8b14"
+        },
+        {
+          "number": 3,
+          "machine": "press",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 7,
+          "scale": 3.0,
+          "neighbourBleed": 0.3918,
+          "duplicateSilhouette": false,
+          "hash": "6b3ca6abc6"
+        },
+        {
+          "number": 4,
+          "machine": "press",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "f1c8349c4c"
+        },
+        {
+          "number": 5,
+          "machine": "assembler",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.1648,
+          "duplicateSilhouette": false,
+          "hash": "28f93835f9"
+        },
+        {
+          "number": 6,
+          "machine": "assembler",
+          "source": "F006-same-emuL-t100-dense",
+          "slot": 5,
+          "scale": 0.75,
+          "neighbourBleed": 0.1468,
+          "duplicateSilhouette": false,
+          "hash": "0a945afc9b"
+        },
+        {
+          "number": 7,
+          "machine": "press",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 1,
+          "scale": 3.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "8401b1542f"
+        },
+        {
+          "number": 8,
+          "machine": "miner",
+          "source": "F006-same-emuL-t100-dense",
+          "slot": 10,
+          "scale": 0.75,
+          "neighbourBleed": 0.2588,
+          "duplicateSilhouette": false,
+          "hash": "8835a6578a"
+        },
+        {
+          "number": 9,
+          "machine": "miner",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 10,
+          "scale": 3.0,
+          "neighbourBleed": 0.2588,
+          "duplicateSilhouette": false,
+          "hash": "1e0d74747d"
+        },
+        {
+          "number": 10,
+          "machine": "press",
+          "source": "F006-same-phoneP-card-t100-partial",
+          "slot": 6,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "f1c8349c4c"
+        },
+        {
+          "number": 11,
+          "machine": "smelter",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 0,
+          "scale": 3.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "bed2d4b6a0"
+        },
+        {
+          "number": 12,
+          "machine": "miner",
+          "source": "F006-same-phoneP-card-t100-partial",
+          "slot": 1,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "556af5f5f8"
+        },
+        {
+          "number": 13,
+          "machine": "smelter",
+          "source": "F006-same-emuL-t100-dense",
+          "slot": 8,
+          "scale": 0.75,
+          "neighbourBleed": 0.2228,
+          "duplicateSilhouette": false,
+          "hash": "665ab3ee60"
+        },
+        {
+          "number": 14,
+          "machine": "press",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 4,
+          "scale": 3.0,
+          "neighbourBleed": 0.2739,
+          "duplicateSilhouette": false,
+          "hash": "4351cf86d9"
+        },
+        {
+          "number": 15,
+          "machine": "smelter",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 8,
+          "scale": 3.0,
+          "neighbourBleed": 0.2228,
+          "duplicateSilhouette": false,
+          "hash": "a9443be21f"
+        },
+        {
+          "number": 16,
+          "machine": "smelter",
+          "source": "F006-same-phoneP-card-t200-dense",
+          "slot": 0,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "91cce5f50f"
+        },
+        {
+          "number": 17,
+          "machine": "assembler",
+          "source": "F006-same-phoneP-card-t100-partial",
+          "slot": 0,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "acf90391f5"
+        },
+        {
+          "number": 18,
+          "machine": "press",
+          "source": "F006-same-phoneP-card-t200-dense",
+          "slot": 1,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "f1c8349c4c"
+        },
+        {
+          "number": 19,
+          "machine": "assembler",
+          "source": "F006-same-emuP-t100-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "acf90391f5"
+        },
+        {
+          "number": 20,
+          "machine": "miner",
+          "source": "F006-same-phoneP-card-t100-partial",
+          "slot": 5,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "556af5f5f8"
+        },
+        {
+          "number": 21,
+          "machine": "smelter",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "91cce5f50f"
+        },
+        {
+          "number": 22,
+          "machine": "assembler",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 6,
+          "scale": 3.0,
+          "neighbourBleed": 0.2521,
+          "duplicateSilhouette": false,
+          "hash": "60db40f38d"
+        },
+        {
+          "number": 23,
+          "machine": "press",
+          "source": "F006-same-emuL-t100-dense",
+          "slot": 7,
+          "scale": 0.75,
+          "neighbourBleed": 0.3918,
+          "duplicateSilhouette": false,
+          "hash": "987528342b"
+        },
+        {
+          "number": 24,
+          "machine": "press",
+          "source": "F006-same-phoneP-card-t200-partial",
+          "slot": 6,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "f1c8349c4c"
+        },
+        {
+          "number": 25,
+          "machine": "assembler",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.2521,
+          "duplicateSilhouette": false,
+          "hash": "ef98cad1cb"
+        },
+        {
+          "number": 26,
+          "machine": "miner",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.1968,
+          "duplicateSilhouette": false,
+          "hash": "6831316cee"
+        },
+        {
+          "number": 27,
+          "machine": "miner",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.176,
+          "duplicateSilhouette": false,
+          "hash": "a964a799bc"
+        },
+        {
+          "number": 28,
+          "machine": "smelter",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 9,
+          "scale": 3.0,
+          "neighbourBleed": 0.3192,
+          "duplicateSilhouette": false,
+          "hash": "50ed303afa"
+        },
+        {
+          "number": 29,
+          "machine": "assembler",
+          "source": "F006-same-phoneP-card-t200-dense",
+          "slot": 11,
+          "scale": 1.5,
+          "neighbourBleed": 0.1648,
+          "duplicateSilhouette": true,
+          "hash": "28f93835f9"
+        },
+        {
+          "number": 30,
+          "machine": "press",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.2475,
+          "duplicateSilhouette": false,
+          "hash": "3bbf694432"
+        },
+        {
+          "number": 31,
+          "machine": "assembler",
+          "source": "F006-same-phoneL640-t100-dense",
+          "slot": 5,
+          "scale": 3.0,
+          "neighbourBleed": 0.1468,
+          "duplicateSilhouette": false,
+          "hash": "061e4886ec"
+        },
+        {
+          "number": 32,
+          "machine": "miner",
+          "source": "F006-same-emuL-t100-partial",
+          "slot": 5,
+          "scale": 0.75,
+          "neighbourBleed": 0.295,
+          "duplicateSilhouette": false,
+          "hash": "38860fb626"
+        },
+        {
+          "number": 33,
+          "machine": "miner",
+          "source": "F006-same-phoneL640-t100-partial",
+          "slot": 5,
+          "scale": 3.0,
+          "neighbourBleed": 0.295,
+          "duplicateSilhouette": false,
+          "hash": "954272c4ac"
+        },
+        {
+          "number": 34,
+          "machine": "smelter",
+          "source": "F006-same-phoneP-card-t200-partial",
+          "slot": 7,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "91cce5f50f"
+        },
+        {
+          "number": 35,
+          "machine": "smelter",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.3192,
+          "duplicateSilhouette": false,
+          "hash": "e2402a358f"
+        },
+        {
+          "number": 36,
+          "machine": "smelter",
+          "source": "F006-same-phoneP-card-t100-partial",
+          "slot": 7,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "91cce5f50f"
+        },
+        {
+          "number": 37,
+          "machine": "assembler",
+          "source": "F006-same-phoneL640-t100-partial",
+          "slot": 0,
+          "scale": 3.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "bd3243a50a"
+        },
+        {
+          "number": 38,
+          "machine": "assembler",
+          "source": "F006-same-phoneP-card-t200-partial",
+          "slot": 0,
+          "scale": 1.5,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "acf90391f5"
+        },
+        {
+          "number": 39,
+          "machine": "smelter",
+          "source": "F006-same-emuP-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "91cce5f50f"
+        },
+        {
+          "number": 40,
+          "machine": "miner",
+          "source": "F006-same-emuP-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "556af5f5f8"
+        }
+      ]
+    },
+    "d8h5": {
+      "direction": "A",
+      "geometry": "proposed",
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "miner",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0661,
+          "duplicateSilhouette": false,
+          "hash": "0ba9c72ac9"
+        },
+        {
+          "number": 2,
+          "machine": "miner",
+          "source": "A-proposed-emuP-t100-partial",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "7461bdb238"
+        },
+        {
+          "number": 3,
+          "machine": "smelter",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0968,
+          "duplicateSilhouette": false,
+          "hash": "e43fc63ebb"
+        },
+        {
+          "number": 4,
+          "machine": "assembler",
+          "source": "A-proposed-phoneP-card-t100-partial",
+          "slot": 0,
+          "scale": 2.0,
+          "neighbourBleed": 0.0107,
+          "duplicateSilhouette": true,
+          "hash": "67d3675f09"
+        },
+        {
+          "number": 5,
+          "machine": "smelter",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 9,
+          "scale": 1.0,
+          "neighbourBleed": 0.2726,
+          "duplicateSilhouette": false,
+          "hash": "4aa5bc1e77"
+        },
+        {
+          "number": 6,
+          "machine": "smelter",
+          "source": "A-proposed-emuL-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0366,
+          "duplicateSilhouette": false,
+          "hash": "e6c30e81e9"
+        },
+        {
+          "number": 7,
+          "machine": "assembler",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.1459,
+          "duplicateSilhouette": false,
+          "hash": "d6b503b21f"
+        },
+        {
+          "number": 8,
+          "machine": "press",
+          "source": "A-proposed-emuP-t100-partial",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0398,
+          "duplicateSilhouette": false,
+          "hash": "be29d48408"
+        },
+        {
+          "number": 9,
+          "machine": "press",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0771,
+          "duplicateSilhouette": false,
+          "hash": "4ca64a6870"
+        },
+        {
+          "number": 10,
+          "machine": "miner",
+          "source": "A-proposed-emuP-t100-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "dc114a1517"
+        },
+        {
+          "number": 11,
+          "machine": "assembler",
+          "source": "A-proposed-emuP-t100-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0107,
+          "duplicateSilhouette": false,
+          "hash": "67d3675f09"
+        },
+        {
+          "number": 12,
+          "machine": "smelter",
+          "source": "A-proposed-emuP-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0372,
+          "duplicateSilhouette": false,
+          "hash": "e420583f54"
+        },
+        {
+          "number": 13,
+          "machine": "miner",
+          "source": "A-proposed-emuL-t100-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "fde91f3005"
+        },
+        {
+          "number": 14,
+          "machine": "assembler",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.015,
+          "duplicateSilhouette": false,
+          "hash": "85f93959b6"
+        },
+        {
+          "number": 15,
+          "machine": "press",
+          "source": "A-proposed-phoneP-card-t200-partial",
+          "slot": 6,
+          "scale": 2.0,
+          "neighbourBleed": 0.0398,
+          "duplicateSilhouette": true,
+          "hash": "be29d48408"
+        },
+        {
+          "number": 16,
+          "machine": "miner",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0109,
+          "duplicateSilhouette": false,
+          "hash": "86a04f1c0c"
+        },
+        {
+          "number": 17,
+          "machine": "miner",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "0e0c2271ff"
+        },
+        {
+          "number": 18,
+          "machine": "press",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.1057,
+          "duplicateSilhouette": false,
+          "hash": "b10ce5bc2b"
+        },
+        {
+          "number": 19,
+          "machine": "press",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0727,
+          "duplicateSilhouette": false,
+          "hash": "9153bdb0a0"
+        },
+        {
+          "number": 20,
+          "machine": "miner",
+          "source": "A-proposed-emuL-t100-partial",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.1242,
+          "duplicateSilhouette": false,
+          "hash": "608d0e5d81"
+        },
+        {
+          "number": 21,
+          "machine": "smelter",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.2537,
+          "duplicateSilhouette": false,
+          "hash": "11360195a5"
+        },
+        {
+          "number": 22,
+          "machine": "assembler",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.1141,
+          "duplicateSilhouette": false,
+          "hash": "7cb0e94938"
+        },
+        {
+          "number": 23,
+          "machine": "miner",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.3214,
+          "duplicateSilhouette": false,
+          "hash": "34e5405c94"
+        },
+        {
+          "number": 24,
+          "machine": "assembler",
+          "source": "A-proposed-phoneP-card-t200-dense",
+          "slot": 5,
+          "scale": 2.0,
+          "neighbourBleed": 0.015,
+          "duplicateSilhouette": true,
+          "hash": "85f93959b6"
+        },
+        {
+          "number": 25,
+          "machine": "smelter",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 9,
+          "scale": 1.0,
+          "neighbourBleed": 0.2393,
+          "duplicateSilhouette": false,
+          "hash": "be9a62b68a"
+        },
+        {
+          "number": 26,
+          "machine": "assembler",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.3033,
+          "duplicateSilhouette": false,
+          "hash": "ae2d09bda4"
+        },
+        {
+          "number": 27,
+          "machine": "miner",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.3265,
+          "duplicateSilhouette": false,
+          "hash": "2d8bb20cfb"
+        },
+        {
+          "number": 28,
+          "machine": "assembler",
+          "source": "A-proposed-phoneP-card-t200-partial",
+          "slot": 0,
+          "scale": 2.0,
+          "neighbourBleed": 0.0107,
+          "duplicateSilhouette": true,
+          "hash": "67d3675f09"
+        },
+        {
+          "number": 29,
+          "machine": "smelter",
+          "source": "A-proposed-phoneL640-t100-dense",
+          "slot": 0,
+          "scale": 2.0,
+          "neighbourBleed": 0.088,
+          "duplicateSilhouette": false,
+          "hash": "2b58c1d560"
+        },
+        {
+          "number": 30,
+          "machine": "miner",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0102,
+          "duplicateSilhouette": false,
+          "hash": "770bcea6c4"
+        },
+        {
+          "number": 31,
+          "machine": "assembler",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.3041,
+          "duplicateSilhouette": false,
+          "hash": "a80c48191e"
+        },
+        {
+          "number": 32,
+          "machine": "smelter",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.0703,
+          "duplicateSilhouette": false,
+          "hash": "ff3689c588"
+        },
+        {
+          "number": 33,
+          "machine": "press",
+          "source": "A-proposed-phoneL640-t100-dense",
+          "slot": 4,
+          "scale": 2.0,
+          "neighbourBleed": 0.1079,
+          "duplicateSilhouette": false,
+          "hash": "bd8ca85793"
+        },
+        {
+          "number": 34,
+          "machine": "smelter",
+          "source": "A-proposed-phoneL640-t100-dense",
+          "slot": 8,
+          "scale": 2.0,
+          "neighbourBleed": 0.2533,
+          "duplicateSilhouette": false,
+          "hash": "95ca2b7696"
+        },
+        {
+          "number": 35,
+          "machine": "assembler",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.1273,
+          "duplicateSilhouette": false,
+          "hash": "54da9f5a38"
+        },
+        {
+          "number": 36,
+          "machine": "smelter",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0651,
+          "duplicateSilhouette": false,
+          "hash": "1208a9038b"
+        },
+        {
+          "number": 37,
+          "machine": "press",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.1227,
+          "duplicateSilhouette": false,
+          "hash": "210d42472f"
+        },
+        {
+          "number": 38,
+          "machine": "press",
+          "source": "A-proposed-phoneP-card-t100-partial",
+          "slot": 6,
+          "scale": 2.0,
+          "neighbourBleed": 0.0398,
+          "duplicateSilhouette": true,
+          "hash": "be29d48408"
+        },
+        {
+          "number": 39,
+          "machine": "press",
+          "source": "A-proposed-emuL-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.0824,
+          "duplicateSilhouette": false,
+          "hash": "7a4834d93c"
+        },
+        {
+          "number": 40,
+          "machine": "press",
+          "source": "A-proposed-emuP-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.0396,
+          "duplicateSilhouette": false,
+          "hash": "c2c98da738"
+        }
+      ]
+    },
+    "b8f7": {
+      "direction": "B",
+      "geometry": "proposed",
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.0397,
+          "duplicateSilhouette": false,
+          "hash": "47a298f0d9"
+        },
+        {
+          "number": 2,
+          "machine": "assembler",
+          "source": "B-proposed-phoneL640-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "c44d44886f"
+        },
+        {
+          "number": 3,
+          "machine": "press",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.0386,
+          "duplicateSilhouette": false,
+          "hash": "f9c4ede752"
+        },
+        {
+          "number": 4,
+          "machine": "press",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "b10b40fe6c"
+        },
+        {
+          "number": 5,
+          "machine": "press",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.0141,
+          "duplicateSilhouette": false,
+          "hash": "bfac93cb8a"
+        },
+        {
+          "number": 6,
+          "machine": "miner",
+          "source": "B-proposed-emuP-t100-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "351c430677"
+        },
+        {
+          "number": 7,
+          "machine": "smelter",
+          "source": "B-proposed-emuL-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "5b9684194d"
+        },
+        {
+          "number": 8,
+          "machine": "press",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0255,
+          "duplicateSilhouette": false,
+          "hash": "8b08a4da43"
+        },
+        {
+          "number": 9,
+          "machine": "assembler",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "4c1c824c9f"
+        },
+        {
+          "number": 10,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t200-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0715,
+          "duplicateSilhouette": false,
+          "hash": "de4bc578d7"
+        },
+        {
+          "number": 11,
+          "machine": "assembler",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "c1288dffce"
+        },
+        {
+          "number": 12,
+          "machine": "assembler",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "4c1c824c9f"
+        },
+        {
+          "number": 13,
+          "machine": "smelter",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 9,
+          "scale": 1.0,
+          "neighbourBleed": 0.022,
+          "duplicateSilhouette": false,
+          "hash": "e2b19beb1c"
+        },
+        {
+          "number": 14,
+          "machine": "press",
+          "source": "B-proposed-emuP-t100-partial",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0237,
+          "duplicateSilhouette": false,
+          "hash": "ebce83e3aa"
+        },
+        {
+          "number": 15,
+          "machine": "miner",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0346,
+          "duplicateSilhouette": false,
+          "hash": "4d660f83a9"
+        },
+        {
+          "number": 16,
+          "machine": "press",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0735,
+          "duplicateSilhouette": false,
+          "hash": "da6515381a"
+        },
+        {
+          "number": 17,
+          "machine": "assembler",
+          "source": "B-proposed-phoneL640-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "d4c0246232"
+        },
+        {
+          "number": 18,
+          "machine": "assembler",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "4c1c824c9f"
+        },
+        {
+          "number": 19,
+          "machine": "press",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "e444190e3b"
+        },
+        {
+          "number": 20,
+          "machine": "smelter",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.0102,
+          "duplicateSilhouette": false,
+          "hash": "c5915f25e2"
+        },
+        {
+          "number": 21,
+          "machine": "smelter",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0595,
+          "duplicateSilhouette": false,
+          "hash": "7f5c916926"
+        },
+        {
+          "number": 22,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0206,
+          "duplicateSilhouette": false,
+          "hash": "a485c13da7"
+        },
+        {
+          "number": 23,
+          "machine": "press",
+          "source": "B-proposed-phoneP-card-t200-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0835,
+          "duplicateSilhouette": false,
+          "hash": "1ebd0b350e"
+        },
+        {
+          "number": 24,
+          "machine": "press",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0815,
+          "duplicateSilhouette": false,
+          "hash": "09f7002566"
+        },
+        {
+          "number": 25,
+          "machine": "miner",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0208,
+          "duplicateSilhouette": false,
+          "hash": "3bbfba5e8d"
+        },
+        {
+          "number": 26,
+          "machine": "smelter",
+          "source": "B-proposed-emuP-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "e1ef6560fb"
+        },
+        {
+          "number": 27,
+          "machine": "smelter",
+          "source": "B-proposed-phoneL640-t100-dense",
+          "slot": 9,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "1633fbf5c6"
+        },
+        {
+          "number": 28,
+          "machine": "press",
+          "source": "B-proposed-phoneP-card-t100-partial",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "1d59f8e1d9"
+        },
+        {
+          "number": 29,
+          "machine": "smelter",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "8b67271b06"
+        },
+        {
+          "number": 30,
+          "machine": "miner",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.0397,
+          "duplicateSilhouette": false,
+          "hash": "ce7fb23651"
+        },
+        {
+          "number": 31,
+          "machine": "assembler",
+          "source": "B-proposed-phoneP-card-t200-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": true,
+          "hash": "93a32ba40d"
+        },
+        {
+          "number": 32,
+          "machine": "miner",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0214,
+          "duplicateSilhouette": false,
+          "hash": "e7133875ab"
+        },
+        {
+          "number": 33,
+          "machine": "smelter",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "bc1b3209a5"
+        },
+        {
+          "number": 34,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t100-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "b4562a89d0"
+        },
+        {
+          "number": 35,
+          "machine": "smelter",
+          "source": "B-proposed-emuP-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0713,
+          "duplicateSilhouette": false,
+          "hash": "61bc45bbaa"
+        },
+        {
+          "number": 36,
+          "machine": "assembler",
+          "source": "B-proposed-emuP-t100-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "c4bdf756dd"
+        },
+        {
+          "number": 37,
+          "machine": "miner",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "8cdbff36c7"
+        },
+        {
+          "number": 38,
+          "machine": "miner",
+          "source": "B-proposed-emuL-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0746,
+          "duplicateSilhouette": false,
+          "hash": "07bc240756"
+        },
+        {
+          "number": 39,
+          "machine": "assembler",
+          "source": "B-proposed-phoneP-card-t200-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "4c1c824c9f"
+        },
+        {
+          "number": 40,
+          "machine": "assembler",
+          "source": "B-proposed-phoneP-card-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "93a32ba40d"
+        }
+      ]
+    },
+    "z6b4": {
+      "direction": "C",
+      "geometry": "proposed",
+      "tiles": [
+        {
+          "number": 1,
+          "machine": "press",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.1729,
+          "duplicateSilhouette": false,
+          "hash": "e4b9c83a93"
+        },
+        {
+          "number": 2,
+          "machine": "press",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "04b2572ac6"
+        },
+        {
+          "number": 3,
+          "machine": "press",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.2389,
+          "duplicateSilhouette": false,
+          "hash": "c87e56511b"
+        },
+        {
+          "number": 4,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t200-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "ae3536408a"
+        },
+        {
+          "number": 5,
+          "machine": "assembler",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0555,
+          "duplicateSilhouette": false,
+          "hash": "41ed658854"
+        },
+        {
+          "number": 6,
+          "machine": "miner",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "2b3f1adee6"
+        },
+        {
+          "number": 7,
+          "machine": "miner",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 3,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "abc9d07bf6"
+        },
+        {
+          "number": 8,
+          "machine": "smelter",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "dc1294b283"
+        },
+        {
+          "number": 9,
+          "machine": "assembler",
+          "source": "C-proposed-phoneP-card-t100-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "c55d5dbbf9"
+        },
+        {
+          "number": 10,
+          "machine": "miner",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "666456ace8"
+        },
+        {
+          "number": 11,
+          "machine": "smelter",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 9,
+          "scale": 1.0,
+          "neighbourBleed": 0.3247,
+          "duplicateSilhouette": false,
+          "hash": "2fc459e067"
+        },
+        {
+          "number": 12,
+          "machine": "smelter",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.2267,
+          "duplicateSilhouette": false,
+          "hash": "9698bfc48c"
+        },
+        {
+          "number": 13,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t100-partial",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "ae3536408a"
+        },
+        {
+          "number": 14,
+          "machine": "miner",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 10,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "ae3536408a"
+        },
+        {
+          "number": 15,
+          "machine": "smelter",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.2232,
+          "duplicateSilhouette": false,
+          "hash": "6268e7c0a4"
+        },
+        {
+          "number": 16,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 8,
+          "scale": 1.0,
+          "neighbourBleed": 0.2796,
+          "duplicateSilhouette": false,
+          "hash": "eed90e4a0f"
+        },
+        {
+          "number": 17,
+          "machine": "assembler",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.0326,
+          "duplicateSilhouette": false,
+          "hash": "ff33749891"
+        },
+        {
+          "number": 18,
+          "machine": "assembler",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0506,
+          "duplicateSilhouette": false,
+          "hash": "4fad30e452"
+        },
+        {
+          "number": 19,
+          "machine": "assembler",
+          "source": "C-proposed-emuL-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.0569,
+          "duplicateSilhouette": false,
+          "hash": "0d6b69edac"
+        },
+        {
+          "number": 20,
+          "machine": "press",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "b4e3b9c318"
+        },
+        {
+          "number": 21,
+          "machine": "smelter",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 1.0,
+          "duplicateSilhouette": false,
+          "hash": "5c2b886591"
+        },
+        {
+          "number": 22,
+          "machine": "miner",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "5aed1ad115"
+        },
+        {
+          "number": 23,
+          "machine": "press",
+          "source": "C-proposed-emuP-t100-partial",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "ef9f809d8a"
+        },
+        {
+          "number": 24,
+          "machine": "assembler",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0303,
+          "duplicateSilhouette": false,
+          "hash": "dbfdd0753b"
+        },
+        {
+          "number": 25,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "d4fbf76b55"
+        },
+        {
+          "number": 26,
+          "machine": "assembler",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 11,
+          "scale": 1.0,
+          "neighbourBleed": 0.0188,
+          "duplicateSilhouette": false,
+          "hash": "61092f060b"
+        },
+        {
+          "number": 27,
+          "machine": "press",
+          "source": "C-proposed-phoneL640-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "f59c869919"
+        },
+        {
+          "number": 28,
+          "machine": "press",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 1,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "e0e03a9c20"
+        },
+        {
+          "number": 29,
+          "machine": "press",
+          "source": "C-proposed-phoneP-card-t100-partial",
+          "slot": 6,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "d00c167726"
+        },
+        {
+          "number": 30,
+          "machine": "assembler",
+          "source": "C-proposed-emuP-t100-partial",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "14ca533a04"
+        },
+        {
+          "number": 31,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t200-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "dc1294b283"
+        },
+        {
+          "number": 32,
+          "machine": "smelter",
+          "source": "C-proposed-emuP-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "dc1294b283"
+        },
+        {
+          "number": 33,
+          "machine": "assembler",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0493,
+          "duplicateSilhouette": false,
+          "hash": "ea5979a205"
+        },
+        {
+          "number": 34,
+          "machine": "miner",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "d4fbf76b55"
+        },
+        {
+          "number": 35,
+          "machine": "assembler",
+          "source": "C-proposed-phoneP-card-t100-dense",
+          "slot": 5,
+          "scale": 1.0,
+          "neighbourBleed": 0.0439,
+          "duplicateSilhouette": false,
+          "hash": "000af975b2"
+        },
+        {
+          "number": 36,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t100-partial",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "dc1294b283"
+        },
+        {
+          "number": 37,
+          "machine": "smelter",
+          "source": "C-proposed-phoneP-card-t200-dense",
+          "slot": 0,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": true,
+          "hash": "dc1294b283"
+        },
+        {
+          "number": 38,
+          "machine": "press",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 7,
+          "scale": 1.0,
+          "neighbourBleed": 0.2227,
+          "duplicateSilhouette": false,
+          "hash": "6ff63883d2"
+        },
+        {
+          "number": 39,
+          "machine": "press",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 4,
+          "scale": 1.0,
+          "neighbourBleed": 0.2192,
+          "duplicateSilhouette": false,
+          "hash": "eb923733ba"
+        },
+        {
+          "number": 40,
+          "machine": "miner",
+          "source": "C-proposed-emuP-t100-dense",
+          "slot": 2,
+          "scale": 1.0,
+          "neighbourBleed": 0.0,
+          "duplicateSilhouette": false,
+          "hash": "7a033890d2"
+        }
+      ]
+    }
+  }
+}

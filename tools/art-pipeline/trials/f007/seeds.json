@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "feature": "007-stylized-industrial-visual-reboot",
+  "note": "Integer seeds and limits only. Every shuffle also uses a secret salt kept with the keys outside the repository.",
+  "sc003": {"seed": 7030, "perType": 10, "required": 9},
+  "sc005": {"seed": 7050, "prompts": 10, "required": 8},
+  "sc008": {"seed": 7080, "f006Baseline": {"running": 1.0, "waiting": 1.0, "missing-input": 1.0, "storage-full": 1.0, "paused": 1.0, "inactive": 1.0}}
+}
