@@ -1,0 +1,2784 @@
+{
+  "sc003": {
+    "m6f7": {
+      "direction": "F006",
+      "excludedDefectTiles": [],
+      "perType": {
+        "miner": {
+          "correct": 0,
+          "valid": 10,
+          "confusions": [
+            {
+              "tile": 2,
+              "named": "smelter"
+            },
+            {
+              "tile": 8,
+              "named": "smelter"
+            },
+            {
+              "tile": 9,
+              "named": "smelter"
+            },
+            {
+              "tile": 12,
+              "named": "smelter"
+            },
+            {
+              "tile": 20,
+              "named": "smelter"
+            },
+            {
+              "tile": 26,
+              "named": "smelter"
+            },
+            {
+              "tile": 27,
+              "named": "smelter"
+            },
+            {
+              "tile": 32,
+              "named": "smelter"
+            },
+            {
+              "tile": 33,
+              "named": "smelter"
+            },
+            {
+              "tile": 40,
+              "named": "smelter"
+            }
+          ]
+        },
+        "smelter": {
+          "correct": 0,
+          "valid": 10,
+          "confusions": [
+            {
+              "tile": 11,
+              "named": "miner"
+            },
+            {
+              "tile": 13,
+              "named": "miner"
+            },
+            {
+              "tile": 15,
+              "named": "miner"
+            },
+            {
+              "tile": 16,
+              "named": "miner"
+            },
+            {
+              "tile": 21,
+              "named": "miner"
+            },
+            {
+              "tile": 28,
+              "named": "miner"
+            },
+            {
+              "tile": 34,
+              "named": "miner"
+            },
+            {
+              "tile": 35,
+              "named": "miner"
+            },
+            {
+              "tile": 36,
+              "named": "miner"
+            },
+            {
+              "tile": 39,
+              "named": "miner"
+            }
+          ]
+        },
+        "press": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "assembler": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        }
+      },
+      "pass": false
+    },
+    "d8h5": {
+      "direction": "A",
+      "excludedDefectTiles": [
+        29,
+        33,
+        34
+      ],
+      "perType": {
+        "miner": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "smelter": {
+          "correct": 8,
+          "valid": 8,
+          "confusions": []
+        },
+        "press": {
+          "correct": 9,
+          "valid": 9,
+          "confusions": []
+        },
+        "assembler": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        }
+      },
+      "pass": true
+    },
+    "b8f7": {
+      "direction": "B",
+      "excludedDefectTiles": [
+        1,
+        2,
+        4,
+        5,
+        10,
+        17,
+        23,
+        24,
+        25,
+        27,
+        28,
+        29,
+        31,
+        33,
+        34,
+        37,
+        40
+      ],
+      "perType": {
+        "miner": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "smelter": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "press": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "assembler": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        }
+      },
+      "pass": true
+    },
+    "z6b4": {
+      "direction": "C",
+      "excludedDefectTiles": [
+        6,
+        9,
+        10,
+        11,
+        16,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27,
+        29,
+        34,
+        35
+      ],
+      "perType": {
+        "miner": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "smelter": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "press": {
+          "correct": 0,
+          "valid": 10,
+          "confusions": [
+            {
+              "tile": 1,
+              "named": "assembler"
+            },
+            {
+              "tile": 2,
+              "named": "assembler"
+            },
+            {
+              "tile": 3,
+              "named": "assembler"
+            },
+            {
+              "tile": 23,
+              "named": "assembler"
+            },
+            {
+              "tile": 28,
+              "named": "assembler"
+            },
+            {
+              "tile": 38,
+              "named": "assembler"
+            },
+            {
+              "tile": 39,
+              "named": "assembler"
+            },
+            {
+              "supplementTile": 7,
+              "named": "assembler"
+            },
+            {
+              "supplementTile": 12,
+              "named": "assembler"
+            },
+            {
+              "supplementTile": 13,
+              "named": "assembler"
+            }
+          ]
+        },
+        "assembler": {
+          "correct": 0,
+          "valid": 10,
+          "confusions": [
+            {
+              "tile": 5,
+              "named": "press"
+            },
+            {
+              "tile": 17,
+              "named": "press"
+            },
+            {
+              "tile": 18,
+              "named": "press"
+            },
+            {
+              "tile": 19,
+              "named": "press"
+            },
+            {
+              "tile": 30,
+              "named": "press"
+            },
+            {
+              "tile": 33,
+              "named": "press"
+            },
+            {
+              "supplementTile": 2,
+              "named": "press"
+            },
+            {
+              "supplementTile": 6,
+              "named": "press"
+            },
+            {
+              "supplementTile": 9,
+              "named": "press"
+            },
+            {
+              "supplementTile": 10,
+              "named": "press"
+            }
+          ]
+        }
+      },
+      "pass": false
+    }
+  },
+  "sc008": {
+    "q6s8": {
+      "direction": "F006",
+      "perState": {
+        "running": {
+          "correct": 24,
+          "valid": 24
+        },
+        "waiting": {
+          "correct": 0,
+          "valid": 0
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 16,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 7,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 0,
+          "valid": 0
+        }
+      },
+      "machineType": {
+        "correct": 87,
+        "total": 88
+      },
+      "excludedDefectTiles": {
+        "grayscale": [],
+        "deuteranopia": [],
+        "protanopia": [],
+        "tritanopia": []
+      },
+      "stateConfusions": [
+        {
+          "set": "q6s8",
+          "filter": "deuteranopia",
+          "tile": 19,
+          "named": "running",
+          "key": "paused",
+          "frame": "phoneP-card-dense"
+        }
+      ],
+      "chevronConfusions": [
+        {
+          "set": "q6s8",
+          "filter": "grayscale",
+          "tile": 8,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "grayscale",
+          "tile": 17,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "deuteranopia",
+          "tile": 11,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "deuteranopia",
+          "tile": 13,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "protanopia",
+          "tile": 11,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "protanopia",
+          "tile": 12,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "tritanopia",
+          "tile": 8,
+          "named": "waiting"
+        },
+        {
+          "set": "q6s8",
+          "filter": "tritanopia",
+          "tile": 19,
+          "named": "waiting"
+        }
+      ],
+      "chevronNamedOnFrames": [
+        {
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 1,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 2,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 3,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 4,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 4,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 5,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 5,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 6,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 6,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 7,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 7,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        },
+        {
+          "frame": 8,
+          "row": 1,
+          "column": 3,
+          "named": "waiting"
+        },
+        {
+          "frame": 8,
+          "row": 3,
+          "column": 2,
+          "named": "waiting"
+        }
+      ],
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 8,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 24,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": null,
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "paused": {
+          "rate": 0.875,
+          "valid": 8,
+          "f006Arm": 0.875,
+          "f006Recorded": 1.0,
+          "ok": false
+        },
+        "inactive": null
+      }
+    },
+    "n4t7": {
+      "direction": "A",
+      "perState": {
+        "running": {
+          "correct": 24,
+          "valid": 24
+        },
+        "waiting": {
+          "correct": 0,
+          "valid": 0
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 0,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 8,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 0,
+          "valid": 0
+        }
+      },
+      "machineType": {
+        "correct": 88,
+        "total": 88
+      },
+      "excludedDefectTiles": {
+        "grayscale": [],
+        "deuteranopia": [],
+        "protanopia": [],
+        "tritanopia": []
+      },
+      "stateConfusions": [
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 13,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 18,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 21,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 22,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 3,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 5,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 14,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 17,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 9,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 11,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 12,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 19,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 4,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 11,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 16,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 18,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        }
+      ],
+      "chevronConfusions": [
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 14,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "grayscale",
+          "tile": 19,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 6,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "deuteranopia",
+          "tile": 12,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 4,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "protanopia",
+          "tile": 7,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 15,
+          "named": "storage-full"
+        },
+        {
+          "set": "n4t7",
+          "filter": "tritanopia",
+          "tile": 21,
+          "named": "storage-full"
+        }
+      ],
+      "chevronNamedOnFrames": [
+        {
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 1,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 2,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 3,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 4,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 4,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 5,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 5,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 6,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 6,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 7,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 7,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 8,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 8,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        }
+      ],
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 4,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 24,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": null,
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 0.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": false
+        },
+        "paused": {
+          "rate": 1.0,
+          "valid": 8,
+          "f006Arm": 0.875,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "inactive": null
+      }
+    },
+    "e9c7": {
+      "direction": "B",
+      "perState": {
+        "running": {
+          "correct": 28,
+          "valid": 28
+        },
+        "waiting": {
+          "correct": 0,
+          "valid": 0
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 12,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 8,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 0,
+          "valid": 0
+        }
+      },
+      "machineType": {
+        "correct": 88,
+        "total": 88
+      },
+      "excludedDefectTiles": {
+        "grayscale": [
+          2,
+          4,
+          8,
+          11,
+          12,
+          15,
+          18,
+          19
+        ],
+        "deuteranopia": [
+          2,
+          4,
+          5,
+          12,
+          17,
+          18,
+          19,
+          21
+        ],
+        "protanopia": [
+          6,
+          8,
+          11,
+          12,
+          16,
+          18,
+          19,
+          22
+        ],
+        "tritanopia": [
+          2,
+          5,
+          7,
+          8,
+          10,
+          14,
+          15,
+          17
+        ]
+      },
+      "stateConfusions": [
+        {
+          "set": "t5p6",
+          "filter": "grayscale",
+          "tile": 1,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "tabL-dense"
+        },
+        {
+          "set": "t5p6",
+          "filter": "deuteranopia",
+          "tile": 2,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "tabL-dense"
+        },
+        {
+          "set": "t5p6",
+          "filter": "protanopia",
+          "tile": 7,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "tabL-dense"
+        },
+        {
+          "set": "t5p6",
+          "filter": "tritanopia",
+          "tile": 6,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "tabL-dense"
+        }
+      ],
+      "chevronConfusions": [
+        {
+          "set": "t5p6",
+          "filter": "grayscale",
+          "tile": 3,
+          "named": "storage-full"
+        },
+        {
+          "set": "t5p6",
+          "filter": "deuteranopia",
+          "tile": 5,
+          "named": "storage-full"
+        },
+        {
+          "set": "t5p6",
+          "filter": "protanopia",
+          "tile": 3,
+          "named": "storage-full"
+        },
+        {
+          "set": "t5p6",
+          "filter": "tritanopia",
+          "tile": 1,
+          "named": "storage-full"
+        }
+      ],
+      "chevronNamedOnFrames": [],
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 8,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 28,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": null,
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 0.75,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": false
+        },
+        "paused": {
+          "rate": 1.0,
+          "valid": 8,
+          "f006Arm": 0.875,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "inactive": null
+      }
+    },
+    "y6q4": {
+      "direction": "C",
+      "perState": {
+        "running": {
+          "correct": 28,
+          "valid": 28
+        },
+        "waiting": {
+          "correct": 0,
+          "valid": 0
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 4,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 8,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 0,
+          "valid": 0
+        }
+      },
+      "machineType": {
+        "correct": 88,
+        "total": 88
+      },
+      "excludedDefectTiles": {
+        "grayscale": [
+          2,
+          3,
+          4,
+          9
+        ],
+        "deuteranopia": [
+          2,
+          8,
+          15,
+          16
+        ],
+        "protanopia": [
+          7,
+          9,
+          13,
+          22
+        ],
+        "tritanopia": [
+          5,
+          7,
+          9,
+          22
+        ]
+      },
+      "stateConfusions": [
+        {
+          "set": "y6q4",
+          "filter": "grayscale",
+          "tile": 12,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "grayscale",
+          "tile": 15,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "grayscale",
+          "tile": 17,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "deuteranopia",
+          "tile": 3,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "deuteranopia",
+          "tile": 4,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "deuteranopia",
+          "tile": 11,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "protanopia",
+          "tile": 2,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "protanopia",
+          "tile": 17,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "protanopia",
+          "tile": 19,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "tritanopia",
+          "tile": 2,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "tritanopia",
+          "tile": 3,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "phoneP-card-dense"
+        },
+        {
+          "set": "y6q4",
+          "filter": "tritanopia",
+          "tile": 20,
+          "named": "waiting",
+          "key": "storage-full",
+          "frame": "emuP-dense"
+        }
+      ],
+      "chevronConfusions": [
+        {
+          "set": "y6q4",
+          "filter": "grayscale",
+          "tile": 16,
+          "named": "storage-full"
+        },
+        {
+          "set": "y6q4",
+          "filter": "deuteranopia",
+          "tile": 19,
+          "named": "storage-full"
+        },
+        {
+          "set": "y6q4",
+          "filter": "protanopia",
+          "tile": 16,
+          "named": "storage-full"
+        },
+        {
+          "set": "y6q4",
+          "filter": "tritanopia",
+          "tile": 11,
+          "named": "storage-full"
+        }
+      ],
+      "chevronNamedOnFrames": [
+        {
+          "frame": 1,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 1,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 2,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 2,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 3,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 3,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 4,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 4,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 5,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 5,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 6,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 6,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 7,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 7,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        },
+        {
+          "frame": 8,
+          "row": 1,
+          "column": 3,
+          "named": "storage-full"
+        },
+        {
+          "frame": 8,
+          "row": 3,
+          "column": 2,
+          "named": "storage-full"
+        }
+      ],
+      "frames": {
+        "1": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": false,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              1,
+              "waiting"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 4,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 28,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": null,
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 0.25,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": false
+        },
+        "paused": {
+          "rate": 1.0,
+          "valid": 8,
+          "f006Arm": 0.875,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "inactive": null
+      }
+    }
+  },
+  "sc005": {
+    "k4k4": {
+      "direction": "A",
+      "valid": 8,
+      "correct": 5,
+      "excluded": [
+        {
+          "prompt": 1,
+          "reason": "Mixed: copper (upper left third) and steel in one box; no single material."
+        },
+        {
+          "prompt": 4,
+          "reason": "Mixed: steel, copper edge and a large emissive lamp glow in one box."
+        }
+      ],
+      "confusions": [
+        {
+          "prompt": 3,
+          "named": "steel",
+          "key": "concrete"
+        },
+        {
+          "prompt": 8,
+          "named": "steel",
+          "key": "iron"
+        },
+        {
+          "prompt": 9,
+          "named": "steel",
+          "key": "iron"
+        }
+      ],
+      "perMaterial": {
+        "concrete": {
+          "correct": 1,
+          "valid": 2
+        },
+        "copper": {
+          "correct": 3,
+          "valid": 3
+        },
+        "steel": {
+          "correct": 1,
+          "valid": 1
+        },
+        "iron": {
+          "correct": 0,
+          "valid": 2
+        }
+      },
+      "pass": false
+    },
+    "a3y5": {
+      "direction": "B",
+      "valid": 9,
+      "correct": 6,
+      "excluded": [
+        {
+          "prompt": 9,
+          "reason": "Region includes the Mine HUD button (UI overlay) beside the ground; not a clean material surface."
+        }
+      ],
+      "confusions": [
+        {
+          "prompt": 6,
+          "named": "steel",
+          "key": "iron"
+        },
+        {
+          "prompt": 8,
+          "named": "other",
+          "key": "concrete"
+        },
+        {
+          "prompt": 10,
+          "named": "steel",
+          "key": "iron"
+        }
+      ],
+      "perMaterial": {
+        "steel": {
+          "correct": 3,
+          "valid": 3
+        },
+        "copper": {
+          "correct": 3,
+          "valid": 3
+        },
+        "iron": {
+          "correct": 0,
+          "valid": 2
+        },
+        "concrete": {
+          "correct": 0,
+          "valid": 1
+        }
+      },
+      "pass": false
+    },
+    "t6m6": {
+      "direction": "C",
+      "valid": 5,
+      "correct": 4,
+      "excluded": [
+        {
+          "prompt": 3,
+          "reason": "Mixed: pale steel press face with a red-brown inlay band and a dark post; iron not separable."
+        },
+        {
+          "prompt": 4,
+          "reason": "Mixed: muted red-brown blocks on a pale steel ring; copper not clearly shown in this look."
+        },
+        {
+          "prompt": 5,
+          "reason": "Shows the dark floor pad/shadow under the machine (with a dotted line), not a documented concrete foundation."
+        },
+        {
+          "prompt": 6,
+          "reason": "Shows the dark floor pad under the machine (rivets), not a documented concrete foundation."
+        },
+        {
+          "prompt": 9,
+          "reason": "Dominated by orange emissive furnace glow plus dark steel; not copper."
+        }
+      ],
+      "confusions": [
+        {
+          "prompt": 2,
+          "named": "steel",
+          "key": "iron"
+        }
+      ],
+      "perMaterial": {
+        "steel": {
+          "correct": 4,
+          "valid": 4
+        },
+        "iron": {
+          "correct": 0,
+          "valid": 1
+        }
+      },
+      "pass": true
+    }
+  }
+}

@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "series": "sc008-supp",
+  "sets": {
+    "t5p6": {
+      "direction": "B",
+      "geometry": "proposed",
+      "replaces": "e9c7",
+      "replacesTiles": {
+        "grayscale": [
+          2,
+          4,
+          8,
+          11,
+          12,
+          15,
+          18,
+          19
+        ],
+        "deuteranopia": [
+          2,
+          4,
+          5,
+          12,
+          17,
+          18,
+          19,
+          21
+        ],
+        "protanopia": [
+          6,
+          8,
+          11,
+          12,
+          16,
+          18,
+          19,
+          22
+        ],
+        "tritanopia": [
+          2,
+          5,
+          7,
+          8,
+          10,
+          14,
+          15,
+          17
+        ]
+      },
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuL-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "tabL-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "tabL-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuL-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "tabL-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuL-partial",
+            "slot": 7,
+            "keptStopped": false
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "tabL-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuL-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 9,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {}
+    },
+    "j4a8": {
+      "direction": "C",
+      "geometry": "proposed",
+      "replaces": "y6q4",
+      "replacesTiles": {
+        "grayscale": [
+          2,
+          3,
+          4,
+          9
+        ],
+        "deuteranopia": [
+          2,
+          8,
+          15,
+          16
+        ],
+        "protanopia": [
+          7,
+          9,
+          13,
+          22
+        ],
+        "tritanopia": [
+          5,
+          7,
+          9,
+          22
+        ]
+      },
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "tabL-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "tabL-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {}
+    }
+  },
+  "f006Baseline": {
+    "running": 1.0,
+    "waiting": 1.0,
+    "missing-input": 1.0,
+    "storage-full": 1.0,
+    "paused": 1.0,
+    "inactive": 1.0
+  }
+}

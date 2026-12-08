@@ -1,0 +1,3790 @@
+{
+  "schema": 1,
+  "series": "sc008",
+  "sets": {
+    "q6s8": {
+      "direction": "F006",
+      "geometry": "same",
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 12,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 19,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 11,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 10,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 19,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        }
+      }
+    },
+    "n4t7": {
+      "direction": "A",
+      "geometry": "proposed",
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 18,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 12,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 5,
+            "keptStopped": false
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 21,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "3": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "7": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        }
+      }
+    },
+    "e9c7": {
+      "direction": "B",
+      "geometry": "proposed",
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 5,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 11,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 3,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 4,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 20,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 9,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-onestopped",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "press",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 4,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "miner",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 2,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 21,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {
+        "1": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "2": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "6": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "8": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        }
+      }
+    },
+    "y6q4": {
+      "direction": "C",
+      "geometry": "proposed",
+      "tileFilters": {
+        "grayscale": [
+          {
+            "number": 1,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          }
+        ],
+        "deuteranopia": [
+          {
+            "number": 1,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 2,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          }
+        ],
+        "protanopia": [
+          {
+            "number": 1,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 7,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 13,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          }
+        ],
+        "tritanopia": [
+          {
+            "number": 1,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-partial",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 2,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 3,
+            "machine": "miner",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 3,
+            "keptStopped": false
+          },
+          {
+            "number": 4,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 5,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "phoneP-card-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 6,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 7,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 8,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "emuP-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 9,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "phoneP-card-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 10,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 11,
+            "machine": "press",
+            "state": "running",
+            "frame": "phoneP-card-dense",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 12,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-onestopped",
+            "slot": 0,
+            "keptStopped": true
+          },
+          {
+            "number": 13,
+            "machine": "press",
+            "state": "missing-input",
+            "frame": "emuP-dense",
+            "slot": 1,
+            "keptStopped": false
+          },
+          {
+            "number": 14,
+            "machine": "miner",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 10,
+            "keptStopped": false
+          },
+          {
+            "number": 15,
+            "machine": "smelter",
+            "state": "running",
+            "frame": "emuP-dense",
+            "slot": 8,
+            "keptStopped": false
+          },
+          {
+            "number": 16,
+            "machine": "assembler",
+            "state": "paused",
+            "frame": "emuP-dense",
+            "slot": 11,
+            "keptStopped": false
+          },
+          {
+            "number": 17,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 6,
+            "keptStopped": false
+          },
+          {
+            "number": 18,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-partial",
+            "slot": 7,
+            "keptStopped": false
+          },
+          {
+            "number": 19,
+            "machine": "smelter",
+            "state": "missing-input",
+            "frame": "phoneP-card-dense",
+            "slot": 0,
+            "keptStopped": false
+          },
+          {
+            "number": 20,
+            "machine": "smelter",
+            "state": "storage-full",
+            "frame": "emuP-dense",
+            "slot": 9,
+            "keptStopped": false
+          },
+          {
+            "number": 21,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "emuP-onestopped",
+            "slot": 5,
+            "keptStopped": false
+          },
+          {
+            "number": 22,
+            "machine": "assembler",
+            "state": "running",
+            "frame": "phoneP-card-partial",
+            "slot": 0,
+            "keptStopped": false
+          }
+        ]
+      },
+      "frames": {
+        "1": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "2": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "3": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "4": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "5": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            }
+          ],
+          "columns": 3
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "stopped": [
+            {
+              "slot": 0,
+              "row": 1,
+              "column": 1,
+              "state": "missing-input",
+              "machine": "smelter"
+            },
+            {
+              "slot": 1,
+              "row": 1,
+              "column": 2,
+              "state": "missing-input",
+              "machine": "press"
+            },
+            {
+              "slot": 3,
+              "row": 2,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "miner"
+            },
+            {
+              "slot": 9,
+              "row": 4,
+              "column": 1,
+              "state": "storage-full",
+              "machine": "smelter"
+            },
+            {
+              "slot": 11,
+              "row": 4,
+              "column": 3,
+              "state": "paused",
+              "machine": "assembler"
+            }
+          ],
+          "columns": 3
+        }
+      }
+    }
+  },
+  "f006Baseline": {
+    "running": 1.0,
+    "waiting": 1.0,
+    "missing-input": 1.0,
+    "storage-full": 1.0,
+    "paused": 1.0,
+    "inactive": 1.0
+  }
+}
