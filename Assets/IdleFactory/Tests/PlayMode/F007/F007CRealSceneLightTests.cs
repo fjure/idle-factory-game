@@ -25,7 +25,6 @@ namespace IdleFactory.Tests.PlayMode.F007
     {
         private const string ProfileC = "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset";
         private const string ProfileA = "Assets/IdleFactory/Art/F007/Profiles/F007-A.asset";
-        private static readonly Color Key = new Color(1f, 0f, 1f, 1f);
 
         private RunSceneRun run;
         private string root;
@@ -120,76 +119,11 @@ namespace IdleFactory.Tests.PlayMode.F007
                 machineRenderers.AddRange(grid.MeshViewOf(slot).GetComponentsInChildren<Renderer>(false));
             }
 
-            var camera = bootstrap.FactoryCamera;
-            var bounds = machineRenderers[0].bounds;
-            foreach (var renderer in machineRenderers)
-            {
-                bounds.Encapsulate(renderer.bounds);
-            }
-
-            camera.orthographic = true;
-            camera.transform.position = new Vector3(bounds.center.x, bounds.center.y, camera.transform.position.z);
-            camera.orthographicSize = Mathf.Max(bounds.extents.y * 1.3f, bounds.extents.x * 1.3f / Mathf.Max(0.1f, camera.aspect));
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Key;
-            var keep = new HashSet<Renderer>(machineRenderers);
-            var disabled = new List<Renderer>();
-            foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
-            {
-                if (renderer.enabled && !keep.Contains(renderer))
-                {
-                    renderer.enabled = false;
-                    disabled.Add(renderer);
-                }
-            }
-
-            const int size = 256;
-            var target = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
-            var texture = new Texture2D(size, size, TextureFormat.RGB24, false, false);
-            var previousTarget = camera.targetTexture;
-            var previousActive = RenderTexture.active;
-            Color[] pixels;
-            try
-            {
-                camera.targetTexture = target;
-                camera.Render();
-                RenderTexture.active = target;
-                texture.ReadPixels(new Rect(0, 0, size, size), 0, 0, false);
-                pixels = texture.GetPixels();
-            }
-            finally
-            {
-                camera.targetTexture = previousTarget;
-                RenderTexture.active = previousActive;
-                foreach (var renderer in disabled)
-                {
-                    if (renderer != null)
-                    {
-                        renderer.enabled = true;
-                    }
-                }
-
-                UnityEngine.Object.Destroy(target);
-                UnityEngine.Object.Destroy(texture);
-            }
-
-            // The machine pixels are every pixel that is not the key colour. Their luminance: mean and the spread of the 5th to the 95th percentile.
-            var luminance = new List<float>();
-            foreach (var pixel in pixels)
-            {
-                if (Mathf.Abs(pixel.r - Key.r) + Mathf.Abs(pixel.g - Key.g) + Mathf.Abs(pixel.b - Key.b) > 0.06f)
-                {
-                    luminance.Add(0.2126f * pixel.r + 0.7152f * pixel.g + 0.0722f * pixel.b);
-                }
-            }
-
-            luminance.Sort();
-            Assert.That(luminance.Count, Is.GreaterThan(size * size / 50), "the machines cover a visible part of the frame");
-            var mean = luminance.Average();
-            var spread = luminance[(int)(luminance.Count * 0.95f)] - luminance[(int)(luminance.Count * 0.05f)];
-            Debug.Log("T650 machine pixels: n=" + luminance.Count + " meanLuminance=" + mean.ToString("F3") + " p5-p95 spread=" + spread.ToString("F3"));
-            Assert.That(mean, Is.GreaterThan(0.12f), "the machines are lit, not black (mean luminance " + mean.ToString("F3") + ")");
-            Assert.That(spread, Is.GreaterThan(0.10f), "light, mid and shade separate on the machines (p5-p95 spread " + spread.ToString("F3") + ")");
+            var measured = RealSceneLuminance.Measure(bootstrap.FactoryCamera, machineRenderers);
+            Debug.Log("T650 machine pixels: n=" + measured.Count + " meanLuminance=" + measured.Mean.ToString("F3") + " p5-p95 spread=" + measured.Spread.ToString("F3"));
+            Assert.That(measured.Count, Is.GreaterThan(RealSceneLuminance.Size * RealSceneLuminance.Size / 50), "the machines cover a visible part of the frame");
+            Assert.That(measured.Mean, Is.GreaterThan(0.12f), "the machines are lit, not black (mean luminance " + measured.Mean.ToString("F3") + ")");
+            Assert.That(measured.Spread, Is.GreaterThan(0.10f), "light, mid and shade separate on the machines (p5-p95 spread " + measured.Spread.ToString("F3") + ")");
         }
 
         [UnityTest]

@@ -29,7 +29,7 @@ namespace IdleFactory.Unity.Presentation.Look
         private float readableCellPoints = LayoutPitch.DefaultReadableCellPoints;
         private LookProfile active;
         private PresentationSpriteCatalog activeCatalog;
-        private Func<PresentationSpriteCatalog, string> contentKeyCheck;
+        private Func<LookProfile, PresentationSpriteCatalog, string> contentKeyCheck;
 
         /// <summary>
         /// Whether this build honours a development profile source: true only with <c>IDLEFACTORY_DEV</c>. A release build never reads the selection key
@@ -155,7 +155,14 @@ namespace IdleFactory.Unity.Presentation.Look
         /// Supplies the content-key check of a later switch (the bootstrap does it once the gameplay content has loaded): a function that returns null when
         /// every presentation key of the content resolves in the candidate catalog, else a coded problem. A profile that fails it is rejected like at start-up.
         /// </summary>
-        public void SetContentKeyCheck(Func<PresentationSpriteCatalog, string> check) => contentKeyCheck = check;
+        public void SetContentKeyCheck(Func<PresentationSpriteCatalog, string> check) =>
+            contentKeyCheck = check == null ? (Func<LookProfile, PresentationSpriteCatalog, string>)null : (candidateProfile, catalog) => check(catalog);
+
+        /// <summary>
+        /// T651: the same check, given the candidate profile as well, so it can judge what that profile renders (a mesh profile resolves its machine keys through its
+        /// meshes, see <see cref="LookPresentationKeyResolver"/>). The bootstrap uses this form.
+        /// </summary>
+        public void SetContentKeyCheck(Func<LookProfile, PresentationSpriteCatalog, string> check) => contentKeyCheck = check;
 
         /// <summary>Frame 0 of a key of the active profile; false for a key it has not registered. Allocation-free.</summary>
         public bool TryGetSprite(string key, out Sprite sprite)
@@ -271,7 +278,7 @@ namespace IdleFactory.Unity.Presentation.Look
             }
 
             // N2: a switch is held to the same content-key rule as start-up. The bootstrap supplies the check once the content has loaded.
-            var contentProblem = contentKeyCheck?.Invoke(catalog);
+            var contentProblem = contentKeyCheck?.Invoke(profile, catalog);
             if (contentProblem != null)
             {
                 catalog = null;

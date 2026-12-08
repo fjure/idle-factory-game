@@ -430,11 +430,11 @@ namespace IdleFactory.Unity.Bootstrap
             }
 
             // T609 (N2): a later development switch must satisfy the same content presentation keys that start-up just checked.
-            lookResolver.SetContentKeyCheck(candidate =>
+            lookResolver.SetContentKeyCheck((candidateProfile, candidate) =>
             {
                 try
                 {
-                    var check = GameplayContentDispatcher.Load(contentBytes, new SpriteCatalogKeyResolver(candidate));
+                    var check = GameplayContentDispatcher.Load(contentBytes, new LookPresentationKeyResolver(candidateProfile, candidate));
                     return check.IsSuccess ? null : check.Diagnostics[0].Code + ": " + check.Diagnostics[0].Message;
                 }
                 catch (Exception exception)
