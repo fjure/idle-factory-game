@@ -64,7 +64,7 @@ Outcome: **revised**. AD 2 to 4; UX stays 4. Reason: the literal reading of the 
 
 ## C. Process record
 
-- **Void first UI/UX run.** The first UI/UX scoring run (files in a `t631-void` folder outside the repository) is void and was never used. The parent brief omitted the calibration step (section 6 step 1) and shuffled the presentation order wrongly. It is not committed and not part of any result.
+- **Void first UI/UX run.** The first UI/UX scoring run (files in a `t631-void` folder outside the repository) is void and was never used. The parent brief omitted the calibration step (section 6 step 1) and shuffled the presentation order. It is not committed and not part of any result.
 - **Owner decision 2026-12-08, "Clarify, then re-check".** After the 1.0.0 round (including the revisions in section A) the owner chose to clarify the anchors and re-check, rather than accept the 1.0.0 scores.
 - **Owner decision 2026-12-08, "Approve 2.0.0".** The owner approved anchors 2.0.0 (section 9 of `rubric-anchors.md`). Both reviewers rescored all four looks from scratch under 2.0.0.
 - **No averaging across versions.** The 1.0.0 scores are not averaged with the 2.0.0 scores (section 6 step 5). The result in `result.md` uses 2.0.0 files only.
@@ -73,4 +73,4 @@ Outcome: **revised**. AD 2 to 4; UX stays 4. Reason: the literal reading of the 
 ## D. Open items for a future anchors revision (before M6)
 
 1. **D6 Terms: which edge counts.** D6 Terms must name which edge of a cue counts when it has both a plate and an outline. As written, the plate against its own outline passes (5.1:1 on B). An outer-edge reading, outline against the floor, would fail every outlined badge on a mid-grey floor (2.84:1 on B). B2 turned on exactly this choice. This is a wording point, so a MINOR bump if it only states the intent already applied, MAJOR if a score could change.
-2. **Depot hit area in D4 1(c).** Both reviewers reported that D4 1(c) does not say whether the depot hit area counts as a body when judging overlap by UI. Left as written for 2.0.0; both scored by the same reading.
+2. **Depot hit area in D4 1(c).** Both reviewers reported a residual question about the depot hit area in D4 1(c) (how it is to be treated when judging overlap). It is not detailed further in the reviewer hand-off; the parent should take the exact wording from the reviewers' session returns. Left as written for 2.0.0.
