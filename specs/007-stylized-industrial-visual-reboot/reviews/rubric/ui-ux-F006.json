@@ -1,0 +1,77 @@
+{
+  "reviewer": {
+    "role": "UI/UX Reviewer",
+    "session": "t631-uiux-sonnet-fresh-01",
+    "date": "2026-12-08"
+  },
+  "look": "F006",
+  "captureSet": {
+    "commit": "e0c7b02377b32646d170696882718f0374413646",
+    "captures": [
+      "reviews/comparison/F006/F006-same-emuL-t100-dense.png",
+      "reviews/comparison/F006/F006-same-emuL-t100-partial.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-dense.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/F006/F006-same-emuP-t100-partial.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/F006/F006-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-dense.png",
+      "reviews/comparison/F006/F006-same-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison/motion/F006-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison/motion/F006-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 63102,
+      "order": [
+        "F007-B",
+        "F006",
+        "F007-A",
+        "F007-C"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 2,
+      "justification": "3(b) fails: press and assembler have no part beyond the shared body envelope; types still nameable in grayscale so 1(a) no; 3(d) holds, no IoU supplied (emuP dense, by eye)."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: steel, concrete, iron differ by small value steps, one tone per face, no surface response; 3(c) also fails (orange bodies above green cue saturation, by eye) (emuP and tabL dense)."
+    },
+    "environmentCoherence": {
+      "score": 1,
+      "justification": "1(a) holds: deck is an isolated slab over the key-colour void with hard cut edges on emuP, emuL, tabL and phoneP-card (F006-same-emuP-t100-dense). 5(h) SC-007 not run."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(a) holds: deadAreaShare 0.4236 on emuP (above 0.30), world about 47 percent of height; 0.14 to 0.15 on emuL, tabL, phoneP-card (F006-same-emuP-t100-dense)."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: checker floor beside and below the lattice is a uniform fill over four cells connected; 1(b) not shown. Weakest: F006-same-emuP-t100-partial."
+    },
+    "stateReadability": {
+      "score": 3,
+      "justification": "Anchor 3 holds by eye on emuP (glyphs distinct, 26.2 pt, chevron over dark floor); 5(h) fails (chevrons float between machines), 5(i) not run, so 3."
+    },
+    "animation": {
+      "score": 1,
+      "justification": "1(a) holds: press bar and miner wedge outlines stay fixed (orange centroid x steady, count changes only from a 4 to 12 px yellow glint blinking in place), a status-lamp blink; stopped near static; reduced identical; no pan/zoom in evidence."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: at phoneP-card the cue is about 21 pt (under 24) with no named deviation and bodies are about 1,850 px; 1(a) no (partial loss); 1(b) no (0 bodies under UI at t200)."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

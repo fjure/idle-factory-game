@@ -1,0 +1,124 @@
+{
+  "reviewer": {
+    "role": "Art Director",
+    "session": "t631-ad-fresh-01",
+    "date": "2026-12-08"
+  },
+  "look": "F007-C",
+  "captureSet": {
+    "commit": "e0c7b02377b32646d170696882718f0374413646",
+    "captures": [
+      "reviews/comparison/C-proposed-emuL-t100-dense-bodymask.png",
+      "reviews/comparison/C-proposed-emuL-t100-dense.png",
+      "reviews/comparison/C-proposed-emuL-t100-partial-bodymask.png",
+      "reviews/comparison/C-proposed-emuL-t100-partial.png",
+      "reviews/comparison/C-proposed-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/C-proposed-emuP-t100-dense.png",
+      "reviews/comparison/C-proposed-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/C-proposed-emuP-t100-partial.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-dense-bodymask.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-dense.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-partial-bodymask.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-partial.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-dense-bodymask.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-dense.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-partial-bodymask.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-partial.png",
+      "reviews/comparison/C-proposed-tabL-t100-dense-bodymask.png",
+      "reviews/comparison/C-proposed-tabL-t100-dense.png",
+      "reviews/comparison/C-proposed-tabL-t100-partial-bodymask.png",
+      "reviews/comparison/C-proposed-tabL-t100-partial.png",
+      "reviews/comparison/C-same-emuL-t100-dense-bodymask.png",
+      "reviews/comparison/C-same-emuL-t100-dense.png",
+      "reviews/comparison/C-same-emuL-t100-partial-bodymask.png",
+      "reviews/comparison/C-same-emuL-t100-partial.png",
+      "reviews/comparison/C-same-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/C-same-emuP-t100-dense.png",
+      "reviews/comparison/C-same-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/C-same-emuP-t100-partial.png",
+      "reviews/comparison/C-same-phoneP-card-t100-dense-bodymask.png",
+      "reviews/comparison/C-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/C-same-phoneP-card-t100-partial-bodymask.png",
+      "reviews/comparison/C-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/C-same-phoneP-card-t200-dense-bodymask.png",
+      "reviews/comparison/C-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/C-same-phoneP-card-t200-partial-bodymask.png",
+      "reviews/comparison/C-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/C-same-tabL-t100-dense-bodymask.png",
+      "reviews/comparison/C-same-tabL-t100-dense.png",
+      "reviews/comparison/C-same-tabL-t100-partial-bodymask.png",
+      "reviews/comparison/C-same-tabL-t100-partial.png",
+      "reviews/comparison/context/C-whole-site-context-stage2-dense.png",
+      "reviews/comparison/sheets/sheet-emuL-t100-dense.png",
+      "reviews/comparison/sheets/sheet-emuL-t100-partial.png",
+      "reviews/comparison/sheets/sheet-emuP-t100-dense.png",
+      "reviews/comparison/sheets/sheet-emuP-t100-partial.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t100-dense.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t100-partial.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t200-dense.png",
+      "reviews/comparison/sheets/sheet-phoneP-card-t200-partial.png",
+      "reviews/comparison/sheets/sheet-tabL-t100-dense.png",
+      "reviews/comparison/sheets/sheet-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison/motion/C-proposed-emuP-t100-dense-strip.apng",
+      "reviews/comparison/motion/C-proposed-emuP-t100-dense-strip.json",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-motion.json",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced-onestopped.json",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced.json",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-motion.json",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced-onestopped.json",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced.json",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced.png"
+    ],
+    "presentationOrder": {
+      "seed": 63101,
+      "order": [
+        "F006",
+        "F007-B",
+        "F007-C",
+        "F007-A"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 5,
+      "justification": "All anchor-5 properties hold: fan-topped stack, block press with ram cylinder, drill boom, conveyor gantry nameable in black fill on dense and partial emuP, differing in height/footprint/top. 3(d) no IoU supplied. C-same-emuP-t100-dense."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: the cool key light pulls steel, iron and concrete into one blue-grey family and copper is reduced to small caps (by eye, SC-005 not run); 3(c) holds (floor sat 0.39 < green 0.42). Weakest: C-same-tabL-t100-dense."
+    },
+    "environmentCoherence": {
+      "score": 4,
+      "justification": "Anchor 3 holds; 5(f),(g) hold. 5(e) fails: sky band and truss are among the high-contrast masses in the blur test, above the low-contrast machines; 5(h) SC-007 not run. Weakest: C-same-emuP-t100-dense."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(c): at phoneP-card default framing (card open) the card covers about 36k body px and the viewport edge crops machines and cues (C proposed cropped). Weakest: C-proposed-phoneP-card-t100-dense."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: identical deck panels (means 106.7-106.8 outside the light pool) form connected regions over four cells below and beside the lattice and on tabL. No 1-property. Weakest: C-same-tabL-t100-partial."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(c) fails: unplated chevron 2.19:1 against the press top it touches (measured). Glyphs distinct, 36.5 pt, no cue hidden on emuP, pause glyph finds the stopped machine. 5(i) not run. Weakest: C-same-emuP-t100-dense."
+    },
+    "animation": {
+      "score": 4,
+      "justification": "Anchor 3 holds: smooth 30 fps loops (ram, boom, gantry head, furnace), stopped machines still, SC-010 static, no pan/zoom in evidence. 5(g) holds; 5(h) fails (presses, miners in lockstep), 5(f),(i) not shown. C-same-emuP-t100-dense-motion."
+    },
+    "consistencyAcrossClasses": {
+      "score": 1,
+      "justification": "1(b): at phoneP-card 200 % text the card covers bodies (about 49k px) and the row-4 cues. Weakest: C-same-phoneP-card-t200-dense."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

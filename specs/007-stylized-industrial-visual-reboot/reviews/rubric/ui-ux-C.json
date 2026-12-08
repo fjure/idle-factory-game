@@ -1,0 +1,87 @@
+{
+  "reviewer": {
+    "role": "UI/UX Reviewer",
+    "session": "t631-uiux-sonnet-fresh-01",
+    "date": "2026-12-08"
+  },
+  "look": "F007-C",
+  "captureSet": {
+    "commit": "e0c7b02377b32646d170696882718f0374413646",
+    "captures": [
+      "reviews/comparison/C-proposed-emuL-t100-dense.png",
+      "reviews/comparison/C-proposed-emuL-t100-partial.png",
+      "reviews/comparison/C-proposed-emuP-t100-dense.png",
+      "reviews/comparison/C-proposed-emuP-t100-partial.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-dense.png",
+      "reviews/comparison/C-proposed-phoneP-card-t100-partial.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-dense.png",
+      "reviews/comparison/C-proposed-phoneP-card-t200-partial.png",
+      "reviews/comparison/C-proposed-tabL-t100-dense.png",
+      "reviews/comparison/C-proposed-tabL-t100-partial.png",
+      "reviews/comparison/C-same-emuL-t100-dense.png",
+      "reviews/comparison/C-same-emuL-t100-partial.png",
+      "reviews/comparison/C-same-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/C-same-emuP-t100-dense.png",
+      "reviews/comparison/C-same-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/C-same-emuP-t100-partial.png",
+      "reviews/comparison/C-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/C-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/C-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/C-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/C-same-tabL-t100-dense.png",
+      "reviews/comparison/C-same-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison/motion/C-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison/motion/C-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison/motion/C-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 63102,
+      "order": [
+        "F007-B",
+        "F006",
+        "F007-A",
+        "F007-C"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 5,
+      "justification": "All hold by eye: stack, press, drill, gantry separable in black fill, jobs shown, 5(h) holds on partial; 3(d) no IoU supplied (C-same-emuP-t100-dense/partial)."
+    },
+    "materials": {
+      "score": 3,
+      "justification": "Anchor 3 holds narrowly (muted blue, cue colours stay most saturated; copper barely present); 5(d) fails (emuP, tabL dense same, by eye)."
+    },
+    "environmentCoherence": {
+      "score": 4,
+      "justification": "Anchor 3 holds (sky band, wall, tank, one blue key and ambient); 5(g) weak; 5(h) SC-007 not run, caps at 4 (C-same-emuP-t100-dense)."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(c) holds: at phoneP-card the HUD strip cuts top-row bodies (5 under UI) and the viewport edge clips the green cue (C-same-phoneP-card-t100-dense); emuP, emuL, tabL pass."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: empty deck panels below and beside the lattice are a connected uniform area over four cells; 1(b) not shown (C-same-tabL-t100-partial)."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(c) fails: the unplated white chevron's boundary touches the light press top, about 2:1 by eye; 3(a), (b), (d), (e) hold (C-same-emuP-t100-dense)."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds: furnace glow, press ram, gantry, drill move at 30 fps, five stopped machines static, reduced identical, no pan/zoom in evidence; 5(h) fails: lockstep."
+    },
+    "consistencyAcrossClasses": {
+      "score": 1,
+      "justification": "1(b) holds: at phoneP-card t200 the HUD and viewport edge cover 5 bodies and clip the green cue (C-same-phoneP-card-t200-dense)."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}
