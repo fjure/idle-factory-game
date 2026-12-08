@@ -5,16 +5,16 @@
   "textScale": 100,
   "factoryState": "partial",
   "seed": 6060,
-  "commit": "f0b6a091c61cfe2cf02b1a47b5e58abec298477c",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "buildKind": "editor-playmode",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 2400x1080 window, class dpi 420",
   "resolution": {
     "w": 2400,
     "h": 1080
   },
-  "capturedAt": "2026-12-03T15:27:42Z",
+  "capturedAt": "2026-12-08T15:11:23Z",
   "profile": "A look, proposed geometry; emulator class landscape, touch 420 dpi (Touch 2400x1080px Landscape 420 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 f0b6a091",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
   "framingRect": {
     "x": 197.00001525878906,
     "y": 0.0,

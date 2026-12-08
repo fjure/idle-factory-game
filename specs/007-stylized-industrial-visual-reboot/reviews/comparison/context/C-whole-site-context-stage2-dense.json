@@ -5,10 +5,10 @@
   "look": "C",
   "stage": 2,
   "factoryState": "dense",
-  "commit": "14515036435fb759d56cb0b7069bbe8f99113dd0",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "buildKind": "editor-playmode",
   "source": "F007CWorldCaptureTests.CaptureCWorld",
-  "capturedAt": "2026-12-03T15:57:31Z",
+  "capturedAt": "2026-12-08T16:06:49Z",
   "resolution": {
     "w": 1280,
     "h": 960

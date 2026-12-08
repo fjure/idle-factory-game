@@ -5,20 +5,20 @@
   "textScale": 100,
   "factoryState": "dense",
   "seed": 6040,
-  "commit": "f0b6a091c61cfe2cf02b1a47b5e58abec298477c",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 720x1280 window, class dpi 320",
   "resolution": {
     "w": 720,
     "h": 1280
   },
-  "capturedAt": "2026-12-03T15:32:14Z",
+  "capturedAt": "2026-12-08T15:15:58Z",
   "profile": "B look, same geometry, motion reduced-onestopped; phone portrait, touch 320 dpi (R08), machine card open (Touch 720x1280px Portrait 320 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 f0b6a091",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
   "framingRect": {
     "x": 0.0,
-    "y": 166.0,
+    "y": 98.0,
     "w": 720.0,
-    "h": 676.9999389648438,
+    "h": 745.0,
     "name": "unobstructed-world-rect"
   },
   "route": "Unity 6000.6.0f1 editor Play Mode (batch, GPU), real scene CoreGameFoundation.unity; Game view custom rendering resolution at the class size (a Windows window cannot exceed the 1920x1080 display); shipped RunShellDocument.ApplyDeviceProfile (touch, class dpi) and ApplyTextScale; forced per-slot visuals (T545 method); simulation, animation clock and attention markers frozen; world camera clears to the key colour. Run fixed clocks (OverrideRunCompositionForTests): no simulation advance, so HUD readouts are constant. Deviation: tabL (and every class taller or wider than the display) is not a Windows-player capture, because a Windows window cannot exceed the 1920x1080 host display; owner to confirm this route",
@@ -42,7 +42,7 @@
   "frameMs": [
     0,
     5001,
-    10003
+    10016
   ],
   "durationSeconds": 10.033,
   "storedFrameResolution": {
@@ -51,12 +51,12 @@
   },
   "downscale": 1,
   "realSeconds": 10.2,
-  "maxTimingErrorMs": 3.0,
-  "meanTimingErrorMs": 1.33,
+  "maxTimingErrorMs": 16.0,
+  "meanTimingErrorMs": 5.67,
   "frameSha256": [
-    "b123086612a4215c84ba94008d1a5718094297cec57be012a903b3ca47bdd728",
-    "b123086612a4215c84ba94008d1a5718094297cec57be012a903b3ca47bdd728",
-    "b123086612a4215c84ba94008d1a5718094297cec57be012a903b3ca47bdd728"
+    "df4b22e8de9db0ae5c7e43501c28a3e0018152b21e4c5b643b6a0fd972211166",
+    "df4b22e8de9db0ae5c7e43501c28a3e0018152b21e4c5b643b6a0fd972211166",
+    "df4b22e8de9db0ae5c7e43501c28a3e0018152b21e4c5b643b6a0fd972211166"
   ],
   "maxChannelDiff": 0,
   "differingPixels": 0,
@@ -67,6 +67,6 @@
     10.0
   ],
   "file": "B-same-phoneP-card-t100-dense-reduced-onestopped.png",
-  "bytes": 713040,
-  "sha256": "b123086612a4215c84ba94008d1a5718094297cec57be012a903b3ca47bdd728"
+  "bytes": 758879,
+  "sha256": "df4b22e8de9db0ae5c7e43501c28a3e0018152b21e4c5b643b6a0fd972211166"
 }

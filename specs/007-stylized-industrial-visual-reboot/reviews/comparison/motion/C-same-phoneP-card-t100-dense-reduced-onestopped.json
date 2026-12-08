@@ -5,24 +5,24 @@
   "textScale": 100,
   "factoryState": "dense",
   "seed": 6040,
-  "commit": "f0b6a091c61cfe2cf02b1a47b5e58abec298477c",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 720x1280 window, class dpi 320",
   "resolution": {
     "w": 720,
     "h": 1280
   },
-  "capturedAt": "2026-12-03T15:32:41Z",
+  "capturedAt": "2026-12-08T15:16:25Z",
   "profile": "C look, same geometry, motion reduced-onestopped; phone portrait, touch 320 dpi (R08), machine card open (Touch 720x1280px Portrait 320 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 f0b6a091",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
   "framingRect": {
     "x": 0.0,
-    "y": 166.0,
+    "y": 98.0,
     "w": 720.0,
-    "h": 676.9999389648438,
+    "h": 745.0,
     "name": "unobstructed-world-rect"
   },
   "route": "Unity 6000.6.0f1 editor Play Mode (batch, GPU), real scene CoreGameFoundation.unity; Game view custom rendering resolution at the class size (a Windows window cannot exceed the 1920x1080 display); shipped RunShellDocument.ApplyDeviceProfile (touch, class dpi) and ApplyTextScale; forced per-slot visuals (T545 method); simulation, animation clock and attention markers frozen; world camera clears to the key colour. Run fixed clocks (OverrideRunCompositionForTests): no simulation advance, so HUD readouts are constant. Deviation: tabL (and every class taller or wider than the display) is not a Windows-player capture, because a Windows window cannot exceed the 1920x1080 host display; owner to confirm this route",
-  "notes": "fixtures.json seed 6040; 12 occupied, stage 2 | lookC: dusk key light and flat ambient 0.20,0.23,0.30 supplied by the capture (the dev rigs set them; the real scene has none), development-switch content-key check cleared (the C sprite catalog has no machine keys) | motion 301 frames at 30 fps sampled by the animation clock, every 150, 3 kept at 1/1 size, reducedMotion=on timeScale=1 markersHidden=true clear=real cardSlot=6 variant=one-stopped",
+  "notes": "fixtures.json seed 6040; 12 occupied, stage 2 | lookC: shipped key light and ambient (MeshLookLighting, T650), shipped content-key check (LookPresentationKeyResolver, T651); the capture injects and clears nothing | motion 301 frames at 30 fps sampled by the animation clock, every 150, 3 kept at 1/1 size, reducedMotion=on timeScale=1 markersHidden=true clear=real cardSlot=6 variant=one-stopped",
   "pixelsPerPoint": 2.00449538230896,
   "dpi": 320.0,
   "scaleReason": "RaisedForTouchTarget: authored 1,17 px/pt, required 2,004, effective 2,004",
@@ -41,8 +41,8 @@
   "reducedMotionRequested": true,
   "frameMs": [
     0,
-    5001,
-    10011
+    5007,
+    10007
   ],
   "durationSeconds": 10.033,
   "storedFrameResolution": {
@@ -51,15 +51,15 @@
   },
   "downscale": 1,
   "realSeconds": 10.2,
-  "maxTimingErrorMs": 11.0,
-  "meanTimingErrorMs": 4.0,
+  "maxTimingErrorMs": 7.0,
+  "meanTimingErrorMs": 4.67,
   "frameSha256": [
-    "7380d2163d1cec7c00768ca33cb6d070571f74cb87efa30ce723b3d4606b66bf",
-    "7380d2163d1cec7c00768ca33cb6d070571f74cb87efa30ce723b3d4606b66bf",
-    "e6b3edb05315817deb11a1e32415dd71f30cd51493c9692a34d2dbc7383fdf6e"
+    "242c956737b6ceb227e45df86abe003c0a89eeef166a4db5a12849e5e623922e",
+    "242c956737b6ceb227e45df86abe003c0a89eeef166a4db5a12849e5e623922e",
+    "242c956737b6ceb227e45df86abe003c0a89eeef166a4db5a12849e5e623922e"
   ],
-  "maxChannelDiff": 1,
-  "differingPixels": 3,
+  "maxChannelDiff": 0,
+  "differingPixels": 0,
   "identicalOver10s": true,
   "sampledAtSeconds": [
     0.0,
@@ -67,6 +67,6 @@
     10.0
   ],
   "file": "C-same-phoneP-card-t100-dense-reduced-onestopped.png",
-  "bytes": 402028,
-  "sha256": "7380d2163d1cec7c00768ca33cb6d070571f74cb87efa30ce723b3d4606b66bf"
+  "bytes": 429112,
+  "sha256": "242c956737b6ceb227e45df86abe003c0a89eeef166a4db5a12849e5e623922e"
 }

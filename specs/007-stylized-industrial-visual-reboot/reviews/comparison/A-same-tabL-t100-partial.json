@@ -5,16 +5,16 @@
   "textScale": 100,
   "factoryState": "partial",
   "seed": 6060,
-  "commit": "f0b6a091c61cfe2cf02b1a47b5e58abec298477c",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "buildKind": "editor-playmode",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 2560x1600 window, class dpi 276",
   "resolution": {
     "w": 2560,
     "h": 1600
   },
-  "capturedAt": "2026-12-03T15:28:05Z",
+  "capturedAt": "2026-12-08T15:11:47Z",
   "profile": "A look, same geometry; tablet class, touch 276 dpi (assumed: R08 gives no dpi; the 7 mm rule decides the panel scale) (Touch 2560x1600px Landscape 276 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 f0b6a091",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
   "framingRect": {
     "x": 0.0,
     "y": 111.0,

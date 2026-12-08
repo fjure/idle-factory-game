@@ -5,15 +5,15 @@
   "textScale": 100,
   "factoryState": "dense",
   "seed": 6040,
-  "commit": "f0b6a091c61cfe2cf02b1a47b5e58abec298477c",
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 1080x2400 window, class dpi 420",
   "resolution": {
     "w": 1080,
     "h": 2400
   },
-  "capturedAt": "2026-12-03T15:27:05Z",
+  "capturedAt": "2026-12-08T15:10:45Z",
   "profile": "B look, same geometry, motion reduced-onestopped; emulator class, touch 420 dpi (R08) (Touch 1080x2400px Portrait 420 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 f0b6a091",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
   "framingRect": {
     "x": 0.0,
     "y": 129.0,
@@ -42,7 +42,7 @@
   "frameMs": [
     0,
     5000,
-    10000
+    10002
   ],
   "durationSeconds": 10.033,
   "storedFrameResolution": {
@@ -51,8 +51,8 @@
   },
   "downscale": 1,
   "realSeconds": 10.4,
-  "maxTimingErrorMs": 0.0,
-  "meanTimingErrorMs": 0.0,
+  "maxTimingErrorMs": 2.0,
+  "meanTimingErrorMs": 0.67,
   "frameSha256": [
     "29d0a2b46145f3020814580c9ba2e0327f3de4b78d42440400b8f16124968c85",
     "29d0a2b46145f3020814580c9ba2e0327f3de4b78d42440400b8f16124968c85",
