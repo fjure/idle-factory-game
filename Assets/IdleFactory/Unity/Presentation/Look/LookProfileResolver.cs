@@ -153,14 +153,11 @@ namespace IdleFactory.Unity.Presentation.Look
 
         /// <summary>
         /// Supplies the content-key check of a later switch (the bootstrap does it once the gameplay content has loaded): a function that returns null when
-        /// every presentation key of the content resolves in the candidate catalog, else a coded problem. A profile that fails it is rejected like at start-up.
+        /// every presentation key of the content resolves for the candidate profile, else a coded problem. A profile that fails it is rejected like at start-up.
         /// </summary>
-        public void SetContentKeyCheck(Func<PresentationSpriteCatalog, string> check) =>
-            contentKeyCheck = check == null ? (Func<LookProfile, PresentationSpriteCatalog, string>)null : (candidateProfile, catalog) => check(catalog);
-
         /// <summary>
-        /// T651: the same check, given the candidate profile as well, so it can judge what that profile renders (a mesh profile resolves its machine keys through its
-        /// meshes, see <see cref="LookPresentationKeyResolver"/>). The bootstrap uses this form.
+        /// The check receives the candidate profile as well as its catalog, so it can judge what that profile renders (a mesh profile resolves its machine keys through its
+        /// meshes, see <see cref="LookPresentationKeyResolver"/>).
         /// </summary>
         public void SetContentKeyCheck(Func<LookProfile, PresentationSpriteCatalog, string> check) => contentKeyCheck = check;
 

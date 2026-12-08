@@ -405,7 +405,7 @@ namespace IdleFactory.Unity.Bootstrap
             GameplayContentLoadResult loaded;
             try
             {
-                loaded = GameplayContentDispatcher.Load(contentBytes, new SpriteCatalogKeyResolver(ActiveSpriteCatalog));
+                loaded = GameplayContentDispatcher.Load(contentBytes, new LookPresentationKeyResolver(lookResolver.Active, ActiveSpriteCatalog));
             }
             catch (Exception exception)
             {
@@ -827,6 +827,14 @@ namespace IdleFactory.Unity.Bootstrap
             if (profile.UsesPlatedIndicators)
             {
                 EnsureIndicatorView(slotGrid, lookResolver.ActiveCatalog, profile.CueAnchors);
+            }
+
+            // T651 R3: the deck and link views refuse a non-F006 layout unless they are site-owned / depot-only. Going to a site-owned look, the views are configured first (Apply) and then
+            // receive its layout; leaving one for a look that is not, the layout comes first (the F006 layout reaches a still site-owned view, which accepts any pitch), then Apply drops the ownership.
+            // Either way a view never sees a layout it would refuse, so a valid switch logs no error.
+            if (!profile.UsesSiteEnvironment)
+            {
+                ConfigureRunCamera(true);
             }
 
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
@@ -1380,15 +1388,6 @@ namespace IdleFactory.Unity.Bootstrap
             public bool Cancel() => cancelIfOpen();
 
             public void Dispose() => owner?.transientActions.Remove(this);
-        }
-
-        private sealed class SpriteCatalogKeyResolver : IPresentationKeyResolver
-        {
-            private readonly PresentationSpriteCatalog sprites;
-
-            public SpriteCatalogKeyResolver(PresentationSpriteCatalog sprites) => this.sprites = sprites;
-
-            public bool IsResolved(string presentationKey) => sprites.TryGet(presentationKey, out _);
         }
 
         /// <summary>

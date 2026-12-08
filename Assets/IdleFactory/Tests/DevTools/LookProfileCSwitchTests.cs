@@ -191,12 +191,14 @@ namespace IdleFactory.Tests.DevTools
             {
                 source.Select(LookProfile.PrototypeCId);
 
-                // Look C has its own lattice pitch: the F006-lattice deck and link views refuse the new layout with their known coded error (as in T610). Nothing else may be logged.
-                Assert.That(captured.Errors, Has.All.StartWith(FactoryWorldLayout.F006LatticeOnlyCode), string.Join(" | ", captured.Errors));
+                // C owns its site: the deck and the links are site-owned / depot-only before the layout reaches them, so the switch logs no error at all.
+                Assert.That(captured.Errors, Is.Empty, string.Join(" | ", captured.Errors));
             }
 
             Assert.That(resolver.Error, Is.Empty, "the switch to C is not refused by the key check: " + resolver.Error);
             Assert.That(resolver.Active.Id, Is.EqualTo(LookProfile.PrototypeCId));
+            Assert.That(Object.FindObjectsByType<FactoryDeckView>(FindObjectsInactive.Include).All(d => d.SiteOwned), Is.True, "the deck is site-owned");
+            Assert.That(Object.FindObjectsByType<DepotLinkView>(FindObjectsInactive.Include).All(l => l.DepotOnly), Is.True, "the links are depot-only");
             Assert.That(bootstrap.SlotGrid.MeshWorld, Is.Not.Null, "the mesh world is built");
             Assert.That(KeyLightCount(), Is.EqualTo(1), "exactly one key light while C is active");
 
@@ -233,6 +235,49 @@ namespace IdleFactory.Tests.DevTools
             Assert.That(bootstrap.SlotGrid.MeshWorld, Is.Null, "the mesh world is gone");
             yield return null;
             Assert.That(Object.FindObjectsByType<Light>(FindObjectsInactive.Include).Count(l => l.name == MeshLookLighting.KeyLightName), Is.EqualTo(0), "the light is destroyed, not only hidden");
+        }
+        [UnityTest]
+        public IEnumerator SwitchingToTheSiteOwnedLooksAAndBLogsNoErrorAndSiteOwnedDeckAndDepotOnlyLinksAreInPlaceBeforeTheirLayoutArrives()
+        {
+            var source = new HeldSource();
+            var ids = new List<string>();
+            foreach (var path in new[] { "Assets/IdleFactory/Art/F007/Profiles/F007-A.asset", "Assets/IdleFactory/Art/F007/Profiles/F007-B.asset" })
+            {
+                var profile = AssetDatabase.LoadAssetAtPath<LookProfile>(path);
+                Assert.That(profile, Is.Not.Null, path);
+                source.Hold(profile);
+                ids.Add(profile.Id);
+            }
+
+            CoreGameFoundationBootstrap.DefaultLookProfileSource = source;
+            root = Path.Combine(Application.temporaryCachePath, "t651b-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            var utcNow = new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero);
+            compositionOverride = CoreGameFoundationBootstrap.OverrideRunCompositionForTests(root, () => utcNow, () => 0d);
+            EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
+            while (!SceneManager.GetSceneByPath(ScenePath).isLoaded)
+            {
+                yield return null;
+            }
+
+            scene = SceneManager.GetSceneByPath(ScenePath);
+            yield return null;
+            var bootstrap = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<CoreGameFoundationBootstrap>(true)).Single();
+            Assert.That(bootstrap.IsInitialized, Is.True, bootstrap.InitializationError);
+            source.MarkReady();
+            foreach (var id in ids.Concat(new[] { LookProfile.F006Id }))
+            {
+                using (var captured = new ErrorCapture())
+                {
+                    source.Select(id);
+                    Assert.That(captured.Errors, Is.Empty, id + ": " + string.Join(" | ", captured.Errors));
+                }
+
+                Assert.That(bootstrap.LookProfiles.Active.Id, Is.EqualTo(id), bootstrap.LookProfiles.Error);
+                var siteOwned = bootstrap.LookProfiles.Active.UsesSiteEnvironment;
+                Assert.That(Object.FindObjectsByType<FactoryDeckView>(FindObjectsInactive.Include).All(d => d.SiteOwned == siteOwned), Is.True, id);
+                Assert.That(Object.FindObjectsByType<DepotLinkView>(FindObjectsInactive.Include).All(l => l.DepotOnly == siteOwned), Is.True, id);
+            }
         }
 #else
         [Test]
