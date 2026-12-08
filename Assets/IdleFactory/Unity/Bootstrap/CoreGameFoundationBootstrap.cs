@@ -190,6 +190,10 @@ namespace IdleFactory.Unity.Bootstrap
 
         private LookProfileResolver lookResolver;
         private LookProfileWorldViews lookViews;
+
+        /// <summary>Test seam (T650): the look views the shipped switch path uses. Internal; the PlayMode test assembly sees it through InternalsVisibleTo.</summary>
+        internal LookProfileWorldViews LookViews => lookViews;
+
         /// <summary>The Feature 003 run session, or null when start-up failed before one was created.</summary>
         public RunSession RunSession => runSession;
         public RunCommands RunCommands => runCommands;
