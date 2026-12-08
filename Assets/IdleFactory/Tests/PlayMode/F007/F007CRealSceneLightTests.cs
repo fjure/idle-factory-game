@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using IdleFactory.Tests.PlayMode.F006;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Presentation;
@@ -20,7 +19,7 @@ namespace IdleFactory.Tests.PlayMode.F007
     /// T650 (F007-C): the look owns its light in the REAL game scene. The scene has no key light and no ambient for lit meshes, so before T650 the C machines drew black there (found while capturing T629 through the shipped path).
     /// The suite loads <c>CoreGameFoundation.unity</c>, applies the F007-C profile through the shipped look views (<see cref="LookProfileWorldViews.Apply(LookProfile, PresentationSpriteCatalog)"/>, the switch path of the bootstrap) and checks that
     /// the machines render lit, that exactly one key light exists while C is active, and that leaving C restores the ambient of the look before it. The development look source and the renderer hook exist only in a development build,
-    /// so the test reads the scene's view object and registers the renderer applier by hand, like <see cref="F007CWorldMeshTests"/>. Editor Play Mode only (it needs the profile assets).
+    /// so the test takes the scene's view object from the bootstrap seam and registers the renderer applier by hand, like <see cref="F007CWorldMeshTests"/>. Editor Play Mode only (it needs the profile assets).
     /// </summary>
     public sealed class F007CRealSceneLightTests
     {
@@ -66,8 +65,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 bootstrap.RuntimeHost.enabled = false;
             }
 
-            var field = typeof(CoreGameFoundationBootstrap).GetField("lookViews", BindingFlags.Instance | BindingFlags.NonPublic);
-            views = (LookProfileWorldViews)field.GetValue(bootstrap);
+            views = bootstrap.LookViews;
             Assert.That(views, Is.Not.Null, "the real scene composes the look views");
             sceneAmbientMode = RenderSettings.ambientMode;
             sceneAmbient = RenderSettings.ambientLight;
