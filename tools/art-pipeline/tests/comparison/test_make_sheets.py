@@ -140,6 +140,7 @@ def test_helper_files_of_the_capture_driver_are_not_sidecars(tmp_path):
     (tmp_path / f"{stem}-layout.json").write_text("{}", encoding="utf-8")
     (tmp_path / f"{stem}-raw.json").write_text("{}", encoding="utf-8")
     (tmp_path / "baseline-metrics.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "fixtures.json").write_text(json.dumps(FIXTURES), encoding="utf-8")  # reviews/comparison/ keeps the pinned fixtures next to the captures
     accepted, rejected = ms.load_captures(tmp_path, FIXTURES, SHA_DIR)
     assert list(accepted) == [stem] and rejected == {}
 
@@ -155,3 +156,41 @@ def test_an_unreadable_sidecar_is_rejected(tmp_path):
     (tmp_path / "A-same-emuP-t100-dense.json").write_text("{not json", encoding="utf-8")
     _, rejected = ms.load_captures(tmp_path, FIXTURES, SHA_DIR)
     assert "unreadable" in rejected["A-same-emuP-t100-dense.json"][0]
+
+
+def test_a_whole_site_context_frame_is_not_a_cell_and_is_not_rejected(tmp_path):
+    """T629: a context frame from the per-direction world rig sits in `context/` or carries the rig name; either way it is neither counted nor rejected."""
+    _write(tmp_path, "A-same-emuP-t100-dense")
+    Image.new("RGB", (8, 6)).save(tmp_path / "A-whole-site-context-stage2-dense.png")
+    (tmp_path / "A-whole-site-context-stage2-dense.json").write_text(json.dumps({"rig": "whole-site-context", "look": "A"}), encoding="utf-8")
+    context = tmp_path / "context"
+    context.mkdir()
+    Image.new("RGB", (8, 6)).save(context / "B-whole-site-context-stage2-dense.png")
+    (context / "B-whole-site-context-stage2-dense.json").write_text(json.dumps({"rig": "whole-site-context", "look": "B"}), encoding="utf-8")
+    report = ms.make_sheets(tmp_path, tmp_path / "out", FIXTURES, SHA_DIR)
+    assert report["present"] == 1 and report["rejected"] == {} and report["extra"] == []
+    assert not any("context" in stem for stem in report["missing"])
+
+
+def test_a_motion_folder_is_not_read_as_cells(tmp_path):
+    _write(tmp_path, "A-same-emuP-t100-dense")
+    motion = tmp_path / "motion"
+    motion.mkdir()
+    Image.new("RGB", (8, 6)).save(motion / "A-same-emuP-t100-dense-reduced.png")
+    (motion / "A-same-emuP-t100-dense-reduced.json").write_text("{}", encoding="utf-8")
+    report = ms.make_sheets(tmp_path, tmp_path / "out", FIXTURES, SHA_DIR)
+    assert report["present"] == 1 and report["rejected"] == {}
+
+
+def test_extra_directories_add_cells_and_the_f006_pin_still_applies(tmp_path):
+    main_dir, extra = tmp_path / "main", tmp_path / "f006"
+    main_dir.mkdir()
+    extra.mkdir()
+    _write(main_dir, "A-same-emuP-t100-dense")
+    _write(extra, "F006-same-emuP-t100-dense")
+    report = ms.make_sheets(main_dir, tmp_path / "out", FIXTURES, SHA_DIR, (extra,))
+    assert report["present"] == 2 and report["rejected"] == {}
+    _write(extra, "F006-same-emuL-t100-dense", lambda s: s.update(commit=SHA_DIR))  # not the pinned F006 commit
+    report = ms.make_sheets(main_dir, tmp_path / "out", FIXTURES, SHA_DIR, (extra,))
+    assert "F006-same-emuL-t100-dense.json" in report["rejected"]
+    assert ms.main([str(main_dir), str(tmp_path / "o"), "--commit", SHA_DIR, "--extra", str(tmp_path / "nope")]) == 2
