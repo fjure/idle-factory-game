@@ -1,0 +1,203 @@
+# F007 M2 performance: F006 control and directions A, B, C (T632, Issue #828)
+
+Performance Engineer (Medium tier), Test/QA lens, 2026-12-09. Covers FR-014, FR-032, SC-011 (M2 part), PERF-1, PERF-3, PERF-4, PERF-5, PERF-8, PERF-9. Resources: `unity,emulator,gpu` leases, owner `issue-828`.
+
+**Status: PARTIAL. The Pixel (authoritative) and emulator series are done; the Windows control, the on-device draw/SetPass counts, the overdraw proxy, the release spot check for B and the exact W007-D camera driver are NOT done.** They all need a Unity build, and the Unity `Library/` of this worktree was missing (section 9). Nothing in this record is fabricated: every gap names its reason.
+
+**Label legend.** *dev build* = a number from a development player (with DevTools overlay, IL2CPP, GLES3). *measured* = read from the device or the build log. *estimated* = derived or apportioned. Every number below is **dev build** and **measured** unless a row says *estimated*. None is an SC-011 (release) number; SC-011 is measured at M5/M6.
+
+## 1. Subject, build, devices
+
+| Item | Value |
+|---|---|
+| Build | The T633 dev APK, reused (no rebuild, no Unity run in T632): `main` d63369fd + T629 (`dda0ad8b`), `BuildAndroidArm64DevelopmentGles3DevTools -noProfilerAutoconnect`, Development, IL2CPP, ARM64, **GLES3 only** (ANGLE over Vulkan on the Pixel), profiler-free, 48,878,946 B, SHA-256 `0bd6f358685cc480537b35e2f5412a8e3e5381cef0318ce2306ff8a94d9e5088` (recorded in `playtest-f007-m2.md`; re-hashed before the runs). Code since then is tests and docs only. |
+| Phone | Google Pixel 11 Pro, Android 17, Tensor G6, PowerVR CXTP-48-1536 MC1, 1080 x 2410, WiFi adb (`devices-f007.md`). |
+| Emulator | `IdleFactory_Test_API_36`, cold boot, `-gpu host`, headless, 1080 x 2400, Android 16, arm64 translation. |
+| Look switch | The persisted dev look file `files/IdleFactory-Dev/IdleFactory/Preferences/look-profile-dev.txt` (`F007-A`, `F007-B`, `F007-C`; no file = F006), written before each cold start. The end-of-window screenshots of F006 (run 1), A (run 6) and C (run 8) and the probe screenshots of B were checked to show the requested look; the other runs' screenshots were not individually inspected. |
+| Workload (**W007-D substitute**) | The W005-L checkpoint pair (12 machines, committed fixture `SaveV3/01-w005-l.json`, SHA-256 `7066eed1…`, built by `scripts/f007-t632/make-w005l-set.ps1`) pushed before each run, Welcome back dismissed with `adb shell input tap`, a fixed camera path of four one-finger pans (`scripts/f007-t632/w007d-drive.sh`, adb input only), 30 s warm-up, 60 s sample. See section 7 for what this is not. |
+| Tools | `scripts/f007-t632/w007d-run.ps1` (runner; adapted from `f007-t604/phone-run.ps1` and `f007-c1/c1-spike-run.ps1`), `summarize-run.py`, and the T604 `summarize-timestats.py` and `pftrace-gpu.py`. Raw Perfetto traces (about 0.9 MB each) stay in the session scratchpad; the per-run decoded GPU JSON, timestats, meminfo and protocol files are in `performance-m2/`. |
+
+Methods (the T604 methods, same limits): frame pacing is the SurfaceFlinger TimeStats present-to-present histogram of the game's layer (1 ms buckets, nearest-rank percentiles, so "16 ms" is the 16.67 ms interval); GPU time is the driver-attributed `power/gpu_work_period` busy time of the app uid, binned per 16.667 ms wall-clock bin (not per pass); PSS is `dumpsys meminfo` after the window.
+
+## 2. Device protocol (R16, PERF-7) and deviations
+
+Phone, every run: battery saver off, brightness manual 128, render rate fixed at 60 Hz (`peak`/`min_refresh_rate` 60.0; `render_hz=60.000004` read at run start), Game Mode not touched, thermal status 0 at every recorded start, 120 s screen-off cool-down with the app stopped before every ABAB and sustained run (20 s before a cold-load start), ABAB-style order, adb over WiFi. The runner restored the settings (`pixel-abab/phone-settings-restored-Abab.txt`: identical to the originals).
+
+| Deviation | Effect |
+|---|---|
+| **Not charging, battery 38 % down to 23 %.** The owner could not attach a charger (as in T604's sustained run); T604's ABAB series ran on AC. | Skin temperature 27.6 to 31 C throughout (cooler than T604's 36 C AC series). Thermal status stayed 0. Series are comparable with each other, not with T604's ABAB. |
+| **DevTools overlay on screen** (time-scale and look rows, 640 px at the top). The protocol says the overlay is off; no build option exists to hide it without a new build. | Constant for all four looks. It adds a small UI Toolkit panel to every frame, including F006. |
+| **Order is round-robin over four looks** (F006, A, B, C, F006, A, B, C), not strict ABAB of one pair. | Each look has two runs, one per round, with the same cool-down before each. |
+| **State lines for ABAB runs 2 to 8 were lost** (`Add-Content` collided with my own `tail -F` monitor; the data files are intact). Run 1 has its state line. | The thermal state at the start of the other seven ABAB runs is not recorded. The cold-load and sustained series record it for every start (status 0 each time, skin 28 to 29.4 C). |
+| **Emulator is not quiet** (section 5). | Emulator frame numbers are not usable for comparing looks. |
+
+## 3. Pixel results (authoritative; dev build, measured)
+
+### 3.1 Frame pacing and GPU time, 60 s sample after 30 s warm-up, two runs per look
+
+| Look | Run | Frames | p50/p95/p99 | >= 33 ms | >= 50 ms | GPU mean / p95 / p99 (ms) | GPU busy | PSS (kB) |
+|---|---|---|---|---|---|---|---|---|
+| F006 (control) | 1 | 3502 | 16 / 16 / 16 | 0 | 0 | 1.90 / 2.97 / 3.87 | 11.4 % | 433,898 |
+| F006 (control) | 5 | 3498 | 16 / 16 / 16 | 0 | 0 | 1.90 / 2.82 / 3.88 | 11.4 % | 434,689 |
+| F007-A | 2 | 3494 | 16 / 16 / 16 | 0 | 0 | 2.19 / 2.60 / 3.36 | 13.2 % | 450,413 |
+| F007-A | 6 | 3496 | 16 / 16 / 16 | 0 | 0 | 2.19 / 2.63 / 3.48 | 13.1 % | 438,220 |
+| F007-B | 3 | 3492 | 16 / 16 / 16 | 0 | 0 | 2.35 / 2.84 / 3.78 | 14.1 % | 452,903 |
+| F007-B | 7 | 3493 | 16 / 16 / 16 | 0 | 0 | 2.32 / 2.84 / 3.72 | 14.0 % | 439,167 |
+| F007-C | 4 | 3493 | 16 / 16 / 16 | 1 | 1 | 2.67 / 3.59 / 5.21 | 16.0 % | 455,301 |
+| F007-C | 8 | 3488 | 16 / 16 / 16 | 1 | 0 | 2.78 / 4.38 / 5.64 | 16.7 % | 434,162 |
+
+Source: `pixel-abab/summary.tsv`, `*-timestats.txt`, `*-gpu.json`. All eight runs paced at the 60 Hz present interval (16 ms bucket for p50, p95 and p99; SurfaceFlinger `averageFPS` about 62.5, not used). Dropped frames: 0 in every run.
+
+**Cost against the F006 control (mean of two runs, GPU time per frame):** A +0.29 ms (+15 %), B +0.43 ms (+23 %), C +0.82 ms (+43 %). The frame budget at 60 Hz is 16.67 ms; the highest GPU p99 (C, 5.64 ms) is inside the C1 spike gate of 8 ms. The one >= 50 ms interval in run 4 (C) and the one in sustained minute 6 of F006 show that single hitches happen in every look at a rate of about one per several thousand frames; no look is separable from noise on interval counts. The GPU time, not the pacing, separates the looks.
+
+PSS: the run-to-run spread inside one look (up to 16 MB, A and C) is larger than the spread between looks, so **PSS shows no reliable per-direction delta in the ABAB series.** The sustained-run end values are in 3.3. The `Graphics` line is 138.77 (F006), 138.79 (A), 138.80 (B) and 138.87 MB (C) in the ABAB runs: **the dev build keeps every look's art resident whichever look is selected** (the holder scene references all prototype atlases), so on-device graphics memory cannot give a per-direction figure. The per-direction art memory is the build report (section 4.2).
+
+### 3.2 Cold load to the playable frame (3 starts per look, dev build, page cache warm; PERF-2 asks for the maximum)
+
+The playable frame is the last `SetGameState: isLoading: false ... label: 0` after a 4 s settle: the dev look recomposes the world after the holder scene loads (a second `isLoading: true, label: 1` pair), so the first gate line is the shell with the shipped default and is reported separately.
+
+| Look | Playable with the chosen look (s) | Max | First gate (s) | `am start -W` TotalTime (ms) |
+|---|---|---|---|---|
+| F006 | 4.40, 3.95, 3.91 | **4.40** | 3.85, 3.52, 3.51 | 550, 376, 340 |
+| F007-A | 3.98, 3.83, 3.92 | **3.98** | 3.55, 3.41, 3.51 | 384, 305, 366 |
+| F007-B | 3.99, 3.92, 4.06 | **4.06** | 3.61, 3.49, 3.57 | 436, 352, 402 |
+| F007-C | 4.05, 3.96, 3.96 | **4.05** | 3.57, 3.58, 3.54 | 429, 376, 398 |
+
+`ResumeAndReconcile` 166 to 215 ms in all 12 starts. No look is slower than the F006 control by more than 0.1 s on the maximum; the F006 control's first start (4.40 s) is the slowest start. The T604 baseline (first-gate method) was a median of 3.62 s. Source: `pixel-cold/coldload-protocol.txt`; `coldload-first-gate-only.txt` is an earlier series that used only the first gate.
+
+### 3.3 Sustained 10 minutes per look (one run per look, drive loop running, not charging)
+
+| Look | Frames in 10 windows | Windows with a gap | >= 33 ms (sum) | >= 50 ms (sum) | p95 / p99 each minute | GPU mean / p95 / p99 (ms), busy | Skin start to end (C) | PSS end (kB), Graphics (kB) |
+|---|---|---|---|---|---|---|---|---|
+| F006 | 34,993 | none | 4 (min 6) | 1 | 16 / 16 | 2.05 / 2.44 / 3.19, 12.3 % | 28.0 to 28.6 | 437,025; 138,768 |
+| F007-A | 35,033 | none | 3 | 1 | 16 / 16 | 2.24 / 3.29 / 4.52, 13.5 % | 28.8 to 29.3 | 435,596; 138,788 |
+| F007-B | 34,999 | none | 1 | 1 | 16 / 16 | 2.34 / 2.85 / 3.76, 14.0 % | 28.6 to 30.0 | 439,649; 138,804 |
+| F007-C | 33,527 | **min 8: 2,029 frames** | 6 | 1 | 16 / 16 | 2.66 / 3.67 / 5.16, 15.9 % | 29.1 to 30.8 | 451,791; **147,636** |
+
+Source: `pixel-sustained/`. Thermal status 0 at every 30 s sample of all four runs; battery 34 to 29 % over the four runs (not charging); GPU frequency 460 MHz at the samples except one sample of 1,286 MHz at the start of B; the same process at the end of every run. **No drift in frame time:** every minute has p95 = p99 = 16 ms, and the GPU mean/p99 over 600 s match the 60 s runs within 0.1 to 0.2 ms.
+
+Findings in this table:
+
+- **C minute 8 lost about 24 s of frames** (2,029 of about 3,500) with thermal status 0, no pid change and the drive running. Cause not identified (T604 saw the same kind of gap in minutes 2, 3, 5 and 9 of its sustained run; its likely screen-timeout cause does not apply here because the drive keeps touching the screen). Treat the window as degraded evidence. It happened only in the heaviest look, once in four runs; four runs cannot show whether that is a pattern.
+- **C Graphics PSS is 147.6 MB at the end of the sustained run against 138.8 MB in the ABAB runs of every look** (+8.8 MB). The other three looks stay at 138.8 MB. One run each: this needs a repeat run to confirm that C's graphics memory grows over time (mesh or light resources) and does not come from one event. It is the one sustained-drift signal in this series.
+
+## 4. Build-time measurements (same APK; dev build, measured from `test-results/android/f007-m2/build.log`)
+
+### 4.1 APK, variants
+
+| Item | Value | Label |
+|---|---|---|
+| APK, this build (dev, DevTools, all three prototypes) | 48,878,946 B (46.6 MiB) | measured |
+| APK, T601/T604 F006 dev build (`main` 9f9ab331, no DevTools) | 46,768,774 B | measured (record `devices-f007.md`) |
+| APK delta between the two | +2,110,172 B (+2.0 MiB) | measured, **not a per-direction number**: the two builds differ by DevTools, all prototypes, the dev scenes and every commit between them; a per-direction APK delta needs one build per direction |
+| Shader variants (this build log, GLES3, sum of "After scriptable stripping" over 182 snippet entries) | 367 | **estimated**: the dev log lacks the `F007_SHADER_LOG` counter that `check-release-build.ps1` uses (release baseline GLES3x = 356, budget 490). The release count and the per-direction variants need a counter build |
+
+### 4.2 World-art memory from the build report (serialized texture, mesh and shader data of the player build; atlas pages have mips off in all importers)
+
+| Group | Atlas and image data | Meshes | Pages (largest) | Format (Android override) | Label |
+|---|---|---|---|---|---|
+| F006 shipped (`Art/F004`, `Art/F006`) | 3.72 MB (217 assets) | 0 | 1.30 MB (`machines`) | RGBA32 (format 4), 512 max | measured |
+| F007-A | **15.1 MB** (177 assets, 15 pages of 1.00 MiB) | 0 | 1.00 MiB | RGBA32, 512 max | measured |
+| F007-B | 2.61 MB (161 assets) | 0 | 0.34 MB | ASTC 6x6 (format 50), 512 max | measured |
+| F007-C | 1.65 MB (119 assets; 0.86 MB atlases, 0.12 MB images) | 0.64 MB (fbx) + shader and material 0.02 MB | 0.28 MB | ASTC 6x6, 512 max | measured |
+
+GPU residency equals the serialized size for these formats with mips off and no CPU copy (**estimated**). No separate shadow or emissive texture asset appears in the report for B or C; any emissive or shadow cost is in the GPU time of 3.1, not in memory (**estimated**: not itemised by the build report). The F006 group is shared by every look (the indicators and UI use it), so the per-direction figure is the row without it plus the shared 3.7 MB. **A is over the frozen 8 MB world-art budget on its own (15.1 MB), B and C are well inside it.** Frozen page budget 1 MiB: A's pages sit exactly at it; the shipped F004 `machines` page (1.30 MB in this report, which may include sprite metadata) is above it and predates F007.
+
+## 5. Emulator results (informational; dev build, measured; NOT usable to rank the looks)
+
+The emulator is not authoritative (T604, TA-3). In this session it was also loaded by the host: `Win32_Processor.LoadPercentage` read 71 to 100 % during the second series (`emulator-abab2/host-load.txt`) with a foreign process (`QuantumEngine`) on the machine; this is the T604 PF-9 situation again. No Unity or measurement process of mine was running.
+
+| Series | Run | Frames | Dropped | p50 / p95 / p99 | >= 33 ms | >= 50 ms |
+|---|---|---|---|---|---|---|
+| 1 (first boot) | 1 F006 | 3429 | 6 | 16 / 18 / 32 | 28 | 5 |
+| 1 | 2 A | 3440 | 5 | 16 / 18 / 30 | 23 | 1 |
+| 1 | 3 B | 2429 | 151 | 19 / 44 / 66 | 365 | 50 |
+| 1 | 4 C | 2403 | 154 | 20 / 44 / 54 | 506 | 37 |
+| 1 | 5 F006 | 2369 | 141 | 22 / 44 / 54 | 551 | 46 |
+| 1 | 6 A | 2497 | 148 | 19 / 44 / 50 | 450 | 31 |
+| 1 | 7 B | 2473 | 246 | 20 / 42 / 50 | 433 | 33 |
+| 1 | 8 C | 2414 | 152 | 20 / 46 / 50 | 464 | 33 |
+| 2 (re-boot, re-run) | 1 F006 | 2470 | 115 | 19 / 44 / 62 | 347 | 38 |
+| 2 | 2 A | 1858 | 81 | 25 / 70 / 200 | 581 | 206 |
+| 2 | 3 B | 2349 | 209 | 22 / 46 / 58 | 533 | 69 |
+| 2 | 4 C | 2474 | 151 | 20 / 44 / 50 | 487 | 31 |
+| 2 | 5 F006 | 2446 | 105 | 20 / 46 / 50 | 458 | 42 |
+| 2 | 6 A | 2511 | 102 | 17 / 44 / 48 | 296 | 11 |
+| 2 | 7 B | 3054 | 59 | 17 / 34 / 46 | 182 | 21 |
+| 2 | 8 C | 2755 | 110 | 17 / 40 / 54 | 319 | 40 |
+
+Reading: the first two runs of series 1 (host quiet at the start) paced near 61 FPS (3429 and 3440 frames in 60 s) for F006 and A; from run 3 on, every run including the F006 controls (runs 5) fell to about 40 FPS, and the re-run under a 71 to 100 % host load did not recover. The F006 control degrades together with the directions, so **the emulator series shows host contention, not a direction effect, and no look is shown to pass or fail the 60 FPS and p95 19 ms emulator budgets.** The budget is therefore **not demonstrated on the emulator in this session**, for any look (the T604 emulator session read 61.4 FPS for F006 on a quieter host). A repeat on a quiet host is needed. Emulator sustained (F007-B only, 10 minutes): 2,049 to 2,356 frames per minute, p95 42 to 46 ms, >= 50 ms 26 to 79 per minute (`emulator-sustained/summary.tsv`), same contention. Emulator cold load (playable, 3 starts): F006 11.57/10.20/10.17 s, A 9.91/9.92/9.87, B 10.05/10.25/9.28, C 9.64/9.44/9.50 (max 11.57 s, host loaded; first-gate 7.2 to 8.3 s). Emulator PSS 509 to 580 MB with no per-look pattern. The emulator has no GPU-time data.
+
+## 6. Each direction against the frozen budgets (R17)
+
+| Budget (frozen) | F006 control | F007-A | F007-B | F007-C | Source and label |
+|---|---|---|---|---|---|
+| Emulator FPS 60 | not demonstrated (host load) | not demonstrated | not demonstrated | not demonstrated | section 5; the phone held 60 Hz in all 8 runs |
+| Present-interval p95 19 ms | 16 ms | 16 ms | 16 ms | 16 ms | Pixel, dev build, measured |
+| Intervals >= 50 ms (zero allowed in R17) | 0 (ABAB), 1 in 10 min | 0 (ABAB), 1 in 10 min | 0 (ABAB), 1 in 10 min | 1 in ABAB (run 4), 1 in 10 min | Pixel; one hitch per several thousand frames appears in every look |
+| Steady-state allocations 0 | **not measured** | **not measured** | **not measured** | **not measured** | needs the in-app counters (section 9) |
+| World-art texture 8 MB | 3.72 MB | **15.1 MB (over)** | 2.61 MB | 1.65 MB + 0.64 MB meshes | build report, measured; GPU residency estimated |
+| Atlas page 1 MiB | 1.30 MB largest page (pre-existing) | 1.00 MiB (at the limit) | 0.34 MB | 0.28 MB | build report, measured |
+| SetPass delta <= 0.86 (F006 same-state delta) | **not measured on device** | **not measured** | **not measured** | **not measured** | PERF-4: an Editor reading would be labelled estimated; no counters on the Pixel |
+| Shader variants 490 | 367 estimated for the whole dev build, not per direction | same build | same build | same build (C adds the dev Universal renderer and toon shader) | build log, estimated (section 4.1) |
+| APK 150 MB | 48.9 MB (one APK carries all looks) | | | | measured; per-direction delta not separable |
+
+Within the measured set, no look misses a frozen budget except **A on world-art texture memory**. C costs the most GPU time (+43 % over F006) and shows the only sustained graphics-memory growth and the only large frame gap, both from single runs.
+
+## 7. What the Pixel runs are not (W007-D conformance)
+
+W007-D is "12 running machines with effects, a fixed seed, three zoom stops, one build-out stage and a fixed camera path". What was run, and where it differs:
+
+1. **Twelve machines, W005-L, not W007-D.** The same 12-machine checkpoint as T604, loaded identically for every look (the fixed seed is the committed fixture; the simulation is deterministic). Its store reads 98 to 100 % full within the first minute, and the first screenshots show part of the machines with the orange "blocked" badge, so not all twelve produce all the time. Whether the effects (smoke, spark, belt items) are active is only what the screenshots show. A strict W007-D with all machines running needs a state in which the store is emptied continuously.
+2. **Zoom stops: not driven.** At 1080 x 2410 the shell shows no zoom controls in any of the four looks (no zoom button is on screen) and a mouse-wheel event sent with `adb shell input mouse scroll` changed nothing; with one scale level there is no zoom to step. The shell's own rule hides the zoom buttons for a single-level range. I did not verify the level count with the camera model; a driver that reads `FactoryCameraController.Model.LowerBound`/`UpperBound` would settle it. The three-stop requirement is therefore **not covered** on the phone or the emulator.
+3. **Camera path: adb pans, not an in-app path.** Four 600 ms one-finger pans every 16 s (down, up, left, right). In B and C the world is larger than the screen and the screenshots show the camera panned (A and C checked); in F006 the world fits the screen and the pans do nothing visible. The input process itself costs a little CPU on the device (about four `input` launches per 16 s), the same for every look.
+4. **One build-out stage.** The checkpoint is a single stage (the one W005-L stage).
+5. **Overlay on, no in-app counters.** See section 2 and 9.
+
+## 8. Draft of budget set v2 (PERF-5; for the M4 task and the owner's approval; estimated)
+
+Draft values are proposals taken from the M2 readings and labelled **estimated**. The owner approves budget set v2 and Art Bible v2 records it (R17). Items follow the PERF-5 list.
+
+| PERF-5 item | Draft v2 value (phone = Pixel 11 Pro, release build at M5) | Basis |
+|---|---|---|
+| FPS target, p95, p99, intervals >= 33 / >= 50 ms (phone) | 60 Hz; p95 and p99 <= 17 ms present interval; >= 33 ms: at most 3 per 3,500-frame window; >= 50 ms: 0 per 60 s window and at most 1 per 10 min | All 8 ABAB runs 16 ms, <= 1 interval >= 33 ms; sustained: 0 to 6 per 10 min |
+| FPS and p95/p99 (emulator) | keep 60 FPS, p95 19 ms, measured on a quiet host only, informational | Section 5: contention made it unusable; require a recorded host load below 30 % before the run |
+| Allocations per frame | 0 | unchanged; needs the in-app counters (not measured at M2) |
+| GPU world-art memory per format, phone PSS delta | <= 8 MB (frozen) for the chosen direction, reported per format (ASTC 6x6, RGBA32), mips included; phone PSS delta <= +20 MB over the F006 control | A 15.1 MB would fail; B 2.6 and C 1.7 + 0.6 MB pass. PSS spread between runs reached 16 MB, so a PSS delta needs repeated runs (>= 3 per look) |
+| Page rule (size, format, mips) | <= 1 MiB per page, ASTC 6x6 for B and C, mips off for atlas pages | R13; A's RGBA32 pages sit exactly at 1 MiB |
+| APK delta | <= +10 MB over the F006 release APK, measured per direction build | One shared dev APK here; no per-direction number |
+| Variants and SetPass | variants <= 490 per graphics API (release baseline 356); SetPass: on-device count per W007-D, budget set after the first device reading | Not measured on device |
+| GPU ms and overdraw ratio | GPU mean <= 3.5 ms and p99 <= 6 ms per frame at W007-D on the Pixel; overdraw ratio per direction at W007-D (proxy until a device source exists) | C p99 5.6 ms; overdraw not obtained (section 9) |
+| Cold load time to the first frame | <= 5 s on the Pixel (maximum of 3 starts), <= 12 s on the emulator | Pixel max 4.40 s; emulator max 11.57 s under load |
+| 10-minute drift and thermal status | frame-time p95 and p99 unchanged between minute 1 and minute 10; thermal status 0; no window with more than 5 % missing frames; Graphics PSS drift <= 3 MB | C showed +8.8 MB and one gap window |
+| Maximum resident sprite memory while zooming | measure with the zoom steps of W007-D | Not measured: zoom not drivable at M2 (section 7) |
+
+## 9. Not obtained, and why (and what unblocks it)
+
+| Item | Status | Reason |
+|---|---|---|
+| Windows control (per look, ABAB, W007-D) | **not done** | Needs a Windows development player build and Unity batch runs. |
+| On-device draw and pass counts (PERF-4) | **not done** | Needs an in-app counter (`ProfilerRecorder` for SetPass, draw calls, batches in a development player) and therefore a rebuild; the Pixel's Perfetto has no GPU counter source (T604 section 3.3). |
+| Overdraw capture per direction (PERF-1) | **not done** | The device has no counter source (T604); the Windows/Editor replacement-material proxy of T604 needs Unity Play Mode and a look-capable driver. |
+| Release-config spot check for B | **not done** | Needs a non-development, DevTools-enabled build (a new `PlatformBuildCommands` entry) and a Unity build. |
+| Exact W007-D driver (zoom stops, in-app camera path, overlay off, per-second counters, steady-state allocations) | **not done**; a dev-only driver was designed but not written, because it cannot be compiled or tested here | `w/828` has no `Library/`. A fresh import is about 13 GB and 18 GB were free (a build needs about 5 GB more). The standing practice (AGENTS.md, workstation pitfalls) is to move a warm `Library/` from a finished worktree, here `w/893` (T652, merged) or `w/830` (T634, merged); the runtime refused that move as touching another worktree, so I stopped. |
+
+To unblock: the parent moves one warm Library into `w/828/Library` (for example `mv w/893/Library w/828/Library`, then deletes `Library/Bee` DAG files per the pitfalls) or tells me another route. The follow-up then adds, under `Assets/IdleFactory/DevTools/` (compiled only with `IDLEFACTORY_DEV`): a `W007D` driver started by an options file (as the C1 spike does) that hides the overlay, steps zoom through `FactoryCameraController.ZoomFromVisibleControl`, pans along the fixed path with `PanByScreenDelta`, and logs per-second `ProfilerRecorder` counters (SetPass, draw calls, batches, `GC Allocated In Frame`) and frame-interval statistics to the log; Edit Mode tests for its pure path and statistics code; the Windows player run; the overdraw proxy; and a non-development GLES3 DevTools build entry for the B spot check.
+
+## 10. Risks and open items
+
+- One device, one session, one run pair per look; dev build; ANGLE over Vulkan on the Pixel (the timings include ANGLE's translation).
+- The GPU figure is driver busy time per wall-clock bin, not per pass; it ranks the looks (C > B > A > F006) but gives no pass breakdown.
+- C: the one sustained frame-gap window and the +8.8 MB Graphics growth in a single sustained run need a repeat before they are read as a pattern.
+- The emulator is unusable for ranking in this session (host load); schedule a quiet-host repeat.
+- Not charging and battery 38 to 22 %: thermal comparison with T604's AC series is not valid.
+- Lost state lines for ABAB runs 2 to 8 (section 2).
+- Phone was left with its original settings restored; the dev APK is still installed (the T604 and T633 APK was the same package).
+- Leases `unity,emulator,gpu` (owner `issue-828`) are still held by this assignment's parent; I released nothing.
+
+## 11. Files
+
+- `performance-m2/pixel-abab/`, `pixel-sustained/`, `pixel-cold/`: per-run timestats, meminfo, GPU JSON, protocol, summaries.
+- `performance-m2/emulator-abab1/`, `emulator-abab2/` (with `host-load.txt`), `emulator-sustained/`, `emulator-cold/`.
+- `performance-m2/pixel-abab-run01-F006.png`, `pixel-abab-run06-F007-A.png`: screenshots at the end of two sample windows.
+- Tools: `scripts/f007-t632/` (`w007d-run.ps1`, `w007d-drive.sh`, `make-w005l-set.ps1`, `summarize-run.py`).
