@@ -39,6 +39,13 @@ that assembly only (-assemblyNames), and removes both files afterwards, also whe
 FAILS when it discovers no test: the assembly silently disappearing from the runner (a missing define, a renamed assembly) is never a pass.
 -DevTools cannot be combined with -Suite, -TestFile, -StandaloneWindowsPlayer or -ArtPipelineOnly; -Category narrows it as usual.
 
+.PARAMETER LookProfile
+Optional. F006, F007-A, F007-B or F007-C (Feature 007, T652, UX-8 per profile): runs the Play Mode tests (the whole suite or one -TestFile) under that look profile. The test assembly's assembly-wide
+action (Assets/IdleFactory/Tests/PlayMode/F007/LookProfileUnderTest.cs) reads the IDLEFACTORY_TEST_LOOK_PROFILE environment variable that this switch sets for the Unity process, resolves the profile through the
+real LookProfileResolver from the project's profile assets, makes its lattice pitch the active one and installs the source as the bootstrap's default look source. The run FAILS when the requested profile is
+not active: a test that cannot apply it fails, and after the run the Unity log must carry the fixture's LOOK_PROFILE_UNDER_TEST active=<id> line, otherwise this script fails (a silent fall back to F006 is never
+a pass). Needs PlayMode (or -TestFile of a PlayMode class); not combinable with -Suite EditMode, -StandaloneWindowsPlayer, -DevTools or -ArtPipelineOnly. The switch writes no file and changes no project setting.
+
 .PARAMETER CheckTestIds
 Optional. Before Unity starts, runs tools/test-ids/compare_test_ids.py (Feature 007, T638): it lists the C# [Test],
 [TestCase] and [UnityTest] ids under Assets/IdleFactory/Tests/ at HEAD, compares them with origin/main, and fails unless
@@ -58,6 +65,9 @@ param(
     [switch]$DevTools,
 
     [switch]$CheckTestIds,
+
+    [ValidateSet("F006", "F007-A", "F007-B", "F007-C")]
+    [string]$LookProfile,
 
     [string]$TestFile,
 
@@ -329,7 +339,8 @@ function Invoke-UnitySuite {
         [Parameter(Mandatory = $true)]
         [string]$RunDirectory,
         [string]$CategoryFilter,
-        [string[]]$AssemblyNames = @()
+        [string[]]$AssemblyNames = @(),
+        [string]$ExpectedLookProfile
     )
 
     $resultPath = Join-Path $RunDirectory "$Name-results.xml"
@@ -441,6 +452,15 @@ function Invoke-UnitySuite {
     )
     $fatalMatches = @($fatalPatterns | Where-Object { $relevantLogText -match $_ })
 
+    if ($ExpectedLookProfile) {
+        # T652: the fixture logs the active profile once per editor session. Without the line the requested look was never applied, which is a failure, never a pass on F006.
+        $lookMarker = "LOOK_PROFILE_UNDER_TEST active=" + [regex]::Escape($ExpectedLookProfile) + "(\s|$)"
+        if ($logText -notmatch ("(?m)" + $lookMarker)) {
+            throw "$Name ran without the requested look profile '$ExpectedLookProfile' being active: the log has no 'LOOK_PROFILE_UNDER_TEST active=$ExpectedLookProfile' line. Log: $logPath"
+        }
+        Write-Host "LOOK_PROFILE_UNDER_TEST confirmed active=$ExpectedLookProfile"
+    }
+
     if ($Focus) {
         $unexpectedClasses = @($testCases | ForEach-Object { [string]$_.classname } |
                 Where-Object { $_ -and $_ -notin $Focus.Classes } |
@@ -484,6 +504,11 @@ if ($PSBoundParameters.ContainsKey("Category")) {
 if ($DevTools) {
     if ($Suite -or $TestFile -or $StandaloneWindowsPlayer -or $ArtPipelineOnly) {
         throw "-DevTools runs the DevTools test assembly on its own; do not combine it with -Suite, -TestFile, -StandaloneWindowsPlayer or -ArtPipelineOnly."
+    }
+}
+if ($LookProfile) {
+    if ($StandaloneWindowsPlayer -or $DevTools -or $ArtPipelineOnly -or $Suite -eq "EditMode") {
+        throw "-LookProfile runs the Play Mode tests of the test assembly: do not combine it with -StandaloneWindowsPlayer, -DevTools, -ArtPipelineOnly or -Suite EditMode."
     }
 }
 if ($StandaloneWindowsPlayer -and $Suite -eq "EditMode") {
@@ -535,7 +560,13 @@ $focus = if ($TestFile) { Resolve-FocusedTest -Path $TestFile -RequestedSuite $S
 if ($StandaloneWindowsPlayer -and $focus -and $focus.Suite -ne "PlayMode") {
     throw "Standalone Windows Player runs support PlayMode tests only: $($focus.RelativePath)"
 }
-$suites = if ($DevTools) {
+if ($LookProfile -and $focus -and $focus.Suite -ne "PlayMode") {
+    throw "-LookProfile needs a Play Mode test file: $($focus.RelativePath)"
+}
+$suites = if ($LookProfile) {
+    @("PlayMode")
+}
+elseif ($DevTools) {
     @("PlayMode")
 }
 elseif ($StandaloneWindowsPlayer) {
@@ -560,6 +591,8 @@ $removeOwnedLock = $true
 $devToolsResponsePath = Join-Path $projectRoot "Assets\csc.rsp"
 $devToolsResponseMeta = $devToolsResponsePath + ".meta"
 $devToolsResponseWritten = $false
+$lookProfileSet = $false
+$previousLookProfile = $null
 try {
     Assert-NoActiveEditor
     $lockStream = [IO.File]::Open(
@@ -578,17 +611,32 @@ try {
         [IO.File]::WriteAllText($devToolsResponsePath, "-define:IDLEFACTORY_DEV`n", (New-Object System.Text.UTF8Encoding($false)))
     }
 
+    if ($LookProfile) {
+        $previousLookProfile = $env:IDLEFACTORY_TEST_LOOK_PROFILE
+        $env:IDLEFACTORY_TEST_LOOK_PROFILE = $LookProfile
+        $lookProfileSet = $true
+        Write-Host "Look profile under test: $LookProfile"
+    }
+
     foreach ($suiteName in $suites) {
         if ($DevTools) {
             # Invoke-UnitySuite throws when the result XML holds no test case, so a run that discovers zero tests fails here (QA-4).
             Invoke-UnitySuite -Name $suiteName -Focus $focus -RunDirectory $runDirectory -CategoryFilter $Category -AssemblyNames @("IdleFactory.DevToolsTests")
         }
         else {
-            Invoke-UnitySuite -Name $suiteName -Focus $focus -RunDirectory $runDirectory -CategoryFilter $Category
+            Invoke-UnitySuite -Name $suiteName -Focus $focus -RunDirectory $runDirectory -CategoryFilter $Category -ExpectedLookProfile $LookProfile
         }
     }
 }
 finally {
+    if ($lookProfileSet) {
+        if ($null -eq $previousLookProfile) {
+            Remove-Item -LiteralPath Env:IDLEFACTORY_TEST_LOOK_PROFILE -ErrorAction SilentlyContinue
+        }
+        else {
+            $env:IDLEFACTORY_TEST_LOOK_PROFILE = $previousLookProfile
+        }
+    }
     if ($devToolsResponseWritten) {
         Remove-Item -LiteralPath $devToolsResponsePath -Force -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath $devToolsResponseMeta -Force -ErrorAction SilentlyContinue

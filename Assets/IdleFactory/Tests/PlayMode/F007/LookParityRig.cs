@@ -13,7 +13,11 @@ using IdleFactory.Unity.Persistence;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace IdleFactory.Tests.PlayMode.F007
 {
@@ -97,7 +101,22 @@ namespace IdleFactory.Tests.PlayMode.F007
             "machine.miner", "machine.smelter", "machine.miner", "machine.press", "machine.assembler", "machine.smelter",
         };
 
+        /// <summary>The F007-C profile asset (the mesh world, FR-001 parity C leg). It is the project asset itself, never copied and never destroyed by the rig.</summary>
+        public const string ProfileCPath = "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset";
+
         private readonly DeckTestRig deckRig = new DeckTestRig();
+        private readonly Func<LookProfile, Action<string>, bool> previousApplier = LookRendererHook.Applier;
+        private readonly RenderPipelineAsset previousPipeline = QualitySettings.renderPipeline;
+
+        public LookParityRig()
+        {
+            // The dev assembly registers the real renderer switch in a development build; this assembly cannot reference it, so the rig plays the same hook (as the other F007-C suites do).
+            LookRendererHook.Applier = (profile, log) =>
+            {
+                QualitySettings.renderPipeline = profile.WorldRendererAsset as RenderPipelineAsset;
+                return QualitySettings.renderPipeline != null;
+            };
+        }
 
         public List<string> Log { get; } = new List<string>();
 
@@ -137,6 +156,12 @@ namespace IdleFactory.Tests.PlayMode.F007
             deckRig.Owned.Add(prototypeA);
             deckRig.Owned.Add(prototypeB);
             var source = new ParitySource { Selected = startProfile }.Hold(prototypeA).Hold(prototypeB);
+#if UNITY_EDITOR
+            // F007-C is the real project asset: its mesh machines, sort orders and renderer go through the same LookProfileWorldViews path as the bootstrap's.
+            var prototypeC = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfileCPath);
+            Assert.That(prototypeC, Is.Not.Null, ProfileCPath);
+            source.Hold(prototypeC);
+#endif
             var resolver = new LookProfileResolver(shipped, null, source, true, Log.Add);
             Assert.That(resolver.Resolve(), Is.True, resolver.Error);
             Assert.That(resolver.Active.Id, Is.EqualTo(startProfile));
@@ -162,7 +187,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var links = Host("parity-links").AddComponent<DepotLinkView>();
             var deposit = Host("parity-deposit").AddComponent<DepositView>();
             var views = new LookProfileWorldViews(grid, deck, deckRig.Settings(), null, null, links, deposit, null, null);
-            views.Apply(resolver.ActiveCatalog);
+            ApplyWorld(views, grid, resolver);
             grid.SetLayout(layout);
             resolver.Applied += profile =>
             {
@@ -170,7 +195,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 layout = LayoutOf(profile);
                 camera = CameraOf(resolver, layout);
                 grid.SetLayout(layout);
-                views.Apply(resolver.ActiveCatalog);
+                ApplyWorld(views, grid, resolver);
             };
 
             string KeyOf(string machineId) => catalog.Machines.TryGetValue(machineId, out var machine) ? machine.PresentationKey : string.Empty;
@@ -221,6 +246,19 @@ namespace IdleFactory.Tests.PlayMode.F007
             return outcome;
         }
 
+        // The profile's world through the views: a mesh look (F007-C) through the one profile path (renderer hook, mesh world, sort orders), every other look by its catalog as before.
+        private static void ApplyWorld(LookProfileWorldViews views, SlotGridView grid, LookProfileResolver resolver)
+        {
+            if (resolver.Active.DrawsMeshes)
+            {
+                views.Apply(resolver.Active, resolver.ActiveCatalog);
+                grid.SetProjectedPixelsPerCell(DeckTestRig.D);
+                return;
+            }
+
+            views.Apply(resolver.ActiveCatalog);
+        }
+
         private GameObject Host(string name)
         {
             var host = new GameObject(name);
@@ -228,7 +266,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             return host;
         }
 
-        public void Dispose() => deckRig.Dispose();
+        public void Dispose()
+        {
+            deckRig.Dispose();
+            LookRendererHook.Applier = previousApplier;
+            QualitySettings.renderPipeline = previousPipeline;
+            SpriteMaterialPolicy.Explicit = null;
+        }
 
         private static void Script(int tick, RunSession session, RunCommands commands, ParityOutcome outcome, StringBuilder trace)
         {
