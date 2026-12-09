@@ -1,0 +1,11 @@
+run	frames	dropped	p50	p95	p99	ge33	ge50	gpu_mean_ms	gpu_p95_ms	gpu_p99_ms	gpu_busy_pct	pss_kb	graphics_kb	native_kb	gl_mtrack_kb	egl_mtrack_kb
+sustained-F007-C-min01	3498	0	16	16	16	0	0									
+sustained-F007-C-min02	1617	0	16	16	16	0	0									
+sustained-F007-C-min03	3446	4	16	16	16	4	0									
+sustained-F007-C-min04	3492	1	16	16	16	3	0									
+sustained-F007-C-min05	209	0	16	16	16	0	0									
+sustained-F007-C-min06	3446	0	16	16	16	2	0									
+sustained-F007-C-min07	3503	0	16	16	16	0	0									
+sustained-F007-C-min08	204	0	16	16	16	0	0									
+sustained-F007-C-min09	3445	1	16	16	16	2	0									
+sustained-F007-C-min10	3500	0	16	16	16	0	0									
