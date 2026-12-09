@@ -201,7 +201,8 @@ try {
         Save-PhoneSettings "phone-settings-original-$Phase.txt"
         foreach ($entry in $phoneSettings) { $originalSettings["$($entry[0]).$($entry[1])"] = Get-PhoneSetting $entry[0] $entry[1] }
         foreach ($entry in $phoneSettings) { if ($null -ne $entry[2]) { Adb shell settings put $entry[0] $entry[1] $entry[2] | Out-Null } }
-        # 30 min screen-off timeout would be nice; instead the loop wakes the screen (Wake) and swipes keep it on.
+        # The in-app driver sends no input, so the screen would time out in the long runs (observed 2026-12-09: 30 to 56 s app pauses in the sustained series). Stay awake while on AC power.
+        if ($InApp) { Adb shell svc power stayon true | Out-Null }
     }
     $uid = ''
     $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
@@ -299,5 +300,6 @@ try {
     Log 'setup' "done; decode traces: python -I scripts/f007-t604/pftrace-gpu.py <run>.pftrace --uid $uid"
 }
 finally {
+    if ($isPhone -and $InApp) { Adb shell svc power stayon false | Out-Null }
     if ($isPhone -and $originalSettings.Count -gt 0) { Restore-PhoneSettings }
 }
