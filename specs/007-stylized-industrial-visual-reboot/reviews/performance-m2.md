@@ -103,7 +103,7 @@ Driver: `DevTools/W007DDriver.cs` (commit 198dde87 and a36da92f; options file `f
 | Graphics PSS MB | 137.7; 138.8 | 138.8; 138.8 | 137.8; 147.6 | 139.0; 138.9 |
 | GC allocation per frame (bytes / allocations) | 5.0 KB / 79; 5.0 KB / 79 | 5.2 KB / 81; 5.0 KB / 79 | 5.1 KB / 79; 5.1 KB / 79 | 5.4 KB / 87; 5.3 KB / 85 |
 
-Reading: all four looks hold the 60 Hz present interval with no interval at or above 50 ms (the 60 FPS and p95 budgets of the phone are met by every look at W007-D; the emulator budget is separate, section 5). The direction cost ranks C > A > B > F006 on GPU busy time by 0.6 to 0.8 ms (C +0.8 ms, A +0.6 ms over F006; B 0.4 to 0.95 ms, with the second run higher), small against the 16.7 ms frame. C draws about 13 times F006's triangles (10,780 against 830) with the fewest SetPass calls (16 against 39); A and B add SetPass calls over F006 (+7 and +3 to +4). The frozen SetPass budget (<= 0.86 of the F006 delta reading) cannot be evaluated from this absolute count; the draft v2 proposes an absolute figure (section 8). Round 2 of B reads 17 MB more PSS (472.9 against 455.9) with 10 MB more Graphics; one pair, not a pattern.
+Reading: all four looks hold the 60 Hz present interval with no interval at or above 50 ms (the 60 FPS and p95 budgets of the phone are met by every look at W007-D; the emulator budget is separate, sections 5 and 5A). On GPU busy time the directions cost 0.4 to 1.0 ms over F006 (C +0.8, A +0.6, B +0.4 in round 1 and +0.95 in round 2; the B pair is noisy, so no order among the three is claimed), small against the 16.7 ms frame. C draws about 13 times F006's triangles (10,780 against 830) with the fewest SetPass calls (16 against 39); A and B add SetPass calls over F006 (+7 and +3 to +4). The frozen SetPass budget (<= 0.86 of the F006 delta reading) cannot be evaluated from this absolute count; the draft v2 proposes an absolute figure (section 8). Round 2 of B reads 17 MB more PSS (472.9 against 455.9) with 10 MB more Graphics; one pair, not a pattern.
 
 **Allocation.** Every frame of every run allocated about 5 KB in about 80 to 87 allocations (3607 of 3607 frames). The same values (5.4 KB, 82 allocations per frame) appear with the driver's camera movement off (`cam=0`) and with its frame-timing capture off (`gpu=0`) on a 20 s test window, so neither explains it; the driver's remaining per-frame code is not fully excluded, so this is a dev build, measured, **unattributed** reading that exceeds the frozen 0-allocation budget and needs an attribution run (Unity Profiler or deep profile in the editor) before it is read as a game finding. **Draw and batch counts:** the player does not expose the Draw Calls, Batches or Render-category statistics through `ProfilerRecorder` (they read 0; only SetPass Calls and Triangles/Vertices counts work), so on-device draw counts are not obtained; the SRP Batcher is active (SRPBatcher markers exist).
 
@@ -245,37 +245,38 @@ Draft values are proposals taken from the M2 readings and labelled **estimated**
 |---|---|---|
 | FPS target, p95, p99, intervals >= 33 / >= 50 ms (phone) | 60 Hz; p95 and p99 <= 17 ms present interval; >= 33 ms: at most 3 per 3,500-frame window; >= 50 ms: 0 per 60 s window and at most 1 per 10 min | All 8 ABAB runs 16 ms, <= 1 interval >= 33 ms; sustained: 0 to 6 per 10 min |
 | FPS and p95/p99 (emulator) | keep 60 FPS, p95 19 ms, measured on a quiet host only, informational | Section 5: contention made it unusable; require a recorded host load below 30 % before the run |
-| Allocations per frame | 0 | unchanged; needs the in-app counters (not measured at M2) |
+| Allocations per frame | 0 (frozen), gated only after attribution; interim: no direction above the F006 control by more than 10 % in bytes per frame | In-app reading 5.0 to 5.4 KB / 79 to 87 allocations per frame in every look including the F006 control (3A.2, 5B); source unattributed (needs an Editor deep-profile run) |
 | GPU world-art memory per format, phone PSS delta | <= 8 MB (frozen) for the chosen direction, reported per format (ASTC 6x6, RGBA32), mips included; phone PSS delta <= +20 MB over the F006 control | A 15.1 MB would fail; B 2.6 and C 1.7 + 0.6 MB pass. PSS spread between runs reached 16 MB, so a PSS delta needs repeated runs (>= 3 per look) |
 | Page rule (size, format, mips) | <= 1 MiB per page, ASTC 6x6 for B and C, mips off for atlas pages | R13; A's RGBA32 pages sit exactly at 1 MiB |
 | APK delta | <= +10 MB over the F006 release APK, measured per direction build | One shared dev APK here; no per-direction number |
-| Variants and SetPass | variants <= 490 per graphics API (release baseline 356); SetPass: on-device count per W007-D, budget set after the first device reading | Not measured on device |
-| GPU ms and overdraw ratio | GPU mean <= 3.5 ms and p99 <= 6 ms per frame at W007-D on the Pixel; overdraw ratio per direction at W007-D (proxy until a device source exists) | C p99 5.6 ms; overdraw not obtained (section 9) |
+| Variants and SetPass | variants <= 490 per graphics API (release baseline 356); SetPass at W007-D on the Pixel: mean <= 50 and max <= 90 per frame (in-app recorder, dev build; release to be re-read at M5) | Phone mean 38.8 (F006), 46.0 (A), 41.6 to 42.8 (B), 16.2 to 16.7 (C); max 48, 67, 78 to 81, 28 to 29 |
+| GPU ms and overdraw ratio | GPU busy mean <= 3.5 ms and p99 <= 6 ms per frame at W007-D on the Pixel; overdraw (Editor proxy until a device source exists), mean per screen pixel at the highest zoom stop <= 7.0 and p95 over covered pixels <= 15 | GPU busy mean 1.9 (F006), 2.6, 2.3 to 2.9, 2.8 ms; p99 4.0 to 5.8 ms. Overdraw at the top stop: 4.6 (F006), 6.7 (A), 5.3 (B), 6.6 (C); p95 9, 14, 7, 15; peak 15, 14, 8, 26 (section 3B) |
 | Cold load time to the first frame | <= 5 s on the Pixel (maximum of 3 starts), <= 12 s on the emulator | Pixel max 4.40 s; emulator max 11.57 s under load |
-| 10-minute drift and thermal status | frame-time p95 and p99 unchanged between minute 1 and minute 10; thermal status 0; no window with more than 5 % missing frames; Graphics PSS drift <= 3 MB | C showed +8.8 MB and one gap window |
-| Maximum resident sprite memory while zooming | measure with the zoom steps of W007-D | Not measured: zoom not drivable at M2 (section 7) |
+| 10-minute drift and thermal status | frame-time p95 and p99 unchanged between minute 1 and minute 10; thermal status 0; no window with more than 5 % missing frames; Graphics PSS drift <= 3 MB; the run holds the screen on | Pending the repeat (the in-app set is invalid, 3A.4); the earlier adb-driven set showed C +8.8 MB and one gap window |
+| Maximum resident sprite memory while zooming | `Texture.currentTextureMemory` over the three zoom stops of W007-D, per look | The driver logs 24.5 MB in every look and window (it did not change with zoom or look; the per-direction world-art figure stays the build-report number of 4.2), so this runtime counter does not discriminate; use the build report plus a Memory Profiler snapshot at M4 |
 
 ## 9. Not obtained, and why (and what unblocks it)
 
 | Item | Status | Reason |
 |---|---|---|
-| Windows control (per look, ABAB, W007-D) | **not done** | Needs a Windows development player build and Unity batch runs. |
-| On-device draw and pass counts (PERF-4) | **not done** | Needs an in-app counter (`ProfilerRecorder` for SetPass, draw calls, batches in a development player) and therefore a rebuild; the Pixel's Perfetto has no GPU counter source (T604 section 3.3). |
-| Overdraw capture per direction (PERF-1) | **not done** | The device has no counter source (T604); the Windows/Editor replacement-material proxy of T604 needs Unity Play Mode and a look-capable driver. |
-| Release-config spot check for B | **not done** | Needs a non-development, DevTools-enabled build (a new `PlatformBuildCommands` entry) and a Unity build. |
-| Exact W007-D driver (zoom stops, in-app camera path, overlay off, per-second counters, steady-state allocations) | **not done**; a dev-only driver was designed but not written, because it cannot be compiled or tested here | `w/828` has no `Library/`. A fresh import is about 13 GB and 18 GB were free (a build needs about 5 GB more). The standing practice (AGENTS.md, workstation pitfalls) is to move a warm `Library/` from a finished worktree, here `w/893` (T652, merged) or `w/830` (T634, merged); the runtime refused that move as touching another worktree, so I stopped. |
-
-To unblock: the parent moves one warm Library into `w/828/Library` (for example `mv w/893/Library w/828/Library`, then deletes `Library/Bee` DAG files per the pitfalls) or tells me another route. The follow-up then adds, under `Assets/IdleFactory/DevTools/` (compiled only with `IDLEFACTORY_DEV`): a `W007D` driver started by an options file (as the C1 spike does) that hides the overlay, steps zoom through `FactoryCameraController.ZoomFromVisibleControl`, pans along the fixed path with `PanByScreenDelta`, and logs per-second `ProfilerRecorder` counters (SetPass, draw calls, batches, `GC Allocated In Frame`) and frame-interval statistics to the log; Edit Mode tests for its pure path and statistics code; the Windows player run; the overdraw proxy; and a non-development GLES3 DevTools build entry for the B spot check.
+| In-app 10-minute runs, drift, thermal and the C minute-8 question | **invalid, repeat pending** | The screen timed out in the in-app runs (3A.4). The runner is fixed (`stayon`); needs the phone back (the port changed). F006, A, B, C and C a second time, about 1 hour of device time. |
+| Release-config spot check for B | **not done** | Needs the Android release build with DevTools (`BuildAndroidArm64ReleaseGles3DevTools`, committed, not yet built) and the phone. Build only once the phone is back (about 940 MB output). Release player counters read -1 (no profiler), so it yields frame pacing, GPU busy time and PSS only. |
+| On-device draw and batch counts (PERF-4) | **partly obtained** | SetPass and triangles/vertices come from the in-app recorder; the player does not expose Draw Calls or Batches (3A.2). The Pixel's Perfetto has no GPU counter source (T604 section 3.3). |
+| Overdraw capture per direction (PERF-1) | **obtained as an Editor proxy** (3B) | No device source. |
+| Windows control | **done** (5B) | |
+| Emulator | **done, budget not met by any look including the control** (5A) | |
+| Steady-state allocation source | **not attributed** | Needs an Editor deep-profile run or a Unity Profiler capture of the dev player; the per-frame values are in 3A.2 and 5B. |
+| Per-direction APK delta, per-direction shader variants | **not obtained** | One APK carries all looks (section 4). |
 
 ## 10. Risks and open items
 
-- One device, one session, one run pair per look; dev build; ANGLE over Vulkan on the Pixel (the timings include ANGLE's translation).
-- The GPU figure is driver busy time per wall-clock bin, not per pass; it ranks the looks (C > B > A > F006) but gives no pass breakdown.
-- C: the one sustained frame-gap window and the +8.8 MB Graphics growth in a single sustained run need a repeat before they are read as a pattern.
-- The emulator is unusable for ranking in this session (host load); schedule a quiet-host repeat.
-- Not charging and battery 38 to 22 %: thermal comparison with T604's AC series is not valid.
-- Lost state lines for ABAB runs 2 to 8 (section 2).
-- Phone was left with its original settings restored; the dev APK is still installed (the T604 and T633 APK was the same package).
+- One device, one session, two runs per look in the ABAB series; dev build; ANGLE over Vulkan on the Pixel (the timings include ANGLE's translation).
+- The GPU figure is driver busy time per wall-clock bin, not per pass; it ranks the looks (C, A, B above F006) but gives no pass breakdown. The FrameTimingManager GPU time (4.3 to 5.3 ms) uses another method and is higher; both are dev build.
+- The machine mix during the 60 s windows is not controlled (6 to 12 of 12 machines running), so SetPass and triangle differences mix direction and state.
+- The in-app sustained set is invalid; the earlier adb-driven set still stands for what it measured, but its C minute-8 gap is probably the same screen-timeout effect (it ran with the swipe loop, which should have held the screen; unconfirmed). Do not use either set as a drift verdict until the repeat.
+- The 5 KB per frame allocation is above the frozen budget in every look; it is not attributed.
+- The emulator cannot hold 60 FPS with this workload even for F006 (host median 24 %, max 68 %).
+- Phone: the Pixel was last connected on 2026-12-09 evening; the later port is unknown. The dev APK `F007-m2b-dev-gles3.apk` (sha256 bfac7b0a...1552) is installed on it; the original settings were restored.
 - Leases `unity,emulator,gpu` (owner `issue-828`) are still held by this assignment's parent; I released nothing.
 
 ## 11. Files
@@ -284,3 +285,6 @@ To unblock: the parent moves one warm Library into `w/828/Library` (for example 
 - `performance-m2/emulator-abab1/`, `emulator-abab2/` (with `host-load.txt`), `emulator-sustained/`, `emulator-cold/`.
 - `performance-m2/pixel-abab-run01-F006.png`, `pixel-abab-run06-F007-A.png`: screenshots at the end of two sample windows.
 - Tools: `scripts/f007-t632/` (`w007d-run.ps1`, `w007d-drive.sh`, `make-w005l-set.ps1`, `summarize-run.py`).
+- `performance-m2/pixel-w007d/abab/`, `cold/`: the in-app series (per-run driver result lines, timestats, meminfo, protocol, `summary.tsv`); `sustained-INVALID/` and `sustained-c2-INVALID/` kept for the record only.
+- `performance-m2/emulator-w007d/` (with `host-load.txt`), `windows-control/`, `overdraw/` (12 JSON files and 12 false-colour images).
+- Code: `Assets/IdleFactory/DevTools/W007DPlan.cs`, `W007DDriver.cs`; `Tests/DevTools/W007DPlanTests.cs`, `T632OverdrawProxyTests.cs`, `T632OverdrawCount.shader`; `Tests/PlayMode/T632InternalsVisible.cs`; `scripts/f007-t632/w007d-run.ps1` (phone and emulator), `w007d-win.ps1` (Windows control).
