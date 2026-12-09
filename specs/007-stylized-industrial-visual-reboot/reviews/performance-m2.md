@@ -111,6 +111,27 @@ Reading: all four looks hold the 60 Hz present interval with no interval at or a
 
 **3A.4 Ten-minute runs with the driver: INVALID, repeat pending.** The in-app runs sent no input, so the screen timed out and the app was paused for 30 to 56 s in alternating minutes (driver max intervals 32 to 57 s; 1,600 to 1,660 frames in minute 2; SurfaceFlinger shows the same deficits, 150 to 2,800 frames in minutes 5, 7, 8, 9). The runs of A, B and the repeat of C also ended with seven driver windows instead of ten. The minutes that were not interrupted read p95 16.65 to 16.70 ms and p99 16.66 to 17.2 ms, but no drift, thermal or gap conclusion is drawn from this set; the data are kept as `pixel-w007d/sustained-INVALID/` and `sustained-c2-INVALID/`. The runner now holds the screen on during in-app runs (`svc power stayon true`, restored at the end; commit after a36da92f). The most likely explanation of the C minute-8 frame loss in section 3.3 is the same effect (no input in a screen-timeout window) but that is not confirmed until the repeat. **Repeat once the phone is reachable: sustained 10 minutes per look (F006, A, B, C) and C a second time.**
 
+## 3B. Overdraw per direction (PERF-1; Editor proxy, **estimated**, not a device measurement)
+
+Method of T604 (`baseline-device.md` 3.3): Unity 6000.6.0f1 Editor Play Mode on the Windows host (D3D12), the packaged scene with the W005-L checkpoint at 1080 x 2410, the shell at the touch profile (420 dpi), reduced motion on, time stopped. Each world renderer is drawn once with an additive-count replacement material into a float target; the value per pixel is the number of rasterised fragments (alpha is not tested, so transparent texels inside a mesh count; world camera only; no UI Toolkit overlay, no HUD, no 2D light or post pass). The look is applied through the shipped switch path (held profile assets, the resolver's key check, the bootstrap handler). Captured at the lowest, middle and highest zoom stop of each look (the stops of section 3A.1). Test: `Tests/DevTools/T632OverdrawProxyTests.cs` (inert without `IDLEFACTORY_T632_OUT`; the shader is `T632OverdrawCount.shader`; the DevTools assembly now sees the PlayMode fixtures through `T632InternalsVisible.cs`). The F006 lowest stop reproduces the T604 baseline exactly (mean 1.6527 per screen pixel, 4,301,550 fragments), so the method is unchanged. Data and false-colour images: `performance-m2/overdraw/`.
+
+| Look, zoom level (stop) | Renderers | Mean overdraw, whole screen | Mean over covered pixels | p95 over covered | Max | Covered pixels of 2,602,800 |
+|---|---|---|---|---|---|---|
+| F006, 3 (fit) | 65 | 1.65 | 3.68 | 9 | 15 | 1,170,306 |
+| F006, 4 | 65 | 2.69 | 4.29 | 9 | 15 | 1,632,960 |
+| F006, 6 | 65 | 4.61 | 5.03 | 9 | 15 | 2,384,640 |
+| A, 2 (fit) | 99 | 3.01 | 3.01 | 8 | 14 | 2,602,800 (all) |
+| A, 4 | 99 | 5.23 | 5.23 | 10 | 14 | all |
+| A, 6 | 99 | 6.71 | 6.71 | 14 | 14 | all |
+| B, 1 (fit) | 125 | 2.95 | 2.95 | 6 | 8 | all |
+| B, 3 | 125 | 4.59 | 4.59 | 7 | 8 | all |
+| B, 6 | 125 | 5.33 | 5.33 | 7 | 8 | all |
+| C, 1 (fit) | 133 (37 mesh) | 2.67 | 2.67 | 9 | 26 | all |
+| C, 3 | 133 | 4.67 | 4.67 | 12 | 26 | all |
+| C, 6 | 133 | 6.59 | 6.59 | 15 | 26 | all |
+
+Reading: at the fit stop A, B and C overdraw 1.6 to 1.8 times F006 over the screen (2.7 to 3.0 against 1.65), because every directional world covers the whole screen (ground and backdrop) while the F006 world leaves 55 % of the screen uncovered; per covered pixel the fit-stop values are lower than F006's 3.68 (3.0, 2.9, 2.7). At the highest stop the order is A (6.7) ≈ C (6.6) > B (5.3) > F006 (4.6). The peak is sharpest in C (up to 26 layers in places; p95 15 at the top stop), where the mesh machines stack on the lit floor; B has the lowest peak (8). With the GPU busy at 12 to 17 % on the Pixel (section 3A.2) none of these values is a measured bottleneck, but C's 26-layer hot spots and A's p95 of 14 at the top stop are the places to watch on a thermally limited device. Proxy limits as above; the device value is expected to differ with texture alpha and with the GPU's early-out.
+
 ## 4. Build-time measurements (same APK; dev build, measured from `test-results/android/f007-m2/build.log`)
 
 ### 4.1 APK, variants
@@ -175,21 +196,36 @@ Same APK as section 3A (GLES3, host GPU), AVD `IdleFactory_Test_API_36` cold boo
 
 Reading: the emulator paces about 45 to 50 FPS (2,700 to 2,980 frames in 60 s) with p95 33 to 44 ms in every run, **including the two F006 controls**, so the 60 FPS and p95 19 ms emulator budgets are **not met by any look, and the F006 control does not meet them either**; the look order shows no consistent direction effect (B 2,978 then 2,767 frames; C 2,737 then 2,699; A 2,817 then 2,799; F006 2,767 then 2,843, within run-to-run spread). With the host median at 24 % this is not the heavy contention of the first session, but it is not shown to be free of host effects either; the T604 emulator session read 61.4 FPS for F006 with an easier workload (adb pans, overlay on) on a quieter host. Conclusion: **the emulator budget is not demonstrated for any look; the emulator is device-limited for this workload and cannot rank the looks**; the Pixel (section 3A) carries the frame-rate verdict. Emulator PSS 507 to 598 MB (no per-look pattern); the emulator has no GPU-time source. Cold load (playable frame): F006 7.78 to 8.85 s, A 7.66 to 7.76 s, B 7.64 to 7.65 s, C 7.67 to 7.80 s (first gate 6.0 to 6.6 s; ResumeAndReconcile 786 to 952 ms; `am start -W` 951 to 1,190 ms); the draft 12 s emulator cold-load budget holds. The 10-minute emulator run was not repeated (the 60 s series already shows the device limit).
 
+## 5B. Windows control (dev build, measured; control only, not a phone budget)
+
+Windows Mono development player with the DevTools define (`BuildWindows64DevelopmentDevTools`, 204 MB, built from this worktree at the driver commit), in-app W007-D driver (30 s warm-up, 60 s window, `quit=1`), windowed 540 x 1200, host GPU NVIDIA GeForce RTX 5070 Ti (D3D12; the host also has an AMD iGPU), display at 60 Hz (present interval 16.67 ms), ABAB x 2, 30 s between runs, host CPU 6 to 14 % at the starts. The dev save folder `IdleFactory-Dev` under LocalLow was renamed aside for the run and restored afterwards (`windows-control/win-protocol.txt`). Data: `performance-m2/windows-control/`. FrameTimingManager GPU time reads 0.04 to 0.06 ms mean on this host (not informative; the GPU is nearly idle).
+
+| Metric | F006 | A | B | C |
+|---|---|---|---|---|
+| Frames in 60 s (round 1 / round 2) | 3,596 / 3,597 | 3,598 / 3,597 | 3,597 / 3,596 | 3,595 / 3,597 |
+| p95 / p99 / max (ms), round 1 | 16.67 / 16.81 / 38.2 | 16.67 / 16.77 / 25.0 | 16.67 / 16.80 / 28.8 | 16.67 / 16.80 / 28.4 |
+| Intervals >= 33 / >= 50 ms (both rounds) | 1 / 0 ; 0 / 0 | 0 / 0 ; 0 / 0 | 0 / 0 ; 1 / 0 | 0 / 0 ; 0 / 0 |
+| SetPass mean / max (in-app recorder) | 34.5 / 47 (both) | 38.4 / 68; 38.3 / 67 | 27.6 / 62; 27.4 / 62 | 12.7 / 19; 12.6 / 19 |
+| Triangles per frame, mean | 896; 901 | 1,415; 1,414 | 1,718; 1,713 | 7,202; 7,170 |
+| GC allocation per frame | about 5.1 KB (18.1 to 18.3 MB per window) | about 5.1 KB | about 5.1 KB | about 5.3 to 5.4 KB |
+
+Reading: every look holds the 60 Hz present interval on the host with no interval at or above 50 ms and at most one at or above 33 ms, so the Windows control shows no direction slower than F006 and no stutter. SetPass ranks like the phone (C lowest with 12.7, F006 34.5, A 38.4; B reads 27.6 on Windows against 41.6 on the phone, so the SetPass count of B depends on the platform, probably through machine state, the shadow or emissive path and the D3D12 compare). Triangle counts differ from the phone (C 7,200 against 10,780) because the machine mix at the sample time differs (the windowed 540 x 1200 viewport frames the world differently from the 1080 x 2410 phone screen). The in-app allocation (about 5 KB per frame, about 80 allocations) appears on Windows as well, so it is not device-specific and not the ANGLE layer; still unattributed. Machine mix at the end of the warm-up varied (12 running in runs 4, 6 and 7, otherwise 4 running and the rest blocked), the same uncontrolled-state caveat as on the phone.
+
 ## 6. Each direction against the frozen budgets (R17)
 
 | Budget (frozen) | F006 control | F007-A | F007-B | F007-C | Source and label |
 |---|---|---|---|---|---|
-| Emulator FPS 60 | not demonstrated (host load) | not demonstrated | not demonstrated | not demonstrated | section 5; the phone held 60 Hz in all 8 runs |
+| Emulator FPS 60 | **not met: about 46 to 47 FPS, host median 24 %** | not met (about 47) | not met (about 46 to 50) | not met (about 45) | section 5A (the F006 control misses it too, so it is device-limited for this workload and not a direction effect); the phone held 60 Hz in all 16 in-app and adb runs |
 | Present-interval p95 19 ms | 16 ms | 16 ms | 16 ms | 16 ms | Pixel, dev build, measured |
 | Intervals >= 50 ms (zero allowed in R17) | 0 (ABAB), 1 in 10 min | 0 (ABAB), 1 in 10 min | 0 (ABAB), 1 in 10 min | 1 in ABAB (run 4), 1 in 10 min | Pixel; one hitch per several thousand frames appears in every look |
-| Steady-state allocations 0 | **not measured** | **not measured** | **not measured** | **not measured** | needs the in-app counters (section 9) |
+| Steady-state allocations 0 | **about 5.0 KB / 79 per frame (over; unattributed)** | 5.0 to 5.2 KB / 79 to 81 | 5.1 KB / 79 | 5.3 to 5.4 KB / 85 to 87 | section 3A.2 and 5B; present in all looks on Pixel and Windows, with the camera driver and timing capture off, so it is mostly game-side or in the dev build; needs an attribution run |
 | World-art texture 8 MB | 3.72 MB | **15.1 MB (over)** | 2.61 MB | 1.65 MB + 0.64 MB meshes | build report, measured; GPU residency estimated |
 | Atlas page 1 MiB | 1.30 MB largest page (pre-existing) | 1.00 MiB (at the limit) | 0.34 MB | 0.28 MB | build report, measured |
-| SetPass delta <= 0.86 (F006 same-state delta) | **not measured on device** | **not measured** | **not measured** | **not measured** | PERF-4: an Editor reading would be labelled estimated; no counters on the Pixel |
+| SetPass delta <= 0.86 (F006 same-state delta) | 38.8 absolute (phone), 34.5 (Windows) | 46.0 (+19 %); Windows 38.4 | 41.6 to 42.8 (+7 to +10 %); Windows 27.6 | 16.2 to 16.7 (-58 %); Windows 12.7 | in-app recorder, dev build, measured; the frozen budget is a delta reading against the F006 same-state value, and the machine mix is uncontrolled, so these are indicative; draw and batch counts are not exposed by the player |
 | Shader variants 490 | 367 estimated for the whole dev build, not per direction | same build | same build | same build (C adds the dev Universal renderer and toon shader) | build log, estimated (section 4.1) |
 | APK 150 MB | 48.9 MB (one APK carries all looks) | | | | measured; per-direction delta not separable |
 
-Within the measured set, no look misses a frozen budget except **A on world-art texture memory**. C costs the most GPU time (+43 % over F006) and shows the only sustained graphics-memory growth and the only large frame gap, both from single runs.
+Within the measured set, no look misses a frozen budget on the Pixel except **A on world-art texture memory**; **allocations per frame exceed the frozen 0 in every look including the F006 control** (unattributed, section 3A.2). On GPU busy time (Perfetto, section 3A.2) C costs +0.8 ms, A +0.6 ms and B +0.4 to +0.95 ms over F006's 1.9 ms, all small against 16.7 ms. The earlier remark that C alone showed memory growth and a frame gap is not supported by the in-app series: the gap windows are the screen timeout (section 3A.4), and the sustained drift question is open until the repeat.
 
 ## 7. What the Pixel runs are not (W007-D conformance)
 

@@ -1,0 +1,10 @@
+{
+  "look": "F007-B", "zoomLevel": 1,
+  "resolution": "1080x2410", "screen": "1080x2410", "cameraPixelRect": "(x:0.00, y:0.00, width:1080.00, height:2410.00)",
+  "renderers": 125, "kinds": "SpriteRenderer=122,TilemapRenderer=3",
+  "totalFragments": 7673799, "coveredPixels": 2602800, "screenPixels": 2602800,
+  "meanOverdrawScreen": 2.9483, "meanOverdrawCovered": 2.9483,
+  "meanOverdrawCameraRect": 2.9483, "cameraRectPixels": 2602800, "cameraRectCovered": 2602800,
+  "max": 8, "p50Covered": 2, "p95Covered": 6, "p99Covered": 7, "nonIntegerSamples": 0,
+  "histogram": "1x=485984 2x=866656 3x=449264 4x=287187 5x=247170 6x=163292 7x=83615 8x=19632"
+}
