@@ -67,7 +67,8 @@ function Get-StateLine {
     $bright = (AdbText shell settings get system screen_brightness).Trim()
     $bmode = (AdbText shell settings get system screen_brightness_mode).Trim()
     $saver = (AdbText shell settings get global low_power).Trim()
-    $line = "epoch=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) battery=$lvl% ac=$ac usb=$usb batt_c=$bt brightness=$bright/mode$bmode saver=$saver render_hz=$rr"
+    $wake = if ((AdbText shell dumpsys power) -match 'mWakefulness=(\w+)') { $Matches[1] } else { '?' }
+    $line = "epoch=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) battery=$lvl% ac=$ac usb=$usb batt_c=$bt brightness=$bright/mode$bmode saver=$saver wake=$wake render_hz=$rr"
     if ($isPhone) {
         $t = AdbText shell dumpsys thermalservice
         $ts = if ($t -match 'Thermal Status: (\d+)') { $Matches[1] } else { '?' }
@@ -202,7 +203,7 @@ try {
         foreach ($entry in $phoneSettings) { $originalSettings["$($entry[0]).$($entry[1])"] = Get-PhoneSetting $entry[0] $entry[1] }
         foreach ($entry in $phoneSettings) { if ($null -ne $entry[2]) { Adb shell settings put $entry[0] $entry[1] $entry[2] | Out-Null } }
         # The in-app driver sends no input, so the screen would time out in the long runs (observed 2026-12-09: 30 to 56 s app pauses in the sustained series). Stay awake while on AC power.
-        if ($InApp) { Adb shell svc power stayon true | Out-Null }
+        if ($InApp) { Adb shell svc power stayon true | Out-Null; Adb shell settings put system screen_off_timeout 1800000 | Out-Null }
     }
     $uid = ''
     $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
