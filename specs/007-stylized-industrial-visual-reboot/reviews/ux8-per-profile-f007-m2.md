@@ -48,6 +48,16 @@ Note: the F007-B asset has 128 pixels per unit; the parity rig's synthetic B pro
 
 ## Release check
 
-`powershell -NoProfile -File scripts/check-release-build.ps1` without arguments fails with `-BuildPath is required unless -ProjectSettingsOnly is given` (usage, not a content finding). No release build was made in this task.
-`powershell -NoProfile -File scripts/check-release-build.ps1 -ProjectSettingsOnly` : `check-release-build: PASS, 0 findings`. `IDLEFACTORY_DEV` does not appear in `ProjectSettings/ProjectSettings.asset`.
-The new fixture and environment variable appear only in `Tests/PlayMode/F007/` (test assembly with `UNITY_INCLUDE_TESTS` define constraint, never part of a build) and in `scripts/test-unity.ps1`. The test-time dev switch is not used: the fixture builds its own `LookProfileResolver(honorSource: true)`, so no `IDLEFACTORY_DEV` define and no `Assets/csc.rsp` are needed. A full build scan (`-BuildPath`) remains for the release gate.
+Documented release route of `scripts/check-release-build.ps1` (Windows release player, Mono, non-development), run on this worktree (commit 0ba54767 plus this record). Build output and report went to the session scratchpad, outside the repository, and were deleted afterwards.
+
+1. `Unity.exe -batchmode -quit -projectPath <w/893> -buildTarget win64 -executeMethod IdleFactory.Editor.PlatformBuildCommands.BuildWindows64 -buildOutput <scratchpad>\t652-release\win64\IdleFactory.exe -logFile ...` with `F007_SHADER_LOG` (deleted before) and `F007_REPORT_OUT` set; waited on the process (`Start-Process -Wait`): exit 0. A first attempt passed a folder as `-buildOutput`, which produced a single file, not a player folder; the check reported `FINDING [error] ... OpenRead` for it. The output must be the .exe path. That attempt was discarded and rebuilt.
+2. `Unity.exe -batchmode -quit -projectPath <w/893> -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest`: exit 0. Report: `platform StandaloneWindows64`, `result Succeeded`, `development false`, `variantCount 658` (shaderCount 79).
+3. `powershell -NoProfile -File scripts/check-release-build.ps1 -BuildPath <out>\win64 -BuildReport <out>\report.json -RequireVariantCount` (the Windows player supports the variant count, so the flag is used):
+
+```
+INFO   shader variants 658 from 79 shaders (D3D11=329, D3D12=329); budget 490
+check-release-build: PASS, 0 findings
+```
+
+Exit 0, 0 findings. This covers the DevTools assembly and type names (file names and a byte scan of every Managed dll), the `boot.config` development marker, the F007 prototype assets, dev-only scenes and renderers in the report, and the per-API shader variant baseline (D3D11=329, D3D12=329 equal to the baseline). The T652 fixture lives only in the PlayMode test assembly (`UNITY_INCLUDE_TESTS`), is not in the build, and needs no `IDLEFACTORY_DEV` define: the player has no DevTools and no test fixture. The dev switch is not used by this build.
+Also: `check-release-build.ps1 -ProjectSettingsOnly` PASS, 0 findings; `IDLEFACTORY_DEV` is absent from ProjectSettings.asset. The fixture and its environment variable appear only in `Tests/PlayMode/F007/` and `scripts/test-unity.ps1`.
