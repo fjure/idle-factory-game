@@ -22,6 +22,9 @@ namespace IdleFactory.DevTools
 
         public bool HideOverlay { get; private set; } = true;
 
+        /// <summary>False (<c>cam=0</c>) leaves the camera untouched, to attribute per-frame allocation to the camera path.</summary>
+        public bool DriveCamera { get; private set; } = true;
+
         /// <summary>Parses <c>key=value</c> tokens separated by whitespace; unknown keys and malformed values keep the default.</summary>
         public static W007DOptions Parse(string text)
         {
@@ -66,6 +69,9 @@ namespace IdleFactory.DevTools
                         break;
                     case "quit":
                         options.QuitAtEnd = value == "1";
+                        break;
+                    case "cam":
+                        options.DriveCamera = value != "0";
                         break;
                     case "overlay":
                         options.HideOverlay = !string.Equals(value, "on", StringComparison.OrdinalIgnoreCase);

@@ -30,6 +30,8 @@ param(
     [int] $SustainedMinutes = 10,
     [int] $TapX = 918,
     [int] $TapY = 1866,
+    [switch] $InApp,
+    [string] $ExtraOptions = '',
     [string] $Package = 'com.DefaultCompany.idlefactorygame',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
@@ -37,7 +39,8 @@ param(
 $ErrorActionPreference = 'Continue'
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $isPhone = $DeviceClass -eq 'phone'
-$root = "/sdcard/Android/data/$Package/files/IdleFactory-Dev/IdleFactory"
+$filesRoot = "/sdcard/Android/data/$Package/files"
+$root = "$filesRoot/IdleFactory-Dev/IdleFactory"
 $ckDir = "$root/Checkpoints/v2"
 $prefDir = "$root/Preferences"
 $driveLocal = Join-Path $PSScriptRoot 'w007d-drive.sh'
@@ -96,6 +99,12 @@ function Push-State([string] $Look) {
     Adb shell mkdir -p $ckDir | Out-Null
     foreach ($n in 'run-checkpoint.data-a.json', 'run-checkpoint.manifest-a.bin') { Adb push (Join-Path $SetDir $n) "$ckDir/$n" | Out-Null }
     Adb shell mkdir -p $prefDir | Out-Null
+    if ($InApp) {
+        # The in-app W007-D driver (DevTools/W007DDriver.cs) is switched on by this options file and writes w007d-result.txt beside it.
+        $win = if ($Phase -eq 'Sustained') { 60 } else { $CaptureSeconds }
+        $wins = if ($Phase -eq 'Sustained') { $SustainedMinutes } else { 1 }
+        Adb shell "rm -f $filesRoot/w007d-result.txt; printf 'warmup=$WarmupSeconds window=$win windows=$wins $ExtraOptions' > $filesRoot/w007d.txt" | Out-Null
+    }
     if ($Look -eq 'F006') { Adb shell "rm -f $prefDir/look-profile-dev.txt" | Out-Null }
     else { Adb shell "printf '$Look' > $prefDir/look-profile-dev.txt" | Out-Null }
 }
@@ -123,6 +132,19 @@ function Start-AppWait {
     $firstLoaded = $loaded
     if ($all.Count -gt 0) { $loaded = [double]$all[$all.Count - 1].Groups[1].Value }
     [pscustomobject]@{ Pid = $procId; StartEpoch = $startEpoch; ReconcileMs = $rec; AmTotalMs = $tot; LoadedAfterS = $(if ($loaded) { [math]::Round($loaded - $startEpoch, 2) } else { $null }); FirstGateAfterS = $(if ($firstLoaded) { [math]::Round($firstLoaded - $startEpoch, 2) } else { $null }) }
+}
+function Wait-DriverWarm([string] $Name) {
+    # InApp: the driver logs "[W007D] warmup done" when its warm-up (after the settle and the Welcome back dismissal) ends; the sample window starts there.
+    for ($i = 0; $i -lt 240; $i++) {
+        $l = AdbText logcat -d -s Unity:I
+        if ($l -match '\[W007D\] warmup done') { Log $Name 'driver warm-up done'; return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    Log $Name 'driver warm-up marker NOT seen within 120 s'
+    return $false
+}
+function Pull-DriverResult([string] $Name) {
+    if ($InApp) { Adb pull "$filesRoot/w007d-result.txt" (Join-Path $OutDir "$Name-w007d-result.txt") | Out-Null }
 }
 function Start-Perfetto([string] $Name, [int] $Seconds) {
     if (-not $isPhone) { return $null }
@@ -199,9 +221,11 @@ try {
                     Log 'abab' "$name start: $(Get-StateLine)"
                     $r = Start-AppWait
                     Log 'abab' "$name launch: pid=$($r.Pid) loaded_after_s=$($r.LoadedAfterS) reconcile_ms=$($r.ReconcileMs) am_total_ms=$($r.AmTotalMs)"
+                    if ($InApp) { $drive = $null; [void](Wait-DriverWarm $name) } else {
                     Dismiss-Welcome $name
                     $drive = Start-Drive ($WarmupSeconds + $CaptureSeconds + 6)
                     Start-Sleep -Seconds ($WarmupSeconds - 7)
+                    }
                     Wake
                     Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                     $h = Start-Perfetto $name $CaptureSeconds
@@ -211,6 +235,8 @@ try {
                     $win = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
                     Stop-Perfetto $h
                     Log 'abab' "$name end: $(Get-StateLine) | timestats_window_s=$win | same_pid=$((Get-AppPid) -eq $r.Pid)"
+                    if ($InApp) { Start-Sleep -Seconds 4 }
+                    Pull-DriverResult $name
                     Save-Shot $name
                     Dump-Pss $name
                     Log 'abab' "$name unity-log: $(Get-LookLogLines)"
@@ -239,9 +265,11 @@ try {
                 Log $name "start: $(Get-StateLine)"
                 $r = Start-AppWait
                 Log $name "launch: pid=$($r.Pid) loaded_after_s=$($r.LoadedAfterS) reconcile_ms=$($r.ReconcileMs)"
+                if ($InApp) { $drive = $null; [void](Wait-DriverWarm $name) } else {
                 Dismiss-Welcome $name
                 $drive = Start-Drive ($WarmupSeconds + $SustainedMinutes * 60 + 10)
                 Start-Sleep -Seconds ($WarmupSeconds - 7)
+                }
                 Wake
                 Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                 $h = Start-Perfetto $name ($SustainedMinutes * 60)
@@ -257,6 +285,7 @@ try {
                 }
                 Stop-Perfetto $h
                 Log $name "end: same_pid=$((Get-AppPid) -eq $r.Pid)"
+                Pull-DriverResult $name
                 Save-Shot "$name-end"
                 Dump-Pss "$name-end"
                 Adb logcat -d | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-logcat.txt")

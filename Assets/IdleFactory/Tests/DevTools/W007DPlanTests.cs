@@ -16,17 +16,19 @@ namespace IdleFactory.Tests.DevTools
             Assert.AreEqual(1, options.Windows);
             Assert.IsFalse(options.QuitAtEnd);
             Assert.IsTrue(options.HideOverlay);
+            Assert.IsTrue(options.DriveCamera);
         }
 
         [Test]
         public void OptionsParseEveryKey()
         {
-            var options = W007DOptions.Parse("warmup=12.5 window=45 windows=10 quit=1 overlay=on");
+            var options = W007DOptions.Parse("warmup=12.5 window=45 windows=10 quit=1 overlay=on cam=0");
             Assert.AreEqual(12.5f, options.WarmupSeconds);
             Assert.AreEqual(45f, options.WindowSeconds);
             Assert.AreEqual(10, options.Windows);
             Assert.IsTrue(options.QuitAtEnd);
             Assert.IsFalse(options.HideOverlay);
+            Assert.IsFalse(options.DriveCamera);
         }
 
         [Test]

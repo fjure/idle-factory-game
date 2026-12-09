@@ -7,6 +7,7 @@ using IdleFactory.Run.Application;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Presentation;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -84,7 +85,20 @@ namespace IdleFactory.DevTools
             vertices = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Vertices Count", 1);
             gcBytes = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 1);
             gcCount = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocation In Frame Count", 1);
-            Emit($"[W007D] start warmup={options.WarmupSeconds.ToString(CultureInfo.InvariantCulture)} window={options.WindowSeconds.ToString(CultureInfo.InvariantCulture)} windows={options.Windows} "
+            var names = new List<ProfilerRecorderHandle>();
+            ProfilerRecorderHandle.GetAvailable(names);
+            var render = new StringBuilder();
+            foreach (var handle in names)
+            {
+                var description = ProfilerRecorderHandle.GetDescription(handle);
+                if (description.Category == ProfilerCategory.Render && (description.Name.Contains("Draw") || description.Name.Contains("Batch") || description.Name.Contains("SetPass")))
+                {
+                    render.Append(description.Name).Append("; ");
+                }
+            }
+
+            Emit("[W007D] render counters: " + render);
+            Emit($"[W007D] start cam={options.DriveCamera} warmup={options.WarmupSeconds.ToString(CultureInfo.InvariantCulture)} window={options.WindowSeconds.ToString(CultureInfo.InvariantCulture)} windows={options.Windows} "
                 + $"overlayHidden={options.HideOverlay} device={SystemInfo.deviceModel} gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} "
                 + $"screen={Screen.width}x{Screen.height} dev={Debug.isDebugBuild} counters={(setPass.Valid ? "yes" : "no")} gpuTiming={FrameTimingManager.IsFeatureEnabled()}");
         }
@@ -113,7 +127,11 @@ namespace IdleFactory.DevTools
             }
 
             var now = Time.unscaledTime;
-            DriveCamera(now - loopStart);
+            if (options.DriveCamera)
+            {
+                DriveCamera(now - loopStart);
+            }
+
 
             if (skipNextFrame)
             {
