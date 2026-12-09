@@ -185,6 +185,28 @@ namespace IdleFactory.Editor
         }
 
         /// <summary>
+        /// T632 release-config spot check: a non-development (release-configuration) GLES3 IL2CPP ARM64 player that still has the DevTools define, so the dev look switch and the
+        /// W007-D driver work. It is a measurement build only: the DevTools define puts the dev-only scenes and the DevTools assembly into it, so it is never a release candidate
+        /// (the profiler counters of the driver read -1 in it). Needs the same temporary <c>Assets/csc.rsp</c> as <see cref="BuildAndroidArm64DevelopmentGles3DevTools"/>.
+        /// </summary>
+        public static void BuildAndroidArm64ReleaseGles3DevTools()
+        {
+            string output;
+            try
+            {
+                output = ReadOutputPath();
+            }
+            catch (ArgumentException exception)
+            {
+                Debug.LogException(exception);
+                ExitOnFailure(false);
+                return;
+            }
+
+            ExitOnFailure(BuildAndroidArm64Gles3(output, BuildOptions.None, DevToolsDefines));
+        }
+
+        /// <summary>
         /// Build options of the Android development builds. An autoconnect player connects to the Unity editor on the
         /// build host by itself at startup, so with the editor open the Unity Profiler (Standalone Process) cannot
         /// reliably receive its frames (T064). Profiling builds for the standalone profiler therefore omit it.
@@ -213,8 +235,12 @@ namespace IdleFactory.Editor
             BuildAndroidArm64DevelopmentGles3(output, profilerAutoconnect, null);
 
         /// <inheritdoc cref="BuildAndroidArm64DevelopmentGles3(string)"/>
-        public static bool BuildAndroidArm64DevelopmentGles3(string output, bool profilerAutoconnect, string[] extraScriptingDefines)
+        public static bool BuildAndroidArm64DevelopmentGles3(string output, bool profilerAutoconnect, string[] extraScriptingDefines) =>
+            BuildAndroidArm64Gles3(output, AndroidDevelopmentBuildOptions(profilerAutoconnect), extraScriptingDefines);
+
+        private static bool BuildAndroidArm64Gles3(string output, BuildOptions buildOptions, string[] extraScriptingDefines)
         {
+            var profilerAutoconnect = (buildOptions & BuildOptions.ConnectWithProfiler) != 0;
             if (!AndroidGraphicsApisAreAutomatic("before the GLES3 emulator build"))
             {
                 return false;
@@ -227,7 +253,7 @@ namespace IdleFactory.Editor
             bool built;
             try
             {
-                built = Run(output, BuildTarget.Android, AndroidDevelopmentBuildOptions(profilerAutoconnect), () =>
+                built = Run(output, BuildTarget.Android, buildOptions, () =>
                 {
                     PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                     PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
