@@ -174,8 +174,12 @@ namespace IdleFactory.DevTools
                 gcCountSum += gcCount.LastValue;
             }
 
-            FrameTimingManager.CaptureFrameTimings();
-            if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0)
+            if (options.CaptureTimings)
+            {
+                FrameTimingManager.CaptureFrameTimings();
+            }
+
+            if (options.CaptureTimings && FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime > 0)
             {
                 gpuSum += timing[0].gpuFrameTime;
                 cpuSum += timing[0].cpuFrameTime;

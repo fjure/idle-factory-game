@@ -25,6 +25,9 @@ namespace IdleFactory.DevTools
         /// <summary>False (<c>cam=0</c>) leaves the camera untouched, to attribute per-frame allocation to the camera path.</summary>
         public bool DriveCamera { get; private set; } = true;
 
+        /// <summary>False (<c>gpu=0</c>) skips the frame-timing capture, to attribute per-frame allocation to the driver's own sampling.</summary>
+        public bool CaptureTimings { get; private set; } = true;
+
         /// <summary>Parses <c>key=value</c> tokens separated by whitespace; unknown keys and malformed values keep the default.</summary>
         public static W007DOptions Parse(string text)
         {
@@ -72,6 +75,9 @@ namespace IdleFactory.DevTools
                         break;
                     case "cam":
                         options.DriveCamera = value != "0";
+                        break;
+                    case "gpu":
+                        options.CaptureTimings = value != "0";
                         break;
                     case "overlay":
                         options.HideOverlay = !string.Equals(value, "on", StringComparison.OrdinalIgnoreCase);
