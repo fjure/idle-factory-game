@@ -158,6 +158,23 @@ The emulator is not authoritative (T604, TA-3). In this session it was also load
 
 Reading: the first two runs of series 1 (host quiet at the start) paced near 61 FPS (3429 and 3440 frames in 60 s) for F006 and A; from run 3 on, every run including the F006 controls (runs 5) fell to about 40 FPS, and the re-run under a 71 to 100 % host load did not recover. The F006 control degrades together with the directions, so **the emulator series shows host contention, not a direction effect, and no look is shown to pass or fail the 60 FPS and p95 19 ms emulator budgets.** The budget is therefore **not demonstrated on the emulator in this session**, for any look (the T604 emulator session read 61.4 FPS for F006 on a quieter host). A repeat on a quiet host is needed. Emulator sustained (F007-B only, 10 minutes): 2,049 to 2,356 frames per minute, p95 42 to 46 ms, >= 50 ms 26 to 79 per minute (`emulator-sustained/summary.tsv`), same contention. Emulator cold load (playable, 3 starts): F006 11.57/10.20/10.17 s, A 9.91/9.92/9.87, B 10.05/10.25/9.28, C 9.64/9.44/9.50 (max 11.57 s, host loaded; first-gate 7.2 to 8.3 s). Emulator PSS 509 to 580 MB with no per-look pattern. The emulator has no GPU-time data.
 
+## 5A. Emulator re-run with the in-app W007-D driver (dev build, measured; host load recorded)
+
+Same APK as section 3A (GLES3, host GPU), AVD `IdleFactory_Test_API_36` cold boot, 20 s between runs, ABAB x 2 (30 s warm-up, 60 s window), then cold load (3 starts per look). Host CPU sampled every 30 s during the run (`emulator-w007d/host-load.txt`, 47 samples): **min 2 %, median 24 %, max 68 %**; the foreign process QuantumEngine used 0.4 cores when checked before the run (it had loaded the host to 71 to 100 % in the first session), so the host was mostly quiet. Data: `performance-m2/emulator-w007d/`.
+
+| Run | frames in window (driver) | SurfaceFlinger p95 / p99 (ms) | intervals >= 33 / >= 50 ms (SF) | SetPass mean |
+|---|---|---|---|---|
+| 1 F006 | 2,767 | 38 / 48 | 174 / 8 | 38.7 |
+| 2 A | 2,817 | 38 / 46 | 185 / 6 | 46.5 |
+| 3 B | 2,978 | 33 / 44 | 142 / 4 | 41.9 |
+| 4 C | 2,737 | 42 / 48 | 231 / 6 | 16.6 |
+| 5 F006 | 2,843 | 40 / 46 | 206 / 4 | 38.7 |
+| 6 A | 2,799 | 38 / 46 | 197 / 4 | 46.5 |
+| 7 B | 2,767 | 42 / 46 | 209 / 4 | 41.5 |
+| 8 C | 2,699 | 44 / 48 | 266 / 8 | 16.8 |
+
+Reading: the emulator paces about 45 to 50 FPS (2,700 to 2,980 frames in 60 s) with p95 33 to 44 ms in every run, **including the two F006 controls**, so the 60 FPS and p95 19 ms emulator budgets are **not met by any look, and the F006 control does not meet them either**; the look order shows no consistent direction effect (B 2,978 then 2,767 frames; C 2,737 then 2,699; A 2,817 then 2,799; F006 2,767 then 2,843, within run-to-run spread). With the host median at 24 % this is not the heavy contention of the first session, but it is not shown to be free of host effects either; the T604 emulator session read 61.4 FPS for F006 with an easier workload (adb pans, overlay on) on a quieter host. Conclusion: **the emulator budget is not demonstrated for any look; the emulator is device-limited for this workload and cannot rank the looks**; the Pixel (section 3A) carries the frame-rate verdict. Emulator PSS 507 to 598 MB (no per-look pattern); the emulator has no GPU-time source. Cold load (playable frame): F006 7.78 to 8.85 s, A 7.66 to 7.76 s, B 7.64 to 7.65 s, C 7.67 to 7.80 s (first gate 6.0 to 6.6 s; ResumeAndReconcile 786 to 952 ms; `am start -W` 951 to 1,190 ms); the draft 12 s emulator cold-load budget holds. The 10-minute emulator run was not repeated (the 60 s series already shows the device limit).
+
 ## 6. Each direction against the frozen budgets (R17)
 
 | Budget (frozen) | F006 control | F007-A | F007-B | F007-C | Source and label |

@@ -1,0 +1,2 @@
+﻿phase=ColdLoad device=emulator serial=emulator-5554 package=com.DefaultCompany.idlefactorygame uid=10216 looks=F006,F007-A,F007-B,F007-C rounds=2
+done; decode traces: python -I scripts/f007-t604/pftrace-gpu.py <run>.pftrace --uid 10216
