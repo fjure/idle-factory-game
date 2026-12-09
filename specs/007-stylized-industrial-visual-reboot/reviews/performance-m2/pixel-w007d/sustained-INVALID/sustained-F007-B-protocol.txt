@@ -1,0 +1,24 @@
+﻿start: epoch=1796831804 battery=80% ac=true usb=false batt_c=27.3 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=29.8 skin=29 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+launch: pid=7036 loaded_after_s=4.05 reconcile_ms=177
+driver warm-up done
+t=28s epoch=1796831873 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=? MID=31 GPU=28 soc=30.5 skin=29.6 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=57s epoch=1796831902 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=? MID=31 GPU=29 soc=30.5 skin=29.7 gpu_hz=460000000 cpu0/4/6_khz=614000/394000/788000
+t=86s epoch=1796831931 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=? MID=31 GPU=29 soc=30.6 skin=29.7 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=115s epoch=1796831961 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=? MID=30 GPU=27 soc=29.9 skin=29.4 gpu_hz=460000000 cpu0/4/6_khz=394000/1171000/921000
+t=145s epoch=1796831990 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=28 MID=31 GPU=29 soc=30.3 skin=29.5 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=174s epoch=1796832019 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=30 MID=31 GPU=29 soc=30.6 skin=29.7 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=204s epoch=1796832049 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=30 soc=30.9 skin=29.9 gpu_hz=460000000 cpu0/4/6_khz=614000/394000/788000
+t=233s epoch=1796832078 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=30 MID=31 GPU=29 soc=31 skin=29.9 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=262s epoch=1796832107 battery=80% ac=true usb=false batt_c=27.7 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=30 GPU=28 soc=30.3 skin=29.7 gpu_hz=460000000 cpu0/4/6_khz=614000/1171000/921000
+t=291s epoch=1796832137 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=28 MID=30 GPU=? soc=29.8 skin=29.3 gpu_hz=460000000 cpu0/4/6_khz=394000/1171000/921000
+t=321s epoch=1796832166 battery=80% ac=true usb=false batt_c=27.5 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=30.4 skin=29.6 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=350s epoch=1796832196 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=30.6 skin=29.8 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+t=380s epoch=1796832225 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=30.6 skin=29.9 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+t=410s epoch=1796832255 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=30.8 skin=29.9 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+t=439s epoch=1796832284 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=28 MID=30 GPU=29 soc=30.4 skin=29.7 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=468s epoch=1796832313 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=28 MID=30 GPU=? soc=29.7 skin=29.3 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/921000
+t=498s epoch=1796832343 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=30 GPU=29 soc=30.4 skin=29.6 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+t=527s epoch=1796832372 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=31 GPU=29 soc=30.6 skin=29.8 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+t=556s epoch=1796832401 battery=80% ac=true usb=false batt_c=27.6 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=32 GPU=30 soc=31.2 skin=30.2 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000
+t=585s epoch=1796832430 battery=80% ac=true usb=false batt_c=27.8 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=30 MID=32 GPU=30 soc=31.4 skin=30.2 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+end: same_pid=True

@@ -1,0 +1,12 @@
+﻿F006 cold1: am_total_ms=1190 loaded_after_s=8.85 first_gate_after_s=6.57 reconcile_ms=800 | epoch=1796842911 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F006 cold2: am_total_ms=1182 loaded_after_s=8.1 first_gate_after_s=6.41 reconcile_ms=790 | epoch=1796842944 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F006 cold3: am_total_ms=1073 loaded_after_s=7.78 first_gate_after_s=6.15 reconcile_ms=802 | epoch=1796842978 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-A cold1: am_total_ms=976 loaded_after_s=7.66 first_gate_after_s=6.02 reconcile_ms=786 | epoch=1796843011 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-A cold2: am_total_ms=984 loaded_after_s=7.75 first_gate_after_s=6.06 reconcile_ms=798 | epoch=1796843044 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-A cold3: am_total_ms=1003 loaded_after_s=7.76 first_gate_after_s=6.07 reconcile_ms=791 | epoch=1796843077 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-B cold1: am_total_ms=951 loaded_after_s=7.65 first_gate_after_s=6.04 reconcile_ms=786 | epoch=1796843111 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-B cold2: am_total_ms=968 loaded_after_s=7.65 first_gate_after_s=6.01 reconcile_ms=794 | epoch=1796843144 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-B cold3: am_total_ms=1013 loaded_after_s=7.64 first_gate_after_s=6.04 reconcile_ms=793 | epoch=1796843177 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-C cold1: am_total_ms=1031 loaded_after_s=7.75 first_gate_after_s=6.12 reconcile_ms=788 | epoch=1796843211 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-C cold2: am_total_ms=969 loaded_after_s=7.8 first_gate_after_s=6.18 reconcile_ms=952 | epoch=1796843244 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+F007-C cold3: am_total_ms=993 loaded_after_s=7.67 first_gate_after_s=6.04 reconcile_ms=790 | epoch=1796843277 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
