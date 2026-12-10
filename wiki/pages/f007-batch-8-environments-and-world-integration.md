@@ -1,8 +1,8 @@
 ---
 title: F007 batch 8 site environments and world integration (A, B, C)
 type: decision
-sources: [S072]
-updated: 2026-12-03
+sources: [S072, S073]
+updated: 2026-12-11
 ---
 
 # F007 batch 8: site environments and world integration for directions A, B and C
@@ -41,3 +41,5 @@ The run camera (`RunCameraFraming.FrameContent`) frames only `layout.Bounds`, ab
 - **Final QA counts:** T619 Edit 3547, Play 3747 of 3748 (lit-floor flake), player 94; T623 3568, 3758, 103; T628 3581, 3778, 110; DevTools 127 each; art-pipeline 721, 752, 786; release check 0 findings each time. (S072)
 
 See [batch 7](./f007-batch-7-remaining-machines.md), [batch 6](./f007-batch-6-first-machines.md), [look profile and layout](./f007-batch-1-look-profile-and-layout.md), [directions and measurement plan](./f007-directions-and-measurement-plan.md).
+
+> Follow-up: batch 9 put all three looks into the real game and measured them (M2); see [batch 9 evidence](./f007-batch-9-m2-evidence.md). The run-camera framing question above is still a visible defect in the Play-Tester report (B crops the factory at 1080x2400). (S073)

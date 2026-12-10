@@ -1,8 +1,8 @@
 ---
 title: F007 directions and measurement plan
 type: decision
-sources: [S064, S068, S069, S070]
-updated: 2026-12-01
+sources: [S064, S068, S069, S070, S073]
+updated: 2026-12-11
 ---
 
 # F007 directions and measurement plan (planned)
@@ -32,3 +32,5 @@ See [plan overview](./f007-plan-overview.md), [art production pipeline](./art-pr
 Result 2026-11-29: the ASTC page-cap re-measure ran in T614; the 1 MiB cap stays because the probe could not reproduce the hang. See [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)
 
 Result 2026-12-01: batch 6 built the first machines (A, B, C) and recorded the checkpoint 1 and 3 answers; see [F007 batch 6](./f007-batch-6-first-machines.md). (S070)
+
+Result 2026-12-11: batch 9 compared the three directions in the real game (M2) and measured them on the Pixel; no look passes SC-002, no phone drift verdict exists, and the owner leans to A with an A and C mix suggested. See [evidence](./f007-batch-9-m2-evidence.md), [reviews and owner hands-on](./f007-batch-9-m2-reviews-and-owner.md), [performance](./f007-batch-9-m2-performance.md). (S073)
