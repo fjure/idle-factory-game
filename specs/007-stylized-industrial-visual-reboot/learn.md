@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-03 for batches B2 to B8
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-11 for batches B2 to B9
 **Scope**: Batches B0 to B8 (B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
-**Implementation status**: 36/50 tasks checked in tasks.md (B8: T619, T623, T628 merged; B7: T618, T622, T627, T648, T649 merged; B6: T617, T621, T625, T626, T647 merged plus owner checkpoints T639 and T643, T624 merged; B5: T605-T608, T616, T620; T624 is QA PASS with its merge pending on a GitHub rate limit; B0: T600, T602, T603, T638; B1: T609-T613, T615; B2: T645; B3: T646; B4: T601, T604, T614). T603 was accepted by the owner on 2026-11-27 despite QA FAIL #3.
+**Implementation status**: 46/53 tasks checked in tasks.md after mirroring (B9 merged: T629 to T634, T650 to T652; earlier batches as listed in their sections)
 
 ---
 
@@ -334,6 +334,16 @@
 **Where we used it**: T619 (#820, PR #880), T623 (#822, PR #881), T628 (#824, PR #882); `reviews/directions/A.md` section 9, `B.md` section 20, `C.md` section 19; `contracts/look-profile.md`. Wiki: `f007-batch-8-environments-and-world-integration.md`.
 
 **Why it matters**: A seam that owns one decision (who draws the environment) is easier to fail closed than a pile of per-look branches, and a test is only as good as the axes and controls it checks. Carried to the owner: the run camera frames only about 41 % of the site height (sky, gantry and front kerb are cropped in play), the Pixel cost of the C lit floor (1.572 ms lit against 1.588 ms unlit on the workstation), and the accepted deviations in the direction records.
+
+---
+
+### Process lessons from B9
+
+**What it is**: The M2 comparison of F006, A, B and C inside the real game, and what it taught about measuring honestly. (1) A look must own everything it needs in the real scene: C rendered black because only dev rigs created its key light (T650), and the content-key check judged C by sprite keys so the switch silently fell back to F006 (T651). Both were found only by running the real game, so "fix first, re-capture" was cheaper than capturing a wrong look. (2) Evidence has a method ceiling: the matrix is editor Play Mode, the trials use fresh-agent namers, the phone runs use a dev build and a substitute workload; each record labels what it is not. (3) A rubric that every look fails (no look passes SC-002) is a result, not a bug; the procedure says a failure blocks unless the owner records an exception. (4) Revised scores were not committed per round, so the history survives only in `rubric/disagreements.md`. (5) A long phone run needs the screen held on or minutes vanish silently; the first in-app 10-minute set was invalid for that reason. (6) About 5 KB per frame is allocated in every look including F006, so it is a baseline finding, not a direction finding, until it is attributed. (7) Emulator frame rates (45 to 50 FPS even for F006) cannot rank looks; the phone is authoritative. (8) `F006/ReducedMotionWorldTests` fail under A and B because `FactoryDeckView` refuses a non-F006 lattice by design; the suite proves a property of the F006 deck, so the question for T635 is whether an equivalent proof for the site environment is needed, not whether to loosen the guard.
+
+**Where we used it**: T650 #885, T651 #887, T629 #825, T633 #829, T630 #826, T631 #827, T634 #830, T652 #893 (`-LookProfile` runner switch, `LookProfileUnderTest` fixture, a `[SetUpFixture]` because an assembly-level `ITestAction` did not run), T632 #828; `reviews/performance-m2.md`, `trials-f007.md`, `rubric/result.md`. Wiki: `f007-batch-9-m2-evidence.md`, `f007-batch-9-m2-reviews-and-owner.md`, `f007-batch-9-m2-performance.md`.
+
+**Why it matters**: The owner's hands-on (T644) leans to A, rejects B as hyper-realistic, finds C almost better but short of colour, and suggests an A and C mix; its three cross-look problems (badges too large, machine card moving when "storage is full" toggles, missing item icons and cosy feel) are shared-shell findings, not discriminators. SC-009 was skipped by the owner. Open for T635: A world art 15.1 MB against the 8 MB budget, the 10-minute sustained Pixel repeat, the release-config check for B, and the reduced-motion proof under A and B.
 
 ---
 
