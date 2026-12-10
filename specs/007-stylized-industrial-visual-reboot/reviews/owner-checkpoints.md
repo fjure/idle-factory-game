@@ -98,6 +98,33 @@ The question also asked whether any known gap changes the verdict. The answer na
 - T626 (C first machine) may start; it needs T613 (merged) and the `unity` and `gpu` leases. C may join checkpoint 2 (T642) later than A and B.
 - No ranking was made. All three directions remain in M2.
 
+## Hands-on play (T644, O-1): every direction on the Pixel
+
+- **Date**: 2026-12-11
+- **Owner**: project owner, playing on the Pixel 11 Pro and answering in a Claude Code session (parent orchestrator session, Opus), partly through structured questions
+- **Base**: `origin/main` 1a3cdd51 (T629 to T634, T652 and T632 merged)
+- **Build**: profiler-free development APK with the DevTools look switch (F006, A, B, C), `PlatformBuildCommands.BuildAndroidArm64DevelopmentGles3DevTools -noProfilerAutoconnect`, built 2026-12-09 for T632 from the T632 branch (product code equal to 1a3cdd51), installed on the phone. The W007-D driver trigger file was removed before play, so the driver did not run. The parent held `unity,emulator`.
+- **Play**: the owner played each look on the same factory (the look switch is a view change). The parent suggested the core loop per look: watch the running world, build, open a machine card and upgrade, produce a stopped state, sell through Office > Market, zoom and pan.
+
+| Direction | Owner's impression (verbatim; English gloss in brackets) |
+|---|---|
+| A Enhanced Pixel Art | "Von Gesamteindruck gefällt mir 1 am besten." [Overall I like 1 best.] Confirmed by structured question: "1" means A ("Ja, A"). "Bei A gibt es mehr Farben, deswegen habe ich intuitiv A entschieden." [A has more colours, so I intuitively chose A.] |
+| B Stylized 3D-to-2D | "B mag ich nicht, weil die assets zu hyper realistisch aussehen." [I don't like B because the assets look too hyper-realistic.] |
+| C Hybrid 2.5D | "C gefällt mir sogar fast mehr als A, aber da fehlen definitiv Farben." [I almost like C even more than A, but it definitely lacks colour.] |
+| A and C | "Eine Mischung aus A und C wäre möglicherweise super." [A mix of A and C might be great.] |
+
+Problems the owner named, confirmed by structured question as applying to **all looks** ("Für alle Looks"):
+
+1. **Badges**: "Badges sind viel zu groß und penetrant." [Badges are far too large and obtrusive.]
+2. **Machine card jumps**: "wenn ein Item produziert wird und man die jeweilige Maschine offen hat, wurd durch die Statusmeldung "storage ist full" dauerhaft der Maschinen Container unten am Bildschirm hoch und runter gemoved, weil der Text ein bzw ausgeblendet wird." [With a machine card open while items are produced, the "storage is full" status line keeps appearing and disappearing, so the machine container at the bottom of the screen keeps moving up and down.]
+3. **Missing visual elements and item icons; not cosy enough**: "Als letztes fehlen mir größtenteils visuelle Elemente oder insbesondere Icons auch für die Items. Es sieht leider noch zu wenig nach einem gemütlichen Spiel aus, sondern viel mehr nach trockener App." [Visual elements are largely missing, especially icons, including for items. It still looks too little like a cosy game and much more like a dry app.]
+
+### Consequences
+
+- This is the owner's hands-on input for M3 (FR-016a, OD7-13). It is an impression, not the direction decision: T635 assembles the recommendation, and T636 records the owner's decision.
+- T635 must address the stated lean towards A, the rejection of B for its hyper-realistic assets, the near-tie with C limited by C's lack of colour, and the suggested A and C mix as an option in `direction-brief.md`.
+- The three problems apply to every look, so they are not direction discriminators. T635 carries them as findings: badge size and salience (against FR-029), the machine card layout shift from the toggling "storage is full" line (a UI defect in the shared shell), and missing item icons and cosy visual elements.
+
 ## Owner decisions during M2 batch 9 (outside the checkpoints)
 
 | Date | Question (short form) | Owner's answer (verbatim) | Effect |
