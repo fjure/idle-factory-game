@@ -18,6 +18,23 @@ The parent asked the three questions in German, with the options of brief §6.1.
 
 The Q1 option read: "Formen, Licht und Bewegung von C mit den Farben von A. Zuerst 2–3 umgefärbte Standbilder zur Auswahl, dann einmal ins Spiel bauen und auf dem Handy ansehen." Option "1" in Q2 was "Immer ganze Schleife": the vein, all locations and the depot always visible, with machines still at least twice today's size.
 
+## Owner clarification of the reference (verbatim, 2026-12-11)
+
+The parent asked which qualities of the reference are meant. The owner's answer, verbatim:
+
+> Kräftige, satte, Farbevielfalt
+> Einfaches/großes ui, aber nicht zu aufdringliche Nebenelemente (wie die badges)
+> Animationen ja, Dopamin Rausch, aber evtl Animationen etwas langsamer?
+> Menüs sahen jetzt schon besser aus, bin gespannt wie das alles mit Icons aussieht. Bedeutet überall sollten Icons eingeführt werden, da bisher zu viel Text ist. Bspw beim sjikltree ist eine wall of Text. Ich sehe da eher Icons + Skill Name wie bei idle Obelisk miner und durch Anklicken sehe ich die Beschreibung.
+
+Parent reading. These are generic qualities and become Art Bible v2 and mockup inputs. Nothing from the reference game is copied.
+
+- For F007 (R1 mockups and Art Bible v2):
+  - strong, saturated colours and a wide palette, which supports A's colours on C's shapes;
+  - simple, large UI, with secondary elements such as badges kept unobtrusive (FR-029 condition 1);
+  - animation that is lively and rewarding but somewhat slower in pace. The reduced-motion rule (SC-010) still applies.
+- For the next feature (owner Q3: icons deferred): icons replace text everywhere they can. The upgrade/skill tree shows an icon plus the skill name, and tapping it opens the description, instead of a wall of text.
+
 ## Record
 
 - **chosen**: Revise R1, "C shapes and light, A colours" (brief §2.4). That means C's meshes, silhouettes, lighting, movement and renderer, recoloured with A's per-material palette. The work starts with 2–3 still recolour mockups for the owner to choose from. One in-engine batch follows, with a look on the phone before M4 production scales.

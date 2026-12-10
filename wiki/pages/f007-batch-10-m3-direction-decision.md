@@ -26,3 +26,11 @@ Follows [batch 9 evidence](./f007-batch-9-m2-evidence.md) and [batch 9 reviews a
 - **Next gates:** T637 (cleanup plan, tasks M4 to M6 regenerated with the R1 mockup round first, analyze, ledger, sync), the mockup round, Art Bible v2 and World Bible v0.4, budget set v2, re-scoring SC-002, SC-005 and SC-008 on R1. (S074)
 
 See [directions and measurement plan](./f007-directions-and-measurement-plan.md), [batch 9 performance](./f007-batch-9-m2-performance.md).
+
+## Owner clarification of the reference (2026-12-11)
+
+The owner named the qualities meant by the reference, verbatim in `specs/007-stylized-industrial-visual-reboot/reviews/direction-decision.md`:
+- strong, saturated colours with variety;
+- simple, large UI with unobtrusive secondary elements such as badges;
+- rewarding animation, possibly a little slower.
+For the next feature, icons should replace text everywhere: the skill tree shows an icon plus the name, and a tap opens the description.
