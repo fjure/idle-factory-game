@@ -1,0 +1,72 @@
+{
+  "look": "A",
+  "geometry": "same",
+  "class": "phoneP-card",
+  "textScale": 100,
+  "factoryState": "dense",
+  "seed": 6040,
+  "commit": "e0c7b02377b32646d170696882718f0374413646",
+  "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 720x1280 window, class dpi 320",
+  "resolution": {
+    "w": 720,
+    "h": 1280
+  },
+  "capturedAt": "2026-12-08T15:15:17Z",
+  "profile": "A look, same geometry, motion reduced; phone portrait, touch 320 dpi (R08), machine card open (Touch 720x1280px Portrait 320 dpi)",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 e0c7b023",
+  "framingRect": {
+    "x": 0.0,
+    "y": 98.0,
+    "w": 720.0,
+    "h": 745.0,
+    "name": "unobstructed-world-rect"
+  },
+  "route": "Unity 6000.6.0f1 editor Play Mode (batch, GPU), real scene CoreGameFoundation.unity; Game view custom rendering resolution at the class size (a Windows window cannot exceed the 1920x1080 display); shipped RunShellDocument.ApplyDeviceProfile (touch, class dpi) and ApplyTextScale; forced per-slot visuals (T545 method); simulation, animation clock and attention markers frozen; world camera clears to the key colour. Run fixed clocks (OverrideRunCompositionForTests): no simulation advance, so HUD readouts are constant. Deviation: tabL (and every class taller or wider than the display) is not a Windows-player capture, because a Windows window cannot exceed the 1920x1080 host display; owner to confirm this route",
+  "notes": "fixtures.json seed 6040; 12 occupied, stage 2 | motion 301 frames at 30 fps sampled by the animation clock, every 150, 3 kept at 1/1 size, reducedMotion=on timeScale=1 markersHidden=true clear=real cardSlot=6 variant=",
+  "pixelsPerPoint": 2.00449538230896,
+  "dpi": 320.0,
+  "scaleReason": "RaisedForTouchTarget: authored 1,17 px/pt, required 2,004, effective 2,004",
+  "columns": 3,
+  "cardOpen": "yes",
+  "realStage": 2,
+  "fps": 30,
+  "frames": 301,
+  "sampleEvery": 150,
+  "schema": 1,
+  "kind": "reduced",
+  "rig": "real-run-camera",
+  "buildKind": "editor-playmode",
+  "variant": "",
+  "reducedMotionEffective": true,
+  "reducedMotionRequested": true,
+  "frameMs": [
+    0,
+    5009,
+    10008
+  ],
+  "durationSeconds": 10.033,
+  "storedFrameResolution": {
+    "w": 720,
+    "h": 1280
+  },
+  "downscale": 1,
+  "realSeconds": 10.1,
+  "maxTimingErrorMs": 9.0,
+  "meanTimingErrorMs": 5.67,
+  "frameSha256": [
+    "1ae8bcecef1695cefb90c1935b270e9cacba52d7af5e76f30421fe78aea9265b",
+    "1ae8bcecef1695cefb90c1935b270e9cacba52d7af5e76f30421fe78aea9265b",
+    "1ae8bcecef1695cefb90c1935b270e9cacba52d7af5e76f30421fe78aea9265b"
+  ],
+  "maxChannelDiff": 0,
+  "differingPixels": 0,
+  "identicalOver10s": true,
+  "sampledAtSeconds": [
+    0.0,
+    5.0,
+    10.0
+  ],
+  "file": "A-same-phoneP-card-t100-dense-reduced.png",
+  "bytes": 143062,
+  "sha256": "1ae8bcecef1695cefb90c1935b270e9cacba52d7af5e76f30421fe78aea9265b"
+}

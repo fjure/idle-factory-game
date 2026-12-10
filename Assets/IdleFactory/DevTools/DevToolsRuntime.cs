@@ -51,6 +51,13 @@ namespace IdleFactory.DevTools
                 host.AddComponent<LookProfileHolderLoader>().Source = LookSource;
             }
 
+            // T632: the W007-D performance driver, only when its options file or argument is present.
+            var w007d = W007DOptions.Locate(System.Environment.GetCommandLineArgs(), Application.persistentDataPath);
+            if (w007d != null)
+            {
+                W007DDriver.Attach(host, W007DOptions.Parse(w007d));
+            }
+
             // S5 (T626): the no-input showcase self-test of a Windows dev player, only when its argument is given.
             if (ShowcaseSelfTest.Requested(System.Environment.GetCommandLineArgs()))
             {

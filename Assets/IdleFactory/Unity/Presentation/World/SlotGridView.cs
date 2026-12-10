@@ -491,6 +491,12 @@ namespace IdleFactory.Unity.Presentation
 
         private void OnDestroy()
         {
+            if (!ReferenceEquals(meshWorld, null))
+            {
+                meshWorld.Dispose();
+                meshWorld = null;
+            }
+
             if (slots == null)
             {
                 return;

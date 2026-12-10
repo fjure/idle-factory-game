@@ -190,6 +190,10 @@ namespace IdleFactory.Unity.Bootstrap
 
         private LookProfileResolver lookResolver;
         private LookProfileWorldViews lookViews;
+
+        /// <summary>Test seam (T650): the look views the shipped switch path uses. Internal; the PlayMode test assembly sees it through InternalsVisibleTo.</summary>
+        internal LookProfileWorldViews LookViews => lookViews;
+
         /// <summary>The Feature 003 run session, or null when start-up failed before one was created.</summary>
         public RunSession RunSession => runSession;
         public RunCommands RunCommands => runCommands;
@@ -401,7 +405,7 @@ namespace IdleFactory.Unity.Bootstrap
             GameplayContentLoadResult loaded;
             try
             {
-                loaded = GameplayContentDispatcher.Load(contentBytes, new SpriteCatalogKeyResolver(ActiveSpriteCatalog));
+                loaded = GameplayContentDispatcher.Load(contentBytes, new LookPresentationKeyResolver(lookResolver.Active, ActiveSpriteCatalog));
             }
             catch (Exception exception)
             {
@@ -426,11 +430,11 @@ namespace IdleFactory.Unity.Bootstrap
             }
 
             // T609 (N2): a later development switch must satisfy the same content presentation keys that start-up just checked.
-            lookResolver.SetContentKeyCheck(candidate =>
+            lookResolver.SetContentKeyCheck((candidateProfile, candidate) =>
             {
                 try
                 {
-                    var check = GameplayContentDispatcher.Load(contentBytes, new SpriteCatalogKeyResolver(candidate));
+                    var check = GameplayContentDispatcher.Load(contentBytes, new LookPresentationKeyResolver(candidateProfile, candidate));
                     return check.IsSuccess ? null : check.Diagnostics[0].Code + ": " + check.Diagnostics[0].Message;
                 }
                 catch (Exception exception)
@@ -823,6 +827,14 @@ namespace IdleFactory.Unity.Bootstrap
             if (profile.UsesPlatedIndicators)
             {
                 EnsureIndicatorView(slotGrid, lookResolver.ActiveCatalog, profile.CueAnchors);
+            }
+
+            // T651 R3: the deck and link views refuse a non-F006 layout unless they are site-owned / depot-only. Going to a site-owned look, the views are configured first (Apply) and then
+            // receive its layout; leaving one for a look that is not, the layout comes first (the F006 layout reaches a still site-owned view, which accepts any pitch), then Apply drops the ownership.
+            // Either way a view never sees a layout it would refuse, so a valid switch logs no error.
+            if (!profile.UsesSiteEnvironment)
+            {
+                ConfigureRunCamera(true);
             }
 
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
@@ -1376,15 +1388,6 @@ namespace IdleFactory.Unity.Bootstrap
             public bool Cancel() => cancelIfOpen();
 
             public void Dispose() => owner?.transientActions.Remove(this);
-        }
-
-        private sealed class SpriteCatalogKeyResolver : IPresentationKeyResolver
-        {
-            private readonly PresentationSpriteCatalog sprites;
-
-            public SpriteCatalogKeyResolver(PresentationSpriteCatalog sprites) => this.sprites = sprites;
-
-            public bool IsResolved(string presentationKey) => sprites.TryGet(presentationKey, out _);
         }
 
         /// <summary>

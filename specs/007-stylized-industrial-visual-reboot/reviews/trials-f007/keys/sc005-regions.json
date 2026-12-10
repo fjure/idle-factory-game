@@ -1,0 +1,345 @@
+{
+ "_status": "DRAFT by the preparer from the direction docs (reviews/directions/A.md l.225, B.md l.61-67 and M1 note, C.md section 3 table); Art Director must confirm region/material ground truth before scoring",
+ "A": {
+  "frame": [
+   "emuP",
+   "t100"
+  ],
+  "regions": [
+   {
+    "box": [
+     135,
+     950,
+     110,
+     100
+    ],
+    "material": "copper",
+    "basis": "A.md: steel hull with copper boom and drill (miner)"
+   },
+   {
+    "box": [
+     695,
+     765,
+     110,
+     100
+    ],
+    "material": "copper",
+    "basis": "A.md: copper boom (miner)"
+   },
+   {
+    "box": [
+     415,
+     1315,
+     130,
+     120
+    ],
+    "material": "copper",
+    "basis": "A.md: copper boom (miner)"
+   },
+   {
+    "box": [
+     395,
+     710,
+     45,
+     150
+    ],
+    "material": "iron",
+    "basis": "A.md l.225: cast iron press columns"
+   },
+   {
+    "box": [
+     395,
+     1075,
+     50,
+     170
+    ],
+    "material": "iron",
+    "basis": "A.md l.225: cast iron press columns"
+   },
+   {
+    "box": [
+     185,
+     1015,
+     90,
+     60
+    ],
+    "material": "steel",
+    "basis": "A.md: brushed steel hull (miner)",
+    "exclude": true,
+    "exclude_reason": "Mixed: copper (upper left third) and steel in one box; no single material."
+   },
+   {
+    "box": [
+     790,
+     800,
+     70,
+     50
+    ],
+    "material": "steel",
+    "basis": "A.md: brushed steel hull (miner)",
+    "exclude": true,
+    "exclude_reason": "Mixed: steel, copper edge and a large emissive lamp glow in one box."
+   },
+   {
+    "box": [
+     520,
+     1400,
+     100,
+     70
+    ],
+    "material": "steel",
+    "basis": "A.md: brushed steel hull (miner)"
+   },
+   {
+    "box": [
+     490,
+     440,
+     110,
+     120
+    ],
+    "material": "concrete",
+    "basis": "A.md l.44: concrete tanks"
+   },
+   {
+    "box": [
+     620,
+     510,
+     200,
+     70
+    ],
+    "material": "concrete",
+    "basis": "A.md l.44, l.205: concrete wall face"
+   }
+  ]
+ },
+ "B": {
+  "frame": [
+   "emuP",
+   "t100"
+  ],
+  "regions": [
+   {
+    "box": [
+     112,
+     700,
+     80,
+     90
+    ],
+    "material": "copper",
+    "basis": "B.md l.156: copper furnace body (smelter)"
+   },
+   {
+    "box": [
+     880,
+     1215,
+     120,
+     80
+    ],
+    "material": "copper",
+    "basis": "B.md l.156: copper furnace body (smelter)"
+   },
+   {
+    "box": [
+     110,
+     1450,
+     80,
+     90
+    ],
+    "material": "copper",
+    "basis": "B.md l.156: copper furnace body (smelter)"
+   },
+   {
+    "box": [
+     585,
+     900,
+     100,
+     130
+    ],
+    "material": "iron",
+    "basis": "B.md l.67: cast iron press posts"
+   },
+   {
+    "box": [
+     585,
+     1130,
+     100,
+     110
+    ],
+    "material": "iron",
+    "basis": "B.md l.67: cast iron press posts"
+   },
+   {
+    "box": [
+     960,
+     670,
+     90,
+     60
+    ],
+    "material": "steel",
+    "basis": "B.md l.19: painted steel housing (miner)"
+   },
+   {
+    "box": [
+     1000,
+     950,
+     60,
+     90
+    ],
+    "material": "steel",
+    "basis": "B.md l.156: steel arm / painted plate (assembler)"
+   },
+   {
+    "box": [
+     200,
+     1210,
+     95,
+     80
+    ],
+    "material": "steel",
+    "basis": "B.md l.156: painted steel (assembler)"
+   },
+   {
+    "box": [
+     300,
+     2070,
+     200,
+     110
+    ],
+    "material": "concrete",
+    "basis": "B.md l.531: outer ground is gravel and concrete"
+   },
+   {
+    "box": [
+     700,
+     2070,
+     200,
+     110
+    ],
+    "material": "concrete",
+    "basis": "B.md l.531: outer ground is gravel and concrete",
+    "exclude": true,
+    "exclude_reason": "Region includes the Mine HUD button (UI overlay) beside the ground; not a clean material surface."
+   }
+  ]
+ },
+ "C": {
+  "frame": [
+   "emuP",
+   "t100"
+  ],
+  "regions": [
+   {
+    "box": [
+     830,
+     965,
+     60,
+     40
+    ],
+    "material": "copper",
+    "basis": "C.md l.217: copper cylinder (assembler... per table copper accents)",
+    "exclude": true,
+    "exclude_reason": "Mixed: muted red-brown blocks on a pale steel ring; copper not clearly shown in this look."
+   },
+   {
+    "box": [
+     215,
+     1175,
+     60,
+     40
+    ],
+    "material": "steel",
+    "basis": "C.md l.217: copper cylinder (assembler)",
+    "material_draft": "copper",
+    "relabel_reason": "Region shows pale blue-grey painted steel panels and a dark post; no copper visible."
+   },
+   {
+    "box": [
+     795,
+     1220,
+     45,
+     45
+    ],
+    "material": "copper",
+    "basis": "C.md l.217: copper furnace body (smelter) - weakest region, check",
+    "exclude": true,
+    "exclude_reason": "Dominated by orange emissive furnace glow plus dark steel; not copper."
+   },
+   {
+    "box": [
+     475,
+     665,
+     120,
+     80
+    ],
+    "material": "iron",
+    "basis": "C.md l.68: cast iron press crown"
+   },
+   {
+    "box": [
+     455,
+     880,
+     90,
+     120
+    ],
+    "material": "iron",
+    "basis": "C.md l.68: cast iron press posts",
+    "exclude": true,
+    "exclude_reason": "Mixed: pale steel press face with a red-brown inlay band and a dark post; iron not separable."
+   },
+   {
+    "box": [
+     745,
+     885,
+     120,
+     60
+    ],
+    "material": "steel",
+    "basis": "C.md l.217: painted steel (assembler gantry)"
+   },
+   {
+    "box": [
+     180,
+     1100,
+     120,
+     60
+    ],
+    "material": "steel",
+    "basis": "C.md l.217: painted steel (assembler gantry)"
+   },
+   {
+    "box": [
+     480,
+     1360,
+     130,
+     70
+    ],
+    "material": "steel",
+    "basis": "C.md l.217: painted steel (miner)"
+   },
+   {
+    "box": [
+     145,
+     860,
+     230,
+     40
+    ],
+    "material": "concrete",
+    "basis": "C.md l.67: concrete foundations",
+    "exclude": true,
+    "exclude_reason": "Shows the dark floor pad under the machine (rivets), not a documented concrete foundation."
+   },
+   {
+    "box": [
+     425,
+     1500,
+     230,
+     40
+    ],
+    "material": "concrete",
+    "basis": "C.md l.67: concrete foundations",
+    "exclude": true,
+    "exclude_reason": "Shows the dark floor pad/shadow under the machine (with a dotted line), not a documented concrete foundation."
+   }
+  ]
+ }
+}

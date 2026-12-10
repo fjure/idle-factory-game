@@ -70,13 +70,75 @@ namespace IdleFactory.Tests.PlayMode.F007
         [Test]
         public void EveryProfileYieldsTheSameStateHashesTapSequencesAndSaveBytesAsF006()
         {
-            foreach (var id in new[] { LookProfile.PrototypeAId, LookProfile.PrototypeBId })
+            foreach (var id in ProfilesUnderParity())
             {
                 var other = rig.Run(id, -1, null, null);
                 Assert.That(other.ActiveAtEnd, Is.EqualTo(id));
                 AssertSame(baseline, other, id);
             }
         }
+
+        // T652 (FR-001 parity C leg): every prototype look is held to F006, F007-C (the mesh world, drawn from the project asset) included. F007-C needs the editor asset.
+        private static string[] ProfilesUnderParity() =>
+#if UNITY_EDITOR
+            new[] { LookProfile.PrototypeAId, LookProfile.PrototypeBId, LookProfile.PrototypeCId };
+#else
+            new[] { LookProfile.PrototypeAId, LookProfile.PrototypeBId };
+#endif
+
+#if UNITY_EDITOR
+        // T652: the C leg of FR-001. Look C draws the mesh world (96 pixels per unit, its own pitch) through the real world path; the simulation hashes, the tap results through its camera and lattice, and the save bytes
+        // equal F006's, also when C is switched to or from in the middle of the run.
+        [Test]
+        public void ProfileCDrawsTheMeshWorldAtItsOwnPixelsPerUnitAndPitchAndStillKeepsTheSameStateTapsAndSaveBytes()
+        {
+            var c = rig.Run(LookProfile.PrototypeCId, -1, null, null);
+            var a = rig.Run(LookProfile.PrototypeAId, -1, null, null);
+
+            Assert.That(c.ActiveAtEnd, Is.EqualTo(LookProfile.PrototypeCId), "no fallback: C was the active profile for the whole run");
+            Assert.That(c.PixelsPerUnitAtEnd, Is.EqualTo(96));
+            Assert.That(c.LayoutIdAtEnd, Is.EqualTo(baseline.LayoutIdAtEnd), "F007-C keeps the F006 lattice pitch (2.9167 x 2.25 world units): its geometry difference is the 96 pixels per unit camera, not the pitch");
+            Assert.That(c.TapScreens, Is.Not.EqualTo(baseline.TapScreens), "the 96 pixels per unit camera of C projects the same taps to other device pixels");
+            Assert.That(c.TapScreens, Is.Not.EqualTo(a.TapScreens));
+            Assert.That(c.TapScreens, Has.Count.EqualTo(baseline.TapScreens.Count));
+            AssertSame(baseline, c, "F007-C (96 pixels per unit, mesh world)");
+        }
+
+        [Test]
+        public void ASwitchToAndFromProfileCIsPresentationOnlyAndRedrawsTheMeshWorld()
+        {
+            var toC = rig.Run(LookProfile.F006Id, 20, LookProfile.PrototypeCId, null);
+            Assert.That(toC.Applied, Is.EqualTo(new[] { LookProfile.PrototypeCId }));
+            Assert.That(toC.ActiveAtEnd, Is.EqualTo(LookProfile.PrototypeCId));
+            Assert.That(toC.PixelsPerUnitAtEnd, Is.EqualTo(96));
+            AssertSame(baseline, toC, "F006 to F007-C at tick 20");
+
+            var fromC = rig.Run(LookProfile.PrototypeCId, 50, LookProfile.F006Id, null);
+            Assert.That(fromC.Applied, Is.EqualTo(new[] { LookProfile.F006Id }));
+            AssertSame(baseline, fromC, "F007-C to F006 at tick 50");
+
+            var between = rig.Run(LookProfile.PrototypeAId, 30, LookProfile.PrototypeCId, null);
+            AssertSame(baseline, between, "F007-A to F007-C at tick 30");
+        }
+
+        [Test]
+        public void ANegativeControlWithAPlantedMutatingProfileCIsDetected()
+        {
+            const int plantedTick = 30;
+
+            void Planted(int tick, string activeId, RunSession session, RunCommands commands)
+            {
+                if (activeId == LookProfile.PrototypeCId && tick == plantedTick)
+                {
+                    Assert.That(commands.SetAutoSell("iron.ore", false).IsSuccess, Is.True);
+                }
+            }
+
+            var mutated = rig.Run(LookProfile.PrototypeCId, -1, null, Planted);
+            Assert.That(mutated.TickHashes[plantedTick - 1], Is.EqualTo(baseline.TickHashes[plantedTick - 1]), "identical until the mutation");
+            Assert.That(mutated.TickHashes[plantedTick], Is.Not.EqualTo(baseline.TickHashes[plantedTick]), "the state hash catches the mutation on its tick");
+        }
+#endif
 
         // N3 (T609 architect review, carried to T610): the profiles differ in pixels per unit and in pitch, so the taps are projected through different cameras and
         // resolved on different layouts. Equal location-id sequences are then evidence, not a tautology.

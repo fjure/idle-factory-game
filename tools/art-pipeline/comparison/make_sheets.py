@@ -1,6 +1,6 @@
 """Comparison sheet generator (T615; research R08 and its plan-review amendments, FR-011, FR-011a, FR-012, FR-013, QA-9).
 
-    python -m comparison.make_sheets <captures-dir> <out-dir> [--fixtures <fixtures.json>] [--commit <sha>] [--allow-missing]
+    python -m comparison.make_sheets <captures-dir> <out-dir> [--fixtures <fixtures.json>] [--commit <sha>] [--extra <dir>]... [--allow-missing]
 
 Reads the capture PNGs and their JSON sidecars (stem `<look>-<geometry>-<class>-t<textScale>-<factoryState>`, validated by `metrics.sidecar`), rejects every
 sidecar that does not match its file name, its fixture (seed and, for F006, the pinned capture commit) or the one commit of the direction captures, and
@@ -33,7 +33,9 @@ REDUCED_CLASS = "phoneL640"
 REDUCED_TEXTS = (100, 200)
 STATES = ("partial", "dense")
 NON_SIDECAR_SUFFIXES = ("-bodymask", "-layout", "-raw")
-NON_SIDECAR_STEMS = ("baseline-metrics", "index")
+# T629: whole-site context frames (`rig: "whole-site-context"`, motion/ and context/ folders) are supplements, never cells; the loader skips a stem that carries the rig name.
+CONTEXT_RIG = "whole-site-context"
+NON_SIDECAR_STEMS = ("baseline-metrics", "index", "fixtures")  # fixtures.json lives next to the captures in reviews/comparison/
 
 CELL_H = 360
 CAPTION_H = 22
@@ -68,7 +70,7 @@ def expected_cells() -> list[str]:
     return matrix_cells() + reduced_cells()
 
 
-def load_captures(directory: Path, fixtures: dict | None = None, commit: str | None = None) -> tuple[dict[str, dict], dict[str, list[str]]]:
+def load_captures(directory: Path, fixtures: dict | None = None, commit: str | None = None, extra: tuple[Path, ...] = ()) -> tuple[dict[str, dict], dict[str, list[str]]]:
     """Returns (accepted stem -> sidecar, rejected file name -> problems).
 
     A capture is accepted only with a PNG, a valid sidecar whose fields give exactly its file name, the seed of its fixture, and the right commit: the pinned
@@ -76,10 +78,16 @@ def load_captures(directory: Path, fixtures: dict | None = None, commit: str | N
     """
     accepted: dict[str, dict] = {}
     rejected: dict[str, list[str]] = {}
-    pngs = {p.stem: p for p in directory.glob("*.png") if not p.stem.endswith(NON_SIDECAR_SUFFIXES)}
-    sidecars = {
-        p.stem: p for p in directory.glob("*.json") if p.stem not in NON_SIDECAR_STEMS and not p.stem.endswith(NON_SIDECAR_SUFFIXES)
-    }
+    pngs: dict[str, Path] = {}
+    sidecars: dict[str, Path] = {}
+    # `extra` directories (T629: the frozen F006 baseline cells that stay where T603 committed them) add cells; the first directory wins a stem.
+    for folder in (directory, *extra):
+        for p in folder.glob("*.png"):
+            if not p.stem.endswith(NON_SIDECAR_SUFFIXES) and CONTEXT_RIG not in p.stem:
+                pngs.setdefault(p.stem, p)
+        for p in folder.glob("*.json"):
+            if p.stem not in NON_SIDECAR_STEMS and not p.stem.endswith(NON_SIDECAR_SUFFIXES) and CONTEXT_RIG not in p.stem:
+                sidecars.setdefault(p.stem, p)
     for stem in sorted(pngs):
         if stem not in sidecars:
             rejected[pngs[stem].name] = ["no JSON sidecar"]
@@ -109,6 +117,7 @@ def load_captures(directory: Path, fixtures: dict | None = None, commit: str | N
         if problems:
             rejected[path.name] = problems
         else:
+            side["_png"] = str(pngs[stem])
             accepted[stem] = side
     return accepted, rejected
 
@@ -182,7 +191,7 @@ def render_sheet(directory: Path, accepted: dict[str, dict], cls: str, text: int
         if kind == "na":
             cell = _cell_image(None, f"{look} {geometry}: not in the matrix", "na", width)
         elif stem in accepted:
-            cell = _cell_image(directory / f"{stem}.png", stem, "present", width)
+            cell = _cell_image(Path(accepted[stem].get("_png") or directory / f"{stem}.png"), stem, "present", width)
         else:
             cell = _cell_image(None, stem, "missing", width)
         sheet.paste(cell, (GAP + col * (width + GAP), header + GAP + row * (CELL_H + CAPTION_H + GAP)))
@@ -206,8 +215,8 @@ def build_report(accepted: dict[str, dict], rejected: dict[str, list[str]]) -> d
     }
 
 
-def make_sheets(directory: Path, out_dir: Path, fixtures: dict | None = None, commit: str | None = None) -> dict:
-    accepted, rejected = load_captures(directory, fixtures, commit)
+def make_sheets(directory: Path, out_dir: Path, fixtures: dict | None = None, commit: str | None = None, extra: tuple[Path, ...] = ()) -> dict:
+    accepted, rejected = load_captures(directory, fixtures, commit, extra)
     out_dir.mkdir(parents=True, exist_ok=True)
     report = build_report(accepted, rejected)
     sheets = []
@@ -226,6 +235,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("out")
     parser.add_argument("--fixtures")
     parser.add_argument("--commit", help="the commit every direction capture must carry (default: the first one seen)")
+    parser.add_argument("--extra", action="append", default=[], help="another directory of captures (repeatable), for example the frozen F006 baseline cells")
     parser.add_argument("--allow-missing", action="store_true", help="list the missing cells but do not fail on them")
     args = parser.parse_args(argv)
     captures = Path(args.captures)
@@ -237,7 +247,12 @@ def main(argv: list[str]) -> int:
     except (OSError, ValueError) as exc:
         print(f"unreadable fixtures: {exc}", file=sys.stderr)
         return 2
-    report = make_sheets(captures, Path(args.out), fixtures, args.commit)
+    extra = tuple(Path(e) for e in args.extra)
+    bad = [e for e in extra if not e.is_dir()]
+    if bad:
+        print(f"not a directory: {bad[0]}", file=sys.stderr)
+        return 2
+    report = make_sheets(captures, Path(args.out), fixtures, args.commit, extra)
     for name, problems in sorted(report["rejected"].items()):
         print("REJECTED", name, *problems, sep="\n  ")
     for stem in report["missing"]:

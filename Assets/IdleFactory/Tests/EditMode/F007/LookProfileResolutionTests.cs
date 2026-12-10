@@ -357,7 +357,7 @@ namespace IdleFactory.Tests.EditMode.F007
             resolver.Applied += profile => applied.Add(profile.Id);
 
             // The content (here: a stand-in for it) needs the key T-GLYPH, which the table of the profile does not require but the content does.
-            resolver.SetContentKeyCheck(candidate => candidate.TryGet("T-GLYPH", out _) ? null : "presentation.key.unresolved: T-GLYPH");
+            resolver.SetContentKeyCheck((candidateProfile, candidate) => candidate.TryGet("T-GLYPH", out _) ? null : "presentation.key.unresolved: T-GLYPH");
 
             source.Select(LookProfile.PrototypeBId);
             Assert.That(resolver.Active.Id, Is.EqualTo(LookProfile.F006Id), "the switch is rejected and the current profile stays");

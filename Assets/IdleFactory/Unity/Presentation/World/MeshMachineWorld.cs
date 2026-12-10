@@ -46,6 +46,9 @@ namespace IdleFactory.Unity.Presentation
 
         public LookProfile Profile => profile;
 
+        /// <summary>Establishes the key light and the flat ambient this look draws with (T650); <see cref="Dispose"/> removes them and restores the previous ambient.</summary>
+        public void EstablishLighting() => MeshLookLighting.Acquire(this);
+
         public SortOrderTable Sorts => profile.SortOrders;
 
         public MeshDepthSettings Depth => profile.MeshDepth;
@@ -187,6 +190,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Destroys the lamp pool host this world created (one pool per world; a replaced world must not leave its pool behind).</summary>
         public void Dispose()
         {
+            MeshLookLighting.Release(this);
             Clear();
             if (lamps != null)
             {

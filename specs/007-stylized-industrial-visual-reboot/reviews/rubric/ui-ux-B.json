@@ -1,0 +1,87 @@
+{
+  "reviewer": {
+    "role": "UI/UX Reviewer",
+    "session": "t631-uiux-sonnet-fresh-01",
+    "date": "2026-12-08"
+  },
+  "look": "F007-B",
+  "captureSet": {
+    "commit": "e0c7b02377b32646d170696882718f0374413646",
+    "captures": [
+      "reviews/comparison/B-proposed-emuL-t100-dense.png",
+      "reviews/comparison/B-proposed-emuL-t100-partial.png",
+      "reviews/comparison/B-proposed-emuP-t100-dense.png",
+      "reviews/comparison/B-proposed-emuP-t100-partial.png",
+      "reviews/comparison/B-proposed-phoneP-card-t100-dense.png",
+      "reviews/comparison/B-proposed-phoneP-card-t100-partial.png",
+      "reviews/comparison/B-proposed-phoneP-card-t200-dense.png",
+      "reviews/comparison/B-proposed-phoneP-card-t200-partial.png",
+      "reviews/comparison/B-proposed-tabL-t100-dense.png",
+      "reviews/comparison/B-proposed-tabL-t100-partial.png",
+      "reviews/comparison/B-same-emuL-t100-dense.png",
+      "reviews/comparison/B-same-emuL-t100-partial.png",
+      "reviews/comparison/B-same-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/B-same-emuP-t100-dense.png",
+      "reviews/comparison/B-same-emuP-t100-partial-bodymask.png",
+      "reviews/comparison/B-same-emuP-t100-partial.png",
+      "reviews/comparison/B-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/B-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/B-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/B-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/B-same-tabL-t100-dense.png",
+      "reviews/comparison/B-same-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison/motion/B-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison/motion/B-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison/motion/B-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison/motion/B-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison/motion/B-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison/motion/B-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 63102,
+      "order": [
+        "F007-B",
+        "F006",
+        "F007-A",
+        "F007-C"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 5,
+      "justification": "All hold by eye: stack, drill, gantry, arm separable in black fill, jobs shown, 2+ of height/top profile differ, 5(h) holds on partial; 3(d) no IoU supplied (B-same-emuP-t100-dense/partial)."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(c) fails: orange smelter housing and copper/brown (sat 0.5 to 0.7) exceed the green cue (0.46); 3(a),(b) hold; 5(d),(e) hold (emuP, tabL dense same)."
+    },
+    "environmentCoherence": {
+      "score": 4,
+      "justification": "Anchor 3 holds (plates to the edges, wall, tank, gantry, one light); 5(g) fails by eye (little utility); 5(h) SC-007 not run, caps at 4 (B-same-emuP-t100-dense)."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(c) holds: at phoneP-card (card open) the HUD strip and viewport edge cut top-row bodies and cues (4 to 6 under UI); emuP viewport edge cuts the right column (B-same-phoneP-card-t100-dense)."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: plain riveted panels below and beside the lattice are a connected uniform area over four cells; 1(b) not shown (B-same-tabL-t100-partial)."
+    },
+    "stateReadability": {
+      "score": 4,
+      "justification": "Anchor 3 holds: boundary read literally is the red plate vs its own dark outline, 5.1:1 (Y 0.243 vs 0.007), chevron about 6:1, glyphs distinct, no cue hidden on emuP; 5(i) not run caps at 4 (B-same-emuP-t100-dense)."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds: ram, drill, arm, furnace door move, stopped static, 14-frame loops recur exactly, reduced identical, no pan/zoom in evidence; 5(h) fails: same-type lockstep."
+    },
+    "consistencyAcrossClasses": {
+      "score": 1,
+      "justification": "1(b) holds: at phoneP-card t200 the HUD and viewport edge cover 6 bodies and top-row cues (10 outside the view) (B-same-phoneP-card-t200-dense)."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

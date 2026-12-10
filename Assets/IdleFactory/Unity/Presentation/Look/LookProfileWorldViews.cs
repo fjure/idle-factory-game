@@ -122,6 +122,8 @@ namespace IdleFactory.Unity.Presentation.Look
         {
             grid.UseMeshMachines(meshes);
             links?.UseMeshMachines(meshes);
+            // T650: the look owns its light. The replaced world was disposed by the grid above (which restored the ambient), so the new world saves the ambient of the look that was shown before.
+            meshes?.EstablishLighting();
             var sorts = meshes != null && profile != null ? profile.SortOrders : null;
             effects?.SetSortOrders(sorts);
             markers?.SetSortOrders(sorts);

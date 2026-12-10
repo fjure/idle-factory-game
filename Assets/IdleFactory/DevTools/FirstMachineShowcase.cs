@@ -812,6 +812,7 @@ namespace IdleFactory.DevTools
 
             meshRig = new GameObject("Direction C Lights");
             meshRig.transform.SetParent(transform, false);
+        // T650: the shipped look path (MeshLookLighting) owns the key light and ambient in the real scene; running this rig next to an applied C world doubles the key light.
             var keyObject = new GameObject("Key light");
             keyObject.transform.SetParent(meshRig.transform, false);
             keyLight = keyObject.AddComponent<Light>();

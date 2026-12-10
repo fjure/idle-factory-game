@@ -1,0 +1,23 @@
+﻿start: epoch=1796819398 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+launch: pid=9901 loaded_after_s=10.22 reconcile_ms=945
+t=28s epoch=1796819471 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=56s epoch=1796819500 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=85s epoch=1796819528 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=113s epoch=1796819556 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=141s epoch=1796819585 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=170s epoch=1796819613 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=198s epoch=1796819641 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=226s epoch=1796819670 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=255s epoch=1796819698 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=283s epoch=1796819726 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=312s epoch=1796819755 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=340s epoch=1796819783 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=368s epoch=1796819812 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=396s epoch=1796819840 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=425s epoch=1796819868 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=453s epoch=1796819897 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=482s epoch=1796819925 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=510s epoch=1796819953 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=538s epoch=1796819982 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+t=567s epoch=1796820010 battery=100% ac=true usb=false batt_c=25 brightness=102/mode0 saver=0 render_hz=60.000004
+end: same_pid=True

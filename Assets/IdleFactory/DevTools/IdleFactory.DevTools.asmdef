@@ -2,6 +2,7 @@
   "name": "IdleFactory.DevTools",
   "rootNamespace": "IdleFactory.DevTools",
   "references": [
+    "IdleFactory.Core",
     "IdleFactory.Unity",
     "Unity.InputSystem"
   ],

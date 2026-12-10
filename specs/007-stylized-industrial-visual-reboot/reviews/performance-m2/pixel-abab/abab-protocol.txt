@@ -1,0 +1,2 @@
+﻿run01-F006 start: epoch=1796812285 battery=38% ac=false usb=false batt_c=26 brightness=128/mode0 saver=0 render_hz=60.000004 thermal_status=0 BIG=29 MID=32 GPU=28 soc=27.6 skin=27.6 gpu_hz=460000000 cpu0/4/6_khz=394000/614000/788000
+run01-F006 launch: pid=23291 loaded_after_s=3.54 reconcile_ms=168 am_total_ms=350

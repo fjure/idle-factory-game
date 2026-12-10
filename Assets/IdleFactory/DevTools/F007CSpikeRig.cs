@@ -299,6 +299,7 @@ namespace IdleFactory.DevTools
         private void BuildLights(Vector2 plate)
         {
             // Dusk key (brief section 5): cool, 40 degrees above the ground plane, from -100 degrees azimuth (screen left, slightly behind).
+        // T650: the shipped look path (MeshLookLighting) owns the key light and ambient in the real scene; running this rig next to an applied C world doubles the key light.
             var keyObject = new GameObject("C1 Key light");
             keyObject.transform.SetParent(transform, false);
             var key = keyObject.AddComponent<Light>();
