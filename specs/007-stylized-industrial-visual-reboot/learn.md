@@ -2,7 +2,7 @@
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
 **Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-11 for batches B2 to B9
-**Scope**: Batches B0 to B8 (B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Scope**: Batches B0 to B9 (B9: T629 to T634, T650 to T652; B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
 **Implementation status**: 46/53 tasks checked in tasks.md after mirroring (B9 merged: T629 to T634, T650 to T652; earlier batches as listed in their sections)
 
 ---
