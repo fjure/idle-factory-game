@@ -97,3 +97,10 @@ The question also asked whether any known gap changes the verdict. The answer na
 
 - T626 (C first machine) may start; it needs T613 (merged) and the `unity` and `gpu` leases. C may join checkpoint 2 (T642) later than A and B.
 - No ranking was made. All three directions remain in M2.
+
+## Owner decisions during M2 batch 9 (outside the checkpoints)
+
+| Date | Question (short form) | Owner's answer (verbatim) | Effect |
+|---|---|---|---|
+| 2026-12-08 | Run the owner's timed trial for SC-009 ("problems at a glance") on the M2 directions? | "Skip it" | **SC-009 is not measured in M2.** The timed trial was not run (recorded on #826). SC-009 stays guidance; no direction gets a SC-009 result, and T635 must not cite one. F006 already skipped its timed trials. |
+| 2026-12-10 | T632: wait for the Pixel to repeat the 10-minute sustained runs and the release-config check for B, or close without them? | "Ohne Handy abschließen" ("close without the phone") | **T632 merged (#895) without both phone items.** They are open gaps carried to T635, recorded in [performance-m2.md](performance-m2.md) §9 and §10. No sustained-drift or release-B verdict exists for M2. |
