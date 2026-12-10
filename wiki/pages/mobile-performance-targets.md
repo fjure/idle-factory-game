@@ -1,8 +1,8 @@
 ---
 title: Mobile performance targets
 type: decision
-sources: [S001, S018, S048, S062, S063, S068]
-updated: 2026-11-29
+sources: [S001, S018, S048, S062, S063, S068, S073]
+updated: 2026-12-11
 ---
 
 # Mobile performance targets
@@ -53,3 +53,5 @@ On a quiet host with a cold-booted emulator the F006 build reads 46 to 47 FPS, t
 ## F007 Pixel 11 Pro baseline (2026-11-29)
 
 The first physical-device baseline (dev build, W005-L): p50/p95/p99 16 ms, GPU about 1.73 ms (about 10 % busy), PSS about 404 MB, cold load median 3.62 s, thermal status 0 over 10 minutes (minutes 2/3/5/9 degraded by frame gaps, likely screen timeout, kept as a caveat). Emulator control about 61.4 FPS. Device overdraw counters are unavailable (AGI 3.3.3 does not support the device); the owner accepted a Windows/Editor proxy of 1.65 layers per pixel, p95 9, max 15. Details: [F007 B4](./f007-batch-4-pixel-baseline-and-astc-cap.md). (S068)
+
+F007 M2 (2026-12-11, dev build, Pixel 11 Pro, W007-D substitute): all looks hold 60 Hz; GPU busy 1.9 ms F006, +0.4 to +0.95 ms for A, B, C; every look including F006 allocates about 5 KB per frame (frozen budget 0, source unattributed); A world art 15.1 MB breaks the 8 MB budget. Draft budgets v2 and open phone gaps: [batch 9 performance](./f007-batch-9-m2-performance.md). (S073)

@@ -1,8 +1,8 @@
 ---
 title: Android emulator profiling
 type: howto
-sources: [S001, S041, S055]
-updated: 2026-11-05
+sources: [S001, S041, S055, S073]
+updated: 2026-12-11
 ---
 
 # Android emulator profiling
@@ -51,3 +51,5 @@ Unity command-line test runs (`scripts/test-unity.ps1`) also count as ADB use. W
 ## F004 B3 addendum (batch 12)
 
 An ABA is invalid when the host is loaded or the emulator is throttled: in B3 session 4, B1, B3 and empty-run controls all ran about 44 FPS and the 30 FPS control read 25 to 27, so the rows stayed an accepted gap (B3 43.4 vs B1 44.6 FPS; guest CPU 40.8 % vs 33.3 %, within the 8.7-point B1 spread). Another game client on the host wrecked three sessions. See [batch 12](./f004-batch-12-final-verification.md). (S055)
+
+F007 M2 note: a 60 s in-app W007-D run on the emulator paced only 45 to 50 FPS (p95 33 to 44 ms) even for the F006 control, so emulator frame rates do not rank looks and fail the 60 FPS budget for all; the Pixel is authoritative. See [batch 9 performance](./f007-batch-9-m2-performance.md). (S073)
