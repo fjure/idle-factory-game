@@ -49,6 +49,14 @@ The owner is a game-design decision maker, not an art, graphics, or engine speci
 - Decide expert questions yourself with the recommended default: for example texel density, color space, compression, LOD, shader parameters, import settings, or pipeline details. Record each one in the spec under `Agent-decided defaults`, with a one-line reason, so the owner can veto it later. Specialist review gates still apply to these decisions.
 - When an art or visual question must go to the owner, phrase it in plain language without jargon and show 2–3 visual options (images, mockups, or screenshots) to choose from.
 
+### Mockups before building
+
+The owner wants to see what will be built before days of implementation go into it (owner decision 2026-12-11).
+
+- For every feature with player-visible UI, visuals, world layout, or changes to the core loop, show the owner cheap mockups before `$speckit-plan`: 2–3 variants as a static HTML/SVG mockup, an annotated screenshot or paint-over of the current game, or a concept image. Choose whichever medium is fastest, and spend hours on mockups, not days.
+- The owner picks a variant or asks for changes. Store the approved mockup under `specs/<feature>/mockups/` and reference it from `spec.md`; the plan and the UI/UX and Art reviews measure the result against it.
+- Show an early look during implementation too: after the first playable or visible slice, send the owner a screenshot or short clip before building out the rest.
+
 ## Token-efficient agent and model routing
 
 Use the least expensive model and reasoning level that safely covers the assignment. Model choice never removes a required review, test, or independence gate.
