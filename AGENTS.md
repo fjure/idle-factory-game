@@ -41,6 +41,14 @@ Independence rules that bind every agent:
 
 Game Designer/Product Owner, Software Architect, and Test/QA gates remain mandatory for every non-trivial feature. Game Systems/Economy is mandatory for production, upgrade, unlock, reward, offline-progress, or balancing changes. UI/UX is mandatory for player-visible interaction. World Design is mandatory for new or changed setting, regions, authored layouts, or world-facing text. Art Direction is mandatory for new or changed visual assets; Technical Art is mandatory when assets, prefabs, animation, import settings, or atlases change. Play-Tester is mandatory once per implementation batch that changes production, contracts, upgrades, unlocks, rewards, offline progress, prestige, or the player-visible core loop; its report goes to the owner, who keeps a veto, and it never replaces a human playtest gate. Performance is mandatory for hot paths or scale targets. Security is mandatory for trust boundaries or persisted player data. DevOps is mandatory for builds, automation, online runtime, or migrations. State which optional roles were omitted and why.
 
+## Questions to the owner
+
+The owner is a game-design decision maker, not an art, graphics, or engine specialist (owner decision 2026-12-11). This applies to `$speckit-clarify`, `$speckit-learn-clarify`, and every other question an agent puts to the owner.
+
+- Ask the owner only about vision, game feel, taste, scope, cost or licensing, and decisions that are hard to reverse.
+- Decide expert questions yourself with the recommended default: for example texel density, color space, compression, LOD, shader parameters, import settings, or pipeline details. Record each one in the spec under `Agent-decided defaults`, with a one-line reason, so the owner can veto it later. Specialist review gates still apply to these decisions.
+- When an art or visual question must go to the owner, phrase it in plain language without jargon and show 2–3 visual options (images, mockups, or screenshots) to choose from.
+
 ## Token-efficient agent and model routing
 
 Use the least expensive model and reasoning level that safely covers the assignment. Model choice never removes a required review, test, or independence gate.
