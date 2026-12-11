@@ -5,16 +5,16 @@
   "textScale": 100,
   "factoryState": "partial",
   "seed": 6060,
-  "commit": "59808bd219a44b8c219504f7d007aaa8c95b4b2d",
+  "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
   "buildKind": "editor-playmode",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 720x1280 window, class dpi 320",
   "resolution": {
     "w": 720,
     "h": 1280
   },
-  "capturedAt": "2026-12-11T16:21:14Z",
+  "capturedAt": "2026-12-11T18:39:26Z",
   "profile": "F006 look, same geometry; phone portrait, touch 320 dpi (R08), machine card open (Touch 720x1280px Portrait 320 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 59808bd2",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 1dd9b809",
   "framingRect": {
     "x": 0.0,
     "y": 98.0,

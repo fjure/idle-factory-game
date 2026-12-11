@@ -2,7 +2,7 @@
   "schema": 1,
   "feature": "007-stylized-industrial-visual-reboot",
   "note": "Pinned fixtures of the F007 comparison captures (R08, QA-9). Seeds are the F006 trial seeds; the slot lists are derived from them by tools/art-pipeline/metrics/fixtures.py and are the driver's input.",
-  "captureCommit": "59808bd219a44b8c219504f7d007aaa8c95b4b2d",
+  "captureCommit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
   "trialFixtures": {
     "source": "tools/art-pipeline/trials/f006/seeds.json",
     "sha256": "f1c8ffe50d26a084589bbb4a17667f5e8ea6c0eebc798bbdb9634784ba0c99a2",

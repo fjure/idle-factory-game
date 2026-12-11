@@ -4,8 +4,8 @@
 
 The layout `cell` rectangle of a capture is the plate footprint on the lattice, NOT the hit shape the engine uses for a tap. `hit-heights.txt` is the T659 engine measurement
 (`test-results/f007-t659/hit-heights.txt`, lines `T659 <class> text<scale> ...: engineHitHeight=<pt> pt ... plateFootprintHeight=<pt> pt`). For every sidecar this adds
-`hitHeightPt` (the engine value of the LAST line of its class and text scale; null when the class has no measurement), `hitHeightBelowFloor` and `plateFootprintHeightPt`. The
-class with a second, different value in the file is listed in `hitHeightOtherValues`.
+`hitHeightPt` (the engine value of the LAST line of its class and text scale; null when the class has no measurement), `hitHeightBelowFloor` and `plateFootprintHeightPt`. Earlier,
+different values of the same class (before the T659 teardown fix restored the Game view resolution) are listed as `hitHeightSupersededValues`.
 """
 from __future__ import annotations
 
@@ -52,7 +52,8 @@ def main(argv: list[str]) -> int:
             side["hitHeightBelowFloor"] = last["below"]
             others = sorted({r["hit"] for r in rows} - {last["hit"]})
             if others:
-                side["hitHeightOtherValues"] = others
+                side["hitHeightSupersededValues"] = others
+        side.pop("hitHeightOtherValues", None)
         side["hitHeightNote"] = "engine tap height (T659); the layout 'cell' rectangle is the plate footprint, not the hit shape"
         path.write_text(json.dumps(side, indent=2) + "\n", encoding="utf-8", newline="\n")
         changed += 1
