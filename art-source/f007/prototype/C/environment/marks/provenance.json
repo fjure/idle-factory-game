@@ -10,7 +10,9 @@
   "generatedTextures": [],
   "knownGaps": [
     "The selection frame is a rounded rectangle on the plate canvas, not a diamond.",
-    "The lock labels are the A drawings resampled by 2."
+    "The lock labels are the A drawings resampled by 2.",
+    "The build-here mark is a screen-aligned dashed rectangle on the plate canvas, like the plate.",
+    "The trunk strip is one 32 x 8 px line; the view stretches it per segment and turns it for the vertical runs."
   ],
   "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
   "look": "F007-C",
@@ -34,10 +36,22 @@
     {
       "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l5_00.png",
       "sha256": "f533ad4f28eaf1d0dea6e4a96032db9efa3329a0a9ba8d7227762f5bc6671f57"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-build-here_00.png",
+      "sha256": "53c83c56750bed54f6813c155b572dca9fcfe7f41951d6efa014e86da63ee442"
+    },
+    {
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-trunk_00.png",
+      "sha256": "8d6b5adf5178e7746e124169393f7bc3f064b6fc062f81bd113d0a52d920a927"
     }
   ],
   "parameters": {
     "canvases": {
+      "f007-c-build-here": [
+        240,
+        136
+      ],
       "f007-c-label-lock-l2": [
         240,
         136
@@ -57,10 +71,14 @@
       "f007-c-slot-selected": [
         240,
         136
+      ],
+      "f007-c-trunk": [
+        32,
+        8
       ]
     },
     "density": "D96 (96 art px per world unit)",
-    "purpose": "selection frame and lock labels",
+    "purpose": "selection frame, lock labels, the build-here mark and the trunk line",
     "randomness": "none"
   },
   "pipeline": "v2-prototype",
@@ -72,40 +90,7 @@
     ]
   },
   "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
-  "reviewedBy": {
-    "acceptedDeviations": [
-      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
-      "F6 and F7 accepted as recorded in C.md section 19",
-      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
-    ],
-    "additionalReviews": [
-      {
-        "commit": "c1a42f59",
-        "date": "2026-12-03",
-        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
-        "role": "World Designer",
-        "verdict": "APPROVE_WITH_CONDITIONS"
-      },
-      {
-        "commit": "f5def896",
-        "date": "2026-12-03",
-        "note": "no conditions",
-        "role": "Software Architect",
-        "verdict": "APPROVE"
-      }
-    ],
-    "commit": "f5def896",
-    "conditions": [
-      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
-      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
-      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
-    ],
-    "date": "2026-12-03",
-    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
-    "role": "Art Director (Technical Artist lens)",
-    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
-    "verdict": "APPROVE"
-  },
+  "reviewedBy": {},
   "revision": 1,
   "rigVersion": {
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -119,7 +104,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "4ccd5cb50b1c58d58efab60c049961369b0ebf648a613bed7744f2a4f5bb9072"
+      "sha256": "5d57779e32f1a6bddd75bd54308fed88c7ec6cfcf80950621586a3a1273f7757"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -127,7 +112,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/env_draw_c.py",
-      "sha256": "5ad08b4fc21aae7a1f4e256cbfbf63aa6ad3b527fba1ffea969edc2cbeb175a5"
+      "sha256": "4e229e3cc8701f26c1cb55cc8ef1041b787b0f73a72030ea51c5cb95a0f48fbd"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",

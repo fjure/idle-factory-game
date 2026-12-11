@@ -169,6 +169,76 @@
         "android": "RGBA32",
         "windows": "RGBA32"
       }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-build-here",
+      "canvas": [
+        240,
+        136
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-build-here_00.png",
+          "sha256": "53c83c56750bed54f6813c155b572dca9fcfe7f41951d6efa014e86da63ee442"
+        }
+      ],
+      "key": "F007-C-BUILD-HERE",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        120.0,
+        68.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "role": "the mark of an empty unlocked location: a dashed outline with a plus sign (T658, FR-025)",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
+    },
+    {
+      "aliases": [],
+      "assetId": "f007-c-trunk",
+      "canvas": [
+        32,
+        8
+      ],
+      "fps": 1,
+      "frames": [
+        {
+          "file": "pixel/f007-c-trunk_00.png",
+          "sha256": "8d6b5adf5178e7746e124169393f7bc3f064b6fc062f81bd113d0a52d920a927"
+        }
+      ],
+      "key": "F007-C-TRUNK",
+      "look": "F007-C",
+      "perspective": "isometric-2-1",
+      "pipeline": "v2-prototype",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pivotPx": [
+        16.0,
+        4.0
+      ],
+      "ppu": 96,
+      "provenanceRef": "provenance.json",
+      "role": "the static trunk line from a machine to the depot, stretched and turned by the view (T658, FR-023)",
+      "route": "scripted",
+      "textureFormat": {
+        "android": "RGBA32",
+        "windows": "RGBA32"
+      }
     }
   ],
   "family": "f007-c-env-marks",

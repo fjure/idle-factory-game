@@ -115,6 +115,77 @@ def selection_frame() -> Image.Image:
     return img.convert("RGBa").resize((w, h), Image.BOX).convert("RGBA")
 
 
+TRUNK_CANVAS = (32, 8)
+
+# The trunk line (T658, R1 mockup): a thin dark line with an amber core. One strip, stretched along its length and turned by the view; six rows are line, the outer rows are padding.
+_TRUNK_ROWS = (
+    None,
+    (14, 18, 26),  # keyline
+    (188, 116, 34),  # core edge
+    (238, 164, 54),  # core
+    (238, 164, 54),  # core
+    (188, 116, 34),  # core edge
+    (14, 18, 26),  # keyline
+    None,
+)
+
+
+def trunk_strip() -> Image.Image:
+    """The static trunk strip, 32 x 8 px at 96 PPU: 0.0625 world units of line, uniform along its length so that any stretch of it is seamless."""
+    w, h = TRUNK_CANVAS
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    px = img.load()
+    for y, rgb in enumerate(_TRUNK_ROWS):
+        if rgb is None:
+            continue
+        for x in range(w):
+            px[x, y] = rgb + (255,)
+    return img
+
+
+def _dashes(length: float, dash: float, gap: float) -> list[tuple[float, float]]:
+    """Dashes along one edge, a dash at both ends: the count is the nearest to the wanted period, the dash length is stretched to fit."""
+    n = max(2, round((length + gap) / (dash + gap)))
+    d = (length - (n - 1) * gap) / n
+    return [(i * (d + gap), i * (d + gap) + d) for i in range(n)]
+
+
+def build_here() -> Image.Image:
+    """
+    The "build here" mark of an empty, unlocked location (T658, FR-025, UI/UX N4): a dashed rectangular outline with a plus sign in the middle, pale on a dark ink keyline, on the 240 x 136
+    plate canvas. It differs from an occupied plate (no outline, a machine) and from a locked one (a solid lit slab with a lock label) by shape: a broken outline and a plus; and by value: thin pale
+    strokes on the dark empty plate, never a lit surface.
+    """
+    w, h = SLOT_CANVAS
+    img = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    ink = colour("ink_0") + (255,)
+    pale = (176, 204, 230, 255)
+    x0, y0, x1, y1 = 30, 22, w - 30, h - 22
+    dash, gap, line, keyline = 16.0, 10.0, 4.0, 2.0
+
+    def stroke(a, b, width, rgba):
+        d.line([(a[0] * SS, a[1] * SS), (b[0] * SS, b[1] * SS)], fill=rgba, width=round(width * SS))
+
+    edges = (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))
+    for pass_width, rgba in ((line + 2 * keyline, ink), (line, pale)):
+        for (a, b) in edges:
+            length = abs(b[0] - a[0]) + abs(b[1] - a[1])
+            ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+            for s, e in _dashes(length, dash, gap):
+                p, q = (a[0] + ux * s, a[1] + uy * s), (a[0] + ux * e, a[1] + uy * e)
+                # extend by half the keyline so the ink frames the dash ends too on the first pass
+                grow = (pass_width - line) / 2
+                stroke((p[0] - ux * grow, p[1] - uy * grow), (q[0] + ux * grow, q[1] + uy * grow), pass_width, rgba)
+        # the plus
+        cx, cy, arm, bar = w / 2, h / 2, 20.0, 8.0
+        for (a, b) in (((cx - arm, cy), (cx + arm, cy)), ((cx, cy - arm), (cx, cy + arm))):
+            grow = (pass_width - line) / 2 if pass_width != line else 0.0
+            ux, uy = (b[0] - a[0]) / (2 * arm), (b[1] - a[1]) / (2 * arm)
+            stroke((a[0] - ux * grow, a[1] - uy * grow), (b[0] + ux * grow, b[1] + uy * grow), bar + (pass_width - line), rgba)
+    return img.convert("RGBa").resize((w, h), Image.BOX).convert("RGBA")
+
+
 def lock_label(level: int) -> Image.Image:
     """The label of a locked location: the A padlock and digit drawing, cropped around the slab centre and resampled to the 240 x 136 plate canvas."""
     src = ea.lock_label(level)

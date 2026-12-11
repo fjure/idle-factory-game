@@ -30,6 +30,50 @@ namespace IdleFactory.Unity.Presentation
         private bool missingArtLogged;
         private LitFloorChunks litFloor;
 
+        // T658 (look C): one static trunk per occupied location and the build-here mark of every empty unlocked location. The plan is static; which of them show follows the slot grid, so they
+        // are redrawn only when a slot's condition changed. Nothing here animates and nothing takes a tap.
+        private SiteTrunkPlan trunkPlan;
+        private readonly List<SpriteRenderer> trunkRenderers = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> markRenderers = new List<SpriteRenderer>();
+        private bool[] trunkShown = Array.Empty<bool>();
+        private bool[] markShown = Array.Empty<bool>();
+        private SlotCondition[] seen = Array.Empty<SlotCondition>();
+        private int seenCount;
+        private bool overlayDirty;
+        private int shownTrunks;
+        private int shownMarks;
+
+        /// <summary>The sorting order of the trunks on the deck layer: above the floor and the site patch, below the links layer, the depot, the plates and the machines.</summary>
+        public const int TrunkOrder = 6;
+
+        /// <summary>The trunk plan of the active layout, or null while the look draws no trunks (every look but C) or no layout arrived.</summary>
+        public SiteTrunkPlan TrunkPlan => trunkPlan;
+
+        /// <summary>How many locations show their trunk now (the occupied ones).</summary>
+        public int ShownTrunkCount => shownTrunks;
+
+        /// <summary>How many locations show the build-here mark now (the empty unlocked ones).</summary>
+        public int ShownBuildHereCount => shownMarks;
+
+        public bool IsTrunkShown(int location) => location >= 0 && location < trunkShown.Length && trunkShown[location];
+
+        public bool IsBuildHereShown(int location) => location >= 0 && location < markShown.Length && markShown[location];
+
+        /// <summary>The build-here renderer of a location, or null before it was first needed.</summary>
+        public SpriteRenderer BuildHereRendererOf(int location) => location >= 0 && location < markRenderers.Count ? markRenderers[location] : null;
+
+        /// <summary>The three segment renderers of the trunk of a location (stub, lane, port), or an empty list before they were first needed.</summary>
+        public IReadOnlyList<SpriteRenderer> TrunkSegmentsOf(int location)
+        {
+            var segments = new List<SpriteRenderer>(3);
+            for (var s = 0; s < 3 && location * 3 + s < trunkRenderers.Count; s++)
+            {
+                segments.Add(trunkRenderers[location * 3 + s]);
+            }
+
+            return segments;
+        }
+
         /// <summary>
         /// T628 (look C): the lit floor. While set, the deck floor is drawn as chunk renderers of two by two cells that the lamp pool picks the material variant of (<see cref="LitFloorChunks"/>); null draws one tiled run, as
         /// every other look does.
@@ -82,6 +126,8 @@ namespace IdleFactory.Unity.Presentation
             Unbind();
             bound = slotGrid ?? throw new ArgumentNullException(nameof(slotGrid));
             bound.LayoutChanged += SetLayout;
+            bound.VisualsRendered += OnVisualsRendered;
+            Observe(bound.Visuals);
             SetLayout(bound.Layout);
         }
 
@@ -93,6 +139,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             bound.LayoutChanged -= SetLayout;
+            bound.VisualsRendered -= OnVisualsRendered;
             bound = null;
         }
 
@@ -146,7 +193,9 @@ namespace IdleFactory.Unity.Presentation
         {
             suppressed = true;
             plan = null;
+            trunkPlan = null;
             HideFrom(0);
+            HideOverlay();
             dirty = false;
         }
 
@@ -169,11 +218,23 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 plan = null;
+                trunkPlan = null;
                 HideFrom(0);
+                HideOverlay();
                 return;
             }
 
             plan = SiteEnvironmentPlan.Build(layout, stage, finishTier, artSet);
+            if (artSet.DrawsTrunks && (trunkPlan == null || !ReferenceEquals(trunkPlan.Layout, layout)))
+            {
+                trunkPlan = SiteTrunkPlan.Build(layout);
+                overlayDirty = true;
+            }
+            else if (!artSet.DrawsTrunks && trunkPlan != null)
+            {
+                trunkPlan = null;
+                HideOverlay();
+            }
             litFloor?.Clear();
             var elements = plan.Elements;
             var count = 0;
@@ -231,6 +292,188 @@ namespace IdleFactory.Unity.Presentation
 
             HideFrom(count);
             drawn = count;
+            RefreshOverlay();
+        }
+
+        private void OnVisualsRendered(IReadOnlyList<SlotVisual> visuals)
+        {
+            Observe(visuals);
+            RefreshOverlay();
+        }
+
+        // Remembers the condition of every slot; the overlay is redrawn only when one of them changed.
+        private void Observe(IReadOnlyList<SlotVisual> visuals)
+        {
+            var count = visuals == null ? 0 : visuals.Count;
+            if (seen.Length < count)
+            {
+                Array.Resize(ref seen, count);
+                overlayDirty = true;
+            }
+
+            if (seenCount != count)
+            {
+                seenCount = count;
+                overlayDirty = true;
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                var condition = visuals[i].Condition;
+                if (seen[i] != condition)
+                {
+                    seen[i] = condition;
+                    overlayDirty = true;
+                }
+            }
+        }
+
+        private void HideOverlay()
+        {
+            for (var i = 0; i < trunkRenderers.Count; i++)
+            {
+                trunkRenderers[i].enabled = false;
+            }
+
+            for (var i = 0; i < markRenderers.Count; i++)
+            {
+                markRenderers[i].enabled = false;
+            }
+
+            for (var i = 0; i < trunkShown.Length; i++)
+            {
+                trunkShown[i] = false;
+            }
+
+            for (var i = 0; i < markShown.Length; i++)
+            {
+                markShown[i] = false;
+            }
+
+            shownTrunks = 0;
+            shownMarks = 0;
+        }
+
+        /// <summary>
+        /// Shows the trunk of every occupied location and the build-here mark of every empty one (a locked location shows neither). Does nothing unless a slot's condition or the layout changed. A piece the catalog does not
+        /// carry is not drawn. Both are plain sprites without a collider: the world tap resolves from the layout alone, so neither can take a tap.
+        /// </summary>
+        private void RefreshOverlay()
+        {
+            if (!overlayDirty || suppressed || trunkPlan == null || sprites == null || root == null)
+            {
+                return;
+            }
+
+            overlayDirty = false;
+            var trunks = trunkPlan.Trunks;
+            var count = trunks.Count;
+            if (trunkShown.Length != count)
+            {
+                trunkShown = new bool[count];
+                markShown = new bool[count];
+            }
+
+            var hasTrunk = sprites.TryGetEntry(SiteOverlayArt.TrunkKey, out var trunkEntry) && trunkEntry.Sprite != null;
+            var hasMark = sprites.TryGetEntry(SiteOverlayArt.BuildHereKey, out var markEntry) && markEntry.Sprite != null;
+            var material = SpriteMaterialPolicy.Explicit != null ? SpriteMaterialPolicy.Explicit : slotMaterial;
+            var thickness = SiteTrunkPlan.LineThickness;
+            var trunkLayer = SortingLayer.NameToID(SiteEnvironmentPlan.DeckLayer);
+            var markLayer = SortingLayer.NameToID(DepotLinkView.LinksSortingLayer);
+            shownTrunks = 0;
+            shownMarks = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var condition = i < seenCount ? seen[i] : SlotCondition.Locked;
+                var showTrunk = hasTrunk && condition == SlotCondition.Occupied;
+                trunkShown[i] = showTrunk;
+                var trunk = trunks[i];
+                for (var segment = 0; segment < 3; segment++)
+                {
+                    var renderer = TrunkRenderer(i * 3 + segment);
+                    if (!showTrunk || segment >= trunk.SegmentCount)
+                    {
+                        renderer.enabled = false;
+                        continue;
+                    }
+
+                    var a = trunk.SegmentStart(segment);
+                    var b = trunk.SegmentEnd(segment);
+                    var length = Vector2.Distance(a, b) + thickness;
+                    renderer.sharedMaterial = material;
+                    renderer.sprite = trunkEntry.Sprite;
+                    renderer.sortingLayerID = trunkLayer;
+                    renderer.sortingOrder = TrunkOrder;
+                    renderer.transform.localPosition = new Vector3(0.5f * (a.x + b.x), 0.5f * (a.y + b.y), 0f);
+                    renderer.transform.localRotation = trunk.IsHorizontal(segment) ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
+                    renderer.transform.localScale = new Vector3(length / SiteOverlayArt.Trunk.Width, 1f, 1f);
+                    renderer.enabled = true;
+                }
+
+                shownTrunks += showTrunk ? 1 : 0;
+
+                var showMark = hasMark && condition == SlotCondition.Empty;
+                markShown[i] = showMark;
+                var markRenderer = MarkRenderer(i);
+                if (!showMark)
+                {
+                    markRenderer.enabled = false;
+                    continue;
+                }
+
+                var id = new BuildingLocationId(i);
+                markRenderer.sharedMaterial = material;
+                markRenderer.sprite = markEntry.Sprite;
+                markRenderer.sortingLayerID = markLayer;
+                // Just above the plate of its own slot: the plate is a sorting group on this layer at the slot's depth key, so one more puts the mark over the plate and under the next row's plate.
+                markRenderer.sortingOrder = layout.SortKeyOf(id) + 1;
+                var centre = layout.PlateCentreOf(id);
+                markRenderer.transform.localPosition = new Vector3(centre.x, centre.y, 0f);
+                markRenderer.transform.localRotation = Quaternion.identity;
+                markRenderer.transform.localScale = Vector3.one;
+                markRenderer.enabled = true;
+                shownMarks++;
+            }
+
+            for (var i = count * 3; i < trunkRenderers.Count; i++)
+            {
+                trunkRenderers[i].enabled = false;
+            }
+
+            for (var i = count; i < markRenderers.Count; i++)
+            {
+                markRenderers[i].enabled = false;
+            }
+        }
+
+        private SpriteRenderer TrunkRenderer(int index)
+        {
+            while (trunkRenderers.Count <= index)
+            {
+                var child = new GameObject("Trunk " + trunkRenderers.Count / 3 + "." + trunkRenderers.Count % 3);
+                child.transform.SetParent(root, false);
+                var renderer = child.AddComponent<SpriteRenderer>();
+                renderer.sharedMaterial = slotMaterial;
+                renderer.enabled = false;
+                trunkRenderers.Add(renderer);
+            }
+
+            return trunkRenderers[index];
+        }
+
+        private SpriteRenderer MarkRenderer(int index)
+        {
+            while (markRenderers.Count <= index)
+            {
+                var child = new GameObject("Build here " + markRenderers.Count);
+                child.transform.SetParent(root, false);
+                var renderer = child.AddComponent<SpriteRenderer>();
+                renderer.sharedMaterial = slotMaterial;
+                renderer.enabled = false;
+                markRenderers.Add(renderer);
+            }
+
+            return markRenderers[index];
         }
 
         // The deck floor as chunk renderers of Span x Span tiles each (the last row and column may be smaller): every chunk is a whole number of tiles, so the chunk edges are tile edges and show no seam.

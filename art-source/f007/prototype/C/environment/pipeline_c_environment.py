@@ -160,6 +160,9 @@ def families() -> dict:
     ]
     fam["marks"] = [_e("f007-c-slot-selected", "F003-SLOT-SELECTED-FRAME", d.selection_frame(), pivot=(0.5, 0.5))] + [
         _e("f007-c-label-lock-l%d" % n, "F004-LABEL-LOCK-L%d" % n, d.lock_label(n), pivot=(0.5, 0.5)) for n in (2, 3, 4, 5)
+    ] + [
+        _e("f007-c-build-here", "F007-C-BUILD-HERE", d.build_here(), pivot=(0.5, 0.5), role="the mark of an empty unlocked location: a dashed outline with a plus sign (T658, FR-025)"),
+        _e("f007-c-trunk", "F007-C-TRUNK", d.trunk_strip(), pivot=(0.5, 0.5), role="the static trunk line from a machine to the depot, stretched and turned by the view (T658, FR-023)"),
     ]
     chip_pivot = (0.5, 24 / 68)
     fam["deposits"] = [
@@ -188,7 +191,7 @@ GROUP_PURPOSE = {
     "infra": "cosmetic infrastructure with purpose lines",
     "background": "sky and far silhouette",
     "slots": "foundations (slot plates)",
-    "marks": "selection frame and lock labels",
+    "marks": "selection frame, lock labels, the build-here mark and the trunk line",
     "deposits": "the ore vein at rest, three stages",
     "fx": "completion, upgrade, spark, steam, build dust, highlight, vein chip and deposit highlight",
 }
@@ -202,7 +205,8 @@ KNOWN_GAPS = {
     "infra": ["There is no containers piece in C (not in the C purpose list).", "The depot housing vents and ladder rail (brief item 11) belong to the depot art and are not drawn here."],
     "background": ["The silhouette repeats after 372 px, with no parallax.", "The sky band is a smooth gradient, not a banded ramp; the zenith block is one flat tone."],
     "slots": ["One locked plate serves L2 to L5 (aliases); only the label differs.", "The plates are screen-aligned rectangles under the isometric machines, like the floor plates; the machine footprint is a diamond inside the rectangle."],
-    "marks": ["The selection frame is a rounded rectangle on the plate canvas, not a diamond.", "The lock labels are the A drawings resampled by 2."],
+    "marks": ["The selection frame is a rounded rectangle on the plate canvas, not a diamond.", "The lock labels are the A drawings resampled by 2.",
+              "The build-here mark is a screen-aligned dashed rectangle on the plate canvas, like the plate.", "The trunk strip is one 32 x 8 px line; the view stretches it per segment and turns it for the vertical runs."],
     "deposits": ["The vein rocks are scattered by fixed tables (no random numbers); S1 to S3 differ by count and height."],
     "fx": ["The effect frames are the A drawings resampled by 2 with a Lanczos filter: they keep the A pixel structure at a soft edge (a deviation from a native C effect set).",
            "There is no accent loop per machine: the layered overlay and emissive mask carry the process in C."],
