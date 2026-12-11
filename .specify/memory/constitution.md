@@ -118,7 +118,9 @@ about routine details covered by project conventions or authoritative artifacts.
 ### VIII. Specification, Traceability, and Quality Gates
 
 Every non-trivial change MUST pass through the Spec Kit lifecycle defined in
-`docs/spec-kit-greenfield-workflow.md`. The constitution governs all lower-level artifacts. The
+`docs/spec-kit-greenfield-workflow.md`. A change that qualifies for the small-change lane in
+`AGENTS.md` (a bug fix, tuning tweak, or small correction that changes no contract, save format, or
+approved product decision) is trivial in this sense; it still needs its tests and review. The constitution governs all lower-level artifacts. The
 feature `spec.md` defines observable intent, `plan.md` defines the justified technical approach, and
 `tasks.md` defines independently verifiable implementation work.
 
@@ -136,7 +138,9 @@ implemented and convergence rerun until no specified work remains.
 ### IX. Role-Based Independent Review
 
 Non-trivial features MUST be evaluated through the role lenses defined in `AGENTS.md`. Product Owner,
-Architect, and Test/QA review gates are mandatory. Game Systems/Economy is mandatory for progression,
+Architect, and Test/QA review gates are mandatory; the Product Owner and Architect lenses MAY be given
+in one combined review, while Test/QA stays a separate, independent verdict. Specialist lenses are
+selected from the paths a change touches, as `AGENTS.md` defines. Game Systems/Economy is mandatory for progression,
 production, upgrades, rewards, offline progress, or balance. UI/UX is mandatory for user-visible
 behavior. Security/Privacy is mandatory for trust boundaries or persisted player data. DevOps and
 Operations is mandatory for runtime services, deployment, configuration, or migrations.
@@ -198,19 +202,24 @@ Before the first feature is implemented:
 5. `$speckit-maqa-setup` MUST complete and create all required workflow labels before MAQA is used.
 6. `maqa-config.yml` MUST contain real test commands as soon as the technology stack is known.
 7. GitHub Projects MAY provide a feature-level view, but its draft cards MUST NOT compete with the
-   task-level GitHub Issues used by MAQA.
+   story-level GitHub Issues used by MAQA.
 
 ### Feature design
 
 Every non-trivial feature MUST follow this order:
 
 1. Query existing wiki knowledge and inspect authoritative project context.
-2. Run the Product Owner, Game Systems/Economy, and UI/UX discovery lenses as applicable.
+2. Run the Product Owner, Game Systems/Economy, and UI/UX discovery lenses when the feature changes
+   the player experience.
 3. Create a compliant feature branch and run `$speckit-specify`.
-4. Resolve material ambiguity with `$speckit-learn-clarify` or `$speckit-clarify`.
+4. Resolve material ambiguity with `$speckit-learn-clarify` or `$speckit-clarify`, asking the human
+   only owner-level questions as `AGENTS.md` defines.
+4a. For player-visible UI, visuals, world layout, or core-loop changes, obtain the human's choice
+   among two or three cheap mockups before planning, and reference the approved mockup in the spec.
 5. Run requirements checklists where risk warrants them.
 6. Run `$speckit-plan`, record research and decisions, and ingest durable planning knowledge.
-7. Generate relevant architecture diagrams and complete role-based plan reviews.
+7. Generate relevant architecture diagrams and complete the plan review (one combined Architect and
+   Test/QA review plus the specialists the plan's scope requires).
 8. Run `$speckit-tasks`, then `$speckit-analyze` and resolve blocking findings.
 9. Prepare and validate the work-unit ledger using the explicit active `tasks.md` path.
 10. Commit the reviewed design artifacts at a coherent checkpoint.
@@ -225,8 +234,8 @@ The parent agent MUST choose exactly one implementation lane per feature:
 
 - Direct lane: `$speckit-implement` executes validated work units. Checkpoint commits are allowed at
   coherent, reviewed boundaries.
-- MAQA lane: `$speckit-maqa-sync` creates the authoritative task Issues, the coordinator dispatches
-  bounded worktrees, `$speckit-maqa-feature` implements one assignment, and `$speckit-maqa-qa`
+- MAQA lane, only for genuinely parallel independent work: one authoritative Issue per user story or
+  work unit (never per task), the coordinator dispatches bounded worktrees, `$speckit-maqa-feature` implements one assignment, and `$speckit-maqa-qa`
   independently verifies the committed result. MAQA workers MUST NOT create checkpoint commits.
 
 The bundled `specify workflow run speckit` MUST NOT be used for a MAQA feature because it proceeds
@@ -238,13 +247,16 @@ A feature is complete only when all applicable conditions hold:
 
 - acceptance criteria, edge cases, error behavior, and approved domain decisions are implemented;
 - no unresolved behavior-changing assumption remains;
-- relevant automated tests exist and all configured tests pass;
+- relevant automated tests exist and the full configured suites pass on the final commit; targeted
+  runs are sufficient while work is in progress;
 - performance-sensitive behavior meets its measured target;
 - persistence, migration, security, accessibility, responsive, and operational obligations pass;
-- independent Test/QA passes on the committed artifact;
+- independent Test/QA passes on each story's committed artifact; test evidence bound to that exact
+  commit MAY be accepted instead of a re-run;
 - Product Owner and Architect approve the result, with other required role lenses completed;
 - `$speckit-converge` reports no remaining specified work;
-- meaningful implementation knowledge is ingested into the wiki and the wiki is linted;
+- meaningful implementation knowledge is ingested into the wiki once at feature end and the wiki is
+  linted;
 - public contracts and non-obvious constraints are documented;
 - dead code, debug artifacts, and unrelated scope changes are absent;
 - the parent agent verifies the final diff, test evidence, branch, and repository state.
@@ -269,4 +281,18 @@ architecture review, implementation QA, convergence, and final parent verificati
 be resolved by changing the specification, plan, tasks, or implementation, obtaining a human domain
 decision, or explicitly amending this constitution; it MUST NOT be waived merely to continue work.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-09-13
+### Amendment record
+
+- 1.1.0 (2026-12-11), approved by the project owner in a working session. Changed: VIII (small-change
+  lane counts as trivial), IX (Product Owner and Architect lenses may be combined; specialist lenses
+  selected by changed paths), feature design (owner-level clarification questions only; mockup choice
+  before planning for visible work; one combined plan review), implementation (MAQA only for parallel
+  work, one Issue per user story), definition of done (full suites once on the final commit, QA may
+  accept commit-bound evidence, wiki ingest once per feature). Rationale: about half of the commit
+  volume since 2026-10-01 was process overhead, and the owner saw results too late to steer them.
+  Consequences: fewer Issues, reviews, test runs, and knowledge commits per feature; Test/QA
+  independence, the human authority rules, and the design gates are unchanged. Migration: features in
+  progress keep their existing task Issues; new Issues follow the story-level rule; `learn.md` becomes
+  optional.
+
+**Version**: 1.1.0 | **Ratified**: 2026-09-13 | **Last Amended**: 2026-12-11

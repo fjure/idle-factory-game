@@ -1,6 +1,6 @@
 # Spec Kit Greenfield Workflow
 
-Stand: 2026-09-13
+Stand: 2026-09-13, process slimmed 2026-12-11 (owner decision). Where this document and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 ## Platform status
 
@@ -20,10 +20,10 @@ Installed extensions and their compatibility notes:
 | Atlas 0.1.0 | 2/2 commands registered; `uv` present; 6 tests pass | Use Storybook at milestones for this repository. Use Map only for a real multi-repository workspace. The operational scripts are under `skill/scripts/`. |
 | Branch Convention 1.0.0 | 3/3 commands registered; hook present | GitFlow is configured as `{type}/{seq}-{kebab}` for branches and `{seq}-{kebab}` for spec folders. Validation passes. The hook validates names; it does not create a feature branch. |
 | Checkpoint 1.0.0 | 1/1 command registered | Use after reviewed Spec Kit phases and coherent direct-implementation units. It stages all changes, so run it only in a clean, correctly scoped checkout. Do not use it inside MAQA workers. |
-| LLM Wiki 1.0.0 | 5/5 commands registered; config valid; hooks present | `wiki/` is initialized with the Idle Factory Game scope. Query before new specs and ingest after plan/implementation. The `before_specify` `speckit.wiki.query` hook is project-registered and mandatory (the extension does not ship it); the `after_implement` ingest hook is mandatory (`optional: false`); `after_plan` remains optional. Delegated assignments name their relevant wiki pages. |
-| Learning 1.1.0 | 3/3 commands registered; hook present | The `after_implement` `speckit.learn.review` hook is mandatory (`optional: false`, priority 20, after wiki ingest). Local installation is correct. `specify extension info learn` shows stale catalog metadata for 1.0.0 with two commands; the installed manifest, registry, and the three skills of each installed integration consistently use 1.1.0. |
+| LLM Wiki 1.0.0 | 5/5 commands registered; config valid; hooks present | `wiki/` is initialized with the Idle Factory Game scope. Query before new specs and ingest after plan/implementation. The `before_specify` `speckit.wiki.query` hook is project-registered and mandatory (the extension does not ship it); the `after_implement` ingest hook is registered optional and runs once per feature, enforced by `scripts/check-after-implement-hooks.ps1`; `after_plan` remains optional. Delegated assignments name their relevant wiki pages. |
+| Learning 1.1.0 | 3/3 commands registered; hook present | The `after_implement` `speckit.learn.review` hook is optional since 2026-12-11 (priority 20, after wiki ingest); run it only when the owner asks for `learn.md`. Local installation is correct. `specify extension info learn` shows stale catalog metadata for 1.0.0 with two commands; the installed manifest, registry, and the three skills of each installed integration consistently use 1.1.0. |
 | MAQA 0.3.1 | 5/5 commands registered; config valid | GitHub identity, default branch `main`, and all four MAQA labels are configured; `auto_push` and the Unity UI accessibility/responsive/empty-state checks are enabled. Full and focused Unity commands use the proof-tested repository runner. The rendered sync skill points to a missing extension-local script; use the installed core PowerShell script documented in `AGENTS.md`. |
-| MAQA GitHub Projects 0.1.0 | 2/2 commands registered; Project #4 and all four Status IDs verified | Setup is valid; its config supplies the board IDs. The extension itself has no per-Issue sync: populate creates one draft card per feature. `scripts/maqa-board-mirror.ps1` mirrors each MAQA Issue instead, and populate is not used. |
+| MAQA GitHub Projects 0.1.0 | 2/2 commands registered; Project #4 and all four Status IDs verified | Setup is valid; its config supplies the board IDs. The extension itself has no per-Issue sync: populate creates one draft card per feature. `scripts/maqa-board-mirror.ps1` can mirror each MAQA Issue instead, and populate is not used. The board mirror is no longer a process step (2026-12-11); use it manually if wanted. |
 
 ## Per-feature design workflow
 
@@ -40,7 +40,7 @@ $speckit-wiki-query <domain question for this feature>
 
 Create and switch to a branch that follows `.specify/branch-convention.yml`, then validate it. The Branch Convention extension is a validator and renamer; it does not create the branch.
 
-Run a discovery review wave in parallel:
+When the feature changes the player experience, run one combined discovery review. These lenses describe what it covers:
 
 - Game Designer/Product Owner: player value, core-loop impact, mechanics, controls, stories, acceptance, priority, exclusions, and measurable outcomes.
 - Game Systems/Economy: core loop, progression, production formulas, upgrades, unlocks, offline progress, balance and abuse cases.
@@ -55,7 +55,7 @@ Run a technical-feasibility review when the idea crosses system boundaries:
 - Security/Privacy: trust boundaries, player data, abuse paths, validation and authorization.
 - DevOps/Operations: runtime dependencies, deployment, observability, migrations and recovery.
 
-Activate only the applicable specialist reviews, state omissions and reasons, and never exceed three concurrent roles. The parent agent reconciles their findings into the feature description before continuing.
+Activate only the applicable specialist reviews and state omissions and reasons. The parent agent reconciles their findings into the feature description before continuing.
 
 ### 2. Specify and clarify
 
@@ -66,7 +66,9 @@ $speckit-checklist requirements
 $speckit-checkpoint-commit
 ```
 
-Use `$speckit-clarify` instead of the learning variant when compact questions are preferred. Do not run both unless unresolved ambiguity remains.
+Use `$speckit-clarify` instead of the learning variant when compact questions are preferred. Do not run both unless unresolved ambiguity remains. Ask the owner only owner-level questions and record expert decisions under `Agent-decided defaults` (see "Questions to the owner" in `AGENTS.md`).
+
+For player-visible UI, visuals, world layout, or core-loop changes, show the owner 2–3 cheap mockups before planning and store the chosen one under `specs/<feature>/mockups/` (see "Mockups before building" in `AGENTS.md`).
 
 Exit gate:
 
@@ -76,6 +78,7 @@ Exit gate:
 - No implementation detail has leaked into product requirements without a genuine constraint.
 - Game Designer/Product Owner findings are resolved.
 - New visual or audio work has a named production owner, review owner, and required brief.
+- Visible work has an owner-approved mockup referenced from the spec.
 
 ### 3. Plan architecture
 
@@ -86,7 +89,7 @@ $speckit-learn-diagrams --all
 $speckit-checkpoint-commit
 ```
 
-Run a plan review wave in parallel:
+Run one combined plan review (Software Architect + Test/QA) plus the specialists the plan's scope requires. `$speckit-learn-diagrams` is optional. The lenses below describe what each looks at:
 
 - Software Architect checks plain-C# domain/simulation boundaries, Unity-facing adapters, state ownership, data, contracts, persistence, reliability, and evolution cost.
 - Test/QA derives Edit Mode, Play Mode, build/device, simulation, negative-path, and regression coverage from acceptance criteria.
@@ -110,7 +113,7 @@ $speckit-tasks
 $speckit-analyze
 ```
 
-Do not sync issues immediately after the first task generation. First resolve all critical/high analysis findings and regenerate tasks when the spec or plan changed.
+For the MAQA lane, create Issues only when tasks are stable, one per user story or work unit, never one per task (see `AGENTS.md`). First resolve all critical/high analysis findings and regenerate tasks when the spec or plan changed.
 
 When tasks are stable:
 
@@ -127,7 +130,7 @@ Exit gate:
 - Every requirement and acceptance criterion has task coverage.
 - Dependencies and safe parallel work are explicit.
 - Gameplay, Unity UI, Edit Mode, Play Mode, standalone Player Play Mode, asset production, Technical Art, audio, profiling, build, migration, documentation, and operational tasks exist where relevant.
-- Player-relevant acceptance has tests tagged `[Category("StandalonePlayer")]`; when no feature behavior belongs in the Player, the batch run remains a build and test-harness smoke check only.
+- Player-relevant acceptance has tests tagged `[Category("StandalonePlayer")]`; when no feature behavior belongs in the Player, the feature-end run remains a build and test-harness smoke check only.
 - Economy and progression tasks include deterministic formulas, boundary cases, tuning ownership, and tests where relevant.
 - Asset tasks preserve the sequence brief → production → Art Director review → Technical Art integration → Unity validation.
 - Performance tasks name the workload, device class, metric, baseline, target, profiler evidence, and regression check.
@@ -147,17 +150,17 @@ For Unity-facing work, verify a real Unity MCP call in the target session and us
 
 ### Lane A: direct Spec Kit implementation
 
-Use for small features, bootstrap work, or changes whose files overlap too much for issue-level parallelism.
+Default lane for features. Work one user story (work unit) at a time; run targeted tests while working and the full Edit Mode and Play Mode suites once on the story's final commit (see "Tests" in `AGENTS.md`).
 
 ```text
 $speckit-implement
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/resource-lease.ps1 -Acquire -Resource unity,emulator -Owner batch-<feature> -Purpose "Windows Player Play Mode batch validation" -TtlMinutes 120
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/resource-lease.ps1 -Acquire -Resource unity,emulator -Owner batch-<feature> -Purpose "Windows Player Play Mode feature validation" -TtlMinutes 120
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-unity.ps1 -StandaloneWindowsPlayer
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/resource-lease.ps1 -Release -Resource unity,emulator -Owner batch-<feature>
 $speckit-converge
 ```
 
-The parent agent must execute the mandatory orchestration validation with the explicit active `tasks.md` path. `$speckit-implement` then dispatches the mandatory `after_implement` hooks in priority order: `$speckit-wiki-ingest` first, then `$speckit-learn-review`. The run is not complete until both have finished. After the completed implementation batch and its hooks, run the Windows Player check once before convergence; hold both leases through that run and release both even when the runner fails. A failed run blocks convergence until the affected work is fixed and rechecked. Delegate independent work units using the role and assignment contract in `AGENTS.md`. Use `$speckit-checkpoint-commit` after coherent reviewed units.
+The parent agent must execute the mandatory orchestration validation with the explicit active `tasks.md` path. `$speckit-implement` offers the optional `after_implement` hooks after each run; decline them until the feature's last story, then run the feature-end steps from `AGENTS.md` (wiki ingest, lint, knowledge gate). Run the Windows Player check once per feature, before convergence; hold both leases through that run and release both even when the runner fails. A failed run blocks convergence until the affected work is fixed and rechecked. Delegate independent work units using the role and assignment contract in `AGENTS.md`. Use `$speckit-checkpoint-commit` after coherent reviewed units.
 
 If convergence appends tasks:
 
@@ -172,10 +175,10 @@ Repeat until converged.
 
 ### Lane B: MAQA multi-agent implementation
 
-Use by default when at least two tasks are independent and can be isolated in worktrees.
+Use only when at least two user stories or work units are independent and can run at the same time without sharing the Unity slot, files, or results. Create one Issue per story by hand; do not run `$speckit-maqa-sync`, which creates one Issue per task. The title lists the covered task IDs before the first colon so `scripts/maqa-sync-task-checkboxes.ps1` can mirror them.
 
 ```text
-$speckit-maqa-sync
+gh issue create --label maqa --title "US<n> T<a>..T<b>, T<c>: <story>" --body "<tasks, acceptance criteria, allowed paths, validation commands>"
 $speckit-maqa-coordinator
 ```
 
@@ -191,7 +194,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/resource-lease.ps1 -
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/resource-lease.ps1 -Status
 ```
 
-The parent consumes the coordinator's `SPAWN` records and dispatches at most three agents concurrently:
+The parent consumes the coordinator's `SPAWN` records and dispatches agents concurrently within the leases and disjoint write paths:
 
 - Gameplay Developer for assigned domain, simulation, factory/logistics, application, persistence, input, and C# test paths.
 - UI/UX Developer for assigned Unity UI, presentation, interaction, layout, accessibility, and UI test paths.
@@ -207,39 +210,30 @@ Each worker uses `$speckit-maqa-feature`, works only in its assigned worktree, a
 
 For every completed worker result:
 
-When the coordinator verifies a dispatch or a transition to review, mirror it to the board. Mirror failures are warnings only:
-
-```text
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/maqa-board-mirror.ps1 -Issue <n> -Status InProgress
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/maqa-board-mirror.ps1 -Issue <n> -Status InReview
-```
-
 1. Return the result to `$speckit-maqa-coordinator results ...`.
-2. Dispatch `$speckit-maqa-qa` for the exact commit. QA includes `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-settings-noise.ps1 -Commit <sha>`. Known Unity re-serialization noise in `ProjectSettings/` is a QA FAIL unless the commit records a deliberate settings decision.
-3. Have Game Designer/Product Owner verify acceptance and Software Architect verify boundaries.
-4. Have UI/UX review user-visible changes.
-5. Have Art Direction, Technical Art, Audio, Game Systems, Performance, Security, and Operations review commits in their activated domains.
-6. On QA or specialist-review failure, dispatch only the reported fixes through `SPAWN_FIX`.
-7. Merge only a QA-approved commit with every applicable specialist gate satisfied.
-8. Return `$speckit-maqa-coordinator merged #<issue>` so it verifies the merge, closes the issue, removes the clean worktree, deletes the exact merged MAQA branch locally and from `origin`, verifies both refs are absent, and reassesses readiness. Branch deletion occurs only after the Issue is complete and the QA-approved commit is confirmed on the default branch; cleanup never uses force deletion.
-9. After the coordinator confirms the close, mirror it: `scripts/maqa-board-mirror.ps1 -Issue <n> -Status Done`.
-10. Run `scripts/maqa-stale-worktrees.ps1`. It removes nothing. It reports each linked worktree and prints non-forcing removal commands only for worktrees that are merged, clean, and whose Issue is closed. Run them yourself, or hand them to the user when agent permissions forbid deletion.
-11. Once per merged batch, acquire the Unity and emulator leases and run `scripts/test-unity.ps1 -StandaloneWindowsPlayer` against the integrated result. This builds and executes only Play Mode tests tagged `[Category("StandalonePlayer")]` in a Windows 64-bit Player. The runner passes `-buildTarget win64` and `-testPlatform StandaloneWindows64`, so it does not depend on a worktree's previous active target. It does not launch or use the emulator, but this host logged `Killing ADB server` when the Windows Player run exited; keep the emulator lease until a later run proves the ADB server remains available. If another session holds either lease, wait; if the Windows Standalone module is unavailable or the run fails, the batch cannot proceed to hooks or convergence until resolved. Release both leases after the run, including on failure.
+2. Dispatch `$speckit-maqa-qa` for the exact commit. QA includes `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-settings-noise.ps1 -Commit <sha>`. Known Unity re-serialization noise in `ProjectSettings/` is a QA FAIL unless the commit records a deliberate settings decision. QA accepts the worker's full-suite result when it is bound to the exact commit and re-runs only when that evidence is missing, stale, or doubtful.
+3. Have one combined Architecture + Product review verify boundaries and acceptance.
+4. Dispatch exactly the specialist lenses that `scripts/review-lenses.ps1 -Base origin/main -Head <sha>` lists, plus any the parent adds with a recorded reason.
+5. On QA or specialist-review failure, dispatch only the reported fixes through `SPAWN_FIX`.
+6. Merge only a QA-approved commit with every applicable specialist gate satisfied.
+7. Return `$speckit-maqa-coordinator merged #<issue>` so it verifies the merge, closes the issue, removes the clean worktree, deletes the exact merged MAQA branch locally and from `origin`, verifies both refs are absent, and reassesses readiness. Branch deletion occurs only after the Issue is complete and the QA-approved commit is confirmed on the default branch; cleanup never uses force deletion.
+Run `scripts/maqa-stale-worktrees.ps1` occasionally, not after every merge, to clean up leftover worktrees. It removes nothing and prints non-forcing removal commands.
 
-After the batch is merged and its Windows Player check passes, the parent runs the mandatory `after_implement` hooks. MAQA never passes through `$speckit-implement`, so nothing dispatches them automatically in this lane:
+Once per feature, after its last story is merged, acquire the Unity and emulator leases and run `scripts/test-unity.ps1 -StandaloneWindowsPlayer` against the integrated result. This builds and executes only Play Mode tests tagged `[Category("StandalonePlayer")]` in a Windows 64-bit Player. The runner passes `-buildTarget win64` and `-testPlatform StandaloneWindows64`, so it does not depend on a worktree's previous active target. It does not launch or use the emulator, but this host logged `Killing ADB server` when the Windows Player run exited; keep the emulator lease until a later run proves the ADB server remains available. If another session holds either lease, wait; if the Windows Standalone module is unavailable or the run fails, the feature cannot proceed to the knowledge step or convergence until resolved. Release both leases after the run, including on failure.
+
+After the feature's last story is merged and its Windows Player check passes, the parent runs the feature-end knowledge step once. MAQA never passes through `$speckit-implement`, so nothing dispatches it automatically in this lane:
 
 ```text
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/maqa-sync-task-checkboxes.ps1 -TasksFile specs/<feature>/tasks.md
 $speckit-wiki-ingest specs/<feature>
-$speckit-learn-review <MAQA status: closed/total implementation Issues; merged Issues #a, #b>
 $speckit-wiki-lint
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-after-implement-hooks.ps1 -FeatureDir specs/<feature>
 $speckit-converge
 ```
 
-The checkbox sync mirrors closed Issues into `tasks.md`, so `$speckit-learn-review` and `$speckit-converge` see the real implementation status. GitHub Issues remain the authority, and neither `$speckit-maqa-sync` nor the coordinator reads checkboxes. Commit the synchronized `tasks.md`, `learn.md` and wiki changes together on a docs branch. The gate script must report PASS before `$speckit-converge` runs. Workers and QA agents never run these steps.
+The checkbox sync mirrors closed Issues into `tasks.md`, so `$speckit-converge` sees the real implementation status. GitHub Issues remain the authority, and neither `$speckit-maqa-sync` nor the coordinator reads checkboxes. Commit the synchronized `tasks.md` and wiki changes together on a docs branch. Add `$speckit-learn-review` only when the owner asks for `learn.md`. The gate script must report PASS before `$speckit-converge` runs. Workers and QA agents never run these steps.
 
-If convergence appends tasks, refresh the orchestration ledger, rerun `$speckit-maqa-sync`, and continue through the coordinator.
+If convergence appends tasks, refresh the orchestration ledger, create story Issues for the new tasks, and continue through the coordinator.
 
 Do not use `specify workflow run speckit` in this lane. Its bundled graph proceeds from tasks directly to core implementation and bypasses the MAQA issue/worktree flow.
 
@@ -295,7 +289,7 @@ Start audio after representative factory scenes exist. Sound Design defines mach
 
 ### QA and performance simulation
 
-QA derives acceptance tests, runs Edit Mode and Play Mode suites, inspects compilation and console output, validates builds, and uses deterministic factory scenarios such as 1 hour, 24 hours, and 7 days of simulated progress. At the end of each completed implementation batch, the parent also runs Play Mode tests tagged for standalone execution in a Windows 64-bit Player with `scripts/test-unity.ps1 -StandaloneWindowsPlayer`; this is an automated test-player run, not a substitute for manual player journeys. The command explicitly selects the `win64` build target. Hold both Unity and emulator leases because this host logged an ADB shutdown on exit even with the Windows target. Performance work uses declared workloads such as machine and belt counts on a named device class, records simulation time, frame time, GC allocations, and memory, and returns a decision brief before any readability-reducing optimization.
+QA derives acceptance tests, runs Edit Mode and Play Mode suites, inspects compilation and console output, validates builds, and uses deterministic factory scenarios such as 1 hour, 24 hours, and 7 days of simulated progress. Once per feature, the parent also runs Play Mode tests tagged for standalone execution in a Windows 64-bit Player with `scripts/test-unity.ps1 -StandaloneWindowsPlayer`; this is an automated test-player run, not a substitute for manual player journeys. The command explicitly selects the `win64` build target. Hold both Unity and emulator leases because this host logged an ADB shutdown on exit even with the Windows target. Performance work uses declared workloads such as machine and belt counts on a named device class, records simulation time, frame time, GC allocations, and memory, and returns a decision brief before any readability-reducing optimization.
 
 Android emulator evidence comes from `scripts/android-emulator-journey.ps1`, not from hand-typed `adb` sequences. The script writes screenshots, raw output, pulled checkpoints, `journey.md` and `journey.json` to `test-results/android/journey-<timestamp>/` and exits 1 on any FAIL. It supports these steps:
 
@@ -338,24 +332,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/android-emulator-jou
 | Security/Privacy | Threat scenarios, trust boundaries, validation/auth evidence, data exposure and dependency findings. |
 | DevOps/Operations | Unity batch/build/CI evidence, target configuration, artifacts, secrets, observability, deployment, rollback, and recovery checks. |
 
-## Knowledge, board, and architecture closeout
+## Knowledge and architecture closeout
 
-After implementation converges, rerun the mandatory `after_implement` hooks on the final state and lint the wiki:
+After implementation converges, make sure the feature-end knowledge step covered the final state, and rerun it if convergence added work:
 
 ```text
 $speckit-wiki-ingest <active feature directory>
-$speckit-learn-review
 $speckit-wiki-lint
 $speckit-wiki-status
 ```
 
-GitHub Project #4 mirrors one item per MAQA Issue through `scripts/maqa-board-mirror.ps1`. Rebuild or repair it from Issue state at any time:
-
-```text
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/maqa-board-mirror.ps1 -Backfill
-```
-
-Do not run `$speckit-maqa-github-projects-populate`: its per-feature draft card would duplicate the per-Issue items. The board is a mirror and never workflow authority. As a backstop, the Project's built-in *Auto-add to project* workflow can be enabled in the GitHub UI with the filter `is:issue label:maqa`. It cannot be configured through the API.
+The GitHub Project #4 board mirror is no longer a process step (2026-12-11). `scripts/maqa-board-mirror.ps1 -Backfill` can rebuild the board from Issue state when someone wants it. Do not run `$speckit-maqa-github-projects-populate`. The board is never workflow authority.
 
 At a milestone or release candidate:
 
@@ -368,15 +355,15 @@ Use `$speckit-atlas-map` only after the product spans multiple repositories and 
 Final feature gate:
 
 - All acceptance criteria pass.
-- Configured Unity Edit Mode, Play Mode, and applicable build/device tests pass.
+- The full Unity Edit Mode and Play Mode suites pass on the final commit, and the Windows test player and applicable device tests pass once for the feature.
 - Compilation succeeds and the Unity console contains no relevant errors or unexplained warnings.
-- Independent QA passes on committed code.
-- Game Designer/Product Owner, Software Architect, and applicable UI/UX checks pass.
+- Independent QA passed on each story's committed code.
+- The combined Product + Architecture review and the path-derived specialist reviews pass; visible work matches the approved mockup.
 - New visual/audio assets have approved briefs, provenance/licenses, specialist review, valid Unity imports, required states, and no missing `.meta` files.
 - Performance-sensitive work meets its declared workload and budget with profiler or simulation evidence.
 - `$speckit-converge` reports no remaining work.
 - Relevant knowledge has been ingested and linted.
-- The mandatory `after_implement` hooks (`$speckit-wiki-ingest`, `$speckit-learn-review`) ran on the final implementation, and `specs/<feature>/learn.md` is current.
+- `scripts/check-after-implement-hooks.ps1` passes for the feature (wiki ingest after the last implementation commit, wiki lint after the ingest).
 - The final branch and repository state have been verified by the parent agent.
 
 ## Fast invocation prompt
@@ -384,5 +371,5 @@ Final feature gate:
 Use this when starting the application design:
 
 ```text
-Follow AGENTS.md and docs/spec-kit-greenfield-workflow.md. Verify the Greenfield and Unity test/tool gates first. Then design the feature through wiki recovery, Game Designer/Product Owner discovery, applicable Unity production-role reviews, specification, clarification, planning, diagrams, tasks, analysis, and orchestration readiness. Stop at the implementation-lane decision and present the evidence for choosing Direct or MAQA, including activated and omitted roles.
+Follow AGENTS.md and docs/spec-kit-greenfield-workflow.md. Verify the Greenfield and Unity test/tool gates first. Then design the feature through wiki recovery, Game Designer/Product Owner discovery, applicable Unity production-role reviews, specification, clarification, owner mockups for visible work, planning, tasks, analysis, and orchestration readiness. Stop at the implementation-lane decision and present the evidence for choosing Direct or MAQA, including activated and omitted roles.
 ```

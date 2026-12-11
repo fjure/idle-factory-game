@@ -24,8 +24,8 @@ hooks:
     enabled: true
     optional: true
     priority: 10
-    prompt: Idempotently reconcile these tasks into the GitHub issues MAQA uses as
-      its source of truth?
+    prompt: Only for the MAQA lane, and never one Issue per task. Create one Issue per
+      user story or work unit as AGENTS.md describes instead of running taskstoissues?
     description: Create only missing issues through Spec Kit taskstoissues, preserving
       existing issue state
     condition: null
@@ -71,16 +71,16 @@ hooks:
   - extension: wiki
     command: speckit.wiki.ingest
     enabled: true
-    optional: false
+    optional: true
     priority: 10
-    prompt: Execute speckit.wiki.ingest?
-    description: Capture implementation learnings into the wiki after implementation
+    prompt: Is this the feature's last story? Then ingest its implementation learnings into the wiki (once per feature; scripts/check-after-implement-hooks.ps1 enforces it before converge).
+    description: Capture implementation learnings into the wiki once per feature, after its last story
     condition: null
   - extension: learn
     command: speckit.learn.review
     enabled: true
-    optional: false
+    optional: true
     priority: 20
-    prompt: Execute speckit.learn.review?
-    description: Generate or merge the feature learn.md after implementation
+    prompt: Generate learn.md? Only when the owner asked for it (optional since 2026-12-11).
+    description: Optional educational learn.md for the feature
     condition: null
