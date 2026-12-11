@@ -144,8 +144,7 @@ namespace IdleFactory.Tests.DevTools
                 showcase.SetState(MachineVisualState.Waiting);
                 var renderer = showcase.IndicatorView.IndicatorRendererOf(0);
                 var origin = showcase.MachineView.transform.position;
-                var sprite = renderer.sprite;
-                var centre = (Vector2)renderer.transform.position + (Vector2)sprite.bounds.center;
+                var centre = (Vector2)renderer.bounds.center; // world bounds, so a plate held at a fixed screen size (R1, T656) is measured at its drawn scale
                 var expected = (Vector2)origin + showcase.SelectedEntry.Profile.CueAnchors.IndicatorOffset;
                 Assert.That(centre.x, Is.EqualTo(expected.x).Within(1e-3f), "direction " + direction);
                 Assert.That(centre.y, Is.EqualTo(expected.y).Within(1e-3f), "direction " + direction);

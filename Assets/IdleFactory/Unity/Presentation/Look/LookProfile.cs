@@ -90,6 +90,8 @@ namespace IdleFactory.Unity.Presentation.Look
         [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily being a site family (f007-a-site, f007-b-site or f007-c-site); a disagreement fails validation.")]
         [SerializeField] private bool ownsSiteEnvironment;
         [SerializeField] private string indicatorSet = "f006-badges";
+        [Tooltip("T656 (R1, FR-029): the plated indicator is held at this size in points on screen at every zoom (24 for F007-C). 0 keeps the authored size that scales with the camera (F006, A, B).")]
+        [SerializeField] private float indicatorScreenPoints;
         [Tooltip("T623 (look B): the machines that the world draws from layers (base, overlay strip, emissive, shadow), one binding per catalog key the world asks for. Empty for every other look.")]
         [SerializeField] private LayeredMachineSet layeredMachines = new LayeredMachineSet();
         [SerializeField] private string lightingMood = string.Empty;
@@ -284,6 +286,9 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public string IndicatorSet => indicatorSet;
 
+        /// <summary>The fixed on-screen size of the plated indicator in points (T656, R1), or 0 when the glyph keeps its authored size and scales with the camera.</summary>
+        public float IndicatorScreenPoints => indicatorScreenPoints;
+
         /// <summary>The <see cref="IndicatorSet"/> value of a look that draws the F007 plated indicator family (<see cref="IndicatorGlyphs"/>) through <c>MachineIndicatorView</c>.</summary>
         public const string PlatedIndicatorSet = "f007-plated";
 
@@ -381,6 +386,11 @@ namespace IdleFactory.Unity.Presentation.Look
             if (pixelsPerUnit < 1)
             {
                 return "pixelsPerUnit must be at least 1";
+            }
+
+            if (!(indicatorScreenPoints >= 0f) || float.IsInfinity(indicatorScreenPoints))
+            {
+                return "indicatorScreenPoints must be 0 (authored size) or a positive number of points";
             }
 
             if (usesShippedSceneCatalog && (isPrototype || id != F006Id))

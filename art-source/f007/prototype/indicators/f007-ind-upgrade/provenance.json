@@ -1,25 +1,27 @@
 {
   "artBibleVersion": "F004-PAB v1.1.0 (shapes); F007 prototype brief placeholder",
   "assetId": "f007-ind-upgrade",
-  "briefVersion": "F007-T611 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10)",
+  "briefVersion": "F007-T611/T656 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10; reviews/direction-brief.md 6.2; mockups/r1/README.md)",
   "candidateSelection": "none: a single deterministic render, no candidates, no seed",
   "license": "authored: project-owned scripted drawing, no third-party material",
   "outputs": [
     {
       "path": "art-source/f007/prototype/indicators/f007-ind-upgrade/f007-ind-upgrade_00.png",
-      "sha256": "f2eb43e317332b6fb2f468bf8dcd34661c6b3ee959fae8215b654d39b95e6d03"
+      "sha256": "7cd361e504aa7770a2d7c362751660b634b251c341ccee9a2ebd1b38bff66984"
     }
   ],
   "parameters": {
-    "fill": "cue_ok",
-    "glyph": "arrow_up",
+    "fill": "plate_0",
+    "glyph": "chevron",
+    "glyphColour": "ui_text",
     "glyphScale": 1.0,
     "innerPx": 24,
     "key": "F007-IND-UPGRADE",
     "plate": "rounded square, radius 0.22 (the S3 = b plate)",
     "ppu": 24,
     "randomness": "none",
-    "scriptVersion": "t611-1",
+    "screenPoints": 18.72,
+    "scriptVersion": "t656-1",
     "seed": null,
     "sizePx": 26,
     "state": "upgrade"
@@ -32,7 +34,7 @@
       "add_outline(ink_0)"
     ]
   },
-  "producedBy": "Asset Artist (scripted route), MAQA T611",
+  "producedBy": "Asset Artist (scripted route), MAQA T611, T656",
   "reviewedBy": {},
   "revision": 1,
   "route": "scripted",
@@ -43,13 +45,13 @@
     },
     {
       "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
-      "sha256": "c014a3470657bbd1c57458e9ec263f4efb3ba15ec0d9e1adceb497e97e28f401"
+      "sha256": "737c1c0f70beee11344a66cbaa9b8df91da643d62fd212edd20c5e6ec3afb3c5"
     }
   ],
   "tools": [
     {
       "name": "art_pipeline.indicators_f007",
-      "version": "t611-1"
+      "version": "t656-1"
     },
     {
       "name": "Pillow",

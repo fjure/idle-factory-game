@@ -12,7 +12,8 @@ namespace IdleFactory.Unity.Presentation
     /// <see cref="StateCueSet"/> (FR-027: no second precedence rule). A running machine (the intentionally empty row), an empty or a locked slot shows no indicator.
     /// <para>
     /// The glyph is the normative state carrier (UX-2): a static sprite, so reduced motion needs no fallback, and it is not hidden by the marker scale rule.
-    /// It is authored at its final size (a 26 px plate) and scales only with the camera. Sprites come from the active look's catalog under the
+    /// It is authored at one size (a 26 px plate). Under a look with a fixed screen size (R1, T656: <see cref="UseFixedScreenSize"/>) the view sizes the plate every
+    /// frame so that it shows at 24 pt (the chevron at 0.78 of that) at any camera scale and pixels-per-point; under every other look it scales only with the camera. Sprites come from the active look's catalog under the
     /// <see cref="IndicatorGlyphs"/> keys; a catalog without them (the F006 look) draws nothing, so binding the view cannot change the F006 look. The view
     /// expects the same parent transform as the slot grid (the layout coordinates are world coordinates). Renderers are built once per layout size and
     /// every refresh reuses them: no steady-state allocation.
@@ -30,6 +31,8 @@ namespace IdleFactory.Unity.Presentation
             public string IndicatorKey;
             public bool UpgradeShown;
             public Material DefaultMaterial;
+            public Vector2 IndicatorCentre;
+            public Vector2 UpgradeCentre;
         }
 
         private PresentationSpriteCatalog sprites;
@@ -41,9 +44,24 @@ namespace IdleFactory.Unity.Presentation
         private Action<IReadOnlyList<SlotVisual>> visualsHandler;
         private Material spriteMaterial;
         private SortOrderTable sortOrders;
+        private Camera screenCamera;
+        private Func<float> pixelsPerPoint;
+        private float screenPoints;
+        private float lastPointsPerUnit = -1f;
+        private float indicatorScale = 1f;
+        private float upgradeScale = 1f;
 
         /// <summary>The anchors the view places the glyphs with.</summary>
         public CueAnchors Anchors => anchors;
+
+        /// <summary>True while the view holds the plate at a fixed screen size (<see cref="UseFixedScreenSize"/>).</summary>
+        public bool HasFixedScreenSize => screenCamera != null && screenPoints > 0f;
+
+        /// <summary>The scale the state plates are drawn at now (world size over the authored size): 1 unless a fixed screen size is on.</summary>
+        public float IndicatorWorldScale => indicatorScale;
+
+        /// <summary>The scale the upgrade chevron is drawn at now.</summary>
+        public float UpgradeWorldScale => upgradeScale;
 
         /// <summary>The number of state indicators shown now (excludes the upgrade glyphs).</summary>
         public int VisibleIndicatorCount
@@ -70,6 +88,70 @@ namespace IdleFactory.Unity.Presentation
             {
                 Rebuild(bound.Layout);
                 Refresh(bound.Visuals);
+            }
+        }
+
+        /// <summary>
+        /// Holds the state plate at <paramref name="points"/> on screen (24 pt under R1, FR-029; the chevron at <see cref="IndicatorGlyphs.UpgradeSizeRatio"/> of it), whatever the camera
+        /// scale, so it does not grow with the machine art or with zoom. The size follows the camera's current points per world unit
+        /// (<see cref="RunCameraFraming.PixelsPerCell"/>), read every frame, so an integer step, a pinch preview and a continuous zoom all keep it. Pass a null camera or
+        /// non-positive points to return to the authored size that scales with the camera (every look but R1).
+        /// </summary>
+        public void UseFixedScreenSize(Camera camera, Func<float> pixelsPerPointSource, float points)
+        {
+            screenCamera = points > 0f ? camera : null;
+            pixelsPerPoint = pixelsPerPointSource;
+            screenPoints = screenCamera != null ? points : 0f;
+            lastPointsPerUnit = -1f;
+            RefreshScale();
+        }
+
+        private void LateUpdate()
+        {
+            if (HasFixedScreenSize)
+            {
+                RefreshScale();
+            }
+        }
+
+        /// <summary>
+        /// Recomputes the plate scales from the camera and re-places every shown glyph; a no-op when the camera did not change since the last call. Allocation-free.
+        /// Public so a test or a capture can apply a camera change without waiting for the next frame.
+        /// </summary>
+        public void RefreshScale()
+        {
+            var pointsPerUnit = 0f;
+            var newIndicator = 1f;
+            var newUpgrade = 1f;
+            if (HasFixedScreenSize)
+            {
+                pointsPerUnit = RunCameraFraming.PixelsPerCell(screenCamera, pixelsPerPoint != null ? pixelsPerPoint() : 1f);
+                if (pointsPerUnit > 0f)
+                {
+                    newIndicator = IndicatorGlyphs.WorldScaleFor(screenPoints, pointsPerUnit);
+                    newUpgrade = IndicatorGlyphs.WorldScaleFor(screenPoints * IndicatorGlyphs.UpgradeSizeRatio, pointsPerUnit);
+                }
+            }
+
+            if (Mathf.Approximately(pointsPerUnit, lastPointsPerUnit) && Mathf.Approximately(newIndicator, indicatorScale) && Mathf.Approximately(newUpgrade, upgradeScale))
+            {
+                return;
+            }
+
+            lastPointsPerUnit = pointsPerUnit;
+            indicatorScale = newIndicator;
+            upgradeScale = newUpgrade;
+            foreach (var slot in slots)
+            {
+                if (slot.Indicator.enabled)
+                {
+                    Place(slot.Indicator, slot.IndicatorCentre, indicatorScale);
+                }
+
+                if (slot.Upgrade.enabled)
+                {
+                    Place(slot.Upgrade, slot.UpgradeCentre, upgradeScale);
+                }
             }
         }
 
@@ -215,17 +297,19 @@ namespace IdleFactory.Unity.Presentation
                 var visual = visuals[i];
                 var pivot = layout.AnchorOf(new BuildingLocationId(i));
                 var key = GlyphKeyFor(visual, cues);
-                if (Draw(slot.Indicator, key, pivot + anchors.IndicatorOffset))
+                slot.IndicatorCentre = pivot + anchors.IndicatorOffset;
+                slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
+                if (Draw(slot.Indicator, key, slot.IndicatorCentre, indicatorScale))
                 {
                     slot.IndicatorKey = key;
                 }
 
-                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, pivot + anchors.UpgradeGlyphOffset);
+                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, slot.UpgradeCentre, upgradeScale);
             }
         }
 
-        // Places the sprite's visual centre on `centre` (a tight sprite of any pivot) and enables the renderer; false (renderer off) without a key or a sprite.
-        private bool Draw(SpriteRenderer renderer, string key, Vector2 centre)
+        // Places the sprite's visual centre on `centre` (a tight sprite of any pivot) at `scale` times its authored size and enables the renderer; false (renderer off) without a key or a sprite.
+        private bool Draw(SpriteRenderer renderer, string key, Vector2 centre, float scale)
         {
             if (key == null || !sprites.TryGetEntry(key, out var entry) || entry.Sprite == null)
             {
@@ -234,12 +318,17 @@ namespace IdleFactory.Unity.Presentation
                 return false;
             }
 
-            var sprite = entry.Sprite;
-            var local = sprite.bounds.center;
-            renderer.sprite = sprite;
-            renderer.transform.localPosition = new Vector3(centre.x - local.x, centre.y - local.y, 0f);
+            renderer.sprite = entry.Sprite;
+            Place(renderer, centre, scale);
             renderer.enabled = true;
             return true;
+        }
+
+        private static void Place(SpriteRenderer renderer, Vector2 centre, float scale)
+        {
+            var local = renderer.sprite.bounds.center;
+            renderer.transform.localScale = new Vector3(scale, scale, 1f);
+            renderer.transform.localPosition = new Vector3(centre.x - local.x * scale, centre.y - local.y * scale, 0f);
         }
 
         private void Rebuild(FactoryWorldLayout layout)

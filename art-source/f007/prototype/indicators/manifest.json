@@ -5,6 +5,7 @@
       "assetId": "f007-ind-waiting",
       "file": "f007-ind-waiting/f007-ind-waiting_00.png",
       "fill": "cue_info",
+      "glyphColour": "ink_0",
       "heightPx": 26,
       "key": "F007-IND-WAITING",
       "pivotPx": [
@@ -12,6 +13,7 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 24.0,
       "state": "waiting",
       "widthPx": 26
     },
@@ -19,6 +21,7 @@
       "assetId": "f007-ind-missing-input",
       "file": "f007-ind-missing-input/f007-ind-missing-input_00.png",
       "fill": "cue_alert",
+      "glyphColour": "ink_0",
       "heightPx": 26,
       "key": "F007-IND-MISSING-INPUT",
       "pivotPx": [
@@ -26,6 +29,7 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 24.0,
       "state": "missing-input",
       "widthPx": 26
     },
@@ -33,6 +37,7 @@
       "assetId": "f007-ind-storage-full",
       "file": "f007-ind-storage-full/f007-ind-storage-full_00.png",
       "fill": "cue_warn",
+      "glyphColour": "ink_0",
       "heightPx": 26,
       "key": "F007-IND-STORAGE-FULL",
       "pivotPx": [
@@ -40,6 +45,7 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 24.0,
       "state": "storage-full",
       "widthPx": 26
     },
@@ -47,6 +53,7 @@
       "assetId": "f007-ind-paused",
       "file": "f007-ind-paused/f007-ind-paused_00.png",
       "fill": "cue_neutral",
+      "glyphColour": "ink_0",
       "heightPx": 26,
       "key": "F007-IND-PAUSED",
       "pivotPx": [
@@ -54,6 +61,7 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 24.0,
       "state": "paused",
       "widthPx": 26
     },
@@ -61,6 +69,7 @@
       "assetId": "f007-ind-inactive",
       "file": "f007-ind-inactive/f007-ind-inactive_00.png",
       "fill": "cue_dim",
+      "glyphColour": "ink_0",
       "heightPx": 26,
       "key": "F007-IND-INACTIVE",
       "pivotPx": [
@@ -68,13 +77,15 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 24.0,
       "state": "inactive",
       "widthPx": 26
     },
     {
       "assetId": "f007-ind-upgrade",
       "file": "f007-ind-upgrade/f007-ind-upgrade_00.png",
-      "fill": "cue_ok",
+      "fill": "plate_0",
+      "glyphColour": "ui_text",
       "heightPx": 26,
       "key": "F007-IND-UPGRADE",
       "pivotPx": [
@@ -82,6 +93,7 @@
         13
       ],
       "ppu": 24,
+      "screenPoints": 18.72,
       "state": "upgrade",
       "widthPx": 26
     }

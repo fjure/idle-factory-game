@@ -244,6 +244,7 @@ namespace IdleFactory.Unity.Bootstrap
         // T557: the production attention markers (Overlay layer). They draw the shell presenter's AttentionModel and are the tap targets of WorldTapResolver.
         private AttentionMarkerView markerView;
         private MachineIndicatorView indicatorView;
+        private Func<float> indicatorPixelsPerPoint;
 
         /// <summary>The attention markers of the world (null until the run shell is composed).</summary>
         public AttentionMarkerView MarkerView => markerView;
@@ -705,6 +706,7 @@ namespace IdleFactory.Unity.Bootstrap
                 if (lookResolver.Active != null && lookResolver.Active.UsesPlatedIndicators)
                 {
                     EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors);
+                    indicatorView?.UseFixedScreenSize(lookResolver.Active.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, lookResolver.Active.IndicatorScreenPoints);
                 }
 
                 worldEffects = new WorldEffectsFeed(runSession, effectPool, worldCompositionApplied ? worldComposition.FamilyFpsCapMap() : null);
@@ -838,6 +840,8 @@ namespace IdleFactory.Unity.Bootstrap
             }
 
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
+            // T656 (R1, FR-029): a look with a fixed indicator size gets the factory camera and the panel scale, so the plate stays 24 pt at every zoom; every other look returns to the authored size.
+            indicatorView?.UseFixedScreenSize(profile.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, profile.IndicatorScreenPoints);
             ConfigureRunCamera(true);
             shellPresenter?.Invalidate();
             shellPresenter?.Refresh();

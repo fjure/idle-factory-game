@@ -603,6 +603,7 @@ namespace IdleFactory.Editor.Art
             built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
+            serialized.FindProperty("indicatorScreenPoints").floatValue = IndicatorGlyphs.TargetPoints;
             serialized.FindProperty("environmentFamily").stringValue = LookProfile.SiteEnvironmentFamilyC;
             serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
             serialized.FindProperty("lightingMood").stringValue = "warm dusk key (hue 40) from the screen left at 40 degrees, up to four warm lamps in A's lit_0 amber (the depot, the selected machine and the nearest running ones), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)";

@@ -1042,6 +1042,8 @@ namespace IdleFactory.DevTools
             // Direction C (F1, F2): an explicit sprite material under the Universal renderer, and the indicator order of the profile's sort table above every mesh. Null for A and B.
             indicatorView.SetSpriteMaterial(entry.IsMesh && meshView != null ? meshView.SpriteMaterial : null);
             indicatorView.SetSortOrders(entry.IsMesh ? entry.Profile.SortOrders : null);
+            // T656 (R1): a look with a fixed indicator size holds the plate at that many points on the showcase camera, at the showcase's panel scale.
+            indicatorView.UseFixedScreenSize(entry.Profile.IndicatorScreenPoints > 0f ? worldCamera : null, () => ViewportPixelsPerPoint, entry.Profile.IndicatorScreenPoints);
             RenderIndicator();
         }
 
