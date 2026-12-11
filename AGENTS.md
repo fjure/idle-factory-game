@@ -40,7 +40,8 @@ The parent owns scope, sequencing, integration, and final verification. Role age
 
 Tests stay strict in content and run less often (owner decision 2026-12-11). Run Unity only through `scripts/test-unity.ps1` under the resource leases.
 
-- **While working:** run only the affected tests, `-TestFile <path>` or `-Suite <EditMode|PlayMode> -Category <name>`.
+- **While working on Core:** `scripts/test-core.ps1` (optionally `-Filter "FullyQualifiedName~<name>"`) runs the engine-free `IdleFactory.Core` logic and its Edit Mode tests with `dotnet test` in under a minute. It needs no lease and may run in parallel with anything. Unity-dependent tests are excluded automatically; `-List` shows which. It does not replace the per-story Unity run.
+- **While working on Unity-facing code:** run only the affected tests, `-TestFile <path>` or `-Suite <EditMode|PlayMode> -Category <name>`.
 - **Once per story, on the final commit:** the full Edit Mode and Play Mode suites. QA accepts the implementer's result when the run is bound to the exact commit under review (its results directory and the commit hash are in the hand-in) and the commit carries no change after the run; QA re-runs only when that evidence is missing, stale, or doubtful. QA still runs `scripts/check-settings-noise.ps1 -Commit <sha>`.
 - **Once per feature or release candidate:** the Windows test player (`-StandaloneWindowsPlayer`), emulator or phone journeys, and `scripts/test-art-pipeline.ps1` when art-pipeline paths changed. Performance runs follow their declared workload.
 - Docs-only changes need no Unity run.
