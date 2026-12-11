@@ -412,6 +412,10 @@ namespace IdleFactory.Tests.EditMode.F007
             host.transform.position = new Vector3(0f, 0f, -10f);
             var camera = host.AddComponent<Camera>();
             camera.orthographic = true;
+            // A bare Camera in the editor reports the Game view's height, not the screen's; the device camera renders to the screen, so give this one a target of the class size.
+            var target = new RenderTexture(screen.Width, screen.Height, 16);
+            objects.Add(target);
+            camera.targetTexture = target;
             var controller = host.AddComponent<FactoryCameraController>();
             controller.Configure(camera, Continuous(), _ => { });
             var changes = 0;
