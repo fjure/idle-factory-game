@@ -706,6 +706,7 @@ namespace IdleFactory.Unity.Bootstrap
                 if (lookResolver.Active != null && lookResolver.Active.UsesPlatedIndicators)
                 {
                     EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors);
+                    grid.LegacyUpgradeMarker = false; // T656: the plated chevron is the upgrade cue of this look
                     indicatorView?.UseFixedScreenSize(lookResolver.Active.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, lookResolver.Active.IndicatorScreenPoints);
                 }
 

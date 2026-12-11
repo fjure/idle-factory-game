@@ -665,5 +665,82 @@ namespace IdleFactory.Tests.PlayMode.F007
             });
             Assert.That(allocations, Is.EqualTo(0));
         }
+
+        // ---------------------------------------------------------------------------------------------- T656 remediation: one upgrade cue per slot
+
+        private static int UpgradeCues(SlotGridView grid, MachineIndicatorView view, int slot)
+        {
+            var legacy = grid.RendererOf(slot, SlotGridView.SlotRendererRole.UpgradeMarker);
+            return (legacy != null && legacy.enabled ? 1 : 0) + (view.UpgradeRendererOf(slot).enabled ? 1 : 0);
+        }
+
+        [Test]
+        public void ThePlatedLookDrawsExactlyOneUpgradeCuePerUpgradableSlotAndNoF006Marker()
+        {
+            var layout = Layout("dense-3");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+            var visuals = Mixed(layout.LocationCount);
+
+            // What the old wiring did: both the F006 marker and the plated chevron on one upgradable slot.
+            grid.Render(visuals);
+            var doubled = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                doubled += MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) && UpgradeCues(grid, view, i) == 2 ? 1 : 0;
+            }
+
+            Assert.That(doubled, Is.GreaterThan(0), "precondition: with the F006 marker on, the plated look would draw two cues");
+
+            // The plated look (the profile switch sets this): the chevron is the plated glyph only.
+            grid.LegacyUpgradeMarker = false;
+            var upgradable = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                var expected = MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) ? 1 : 0;
+                upgradable += expected;
+                Assert.That(UpgradeCues(grid, view, i), Is.EqualTo(expected), "slot " + i);
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.False, "the F006 marker is off under a plated look: slot " + i);
+            }
+
+            Assert.That(upgradable, Is.GreaterThan(0));
+
+            // Later renders keep it off.
+            grid.Render(visuals);
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.False, "after a render, slot " + i);
+            }
+        }
+
+        [Test]
+        public void TheF006LookStillDrawsItsOwnUpgradeMarkerAndNoPlatedChevron()
+        {
+            var layout = Layout("f006-portrait");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, rig.Catalog(), CueAnchors.F006); // an F006 catalog has no glyph keys: the view draws nothing
+            Assert.That(grid.LegacyUpgradeMarker, Is.True, "the default is the F006 behaviour");
+            var visuals = Mixed(layout.LocationCount);
+            grid.Render(visuals);
+            var upgradable = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                var expected = MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) ? 1 : 0;
+                upgradable += expected;
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.EqualTo(expected == 1), "the F006 marker, slot " + i);
+                Assert.That(view.UpgradeRendererOf(i).enabled, Is.False, "no plated chevron under the F006 catalog, slot " + i);
+                Assert.That(UpgradeCues(grid, view, i), Is.EqualTo(expected), "exactly one cue, slot " + i);
+            }
+
+            Assert.That(upgradable, Is.GreaterThan(0));
+
+            // Leaving a plated look returns the marker without a new render.
+            grid.LegacyUpgradeMarker = false;
+            grid.LegacyUpgradeMarker = true;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.EqualTo(MachineIndicatorView.ShowsUpgradeGlyph(visuals[i])), "restored, slot " + i);
+            }
+        }
     }
 }

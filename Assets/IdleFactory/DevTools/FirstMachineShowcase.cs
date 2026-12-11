@@ -1037,6 +1037,7 @@ namespace IdleFactory.DevTools
             }
 
             indicatorView.gameObject.SetActive(true);
+            slotGrid.LegacyUpgradeMarker = !entry.Profile.UsesPlatedIndicators; // T656: one upgrade cue per slot
             indicatorView.Configure(entry.Catalog, entry.Profile.CueAnchors);
             indicatorView.Bind(slotGrid);
             // Direction C (F1, F2): an explicit sprite material under the Universal renderer, and the indicator order of the profile's sort table above every mesh. Null for A and B.
