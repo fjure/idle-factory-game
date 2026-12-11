@@ -289,7 +289,7 @@ namespace IdleFactory.Tests.EditMode.F007
         public void TheCarriageEqualsDirectionBsFrameTableAtEveryWholeFrameAndFrameZeroIsTheLoweredPose()
         {
             Assert.That(MinerMotion.Frames, Is.EqualTo(14));
-            Assert.That(MinerMotion.LoopMilliseconds, Is.EqualTo(1750), "14 frames at 8 fps");
+            Assert.That(MinerMotion.LoopMilliseconds, Is.EqualTo(2450), "R1 (T655): 14 frames at 5.71 fps, the T626 1750 ms loop slowed by 1.4 (the owner asked for somewhat slower)");
             for (var frame = 0; frame < MinerMotion.Frames; frame++)
             {
                 Assert.That(MinerMotion.CarriageS(frame), Is.EqualTo(BCarriageS(frame)).Within(1e-5f), "frame " + frame);

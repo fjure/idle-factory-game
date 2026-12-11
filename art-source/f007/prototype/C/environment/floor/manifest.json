@@ -46,7 +46,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-ground_00.png",
-          "sha256": "1e840e726196d9189fe099b5cc9fb6565f30b876fc351f7f2695d26b477ea245"
+          "sha256": "525da41750b08f02083fe979aaf1261f6d407e489ebe7fe52e55c6ff6f89ea91"
         }
       ],
       "key": "F007-C-ENV-GROUND",
@@ -81,7 +81,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-site-patch-t1_00.png",
-          "sha256": "97d4e4d33205fecb79c9e3656c8f5f2ecd817c86b02d15a56d4872c8d7bda83b"
+          "sha256": "397bf30b0206d62369f3ce7d4d812370185098e6332d18324e82bc4332c005d5"
         }
       ],
       "key": "F007-C-ENV-SITE-PATCH-T1",

@@ -11,7 +11,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-slot-empty_00.png",
-          "sha256": "f3b35131534aea4ce0e2e5303eafdccc9c6bcdac409b6f7e77af5809b7b38133"
+          "sha256": "011fae2526ddbf955a016d959edfec6776af82cc1f97cc7fdc969f9b2b1ba850"
         }
       ],
       "key": "F003-SLOT-EMPTY",
@@ -45,7 +45,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-slot-occupied_00.png",
-          "sha256": "cb79e45d1da3800265ee59291b18d6d0432acc7e429e0a9217b525d22aa2fd17"
+          "sha256": "3c59c56fd2d1161772f99e45c0b369db1fc664792a6f1f30a171176f9dc1640f"
         }
       ],
       "key": "F003-SLOT-OCCUPIED-BASE",
@@ -83,7 +83,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-slot-locked_00.png",
-          "sha256": "2687ecba1f1d95ac573b7bf9a636779e89fe861825f861b169cf8d50331bd833"
+          "sha256": "17b6c47d5e108b9078980854eaecc220686acb987fff17c0b0d4b24b567d10c3"
         }
       ],
       "key": "F003-SLOT-LOCKED-L2",

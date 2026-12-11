@@ -481,6 +481,10 @@ namespace IdleFactory.Tests.PlayMode.F007
                 bootstrap.DeckView.SetDevelopment(development);
             }
 
+            // T661: the last Render of the fixture happens in this very frame, after the live session's Update, so no live refresh can draw between it and the capture; the log
+            // line records the legacy upgrade marker per slot (the fixture's flag and the renderer state) so a differing repeat can be traced.
+            bootstrap.SlotGrid.Render(visuals);
+            LogCueState(bootstrap, job.stem, visuals);
             yield return new WaitForEndOfFrame();
             var width = Screen.width;
             var height = Screen.height;
@@ -1047,6 +1051,19 @@ namespace IdleFactory.Tests.PlayMode.F007
             if (own.backgroundColor.a > 0.05f) return true;
             if (own.backgroundImage.texture != null || own.backgroundImage.sprite != null || own.backgroundImage.vectorImage != null || own.backgroundImage.renderTexture != null) return true;
             return element is TextElement text && !string.IsNullOrEmpty(text.text);
+        }
+
+        private static void LogCueState(CoreGameFoundationBootstrap bootstrap, string stem, SlotVisual[] visuals)
+        {
+            var parts = new List<string>();
+            for (var i = 0; i < visuals.Length; i++)
+            {
+                if (!visuals[i].UpgradeMarker) continue;
+                var renderer = bootstrap.SlotGrid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker);
+                parts.Add(i.ToString(CultureInfo.InvariantCulture) + ":fixture=1,legacyMarker=" + (renderer != null && renderer.enabled && renderer.sprite != null ? "on" : "off"));
+            }
+
+            Debug.Log("CAPTURE_CUES " + stem + " upgradable=[" + string.Join(" ", parts) + "] legacyFlag=" + bootstrap.SlotGrid.LegacyUpgradeMarker);
         }
 
         // ---- forcing (the T545 method) ---------------------------------------------------------------------------------------------------

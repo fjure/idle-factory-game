@@ -208,7 +208,7 @@ namespace IdleFactory.Unity.Presentation
             badge.sortingOrder = SlotGridView.OverlayOrder + row * 4 + 3;
         }
 
-        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false)
+        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false, bool legacyUpgradeMarker = true)
         {
             var hasRow = cues.TryGetRowForBadgeKey(visual.BadgeKey, out var cueRow);
             var running = hasRow && cueRow.State == MachineVisualState.Running;
@@ -252,7 +252,9 @@ namespace IdleFactory.Unity.Presentation
             overdriveCanvas = IsCanvas(overdriveEntry, overdrive);
 
             // FR-027 (T563): lower priority than every other cue. A problem badge already cleared `UpgradeMarker`; an Item boost keeps marker box M1.
-            var upgradeEntry = Apply(upgrade, catalog, visual.UpgradeMarker && !visual.Boosted ? SlotGridModel.UpgradeMarkerKey : null);
+            // T656 (R1 remediation): a look that draws the plated indicator family draws the upgrade chevron there (MachineIndicatorView.ShowsUpgradeGlyph, the same flag), so the F006 marker
+            // is not drawn as a second upgrade cue beside it.
+            var upgradeEntry = Apply(upgrade, catalog, legacyUpgradeMarker && visual.UpgradeMarker && !visual.Boosted ? SlotGridModel.UpgradeMarkerKey : null);
             hasUpgrade = upgradeEntry != null;
             upgrade.transform.localScale = Vector3.one;
             upgrade.transform.localPosition = new Vector3(StateCueGeometry.UpgradeMarkerOffset.x, StateCueGeometry.UpgradeMarkerOffset.y, 0f);

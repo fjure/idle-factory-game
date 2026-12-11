@@ -10,7 +10,7 @@ namespace IdleFactory.Unity.Presentation.Look
         Bilinear = 1,
     }
 
-    /// <summary>The camera model of a profile. In M2 every profile uses <see cref="IntegerScale"/>; <see cref="Continuous"/> may come at M4 (R15).</summary>
+    /// <summary>The camera model of a profile. Every profile uses <see cref="IntegerScale"/> except the mesh look at M4, which uses <see cref="Continuous"/> (T659, R15).</summary>
     public enum LookCameraPolicy
     {
         IntegerScale = 0,
@@ -84,12 +84,16 @@ namespace IdleFactory.Unity.Presentation.Look
         [Min(1)] [SerializeField] private int pixelsPerUnit = 24;
         [SerializeField] private LookFiltering filtering;
         [SerializeField] private LookCameraPolicy cameraPolicy;
+        [Tooltip("T659 (R1): the continuous zoom range and margin, read only when cameraPolicy is Continuous. An asset serialized before this field existed reads the defaults.")]
+        [SerializeField] private LookContinuousZoom continuousZoom = new LookContinuousZoom();
         [Tooltip("The lattice pitch in world units, an optional arrangement key and the hit floor (T610, data-model layoutPitch). F006: the F006 lattice. A prototype may set a denser pitch.")]
         [SerializeField] private LayoutPitchSettings layoutPitch = LayoutPitchSettings.F006();
         [SerializeField] private string environmentFamily = "f006-deck";
         [Tooltip("T619: the look draws its own floor, boundary and background through the site environment (F007-A). Must agree with environmentFamily being a site family (f007-a-site, f007-b-site or f007-c-site); a disagreement fails validation.")]
         [SerializeField] private bool ownsSiteEnvironment;
         [SerializeField] private string indicatorSet = "f006-badges";
+        [Tooltip("T656 (R1, FR-029): the plated indicator is held at this size in points on screen at every zoom (24 for F007-C). 0 keeps the authored size that scales with the camera (F006, A, B).")]
+        [SerializeField] private float indicatorScreenPoints;
         [Tooltip("T623 (look B): the machines that the world draws from layers (base, overlay strip, emissive, shadow), one binding per catalog key the world asks for. Empty for every other look.")]
         [SerializeField] private LayeredMachineSet layeredMachines = new LayeredMachineSet();
         [SerializeField] private string lightingMood = string.Empty;
@@ -249,6 +253,9 @@ namespace IdleFactory.Unity.Presentation.Look
 
         public LookCameraPolicy CameraPolicy => cameraPolicy;
 
+        /// <summary>The continuous zoom data (T659); meaningful when <see cref="CameraPolicy"/> is <see cref="LookCameraPolicy.Continuous"/>.</summary>
+        public LookContinuousZoom ContinuousZoom => continuousZoom ?? (continuousZoom = new LookContinuousZoom());
+
         /// <summary>The lattice pitch of this profile (an unset or missing field reads as the F006 lattice). The layout that the world builds for this profile reads it.</summary>
         public LayoutPitch LayoutPitch => layoutPitch != null ? layoutPitch.ToPitch() : global::IdleFactory.Unity.Presentation.LayoutPitch.F006;
 
@@ -283,6 +290,9 @@ namespace IdleFactory.Unity.Presentation.Look
             layeredMachines = new LayeredMachineSet(bindings, additive, multiply);
 
         public string IndicatorSet => indicatorSet;
+
+        /// <summary>The fixed on-screen size of the plated indicator in points (T656, R1), or 0 when the glyph keeps its authored size and scales with the camera.</summary>
+        public float IndicatorScreenPoints => indicatorScreenPoints;
 
         /// <summary>The <see cref="IndicatorSet"/> value of a look that draws the F007 plated indicator family (<see cref="IndicatorGlyphs"/>) through <c>MachineIndicatorView</c>.</summary>
         public const string PlatedIndicatorSet = "f007-plated";
@@ -383,6 +393,11 @@ namespace IdleFactory.Unity.Presentation.Look
                 return "pixelsPerUnit must be at least 1";
             }
 
+            if (!(indicatorScreenPoints >= 0f) || float.IsInfinity(indicatorScreenPoints))
+            {
+                return "indicatorScreenPoints must be 0 (authored size) or a positive number of points";
+            }
+
             if (usesShippedSceneCatalog && (isPrototype || id != F006Id))
             {
                 return "only the shipped F006 profile may use the scene catalog";
@@ -423,7 +438,17 @@ namespace IdleFactory.Unity.Presentation.Look
 
             if (cameraPolicy == LookCameraPolicy.Continuous)
             {
-                return "the Continuous camera policy is not allowed before M4";
+                // T659 (M4, R15): only the mesh look may zoom continuously; every sprite look keeps the integer camera.
+                if (!DrawsMeshes)
+                {
+                    return "the Continuous camera policy is allowed only for a profile that draws meshes";
+                }
+
+                var zoomProblem = ContinuousZoom.FirstProblem();
+                if (zoomProblem != null)
+                {
+                    return zoomProblem;
+                }
             }
 
             if (worldRenderer == LookWorldRenderer.Universal && !isPrototype)

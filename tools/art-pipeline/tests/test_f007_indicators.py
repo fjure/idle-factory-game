@@ -1,5 +1,6 @@
-"""T611 (F007): the plated indicator glyph family. UX-1 (size and stroke), UX-3 (glyph against plate, per direction), AD-1 (one plate family),
-determinism and the committed outputs of `art-source/f007/prototype/indicators/`."""
+"""T611, T656 (F007): the plated indicator glyph family. UX-1 (size and stroke), UX-3 (glyph against plate, per direction, the chevron included),
+AD-1 (one plate family), FR-029 (fixed 24 pt screen size, calm chevron), decision condition 3 (storage full is not an arrow), determinism and the
+committed outputs of `art-source/f007/prototype/indicators/`."""
 import json
 from io import BytesIO
 from pathlib import Path
@@ -90,8 +91,63 @@ def test_the_rendered_pixels_carry_that_contrast(sprites, pal):
         fill = pal.rgb(ind.SPECS[key][1])
         assert fill in colours, key
         ink = pal.rgb(ind.INK_ID)
-        assert set(colours) == {fill, ink}, f"{key}: only the plate fill and ink_0 are used"
-        assert contrast_ratio(ink, fill) >= ind.MIN_CONTRAST, key
+        glyph = pal.rgb(ind.SPECS[key][4])
+        assert set(colours) == {fill, glyph, ink}, f"{key}: only the plate fill, the glyph colour and the ink_0 outline are used"
+        assert contrast_ratio(glyph, fill) >= ind.MIN_CONTRAST, key
+
+
+def test_every_plate_including_the_chevron_has_at_least_3_to_1_plate_contrast(pal):
+    """FR-029, decision condition 1: every glyph sits on a plate with at least 3:1 contrast, the upgrade chevron included (the first family's unplated chevron
+    measured 1.70 to 2.19:1)."""
+    for key in ind.SPECS:
+        ratio = contrast_ratio(pal.rgb(ind.SPECS[key][4]), pal.rgb(ind.SPECS[key][1]))
+        assert ratio >= ind.MIN_CONTRAST, f"{key}: {ratio:.2f}:1"
+    assert contrast_ratio(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][4]), pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1])) >= 5.0, "the calm chevron is still clearly legible"
+
+
+def test_the_plate_colours_follow_the_approved_r1_mockup(pal):
+    """Missing input red, storage full amber, paused light, the chevron on a muted plate (mockups/r1/README.md, UI/UX check)."""
+    fills = {k: ind.SPECS[k][1] for k in ind.SPECS}
+    assert fills["F007-IND-MISSING-INPUT"] == "cue_alert"
+    assert fills["F007-IND-STORAGE-FULL"] == "cue_warn"
+    assert fills["F007-IND-PAUSED"] == "cue_neutral"
+    assert fills[ind.UPGRADE_KEY] == "plate_0"
+    assert ind.luma(pal.rgb("cue_neutral")) > ind.luma(pal.rgb("cue_dim")), "paused is the light plate"
+
+
+def test_the_chevron_is_smaller_and_less_saturated_than_the_problem_plates(pal):
+    """Brief 6.2: problems must win attention. The chevron plate is 0.78 of a state plate on screen and far less saturated than missing input and storage full."""
+    assert ind.screen_points(ind.UPGRADE_KEY) == pytest.approx(ind.TARGET_POINTS * 0.78, abs=0.01)
+    assert ind.screen_points(ind.UPGRADE_KEY) < ind.TARGET_POINTS
+    chevron = ind.saturation(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1]))
+    for key in ind.PROBLEM_KEYS:
+        problem = ind.saturation(pal.rgb(ind.SPECS[key][1]))
+        assert chevron < 0.5 * problem, f"{key}: chevron plate saturation {chevron:.2f} against {problem:.2f}"
+    assert all(ind.screen_points(k) == 24.0 for k in ind.STATE_KEYS), "every state plate is 24 pt (FR-029)"
+
+
+def test_storage_full_has_no_arrow_and_is_not_the_chevron():
+    """Decision condition 3: a crate filled to the lid. No upward arrow: the widest ink row is the lid at the top, and no later row is wider, so there
+    is no narrowing tip. The IoU against the chevron is far below the SC-003 limit of 0.70."""
+    mask = ind.glyph_mask("F007-IND-STORAGE-FULL")
+    widths = [sum(row) for row in mask if any(row)]
+    assert widths[0] == max(widths), "the lid is the widest row and nothing narrower sits above it"
+    assert min(widths[:3]) >= 0.5 * widths[0], "no pointed top: the first three ink rows are at least half the lid width"
+    iou = ind.glyph_iou("F007-IND-STORAGE-FULL", ind.UPGRADE_KEY)
+    assert iou < 0.70, f"storage full against the chevron: IoU {iou:.3f}"
+    assert iou < 0.30
+    # The scaled chevron (0.78 on screen) is no closer either: shrink it about the plate centre and compare again.
+    from art_pipeline import cues
+    small = cues._sample(ind.INNER, cues._scaled(ind._GLYPHS["chevron"], 0.78))
+    crate = ind.glyph_mask("F007-IND-STORAGE-FULL")
+    inter = sum(1 for y in range(ind.INNER) for x in range(ind.INNER) if small[y][x] and crate[y][x])
+    union = sum(1 for y in range(ind.INNER) for x in range(ind.INNER) if small[y][x] or crate[y][x])
+    assert inter / union < 0.70
+
+
+def test_the_chevron_and_the_missing_input_arrow_differ_in_direction():
+    """The chevron points up, the missing-input arrow points down: their IoU is low even though both are arrowheads."""
+    assert ind.glyph_iou("F007-IND-UPGRADE", "F007-IND-MISSING-INPUT") < 0.70
 
 
 def test_the_glyphs_are_distinct_by_shape_not_only_by_colour():
@@ -129,6 +185,7 @@ def test_the_manifest_names_every_sprite_with_its_size():
     manifest = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
     assert [s["key"] for s in manifest["sprites"]] == list(ind.SPECS)
     for s in manifest["sprites"]:
+        assert s["screenPoints"] == ind.screen_points(s["key"]), "the manifest records the fixed on-screen size in points"
         img = Image.open(BytesIO((OUT / s["file"]).read_bytes()))
         assert img.size == (s["widthPx"], s["heightPx"]) == (ind.SIZE, ind.SIZE)
         assert s["pivotPx"] == [ind.SIZE // 2, ind.SIZE // 2]

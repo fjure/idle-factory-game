@@ -1,0 +1,72 @@
+{
+  "look": "C",
+  "geometry": "same",
+  "class": "emuP",
+  "textScale": 100,
+  "factoryState": "dense",
+  "seed": 6040,
+  "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
+  "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 1080x2400 window, class dpi 420",
+  "resolution": {
+    "w": 1080,
+    "h": 2400
+  },
+  "capturedAt": "2026-12-11T18:48:16Z",
+  "profile": "C look, same geometry, motion reduced-onestopped; emulator class, touch 420 dpi (R08) (Touch 1080x2400px Portrait 420 dpi)",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 1dd9b809",
+  "framingRect": {
+    "x": 0.0,
+    "y": 129.0,
+    "w": 1080.0,
+    "h": 1960.0,
+    "name": "unobstructed-world-rect"
+  },
+  "route": "Unity 6000.6.0f1 editor Play Mode (batch, GPU), real scene CoreGameFoundation.unity; Game view custom rendering resolution at the class size (a Windows window cannot exceed the 1920x1080 display); shipped RunShellDocument.ApplyDeviceProfile (touch, class dpi) and ApplyTextScale; forced per-slot visuals (T545 method); simulation, animation clock and attention markers frozen; world camera clears to the key colour. Run fixed clocks (OverrideRunCompositionForTests): no simulation advance, so HUD readouts are constant. Deviation: tabL (and every class taller or wider than the display) is not a Windows-player capture, because a Windows window cannot exceed the 1920x1080 host display; owner to confirm this route",
+  "notes": "fixtures.json seed 6040; 12 occupied, stage 2 | lookC: shipped key light and ambient (MeshLookLighting, T650), shipped content-key check (LookPresentationKeyResolver, T651); the capture injects and clears nothing | motion 301 frames at 30 fps sampled by the animation clock, every 150, 3 kept at 1/1 size, reducedMotion=on timeScale=1 markersHidden=true clear=real cardSlot=-1 variant=one-stopped",
+  "pixelsPerPoint": 2.6309001445770264,
+  "dpi": 420.0,
+  "scaleReason": "RaisedForTouchTarget: authored 2,089 px/pt, required 2,631, effective 2,631",
+  "columns": 3,
+  "cardOpen": "no",
+  "realStage": 2,
+  "fps": 30,
+  "frames": 301,
+  "sampleEvery": 150,
+  "schema": 1,
+  "kind": "reduced-onestopped",
+  "rig": "real-run-camera",
+  "buildKind": "editor-playmode",
+  "variant": "one-stopped",
+  "reducedMotionEffective": true,
+  "reducedMotionRequested": true,
+  "frameMs": [
+    0,
+    5000,
+    10000
+  ],
+  "durationSeconds": 10.033,
+  "storedFrameResolution": {
+    "w": 1080,
+    "h": 2400
+  },
+  "downscale": 1,
+  "realSeconds": 10.4,
+  "maxTimingErrorMs": 0.0,
+  "meanTimingErrorMs": 0.0,
+  "frameSha256": [
+    "c442aca9d2eeeb651c43bc943034798d28cccf2f8dedd3f5349ae6a09a5e8f20",
+    "c442aca9d2eeeb651c43bc943034798d28cccf2f8dedd3f5349ae6a09a5e8f20",
+    "c442aca9d2eeeb651c43bc943034798d28cccf2f8dedd3f5349ae6a09a5e8f20"
+  ],
+  "maxChannelDiff": 0,
+  "differingPixels": 0,
+  "identicalOver10s": true,
+  "sampledAtSeconds": [
+    0.0,
+    5.0,
+    10.0
+  ],
+  "file": "C-same-emuP-t100-dense-reduced-onestopped.png",
+  "bytes": 1974284,
+  "sha256": "c442aca9d2eeeb651c43bc943034798d28cccf2f8dedd3f5349ae6a09a5e8f20"
+}

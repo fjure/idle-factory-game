@@ -24,6 +24,15 @@ namespace IdleFactory.Unity.Presentation.Look
         /// <summary>The luminance-contrast floor of the glyph against its plate (UX-3); the pipeline test checks it per direction.</summary>
         public const float MinimumContrast = 3f;
 
+        /// <summary>
+        /// The on-screen size of a state plate under a look with a fixed screen size (R1, T656, FR-029, brief 6.2): 24 pt at the fit view and at every zoom, whatever the
+        /// machine art. <see cref="MachineIndicatorView"/> holds it; the pipeline manifest records the same number (<c>screenPoints</c>).
+        /// </summary>
+        public const float TargetPoints = 24f;
+
+        /// <summary>The upgrade chevron plate is this fraction of a state plate on screen (approved R1 mockup): smaller and calmer than a problem glyph.</summary>
+        public const float UpgradeSizeRatio = 0.78f;
+
         public const string WaitingKey = "F007-IND-WAITING";
         public const string MissingInputKey = "F007-IND-MISSING-INPUT";
         public const string StorageFullKey = "F007-IND-STORAGE-FULL";
@@ -47,6 +56,20 @@ namespace IdleFactory.Unity.Presentation.Look
                 default: return null;
             }
         }
+
+        /// <summary>The fixed on-screen size in points of the plate of <paramref name="key"/> (<see cref="TargetPoints"/>, or the chevron's share of it).</summary>
+        public static float ScreenPointsOf(string key) => key == UpgradeKey ? TargetPoints * UpgradeSizeRatio : TargetPoints;
+
+        /// <summary>
+        /// The factor on the authored sprite size (26 art px, 26 / 24 world units) that makes the plate <paramref name="targetPoints"/> tall on screen when one world unit
+        /// spans <paramref name="pointsPerWorldUnit"/> points (<c>RunCameraFraming.PixelsPerCell</c>). It holds at any camera scale and any pixels-per-point, not only at the integer stops.
+        /// </summary>
+        public static float WorldScaleFor(float targetPoints, float pointsPerWorldUnit) =>
+            pointsPerWorldUnit <= 0f ? 1f : targetPoints / (pointsPerWorldUnit * PlateSizePixels / (float)SlotGridLayout.Density);
+
+        /// <summary>The on-screen size in points of a plate drawn at <paramref name="worldScale"/> times its authored size (the inverse of <see cref="WorldScaleFor"/>).</summary>
+        public static float ScreenPointsAt(float worldScale, float pointsPerWorldUnit) =>
+            worldScale * pointsPerWorldUnit * PlateSizePixels / (float)SlotGridLayout.Density;
 
         /// <summary>The on-screen size of the plated glyph in points at integer scale <paramref name="scale"/> (screen pixels per art pixel): <c>26 * n / pxPerPoint</c>.</summary>
         public static float PointsAt(int scale, float pixelsPerPoint) =>

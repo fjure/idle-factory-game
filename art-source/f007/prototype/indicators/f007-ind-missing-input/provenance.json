@@ -1,7 +1,7 @@
 {
   "artBibleVersion": "F004-PAB v1.1.0 (shapes); F007 prototype brief placeholder",
   "assetId": "f007-ind-missing-input",
-  "briefVersion": "F007-T611 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10)",
+  "briefVersion": "F007-T611/T656 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10; reviews/direction-brief.md 6.2; mockups/r1/README.md)",
   "candidateSelection": "none: a single deterministic render, no candidates, no seed",
   "license": "authored: project-owned scripted drawing, no third-party material",
   "outputs": [
@@ -13,13 +13,15 @@
   "parameters": {
     "fill": "cue_alert",
     "glyph": "arrow",
+    "glyphColour": "ink_0",
     "glyphScale": 1.0,
     "innerPx": 24,
     "key": "F007-IND-MISSING-INPUT",
     "plate": "rounded square, radius 0.22 (the S3 = b plate)",
     "ppu": 24,
     "randomness": "none",
-    "scriptVersion": "t611-1",
+    "screenPoints": 24.0,
+    "scriptVersion": "t656-1",
     "seed": null,
     "sizePx": 26,
     "state": "missing-input"
@@ -32,7 +34,7 @@
       "add_outline(ink_0)"
     ]
   },
-  "producedBy": "Asset Artist (scripted route), MAQA T611",
+  "producedBy": "Asset Artist (scripted route), MAQA T611, T656",
   "reviewedBy": {},
   "revision": 1,
   "route": "scripted",
@@ -43,13 +45,13 @@
     },
     {
       "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
-      "sha256": "c014a3470657bbd1c57458e9ec263f4efb3ba15ec0d9e1adceb497e97e28f401"
+      "sha256": "737c1c0f70beee11344a66cbaa9b8df91da643d62fd212edd20c5e6ec3afb3c5"
     }
   ],
   "tools": [
     {
       "name": "art_pipeline.indicators_f007",
-      "version": "t611-1"
+      "version": "t656-1"
     },
     {
       "name": "Pillow",

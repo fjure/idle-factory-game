@@ -134,6 +134,18 @@ Problems found:
 
 - Q: Which of the three R1 mockups (V1 closest to A, V2 saturated, V3 calm) should R1 be built towards? → A: "V2 aber die Lichter von v1" ("V2, but with V1's lights"). **The approved R1 mockup is `mockups/r1/R1-chosen-phoneP.png` and `mockups/r1/R1-chosen-640x360.png`.** It takes V2's colours for the machines, floor, pads and ground, and V1's light: key light, lamp glow and the dusk sky. T655 to T661 build R1 towards it, and the UI/UX and Art reviews measure against it.
 
+### Agent-decided defaults (R1 in engine, Issue #903, 2026-12-11)
+
+The parent decided these expert questions with the recommended default (AGENTS.md "Questions to the owner"). The owner may veto any line; specialist reviews of #903 still check them.
+
+| Default | Reason |
+|---|---|
+| The cosmetic machine loops run 1.4× longer (Miner 2450 ms, Smelter 2800 ms, Press 2100 ms, Assembler 3360 ms), still on the shared clock | The owner asked for "somewhat slower"; 1.4× keeps every cycle near 3 s so it still reads as working. The owner judges the pace on the Pixel (T665). |
+| The directional key light is warmed (hue 40, low saturation) as in the approved mockup's V1 light; the fill stays cool (hue 218) | The owner picked "V1's lights". This departs from WB §10 / `directions/C.md` §5 (warmth from lamps only); it is recorded in `directions/C.md` §20 for the Art Director and World Designer reviews and for the World Bible v0.4 clarifications (T668). |
+| V2's warm floor, pads, outer ground and walls and V1's dusk sky are built as the owner picked them (deck measured Y 0.167, warm; machine-to-pad separation 1.74), which leaves the World Bible ground band (Y 0.045–0.115, hue 215–225) and reads the lamp 6:1 rule against the outer ground | The owner's pick names V2's floor, pads and ground and V1's sky; the first build kept the WB band and the Art Director and World Designer review asked for the pick. The deviation is recorded in `directions/C.md` §20 and goes into World Bible v0.4 and Art Bible v2 (T667, T668). |
+| At 640 × 360 with 200 % text the default view keeps the whole loop and lets the location hit height fall to about 39 pt (computed 39.3 pt; 49.6 pt at 100 % text, 44.9 pt on phoneP-card); the player can zoom in to reach 44 pt, and the camera logs `presentation.scale.belowFloor` | Both cannot hold there (about 440 pt of width needed, 375 pt available). Decision condition 6 (whole loop) is the owner's explicit choice; the 44 pt floor holds on every other class and at 100 % text. The hit height is the 90 × 45 art-px hit diamond, not the 70 × 35 plate rect that the capture sidecars call `cell`; `ContinuousCameraEnginePlayTests` measures it on the real camera. |
+| On that one class the fixed 24 pt indicator plate may slightly exceed its 26 art px cue box | It follows from the row above; the plate keeps its fixed screen size, which is the owner's "small, calm" request. |
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "user" of the decision stories (US1–US3, US7) is the owner, who decides the product's look. The "user" of the production stories (US4–US6, US8) is the player.

@@ -48,20 +48,20 @@
       "details": {
         "assets": {
           "f007-c-deposit-s1": {
-            "hue": 245.1,
-            "meanY": 0.0508,
+            "hue": 262.0,
+            "meanY": 0.0653,
             "ok": true,
             "shareAbove": 0.7802
           },
           "f007-c-deposit-s2": {
-            "hue": 241.8,
-            "meanY": 0.052,
+            "hue": 256.0,
+            "meanY": 0.0667,
             "ok": true,
             "shareAbove": 0.7916
           },
           "f007-c-deposit-s3": {
-            "hue": 235.1,
-            "meanY": 0.0493,
+            "hue": 242.3,
+            "meanY": 0.0611,
             "ok": true,
             "shareAbove": 0.7763
           }

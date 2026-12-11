@@ -12,7 +12,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-kerb-front_00.png",
-          "sha256": "c46a87d3552c11819a00c5a7dfffe84d913d78fbba021d438deb4c61a41eb891"
+          "sha256": "ce155dcde654181047e6277ca61d226ddbd3d1b2fd7a6a0cfb00f19cfa3ca34f"
         }
       ],
       "key": "F007-C-ENV-KERB-FRONT",
@@ -49,7 +49,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-kerb-side_00.png",
-          "sha256": "781f493098e0f4335b23dd8092c8ede4381f0e1dd36e5c40c8e443d4502a9b9a"
+          "sha256": "0ef15df81ca7217cbc720432503f9d0dd19d4e5888f83648bf77500fd8038f8a"
         }
       ],
       "key": "F007-C-ENV-KERB-SIDE",
@@ -86,7 +86,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-kerb-back_00.png",
-          "sha256": "714069f89a050e70646bffd0cd1f31348cec0687f0be730d2edc055c4112065f"
+          "sha256": "10fa38484d66c9de22090f81a219c90bb9bee035b1a7c1c6207cfd400136e68a"
         }
       ],
       "key": "F007-C-ENV-KERB-BACK",
@@ -123,7 +123,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-back_00.png",
-          "sha256": "a0230cc5e7a1ef9d2cff6f91be57370dfbd925fef7e939f7e73242f389bd1fcb"
+          "sha256": "949f56c4966a73c50b108773400ed3fe59d52ad74990397b826fc50a44b06032"
         }
       ],
       "key": "F007-C-ENV-WALL-BACK",
@@ -160,7 +160,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-side_00.png",
-          "sha256": "8540d066fc36dadd9901698a3902e4fc47dab63d6883d160b2fc5b2e7e83f355"
+          "sha256": "a41e76eee45286dce950ac2462547e77c6dec210bf041ed8a025a62914c0ed82"
         }
       ],
       "key": "F007-C-ENV-WALL-SIDE",
@@ -198,7 +198,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-buttress_00.png",
-          "sha256": "e1501404caef248eacca50d86f48ea69f3bda0118654cd4ce1ca8f0fd3d51481"
+          "sha256": "53a47d96718bffe9604dc59dbe342d8589c7c1db4333435331c175194dd26e66"
         }
       ],
       "key": "F007-C-ENV-BUTTRESS",
@@ -235,7 +235,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-corner_00.png",
-          "sha256": "2467c5335607e7e6f0dfaae1448a1dde26c6acea02260dadd573eb2c2bee61ff"
+          "sha256": "bd6a918c3c0253e50b3125edf433738acb2d9e982a6fe03815bfd1fdbb4cadbf"
         }
       ],
       "key": "F007-C-ENV-WALL-CORNER",
@@ -273,7 +273,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-gantry-upright_00.png",
-          "sha256": "b13d19c8d6400652b3a9fd0edf50f17daf279b02353558060f3ce740d7555af4"
+          "sha256": "c966a04a898175c3f2dfbe859157d849ca078b39caeffc221831d95db5e39e15"
         }
       ],
       "key": "F007-C-ENV-GANTRY-UPRIGHT",
@@ -310,7 +310,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-gantry-truss_00.png",
-          "sha256": "6501f73df0ce73fb75d9342a2a8b16e30cabec6030aa82461167bcb6d877b7d5"
+          "sha256": "cba4947a37d064246ea99b7dcd45b765ee984fa199f56da44d3977d9a649ac84"
         }
       ],
       "key": "F007-C-ENV-GANTRY-TRUSS",
@@ -347,7 +347,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-gantry-lamp_00.png",
-          "sha256": "1e5401bfe0562bd1327ae140dc6b818b4a4b97d5aada02e2947b159e9c8d9c50"
+          "sha256": "d815d4f425784700914993c89718b154843da4aee108ee13214e18d8305f3dd5"
         }
       ],
       "key": "F007-C-ENV-GANTRY-LAMP",

@@ -100,6 +100,8 @@ namespace IdleFactory.Unity.Presentation.Look
 
             SetWorldVisible(true);
             SpriteMaterialPolicy.Explicit = meshes != null ? profile.SpriteMaterial : null;
+            // T656: a look with the plated indicators draws its upgrade chevron there, so the F006 upgrade marker is off for it (and on again for F006, A and B).
+            grid.LegacyUpgradeMarker = !profile.UsesPlatedIndicators;
             ApplyCore(catalog, profile.CueAnchors, profile.UsesSiteEnvironment, profile.SiteArt, profile.LayeredMachines);
             ApplyMeshWorld(profile, meshes);
         }
@@ -154,6 +156,7 @@ namespace IdleFactory.Unity.Presentation.Look
             // A direct call is a look without meshes: the explicit sprite material of an earlier look must not leak into it.
             SpriteMaterialPolicy.Explicit = null;
             SetWorldVisible(true);
+            grid.LegacyUpgradeMarker = true;
             ApplyCore(catalog, cueAnchors, ownsSite, siteArt, layered);
             ApplyMeshWorld(null, null);
         }

@@ -99,16 +99,16 @@ namespace IdleFactory.Tests.DevTools
 
             var cameraController = UnityEngine.Object.FindFirstObjectByType<FactoryCameraController>();
             Assert.That(cameraController, Is.Not.Null);
-            var stops = W007DPath.ZoomStops(cameraController.Model.LowerBound, cameraController.Model.UpperBound);
+            var stops = W007DPath.ZoomStopsFor(cameraController.Model);
             foreach (var stop in stops)
             {
-                for (var i = 0; i < 16 && cameraController.Scale != stop; i++) { cameraController.ZoomFromVisibleControl(cameraController.Scale < stop ? 1 : -1); yield return null; }
+                for (var i = 0; i < 16 && W007DPath.StepToward(cameraController, stop); i++) { yield return null; }
                 for (var i = 0; i < 20; i++) yield return null;
                 Time.timeScale = 0f;
                 bootstrap.AnimationClock.SetSuspended(true);
                 for (var i = 0; i < 4; i++) yield return null;
                 yield return null;
-                Capture(bootstrap, w, h, outDir, "overdraw-" + look + "-z" + stop, look, stop);
+                Capture(bootstrap, w, h, outDir, "overdraw-" + look + "-z" + stop.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), look, stop);
                 Time.timeScale = 1f; bootstrap.AnimationClock.SetSuspended(false);
                 yield return null;
             }
@@ -118,7 +118,7 @@ namespace IdleFactory.Tests.DevTools
             clockOverride.Dispose(); RunSceneRun.DeleteRoot(dataRoot);
         }
 
-        private static void Capture(CoreGameFoundationBootstrap bootstrap, int w, int h, string outDir, string prefix, string look, int zoom)
+        private static void Capture(CoreGameFoundationBootstrap bootstrap, int w, int h, string outDir, string prefix, string look, float zoom)
         {
             var camera = bootstrap.FactoryCamera;
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/IdleFactory/Tests/DevTools/T632OverdrawCount.shader");
@@ -172,7 +172,7 @@ namespace IdleFactory.Tests.DevTools
             double PctCovered(double p) { var need = (long)Math.Ceiling(covered * p); long acc = 0; for (var c = 1; c < hist.Length; c++) { acc += hist[c]; if (acc >= need) return c; } return hist.Length - 1; }
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("{");
-            sb.AppendLine("  \"look\": \"" + look + "\", \"zoomLevel\": " + zoom + ",");
+            sb.AppendLine("  \"look\": \"" + look + "\", \"zoomLevel\": " + zoom.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ",");
             sb.AppendLine("  \"resolution\": \"" + w + "x" + h + "\", \"screen\": \"" + Screen.width + "x" + Screen.height + "\", \"cameraPixelRect\": \"" + rect + "\",");
             sb.AppendLine("  \"renderers\": " + renderers.Count + ", \"kinds\": \"" + string.Join(",", kinds) + "\",");
             sb.AppendLine("  \"totalFragments\": " + total.ToString(CultureInfo.InvariantCulture) + ", \"coveredPixels\": " + covered + ", \"screenPixels\": " + px1 + ",");

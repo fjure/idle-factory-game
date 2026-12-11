@@ -11,7 +11,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-deposit-s1_00.png",
-          "sha256": "a3df28b20103ddd7ac49973fa9c9e209c023ec5fbecabbd4be859dc819abc9e4"
+          "sha256": "3396531a8bb037c10c1b22d93900b4eb0e505ba99170aad0d3ced5d5bbb414af"
         }
       ],
       "key": "F006-DEPOSIT-REST-S1",
@@ -45,7 +45,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-deposit-s2_00.png",
-          "sha256": "edee877397838b584435f2da47d00d53927fe6251d58a8440ba81a6f91849176"
+          "sha256": "1f551e0c4eee83a9ba41eb1b06391918feb11d9a5880cc4e4293e406e6159ea4"
         }
       ],
       "key": "F006-DEPOSIT-REST-S2",
@@ -79,7 +79,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-deposit-s3_00.png",
-          "sha256": "19cf26bfa8ff7d541b380e5d1e701eebae55c177403938c7048395d7aa4f2e07"
+          "sha256": "4afa2c6e8f2f73b706b5a5104aa0b8fe6f3798c67c756a3a5e4b6469ac40d1b7"
         }
       ],
       "key": "F006-DEPOSIT-REST-S3",

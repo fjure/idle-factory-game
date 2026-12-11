@@ -11,7 +11,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-sky-zenith_00.png",
-          "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+          "sha256": "3949b4f204f241e354061bd23b679f59d6afee55ea60999a4e1085d0e745d2ea"
         }
       ],
       "key": "F007-C-ENV-SKY-ZENITH",
@@ -45,7 +45,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-sky-band_00.png",
-          "sha256": "0a15979d152a0e6ff9d7d160f1171c0f58d40cf917ba3f07f3304bd2f5b75c52"
+          "sha256": "6ea3e6cb6ea3440de96784da216c37a2bf0dafb35ac0838fe650f5627a2313ee"
         }
       ],
       "key": "F007-C-ENV-SKY-BAND",
@@ -79,7 +79,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-silhouette_00.png",
-          "sha256": "12c2fa807bfe67cf3632eef3e1195fe7ecde1ae288090258cffadea432233569"
+          "sha256": "d7cc5a4452fba2ceecce0d2dc7ade53412a6fc27c3c80efcb05bc4a342d78a24"
         }
       ],
       "key": "F007-C-ENV-SILHOUETTE",

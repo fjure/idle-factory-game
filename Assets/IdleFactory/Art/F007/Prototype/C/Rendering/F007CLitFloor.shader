@@ -11,6 +11,7 @@ Shader "IdleFactory/F007/CLitFloor"
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
         _AmbientColor ("Baked cool ambient", Color) = (0.55, 0.58, 0.68, 1)
         _GroundNormal ("Ground normal (world)", Vector) = (0, 0.866, -0.5, 0)
+        _DeckGain ("Deck gain (R1, T655: per-channel scale of the lit deck, so the deck sits in the WB ground band, value and hue)", Color) = (1, 1, 1, 1)
         _LampsOn ("Read the lamp loop (1 for a chunk that a lamp reaches, 0 for the cheap key-and-ambient chunks)", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite ("ZWrite", Float) = 0
     }
@@ -45,6 +46,7 @@ Shader "IdleFactory/F007/CLitFloor"
                 half4 _Color;
                 half4 _AmbientColor;
                 half4 _GroundNormal;
+                half4 _DeckGain;
                 half _LampsOn;
             CBUFFER_END
 
@@ -95,7 +97,7 @@ Shader "IdleFactory/F007/CLitFloor"
                     }
                 #endif
 
-                half3 colour = texel.rgb * (_AmbientColor.rgb + lit);
+                half3 colour = texel.rgb * (_AmbientColor.rgb + lit) * _DeckGain.rgb;
                 return half4(colour, texel.a);
             }
             ENDHLSL

@@ -52,7 +52,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var entries = new List<PresentationSpriteEntry>();
             var requirements = new List<PresentationSpriteRequirement>();
             var index = 0;
-            foreach (var art in SiteArtSet.C.AllArt)
+            foreach (var art in SiteArtSet.C.AllArt.Concat(new[] { SiteOverlayArt.Trunk, SiteOverlayArt.BuildHere }))
             {
                 var texture = new Texture2D(art.WidthPixels, art.HeightPixels, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Bilinear, name = art.Key };
                 var pixels = new Color32[art.WidthPixels * art.HeightPixels];
@@ -321,6 +321,174 @@ namespace IdleFactory.Tests.PlayMode.F007
             var result = new int[2];
             yield return MovingPixels(grid, false, result);
             Assert.That(result[0], Is.EqualTo(0), "stopped machines hold still even with reduced motion off, and the site never moves");
+        }
+
+        // ---------------------------------------------------------------------------------------------- T658: trunks and the build-here mark
+
+        private static SlotVisual Locked(int index) => new SlotVisual(index, SlotCondition.Locked, SlotGridModel.LockedKey(2), null, null, null, false, false, false, 2, "Slot " + (index + 1) + ", locked");
+
+        // 7 occupied (5 running, 2 waiting), 2 empty and unlocked, 3 locked.
+        private static SlotVisual[] Mixed()
+        {
+            var visuals = Machines(5, 2);
+            visuals[7] = new SlotVisual(7, SlotCondition.Empty, SlotGridModel.SlotEmptyKey, null, null, null, false, false, false, 0, "Slot 8");
+            visuals[8] = new SlotVisual(8, SlotCondition.Empty, SlotGridModel.SlotEmptyKey, null, null, null, false, false, false, 0, "Slot 9");
+            for (var i = 9; i < 12; i++)
+            {
+                visuals[i] = Locked(i);
+            }
+
+            return visuals;
+        }
+
+        [Test]
+        public void EveryOccupiedLocationShowsOneTrunkThatEndsAtTheDepotUnderTheMachinesAndNothingTakesATap()
+        {
+            var layout = DenseLayout();
+            var grid = NewLayeredGrid(layout);
+            var site = NewSite(grid);
+            Assert.That(site.TrunkPlan, Is.Not.Null, "the C set draws trunks");
+            Assert.That(site.TrunkPlan.Trunks.Count, Is.EqualTo(12), "the plan holds one trunk per location, whatever their state");
+            grid.Render(Mixed());
+            Assert.That(site.ShownTrunkCount, Is.EqualTo(7), "one trunk per occupied location");
+            var links = SortingLayer.GetLayerValueFromName(DepotLinkView.LinksSortingLayer);
+            var deckLayer = SortingLayer.GetLayerValueFromName(SiteEnvironmentPlan.DeckLayer);
+            for (var i = 0; i < 12; i++)
+            {
+                var occupied = i < 7;
+                Assert.That(site.IsTrunkShown(i), Is.EqualTo(occupied), "location " + i);
+                var trunk = site.TrunkPlan.Trunks[i];
+                var segments = Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(i, s)).Where(r => r != null).ToList();
+                Assert.That(segments.Count(r => r.enabled), Is.EqualTo(occupied ? trunk.SegmentCount : 0), "location " + i);
+                Assert.That(layout.DepotRect.Contains(trunk.End), Is.True, "the trunk of location " + i + " ends inside the depot");
+                Assert.That(trunk.Start, Is.EqualTo(layout.PlateCentreOf(new BuildingLocationId(i))), "and starts under its own machine");
+                foreach (var renderer in segments.Where(r => r.enabled))
+                {
+                    Assert.That(renderer.GetComponent<Collider2D>(), Is.Null, "a trunk never takes a tap");
+                    Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.LessThan(links), "under the plates, the machines and the depot");
+                    Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.EqualTo(deckLayer));
+                    Assert.That(renderer.sortingOrder, Is.InRange(SiteEnvironmentView.TrunkOrder, SiteEnvironmentView.TrunkOrder + 12 * 3 - 1), "inside the trunk band");
+                    Assert.That(renderer.transform.localScale.y, Is.EqualTo(SiteTrunkPlan.LineScale), "the line is drawn at the thickness of the plan");
+                }
+            }
+
+            // every trunk segment has its own (layer, order) pair, so overlapping segments never tie in the draw order
+            var pairs = Enumerable.Range(0, 12).SelectMany(l => Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(l, s))).Where(r => r != null && r.enabled)
+                .Select(r => (r.sortingLayerID, r.sortingOrder)).ToList();
+            Assert.That(pairs.Count, Is.GreaterThan(7), "the shown trunks have segments");
+            Assert.That(pairs.Distinct().Count(), Is.EqualTo(pairs.Count), "no two trunk renderers share a sorting layer and order");
+
+            // a machine built later gets its trunk; the layout of the plan does not move
+            var before = site.TrunkPlan;
+            var built = Mixed();
+            built[7] = new SlotVisual(7, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, false, false, 0, "Slot 8");
+            grid.Render(built);
+            Assert.That(site.ShownTrunkCount, Is.EqualTo(8));
+            Assert.That(site.TrunkPlan, Is.SameAs(before));
+        }
+
+        [Test]
+        public void TheTraceTestAnswersNoForEveryPairOfMachinesAndNoTrunkRunsParallelToACosmeticRun()
+        {
+            foreach (var columns in new[] { 3, 4 })
+            {
+                var layout = DenseLayout(columns);
+                var plan = SiteTrunkPlan.Build(layout);
+                for (var a = 0; a < 12; a++)
+                {
+                    for (var b = 0; b < 12; b++)
+                    {
+                        Assert.That(plan.CanTrace(a, b), Is.False, "machine " + a + " to machine " + b + " at " + columns + " columns (FR-024)");
+                    }
+                }
+
+                // R1 review (UI/UX F3, Art 3, Architecture 10): no bus. Parallel runs lie side by side at least 0.19 u apart (14 px at the phone fit scale of 72 px per unit, 5.6 px at 640 x 360) in the shipped 3-column layout, and
+                // never closer than 0.13 u with 4 columns (3 rows hold more lanes per gap); no run passes over the plate of another machine, so no line seems to lead from one machine to another.
+                Assert.That(plan.MinParallelSpacing(), Is.GreaterThanOrEqualTo(columns == 3 ? 0.19f : 0.13f), columns + " columns");
+                for (var i = 0; i < 12; i++)
+                {
+                    Assert.That(plan.AvoidsOtherPlates(i), Is.True, "trunk " + i + " stays off the plates of the other locations at " + columns + " columns");
+                    Assert.That(layout.DepotRect.Contains(plan.Trunks[i].End), Is.True, "and ends inside the depot housing");
+                }
+
+                var perChannel = plan.Trunks.GroupBy(t => t.Channel).Select(g => g.Count()).Max();
+                Assert.That(perChannel, Is.LessThanOrEqualTo(columns == 3 ? 4 : 6), "the fullest row gap holds as few lanes as the layout allows");
+
+                for (var stage = 0; stage < WorldCompositionSettings.StageCount; stage++)
+                {
+                    var site = SiteEnvironmentPlan.Build(layout, stage, 1, SiteArtSet.C);
+                    foreach (var trunk in plan.Trunks)
+                    {
+                        Assert.That(SiteTrunkPlan.ParallelClearance(trunk, site), Is.GreaterThanOrEqualTo(SiteTrunkPlan.MinParallelClearance),
+                            "trunk " + trunk.Location + " stays clear of every parallel cosmetic run at stage " + stage + " (W-01)");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void TheBuildHereMarkShowsOnEmptyUnlockedLocationsOnlyAndDiffersFromThePlatesByShape()
+        {
+            var layout = DenseLayout();
+            var grid = NewLayeredGrid(layout);
+            var site = NewSite(grid);
+            grid.Render(Mixed());
+            Assert.That(site.ShownBuildHereCount, Is.EqualTo(2));
+            for (var i = 0; i < 12; i++)
+            {
+                var empty = i == 7 || i == 8;
+                Assert.That(site.IsBuildHereShown(i), Is.EqualTo(empty), "location " + i + (i < 7 ? " is occupied" : i < 9 ? " is empty" : " is locked"));
+                var renderer = site.BuildHereRendererOf(i);
+                Assert.That(renderer != null && renderer.enabled, Is.EqualTo(empty));
+                if (empty)
+                {
+                    Assert.That(renderer.GetComponent<Collider2D>(), Is.Null, "the mark takes no tap");
+                    Assert.That(renderer.transform.localPosition.x, Is.EqualTo(layout.PlateCentreOf(new BuildingLocationId(i)).x).Within(1e-4f));
+                    Assert.That(renderer.transform.localPosition.y, Is.EqualTo(layout.PlateCentreOf(new BuildingLocationId(i)).y).Within(1e-4f));
+                    Assert.That(renderer.sortingOrder, Is.GreaterThan(layout.SortKeyOf(new BuildingLocationId(i))), "above the plate of its own slot");
+                }
+            }
+
+            // an empty location that gets a machine loses its mark; a locked one never had it
+            var built = Mixed();
+            built[7] = new SlotVisual(7, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Waiting), "Waiting", false, false, false, 0, "Slot 8");
+            grid.Render(built);
+            Assert.That(site.IsBuildHereShown(7), Is.False);
+            Assert.That(site.ShownBuildHereCount, Is.EqualTo(1));
+
+            // by shape, not colour alone: the mark art is a dashed outline with a plus on the plate canvas (the pixels are checked on the committed PNG by tools/art-pipeline/tests/test_f007_c_trunks_and_marks.py)
+            var art = SiteOverlayArt.BuildHere;
+            Assert.That((art.WidthPixels, art.HeightPixels), Is.EqualTo((240, 136)));
+        }
+
+        [Test]
+        public void ALookThatDrawsNoTrunksShowsNeitherTrunksNorMarks()
+        {
+            var layout = DenseLayout();
+            var grid = NewLayeredGrid(layout);
+            var host = new GameObject("f007a-site-view");
+            rig.Owned.Add(host);
+            var site = host.AddComponent<SiteEnvironmentView>();
+            var entries = new List<PresentationSpriteEntry>();
+            var requirements = new List<PresentationSpriteRequirement>();
+            foreach (var art in SiteArtSet.B.AllArt)
+            {
+                var texture = new Texture2D(art.WidthPixels, art.HeightPixels, TextureFormat.RGBA32, false, false) { name = art.Key };
+                var sprite = Sprite.Create(texture, new Rect(0, 0, art.WidthPixels, art.HeightPixels), new Vector2(art.PivotX, art.PivotY), SiteArtSet.B.PixelsPerUnit, 0, SpriteMeshType.FullRect);
+                rig.Owned.Add(texture);
+                rig.Owned.Add(sprite);
+                entries.Add(new PresentationSpriteEntry(art.Key, sprite));
+                requirements.Add(new PresentationSpriteRequirement(art.Key, art.Width, art.Height, art.PivotX, art.PivotY, 1, 1, false, false));
+            }
+
+            var catalog = new PresentationSpriteCatalog();
+            catalog.Configure(entries, requirements);
+            site.Configure(catalog, SiteArtSet.B);
+            site.Bind(grid);
+            grid.Render(Mixed());
+            Assert.That(site.TrunkPlan, Is.Null);
+            Assert.That(site.ShownTrunkCount, Is.Zero);
+            Assert.That(site.ShownBuildHereCount, Is.Zero);
         }
 
         // ---------------------------------------------------------------------------------------------- allocation

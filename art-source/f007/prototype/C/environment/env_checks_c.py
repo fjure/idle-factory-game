@@ -18,11 +18,17 @@ MOOD_HUE_BAND = (215.0, 225.0)
 MOOD_MIN_Y = 0.028
 MOOD_MIN_SHARE = 0.995
 MOOD_MAX_REGION_MEAN = 0.30
+#: R1 (T655, owner pick "V2, but the lights of V1"): the outer ground is a warm dark mauve instead of the cool WB band (WB 9 deviation, C.md section 20); the void floor and the mood cap stay
+R1_GROUND_Y_BAND = (0.030, 0.075)
+R1_GROUND_HUE_BAND = (260.0, 340.0)
+#: R1: the cosmetic infrastructure may be a warm brown metal, but no bright warm tone (lit tones stay the lamps and cues)
+INFRA_WARM_V_MAX = 0.65
 SEAM_MAX_CONTRAST = 1.15
 ATLAS_MAX_CANVAS = 508
 #: the families drawn from Blender renders; the others are scripted
 RENDER_FAMILIES = {"floor", "boundary", "infra", "slots", "deposits"}
-GROUND_ASSETS = {"f007-c-env-floor", "f007-c-env-ground"}
+GROUND_ASSETS = {"f007-c-env-floor"}
+R1_GROUND_ASSETS = {"f007-c-env-ground"}
 SEAM_ASSETS = {"f007-c-env-floor", "f007-c-env-ground", "f007-c-env-kerb-front", "f007-c-env-kerb-back", "f007-c-env-wall-back", "f007-c-env-conduit", "f007-c-env-walkway",
                "f007-c-env-rail", "f007-c-env-drain", "f007-c-env-gantry-truss"}
 #: where the infrastructure may carry a saturated tone: only the cool band (lamps and cues are the only warm tones of the world)
@@ -121,11 +127,13 @@ def run_checks(family: str, family_dir: Path, regenerate=None) -> dict:
         ok = mean_y <= MOOD_MAX_REGION_MEAN
         if e["assetId"] in GROUND_ASSETS:
             ok = ok and MOOD_Y_BAND[0] <= mean_y <= MOOD_Y_BAND[1] and MOOD_HUE_BAND[0] <= entry["hue"] <= MOOD_HUE_BAND[1] and share >= MOOD_MIN_SHARE
+        elif e["assetId"] in R1_GROUND_ASSETS:
+            ok = (ok and R1_GROUND_Y_BAND[0] <= mean_y <= R1_GROUND_Y_BAND[1] and R1_GROUND_HUE_BAND[0] <= entry["hue"] <= R1_GROUND_HUE_BAND[1] and share >= MOOD_MIN_SHARE)
         elif e["assetId"] == "f007-c-env-wall-back":
             ok = ok and share >= 0.97
         entry["ok"] = ok
         mood[e["assetId"]] = entry
-        if e["assetId"] in GROUND_ASSETS or e["assetId"].startswith("f007-c-env-sky"):
+        if e["assetId"] in GROUND_ASSETS or e["assetId"] in R1_GROUND_ASSETS or e["assetId"].startswith("f007-c-env-sky"):
             void[e["assetId"]] = sum(1 for p in img.getdata() if p[3] != 255)
     checks["mood_anchors"] = _result(all(v["ok"] for v in mood.values()), assets=mood)
     checks["void_floor"] = _result(all(v == 0 for v in void.values()), transparentPixels=void)
@@ -150,7 +158,7 @@ def run_checks(family: str, family_dir: Path, regenerate=None) -> dict:
                 if p[3] < 255:
                     continue
                 h, s, v = colorsys.rgb_to_hsv(p[0] / 255.0, p[1] / 255.0, p[2] / 255.0)
-                if s >= INFRA_SATURATION_FLOOR and v > 0.2 and not (INFRA_COOL_HUE[0] <= h * 360.0 <= INFRA_COOL_HUE[1]):
+                if s >= INFRA_SATURATION_FLOOR and v > 0.2 and not (INFRA_COOL_HUE[0] <= h * 360.0 <= INFRA_COOL_HUE[1]) and v > INFRA_WARM_V_MAX:
                     count += 1
             warm[e["assetId"]] = count
     checks["infra_without_lit_tones"] = _result(all(v == 0 for v in warm.values()), warmPixels=warm)

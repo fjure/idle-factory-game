@@ -57,3 +57,45 @@ has a row below. `scripts/test-unity.ps1 -CheckTestIds` runs it before Unity sta
 | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(50, 2)` | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(50, 3)` | OD7-16: stage at level 50 is now 3 | T646 | moved |
 | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(int.MaxValue, 2)` | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(int.MaxValue, 3)` | OD7-16: stage at int.MaxValue is now 3 | T646 | moved |
 | `IdleFactory.Tests.DevTools.FirstMachineShowcaseTests.EachAvailableDirectionResolvesAndRendersAndCShowsItsEmptyState` | `IdleFactory.Tests.DevTools.FirstMachineShowcaseTests.EachDirectionResolvesAndRendersAndAnInvalidCStaysFailClosed` | T626: C has its first machine, so the "C shows its empty state" assertion is replaced by C ready and drawn as a mesh; the A and B assertions are unchanged; fail-closed C is covered by `AProfileWhoseDevPipelineAssetIsMissingLogsTheErrorStaysOnThe2DRendererAndDrawsNothingForC`; reviewer: pending QA | T626 | moved |
+
+## R1 re-baselines (T655, assertion changes, no test id moved)
+
+T655 (R1 colours, warm key, 1.4 times pace) changed values these tests assert. Every test id is kept; only the assertion changed. This table has a different header on purpose, so `compare_test_ids.py` does not parse it. Reviewer: pending QA.
+
+| Test | Old assertion | New assertion | Reason |
+|---|---|---|---|
+| `MeshLookDataTests.TheCarriageEqualsDirectionBsFrameTableAtEveryWholeFrameAndFrameZeroIsTheLoweredPose` | `MinerMotion.LoopMilliseconds == 1750` | `== 2450` | Pace 1.4 (owner: somewhat slower); the frame table is unchanged. |
+| `F007CFirstMachineTests.TheToonMaterialIsOneMaterialInTheTransparentQueueWithTheRampTheSwatchesAndTheEmissiveMask` | `_RampTex` is the T626 `f007-c-ramp.png` | `_RampTex` is `f007-c-r1-miner-ramp.png` (`R1RampPath(R1MinerSet)`) | The Miner material reads the R1 miner ramp. |
+| `F007CMachinesTests.TheImportedMeshAssetsAreThePipelineBytesAndEveryPrefabCarriesItsBlob` | every prefab uses `F007CMinerToon.mat` | each prefab uses the toon material of its ramp set (`ToonMaterialPathOf(row.RampSet)`) | Miner family, Press and Depot, Smelter, Assembler now have a material each (R1 ramp sets). |
+| `F007CMachinesRenderTests.TheSmelterReadsHotWithAnAmberMouthAndNoNearWhiteCore` | amber pixels with the lamps off `< on / 4` | lamps add `>= 150` amber px over the off frame (measured on 628, off 402) | A's copper light band is itself amber (222, 134, 64), so the off frame holds amber paint; the glow is what the lamp adds. |
+| `F007CRealSceneLightTests.*`, `F007CLitFloorTests.*` | unchanged | unchanged (all passed in the first R1 build) | Re-run in phase 2 after the warm deck (remediation); a threshold that moves is re-baselined here. |
+| `F007CR1LookTests.TheDeckSitsInTheWbGroundBandUnderTheWarmKeyAndTheMachinesSeparateFromThePadsByAtLeastOnePointThree` (new in T655, re-baselined in the same task) | deck Y in 0.045 to 0.115, hue 215 to 225 | deck Y in 0.12 to 0.21, hue within 40 degrees of red (warm), red above blue, mean Y at most 0.30; void floor and the machine-to-pad separation of 1.3 unchanged | Owner pick: V2's warm floor over the WB 9 band (C.md section 20.3). |
+| `tools/art-pipeline/tests/test_f007_c_environment.py::test_the_surfaces_keep_their_value_steps` | ground mean Y 0.045 to 0.115 | ground mean Y 0.030 to 0.075 (`R1_GROUND_Y_BAND`); the deck, wall, coping and skyline steps are unchanged | Warm dark mauve outer ground (remediation). |
+| `tools/art-pipeline/tests/test_f007_c_environment.py::test_the_render_ran_at_96_samples_at_96_ppu_without_a_denoiser` | `reviewedBy` is an Art Director APPROVE | `reviewedBy` is an Art Director APPROVE, or empty with `r1Grade.reviewPending` true | The graded outputs are new art; the reviewer fills `reviewedBy` in its own commit. |
+| `env_checks_c.py` `infra_without_lit_tones`, `mood_anchors` | no warm saturated tone above V 0.2; ground in the WB band | no warm tone above V 0.65 (`INFRA_WARM_V_MAX`); ground in the R1 band (`R1_GROUND_*`) | Warm brown infrastructure and ground (C.md section 20.3). |
+
+New tests (additions, not re-baselines): `F007CR1LookTests` (Play Mode: deck band and machine-to-pad separation, lamp state follows running and stopped, early-look captures) and `F007CR1RampsTests` (Edit Mode: ramp rows, iron vs steel, materials, warm key, pace); pytest `tools/art-pipeline/tests/test_f007_c_r1_ramps.py` and `tools/art-pipeline/tests/test_f007_c_r1_environment.py`.
+
+## R1 camera policy re-baselines (T659, assertion changes, no test id moved or removed)
+
+T659 gives the mesh look (F007-C) a continuous camera: zoom between the whole-loop fit and a capped maximum (R15, brief s5). `CameraScaleModel` keeps its integer behaviour for F006, A and B bit for bit (its zoom is now a float that only holds whole numbers under the integer policy), so every `CameraScaleModelTests`, `PixelCrispnessTests`, `OverhangTapTests`, `CardCameraTests` and `F006/LayoutIndependenceTests` id stays and keeps its assertion. This table has a different header on purpose, so `compare_test_ids.py` does not parse it. Reviewer: pending QA.
+
+| Test | Old assertion | New assertion | Reason |
+|---|---|---|---|
+| `F007CFirstMachineTests.TheCProfileIsAPrototypeAt96PixelsPerUnitNamingTheUniversalRendererWithItsDevAssetAndAMeshSet` | `profile.CameraPolicy == IntegerScale` ("rule 8: the integer camera model") | `== Continuous` | R15 at M4: the mesh look zooms continuously. Holds once the profile step of `F007CArtIntegration` has rebuilt `F007-C.asset` (phase 2, Unity). |
+| `LookProfileResolutionTests.ProfileFieldRulesFailClosed` (fragment `Continuous`) | a Continuous profile is refused "before M4" | a Continuous profile is refused unless it draws meshes; the assertion on the word "Continuous" is unchanged | The policy is now allowed for the mesh look only. |
+| `LookParityRig` tap round trip (helper of the determinism parity tests) | `camera.Scale` (int) | `camera.ZoomScale` (float) | Under the continuous policy the rounded `Scale` is not the zoom on screen. Same value for integer looks. |
+| `CameraScaleModel` statics `OrthographicSize`, `SnapCoordinate`, `IsOnPixelGrid`, `FootprintPoints`, `MarginFraction` | `int scale` parameter | `float scale` parameter | Source-compatible for every existing call; results identical for whole numbers. |
+
+Camera-scale rows (old to new), by policy:
+
+| Item | F006, A, B (integer) | F007-C (continuous) |
+|---|---|---|
+| Zoom values | whole numbers `[n_min, 6]` | any value in `[whole-loop fit, 2.0]` (units of D = 96) |
+| Default view | largest n at which the content, then content plus depot, then the whole loop fits (`ExtentFor` tiers) | always the whole loop (`ViewBounds`: vein, 12 locations, depot) at the largest zoom that fits |
+| Fit margin | layout margin 0.5 world units | the smaller of the layout margin and 0.1 |
+| Step | one level | factor 1.3, clamped to the range |
+| Pinch end | nearest whole level | the previewed value, clamped |
+| Hit height | `HitHeightWorld x n x D / ppp` | the same formula, with the continuous zoom |
+
+New tests (additions, not re-baselines): `F007/ContinuousCameraTests` (Edit Mode): per-class whole-loop-in-view with the 44 pt floor, range and steps, pinch, single level, layout change, card visibility with the mesh overhang, machine-area factor against F006 on emuP and tabL, the integer policy unchanged, the single camera writer.

@@ -1,0 +1,14 @@
+{
+    "assetId": "f007-c-trunk",
+    "key": "F007-C-TRUNK",
+    "ppu": 96,
+    "fps": 1,
+    "canvas": [
+        32,
+        8
+    ],
+    "pivot": [
+        0.5,
+        0.5
+    ]
+}

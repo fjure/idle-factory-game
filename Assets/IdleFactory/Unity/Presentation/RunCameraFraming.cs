@@ -85,7 +85,29 @@ namespace IdleFactory.Unity.Presentation
         /// The world rectangle a selection keeps in view above a docked card: the machine's whole visual extent, the plate and the badge band
         /// (SC-002, FR-016), not only the plate footprint.
         /// </summary>
-        public Rect FrameMachine(int slot, FactoryWorldLayout worldLayout) => worldLayout.MachineRectOf(new BuildingLocationId(slot));
+        public Rect FrameMachine(int slot, FactoryWorldLayout worldLayout)
+        {
+            var rect = worldLayout.MachineRectOf(new BuildingLocationId(slot));
+            return MachineOverhangWorld > 0f ? new Rect(rect.x, rect.y, rect.width, rect.height + MachineOverhangWorld) : rect;
+        }
+
+        /// <summary>
+        /// T659 (FR-025): how far a mesh machine reaches above the layout-owned body envelope (the badge band top), in world units. The mesh look sets it from its tallest mesh so the
+        /// camera keeps the whole machine, not only the envelope, above an open card. 0 (F006 and every sprite look) leaves <see cref="FrameMachine"/> exactly as before.
+        /// </summary>
+        public float MachineOverhangWorld { get; set; }
+
+        /// <summary>
+        /// T659: the continuous whole-loop fit of a rectangle, the zoom at which the vein, every location and the depot (<see cref="FactoryWorldLayout.ViewBounds"/>) fit, capped at the maximum zoom.
+        /// Meaningful when the zoom settings are continuous; the camera model computes the same value for its fit.
+        /// </summary>
+        public float FitZoomAll(Rect visibleScreenArea, FactoryWorldLayout worldLayout)
+        {
+            var settings = ScaleSettings;
+            var margin = settings.IsContinuous ? Math.Min(worldLayout.Margin, settings.Continuous.FitMarginWorld) : worldLayout.Margin;
+            var raw = CameraScaleModel.FittingZoom(visibleScreenArea, worldLayout.ViewBounds, zoom.artPixelsPerCell, margin);
+            return settings.IsContinuous ? Math.Max(Math.Min(raw, settings.Continuous.MaxZoom), 1e-3f) : raw;
+        }
 
         /// <summary>The world rectangle of the whole grid.</summary>
         public Rect FrameContent(FactoryWorldLayout worldLayout) => worldLayout.Bounds;

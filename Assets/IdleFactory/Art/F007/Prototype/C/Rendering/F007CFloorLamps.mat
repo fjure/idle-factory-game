@@ -34,6 +34,7 @@ Material:
     m_Colors:
     - _AmbientColor: {r: 0.55, g: 0.58, b: 0.68, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _DeckGain: {r: 1.17, g: 1.02, b: 0.83, a: 1}
     - _GroundNormal: {r: 0, g: 0.866, b: -0.5, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

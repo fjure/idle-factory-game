@@ -70,64 +70,64 @@
       "details": {
         "assets": {
           "f007-c-env-buttress": {
-            "hue": 225.5,
-            "meanY": 0.1149,
+            "hue": 8.0,
+            "meanY": 0.0747,
             "ok": true,
-            "shareAbove": 0.9916
+            "shareAbove": 1.0
           },
           "f007-c-env-gantry-lamp": {
-            "hue": 223.2,
-            "meanY": 0.0255,
+            "hue": 292.1,
+            "meanY": 0.0254,
             "ok": true,
-            "shareAbove": 0.4032
+            "shareAbove": 0.3995
           },
           "f007-c-env-gantry-truss": {
-            "hue": 225.4,
-            "meanY": 0.0456,
+            "hue": 308.0,
+            "meanY": 0.032,
             "ok": true,
-            "shareAbove": 0.6452
+            "shareAbove": 0.63
           },
           "f007-c-env-gantry-upright": {
-            "hue": 223.5,
-            "meanY": 0.0864,
+            "hue": 327.2,
+            "meanY": 0.0451,
             "ok": true,
-            "shareAbove": 0.9431
+            "shareAbove": 0.9362
           },
           "f007-c-env-kerb-back": {
-            "hue": 223.5,
-            "meanY": 0.097,
+            "hue": 6.7,
+            "meanY": 0.0684,
             "ok": true,
-            "shareAbove": 0.9168
+            "shareAbove": 1.0
           },
           "f007-c-env-kerb-front": {
-            "hue": 222.3,
-            "meanY": 0.1058,
+            "hue": 7.1,
+            "meanY": 0.073,
             "ok": true,
-            "shareAbove": 0.7806
+            "shareAbove": 1.0
           },
           "f007-c-env-kerb-side": {
-            "hue": 223.4,
-            "meanY": 0.1338,
+            "hue": 9.3,
+            "meanY": 0.0851,
             "ok": true,
             "shareAbove": 1.0
           },
           "f007-c-env-wall-back": {
-            "hue": 226.0,
-            "meanY": 0.1121,
+            "hue": 7.8,
+            "meanY": 0.0728,
             "ok": true,
-            "shareAbove": 0.9838
+            "shareAbove": 1.0
           },
           "f007-c-env-wall-corner": {
-            "hue": 225.7,
-            "meanY": 0.1127,
+            "hue": 7.8,
+            "meanY": 0.0734,
             "ok": true,
-            "shareAbove": 0.9886
+            "shareAbove": 1.0
           },
           "f007-c-env-wall-side": {
-            "hue": 224.2,
-            "meanY": 0.1299,
+            "hue": 9.1,
+            "meanY": 0.0826,
             "ok": true,
-            "shareAbove": 0.9969
+            "shareAbove": 1.0
           }
         }
       },
@@ -136,10 +136,10 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-c-env-gantry-truss": 1.0,
-          "f007-c-env-kerb-back": 1.108,
-          "f007-c-env-kerb-front": 1.003,
-          "f007-c-env-wall-back": 1.111
+          "f007-c-env-gantry-truss": 1.001,
+          "f007-c-env-kerb-back": 1.022,
+          "f007-c-env-kerb-front": 1.004,
+          "f007-c-env-wall-back": 1.019
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

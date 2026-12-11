@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "file": "export/f007-c-r1-assembler-ramp.png",
+      "sha256": "a29a00974d7aaad9711a91868b66f5a08148d305f5d14f0942faee19b3075b5c"
+    },
+    {
+      "file": "export/f007-c-r1-base-ramp.png",
+      "sha256": "69ad8c6d71da312aeaa4349e3f72047c5b766c7b8ebca0d515361e4593fdb9f5"
+    },
+    {
+      "file": "export/f007-c-r1-miner-ramp.png",
+      "sha256": "2234247b8c9769cef9424ae2f57298e254f4ef9a8f08ec90244bf9d5e9582fc1"
+    },
+    {
+      "file": "export/f007-c-r1-smelter-ramp.png",
+      "sha256": "10aba7bdf16284440dc04ba0f4852e6060b75916df4bf231767fa02a7e70bf92"
+    },
+    {
+      "file": "export/r1-ramps.json",
+      "sha256": "791bfe36f910fc1fbd9e97e7fd37cad109ae9e03f7ba54f76e2c5cbf46d6f83d"
+    }
+  ],
+  "generator": "art-source/f007/prototype/C/r1/r1_ramps.py",
+  "generatorSha256": "3e7a71fdeb9e78da635784177bab29b48b116a0569f39a358d3071226f483de5",
+  "inputs": {
+    "minerAlbedo": {
+      "file": "art-source/f007/prototype/C/miner/export/f007-c-miner.albedo.png",
+      "sha256": "e9f9dbe28d2105e9039335c8ab79edab0c23a0825431abe8f2ef63a5d3a162cf"
+    },
+    "palette": {
+      "file": "palette-f007-a.json",
+      "origin": "art-source/f007/prototype/A/palette-f007-a.json (byte-equal copy; A may be removed by T666)",
+      "sha256": "8c75466fc46408bdc224fa28b91b905e41130f6318fb1ad5abaa257eab957f45"
+    }
+  },
+  "license": "authored: project-owned script and palette, no third-party material, no generative model",
+  "schemaVersion": 1,
+  "task": "T655"
+}

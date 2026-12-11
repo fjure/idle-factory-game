@@ -245,6 +245,18 @@ MonoBehaviour:
       hasFramesPerSecond: 0
       framesPerSecond: 0
       placement: 0
+    - key: F007-C-BUILD-HERE
+      sprite: {fileID: 21300000, guid: 4a10aa6dea3a36b4ebcfd09101c06277, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
+    - key: F007-C-TRUNK
+      sprite: {fileID: 21300000, guid: 09056bfc826901042a401b86b1bd9d25, type: 3}
+      frames: []
+      hasFramesPerSecond: 0
+      framesPerSecond: 0
+      placement: 0
     - key: F006-DEPOSIT-REST-S1
       sprite: {fileID: 21300000, guid: 237dc089bdf86884b8fbffb07310a0cc, type: 3}
       frames: []
@@ -1005,6 +1017,24 @@ MonoBehaviour:
       maxFrames: 1
       required: 1
       canvasLayer: 1
+    - key: F007-C-BUILD-HERE
+      worldWidth: 2.5
+      worldHeight: 1.4166666
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
+    - key: F007-C-TRUNK
+      worldWidth: 0.33333334
+      worldHeight: 0.083333336
+      pivotX: 0.5
+      pivotY: 0.5
+      minFrames: 1
+      maxFrames: 1
+      required: 1
+      canvasLayer: 1
     - key: F006-DEPOSIT-REST-S1
       worldWidth: 2
       worldHeight: 1.4166666
@@ -1752,7 +1782,11 @@ MonoBehaviour:
   floorLampMaterial: {fileID: 2100000, guid: 420558714ee76554cb0c1cadab40b905, type: 2}
   pixelsPerUnit: 96
   filtering: 1
-  cameraPolicy: 0
+  cameraPolicy: 1
+  continuousZoom:
+    maxZoom: 2
+    stepFactor: 1.3
+    fitMarginWorld: 0.1
   layoutPitch:
     pitchWorld: {x: 2.9166667, y: 2.25}
     groupRule: 
@@ -1761,10 +1795,11 @@ MonoBehaviour:
   environmentFamily: f007-c-site
   ownsSiteEnvironment: 1
   indicatorSet: f007-plated
+  indicatorScreenPoints: 24
   layeredMachines:
     bindings: []
     additiveMaterial: {fileID: 0}
     multiplyMaterial: {fileID: 0}
-  lightingMood: cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)
+  lightingMood: warm dusk key (hue 40) from the screen left at 40 degrees, up to four warm lamps in A's lit_0 amber (the depot, the selected machine and the nearest running ones), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)
   overridesUpgradeGlyphCentre: 1
   upgradeGlyphCentrePixels: {x: 14, y: 3}

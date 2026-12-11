@@ -175,7 +175,8 @@ namespace IdleFactory.Unity.Presentation.Look
     }
 
     /// <summary>
-    /// The dusk key light of look C (brief C section 5): one directional light, colour neutral to cool (hue 218, inside 206 to 230), constant, no shadows. Azimuth is measured from the direction toward
+    /// The dusk key light of look C (brief C section 5, amended by R1 T655): one directional light, constant, no shadows. Since R1 the colour is warm (hue 40, low saturation: the A dusk, owner pick "V2 colours, V1 light"); the fill,
+    /// the ambient and the rim stay cool (hue 218, <see cref="HueDegrees"/>). Azimuth is measured from the direction toward
     /// the camera (screen-down on the ground) as 0, screen-right +90 and screen-left -90; the key comes from -100 degrees at 40 degrees elevation. With the 2:1 ground the visible faces get N dot L
     /// 0.64 (top), 0.44 (screen-left side) and 0 (screen-right side): light, mid and shade, none at a band edge (C-spike section 4).
     /// </summary>
@@ -185,7 +186,12 @@ namespace IdleFactory.Unity.Presentation.Look
         public const float ElevationDegrees = 40f;
         public const float HueDegrees = 218f;
 
-        public static Color Colour => Color.HSVToRGB(HueDegrees / 360f, 0.18f, 1f);
+        /// <summary>R1 (T655): the warm hue of the key (inside the WB amber window 30 to 54) and its saturation. The lit deck is scaled back into the cool ground band by the floor material's <c>_DeckGain</c>.</summary>
+        public const float KeyHueDegrees = 40f;
+
+        public const float KeySaturation = 0.16f;
+
+        public static Color Colour => Color.HSVToRGB(KeyHueDegrees / 360f, KeySaturation, 1f);
 
         /// <summary>The key intensity of look C.</summary>
         public const float Intensity = 1f;

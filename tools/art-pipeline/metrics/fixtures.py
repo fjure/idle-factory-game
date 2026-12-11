@@ -62,6 +62,25 @@ def make_state(state: str, seed: int | None = None) -> dict:
     return {"seed": seed, "stage": STAGES[state], "unlocked": unlocked, "occupied": len(occupied), "cardSlot": card_slot, "slots": slots}
 
 
+EXTRA_STATE_SEEDS = {"empty": 6001, "waiting": 6002}
+
+
+def make_extra_state(state: str) -> dict:
+    """T661 supplement states (not part of the 70-cell matrix, same slot schema): `empty` is the first stage with no machine built (4 locations unlocked, all empty, the
+    rest locked); `waiting` is the dense factory (12 occupied, stage 2) with only waiting and inactive machines besides running ones, and no upgrade cue."""
+    seed = EXTRA_STATE_SEEDS[state]
+    rng = random.Random(seed)
+    if state == "empty":
+        slots = [_slot("locked", level=2 + s // 4) if s >= 4 else _slot() for s in range(SLOTS)]
+        return {"seed": seed, "stage": 0, "unlocked": 4, "occupied": 0, "cardSlot": -1, "slots": slots}
+    states = ["waiting"] * 3 + ["inactive"] * 3 + ["running"] * 6
+    rng.shuffle(states)
+    types = (MACHINES * 4)[:SLOTS]
+    rng.shuffle(types)
+    slots = [_slot("occupied", types[i], states[i], rng.randint(2, 5)) for i in range(SLOTS)]
+    return {"seed": seed, "stage": 2, "unlocked": 12, "occupied": 12, "cardSlot": -1, "slots": slots}
+
+
 def seeds_sha256(repo: Path) -> str:
     return hashlib.sha256((repo / SEEDS_RELATIVE).read_bytes()).hexdigest()
 
@@ -78,6 +97,13 @@ def build_fixtures(repo: Path, capture_commit: str, trials_commit: str) -> dict:
                           "seedIds": {"partial": "sc006.seed", "dense": "sc004.seed"}},
         "states": {name: make_state(name) for name in ("partial", "dense")},
     }
+
+
+def with_extra_states(fixtures: dict) -> dict:
+    """The fixtures plus the T661 supplement states `empty` and `waiting` (comparison-r1)."""
+    out = {**fixtures, "states": {**fixtures["states"], **{name: make_extra_state(name) for name in EXTRA_STATE_SEEDS}}}
+    out["extraStates"] = list(EXTRA_STATE_SEEDS)
+    return out
 
 
 def main(argv: list[str]) -> int:

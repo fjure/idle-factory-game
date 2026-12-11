@@ -26,6 +26,7 @@ Shader "IdleFactory/F007/CToon"
         _Thresholds ("Band thresholds (mid, light, edge softness, sheen start)", Vector) = (0.15, 0.55, 0.02, 0.66)
         _RimParams ("Rim (fresnel start, softness, strength, key falloff)", Vector) = (0.80, 0.06, 0.55, 2.0)
         _EmissiveIntensity ("Emissive intensity", Range(0, 1)) = 1
+        _RampGain ("Ramp gain (R1, T655: the ramp stores band / gain, so a band may brighten the swatch up to this factor; 1 keeps the T626 ramps)", Range(1, 4)) = 1
         _RootDepth ("Root depth of this mesh (S3), removed from the fragment position before the lamps are read", Float) = 0
     }
 
@@ -67,6 +68,7 @@ Shader "IdleFactory/F007/CToon"
                 half4 _Thresholds;
                 half4 _RimParams;
                 half _EmissiveIntensity;
+                half _RampGain;
                 float _RootDepth;
             CBUFFER_END
 
@@ -126,7 +128,7 @@ Shader "IdleFactory/F007/CToon"
                 half sheen = smoothstep(_Thresholds.w - soft, _Thresholds.w + soft, ndl) * (1.0h - smoothstep(_Thresholds.w + 0.14h - soft, _Thresholds.w + 0.14h + soft, ndl));
                 half3 band = lerp(lerp(shadeStep.rgb, midStep.rgb, mid), lightStep.rgb, light);
                 band = lerp(band, sheenStep.rgb, sheen);
-                half3 colour = albedo * mainLight.color * band;
+                half3 colour = albedo * mainLight.color * band * _RampGain;
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     uint lightCount = GetAdditionalLightsCount();

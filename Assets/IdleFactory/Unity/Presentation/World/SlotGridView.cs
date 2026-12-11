@@ -41,6 +41,7 @@ namespace IdleFactory.Unity.Presentation
         private SlotRenderers[] slots;
         private LayeredMachineSet layeredMachines;
         private MeshMachineWorld meshWorld;
+        private bool legacyUpgradeMarker = true;
         private SlotVisual[] visuals = Array.Empty<SlotVisual>();
         private FactoryWorldLayout layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
         private float pixelsPerCell = 64f;
@@ -163,6 +164,25 @@ namespace IdleFactory.Unity.Presentation
             }
 
             Reposition();
+        }
+
+        /// <summary>
+        /// True (the default, F006, A and B) while the grid draws the F006 upgrade marker (<c>F003-UI-ICON-UPGRADE</c>) for an upgradable slot. A look that draws the plated indicator family
+        /// (<c>LookProfile.UsesPlatedIndicators</c>) draws the upgrade chevron through <c>MachineIndicatorView</c> from the same flag, so the profile switch turns the F006 marker off: one upgrade cue per slot (FR-027, T656).
+        /// </summary>
+        public bool LegacyUpgradeMarker
+        {
+            get => legacyUpgradeMarker;
+            set
+            {
+                if (legacyUpgradeMarker == value)
+                {
+                    return;
+                }
+
+                legacyUpgradeMarker = value;
+                Reapply();
+            }
         }
 
         /// <summary>The mesh world of the active look, or null.</summary>
@@ -330,7 +350,7 @@ namespace IdleFactory.Unity.Presentation
             {
                 if (i < visuals.Length)
                 {
-                    slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i));
+                    slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker);
                 }
                 else
                 {
@@ -445,7 +465,7 @@ namespace IdleFactory.Unity.Presentation
 
             for (var i = 0; i < slots.Length && i < visuals.Length; i++)
             {
-                slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i));
+                slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker);
             }
 
             ApplyOverlayScale();

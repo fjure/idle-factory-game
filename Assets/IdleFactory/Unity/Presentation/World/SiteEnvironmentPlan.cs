@@ -30,6 +30,10 @@ namespace IdleFactory.Unity.Presentation
         GantryLamp,
         /// <summary>T628 (look C): the corner pilaster where the back wall meets a side wall. Only a set that draws it (<see cref="SiteArtSet.HasWallCorner"/>) places it.</summary>
         WallCorner,
+        /// <summary>T658 (look C): the strip of a machine trunk. Placed per location by <see cref="SiteTrunkPlan"/>, never by <see cref="SiteEnvironmentPlan"/>.</summary>
+        Trunk,
+        /// <summary>T658 (look C): the build-here mark of an empty unlocked location. Placed per location by the view, never by <see cref="SiteEnvironmentPlan"/>.</summary>
+        BuildHere,
     }
 
     /// <summary>

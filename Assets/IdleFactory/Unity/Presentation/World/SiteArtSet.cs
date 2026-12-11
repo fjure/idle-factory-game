@@ -50,6 +50,12 @@ namespace IdleFactory.Unity.Presentation
         /// </summary>
         public bool StretchesSky { get; private set; }
 
+        /// <summary>
+        /// T658: true when the look draws one static trunk per occupied location and the build-here mark of empty unlocked locations (look C, <see cref="SiteOverlayArt"/>). The overlay art is
+        /// not part of <see cref="AllArt"/>: it is placed per location by <see cref="SiteTrunkPlan"/>, not by the site plan, and lives in the marks family of the pipeline manifests.
+        /// </summary>
+        public bool DrawsTrunks { get; private set; }
+
         public bool HasContainers => present[(int)SiteElementKind.Containers];
 
         /// <summary>True when the set draws a corner pilaster (look C, T628).</summary>
@@ -201,7 +207,7 @@ namespace IdleFactory.Unity.Presentation
                 ArtC(SiteElementKind.GantryLamp, "F007-C-ENV-GANTRY-LAMP", 36, 41, 0.5f, 1f,
                     "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)", "No: a lamp is not a run"),
             };
-            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true };
+            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true, DrawsTrunks = true };
         }
     }
 }

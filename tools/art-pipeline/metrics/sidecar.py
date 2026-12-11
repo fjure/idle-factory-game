@@ -14,7 +14,7 @@ from pathlib import Path
 
 CLASSES = ("emuP", "emuL", "tabL", "phoneP-card", "phoneL640")
 GEOMETRIES = ("same", "proposed")
-STATES = ("partial", "dense")
+STATES = ("partial", "dense", "empty", "waiting")  # empty and waiting: the T661 supplement states, outside the 70-cell matrix
 BUILD_KINDS = ("apk-dev", "windows-player", "editor-playmode")
 LOOKS = ("F006", "A", "B", "C")
 # The fields of data-model ComparisonCapture plus the QA-9 additions (profile, build id, measured framing rectangle) and the provenance fields.

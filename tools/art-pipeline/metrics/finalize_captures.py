@@ -17,7 +17,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from . import METRICS_VERSION
 from .capture_iou import capture_iou
@@ -43,6 +43,15 @@ def compare_repeats(scratch: Path) -> list[dict]:
         for kind, suffix in (("png", ".png"), ("bodymask", "-bodymask.png"), ("layout", "-layout.json")):
             row[kind] = {"first": sha256(scratch / f"{cell}{suffix}"), "repeat": sha256(scratch / f"{repeat}{suffix}")}
         row["identical"] = all(row[k]["first"] == row[k]["repeat"] for k in ("png", "bodymask", "layout"))
+        if row["png"]["first"] != row["png"]["repeat"]:
+            try:
+                diff = ImageChops.difference(Image.open(scratch / f"{cell}.png").convert("RGB"), Image.open(scratch / f"{repeat}.png").convert("RGB"))
+            except (OSError, ValueError):
+                diff = None  # not decodable images (the unit tests use placeholder bytes): no pixel statistics, never within a tolerance
+            if diff is not None:
+                row["differingPixels"] = sum(1 for px in diff.getdata() if px != (0, 0, 0))
+                row["maxChannelDiff"] = max(max(px) for px in diff.getdata())
+                row["differenceBox"] = list(diff.getbbox() or [])
         out.append(row)
     return out
 
@@ -65,7 +74,7 @@ def compare_sessions(scratch: Path, others: list[Path]) -> list[dict]:
     return out
 
 
-def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | None = None, matrix: bool = False) -> dict:
+def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | None = None, matrix: bool = False, repeat_tolerance_px: int = 0) -> dict:
     """`matrix=True` (T615): the captures of any look and geometry; the sidecars are validated against the seeds of fixtures.json and carry their own capture
     commit, and the F006 `baseline-metrics.json` is neither written nor overwritten."""
     dest.mkdir(parents=True, exist_ok=True)
@@ -74,7 +83,10 @@ def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | Non
     if not all(c["allIdentical"] for c in cross):
         raise SystemExit("cross-session determinism check failed for: " + ", ".join(c["session"] for c in cross if not c["allIdentical"]))
     determinism = compare_repeats(scratch)
-    bad = [d["cell"] for d in determinism if not d["identical"]]
+    # T661: a repeat whose body mask and layout are identical and whose PNG differs in at most `repeat_tolerance_px` pixels passes, with the numbers recorded.
+    bad = [d["cell"] for d in determinism if not d["identical"]
+           and not (repeat_tolerance_px and d["bodymask"]["first"] == d["bodymask"]["repeat"] and d["layout"]["first"] == d["layout"]["repeat"]
+                    and d.get("differingPixels", 1 << 30) <= repeat_tolerance_px)]
     if bad:
         raise SystemExit("determinism check failed (PNG, body mask or layout differ between the two captures): " + ", ".join(bad))
     for raw_path in sorted(scratch.glob("*-raw.json")):
@@ -109,6 +121,9 @@ def finalize(scratch: Path, dest: Path, fixtures: dict, others: list[Path] | Non
             "silhouetteWorstIou": iou["worst"], "silhouetteTypes": iou["types"],
         }
     if matrix:
+        if determinism:
+            (dest / "repeat-checks").mkdir(exist_ok=True)
+            (dest / "repeat-checks" / "determinism.json").write_text(json.dumps({"repeatTolerancePx": repeat_tolerance_px, "repeats": determinism}, indent=1) + "\n", encoding="utf-8", newline="\n")
         return {"cells": cells, "determinism": determinism, "crossSession": cross}
     here = Path(__file__).resolve().parent
     frozen = {
@@ -142,8 +157,13 @@ def main(argv: list[str]) -> int:
         return 2
     matrix = "--matrix" in argv
     argv = [a for a in argv if a != "--matrix"]
+    tolerance = 0
+    if "--repeat-tolerance-px" in argv:
+        i = argv.index("--repeat-tolerance-px")
+        tolerance = int(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
     fixtures = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
-    frozen = finalize(Path(argv[0]), Path(argv[1]), fixtures, [Path(a) for a in argv[3:]], matrix)
+    frozen = finalize(Path(argv[0]), Path(argv[1]), fixtures, [Path(a) for a in argv[3:]], matrix, tolerance)
     print(f"{len(frozen['cells'])} cells, repeat checks: {len(frozen['determinism'])}, other sessions compared: {len(frozen['crossSession'])}, all identical")
     return 0
 

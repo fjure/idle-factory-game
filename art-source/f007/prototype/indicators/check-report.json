@@ -29,11 +29,11 @@
       "tritanopia": 9.389
     },
     "F007-IND-UPGRADE": {
-      "deuteranopia": 9.627,
-      "grayscale": 9.574,
-      "normal": 9.999,
-      "protanopia": 10.497,
-      "tritanopia": 9.887
+      "deuteranopia": 5.887,
+      "grayscale": 5.857,
+      "normal": 5.818,
+      "protanopia": 5.684,
+      "tritanopia": 5.818
     },
     "F007-IND-WAITING": {
       "deuteranopia": 8.924,
@@ -45,13 +45,22 @@
   },
   "minContrast": 3.0,
   "minStrokePx": 2,
-  "scriptVersion": "t611-1",
+  "plateSaturation": {
+    "F007-IND-INACTIVE": 0.158,
+    "F007-IND-MISSING-INPUT": 0.75,
+    "F007-IND-PAUSED": 0.057,
+    "F007-IND-STORAGE-FULL": 0.785,
+    "F007-IND-UPGRADE": 0.232,
+    "F007-IND-WAITING": 0.569
+  },
+  "scriptVersion": "t656-1",
+  "storageFullVsUpgradeIou": 0.2069,
   "thinFraction": {
     "F007-IND-INACTIVE": 0.0,
     "F007-IND-MISSING-INPUT": 0.0,
     "F007-IND-PAUSED": 0.0,
     "F007-IND-STORAGE-FULL": 0.0,
-    "F007-IND-UPGRADE": 0.0141,
+    "F007-IND-UPGRADE": 0.0,
     "F007-IND-WAITING": 0.0693
   }
 }

@@ -15,7 +15,9 @@ namespace IdleFactory.Tests.PlayMode.F007
     /// <item><description>the indicator anchor lies inside the body and inside the hit area of its own machine, on the F006 lattice and on the dense one, with and without bays;</description></item>
     /// <item><description>no indicator, upgrade glyph, marker or badge extent overlaps a neighbour's indicator on any layout, and at the dense pitch every extent lies inside the own cell
     /// (the F006 marker and badge boxes left it by up to 13.5 px, finding F3);</description></item>
-    /// <item><description>the view draws the glyph of the existing badge precedence only, none on a running machine, at the anchor, without steady-state allocation.</description></item>
+    /// <item><description>the view draws the glyph of the existing badge precedence only, none on a running machine, at the anchor, without steady-state allocation;</description></item>
+    /// <item><description>T656 (R1, FR-029): a view given a fixed screen size draws the plate at 24 pt (the chevron at 0.78 of that) at any camera scale and pixels-per-point, keeps it on its
+    /// anchor, and never overlaps a neighbour or leaves its own cell at the fit view of every screen class.</description></item>
     /// </list>
     /// </summary>
     public sealed class IndicatorAnchorTests
@@ -485,6 +487,260 @@ namespace IdleFactory.Tests.PlayMode.F007
                 }
             });
             Assert.That(allocations, Is.EqualTo(0));
+        }
+
+        // ---------------------------------------------------------------------------------------------- T656: a fixed screen size
+
+        // (name, pixels per point, pixel height): the classes of research R09 at the integer fit scale n_min.
+        private static readonly (string Name, float PixelsPerPoint, int PixelHeight)[] ScreenClasses =
+        {
+            ("emuP", 2.625f, 2400), ("tabL", 2f, 1200), ("phoneL640x360", 1f, 360), ("phone2.0046", 2.0046f, 1920),
+        };
+
+        public static IEnumerable<TestCaseData> ScreenClassCases()
+        {
+            foreach (var (name, ppp, height) in ScreenClasses)
+            {
+                yield return new TestCaseData(ppp, height).SetName("class_" + name);
+            }
+        }
+
+        private Camera NewCamera(int pixelHeight, float scale)
+        {
+            var host = new GameObject("indicator-camera");
+            rig.Owned.Add(host);
+            var camera = host.AddComponent<Camera>();
+            var target = new RenderTexture(Mathf.Max(64, pixelHeight * 16 / 9), pixelHeight, 0);
+            rig.Owned.Add(target);
+            camera.targetTexture = target;
+            camera.orthographic = true;
+            camera.orthographicSize = CameraScaleModel.OrthographicSize(pixelHeight, 1, SlotGridLayout.Density) / scale;
+            return camera;
+        }
+
+        private static float PlateSizePoints(SpriteRenderer renderer, Camera camera, float pixelsPerPoint) =>
+            renderer.bounds.size.x * RunCameraFraming.PixelsPerCell(camera, pixelsPerPoint);
+
+        [TestCaseSource(nameof(ScreenClassCases))]
+        public void AFixedScreenSizeViewDrawsThePlateAt24PtAndTheChevronAtItsShareAtEveryZoom(float pixelsPerPoint, int pixelHeight)
+        {
+            var layout = Layout("dense-3");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+            grid.Render(Mixed(layout.LocationCount));
+            Assert.That(view.HasFixedScreenSize, Is.False);
+            Assert.That(view.IndicatorWorldScale, Is.EqualTo(1f), "without a screen size the authored size is kept");
+
+            var nMin = CameraScaleModel.MinScale(new RunZoomSettings().ToScaleSettings(), pixelsPerPoint);
+            var camera = NewCamera(pixelHeight, nMin);
+            view.UseFixedScreenSize(camera, () => pixelsPerPoint, IndicatorGlyphs.TargetPoints);
+            Assert.That(view.HasFixedScreenSize, Is.True);
+
+            foreach (var scale in new[] { nMin * 0.7f, nMin, nMin + 0.37f, nMin + 1f, nMin + 4f })
+            {
+                camera.orthographicSize = CameraScaleModel.OrthographicSize(pixelHeight, 1, SlotGridLayout.Density) / scale;
+                view.RefreshScale();
+                var shown = 0;
+                var upgrades = 0;
+                for (var i = 0; i < layout.LocationCount; i++)
+                {
+                    var anchorCentre = layout.AnchorOf(new BuildingLocationId(i)) + layout.CueAnchors.IndicatorOffset;
+                    var indicator = view.IndicatorRendererOf(i);
+                    if (indicator.enabled)
+                    {
+                        shown++;
+                        Assert.That(PlateSizePoints(indicator, camera, pixelsPerPoint), Is.EqualTo(24f).Within(0.02f), $"{pixelsPerPoint} px/pt at scale {scale}: indicator {i}");
+                        Assert.That(Vector2.Distance(indicator.bounds.center, anchorCentre), Is.LessThan(1e-4f), "the plate stays centred on its anchor");
+                    }
+
+                    var upgrade = view.UpgradeRendererOf(i);
+                    if (upgrade.enabled)
+                    {
+                        upgrades++;
+                        Assert.That(PlateSizePoints(upgrade, camera, pixelsPerPoint), Is.EqualTo(24f * IndicatorGlyphs.UpgradeSizeRatio).Within(0.02f), $"{pixelsPerPoint} px/pt at scale {scale}: chevron {i}");
+                        Assert.That(Vector2.Distance(upgrade.bounds.center, layout.AnchorOf(new BuildingLocationId(i)) + layout.CueAnchors.UpgradeGlyphOffset), Is.LessThan(1e-4f));
+                    }
+                }
+
+                Assert.That(shown, Is.EqualTo(8));
+                Assert.That(upgrades, Is.GreaterThan(0));
+            }
+
+            // Back to the authored size (every look but R1).
+            view.UseFixedScreenSize(null, null, 0f);
+            Assert.That(view.HasFixedScreenSize, Is.False);
+            Assert.That(view.IndicatorWorldScale, Is.EqualTo(1f));
+            Assert.That(view.IndicatorRendererOf(1).transform.localScale, Is.EqualTo(Vector3.one));
+        }
+
+        [Test]
+        public void TheFixedSizeFollowsACameraChange()
+        {
+            var layout = Layout("dense-3");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+            grid.Render(Mixed(layout.LocationCount));
+            var camera = NewCamera(360, 1f);
+            view.UseFixedScreenSize(camera, () => 1f, IndicatorGlyphs.TargetPoints);
+            var before = view.IndicatorWorldScale;
+            camera.orthographicSize *= 0.5f; // zoom in by two
+            // LateUpdate calls the same method every frame; calling it directly keeps the test deterministic.
+            view.RefreshScale();
+            Assert.That(view.IndicatorWorldScale, Is.EqualTo(before * 0.5f).Within(1e-4f), "zooming in by 2 halves the world size of the plate: its size on screen stays 24 pt");
+        }
+
+        // The R1 UI/UX note: at 640 x 360 (and on every class) the drawn plates and chevrons do not overlap a neighbour's and stay inside their own cell at the fit view.
+        [TestCaseSource(nameof(ScreenClassCases))]
+        public void TheFixedSizePlatesNeverOverlapANeighbourOrLeaveTheirCellAtTheFitView(float pixelsPerPoint, int pixelHeight)
+        {
+            var nMin = CameraScaleModel.MinScale(new RunZoomSettings().ToScaleSettings(), pixelsPerPoint);
+            foreach (var name in LayoutNames)
+            {
+                var layout = Layout(name);
+                var grid = rig.NewGrid(rig.Catalog(), layout);
+                var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+                var camera = NewCamera(pixelHeight, nMin);
+                view.UseFixedScreenSize(camera, () => pixelsPerPoint, IndicatorGlyphs.TargetPoints);
+                var visuals = Mixed(layout.LocationCount);
+                for (var i = 0; i < visuals.Length; i++)
+                {
+                    if (visuals[i].Condition == SlotCondition.Occupied)
+                    {
+                        // Every occupied slot shows a plate and a chevron here: the worst case for overlap (the view still follows the badge precedence for the state).
+                        visuals[i] = new SlotVisual(i, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.MissingInput), "MissingInput", false, false, false, 0, "Slot " + (i + 1), upgradeMarker: true);
+                    }
+                }
+
+                grid.Render(visuals);
+                var drawn = new List<(string, Rect)>();
+                for (var i = 0; i < layout.LocationCount; i++)
+                {
+                    var cell = layout.LocationCellRectOf(new BuildingLocationId(i));
+                    foreach (var (what, renderer) in new[] { ("indicator", view.IndicatorRendererOf(i)), ("chevron", view.UpgradeRendererOf(i)) })
+                    {
+                        if (!renderer.enabled)
+                        {
+                            continue;
+                        }
+
+                        var box = Rect.MinMaxRect(renderer.bounds.min.x, renderer.bounds.min.y, renderer.bounds.max.x, renderer.bounds.max.y);
+                        Assert.That(Inside(box, cell), Is.True, $"{name} {pixelsPerPoint} px/pt: the {what} of {i} lies in its own cell");
+                        drawn.Add(($"{what} {i}", box));
+                    }
+                }
+
+                Assert.That(drawn.Count, Is.GreaterThan(layout.LocationCount));
+                for (var a = 0; a < drawn.Count; a++)
+                {
+                    for (var b = a + 1; b < drawn.Count; b++)
+                    {
+                        Assert.That(FactoryWorldLayout.Overlaps(drawn[a].Item2, drawn[b].Item2), Is.False, $"{name} {pixelsPerPoint} px/pt: {drawn[a].Item1} overlaps {drawn[b].Item1}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void TheFixedSizeRefreshAllocatesNothingOnceWarm()
+        {
+            var layout = Layout("dense-3");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+            var camera = NewCamera(360, 1f);
+            view.UseFixedScreenSize(camera, () => 1f, IndicatorGlyphs.TargetPoints);
+            var frames = new[] { Mixed(layout.LocationCount), Mixed(layout.LocationCount) };
+            for (var i = 0; i < 4; i++)
+            {
+                view.Refresh(frames[i % 2]);
+            }
+
+            var allocations = GcAllocationCounter.Count(() =>
+            {
+                for (var i = 0; i < 100; i++)
+                {
+                    camera.orthographicSize = 7.5f + (i % 5) * 0.1f;
+                    view.RefreshScale();
+                    view.Refresh(frames[i % 2]);
+                }
+            });
+            Assert.That(allocations, Is.EqualTo(0));
+        }
+
+        // ---------------------------------------------------------------------------------------------- T656 remediation: one upgrade cue per slot
+
+        private static int UpgradeCues(SlotGridView grid, MachineIndicatorView view, int slot)
+        {
+            var legacy = grid.RendererOf(slot, SlotGridView.SlotRendererRole.UpgradeMarker);
+            return (legacy != null && legacy.enabled ? 1 : 0) + (view.UpgradeRendererOf(slot).enabled ? 1 : 0);
+        }
+
+        [Test]
+        public void ThePlatedLookDrawsExactlyOneUpgradeCuePerUpgradableSlotAndNoF006Marker()
+        {
+            var layout = Layout("dense-3");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, GlyphCatalog(new Vector2(13, 13)), layout.CueAnchors);
+            var visuals = Mixed(layout.LocationCount);
+
+            // What the old wiring did: both the F006 marker and the plated chevron on one upgradable slot.
+            grid.Render(visuals);
+            var doubled = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                doubled += MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) && UpgradeCues(grid, view, i) == 2 ? 1 : 0;
+            }
+
+            Assert.That(doubled, Is.GreaterThan(0), "precondition: with the F006 marker on, the plated look would draw two cues");
+
+            // The plated look (the profile switch sets this): the chevron is the plated glyph only.
+            grid.LegacyUpgradeMarker = false;
+            var upgradable = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                var expected = MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) ? 1 : 0;
+                upgradable += expected;
+                Assert.That(UpgradeCues(grid, view, i), Is.EqualTo(expected), "slot " + i);
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.False, "the F006 marker is off under a plated look: slot " + i);
+            }
+
+            Assert.That(upgradable, Is.GreaterThan(0));
+
+            // Later renders keep it off.
+            grid.Render(visuals);
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.False, "after a render, slot " + i);
+            }
+        }
+
+        [Test]
+        public void TheF006LookStillDrawsItsOwnUpgradeMarkerAndNoPlatedChevron()
+        {
+            var layout = Layout("f006-portrait");
+            var grid = rig.NewGrid(rig.Catalog(), layout);
+            var view = NewView(grid, rig.Catalog(), CueAnchors.F006); // an F006 catalog has no glyph keys: the view draws nothing
+            Assert.That(grid.LegacyUpgradeMarker, Is.True, "the default is the F006 behaviour");
+            var visuals = Mixed(layout.LocationCount);
+            grid.Render(visuals);
+            var upgradable = 0;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                var expected = MachineIndicatorView.ShowsUpgradeGlyph(visuals[i]) ? 1 : 0;
+                upgradable += expected;
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.EqualTo(expected == 1), "the F006 marker, slot " + i);
+                Assert.That(view.UpgradeRendererOf(i).enabled, Is.False, "no plated chevron under the F006 catalog, slot " + i);
+                Assert.That(UpgradeCues(grid, view, i), Is.EqualTo(expected), "exactly one cue, slot " + i);
+            }
+
+            Assert.That(upgradable, Is.GreaterThan(0));
+
+            // Leaving a plated look returns the marker without a new render.
+            grid.LegacyUpgradeMarker = false;
+            grid.LegacyUpgradeMarker = true;
+            for (var i = 0; i < layout.LocationCount; i++)
+            {
+                Assert.That(grid.RendererOf(i, SlotGridView.SlotRendererRole.UpgradeMarker).enabled, Is.EqualTo(MachineIndicatorView.ShowsUpgradeGlyph(visuals[i])), "restored, slot " + i);
+            }
         }
     }
 }

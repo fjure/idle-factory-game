@@ -33,7 +33,7 @@ namespace IdleFactory.DevTools
         private float readySince = -1f;
         private bool overlayHidden;
         private float loopStart = -1f;
-        private int[] stops = Array.Empty<int>();
+        private float[] stops = Array.Empty<float>();
         private int currentStop = -1;
         private Vector2 lastPan;
         private float phaseStart;
@@ -273,8 +273,8 @@ namespace IdleFactory.DevTools
                 loopStart = Time.unscaledTime;
                 phaseStart = loopStart;
                 var model = cameraController.Model;
-                stops = W007DPath.ZoomStops(model.LowerBound, model.UpperBound);
-                Emit($"[W007D] zoom levels lower={model.LowerBound} upper={model.UpperBound} fit={model.FitScale} current={cameraController.Scale} stops={string.Join(",", stops)} "
+                stops = W007DPath.ZoomStopsFor(model);
+                Emit($"[W007D] zoom levels lower={model.MinZoom:0.###} upper={model.MaxZoom:0.###} fit={model.FitZoom:0.###} current={cameraController.ZoomScale:0.###} continuous={model.IsContinuous} stops={string.Join(",", stops)} "
                     + $"levelCount={model.LevelCount} look={(DevToolsRuntime.LookSource != null ? DevToolsRuntime.LookSource.SelectedProfileId ?? "F006" : "n/a")}");
             }
 
@@ -288,9 +288,8 @@ namespace IdleFactory.DevTools
             {
                 currentStop = stop;
                 var target = stops[stop];
-                for (var i = 0; i < 16 && cameraController.Scale != target; i++)
+                for (var i = 0; i < 16 && W007DPath.StepToward(cameraController, target); i++)
                 {
-                    cameraController.ZoomFromVisibleControl(cameraController.Scale < target ? 1 : -1);
                 }
 
                 lastPan = Vector2.zero;
@@ -336,7 +335,7 @@ namespace IdleFactory.DevTools
             sb.Append(" tex_mb_current=").Append((Texture.currentTextureMemory / 1048576.0).ToString("F1", inv));
             sb.Append(" tex_mb_nonstreaming=").Append((Texture.nonStreamingTextureMemory / 1048576.0).ToString("F1", inv));
             sb.Append(" tex_mb_total=").Append((Texture.totalTextureMemory / 1048576.0).ToString("F1", inv));
-            sb.Append(" zoom=").Append(cameraController.Scale).Append(" t=").Append((now - loopStart).ToString("F0", inv));
+            sb.Append(" zoom=").Append(cameraController.ZoomScale.ToString("0.###", inv)).Append(" t=").Append((now - loopStart).ToString("F0", inv));
             sb.Append(' ').Append(DescribeMachines());
             Emit(sb.ToString());
         }

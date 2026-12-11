@@ -353,7 +353,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             var nearWhite = on.Count(c => !IsKey(c) && c.r >= 235 && c.g >= 235 && c.b >= 215);
             Debug.Log("[F007C] smelter amber px " + amber + " (off " + amberOff + "), near-white px " + nearWhite);
             Assert.That(amber, Is.GreaterThanOrEqualTo(150), "the mouth glows amber while the lights are on (" + amber + " px)");
-            Assert.That(amberOff, Is.LessThan(amber / 4), "the glow is the lamp level, not paint");
+            // R1 (T655): the copper rows are A's copper ramp, whose light band is itself amber-coloured paint (222, 134, 64), so the "off" frame now holds amber paint pixels. The glow is the lamp level when it adds the mouth on top of the paint.
+            Assert.That(amber - amberOff, Is.GreaterThanOrEqualTo(150), "the glow is the lamp level, not paint: the lamps add at least 150 amber px over the paint (on " + amber + ", off " + amberOff + ")");
             Assert.That(nearWhite, Is.LessThanOrEqualTo(20), "no near-white core (Art Director finding on the B smelter)");
         }
 
