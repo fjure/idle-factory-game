@@ -67,6 +67,14 @@ namespace IdleFactory.Tests.PlayMode.F007
             var fixedNow = new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero);
             var clockOverride = CoreGameFoundationBootstrap.OverrideRunCompositionForTests(dataRoot, () => fixedNow, () => 0.0);
             var previousSource = CoreGameFoundationBootstrap.DefaultLookProfileSource;
+            var previousApplier = LookRendererHook.Applier;
+            var previousPipeline = QualitySettings.renderPipeline;
+            // The dev assembly registers the applier in the packaged player; this assembly sets the same renderer-asset swap the other look tests use.
+            LookRendererHook.Applier = (p, log) =>
+            {
+                QualitySettings.renderPipeline = p.WorldRendererAsset as UnityEngine.Rendering.RenderPipelineAsset;
+                return QualitySettings.renderPipeline != null;
+            };
             try
             {
                 Assert.That(new JsonRunCheckpointStore(dataRoot, catalog).Promote(decoded.Checkpoint).Succeeded, Is.True);
@@ -161,6 +169,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             finally
             {
                 CoreGameFoundationBootstrap.DefaultLookProfileSource = previousSource;
+                LookRendererHook.Applier = previousApplier;
+                QualitySettings.renderPipeline = previousPipeline;
                 clockOverride.Dispose();
                 RunSceneRun.DeleteRoot(dataRoot);
             }
