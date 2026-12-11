@@ -92,7 +92,7 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(card.StateLabel.text, Is.EqualTo("Running"));
             Assert.That(card.UpgradeButton.text, Does.StartWith("Upgrade: $"), "the cost is inside the button");
             Assert.That(PanelScaffold.IsDisabled(card.UpgradeButton), Is.False);
-            Assert.That(card.CauseLabel.style.display.value, Is.EqualTo(DisplayStyle.None), "a running machine has no cause line");
+            Assert.That(card.CauseLabel.style.visibility.value, Is.EqualTo(Visibility.Hidden), "a running machine shows no cause line (T657: it keeps its space, hidden by visibility)");
             Assert.That(card.Root.Q<VisualElement>("machine-remove"), Is.Null, "Remove is not on the card (FR-019)");
             Assert.That(card.Root.Query<Button>().ToList().Any(button => button.text == "Remove"), Is.False);
             Assert.That(card.DetailsButton.text, Does.StartWith("Details"));
@@ -520,7 +520,7 @@ namespace IdleFactory.Tests.PlayMode
             yield return h.OpenCard(0);
             var where = $"{screen} @{percent}%";
             var card = h.Card;
-            Assert.That(card.CauseLabel.style.display.value, Is.EqualTo(DisplayStyle.None), where);
+            Assert.That(card.CauseLabel.style.visibility.value, Is.EqualTo(Visibility.Hidden), where);
             Assert.That(card.UpgradeButton.text, Does.Contain("Need $"), where + ": the shortfall is inside the button");
             Assert.That(card.InlineLabel.style.display.value, Is.EqualTo(DisplayStyle.None), where + ": and not repeated in a second line (A-4)");
             card.More.scrollOffset = Vector2.zero;
