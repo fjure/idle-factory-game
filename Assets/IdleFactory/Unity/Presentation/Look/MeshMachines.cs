@@ -143,14 +143,21 @@ namespace IdleFactory.Unity.Presentation.Look
     {
         public const int Frames = 14;
 
+        /// <summary>
+        /// R1 (T655): the Art Director's pace note. The owner asked for the machine animation to be "somewhat slower"; every loop is 1.4 times as long as the T626 and T627 loops (Miner 1750 to 2450 ms, Smelter 2000 to 2800,
+        /// Press 1500 to 2100, Assembler 2400 to 3360). The beats inside a loop keep their frame shape, so a slower loop is a slower, not a different, motion. The loop stays a pure function of the shared presentation clock
+        /// (FR-031); reduced motion and a stopped machine still hold frame 0 (FR-030).
+        /// </summary>
+        public const float PaceFactor = 1.4f;
+
         public static long LoopMilliseconds(MeshMotionProfile profile)
         {
             switch (profile)
             {
                 case MeshMotionProfile.Miner: return MinerMotion.LoopMilliseconds;
-                case MeshMotionProfile.Smelter: return 2000;
-                case MeshMotionProfile.Press: return 1500;
-                case MeshMotionProfile.Assembler: return 2400;
+                case MeshMotionProfile.Smelter: return 2800;
+                case MeshMotionProfile.Press: return 2100;
+                case MeshMotionProfile.Assembler: return 3360;
                 default: return 1000;
             }
         }

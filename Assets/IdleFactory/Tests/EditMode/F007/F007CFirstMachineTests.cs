@@ -382,7 +382,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(material.renderQueue, Is.EqualTo(F007CArtIntegration.MeshRenderQueue), "route (b): the mesh sorts among the sprites");
             Assert.That(AssetDatabase.GetAssetPath(material.GetTexture("_AlbedoTex")), Is.EqualTo(F007CArtIntegration.AlbedoPath));
             Assert.That(AssetDatabase.GetAssetPath(material.GetTexture("_EmissiveTex")), Is.EqualTo(F007CArtIntegration.EmissivePath));
-            Assert.That(AssetDatabase.GetAssetPath(material.GetTexture("_RampTex")), Is.EqualTo(F007CArtIntegration.RampPath));
+            Assert.That(AssetDatabase.GetAssetPath(material.GetTexture("_RampTex")), Is.EqualTo(F007CArtIntegration.R1RampPath(F007CArtIntegration.R1MinerSet)), "R1 (T655): the Miner material reads the R1 miner ramp, built from A's copper ramps");
             // The project is in Gamma colour space: the colour is the display value, and its relative luminance (linearised) is the WB 14 floor of 0.045.
             var floor = material.GetColor("_ShadeFloor").linear;
             Assert.That(0.2126f * floor.r + 0.7152f * floor.g + 0.0722f * floor.b, Is.GreaterThanOrEqualTo(0.044f).And.LessThanOrEqualTo(0.06f), "the shade floor is relative luminance 0.045 and cool");

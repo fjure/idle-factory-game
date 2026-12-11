@@ -120,13 +120,19 @@ namespace IdleFactory.Editor.Art
         /// <summary>One mesh machine of the profile: its content key, the pipeline folder and asset id (null for the Miner stage 0, which has its own folder) and the prefab it becomes.</summary>
         public sealed class MachineRow
         {
-            public MachineRow(string key, string folder, string asset, string prefabName)
+            public MachineRow(string key, string folder, string asset, string prefabName, string rampSet = R1BaseSet)
             {
                 Key = key;
                 Folder = folder;
                 AssetId = asset;
                 PrefabPath = MachineFolder + "/" + prefabName + ".prefab";
+                RampSet = rampSet;
             }
+
+            /// <summary>R1 (T655): the colour ramp set of this machine (<see cref="R1BaseSet"/>, <see cref="R1SmelterSet"/> or <see cref="R1AssemblerSet"/>); it picks the toon material.</summary>
+            public string RampSet { get; }
+
+            public string ToonMaterialPath => ToonMaterialPathOf(RampSet);
 
             public string Key { get; }
 
@@ -146,12 +152,12 @@ namespace IdleFactory.Editor.Art
         /// <summary>The ten mesh machines of the C profile, the Miner first (the order of <see cref="MeshMachineCatalog"/>).</summary>
         public static readonly MachineRow[] Machines =
         {
-            new MachineRow(MeshMachineCatalog.MinerKey, null, "f007-c-miner", "F007CMiner"),
-            new MachineRow(MeshMachineCatalog.MinerS1Key, "miner-s1", "f007-c-miner-s1", "F007CMinerS1"),
-            new MachineRow(MeshMachineCatalog.MinerT1Key, "miner-t1", "f007-c-miner-t1", "F007CMinerT1"),
-            new MachineRow(MeshMachineCatalog.SmelterKey, "smelter", "f007-c-smelter", "F007CSmelter"),
+            new MachineRow(MeshMachineCatalog.MinerKey, null, "f007-c-miner", "F007CMiner", R1MinerSet),
+            new MachineRow(MeshMachineCatalog.MinerS1Key, "miner-s1", "f007-c-miner-s1", "F007CMinerS1", R1MinerSet),
+            new MachineRow(MeshMachineCatalog.MinerT1Key, "miner-t1", "f007-c-miner-t1", "F007CMinerT1", R1MinerSet),
+            new MachineRow(MeshMachineCatalog.SmelterKey, "smelter", "f007-c-smelter", "F007CSmelter", R1SmelterSet),
             new MachineRow(MeshMachineCatalog.PressKey, "press", "f007-c-press", "F007CPress"),
-            new MachineRow(MeshMachineCatalog.AssemblerKey, "assembler", "f007-c-assembler", "F007CAssembler"),
+            new MachineRow(MeshMachineCatalog.AssemblerKey, "assembler", "f007-c-assembler", "F007CAssembler", R1AssemblerSet),
             new MachineRow(MeshMachineCatalog.DepotEmptyKey, "depot-empty", "f007-c-depot-empty", "F007CDepotEmpty"),
             new MachineRow(MeshMachineCatalog.DepotLowKey, "depot-low", "f007-c-depot-low", "F007CDepotLow"),
             new MachineRow(MeshMachineCatalog.DepotHighKey, "depot-high", "f007-c-depot-high", "F007CDepotHigh"),
@@ -197,6 +203,34 @@ namespace IdleFactory.Editor.Art
         public const string ClayMaterialPath = RenderingFolder + "/F007CClay.mat";
         public const string SpriteMaterialPath = RenderingFolder + "/F007CSpriteUnlit.mat";
         public const string FloorKeyMaterialPath = RenderingFolder + "/F007CFloorKey.mat";
+
+        /// <summary>
+        /// R1 (T655): the colour ramps of look C, rebuilt from A's per-material palette ramps by <c>art-source/f007/prototype/C/r1/r1_ramps.py</c>. The base set serves the Press and the Depot, the miner set (A's copper on the steel row) the Miner family, the smelter
+        /// set turns the concrete row into A's brick, the assembler set turns the steel row into A's teal. One toon material per set (the Smelter and the Assembler no longer share the Miner's material).
+        /// </summary>
+        public const string R1Source = "art-source/f007/prototype/C/r1";
+        public const string R1BaseSet = "base";
+        public const string R1MinerSet = "miner";
+        public const string R1SmelterSet = "smelter";
+        public const string R1AssemblerSet = "assembler";
+        public static readonly string[] R1Sets = { R1BaseSet, R1MinerSet, R1SmelterSet, R1AssemblerSet };
+
+        /// <summary>The R1 ramp texture of a set, in the mesh folder (the name ends in <c>-ramp.png</c>, so the mesh importer reads it as a linear, point-filtered, uncompressed ramp).</summary>
+        public static string R1RampPath(string set) => MeshFolder + "/f007-c-r1-" + set + "-ramp.png";
+
+        public static string ToonMaterialPathOf(string set) => set == R1MinerSet ? ToonMaterialPath : RenderingFolder + "/F007C" + char.ToUpperInvariant(set[0]) + set.Substring(1) + "Toon.mat";
+
+        /// <summary>The factor the R1 ramps are stored divided by (<c>GAIN</c> of r1_ramps.py); the toon material's <c>_RampGain</c>.</summary>
+        public const float R1RampGain = 2f;
+
+        /// <summary>The emissive colour of the lamp lenses: A's <c>lit_0</c> (#ffd36b), the lit lamp of the palette.</summary>
+        public static readonly Color LampLit0 = new Color32(0xff, 0xd3, 0x6b, 0xff);
+
+        /// <summary>
+        /// The per-channel gain of the lit deck (<c>_DeckGain</c>): it scales the key-and-ambient lit deck into the WB ground band (mean Y 0.045 to 0.115, hue 215 to 225) after the key light turned warm. Tuned on the
+        /// engine capture of the whole site (<c>F007CR1LookTests</c> records the measured value).
+        /// </summary>
+        public static readonly Color DeckGain = new Color(0.70f, 0.76f, 0.83f, 1f);
         public const string FloorLampMaterialPath = RenderingFolder + "/F007CFloorLamps.mat";
         public const string PrefabPath = MachineFolder + "/F007CMiner.prefab";
 
@@ -330,6 +364,14 @@ namespace IdleFactory.Editor.Art
                 CopyBytes(SourceRoot + "/" + entry.file, MeshFolder + "/" + name, entry.sha256);
             }
 
+            var r1Manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(R1Source + "/manifest.json"));
+            foreach (var set in R1Sets)
+            {
+                var name = "f007-c-r1-" + set + "-ramp.png";
+                var entry = r1Manifest.files.FirstOrDefault(f => f.file == "export/" + name) ?? throw new InvalidOperationException("The R1 manifest has no row for " + name);
+                CopyBytes(R1Source + "/" + entry.file, MeshFolder + "/" + name, entry.sha256);
+            }
+
             foreach (var row in Machines.Where(m => m.Folder != null))
             {
                 var machineManifest = ReadMachineManifest(row);
@@ -437,20 +479,24 @@ namespace IdleFactory.Editor.Art
 
         public static void CreateMaterials()
         {
-            var toon = EnsureMaterial(ToonMaterialPath, Load<Shader>(ToonShaderPath));
-            toon.SetTexture("_AlbedoTex", Load<Texture2D>(AlbedoPath));
-            toon.SetTexture("_EmissiveTex", Load<Texture2D>(EmissivePath));
-            toon.SetTexture("_RampTex", Load<Texture2D>(RampPath));
-            // The project is in Gamma colour space, so a colour is the value the frame shows: the shade floor of Y 0.045 (relative luminance, WB 14) is the display colour (0.2214, 0.2350, 0.2700).
-            toon.SetColor("_ShadeFloor", new Color(0.2214f, 0.2350f, 0.2700f, 1f));
-            toon.SetColor("_RimColor", new Color(0.55f, 0.66f, 0.90f, 1f));
-            toon.SetColor("_EmissiveColor", new Color(1f, 0.62f, 0.20f, 1f));
-            toon.SetVector("_Thresholds", new Vector4(0.15f, 0.55f, 0.02f, 0.66f));
-            toon.SetVector("_RimParams", new Vector4(0.80f, 0.06f, 0.55f, 2.0f));
-            toon.SetFloat("_EmissiveIntensity", 1f);
-            toon.SetFloat("_RootDepth", 0f);
-            toon.renderQueue = MeshRenderQueue;
-            EditorUtility.SetDirty(toon);
+            foreach (var set in R1Sets)
+            {
+                var toon = EnsureMaterial(ToonMaterialPathOf(set), Load<Shader>(ToonShaderPath));
+                toon.SetTexture("_AlbedoTex", Load<Texture2D>(AlbedoPath));
+                toon.SetTexture("_EmissiveTex", Load<Texture2D>(EmissivePath));
+                toon.SetTexture("_RampTex", Load<Texture2D>(R1RampPath(set)));
+                // The project is in Gamma colour space, so a colour is the value the frame shows: the shade floor of Y 0.045 (relative luminance, WB 14) is the display colour (0.2214, 0.2350, 0.2700).
+                toon.SetColor("_ShadeFloor", new Color(0.2214f, 0.2350f, 0.2700f, 1f));
+                toon.SetColor("_RimColor", new Color(0.55f, 0.66f, 0.90f, 1f));
+                toon.SetColor("_EmissiveColor", LampLit0);
+                toon.SetVector("_Thresholds", new Vector4(0.15f, 0.55f, 0.02f, 0.66f));
+                toon.SetVector("_RimParams", new Vector4(0.80f, 0.06f, 0.55f, 2.0f));
+                toon.SetFloat("_EmissiveIntensity", 1f);
+                toon.SetFloat("_RampGain", R1RampGain);
+                toon.SetFloat("_RootDepth", 0f);
+                toon.renderQueue = MeshRenderQueue;
+                EditorUtility.SetDirty(toon);
+            }
 
             var clay = EnsureMaterial(ClayMaterialPath, Load<Shader>(ClayShaderPath));
             clay.SetColor("_ClayColor", new Color(ClayGrey, ClayGrey, ClayGrey, 1f));
@@ -462,9 +508,11 @@ namespace IdleFactory.Editor.Art
             var floor = Load<Shader>(FloorShaderPath);
             var key = EnsureMaterial(FloorKeyMaterialPath, floor);
             key.SetFloat("_LampsOn", 0f);
+            key.SetColor("_DeckGain", DeckGain);
             EditorUtility.SetDirty(key);
             var lamps = EnsureMaterial(FloorLampMaterialPath, floor);
             lamps.SetFloat("_LampsOn", 1f);
+            lamps.SetColor("_DeckGain", DeckGain);
             EditorUtility.SetDirty(lamps);
             AssetDatabase.SaveAssets();
         }
@@ -487,7 +535,7 @@ namespace IdleFactory.Editor.Art
         {
             Directory.CreateDirectory(MachineFolder);
             var model = Load<GameObject>(row.FbxPath);
-            var toon = Load<Material>(ToonMaterialPath);
+            var toon = Load<Material>(row.ToonMaterialPath);
             var root = new GameObject(Path.GetFileNameWithoutExtension(row.PrefabPath));
             try
             {
@@ -557,7 +605,7 @@ namespace IdleFactory.Editor.Art
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("environmentFamily").stringValue = LookProfile.SiteEnvironmentFamilyC;
             serialized.FindProperty("ownsSiteEnvironment").boolValue = true;
-            serialized.FindProperty("lightingMood").stringValue = "cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)";
+            serialized.FindProperty("lightingMood").stringValue = "warm dusk key (hue 40) from the screen left at 40 degrees, up to four warm lamps in A's lit_0 amber (the depot, the selected machine and the nearest running ones), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             if (!AssetDatabase.IsValidFolder(ProfileFolder))

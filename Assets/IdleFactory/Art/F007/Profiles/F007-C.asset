@@ -1765,6 +1765,6 @@ MonoBehaviour:
     bindings: []
     additiveMaterial: {fileID: 0}
     multiplyMaterial: {fileID: 0}
-  lightingMood: cool dusk key from the screen left at 40 degrees, up to four warm lamps (depot, selected, nearest running), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)
+  lightingMood: warm dusk key (hue 40) from the screen left at 40 degrees, up to four warm lamps in A's lit_0 amber (the depot, the selected machine and the nearest running ones), lit 2D floor in chunks, blob contact shadows, no real shadows (prototype build only)
   overridesUpgradeGlyphCentre: 1
   upgradeGlyphCentrePixels: {x: 14, y: 3}

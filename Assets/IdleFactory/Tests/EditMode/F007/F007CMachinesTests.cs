@@ -417,7 +417,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(row.PrefabPath);
                 Assert.That(prefab.transform.Find("Blob").GetComponent<SpriteRenderer>().sprite, Is.Not.Null, row.PrefabPath);
-                Assert.That(prefab.GetComponentsInChildren<MeshRenderer>(true).Select(r => AssetDatabase.GetAssetPath(r.sharedMaterial)).Distinct().Single(), Is.EqualTo(F007CArtIntegration.ToonMaterialPath));
+                Assert.That(prefab.GetComponentsInChildren<MeshRenderer>(true).Select(r => AssetDatabase.GetAssetPath(r.sharedMaterial)).Distinct().Single(), Is.EqualTo(F007CArtIntegration.ToonMaterialPathOf(row.RampSet)));
             }
         }
 

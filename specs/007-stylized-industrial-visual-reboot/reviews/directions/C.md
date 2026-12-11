@@ -465,3 +465,47 @@ The final verdicts are on `f5def8963e20cca800d74d488d5f2bfb9eaad832` (remediatio
 - The depot touch target goes to T634.
 - The ghost preview draws nothing in mesh mode.
 - The mesh path is covered only by editor tests (the player suite covers the site-owned and refusal paths).
+
+## 20. R1 amendment (T655, 2026-12-11): A's colours and a warmer dusk on C's shapes
+
+**Status**: built into the `F007-C` profile by T655 (Issue #903), awaiting independent Art Director, UI/UX and QA review (the worker's own checks are not an approval). The owner picked the R1 mockup variant "V2, but the lights of V1" (`mockups/r1/README.md`, T654): V2's strong, saturated, wide-palette colours with a lighter, warmer floor, and V1's light (key light, lamp glow, dusk sky). Meshes, silhouettes, motion code and renderer are unchanged.
+
+### 20.1 Colour ramps (`art-source/f007/prototype/C/r1/`)
+
+- The 4-column ramp rows (shade, mid, light, sheen) are rebuilt from A's per-material palette ramps by `r1_ramps.py` (pure Python, deterministic, no model). The meshes keep their UV1 rows, so no mesh or provenance hash changed. Four ramp sets: `base` (Press, Depot: steel, copper, concrete), `miner` (the Miner family: steel row = A copper, copper row = one step brighter), `smelter` (concrete row = A brick), `assembler` (steel row = A teal).
+- Each band stores `target colour / albedo of the row's reference swatch / gain 2`. The shader reads it through the new `_RampGain` (Range 1..4, 2 in R1), so bright A colours above 1.0 are reachable. A target on the reference swatch shows exactly the A colour in that band.
+- A ramps used: steel_0..3, copper_0..3, brick_0..3, teal_0/m0/m2/1, conc_1..4, dim_0/1 (glass), each with a saturation factor (steel 1.10, copper 1.25, brick 1.35, teal 1.15) so the colours read as V2's.
+- **Cast iron has its own ramp** (A has none): A's steel scaled to value 0.62 and blended 45 % toward copper_0, so it is warm (red above blue), darker (light-band luminance 79 against steel 146), rougher (narrow steps: the sheen band is 1.06 over the light band, steel 1.36; no polish strip) and carries the strongest rim weight (1.0 against steel 0.55).
+- Measured on the ramp targets (display 8 bit, light band): steel 137/147/168, copper 222/134/64, brick 165/107/92, teal 80/178/165, iron 89/76/76.
+
+### 20.2 Light
+
+- **Key**: the directional key moves from the C hue 218-cool-white toward the A dusk: hue 40, saturation 0.16 (about 255/241/214), still from the screen left at 40 degrees (`MeshLookSettings.DuskKeyLight`). **Deviation from section 5 and WB 10** (key hue 42 from lamps only, cool directional): this is the owner's pick of V1's light. The fill stays hue 218 (`AmbientColour` unchanged), so shadows stay cool and the warm/cool split of section 5 is kept in spirit.
+- **Lamps**: the lamp lens emissive colour is A's `lit_0` (#ffd36b). A running machine glows it, a stopped one is dark (see 20.5). The cap of four real lamps (`LampAllocator`) is unchanged.
+- The shade floor (Y 0.045, cool) and the rim are unchanged.
+
+### 20.3 Deck colours
+
+- The deck field (lit-floor chunks) is recoloured with a per-material tint `_DeckGain` = (0.70, 0.76, 0.83) in both floor materials (same value, no chunk step). The lit deck is measured through the real grid, mean RGB (70.5, 83.5, 113.6), **Y 0.0879, hue 221.9**: inside the WB ground band (Y 0.045 to 0.115, hue 215 to 225); 0 of 1156 deck pixels below Y 0.028. The mood cap (mean Y <= 0.30) holds.
+- **Machine-to-pad separation**: machine pixels Y 0.152, pad Y 0.077, ratio (Y + 0.05) 1.60 (>= 1.3), measured by `F007CR1LookTests`.
+- **Deviation from V2**: V2's floor is lighter than the band. T655 keeps the floor inside the WB ground band (lighter V1 floor and dusk sky are kept) because the band is a binding WB anchor and the brief's condition was the band; a lighter floor needs the Art Director to widen the band in the Art Bible v2.
+- **Limit**: the slot pads and the outer ground, walls and sky are unlit art sprites and are not recoloured; only the lit deck chunks and the machines changed.
+
+### 20.4 Cycle pace (Art Director note)
+
+- Every machine loop is **1.4 times** as long as in T626/T627 (`MeshMotion.PaceFactor`): Miner 1750 to 2450 ms, Smelter 2000 to 2800 ms, Press 1500 to 2100 ms, Assembler 2400 to 3360 ms. Reason: the owner asked for "somewhat slower", and 1.4 is the smallest step at which the 8 fps stepped frames are visibly calmer on the phone while a cycle still finishes within about 3 s, so the machine still reads as working, not idle.
+- The loop stays a pure function of the shared clock (`ms`) and the simulation state, so it stays in step with the simulation (FR-031); reduced motion and a stopped machine still hold frame 0 (FR-030, SC-010). Only the loop length changed, not the frame table.
+
+### 20.5 Lamp mechanism
+
+`MachineLampLevel.For(state)` (Running 1, Paused 0.4, others 0) drives `MeshMachineView.SetLampLevel`, which sets `_EmissiveIntensity` on the per-view toon material; `_EmissiveColor` is `lit_0`. The new test `F007CR1LookTests.TheLampLensesGlowLit0WhileTheMachineRunsAndGoDarkWhenItStopsThroughTheRealGridPath` drives it through the real grid path (running, then waiting, then running again) and checks the property values and the lens pixels.
+
+### 20.6 Where the A palette lives
+
+`art-source/f007/prototype/C/r1/palette-f007-a.json` is a byte-equal copy of A's palette (sha256 recorded in `r1/manifest.json`). `r1_ramps.py` reads it, so the cleanup T666 may delete all of `art-source/f007/prototype/A/`. The pytest `test_f007_c_r1_ramps.py` checks the copy against A's original while A exists and the manifest hashes afterwards.
+
+### 20.7 Open for the reviewers
+
+- Whether the warm directional key (V1's light) is accepted against WB 10 and section 5, or the lamps alone should carry the warmth.
+- Whether the lit deck in the WB band reads as light enough next to V2 on the Pixel (T665).
+- Slot pads stay unlit art and need a recolour in the M5 production families if the owner wants them warmer.

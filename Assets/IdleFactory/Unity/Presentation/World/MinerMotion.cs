@@ -13,8 +13,11 @@ namespace IdleFactory.Unity.Presentation
         public const int Frames = 14;
         public const float FramesPerSecond = 8f;
 
-        /// <summary>The loop length in milliseconds (14 frames at 8 fps).</summary>
-        public const long LoopMilliseconds = 1750;
+        /// <summary>
+        /// The loop length in milliseconds. T626 played 14 frames at 8 fps (1750 ms); R1 (T655) slows it by <see cref="MeshMotion.PaceFactor"/> (1.4) to 2450 ms, the pace the owner asked for ("somewhat slower"). The frame
+        /// shape is unchanged: the carriage still equals B's table at every whole frame, only the frame rate is 5.71 per second.
+        /// </summary>
+        public const long LoopMilliseconds = 2450;
 
         /// <summary>The carriage place on the rail at the retracted and the lowered pose; the manifest <c>rail</c> block of the mesh asset carries the same numbers.</summary>
         public const float SMin = 0.52f;

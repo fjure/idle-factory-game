@@ -57,3 +57,17 @@ has a row below. `scripts/test-unity.ps1 -CheckTestIds` runs it before Unity sta
 | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(50, 2)` | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(50, 3)` | OD7-16: stage at level 50 is now 3 | T646 | moved |
 | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(int.MaxValue, 2)` | `IdleFactory.Tests.EditMode.F007.BuildOutStageTests.TheStageChangesExactlyAtTheThresholds(int.MaxValue, 3)` | OD7-16: stage at int.MaxValue is now 3 | T646 | moved |
 | `IdleFactory.Tests.DevTools.FirstMachineShowcaseTests.EachAvailableDirectionResolvesAndRendersAndCShowsItsEmptyState` | `IdleFactory.Tests.DevTools.FirstMachineShowcaseTests.EachDirectionResolvesAndRendersAndAnInvalidCStaysFailClosed` | T626: C has its first machine, so the "C shows its empty state" assertion is replaced by C ready and drawn as a mesh; the A and B assertions are unchanged; fail-closed C is covered by `AProfileWhoseDevPipelineAssetIsMissingLogsTheErrorStaysOnThe2DRendererAndDrawsNothingForC`; reviewer: pending QA | T626 | moved |
+
+## R1 re-baselines (T655, assertion changes, no test id moved)
+
+T655 (R1 colours, warm key, 1.4 times pace) changed values these tests assert. Every test id is kept; only the assertion changed. This table has a different header on purpose, so `compare_test_ids.py` does not parse it. Reviewer: pending QA.
+
+| Test | Old assertion | New assertion | Reason |
+|---|---|---|---|
+| `MeshLookDataTests.TheCarriageEqualsDirectionBsFrameTableAtEveryWholeFrameAndFrameZeroIsTheLoweredPose` | `MinerMotion.LoopMilliseconds == 1750` | `== 2450` | Pace 1.4 (owner: somewhat slower); the frame table is unchanged. |
+| `F007CFirstMachineTests.TheToonMaterialIsOneMaterialInTheTransparentQueueWithTheRampTheSwatchesAndTheEmissiveMask` | `_RampTex` is the T626 `f007-c-ramp.png` | `_RampTex` is `f007-c-r1-miner-ramp.png` (`R1RampPath(R1MinerSet)`) | The Miner material reads the R1 miner ramp. |
+| `F007CMachinesTests.TheImportedMeshAssetsAreThePipelineBytesAndEveryPrefabCarriesItsBlob` | every prefab uses `F007CMinerToon.mat` | each prefab uses the toon material of its ramp set (`ToonMaterialPathOf(row.RampSet)`) | Miner family, Press and Depot, Smelter, Assembler now have a material each (R1 ramp sets). |
+| `F007CMachinesRenderTests.TheSmelterReadsHotWithAnAmberMouthAndNoNearWhiteCore` | amber pixels with the lamps off `< on / 4` | lamps add `>= 150` amber px over the off frame (measured on 628, off 402) | A's copper light band is itself amber (222, 134, 64), so the off frame holds amber paint; the glow is what the lamp adds. |
+| `F007CRealSceneLightTests.*`, `F007CLitFloorTests.*` | unchanged | unchanged (all pass) | The deck gain and the warm key leave their thresholds intact (deck Y 0.0879, hue 221.9). |
+
+New tests (additions, not re-baselines): `F007CR1LookTests` (Play Mode: deck band and machine-to-pad separation, lamp state follows running and stopped, early-look captures) and `F007CR1RampsTests` (Edit Mode: ramp rows, iron vs steel, materials, warm key, pace); pytest `tools/art-pipeline/tests/test_f007_c_r1_ramps.py`.
