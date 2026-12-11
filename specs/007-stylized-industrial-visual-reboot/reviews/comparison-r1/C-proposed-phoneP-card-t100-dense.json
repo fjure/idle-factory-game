@@ -5,16 +5,16 @@
   "textScale": 100,
   "factoryState": "dense",
   "seed": 6040,
-  "commit": "e3d1825300c5fa7a650716ed6bc1c5e36e5ac018",
+  "commit": "59808bd219a44b8c219504f7d007aaa8c95b4b2d",
   "buildKind": "editor-playmode",
   "device": "unity-editor-playmode | Windows 11  (10.0.26200) | NVIDIA GeForce RTX 5070 Ti | 720x1280 window, class dpi 320",
   "resolution": {
     "w": 720,
     "h": 1280
   },
-  "capturedAt": "2026-12-11T10:24:04Z",
+  "capturedAt": "2026-12-11T16:22:04Z",
   "profile": "C look, proposed geometry; phone portrait, touch 320 dpi (R08), machine card open (Touch 720x1280px Portrait 320 dpi)",
-  "buildId": "editor-playmode 6000.6.0f1 1.0 e3d18253",
+  "buildId": "editor-playmode 6000.6.0f1 1.0 59808bd2",
   "framingRect": {
     "x": 0.0,
     "y": 98.0,
@@ -34,5 +34,9 @@
   "realStage": 2,
   "deadAreaShare": 0.0,
   "medianMachineAreaPx": 4983.5,
-  "metricsVersion": "1.0.0"
+  "metricsVersion": "1.0.0",
+  "hitHeightPt": 44.92,
+  "plateFootprintHeightPt": 34.94,
+  "hitHeightBelowFloor": false,
+  "hitHeightNote": "engine tap height (T659); the layout 'cell' rectangle is the plate footprint, not the hit shape"
 }

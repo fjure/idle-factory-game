@@ -6,7 +6,16 @@
  "present": 32,
  "missing": [],
  "rejected": {},
- "extra": [],
+ "extra": [
+  "C-proposed-emuP-t100-empty",
+  "C-proposed-emuP-t100-waiting",
+  "C-proposed-phoneP-card-t100-empty",
+  "C-proposed-phoneP-card-t100-waiting",
+  "F006-same-emuP-t100-empty",
+  "F006-same-emuP-t100-waiting",
+  "F006-same-phoneP-card-t100-empty",
+  "F006-same-phoneP-card-t100-waiting"
+ ],
  "sheets": [
   "sheet-emuP-t100-partial.png",
   "sheet-emuP-t100-dense.png",

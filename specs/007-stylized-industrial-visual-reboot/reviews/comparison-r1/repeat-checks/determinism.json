@@ -1,0 +1,725 @@
+{
+ "repeatTolerancePx": 500,
+ "repeats": [
+  {
+   "cell": "C-proposed-emuL-t100-dense",
+   "png": {
+    "first": "26b9d6e0118b161a2e48f3270251a6f108597fa3ad479833aeaf72385fd8bd9d",
+    "repeat": "3724d90b3d3fba37f20c0a60de874bc25351a4fb5a72d597f3e04e0a258a48e8"
+   },
+   "bodymask": {
+    "first": "1269424557d15ae0c808ecb2c40ae64657b9c096f16ea14e160965f7dc0e8f80",
+    "repeat": "1269424557d15ae0c808ecb2c40ae64657b9c096f16ea14e160965f7dc0e8f80"
+   },
+   "layout": {
+    "first": "af1e5e86df53e80dd880e122d3c7d924094c83908030dc98eb5b2d18bb3126bc",
+    "repeat": "af1e5e86df53e80dd880e122d3c7d924094c83908030dc98eb5b2d18bb3126bc"
+   },
+   "identical": false,
+   "differingPixels": 222,
+   "maxChannelDiff": 171,
+   "differenceBox": [
+    1468,
+    451,
+    1802,
+    713
+   ]
+  },
+  {
+   "cell": "C-proposed-emuL-t100-partial",
+   "png": {
+    "first": "dfa398596d62da0a821a11ee8c017ae9f0fa5414d4fe516e7f9f12575401876d",
+    "repeat": "4a7b2d48858165fd5679aaff11981361cee3bbfc10b7e2af242af7ae5b631894"
+   },
+   "bodymask": {
+    "first": "1929e4c3b37e4b4c3e76337b69e2388f23db1adf339acb56b54b285889619c98",
+    "repeat": "1929e4c3b37e4b4c3e76337b69e2388f23db1adf339acb56b54b285889619c98"
+   },
+   "layout": {
+    "first": "10ea66ca2b0947db2448d3a8dd516f34f4c82909ea4e7c9c7c968e72c7e02b79",
+    "repeat": "10ea66ca2b0947db2448d3a8dd516f34f4c82909ea4e7c9c7c968e72c7e02b79"
+   },
+   "identical": false,
+   "differingPixels": 407,
+   "maxChannelDiff": 203,
+   "differenceBox": [
+    906,
+    464,
+    1780,
+    652
+   ]
+  },
+  {
+   "cell": "C-proposed-emuP-t100-dense",
+   "png": {
+    "first": "1aaebfd2dbf6194162ee4c639075c207bafab7f7b55f7687954ff5c51114e049",
+    "repeat": "57595fc9b2ba9448f757dcd61103dd3ebea528eb0b98883e30b8cfd1bbc7186a"
+   },
+   "bodymask": {
+    "first": "e856bf1e35cd4fe93b4e6923b9edf99ed020d71b0d4321e8f4c68ca00104c10f",
+    "repeat": "e856bf1e35cd4fe93b4e6923b9edf99ed020d71b0d4321e8f4c68ca00104c10f"
+   },
+   "layout": {
+    "first": "8078dd538048af8e3d0202dc3ce531f783d24027843680d9a826eafc043c2649",
+    "repeat": "8078dd538048af8e3d0202dc3ce531f783d24027843680d9a826eafc043c2649"
+   },
+   "identical": false,
+   "differingPixels": 460,
+   "maxChannelDiff": 216,
+   "differenceBox": [
+    319,
+    942,
+    1021,
+    1319
+   ]
+  },
+  {
+   "cell": "C-proposed-emuP-t100-partial",
+   "png": {
+    "first": "d44d741373aecbccaa8e94351dfdefb5d8a0a9537a49076aab50b4480da95cca",
+    "repeat": "b91484f978f8049d39d03b97b9a45355c64ec16d8c3b475ee2f140e137dc8901"
+   },
+   "bodymask": {
+    "first": "cb16f815ef3b0f24b93dcd0ad238eb03942e18734a1a8be333e012f0f67de738",
+    "repeat": "cb16f815ef3b0f24b93dcd0ad238eb03942e18734a1a8be333e012f0f67de738"
+   },
+   "layout": {
+    "first": "ed70b80decb8181df8f6a14ef5db96f8f88895829574fda3351cb18ff58d5025",
+    "repeat": "ed70b80decb8181df8f6a14ef5db96f8f88895829574fda3351cb18ff58d5025"
+   },
+   "identical": false,
+   "differingPixels": 201,
+   "maxChannelDiff": 168,
+   "differenceBox": [
+    319,
+    973,
+    992,
+    1143
+   ]
+  },
+  {
+   "cell": "C-proposed-emuP-t100-waiting",
+   "png": {
+    "first": "593ab2f266426536c3e8598dff6edad146af847eb850d0a55582a7b3b9cbeaad",
+    "repeat": "bbd2970555dcd3e4b653fcb5d8281b07b3af70819f417d1d83101c75d2acb8db"
+   },
+   "bodymask": {
+    "first": "60a5c8060c326459cc6623f1015ac7553df4ada4f4ed911064084a1bfe5da246",
+    "repeat": "60a5c8060c326459cc6623f1015ac7553df4ada4f4ed911064084a1bfe5da246"
+   },
+   "layout": {
+    "first": "1c98ec504a5f7298f6ebe862efeaa088d532c5c256d54b0e7c009bfd9c00d85f",
+    "repeat": "1c98ec504a5f7298f6ebe862efeaa088d532c5c256d54b0e7c009bfd9c00d85f"
+   },
+   "identical": false,
+   "differingPixels": 419,
+   "maxChannelDiff": 216,
+   "differenceBox": [
+    529,
+    942,
+    1021,
+    1273
+   ]
+  },
+  {
+   "cell": "C-proposed-phoneL640-t100-dense",
+   "png": {
+    "first": "9fb027c9aaa11aacab08e85f24d97509f534ba8531ad54f6e7c6d2f7bb57733a",
+    "repeat": "99bf40bf419bf8980b0f42b5dca1c7b636dc7dd064567706a4c7f844811bcca0"
+   },
+   "bodymask": {
+    "first": "fc758520dfdeb7ed524583e64676a43f480601201e4bb99a890fe9b0300c87ed",
+    "repeat": "fc758520dfdeb7ed524583e64676a43f480601201e4bb99a890fe9b0300c87ed"
+   },
+   "layout": {
+    "first": "155e5ef6e94ccf0d08b4942e42c2fd911ddddd3018a9791964f4f8e158a6b283",
+    "repeat": "155e5ef6e94ccf0d08b4942e42c2fd911ddddd3018a9791964f4f8e158a6b283"
+   },
+   "identical": false,
+   "differingPixels": 42,
+   "maxChannelDiff": 172,
+   "differenceBox": [
+    271,
+    115,
+    528,
+    194
+   ]
+  },
+  {
+   "cell": "C-proposed-phoneL640-t200-dense",
+   "png": {
+    "first": "4cc7b5701791e9f7ec1cb4f044d8582317ae5bf28fa8e274262c62f8106fcc21",
+    "repeat": "4cc7b5701791e9f7ec1cb4f044d8582317ae5bf28fa8e274262c62f8106fcc21"
+   },
+   "bodymask": {
+    "first": "d83c033ad955ba4201be555aa76648ece0d1c7a039ad72dffa56f5635ec52f81",
+    "repeat": "d83c033ad955ba4201be555aa76648ece0d1c7a039ad72dffa56f5635ec52f81"
+   },
+   "layout": {
+    "first": "5bc6c288d48ccdb0314242fcba0b9c12e0ea2cb7eb64cafee9a38c8ff31ed394",
+    "repeat": "5bc6c288d48ccdb0314242fcba0b9c12e0ea2cb7eb64cafee9a38c8ff31ed394"
+   },
+   "identical": true
+  },
+  {
+   "cell": "C-proposed-phoneP-card-t100-dense",
+   "png": {
+    "first": "a1fed34005ade205755f554f2af1f7fb774252372cdbae9e4ae2ecf5a4fb08ea",
+    "repeat": "1f35fce1d34e2904c0d73491715cdf36126a5c27a60681834bd95fe46f6bebbb"
+   },
+   "bodymask": {
+    "first": "6c8b8a1cd7d863bc96824040580c0036cb4f355d9ead1ed107ac8e48e7db0287",
+    "repeat": "6c8b8a1cd7d863bc96824040580c0036cb4f355d9ead1ed107ac8e48e7db0287"
+   },
+   "layout": {
+    "first": "7f09bdb8dd34907284f2a3f1c51e1c748a6088460eb9d45dc315dc7e47b4dbab",
+    "repeat": "7f09bdb8dd34907284f2a3f1c51e1c748a6088460eb9d45dc315dc7e47b4dbab"
+   },
+   "identical": false,
+   "differingPixels": 134,
+   "maxChannelDiff": 199,
+   "differenceBox": [
+    213,
+    471,
+    671,
+    712
+   ]
+  },
+  {
+   "cell": "C-proposed-phoneP-card-t100-partial",
+   "png": {
+    "first": "866aa6f331ff17920b1ea3724b6c096f32a31f4b377daab411f4f75adf96fa1b",
+    "repeat": "f00157e5efdc3c69576bb37df5307096784229450ee2fda5a55d4487c0794135"
+   },
+   "bodymask": {
+    "first": "854d74acfc16ae6a776aa5d30706946402a911a8d56b0ebe0aaaeebd758edb92",
+    "repeat": "854d74acfc16ae6a776aa5d30706946402a911a8d56b0ebe0aaaeebd758edb92"
+   },
+   "layout": {
+    "first": "df2c6ec7149dd900a31e856eb635b5ab7a6a062a3ad13d56a06ca8de09d50a76",
+    "repeat": "df2c6ec7149dd900a31e856eb635b5ab7a6a062a3ad13d56a06ca8de09d50a76"
+   },
+   "identical": false,
+   "differingPixels": 90,
+   "maxChannelDiff": 165,
+   "differenceBox": [
+    353,
+    471,
+    623,
+    681
+   ]
+  },
+  {
+   "cell": "C-proposed-phoneP-card-t200-dense",
+   "png": {
+    "first": "0bff7fed6cd212a41627c95b69fb54cbfbe92179aa33d93d643248af0f4f7fcd",
+    "repeat": "bfdd81e2bbde13004f25a813c2a4e1ff56d5b992cd5f656268f6307c7281eab2"
+   },
+   "bodymask": {
+    "first": "2cdb17f434450524f917534990fcbb8519a12d0491dc6a0fd679f08c817b035d",
+    "repeat": "2cdb17f434450524f917534990fcbb8519a12d0491dc6a0fd679f08c817b035d"
+   },
+   "layout": {
+    "first": "6f67d1b70a192dd6e9aeabf49b8826cfbe71549a1608348fb92fbb5ecd4f67b6",
+    "repeat": "6f67d1b70a192dd6e9aeabf49b8826cfbe71549a1608348fb92fbb5ecd4f67b6"
+   },
+   "identical": false,
+   "differingPixels": 134,
+   "maxChannelDiff": 199,
+   "differenceBox": [
+    213,
+    429,
+    671,
+    670
+   ]
+  },
+  {
+   "cell": "C-proposed-phoneP-card-t200-partial",
+   "png": {
+    "first": "d91ee4dc926c7a5093a5b2432511fae3e4e543d88f62297c5fc202fbdc664ccb",
+    "repeat": "68a8db516a85b89383d2d747bc9297ba193ec1c1ff1107a0de26b4d55815f81d"
+   },
+   "bodymask": {
+    "first": "4a27886efb7f41ef14022fdde2dabebf9a52b7844eb91db1a5da477e1af8185b",
+    "repeat": "4a27886efb7f41ef14022fdde2dabebf9a52b7844eb91db1a5da477e1af8185b"
+   },
+   "layout": {
+    "first": "9e8a982456367f9b472a9ad442f643f4030c8fa2012c564b4f17baeadecde735",
+    "repeat": "9e8a982456367f9b472a9ad442f643f4030c8fa2012c564b4f17baeadecde735"
+   },
+   "identical": false,
+   "differingPixels": 67,
+   "maxChannelDiff": 165,
+   "differenceBox": [
+    353,
+    429,
+    604,
+    639
+   ]
+  },
+  {
+   "cell": "C-proposed-tabL-t100-dense",
+   "png": {
+    "first": "c7070d3cf26c8c810572af18b89460b8b66fe2bee587fcd6225a5b6254adaf93",
+    "repeat": "2e3abbb1dcc3b993d6d212747023f1ba7ef125f090e74af7078b4416fb44d137"
+   },
+   "bodymask": {
+    "first": "9c5fd70921c047e8b11860afac7ae2d8afabad9fb76b24fe51bd46d734087e9a",
+    "repeat": "9c5fd70921c047e8b11860afac7ae2d8afabad9fb76b24fe51bd46d734087e9a"
+   },
+   "layout": {
+    "first": "091b9f43d81c5cb1f02dd158a1ac968fbfec9a1b7917146ff34c195d6785af5a",
+    "repeat": "091b9f43d81c5cb1f02dd158a1ac968fbfec9a1b7917146ff34c195d6785af5a"
+   },
+   "identical": false,
+   "differingPixels": 412,
+   "maxChannelDiff": 194,
+   "differenceBox": [
+    1031,
+    681,
+    1694,
+    746
+   ]
+  },
+  {
+   "cell": "C-proposed-tabL-t100-partial",
+   "png": {
+    "first": "f0f0ff7fbf615a0dcb72f27100994c66e0c82ff271a47564a058bcf77c1baed3",
+    "repeat": "9d9fef5615527bae335997a61c51502b59f1b483356443d30a4d220a55fbb644"
+   },
+   "bodymask": {
+    "first": "79ea80e19d4251aae153ac47fa81ca0556d0419a505aae447342f3058ea85c8c",
+    "repeat": "79ea80e19d4251aae153ac47fa81ca0556d0419a505aae447342f3058ea85c8c"
+   },
+   "layout": {
+    "first": "6937314b1b90762c33d2397cc11bb9fe8491163de72034b2bba5dd0db3a5e19c",
+    "repeat": "6937314b1b90762c33d2397cc11bb9fe8491163de72034b2bba5dd0db3a5e19c"
+   },
+   "identical": false,
+   "differingPixels": 205,
+   "maxChannelDiff": 194,
+   "differenceBox": [
+    1569,
+    736,
+    1603,
+    904
+   ]
+  },
+  {
+   "cell": "C-same-emuL-t100-dense",
+   "png": {
+    "first": "26b9d6e0118b161a2e48f3270251a6f108597fa3ad479833aeaf72385fd8bd9d",
+    "repeat": "3724d90b3d3fba37f20c0a60de874bc25351a4fb5a72d597f3e04e0a258a48e8"
+   },
+   "bodymask": {
+    "first": "1269424557d15ae0c808ecb2c40ae64657b9c096f16ea14e160965f7dc0e8f80",
+    "repeat": "1269424557d15ae0c808ecb2c40ae64657b9c096f16ea14e160965f7dc0e8f80"
+   },
+   "layout": {
+    "first": "af1e5e86df53e80dd880e122d3c7d924094c83908030dc98eb5b2d18bb3126bc",
+    "repeat": "af1e5e86df53e80dd880e122d3c7d924094c83908030dc98eb5b2d18bb3126bc"
+   },
+   "identical": false,
+   "differingPixels": 222,
+   "maxChannelDiff": 171,
+   "differenceBox": [
+    1468,
+    451,
+    1802,
+    713
+   ]
+  },
+  {
+   "cell": "C-same-emuL-t100-partial",
+   "png": {
+    "first": "9919b2e3d395c8dc59099f5a9423695091c2ac6edc54b9a7cd7e0a2e036161b9",
+    "repeat": "4a7b2d48858165fd5679aaff11981361cee3bbfc10b7e2af242af7ae5b631894"
+   },
+   "bodymask": {
+    "first": "1929e4c3b37e4b4c3e76337b69e2388f23db1adf339acb56b54b285889619c98",
+    "repeat": "1929e4c3b37e4b4c3e76337b69e2388f23db1adf339acb56b54b285889619c98"
+   },
+   "layout": {
+    "first": "10ea66ca2b0947db2448d3a8dd516f34f4c82909ea4e7c9c7c968e72c7e02b79",
+    "repeat": "10ea66ca2b0947db2448d3a8dd516f34f4c82909ea4e7c9c7c968e72c7e02b79"
+   },
+   "identical": false,
+   "differingPixels": 376,
+   "maxChannelDiff": 203,
+   "differenceBox": [
+    624,
+    463,
+    1780,
+    652
+   ]
+  },
+  {
+   "cell": "C-same-emuP-t100-dense",
+   "png": {
+    "first": "1aaebfd2dbf6194162ee4c639075c207bafab7f7b55f7687954ff5c51114e049",
+    "repeat": "57595fc9b2ba9448f757dcd61103dd3ebea528eb0b98883e30b8cfd1bbc7186a"
+   },
+   "bodymask": {
+    "first": "e856bf1e35cd4fe93b4e6923b9edf99ed020d71b0d4321e8f4c68ca00104c10f",
+    "repeat": "e856bf1e35cd4fe93b4e6923b9edf99ed020d71b0d4321e8f4c68ca00104c10f"
+   },
+   "layout": {
+    "first": "8078dd538048af8e3d0202dc3ce531f783d24027843680d9a826eafc043c2649",
+    "repeat": "8078dd538048af8e3d0202dc3ce531f783d24027843680d9a826eafc043c2649"
+   },
+   "identical": false,
+   "differingPixels": 460,
+   "maxChannelDiff": 216,
+   "differenceBox": [
+    319,
+    942,
+    1021,
+    1319
+   ]
+  },
+  {
+   "cell": "C-same-emuP-t100-partial",
+   "png": {
+    "first": "c1371968b5664fe91d0c40f45601bf40e5be695cf7215371551d71271efc7fce",
+    "repeat": "b91484f978f8049d39d03b97b9a45355c64ec16d8c3b475ee2f140e137dc8901"
+   },
+   "bodymask": {
+    "first": "cb16f815ef3b0f24b93dcd0ad238eb03942e18734a1a8be333e012f0f67de738",
+    "repeat": "cb16f815ef3b0f24b93dcd0ad238eb03942e18734a1a8be333e012f0f67de738"
+   },
+   "layout": {
+    "first": "ed70b80decb8181df8f6a14ef5db96f8f88895829574fda3351cb18ff58d5025",
+    "repeat": "ed70b80decb8181df8f6a14ef5db96f8f88895829574fda3351cb18ff58d5025"
+   },
+   "identical": false,
+   "differingPixels": 128,
+   "maxChannelDiff": 154,
+   "differenceBox": [
+    319,
+    958,
+    1006,
+    1273
+   ]
+  },
+  {
+   "cell": "C-same-phoneP-card-t100-dense",
+   "png": {
+    "first": "a1fed34005ade205755f554f2af1f7fb774252372cdbae9e4ae2ecf5a4fb08ea",
+    "repeat": "1f35fce1d34e2904c0d73491715cdf36126a5c27a60681834bd95fe46f6bebbb"
+   },
+   "bodymask": {
+    "first": "6c8b8a1cd7d863bc96824040580c0036cb4f355d9ead1ed107ac8e48e7db0287",
+    "repeat": "6c8b8a1cd7d863bc96824040580c0036cb4f355d9ead1ed107ac8e48e7db0287"
+   },
+   "layout": {
+    "first": "7f09bdb8dd34907284f2a3f1c51e1c748a6088460eb9d45dc315dc7e47b4dbab",
+    "repeat": "7f09bdb8dd34907284f2a3f1c51e1c748a6088460eb9d45dc315dc7e47b4dbab"
+   },
+   "identical": false,
+   "differingPixels": 134,
+   "maxChannelDiff": 199,
+   "differenceBox": [
+    213,
+    471,
+    671,
+    712
+   ]
+  },
+  {
+   "cell": "C-same-phoneP-card-t100-partial",
+   "png": {
+    "first": "91fdf3dd82e3168c9c0b34705762fbdc5e424bd66e9b0013028e718ed01ddabc",
+    "repeat": "f00157e5efdc3c69576bb37df5307096784229450ee2fda5a55d4487c0794135"
+   },
+   "bodymask": {
+    "first": "854d74acfc16ae6a776aa5d30706946402a911a8d56b0ebe0aaaeebd758edb92",
+    "repeat": "854d74acfc16ae6a776aa5d30706946402a911a8d56b0ebe0aaaeebd758edb92"
+   },
+   "layout": {
+    "first": "df2c6ec7149dd900a31e856eb635b5ab7a6a062a3ad13d56a06ca8de09d50a76",
+    "repeat": "df2c6ec7149dd900a31e856eb635b5ab7a6a062a3ad13d56a06ca8de09d50a76"
+   },
+   "identical": false,
+   "differingPixels": 46,
+   "maxChannelDiff": 165,
+   "differenceBox": [
+    493,
+    482,
+    662,
+    498
+   ]
+  },
+  {
+   "cell": "C-same-phoneP-card-t200-dense",
+   "png": {
+    "first": "0bff7fed6cd212a41627c95b69fb54cbfbe92179aa33d93d643248af0f4f7fcd",
+    "repeat": "bfdd81e2bbde13004f25a813c2a4e1ff56d5b992cd5f656268f6307c7281eab2"
+   },
+   "bodymask": {
+    "first": "2cdb17f434450524f917534990fcbb8519a12d0491dc6a0fd679f08c817b035d",
+    "repeat": "2cdb17f434450524f917534990fcbb8519a12d0491dc6a0fd679f08c817b035d"
+   },
+   "layout": {
+    "first": "6f67d1b70a192dd6e9aeabf49b8826cfbe71549a1608348fb92fbb5ecd4f67b6",
+    "repeat": "6f67d1b70a192dd6e9aeabf49b8826cfbe71549a1608348fb92fbb5ecd4f67b6"
+   },
+   "identical": false,
+   "differingPixels": 134,
+   "maxChannelDiff": 199,
+   "differenceBox": [
+    213,
+    429,
+    671,
+    670
+   ]
+  },
+  {
+   "cell": "C-same-phoneP-card-t200-partial",
+   "png": {
+    "first": "60ba58ac910c6cba9a370653c27ab779f7ee6a7add9c655a9944e5cb8a02f978",
+    "repeat": "68a8db516a85b89383d2d747bc9297ba193ec1c1ff1107a0de26b4d55815f81d"
+   },
+   "bodymask": {
+    "first": "4a27886efb7f41ef14022fdde2dabebf9a52b7844eb91db1a5da477e1af8185b",
+    "repeat": "4a27886efb7f41ef14022fdde2dabebf9a52b7844eb91db1a5da477e1af8185b"
+   },
+   "layout": {
+    "first": "9e8a982456367f9b472a9ad442f643f4030c8fa2012c564b4f17baeadecde735",
+    "repeat": "9e8a982456367f9b472a9ad442f643f4030c8fa2012c564b4f17baeadecde735"
+   },
+   "identical": false,
+   "differingPixels": 113,
+   "maxChannelDiff": 165,
+   "differenceBox": [
+    353,
+    429,
+    671,
+    639
+   ]
+  },
+  {
+   "cell": "C-same-tabL-t100-dense",
+   "png": {
+    "first": "c7070d3cf26c8c810572af18b89460b8b66fe2bee587fcd6225a5b6254adaf93",
+    "repeat": "2e3abbb1dcc3b993d6d212747023f1ba7ef125f090e74af7078b4416fb44d137"
+   },
+   "bodymask": {
+    "first": "9c5fd70921c047e8b11860afac7ae2d8afabad9fb76b24fe51bd46d734087e9a",
+    "repeat": "9c5fd70921c047e8b11860afac7ae2d8afabad9fb76b24fe51bd46d734087e9a"
+   },
+   "layout": {
+    "first": "091b9f43d81c5cb1f02dd158a1ac968fbfec9a1b7917146ff34c195d6785af5a",
+    "repeat": "091b9f43d81c5cb1f02dd158a1ac968fbfec9a1b7917146ff34c195d6785af5a"
+   },
+   "identical": false,
+   "differingPixels": 412,
+   "maxChannelDiff": 194,
+   "differenceBox": [
+    1031,
+    681,
+    1694,
+    746
+   ]
+  },
+  {
+   "cell": "C-same-tabL-t100-partial",
+   "png": {
+    "first": "369ed868da295ad739ec2e7797e187b6b5d50331d1ea97f1273c67f3632c2ee1",
+    "repeat": "9d9fef5615527bae335997a61c51502b59f1b483356443d30a4d220a55fbb644"
+   },
+   "bodymask": {
+    "first": "79ea80e19d4251aae153ac47fa81ca0556d0419a505aae447342f3058ea85c8c",
+    "repeat": "79ea80e19d4251aae153ac47fa81ca0556d0419a505aae447342f3058ea85c8c"
+   },
+   "layout": {
+    "first": "6937314b1b90762c33d2397cc11bb9fe8491163de72034b2bba5dd0db3a5e19c",
+    "repeat": "6937314b1b90762c33d2397cc11bb9fe8491163de72034b2bba5dd0db3a5e19c"
+   },
+   "identical": false,
+   "differingPixels": 477,
+   "maxChannelDiff": 194,
+   "differenceBox": [
+    738,
+    694,
+    1671,
+    746
+   ]
+  },
+  {
+   "cell": "F006-same-emuL-t100-dense",
+   "png": {
+    "first": "4995ceba530339e60b2ff5745e5f6b85f62ef121beafce2a137096fbdfcd6b8d",
+    "repeat": "4995ceba530339e60b2ff5745e5f6b85f62ef121beafce2a137096fbdfcd6b8d"
+   },
+   "bodymask": {
+    "first": "9713e2d5ede0f5ac869631ed63e5582c5cd0236173acfdff3e9438bf8e0f6978",
+    "repeat": "9713e2d5ede0f5ac869631ed63e5582c5cd0236173acfdff3e9438bf8e0f6978"
+   },
+   "layout": {
+    "first": "475b2e7acecc79618e1cd22268277a65ff618d565cee52f870cffe80895de8ca",
+    "repeat": "475b2e7acecc79618e1cd22268277a65ff618d565cee52f870cffe80895de8ca"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-emuL-t100-partial",
+   "png": {
+    "first": "f5d74676f716926d1a9695b05d5b3f5e4acd61bfcb2f2e958f7ed38b8883dabb",
+    "repeat": "f5d74676f716926d1a9695b05d5b3f5e4acd61bfcb2f2e958f7ed38b8883dabb"
+   },
+   "bodymask": {
+    "first": "eda8d7085692310ccd529eab1cc5555e74b6b74dfa6c156a5be74d914999670e",
+    "repeat": "eda8d7085692310ccd529eab1cc5555e74b6b74dfa6c156a5be74d914999670e"
+   },
+   "layout": {
+    "first": "9f71af717c12d8e19e9ee6d5745b7000d499b8a85903ef7d350c5ccbb15c1969",
+    "repeat": "9f71af717c12d8e19e9ee6d5745b7000d499b8a85903ef7d350c5ccbb15c1969"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-emuP-t100-dense",
+   "png": {
+    "first": "7d5e29028b8ef6e2cf5472472b1662ecc1e2b0d265d683f71bce17000b61bbd8",
+    "repeat": "7d5e29028b8ef6e2cf5472472b1662ecc1e2b0d265d683f71bce17000b61bbd8"
+   },
+   "bodymask": {
+    "first": "e3e41dba8231ffcfd5210deefada2e84236c13503882d45ab272ed20769a415c",
+    "repeat": "e3e41dba8231ffcfd5210deefada2e84236c13503882d45ab272ed20769a415c"
+   },
+   "layout": {
+    "first": "c9819bb6e8187e81d5edfcf324aa5c08d509fba1bfab6a4f06ffe19c7326a5da",
+    "repeat": "c9819bb6e8187e81d5edfcf324aa5c08d509fba1bfab6a4f06ffe19c7326a5da"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-emuP-t100-empty",
+   "png": {
+    "first": "6055681b6c14eb7223c00c469fa3d80620323a942fc7c29b21c1a942d2076e15",
+    "repeat": "6055681b6c14eb7223c00c469fa3d80620323a942fc7c29b21c1a942d2076e15"
+   },
+   "bodymask": {
+    "first": "b0b284204f4579b635a22ea3af71ffc161072d6950a560a67b1591a370b47f98",
+    "repeat": "b0b284204f4579b635a22ea3af71ffc161072d6950a560a67b1591a370b47f98"
+   },
+   "layout": {
+    "first": "43f2af76e3199700ab306d7fc25981f5142744373cd5c40ec4bdf798afab1cc4",
+    "repeat": "43f2af76e3199700ab306d7fc25981f5142744373cd5c40ec4bdf798afab1cc4"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-emuP-t100-partial",
+   "png": {
+    "first": "70a27b16626ed76dd7dd421415ae4c62b099a9fc8bf5274c47814b7f1ecd108f",
+    "repeat": "70a27b16626ed76dd7dd421415ae4c62b099a9fc8bf5274c47814b7f1ecd108f"
+   },
+   "bodymask": {
+    "first": "493d3f75fc67617a7bab335d6ec73538d433a8eb09a259c60c01a29982f13216",
+    "repeat": "493d3f75fc67617a7bab335d6ec73538d433a8eb09a259c60c01a29982f13216"
+   },
+   "layout": {
+    "first": "dd67d1257e96340ff47026ce0f373c8a5fc070dfcda88eb84a869f2000024038",
+    "repeat": "dd67d1257e96340ff47026ce0f373c8a5fc070dfcda88eb84a869f2000024038"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-phoneP-card-t100-dense",
+   "png": {
+    "first": "db36b5547cdb89f1d5d692026130242d71e012de0246f9fb51bc3b32c8d218e8",
+    "repeat": "db36b5547cdb89f1d5d692026130242d71e012de0246f9fb51bc3b32c8d218e8"
+   },
+   "bodymask": {
+    "first": "fcacfb2f2bb15e78943e88414f0f04ee3ee2725544e356a86c40b57fe600d795",
+    "repeat": "fcacfb2f2bb15e78943e88414f0f04ee3ee2725544e356a86c40b57fe600d795"
+   },
+   "layout": {
+    "first": "8d74f8c20363e35bb9e15d26f1c0272f769b08bbcedaa906456e178c30a3d2fa",
+    "repeat": "8d74f8c20363e35bb9e15d26f1c0272f769b08bbcedaa906456e178c30a3d2fa"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-phoneP-card-t100-partial",
+   "png": {
+    "first": "cb84247daf634f29b3251329aba003c62fa8f5a8db57e594756d4d7cabbb45c3",
+    "repeat": "cb84247daf634f29b3251329aba003c62fa8f5a8db57e594756d4d7cabbb45c3"
+   },
+   "bodymask": {
+    "first": "fce0bfa26b64073812e7416fa4d60422cd58739bcb224d32a1d58abf27db5301",
+    "repeat": "fce0bfa26b64073812e7416fa4d60422cd58739bcb224d32a1d58abf27db5301"
+   },
+   "layout": {
+    "first": "28dad36172b8023c778e6541fe97185ad88d1cf7b30a06dcc99466476a5fcb60",
+    "repeat": "28dad36172b8023c778e6541fe97185ad88d1cf7b30a06dcc99466476a5fcb60"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-phoneP-card-t200-dense",
+   "png": {
+    "first": "cba15dac4e89575647f7112e292d7dcd756c601b2662745d3c5ca5f15181e758",
+    "repeat": "cba15dac4e89575647f7112e292d7dcd756c601b2662745d3c5ca5f15181e758"
+   },
+   "bodymask": {
+    "first": "247c154e427a7c3898099509968d6270872fe67edfa9b1457e198f122e682850",
+    "repeat": "247c154e427a7c3898099509968d6270872fe67edfa9b1457e198f122e682850"
+   },
+   "layout": {
+    "first": "e12451658f38978a8d435c9c34db379513a00724b30309c57e743db18ffacfad",
+    "repeat": "e12451658f38978a8d435c9c34db379513a00724b30309c57e743db18ffacfad"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-phoneP-card-t200-partial",
+   "png": {
+    "first": "e3fefd874a74aa5b476cd7d384181fbb562e77fb610462eddfb1b2d9f001de49",
+    "repeat": "e3fefd874a74aa5b476cd7d384181fbb562e77fb610462eddfb1b2d9f001de49"
+   },
+   "bodymask": {
+    "first": "842afe59c80f9aa7f0ec9c1d9fd74cc0071f846cb3d2f16a4859c011d21824bc",
+    "repeat": "842afe59c80f9aa7f0ec9c1d9fd74cc0071f846cb3d2f16a4859c011d21824bc"
+   },
+   "layout": {
+    "first": "09ccd08718ebb230c77be2ac96c49710f33e6a0cb81bf9dcf0c2871a2c0968cd",
+    "repeat": "09ccd08718ebb230c77be2ac96c49710f33e6a0cb81bf9dcf0c2871a2c0968cd"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-tabL-t100-dense",
+   "png": {
+    "first": "d59eb6b8e013135a88c58d87df28b84acfd53034256f7dc1027d20b9cf15cb92",
+    "repeat": "d59eb6b8e013135a88c58d87df28b84acfd53034256f7dc1027d20b9cf15cb92"
+   },
+   "bodymask": {
+    "first": "e3b1e8858c28fa9e27f8fa41855c95897f1a12b25cbf7c12c2bee17a3f84299f",
+    "repeat": "e3b1e8858c28fa9e27f8fa41855c95897f1a12b25cbf7c12c2bee17a3f84299f"
+   },
+   "layout": {
+    "first": "e4cd244f9a5a0b8832b5477de1912b664f6737a806f8985237652aa7b010ab0a",
+    "repeat": "e4cd244f9a5a0b8832b5477de1912b664f6737a806f8985237652aa7b010ab0a"
+   },
+   "identical": true
+  },
+  {
+   "cell": "F006-same-tabL-t100-partial",
+   "png": {
+    "first": "3a7df5c70f1eab77f7ab38e6003a2f3f0ee65bfb40b9ea9c48ee2318c4812008",
+    "repeat": "3a7df5c70f1eab77f7ab38e6003a2f3f0ee65bfb40b9ea9c48ee2318c4812008"
+   },
+   "bodymask": {
+    "first": "2c4c75395076a365e35ca8c057ea08d3d918142a72f1c368e740abfc99b8af7d",
+    "repeat": "2c4c75395076a365e35ca8c057ea08d3d918142a72f1c368e740abfc99b8af7d"
+   },
+   "layout": {
+    "first": "eb51a86cd136e078728277b80cfdaee1ecf1e03b68fcbf11de470a815ae3a821",
+    "repeat": "eb51a86cd136e078728277b80cfdaee1ecf1e03b68fcbf11de470a815ae3a821"
+   },
+   "identical": true
+  }
+ ]
+}
