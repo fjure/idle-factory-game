@@ -63,6 +63,9 @@ namespace IdleFactory.Tests.DevTools
         private Func<LookProfile, Action<string>, bool> previousApplier;
         private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
         private bool stateSaved;
+        private bool resolutionChanged;
+        private int previousWidth;
+        private int previousHeight;
 
         // Everything the case changed is put back here, also when an assertion failed: the scene is unloaded (its bootstrap, shell and overlay would otherwise stay in the next tests' world),
         // the look source, applier and pipeline are restored, the run composition override and the temp save root are released and the Game view returns to its own resolution.
@@ -93,7 +96,12 @@ namespace IdleFactory.Tests.DevTools
             }
 
             Time.timeScale = 1f;
-            PlayModeWindow.UseDefaultRenderingResolution();
+            if (resolutionChanged)
+            {
+                PlayModeWindow.SetCustomRenderingResolution((uint)previousWidth, (uint)previousHeight, "T659 restore");
+                resolutionChanged = false;
+            }
+
             for (var i = 0; i < 10; i++) yield return null;
         }
 
@@ -120,6 +128,9 @@ namespace IdleFactory.Tests.DevTools
             };
             {
                 Assert.That(new JsonRunCheckpointStore(dataRoot, catalog).Promote(decoded.Checkpoint).Succeeded, Is.True);
+                previousWidth = Screen.width;
+                previousHeight = Screen.height;
+                resolutionChanged = true;
                 PlayModeWindow.SetCustomRenderingResolution((uint)w, (uint)h, "T659 " + w + "x" + h);
                 for (var i = 0; i < 90; i++) yield return null;
                 var source = new HeldSource();
