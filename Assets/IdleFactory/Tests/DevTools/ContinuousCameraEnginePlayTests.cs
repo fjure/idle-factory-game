@@ -108,7 +108,7 @@ namespace IdleFactory.Tests.DevTools
                 source.MarkReady();
                 source.Select(LookId);
                 for (var i = 0; i < 120; i++) yield return null;
-                Assert.That(bootstrap.LookProfiles.Active.Id, Is.EqualTo(LookId), "look C is active: " + bootstrap.LookProfiles.Error);
+                Assert.That(bootstrap.LookProfiles.Active.Id, Is.EqualTo(LookId), "look C is active: error=[" + bootstrap.LookProfiles.Error + "] devBuild=" + LookProfileResolver.DevelopmentBuild + " sourceReady=" + source.IsReady + " selected=" + source.SelectedProfileId + " profileId=" + profile.Id);
                 if (card)
                 {
                     bootstrap.ShellPresenter.OpenSlot(0);
