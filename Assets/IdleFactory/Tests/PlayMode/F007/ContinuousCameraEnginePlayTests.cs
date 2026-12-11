@@ -122,7 +122,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 var view = model.Layout.UnobstructedRect;
                 for (var i = 0; i < layout.LocationCount; i++)
                 {
-                    var shape = layout.HitShapeOf(new IdleFactory.Run.Domain.BuildingLocationId(i));
+                    var shape = layout.HitShapeOf(new IdleFactory.Unity.Presentation.BuildingLocationId(i));
                     var top = camera.WorldToScreenPoint(new Vector3(shape.Centre.x, shape.Centre.y + shape.HalfHeight, 0f));
                     var bottom = camera.WorldToScreenPoint(new Vector3(shape.Centre.x, shape.Centre.y - shape.HalfHeight, 0f));
                     var left = camera.WorldToScreenPoint(new Vector3(shape.Centre.x - shape.HalfWidth, shape.Centre.y, 0f));
