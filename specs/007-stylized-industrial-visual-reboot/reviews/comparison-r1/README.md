@@ -18,9 +18,9 @@ R1 = the shipped look C (profile F007-C) with T655 (warm V2 floor, pads, ground,
 
 ## Repeats (determinism)
 
-Every cell was captured twice (plus the 2 repeats of the supplement cells): 34 repeat pairs.
-- 12 pairs are byte-identical in PNG, body mask and layout: all F006 cells, `C-proposed-phoneL640-t200-dense` and the supplement empty cells.
-- 22 pairs (all C cells with a trunk bundle) have an identical body mask and layout and a PNG that differs in 42 to 477 pixels (max channel difference 154 to 216 of 255; at most 0.02 % of the frame). They are accepted under a documented tolerance of 500 pixels (`repeat-checks/determinism.json` has every pair with its numbers and difference box).
+Every matrix cell and two supplement cells (`F006-same-emuP-t100-empty`, `C-proposed-emuP-t100-waiting`) were captured twice: 34 repeat pairs.
+- 12 pairs are byte-identical in PNG, body mask and layout: all 10 F006 matrix cells, `F006-same-emuP-t100-empty` and `C-proposed-phoneL640-t200-dense`.
+- 22 pairs (all other C cells, including `C-proposed-emuP-t100-waiting`) have an identical body mask and layout and a PNG that differs in 42 to 477 pixels (max channel difference 154 to 216 of 255; at most 0.02 % of the frame). They are accepted under a documented tolerance of 500 pixels (`repeat-checks/determinism.json` has every pair with its numbers and difference box).
 - Cause, from the difference boxes: isolated spots of about 6 x 6 px at the ends and corners of the orange trunk lines, not the upgrade cue. `CAPTURE_CUES` shows the same cue state in both captures of a pair: legacy marker off, one plated chevron per upgradable slot. The trunk renderers all share `SiteEnvironmentView.TrunkOrder`, so overlapping segments tie on the sorting order; this is a product-side ordering tie, not a harness refresh (the suspected late presenter re-render did not occur: the F006 cells with the legacy marker are identical). Suggested fix for the parent: a distinct sorting order or depth per trunk segment.
 
 ## Measurements
