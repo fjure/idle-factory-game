@@ -89,3 +89,31 @@ function Get-TaskIdFromIssueTitle {
     }
     return $null
 }
+
+function Get-TaskIdsFromIssueTitle {
+    # Returns every task ID an Issue covers. A task Issue starts with one ID
+    # ("T061: Render ..."). A story Issue lists its IDs before the first colon,
+    # for example "US3 T610, T611, T615: Contract board" or "US3 T610..T614: ...";
+    # a range "Tnnn..Tmmm" expands to every ID in between.
+    param([string] $Title)
+
+    $colon = $Title.IndexOf(':')
+    if ($colon -lt 0) {
+        return @()
+    }
+    $ids = New-Object System.Collections.Generic.List[string]
+    foreach ($match in [regex]::Matches($Title.Substring(0, $colon), '(?<from>T\d{3,})(?:\s*\.\.\s*(?<to>T\d{3,}))?')) {
+        $from = $match.Groups['from'].Value
+        if ($match.Groups['to'].Success) {
+            $width = $from.Length - 1
+            $end = [int] $match.Groups['to'].Value.Substring(1)
+            for ($n = [int] $from.Substring(1); $n -le $end; $n++) {
+                $ids.Add('T' + $n.ToString().PadLeft($width, '0'))
+            }
+        }
+        else {
+            $ids.Add($from)
+        }
+    }
+    return @($ids | Select-Object -Unique)
+}

@@ -1,15 +1,20 @@
 <#
 .SYNOPSIS
-Verifies that the mandatory after_implement hooks ran on the current implementation.
+Verifies the feature-end knowledge step before $speckit-converge.
 
 .DESCRIPTION
-The MAQA lane never passes through $speckit-implement, so nothing dispatches the
-after_implement hooks automatically there. The parent runs this gate after each
-merged batch and before $speckit-converge. It fails when:
+Since the process slimming of 2026-12-11 the after_implement hooks run once per
+feature, not per batch: after the feature's last story is merged the parent runs
+$speckit-wiki-ingest (and $speckit-learn-review only when the owner asks for
+it), $speckit-wiki-lint, then this gate, then $speckit-converge. Both hooks are
+registered as optional so that $speckit-implement does not run them after every
+story; this gate enforces the feature-end ingest instead. It fails when:
 
-  1. .specify/extensions.yml no longer registers speckit.wiki.ingest and
-     speckit.learn.review under after_implement with `optional: false`.
-  2. <feature>/learn.md is missing or older than the last implementation commit.
+  1. .specify/extensions.yml no longer registers speckit.wiki.ingest under
+     after_implement, or speckit.wiki.query under before_specify with
+     `optional: false`.
+  2. Only with -RequireLearn: <feature>/learn.md is missing or older than the
+     last implementation commit.
   3. wiki/sources.md does not show the feature directory re-ingested after the
      last implementation commit. A same-day re-ingest keeps the date, so wiki
      page changes after that commit also count.
@@ -38,6 +43,8 @@ param(
     [string] $FeatureDir,
 
     [switch] $SkipGitHub,
+
+    [switch] $RequireLearn,
 
     [switch] $RequireArtPipeline,
 
@@ -88,11 +95,13 @@ function Test-NewerThanImplementation {
 # 1. Hook registration.
 $extensions = Get-Content -Raw -LiteralPath (Join-Path $repositoryRoot '.specify/extensions.yml')
 $afterImplement = if ($extensions -match '(?ms)^  after_implement:\r?\n(?<block>(?:    .*\r?\n?|  - .*\r?\n?)+)') { $Matches.block } else { '' }
-foreach ($command in 'speckit.wiki.ingest', 'speckit.learn.review') {
-    $entry = [regex]::Match($afterImplement, "(?ms)command: $([regex]::Escape($command))\s*\r?\n(?<rest>(?:    .*\r?\n?)*)")
-    $mandatory = $entry.Success -and $entry.Groups['rest'].Value -match '(?m)^    optional: false\s*$'
-    Add-Result "Hook $command is mandatory" $mandatory $(if ($mandatory) { 'optional: false' } else { 'missing or optional under after_implement' })
-}
+$ingestEntry = [regex]::Match($afterImplement, "(?ms)command: speckit\.wiki\.ingest\s*\r?\n(?<rest>(?:    .*\r?\n?)*)")
+$ingestRegistered = $ingestEntry.Success -and $ingestEntry.Groups['rest'].Value -match '(?m)^    enabled: true\s*$'
+Add-Result 'Hook speckit.wiki.ingest is registered' $ingestRegistered $(if ($ingestRegistered) { 'enabled under after_implement (run once per feature)' } else { 'missing or disabled under after_implement' })
+$beforeSpecify = if ($extensions -match '(?ms)^  before_specify:\r?\n(?<block>(?:    .*\r?\n?|  - .*\r?\n?)+)') { $Matches.block } else { '' }
+$queryEntry = [regex]::Match($beforeSpecify, "(?ms)command: speckit\.wiki\.query\s*\r?\n(?<rest>(?:    .*\r?\n?)*)")
+$queryMandatory = $queryEntry.Success -and $queryEntry.Groups['rest'].Value -match '(?m)^    optional: false\s*$'
+Add-Result 'Hook speckit.wiki.query is mandatory' $queryMandatory $(if ($queryMandatory) { 'optional: false under before_specify' } else { 'missing or optional under before_specify' })
 
 # Implementation baseline.
 $implementationCommit = Invoke-Git log -1 --format=%H -- Assets Packages ProjectSettings
@@ -102,9 +111,12 @@ if (-not $implementationCommit) {
 $implementationDate = [DateTime]::Parse((Invoke-Git log -1 --format=%cs $implementationCommit))
 $implementationLabel = "{0} ({1})" -f $implementationCommit.Substring(0, 7), $implementationDate.ToString('yyyy-MM-dd')
 
-# 2. learn.md.
+# 2. learn.md (optional since 2026-12-11; checked only with -RequireLearn).
 $learnRelative = "$featureRelative/learn.md"
-if (-not (Test-Path -LiteralPath (Join-Path $repositoryRoot $learnRelative))) {
+if (-not $RequireLearn) {
+    # Not part of the gate.
+}
+elseif (-not (Test-Path -LiteralPath (Join-Path $repositoryRoot $learnRelative))) {
     Add-Result 'learn.md is current' $false "$learnRelative is missing; run `$speckit-learn-review"
 }
 else {
@@ -190,7 +202,7 @@ if ($usesPipeline) {
 $results | Format-Table -AutoSize -Wrap | Out-String -Width 200 | Write-Output
 $failed = @($results | Where-Object { $_.Result -eq 'FAIL' }).Count
 if ($failed -gt 0) {
-    Write-Output "after_implement gate: FAIL ($failed of $($results.Count) checks)."
+    Write-Output "feature knowledge gate: FAIL ($failed of $($results.Count) checks)."
     exit 1
 }
-Write-Output 'after_implement gate: PASS.'
+Write-Output 'feature knowledge gate: PASS.'

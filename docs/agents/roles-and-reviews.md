@@ -153,25 +153,25 @@ The parent agent owns scope, sequencing, integration, and final verification. Ro
 
 - First playable and version 0.1: use Game Designer/Product Owner, Software Architect, Gameplay Developer, UI/UX, Art Director, Asset Artist, Technical Artist, and Test/QA as the core roster. Game Systems/Economy remains a distinct review lens for factory math and progression.
 - World Designer activates from Feature 006 on, whenever a feature adds or changes setting, regions, authored layouts, or world-facing text. It joins product discovery and content production, and verifies that delivered regions match the approved World Bible.
-- Play-Tester activates from Feature 005 on. Before a gameplay feature is specified, it may probe the current build so that its findings feed the spec. In verification it runs once per implementation batch, not per Issue, for any batch that changes production, contracts, upgrades, unlocks, rewards, offline progress, prestige or the player-visible core loop. Strategy runs are required there. Player sessions are required when the batch also changes player-visible flow. Omitting it on such a batch requires a recorded reason.
+- Play-Tester activates from Feature 005 on. Before a gameplay feature is specified, it may probe the current build so that its findings feed the spec. In verification it runs once per feature or milestone, not per batch or Issue, when the feature changes production, contracts, upgrades, unlocks, rewards, offline progress, prestige or the player-visible core loop (process slimming 2026-12-11). Strategy runs are required there. Player sessions are required when the feature also changes player-visible flow. Omitting it on such a feature requires a recorded reason.
 - Performance Engineer is review-driven: activate it for simulation scale, large factories, rendering/asset budgets, mobile targets, loading, or measured regressions.
 - Sound Designer joins when representative factory scenes exist. Composer joins after the core loop and regional progression are stable.
 - 3D/Render Artist is deferred until a proven need for consistent multi-angle or 3D-to-2D production outweighs pipeline cost.
 - Online Services, Security/Privacy, and DevOps/Operations activate when a feature introduces their boundaries. Do not add cloud, analytics, hosted generation, or deployment systems merely to keep a role busy.
 
-## Required multi-agent review waves
+## Review waves (slimmed 2026-12-11)
 
-For a non-trivial Unity feature, use these waves (there is no fixed cap on parallel agents):
+Reviews follow the work's actual risk, not a fixed roster. There is no fixed cap on parallel agents.
 
-1. Product discovery: Game Designer/Product Owner, Game Systems/Economy, and UI/UX inspect the proposed player experience in parallel. Include Art Direction when visual language or new asset families are affected, and the World Designer when setting, regions, or authored layouts are affected. A Play-Tester report on the current build, when one exists, is an input to this wave.
-2. Technical and production design: Software Architect, Test/QA, and the primary implementation specialist inspect the plan. Add Technical Art for asset/import work, Performance for scale-sensitive systems, and Security/Operations for their risk areas.
-3. Content production: the World Designer approves the versioned World Bible and region briefs; Art Director approves the versioned brief or Art Bible; Asset, 3D/Render, or Audio production follows in bounded paths; Technical Art integrates only approved source assets.
-4. Implementation: Gameplay, UI, Technical Art, content, online-service, and infrastructure agents may work concurrently only on independent Issues/worktrees with disjoint paths and explicit contracts.
-5. Verification: Test/QA reviews the exact commit. Game Designer/Product Owner rechecks acceptance, Software Architect rechecks boundaries, and each applicable specialist independently reviews its domain. For a batch that meets the Play-Tester activation rule, the Play-Tester plays the merged batch and the owner reviews its report before the feature can complete.
+1. Product discovery, only when the feature changes the player experience: Game Designer/Product Owner, Game Systems/Economy and UI/UX in one combined read-only review. Add Art Direction or the World Designer only when visual language, new asset families, setting, regions or authored layouts change. The approved mockups (see "Mockups before building" in `AGENTS.md`) are this wave's main input, together with any Play-Tester report on the current build.
+2. Plan review: one combined Software Architect + Test/QA review, plus the specialists the plan's scope requires (Technical Art for asset/import work, Performance for scale-sensitive systems, Security/Operations for their risk areas).
+3. Content production: the World Designer approves the versioned World Bible and region briefs; Art Director approves the versioned brief or Art Bible; production follows in bounded paths; Technical Art integrates only approved source assets.
+4. Implementation, one user story at a time (or parallel MAQA story Issues with disjoint paths).
+5. Verification per story: an independent Test/QA verdict and one combined Architecture + Product review of the committed result, plus exactly the specialist lenses `scripts/review-lenses.ps1` lists for the story's changed paths. Per feature: the Play-Tester when its activation rule applies, and the owner reviews its report before the feature can complete.
 
 ## Implementation lens matrix
 
-Every implementation assignment has one primary owner and explicit secondary review lenses:
+Every implementation assignment has one primary owner. `scripts/review-lenses.ps1` derives the specialist lenses from changed paths; this table is the reference it approximates, and the parent adds a lens from it with a recorded reason when the paths do not reveal the need (for example a hot path in Performance terms):
 
 | Primary implementation | Required secondary lenses |
 |---|---|

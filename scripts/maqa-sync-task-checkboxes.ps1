@@ -44,16 +44,15 @@ $repository = Get-OriginRepository -RepositoryRoot $repositoryRoot
 # Task ID -> $true (done) / $false (open work remains).
 $doneByTask = @{}
 foreach ($issue in Get-MaqaIssues -Repository $repository) {
-    $taskId = Get-TaskIdFromIssueTitle -Title $issue.title
-    if (-not $taskId) {
-        continue
-    }
     $closed = $issue.state -eq 'CLOSED'
-    if ($doneByTask.ContainsKey($taskId)) {
-        $doneByTask[$taskId] = $doneByTask[$taskId] -and $closed
-    }
-    else {
-        $doneByTask[$taskId] = $closed
+    # A story Issue covers several task IDs (see Get-TaskIdsFromIssueTitle).
+    foreach ($taskId in @(Get-TaskIdsFromIssueTitle -Title $issue.title)) {
+        if ($doneByTask.ContainsKey($taskId)) {
+            $doneByTask[$taskId] = $doneByTask[$taskId] -and $closed
+        }
+        else {
+            $doneByTask[$taskId] = $closed
+        }
     }
 }
 
