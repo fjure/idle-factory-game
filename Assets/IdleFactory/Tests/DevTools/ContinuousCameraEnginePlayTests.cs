@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using IdleFactory.Run.Application;
+using IdleFactory.Tests.PlayMode;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Persistence;
 using IdleFactory.Unity.Presentation;
@@ -18,19 +19,20 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace IdleFactory.Tests.PlayMode.F007
+namespace IdleFactory.Tests.DevTools
 {
     /// <summary>
     /// T659 remediation (item 2): the location hit height in points measured on the real camera and <see cref="FactoryCameraController"/> after the real bootstrap fit of look C, per screen class and text
     /// scale, against the model's own figure. It settles the dispute about the T661 sidecar cell rect (that rect is the 70 x 35 plate footprint; the hit diamond is 90 x 45 art px, so 45/35 taller).
     /// The projection goes through the camera (<see cref="Camera.WorldToScreenPoint(Vector3)"/>), not through the model, so a model-vs-engine discrepancy (view bounds, margin, overhang framing, refit) shows as a
-    /// difference. The numbers are logged and written to <c>test-results/f007-t659/hit-heights.txt</c>. Editor Play Mode only (it needs the profile asset and the packaged scene).
+    /// difference. The numbers are logged and written to <c>test-results/f007-t659/hit-heights.txt</c>. Editor Play Mode only, in the DevTools assembly because the look resolver ignores a look source without the IDLEFACTORY_DEV define: run it with `scripts/test-unity.ps1 -DevTools -Category T659Engine`.
     /// </summary>
+    [Category("T659Engine")]
     public sealed class ContinuousCameraEnginePlayTests
     {
         private const string ScenePath = "Assets/IdleFactory/Scenes/CoreGameFoundation.unity";
         private const string FixtureResource = "W005PlayerFixtures/01-w005-l";
-        private const string LookId = "F007-C";
+        private const string LookId = LookProfile.PrototypeCId;
         private const float MinHitPoints = 44f;
 
         private sealed class HeldSource : ILookProfileSource
