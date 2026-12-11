@@ -304,6 +304,34 @@ Each direction has a brief, a first machine (the input to owner checkpoint 2), t
 
 **Closeout per batch.** Parent hooks, as in AGENTS.md.
 
+### M4–M6 addendum (T637, 2026-12-11)
+
+Written by the parent after the M3 decision (`reviews/direction-decision.md`: Revise R1, "C shapes and light, A colours"). The tasks are T653–T688 in `tasks.md`, Phases 6–9, grouped into seven story Issues (ledger WU53, WU54, WU56, WU57, WU59, WU60, WU62) after the process slimming of 2026-12-11. The cleanup of the rejected looks is in `reviews/cleanup-plan.md`.
+
+**Requirement traceability (M4–M6)**:
+
+| Requirement | Tasks |
+|---|---|
+| Decision conditions 1–6 (brief §3.3) | T656, T674 (1, 3); T657 (2); T658, T678 (4, 5); T659 (6) |
+| FR-005, FR-011a, FR-022, FR-025; SC-004, SC-006 | T659, T661, T676, T682 |
+| FR-017, FR-018, FR-033 (Art Bible v2), WB v0.4 | T667, T668, T669 |
+| FR-019, FR-034 (pipeline v2, provenance) | T670 and every family task |
+| FR-032; SC-011 (budget set v2) | T664, T672, T669, T685 |
+| FR-035, FR-035a (live on merge, mixed state) | T673, T674–T680 |
+| FR-020, FR-021, FR-027a, FR-027c; SC-003, SC-005 | T655, T663, T676, T677, T683 |
+| FR-023, FR-024, FR-026; SC-007 | T658, T675, T678, T679, T686 |
+| FR-027, FR-027b, FR-028, FR-029; SC-008, SC-009 | T656, T663, T674, T683 |
+| FR-030, FR-031; SC-010 | T660, T680, T682 |
+| FR-036; SC-012 | T657, T686 |
+| FR-038 Play-Tester | T681 (once for M5) |
+| SC-001, SC-002, SC-014 | T662, T684, T687 |
+| FR-003, ARCH-12 (cleanup) | T666, T671, T688 |
+| FR-039 | batch closeout, T688 |
+
+**Pending plan decision PD-R1 (renderer)**: the R1 world camera needs the Universal Renderer (Forward) in the release build (brief §4.1, research R06 ARCH-2). `docs/agents/unity-plugin-skills.md` requires the plan to record the renderer choice. T671 drafts the decision with its evidence (variants per graphics API, passes, the release check, the GLES3 and Vulkan targets). Software Architect (High), Technical Artist, Art Director, Performance Engineer, DevOps and Test/QA review it. The parent records it here before T671 merges. Until then, the shipped URP asset is unchanged.
+
+**Review roster (M4–M6)**: the mandatory roles of FR-038 per task, as named in each task. Game Systems/Economy runs only if a stage or tier threshold changes, because the M2 review (T612, T646) already covered the thresholds. Security/Privacy stays omitted: no trust boundary or persisted data changes.
+
 ## Project Structure
 
 ### Documentation (this feature)

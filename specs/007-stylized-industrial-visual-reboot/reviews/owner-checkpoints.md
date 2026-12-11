@@ -131,3 +131,15 @@ Problems the owner named, confirmed by structured question as applying to **all 
 |---|---|---|---|
 | 2026-12-08 | Run the owner's timed trial for SC-009 ("problems at a glance") on the M2 directions? | "Skip it" | **SC-009 is not measured in M2.** The timed trial was not run (recorded on #826). SC-009 stays guidance; no direction gets a SC-009 result, and T635 must not cite one. F006 already skipped its timed trials. |
 | 2026-12-10 | T632: wait for the Pixel to repeat the 10-minute sustained runs and the release-config check for B, or close without them? | "Ohne Handy abschließen" ("close without the phone") | **T632 merged (#895) without both phone items.** They are open gaps carried to T635, recorded in [performance-m2.md](performance-m2.md) §9 and §10. No sustained-drift or release-B verdict exists for M2. |
+
+## R1 mockup pick (T654)
+
+On 2026-12-11 the parent showed the owner `mockups/r1/R1-overview.png`, with V1 "closest to A", V2 "saturated" and V3 "calm", and asked which variant they preferred or what should change.
+
+**Owner's answer (verbatim)**: "V2 aber die Lichter von v1" [V2, but with V1's lights]
+
+### Consequences
+
+- The approved R1 target is `mockups/r1/R1-chosen-phoneP.png` and `R1-chosen-640x360.png`, from the same script with variant `R1`. It uses V2's colours for the machines, floor, pads and ground, and V1's light: key light, lamp glow and dusk sky.
+- This was a combination and needed no second mockup round, because the script assembles it from two already-shown parts. The owner sees it again in the engine on the Pixel at T665.
+- The engine version (T655 to T661) follows it. The UI/UX check's notes stay engineering inputs: one trunk per machine, no indicator overlap at 640 × 360, and 44 pt hit areas.
