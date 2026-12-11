@@ -45,20 +45,20 @@ namespace IdleFactory.Tests.PlayMode.F007
             public void Select(string id) { SelectedProfileId = id; Changed?.Invoke(); }
         }
 
-        public static IEnumerable<TestCaseData> Cases()
+        private static readonly (string name, int w, int h, float dpi, int text, bool card, bool knownConflict)[] Table =
         {
-            yield return new TestCaseData("phoneL640", 640, 360, 160f, 100, false, false).SetName("phoneL640_text100");
-            yield return new TestCaseData("phoneL640", 640, 360, 160f, 200, false, true).SetName("phoneL640_text200_knownConflict");
-            yield return new TestCaseData("phoneP-card", 720, 1280, 320f, 100, true, false).SetName("phoneP-card_text100");
-            yield return new TestCaseData("phoneP-card", 720, 1280, 320f, 200, true, false).SetName("phoneP-card_text200");
-            yield return new TestCaseData("emuP", 1080, 2400, 420f, 100, false, false).SetName("emuP_text100");
-            yield return new TestCaseData("tabL", 2560, 1600, 304f, 100, false, false).SetName("tabL_text100");
-        }
+            ("phoneL640", 640, 360, 160f, 100, false, false),
+            ("phoneL640", 640, 360, 160f, 200, false, true),
+            ("phoneP-card", 720, 1280, 320f, 100, true, false),
+            ("phoneP-card", 720, 1280, 320f, 200, true, false),
+            ("emuP", 1080, 2400, 420f, 100, false, false),
+            ("tabL", 2560, 1600, 304f, 100, false, false),
+        };
 
         [UnityTest]
-        [TestCaseSource(nameof(Cases))]
-        public IEnumerator TheRealCameraKeepsTheWholeLoopAndTheLocationHitHeightMatchesTheModel(string name, int w, int h, float dpi, int text, bool card, bool knownConflict)
+        public IEnumerator TheRealCameraKeepsTheWholeLoopAndTheLocationHitHeightMatchesTheModel([Values(0, 1, 2, 3, 4, 5)] int caseIndex)
         {
+            var (name, w, h, dpi, text, card, knownConflict) = Table[caseIndex];
             var catalog = RunPlayerFixtures.IronCatalog();
             var asset = Resources.Load<TextAsset>(FixtureResource);
             var decoded = new SaveV2CheckpointCodec(catalog).Deserialize(asset.bytes);
