@@ -348,7 +348,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var grid = NewLayeredGrid(layout);
             var site = NewSite(grid);
             Assert.That(site.TrunkPlan, Is.Not.Null, "the C set draws trunks");
-            Assert.That(site.TrunkPlan.Trunks, Has.Count.EqualTo(12), "the plan holds one trunk per location, whatever their state");
+            Assert.That(site.TrunkPlan.Trunks.Count, Is.EqualTo(12), "the plan holds one trunk per location, whatever their state");
             grid.Render(Mixed());
             Assert.That(site.ShownTrunkCount, Is.EqualTo(7), "one trunk per occupied location");
             var links = SortingLayer.GetLayerValueFromName(DepotLinkView.LinksSortingLayer);
