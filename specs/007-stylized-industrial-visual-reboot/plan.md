@@ -306,7 +306,7 @@ Each direction has a brief, a first machine (the input to owner checkpoint 2), t
 
 ### M4–M6 addendum (T637, 2026-12-11)
 
-Written by the parent after the M3 decision (`reviews/direction-decision.md`: Revise R1, "C shapes and light, A colours"). The tasks are T653–T689 in `tasks.md`, Phases 6–9. The cleanup of the rejected looks is in `reviews/cleanup-plan.md`.
+Written by the parent after the M3 decision (`reviews/direction-decision.md`: Revise R1, "C shapes and light, A colours"). The tasks are T653–T688 in `tasks.md`, Phases 6–9, grouped into seven story Issues (ledger WU53, WU54, WU56, WU57, WU59, WU60, WU62) after the process slimming of 2026-12-11. The cleanup of the rejected looks is in `reviews/cleanup-plan.md`.
 
 **Requirement traceability (M4–M6)**:
 
@@ -323,7 +323,7 @@ Written by the parent after the M3 decision (`reviews/direction-decision.md`: Re
 | FR-027, FR-027b, FR-028, FR-029; SC-008, SC-009 | T656, T663, T674, T683 |
 | FR-030, FR-031; SC-010 | T660, T680, T682 |
 | FR-036; SC-012 | T657, T686 |
-| FR-038 Play-Tester | T681, T689 |
+| FR-038 Play-Tester | T681 (once for M5) |
 | SC-001, SC-002, SC-014 | T662, T684, T687 |
 | FR-003, ARCH-12 (cleanup) | T666, T671, T688 |
 | FR-039 | batch closeout, T688 |
