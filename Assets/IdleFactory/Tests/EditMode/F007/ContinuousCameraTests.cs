@@ -268,14 +268,14 @@ namespace IdleFactory.Tests.EditMode.F007
         public void AFitBetweenOnePointFiveAndTwoStaysAMultiLevelRangeWhoseZoomButtonsShowAndWhosePinchPreviewWorks()
         {
             // T659 remediation: the rounded whole bounds of a 1.7 .. 2.0 range are both 2, so LevelCount reads 1 although the range is continuous. The state and the pinch must follow IsSingleLevel.
-            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Portrait).Build();
+            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Landscape).Build();
             Rect area = default;
             var found = false;
-            for (var width = 1500f; width >= 300f && !found; width -= 5f)
+            for (var width = 3840f; width >= 800f && !found; width -= 5f)
             {
-                var candidate = new Rect(0f, 0f, width, width * 2f);
+                var candidate = new Rect(0f, 0f, width, 2160f);
                 var probe = new CameraScaleModel(Continuous());
-                probe.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, candidate, layout));
+                probe.Fit(ScaleLayout.WithView(3840, 2160, 1f, candidate, layout));
                 if (probe.FitZoom >= 1.6f && probe.FitZoom <= 1.9f)
                 {
                     area = candidate;
@@ -285,7 +285,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
             Assert.That(found, "a rectangle with a fit between 1.6 and 1.9 exists");
             var model = new CameraScaleModel(Continuous());
-            model.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, area, layout));
+            model.Fit(ScaleLayout.WithView(3840, 2160, 1f, area, layout));
             Assert.That(model.LevelCount, Is.LessThanOrEqualTo(1), "the rounded whole bounds collapse (the bug's precondition)");
             Assert.That(model.IsSingleLevel, Is.False, "but the continuous range has room to zoom");
             Assert.That(model.ZoomInState, Is.EqualTo(ZoomButtonState.Enabled));
@@ -296,12 +296,12 @@ namespace IdleFactory.Tests.EditMode.F007
             host.transform.position = new Vector3(0f, 0f, -10f);
             var camera = host.AddComponent<Camera>();
             camera.orthographic = true;
-            var target = new RenderTexture(1080, 2400, 16);
+            var target = new RenderTexture(3840, 2160, 16);
             objects.Add(target);
             camera.targetTexture = target;
             var controller = host.AddComponent<FactoryCameraController>();
             controller.Configure(camera, Continuous(), _ => { });
-            controller.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, area, layout));
+            controller.Fit(ScaleLayout.WithView(3840, 2160, 1f, area, layout));
             var rest = controller.ZoomScale;
             var sizeBefore = camera.orthographicSize;
             controller.PreviewPinch(0.5f, area.center);
