@@ -71,3 +71,27 @@ T655 (R1 colours, warm key, 1.4 times pace) changed values these tests assert. E
 | `F007CRealSceneLightTests.*`, `F007CLitFloorTests.*` | unchanged | unchanged (all pass) | The deck gain and the warm key leave their thresholds intact (deck Y 0.0879, hue 221.9). |
 
 New tests (additions, not re-baselines): `F007CR1LookTests` (Play Mode: deck band and machine-to-pad separation, lamp state follows running and stopped, early-look captures) and `F007CR1RampsTests` (Edit Mode: ramp rows, iron vs steel, materials, warm key, pace); pytest `tools/art-pipeline/tests/test_f007_c_r1_ramps.py`.
+
+## R1 camera policy re-baselines (T659, assertion changes, no test id moved or removed)
+
+T659 gives the mesh look (F007-C) a continuous camera: zoom between the whole-loop fit and a capped maximum (R15, brief s5). `CameraScaleModel` keeps its integer behaviour for F006, A and B bit for bit (its zoom is now a float that only holds whole numbers under the integer policy), so every `CameraScaleModelTests`, `PixelCrispnessTests`, `OverhangTapTests`, `CardCameraTests` and `F006/LayoutIndependenceTests` id stays and keeps its assertion. This table has a different header on purpose, so `compare_test_ids.py` does not parse it. Reviewer: pending QA.
+
+| Test | Old assertion | New assertion | Reason |
+|---|---|---|---|
+| `F007CFirstMachineTests.TheCProfileIsAPrototypeAt96PixelsPerUnitNamingTheUniversalRendererWithItsDevAssetAndAMeshSet` | `profile.CameraPolicy == IntegerScale` ("rule 8: the integer camera model") | `== Continuous` | R15 at M4: the mesh look zooms continuously. Holds once the profile step of `F007CArtIntegration` has rebuilt `F007-C.asset` (phase 2, Unity). |
+| `LookProfileResolutionTests.ProfileFieldRulesFailClosed` (fragment `Continuous`) | a Continuous profile is refused "before M4" | a Continuous profile is refused unless it draws meshes; the assertion on the word "Continuous" is unchanged | The policy is now allowed for the mesh look only. |
+| `LookParityRig` tap round trip (helper of the determinism parity tests) | `camera.Scale` (int) | `camera.ZoomScale` (float) | Under the continuous policy the rounded `Scale` is not the zoom on screen. Same value for integer looks. |
+| `CameraScaleModel` statics `OrthographicSize`, `SnapCoordinate`, `IsOnPixelGrid`, `FootprintPoints`, `MarginFraction` | `int scale` parameter | `float scale` parameter | Source-compatible for every existing call; results identical for whole numbers. |
+
+Camera-scale rows (old to new), by policy:
+
+| Item | F006, A, B (integer) | F007-C (continuous) |
+|---|---|---|
+| Zoom values | whole numbers `[n_min, 6]` | any value in `[whole-loop fit, 2.0]` (units of D = 96) |
+| Default view | largest n at which the content, then content plus depot, then the whole loop fits (`ExtentFor` tiers) | always the whole loop (`ViewBounds`: vein, 12 locations, depot) at the largest zoom that fits |
+| Fit margin | layout margin 0.5 world units | the smaller of the layout margin and 0.1 |
+| Step | one level | factor 1.3, clamped to the range |
+| Pinch end | nearest whole level | the previewed value, clamped |
+| Hit height | `HitHeightWorld x n x D / ppp` | the same formula, with the continuous zoom |
+
+New tests (additions, not re-baselines): `F007/ContinuousCameraTests` (Edit Mode): per-class whole-loop-in-view with the 44 pt floor, range and steps, pinch, single level, layout change, card visibility with the mesh overhang, machine-area factor against F006 on emuP and tabL, the integer policy unchanged, the single camera writer.

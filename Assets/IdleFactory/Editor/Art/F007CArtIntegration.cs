@@ -593,7 +593,7 @@ namespace IdleFactory.Editor.Art
             }
 
             var built = LookProfile.Create(LookProfile.PrototypeCId, true, catalog, table, Ppu);
-            built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.IntegerScale, LookFiltering.Bilinear);
+            built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.Continuous, LookFiltering.Bilinear);
             var bindings = Machines.Select(m => new MeshMachineBinding(m.Key, Load<GameObject>(m.PrefabPath))).ToArray();
             // T628: the bindings are the one store of the mesh set (the legacy prefab array stays empty).
             built.ConfigureMeshes(null, Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());

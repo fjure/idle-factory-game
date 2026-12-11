@@ -187,17 +187,30 @@ namespace IdleFactory.Unity.Presentation.Look
             // The authored readable floor is what a profile's pitch has to meet (hit area of at least 44 pt at the minimum zoom): later validation uses it.
             readableCellPoints = authored.readableCellPoints > 0 ? authored.readableCellPoints : LayoutPitch.DefaultReadableCellPoints;
             var pixelsPerUnit = ArtPixelsPerCell;
-            if (authored.artPixelsPerCell == pixelsPerUnit)
+            var profile = active != null ? active : shippedDefault;
+            var continuous = profile != null && profile.CameraPolicy == LookCameraPolicy.Continuous;
+            if (authored.artPixelsPerCell == pixelsPerUnit && !continuous && !authored.continuousZoom)
             {
                 return authored;
             }
 
-            return new RunZoomSettings
+            var copy = new RunZoomSettings
             {
                 artPixelsPerCell = pixelsPerUnit,
                 readableCellPoints = authored.readableCellPoints,
                 maxScale = authored.maxScale,
             };
+            if (continuous)
+            {
+                // T659 (R15): the mesh look zooms continuously between the whole-loop fit and its capped maximum; the camera model and its single writer read these.
+                var zoom = profile.ContinuousZoom;
+                copy.continuousZoom = true;
+                copy.maxZoom = zoom.MaxZoom;
+                copy.zoomStepFactor = zoom.StepFactor;
+                copy.fitMarginWorld = zoom.FitMarginWorld;
+            }
+
+            return copy;
         }
 
         public void Dispose()

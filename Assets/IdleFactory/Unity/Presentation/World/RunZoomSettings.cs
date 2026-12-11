@@ -25,6 +25,20 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The largest allowed integer scale.</summary>
         [Min(1)] public int maxScale = 6;
 
-        public ArtScaleSettings ToScaleSettings() => new ArtScaleSettings(artPixelsPerCell, readableCellPoints, maxScale);
+        [Tooltip("T659 (R1): the camera zooms continuously between the whole-loop fit and maxZoom (the mesh look). False keeps the integer scale. Set by the active look profile, never authored in the scene.")]
+        public bool continuousZoom;
+
+        [Tooltip("Continuous zoom only: the capped maximum zoom (device pixels per world unit over artPixelsPerCell).")]
+        public float maxZoom = ContinuousZoomSettings.DefaultMaxZoom;
+
+        [Tooltip("Continuous zoom only: the factor of one wheel notch or button press.")]
+        public float zoomStepFactor = ContinuousZoomSettings.DefaultStepFactor;
+
+        [Tooltip("Continuous zoom only: the fit margin in world units around the whole loop.")]
+        public float fitMarginWorld = ContinuousZoomSettings.DefaultFitMarginWorld;
+
+        public ArtScaleSettings ToScaleSettings() => continuousZoom
+            ? new ArtScaleSettings(artPixelsPerCell, readableCellPoints, maxScale, new ContinuousZoomSettings(maxZoom, zoomStepFactor, fitMarginWorld))
+            : new ArtScaleSettings(artPixelsPerCell, readableCellPoints, maxScale);
     }
 }

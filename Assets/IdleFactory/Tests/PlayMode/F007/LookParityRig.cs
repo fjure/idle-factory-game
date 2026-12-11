@@ -356,7 +356,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         // The shipped 12 locations in 3 columns at the lattice pitch of a profile (the world rebuild path builds the layout from the profile's pitch).
         private static FactoryWorldLayout LayoutOf(LookProfile profile) => DenseLayouts.Shipped(3, profile.LayoutPitch);
 
-        // The camera of a profile: the integer camera model over the profile's pixels per unit, fitted to the whole screen, as the bootstrap's refit does.
+        // The camera of a profile: the camera model (integer, or continuous for the mesh look, T659) over the profile's pixels per unit, fitted to the whole screen, as the bootstrap's refit does.
         private static CameraScaleModel CameraOf(LookProfileResolver resolver, FactoryWorldLayout layout)
         {
             var model = new CameraScaleModel(resolver.ZoomFor(new RunZoomSettings()).ToScaleSettings());
@@ -370,9 +370,9 @@ namespace IdleFactory.Tests.PlayMode.F007
         {
             Vector2 Through(Vector2 world, out Vector2 pixel)
             {
-                var screen = camera.WorldToScreen(world, camera.Position, camera.Scale);
+                var screen = camera.WorldToScreen(world, camera.Position, camera.ZoomScale);
                 pixel = new Vector2(Mathf.Round(screen.x), Mathf.Round(screen.y));
-                return camera.ScreenToWorld(pixel, camera.Position, camera.Scale);
+                return camera.ScreenToWorld(pixel, camera.Position, camera.ZoomScale);
             }
 
             for (var i = 0; i < layout.LocationCount; i++)

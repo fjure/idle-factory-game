@@ -49,8 +49,11 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>True while a pinch preview runs (rule 4); the scale at rest is unchanged until the gesture ends.</summary>
         public bool PinchPreviewActive => pinchPreviewActive;
 
-        /// <summary>The continuous scale on screen: the pinch preview while one runs, otherwise the integer scale at rest.</summary>
-        public float DisplayScale => HasLayout ? (pinchPreviewActive ? pinchPreviewScale : model.Scale) : 0f;
+        /// <summary>The zoom at rest as it is (a whole number under the integer policy, any value in range under the continuous mesh look), or 0 before the first fit.</summary>
+        public float ZoomScale => HasLayout ? model.ZoomScale : 0f;
+
+        /// <summary>The scale on screen: the pinch preview while one runs, otherwise the zoom at rest.</summary>
+        public float DisplayScale => HasLayout ? (pinchPreviewActive ? pinchPreviewScale : model.ZoomScale) : 0f;
 
         /// <summary>Raised after the camera was written with a different scale (a zoom, a fit or a sheet step).</summary>
         public event Action ScaleChanged;
@@ -76,7 +79,7 @@ namespace IdleFactory.Unity.Presentation
         public void Fit(ScaleLayout layout)
         {
             EnsureModel();
-            var before = model.HasLayout ? model.Scale : 0;
+            var before = model.HasLayout ? model.ZoomScale : 0f;
             pinchPreviewActive = false;
             model.Fit(layout);
             panRemainder = Vector2.zero;
@@ -87,7 +90,7 @@ namespace IdleFactory.Unity.Presentation
         public void UpdateLayout(ScaleLayout layout)
         {
             EnsureModel();
-            var before = model.HasLayout ? model.Scale : 0;
+            var before = model.HasLayout ? model.ZoomScale : 0f;
             panRemainder = Vector2.zero;
             pinchPreviewActive = false;
             model.OnLayoutChanged(layout);
@@ -98,7 +101,7 @@ namespace IdleFactory.Unity.Presentation
         public SheetOutcome OpenSheet(Rect band, Rect slotWorldRect)
         {
             EnsureModel();
-            var before = Scale;
+            var before = ZoomScale;
             panRemainder = Vector2.zero;
             CancelPinch();
             var outcome = model.OpenSheet(band, slotWorldRect);
@@ -110,7 +113,7 @@ namespace IdleFactory.Unity.Presentation
         public void CloseSheet(Rect fullRect)
         {
             EnsureModel();
-            var before = Scale;
+            var before = ZoomScale;
             panRemainder = Vector2.zero;
             CancelPinch();
             model.CloseSheet(fullRect);
@@ -164,11 +167,11 @@ namespace IdleFactory.Unity.Presentation
             if (!pinchPreviewActive)
             {
                 pinchPreviewActive = true;
-                pinchPreviewScale = model.Scale;
+                pinchPreviewScale = model.ZoomScale;
                 panRemainder = Vector2.zero;
             }
 
-            pinchPreviewScale = Mathf.Clamp(pinchPreviewScale * Mathf.Exp(zoomDelta * PinchSensitivity), model.LowerBound, model.UpperBound);
+            pinchPreviewScale = Mathf.Clamp(pinchPreviewScale * Mathf.Exp(zoomDelta * PinchSensitivity), model.MinZoom, model.MaxZoom);
             model.PreviewZoom(pinchPreviewScale, screenPosition);
             WritePreview();
         }
@@ -182,7 +185,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             pinchPreviewActive = false;
-            var before = model.Scale;
+            var before = model.ZoomScale;
             model.EndGesture();
             Write(before);
         }
@@ -196,7 +199,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             pinchPreviewActive = false;
-            var before = model.Scale;
+            var before = model.ZoomScale;
             model.CancelGesture();
             Write(before);
         }
@@ -209,7 +212,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            var k = model.Scale * (float)model.Settings.ArtPixelsPerCell;
+            var k = model.ZoomScale * (float)model.Settings.ArtPixelsPerCell;
             PanByWorldDelta(new Vector2(-screenDelta.x / k, -screenDelta.y / k));
         }
 
@@ -227,9 +230,9 @@ namespace IdleFactory.Unity.Presentation
 
             // Architect A5: only a sub-pixel remainder survives. Whatever a pan limit held back (a fast swipe past the edge) is dropped
             // per axis, so dragging back moves the camera at once instead of first paying off a hidden excess.
-            var step = 1f / (model.Scale * (float)model.Settings.ArtPixelsPerCell);
+            var step = 1f / (model.ZoomScale * (float)model.Settings.ArtPixelsPerCell);
             panRemainder = new Vector2(Mathf.Abs(rest.x) < step ? rest.x : 0f, Mathf.Abs(rest.y) < step ? rest.y : 0f);
-            Write(model.Scale);
+            Write(model.ZoomScale);
         }
 
         /// <summary>
@@ -248,7 +251,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            var before = model.Scale;
+            var before = model.ZoomScale;
             panRemainder = Vector2.zero;
             if (Mathf.Abs(zoomDelta) >= StepIntentThreshold)
             {
@@ -260,11 +263,11 @@ namespace IdleFactory.Unity.Presentation
                 var now = Time.unscaledTime;
                 if (now - lastPinchTime > PinchIdleSeconds)
                 {
-                    pinchScale = model.Scale;
+                    pinchScale = model.ZoomScale;
                 }
 
                 lastPinchTime = now;
-                pinchScale = Mathf.Clamp(pinchScale * Mathf.Exp(zoomDelta * PinchSensitivity), model.LowerBound, model.UpperBound);
+                pinchScale = Mathf.Clamp(pinchScale * Mathf.Exp(zoomDelta * PinchSensitivity), model.MinZoom, model.MaxZoom);
                 model.SnapZoomTo(pinchScale, screenPosition);
             }
 
@@ -280,7 +283,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             CancelPinch();
-            var before = model.Scale;
+            var before = model.ZoomScale;
             panRemainder = Vector2.zero;
             model.StepZoom(direction, model.Layout.UnobstructedRect.center);
             Write(before);
@@ -325,7 +328,7 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>The only place that writes the camera: the orthographic size of rule 1 and the pixel-snapped position.</summary>
-        private void Write(int scaleBefore)
+        private void Write(float scaleBefore)
         {
             if (!HasLayout)
             {
@@ -334,10 +337,10 @@ namespace IdleFactory.Unity.Presentation
 
             var layout = model.Layout;
             factoryCamera.orthographic = true;
-            factoryCamera.orthographicSize = CameraScaleModel.OrthographicSize(layout.PixelHeight, model.Scale, model.Settings.ArtPixelsPerCell);
+            factoryCamera.orthographicSize = CameraScaleModel.OrthographicSize(layout.PixelHeight, model.ZoomScale, model.Settings.ArtPixelsPerCell);
             var z = factoryCamera.transform.position.z;
             factoryCamera.transform.position = new Vector3(model.Position.x, model.Position.y, z);
-            if (model.Scale != scaleBefore)
+            if (Mathf.Abs(model.ZoomScale - scaleBefore) > 1e-6f)
             {
                 ScaleChanged?.Invoke();
             }

@@ -68,7 +68,7 @@ namespace IdleFactory.Tests.EditMode.F007
             Assert.That(profile.IsPrototype, Is.True);
             Assert.That(profile.UsesShippedSceneCatalog, Is.False);
             Assert.That(profile.PixelsPerUnit, Is.EqualTo(96));
-            Assert.That(profile.CameraPolicy, Is.EqualTo(LookCameraPolicy.IntegerScale), "rule 8: the integer camera model");
+            Assert.That(profile.CameraPolicy, Is.EqualTo(LookCameraPolicy.Continuous), "rule 8 at M4 (T659, R15): the mesh look zooms continuously; the other looks keep the integer camera model");
             Assert.That(profile.WorldRenderer, Is.EqualTo(LookWorldRenderer.Universal));
             Assert.That(AssetDatabase.GetAssetPath(profile.WorldRendererAsset), Is.EqualTo(F007CArtIntegration.DevPipelinePath), "the dev-only second URP asset (rule 9)");
             Assert.That(profile.UsesPlatedIndicators, Is.True);

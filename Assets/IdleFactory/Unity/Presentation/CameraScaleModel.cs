@@ -6,12 +6,25 @@ namespace IdleFactory.Unity.Presentation
     /// <summary>The Art Bible inputs of the integer camera scale (contracts/camera-scale.md, data-model CameraScaleSettings).</summary>
     public readonly struct ArtScaleSettings
     {
-        public ArtScaleSettings(int artPixelsPerCell, int readableCellPoints, int maxScale)
+        public ArtScaleSettings(int artPixelsPerCell, int readableCellPoints, int maxScale, ContinuousZoomSettings? continuous = null)
         {
             ArtPixelsPerCell = Math.Max(1, artPixelsPerCell);
             ReadableCellPoints = Math.Max(1, readableCellPoints);
             MaxScale = Math.Max(1, maxScale);
+            IsContinuous = continuous.HasValue;
+            Continuous = continuous ?? default;
         }
+
+        /// <summary>T659 (R1, R15): true when the camera zooms continuously between the whole-loop fit and <see cref="ContinuousZoomSettings.MaxZoom"/> instead of in whole steps.</summary>
+        public bool IsContinuous { get; }
+
+        /// <summary>The continuous-zoom inputs; meaningful only when <see cref="IsContinuous"/>.</summary>
+        public ContinuousZoomSettings Continuous { get; }
+
+        /// <summary>True when both carry the same camera inputs (the bootstrap rebuilds the camera model when they differ).</summary>
+        public bool SameInputs(ArtScaleSettings other) =>
+            ArtPixelsPerCell == other.ArtPixelsPerCell && ReadableCellPoints == other.ReadableCellPoints && MaxScale == other.MaxScale &&
+            IsContinuous == other.IsContinuous && (!IsContinuous || Continuous.Equals(other.Continuous));
 
         /// <summary>D: art pixels per cell (the sprite pixels per unit).</summary>
         public int ArtPixelsPerCell { get; }
@@ -21,6 +34,39 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The largest allowed integer scale (initial 6).</summary>
         public int MaxScale { get; }
+    }
+
+    /// <summary>
+    /// T659 (R1, R15, brief s5): the inputs of the continuous camera of the mesh look. The zoom range is [whole loop fits, <see cref="MaxZoom"/>]; zoom is in the unit of the integer
+    /// scale (device pixels per art pixel, so device pixels per world unit = zoom x D). The maximum is capped for overdraw (brief s3.5: C peaks at 26 layers at the top zoom).
+    /// </summary>
+    public readonly struct ContinuousZoomSettings : IEquatable<ContinuousZoomSettings>
+    {
+        public const float DefaultMaxZoom = 2f;
+        public const float DefaultStepFactor = 1.3f;
+        public const float DefaultFitMarginWorld = 0.1f;
+
+        public ContinuousZoomSettings(float maxZoom, float stepFactor, float fitMarginWorld)
+        {
+            MaxZoom = maxZoom > 0f && !float.IsNaN(maxZoom) && !float.IsInfinity(maxZoom) ? maxZoom : DefaultMaxZoom;
+            StepFactor = stepFactor > 1.001f && !float.IsNaN(stepFactor) && !float.IsInfinity(stepFactor) ? stepFactor : DefaultStepFactor;
+            FitMarginWorld = fitMarginWorld >= 0f && !float.IsNaN(fitMarginWorld) && !float.IsInfinity(fitMarginWorld) ? fitMarginWorld : DefaultFitMarginWorld;
+        }
+
+        /// <summary>The largest zoom (the capped maximum): 2 means 2 x D device pixels per world unit.</summary>
+        public float MaxZoom { get; }
+
+        /// <summary>The factor of one wheel notch or button press.</summary>
+        public float StepFactor { get; }
+
+        /// <summary>The fit margin in world units around the whole loop (the model uses the smaller of this and the layout margin).</summary>
+        public float FitMarginWorld { get; }
+
+        public bool Equals(ContinuousZoomSettings other) => MaxZoom.Equals(other.MaxZoom) && StepFactor.Equals(other.StepFactor) && FitMarginWorld.Equals(other.FitMarginWorld);
+
+        public override bool Equals(object obj) => obj is ContinuousZoomSettings other && Equals(other);
+
+        public override int GetHashCode() => MaxZoom.GetHashCode() ^ (StepFactor.GetHashCode() * 31) ^ (FitMarginWorld.GetHashCode() * 17);
     }
 
     /// <summary>The screen facts a fit needs. All pixel values are physical pixels; the rectangle has a bottom-left origin.</summary>
@@ -111,11 +157,17 @@ namespace IdleFactory.Unity.Presentation
     /// The integer camera scale of Feature 004 as pure arithmetic: no camera, scene or MonoBehaviour. The controller reads
     /// <see cref="Scale"/> and <see cref="Position"/> and writes them to the camera (T427). Scale n is device pixels per
     /// art pixel; the camera maps world point P to screen pixel C + (P - cam) * n * D with C the screen centre.
+    /// <para>
+    /// T659 (R15): with <see cref="ArtScaleSettings.IsContinuous"/> the zoom is any value in [the whole loop fits, a capped maximum] instead of a whole number; the arithmetic is the same
+    /// (n is then a float) and the profile-aware hit-size formula (<see cref="FootprintPoints(FactoryWorldLayout, float, int, float)"/>) measures it. The integer policy only ever holds whole numbers,
+    /// so F006, A and B are bit for bit what they were. The camera stays the single writer (<see cref="FactoryCameraController"/>).
+    /// </para>
     /// </summary>
     public sealed class CameraScaleModel
     {
         public const string BelowFloorCode = "presentation.scale.belowFloor";
         private const float Epsilon = 1e-4f;
+        private const float ContinuousEpsilon = 1e-3f;
 
         /// <summary>
         /// Owner decision 2026-10-28: a floor miss under one percent is not a violation. n_min = ceil(exact - 0.01), so a
@@ -133,10 +185,12 @@ namespace IdleFactory.Unity.Presentation
         private ScaleLayout layout;
         private bool hasLayout;
         private string loggedLayoutKey;
-        private int scale = 1;
+        // T659: the zoom is a float so the continuous mesh look can hold any value; with integer settings it only ever holds whole numbers, so every F006 result is unchanged.
+        private float scale = 1f;
         private Vector2 position;
-        private int lowerBound = 1;
-        private int fitScale = 1;
+        private float lowerBound = 1f;
+        private float fitScale = 1f;
+        private float upperBound;
         private Rect extent;
         private Rect panExtent;
         private bool belowFloor;
@@ -145,13 +199,13 @@ namespace IdleFactory.Unity.Presentation
         private bool gestureActive;
         private float previewScale;
         private Vector2 gestureStartPosition;
-        private int gestureStartScale;
+        private float gestureStartScale;
         private Vector2 gestureAnchorScreen;
         private Vector2 gestureAnchorWorld;
 
         // Sheet (rule 7).
         private bool sheetOpen;
-        private int sheetPriorScale;
+        private float sheetPriorScale;
         private Vector2 sheetPriorPosition;
         private bool sheetTouchedByPlayer;
         private float sheetRelaxWorld;
@@ -168,14 +222,35 @@ namespace IdleFactory.Unity.Presentation
         public bool HasLayout => hasLayout;
         public ScaleLayout Layout => layout;
 
-        /// <summary>The integer scale at rest (device pixels per art pixel).</summary>
-        public int Scale => scale;
+        /// <summary>The scale at rest (device pixels per art pixel), rounded to a whole number. Under the continuous policy read <see cref="ZoomScale"/>.</summary>
+        public int Scale => (int)Math.Round(scale);
+
+        /// <summary>T659: the zoom at rest as it is (whole numbers under the integer policy, any value in range under the continuous one). The camera writes this.</summary>
+        public float ZoomScale => scale;
+
+        /// <summary>True under the continuous policy (the mesh look).</summary>
+        public bool IsContinuous => Settings.IsContinuous;
+
+        /// <summary>Device pixels per world unit at rest.</summary>
+        public float PixelsPerWorldUnit => K(scale);
+
+        /// <summary>UI points per world unit at rest (the cell size the readable floor and the 44 pt hit area are measured against); 0 before the first fit.</summary>
+        public float PointsPerWorldUnit => hasLayout ? K(scale) / layout.PixelsPerPoint : 0f;
+
+        /// <summary>The smallest zoom now: the integer n_min, or under the continuous policy the zoom at which the whole loop just fits.</summary>
+        public float MinZoom => lowerBound;
+
+        /// <summary>The largest zoom: <see cref="ArtScaleSettings.MaxScale"/>, or under the continuous policy the capped maximum (never below the fit).</summary>
+        public float MaxZoom => Settings.IsContinuous ? upperBound : Settings.MaxScale;
+
+        /// <summary>The fit zoom without rounding.</summary>
+        public float FitZoom => fitScale;
 
         /// <summary>The camera position in world units at rest, on the device pixel grid.</summary>
         public Vector2 Position => position;
 
         /// <summary>n_fit of the last fit: the largest scale in the allowed range at which the factory fits the rectangle.</summary>
-        public int FitScale => fitScale;
+        public int FitScale => (int)Math.Round(fitScale);
 
         /// <summary>The extent the fit scale and the centring use now: <see cref="ScaleLayout.ViewBounds"/> when it fits at the same integer scale, else <see cref="ScaleLayout.Bounds"/>.</summary>
         public Rect Extent => extent;
@@ -215,11 +290,11 @@ namespace IdleFactory.Unity.Presentation
         public bool BelowFloor => belowFloor;
 
         /// <summary>The smallest allowed scale for the current layout (n_min, or the degraded fit).</summary>
-        public int LowerBound => lowerBound;
+        public int LowerBound => (int)Math.Round(lowerBound);
 
-        public int UpperBound => Settings.MaxScale;
-        public int LevelCount => Math.Max(1, UpperBound - lowerBound + 1);
-        public bool IsSingleLevel => LevelCount <= 1;
+        public int UpperBound => Settings.IsContinuous ? (int)Math.Round(upperBound) : Settings.MaxScale;
+        public int LevelCount => Math.Max(1, UpperBound - LowerBound + 1);
+        public bool IsSingleLevel => Settings.IsContinuous ? upperBound - lowerBound <= ContinuousEpsilon : LevelCount <= 1;
         public bool GestureActive => gestureActive;
         public bool SheetOpen => sheetOpen;
 
@@ -233,7 +308,7 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>Rule 1: orthographicSize = pixelHeight / (2 * n * D).</summary>
-        public static float OrthographicSize(int pixelHeight, int scale, int artPixelsPerCell) =>
+        public static float OrthographicSize(int pixelHeight, float scale, int artPixelsPerCell) =>
             pixelHeight / (2f * scale * artPixelsPerCell);
 
         /// <summary>
@@ -241,7 +316,7 @@ namespace IdleFactory.Unity.Presentation
         /// puts the screen centre on a pixel centre, so the grid is offset by half a device pixel; that keeps every art pixel edge
         /// on a device pixel edge (the contract words this as half an art pixel, which is the same for n = 1).
         /// </summary>
-        public static float SnapCoordinate(float value, int pixelExtent, int scale, int artPixelsPerCell)
+        public static float SnapCoordinate(float value, int pixelExtent, float scale, int artPixelsPerCell)
         {
             var k = (double)scale * artPixelsPerCell;
             var half = (pixelExtent & 1) == 1 ? 0.5 : 0.0;
@@ -249,7 +324,7 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>Whether a camera coordinate is on the pixel grid of <see cref="SnapCoordinate"/>.</summary>
-        public static bool IsOnPixelGrid(float value, int pixelExtent, int scale, int artPixelsPerCell)
+        public static bool IsOnPixelGrid(float value, int pixelExtent, float scale, int artPixelsPerCell)
         {
             var k = (double)scale * artPixelsPerCell;
             var half = (pixelExtent & 1) == 1 ? 0.5 : 0.0;
@@ -267,8 +342,27 @@ namespace IdleFactory.Unity.Presentation
             return (int)Math.Floor(Math.Min(byWidth, byHeight) + Epsilon);
         }
 
+        /// <summary>
+        /// T659: the largest zoom, not rounded, at which the extent plus the margin fits the rectangle (device pixels per world unit over D). Never negative; 0 for an empty rectangle.
+        /// </summary>
+        public static float FittingZoom(Rect rect, Rect bounds, int artPixelsPerCell, float margin)
+        {
+            var widthCells = bounds.width + 2f * margin;
+            var heightCells = bounds.height + 2f * margin;
+            if (widthCells <= 0f || heightCells <= 0f)
+            {
+                return 0f;
+            }
+
+            return Math.Max(0f, Math.Min(rect.width / (widthCells * artPixelsPerCell), rect.height / (heightCells * artPixelsPerCell)));
+        }
+
+        /// <summary>T659: the zoom at which one world unit spans the readable floor in points, less the 1 % tolerance of <see cref="MinScale"/> (not rounded up to a whole scale).</summary>
+        public static float ReadableFloorZoom(ArtScaleSettings settings, float pixelsPerPoint) =>
+            settings.ReadableCellPoints * pixelsPerPoint / settings.ArtPixelsPerCell * (1f - MinScaleTolerance);
+
         /// <summary>The share of the rectangle not covered by the factory extent at a scale: the tighter of the two axes (0..1).</summary>
-        public static float MarginFraction(Rect rect, Rect extent, int scale, int artPixelsPerCell)
+        public static float MarginFraction(Rect rect, Rect extent, float scale, int artPixelsPerCell)
         {
             var k = scale * artPixelsPerCell;
             var width = rect.width <= 0f ? 0f : 1f - extent.width * k / rect.width;
@@ -277,7 +371,7 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>The height in UI points of a slot tap target (the 90 x 45 art px hit diamond, T456) at a scale; the hit area must be at least 44 points.</summary>
-        public static float FootprintPoints(int scale, int artPixelsPerCell, float pixelsPerPoint) =>
+        public static float FootprintPoints(float scale, int artPixelsPerCell, float pixelsPerPoint) =>
             FootprintPoints(SlotGridLayout.HitHeightPixels / (float)SlotGridLayout.Density, scale, artPixelsPerCell, pixelsPerPoint);
 
         /// <summary>
@@ -285,10 +379,10 @@ namespace IdleFactory.Unity.Presentation
         /// cell, so a denser pitch is measured, not assumed) times the scale and the profile's pixels per unit, over the pixels per point. The camera stays the
         /// single writer: this reads, it positions nothing. For the F006 pitch it equals the former value bit for bit.
         /// </summary>
-        public static float FootprintPoints(FactoryWorldLayout layout, int scale, int artPixelsPerCell, float pixelsPerPoint) =>
+        public static float FootprintPoints(FactoryWorldLayout layout, float scale, int artPixelsPerCell, float pixelsPerPoint) =>
             FootprintPoints(layout.HitHeightWorld, scale, artPixelsPerCell, pixelsPerPoint);
 
-        private static float FootprintPoints(float hitHeightWorld, int scale, int artPixelsPerCell, float pixelsPerPoint) =>
+        private static float FootprintPoints(float hitHeightWorld, float scale, int artPixelsPerCell, float pixelsPerPoint) =>
             hitHeightWorld * scale * artPixelsPerCell / pixelsPerPoint;
 
         // ---------------------------------------------------------------- layout and fit (rules 2, 3, 5)
@@ -323,8 +417,30 @@ namespace IdleFactory.Unity.Presentation
 
             CancelGesture();
             var previousScale = scale;
-            var wasFitAll = scale <= fitScale;
+            var wasFitAll = scale <= fitScale + (Settings.IsContinuous ? ContinuousEpsilon : 0f);
             ApplyLayout(newLayout);
+            if (Settings.IsContinuous)
+            {
+                // A fit-all view stays the whole-loop fit of the new rectangle; a zoomed view keeps its zoom, clamped into the new range.
+                if (wasFitAll)
+                {
+                    if (Math.Abs(scale - fitScale) > 1e-6f)
+                    {
+                        scale = fitScale;
+                        position = CenteredPosition(scale);
+                    }
+                }
+                else if (scale < lowerBound || scale > upperBound)
+                {
+                    scale = Math.Min(Math.Max(scale, lowerBound), upperBound);
+                    position = CenteredPosition(scale);
+                }
+
+                position = Constrain(position, scale);
+                LogBelowFloorOnce();
+                return Math.Abs(scale - previousScale) > 1e-6f;
+            }
+
             var largest = Math.Max(1, LargestFittingScale(newLayout.UnobstructedRect, extent, Settings.ArtPixelsPerCell, newLayout.Margin));
             var outOfRange = scale < lowerBound || scale > UpperBound;
             if (outOfRange || (wasFitAll && scale > largest))
@@ -342,6 +458,12 @@ namespace IdleFactory.Unity.Presentation
         {
             layout = newLayout;
             hasLayout = true;
+            if (Settings.IsContinuous)
+            {
+                ApplyContinuousLayout(newLayout);
+                return;
+            }
+
             extent = ExtentFor(newLayout, newLayout.UnobstructedRect, Settings.ArtPixelsPerCell, MinScale(Settings, newLayout.PixelsPerPoint));
             panExtent = newLayout.ViewBounds;
             var minimum = MinScale(Settings, newLayout.PixelsPerPoint);
@@ -361,6 +483,27 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
+        /// <summary>
+        /// T659 (R15, brief s5, decision condition 6): under the continuous policy the default view is always the whole loop, the vein, every location and the depot
+        /// (<see cref="ScaleLayout.ViewBounds"/>), at the largest zoom at which it fits the HUD-aware rectangle, never stepped down to a smaller extent. The range is
+        /// [that zoom, the capped maximum]. When the whole loop would need a cell under the readable floor (only 640 x 360 at 200 % text), the loop still wins and
+        /// <see cref="BelowFloor"/> is set and logged, so the hit-area shortfall is reported instead of silently cropping the loop.
+        /// </summary>
+        private void ApplyContinuousLayout(ScaleLayout newLayout)
+        {
+            var settings = Settings.Continuous;
+            extent = newLayout.ViewBounds;
+            panExtent = newLayout.ViewBounds;
+            var raw = FittingZoom(newLayout.UnobstructedRect, extent, Settings.ArtPixelsPerCell, EffectiveMargin);
+            upperBound = settings.MaxZoom;
+            fitScale = Math.Max(Math.Min(raw, upperBound), 1e-3f);
+            lowerBound = fitScale;
+            belowFloor = fitScale < ReadableFloorZoom(Settings, newLayout.PixelsPerPoint) - 1e-4f;
+        }
+
+        /// <summary>The fit margin: the layout margin, or under the continuous policy the smaller of it and the policy margin.</summary>
+        private float EffectiveMargin => Settings.IsContinuous ? Math.Min(layout.Margin, Settings.Continuous.FitMarginWorld) : layout.Margin;
+
         private void LogBelowFloorOnce()
         {
             if (!belowFloor)
@@ -375,17 +518,23 @@ namespace IdleFactory.Unity.Presentation
             }
 
             loggedLayoutKey = layout.Key;
+            if (Settings.IsContinuous)
+            {
+                log?.Invoke($"{BelowFloorCode}: whole-loop zoom={fitScale:0.###} ({K(fitScale) / layout.PixelsPerPoint:0.##} pt per world unit) below the readable floor zoom={ReadableFloorZoom(Settings, layout.PixelsPerPoint):0.###} at {layout.PixelWidth}x{layout.PixelHeight} px, {layout.PixelsPerPoint:0.###} px/pt");
+                return;
+            }
+
             log?.Invoke($"{BelowFloorCode}: n={fitScale} below n_min={MinScale(Settings, layout.PixelsPerPoint)} at {layout.PixelWidth}x{layout.PixelHeight} px, {layout.PixelsPerPoint:0.###} px/pt");
         }
 
         // ---------------------------------------------------------------- geometry helpers
 
-        private float K(int n) => n * (float)Settings.ArtPixelsPerCell;
+        private float K(float n) => n * (float)Settings.ArtPixelsPerCell;
 
         private Vector2 ScreenCentre => new Vector2(layout.PixelWidth * 0.5f, layout.PixelHeight * 0.5f);
 
         /// <summary>The camera position that centres the factory extent in the rectangle at scale n (not yet snapped).</summary>
-        private Vector2 CenteredPosition(int n)
+        private Vector2 CenteredPosition(float n)
         {
             var offset = (layout.UnobstructedRect.center - ScreenCentre) / K(n);
             return extent.center - offset;
@@ -399,7 +548,7 @@ namespace IdleFactory.Unity.Presentation
             ScreenCentre + (world - camera) * (n * Settings.ArtPixelsPerCell);
 
         /// <summary>Rule 6: clamps a camera position so the rectangle never shows more than a half-cell margin beyond the extent, then snaps it.</summary>
-        private Vector2 Constrain(Vector2 camera, int n)
+        private Vector2 Constrain(Vector2 camera, float n)
         {
             var rect = layout.UnobstructedRect;
             var relax = sheetOpen ? sheetRelaxWorld : 0f;
@@ -408,7 +557,7 @@ namespace IdleFactory.Unity.Presentation
             var k = K(n);
             var rectCentreOffset = (rect.center - ScreenCentre) / k;
             var halfSpan = new Vector2(rect.width, rect.height) / (2f * k);
-            var margin = layout.Margin + relax;
+            var margin = EffectiveMargin + relax;
             var centre = camera + rectCentreOffset;
             // An axis on which the rectangle is larger than the pan extent stays centred on the fit extent, as before the view extent existed.
             centre.x = ClampAxis(centre.x, extent.xMin - margin + halfSpan.x, extent.xMax + margin - halfSpan.x, fitCentre.x);
@@ -445,9 +594,9 @@ namespace IdleFactory.Unity.Presentation
 
         // ---------------------------------------------------------------- single-shot zoom (rule 4)
 
-        public ZoomButtonState ZoomInState => IsSingleLevel ? ZoomButtonState.Hidden : scale < UpperBound ? ZoomButtonState.Enabled : ZoomButtonState.DisabledAtLimit;
+        public ZoomButtonState ZoomInState => IsSingleLevel ? ZoomButtonState.Hidden : scale < MaxZoom - Epsilon ? ZoomButtonState.Enabled : ZoomButtonState.DisabledAtLimit;
 
-        public ZoomButtonState ZoomOutState => IsSingleLevel ? ZoomButtonState.Hidden : scale > lowerBound ? ZoomButtonState.Enabled : ZoomButtonState.DisabledAtLimit;
+        public ZoomButtonState ZoomOutState => IsSingleLevel ? ZoomButtonState.Hidden : scale > lowerBound + Epsilon ? ZoomButtonState.Enabled : ZoomButtonState.DisabledAtLimit;
 
         /// <summary>One wheel notch or one button press: steps one level about a screen anchor, with no preview. Returns true when the scale changed.</summary>
         public bool StepZoom(int direction, Vector2 anchorScreen)
@@ -457,7 +606,10 @@ namespace IdleFactory.Unity.Presentation
                 return false;
             }
 
-            var target = Math.Min(Math.Max(scale + Math.Sign(direction), lowerBound), UpperBound);
+            var target = Settings.IsContinuous
+                ? scale * (float)Math.Pow(Settings.Continuous.StepFactor, Math.Sign(direction))
+                : scale + Math.Sign(direction);
+            target = Math.Min(Math.Max(target, lowerBound), MaxZoom);
             return SetScaleAboutAnchor(target, anchorScreen);
         }
 
@@ -469,12 +621,12 @@ namespace IdleFactory.Unity.Presentation
                 return false;
             }
 
-            return SetScaleAboutAnchor(NearestAllowed(continuousScale), anchorScreen);
+            return SetScaleAboutAnchor(AllowedZoom(continuousScale), anchorScreen);
         }
 
-        private bool SetScaleAboutAnchor(int target, Vector2 anchorScreen)
+        private bool SetScaleAboutAnchor(float target, Vector2 anchorScreen)
         {
-            if (target == scale)
+            if (Math.Abs(target - scale) <= 1e-6f)
             {
                 return false;
             }
@@ -495,8 +647,12 @@ namespace IdleFactory.Unity.Presentation
         public int NearestAllowed(float continuousScale)
         {
             var rounded = (int)Math.Floor(continuousScale + 0.5f);
-            return Math.Min(Math.Max(rounded, lowerBound), UpperBound);
+            return Math.Min(Math.Max(rounded, LowerBound), UpperBound);
         }
+
+        /// <summary>The zoom a gesture settles on: the nearest whole scale under the integer policy, the value itself clamped into [fit, maximum] under the continuous one.</summary>
+        private float AllowedZoom(float continuousScale) =>
+            Settings.IsContinuous ? Math.Min(Math.Max(continuousScale, lowerBound), upperBound) : NearestAllowed(continuousScale);
 
         // ---------------------------------------------------------------- pinch (rules 4 and 5)
 
@@ -517,7 +673,7 @@ namespace IdleFactory.Unity.Presentation
                 gestureAnchorWorld = ScreenToWorld(anchorScreen, position, scale);
             }
 
-            previewScale = Math.Min(Math.Max(continuousScale, lowerBound), UpperBound);
+            previewScale = Math.Min(Math.Max(continuousScale, lowerBound), MaxZoom);
         }
 
         /// <summary>The continuous preview scale while a pinch runs; otherwise the rest scale.</summary>
@@ -536,9 +692,9 @@ namespace IdleFactory.Unity.Presentation
             }
 
             gestureActive = false;
-            var target = NearestAllowed(previewScale);
+            var target = AllowedZoom(previewScale);
             var camera = gestureAnchorWorld - (gestureAnchorScreen - ScreenCentre) / K(target);
-            var changed = target != gestureStartScale;
+            var changed = Math.Abs(target - gestureStartScale) > 1e-6f;
             scale = target;
             position = Constrain(camera, scale);
             if (sheetOpen)
@@ -593,7 +749,7 @@ namespace IdleFactory.Unity.Presentation
 
             sheetOpen = true;
             layout = layout.WithRect(bandRect);
-            sheetRelaxWorld = Math.Max(0f, fullHeight - bandRect.height) / K(Math.Max(1, lowerBound)) + SheetRelaxSlackWorld;
+            sheetRelaxWorld = Math.Max(0f, fullHeight - bandRect.height) / K(Settings.IsContinuous ? lowerBound : Math.Max(1f, lowerBound)) + SheetRelaxSlackWorld;
 
             // Step 1: pan into the band at the current scale.
             if (FitsBand(slotWorldRect, scale, bandRect))
@@ -605,6 +761,24 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 return panned ? SheetOutcome.Panned : SheetOutcome.Unchanged;
+            }
+
+            // Step 2 (continuous policy): the largest zoom at or above the whole-loop fit at which the machine fits the band, so it stays fully visible (FR-025).
+            if (Settings.IsContinuous)
+            {
+                var zoomFits = Math.Min(
+                    bandRect.width / (Math.Max(slotWorldRect.width, 1e-4f) * Settings.ArtPixelsPerCell),
+                    bandRect.height / (Math.Max(slotWorldRect.height, 1e-4f) * Settings.ArtPixelsPerCell));
+                if (zoomFits >= lowerBound - 1e-4f)
+                {
+                    scale = Math.Max(lowerBound, Math.Min(scale, zoomFits));
+                    PanSlotIntoBand(slotWorldRect, bandRect, true);
+                    return SheetOutcome.SteppedDown;
+                }
+
+                scale = lowerBound;
+                AlignTop(slotWorldRect, bandRect);
+                return SheetOutcome.TopAligned;
             }
 
             // Step 2: the largest n at or above n_min at which the slot fits the band.
@@ -635,6 +809,30 @@ namespace IdleFactory.Unity.Presentation
 
             sheetOpen = false;
             layout = layout.WithRect(fullRect);
+            if (Settings.IsContinuous)
+            {
+                // The range follows the full rectangle again; the prior view returns unless the player moved, always inside [fit, maximum].
+                ApplyContinuousLayout(layout);
+                var wasFitAll = sheetPriorScale <= fitScale + ContinuousEpsilon;
+                if (!sheetTouchedByPlayer && !wasFitAll)
+                {
+                    scale = Math.Min(Math.Max(sheetPriorScale, lowerBound), upperBound);
+                    position = Constrain(sheetPriorPosition, scale);
+                }
+                else if (!sheetTouchedByPlayer || scale <= fitScale + ContinuousEpsilon || scale < lowerBound)
+                {
+                    scale = fitScale;
+                    position = Constrain(CenteredPosition(scale), scale);
+                }
+                else
+                {
+                    scale = Math.Min(scale, upperBound);
+                    position = Constrain(position, scale);
+                }
+
+                return;
+            }
+
             extent = ExtentFor(layout, fullRect, Settings.ArtPixelsPerCell, MinScale(Settings, layout.PixelsPerPoint));
             panExtent = layout.ViewBounds;
             if (!sheetTouchedByPlayer)
@@ -668,7 +866,7 @@ namespace IdleFactory.Unity.Presentation
             position = Constrain(position, scale);
         }
 
-        private bool FitsBand(Rect slotWorld, int n, Rect band)
+        private bool FitsBand(Rect slotWorld, float n, Rect band)
         {
             var k = K(n);
             return slotWorld.width * k <= band.width + Epsilon && slotWorld.height * k <= band.height + Epsilon;
@@ -683,14 +881,14 @@ namespace IdleFactory.Unity.Presentation
         private void KeepCurrentViewLegal() => sheetRelaxWorld += OverrunWorld(position, scale);
 
         // How far (world units) a camera position lies outside the pan limits of <see cref="Constrain"/>, 0 when it is inside them. The same limits, without the snap.
-        private float OverrunWorld(Vector2 camera, int n)
+        private float OverrunWorld(Vector2 camera, float n)
         {
             var rect = layout.UnobstructedRect;
             var relax = sheetOpen ? sheetRelaxWorld : 0f;
             var k = K(n);
             var rectCentreOffset = (rect.center - ScreenCentre) / k;
             var halfSpan = new Vector2(rect.width, rect.height) / (2f * k);
-            var margin = layout.Margin + relax;
+            var margin = EffectiveMargin + relax;
             var centre = camera + rectCentreOffset;
             var overrun = 0f;
             var lowX = panExtent.xMin - margin + halfSpan.x;

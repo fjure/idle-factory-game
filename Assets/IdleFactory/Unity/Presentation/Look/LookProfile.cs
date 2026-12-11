@@ -10,7 +10,7 @@ namespace IdleFactory.Unity.Presentation.Look
         Bilinear = 1,
     }
 
-    /// <summary>The camera model of a profile. In M2 every profile uses <see cref="IntegerScale"/>; <see cref="Continuous"/> may come at M4 (R15).</summary>
+    /// <summary>The camera model of a profile. Every profile uses <see cref="IntegerScale"/> except the mesh look at M4, which uses <see cref="Continuous"/> (T659, R15).</summary>
     public enum LookCameraPolicy
     {
         IntegerScale = 0,
@@ -84,6 +84,8 @@ namespace IdleFactory.Unity.Presentation.Look
         [Min(1)] [SerializeField] private int pixelsPerUnit = 24;
         [SerializeField] private LookFiltering filtering;
         [SerializeField] private LookCameraPolicy cameraPolicy;
+        [Tooltip("T659 (R1): the continuous zoom range and margin, read only when cameraPolicy is Continuous. An asset serialized before this field existed reads the defaults.")]
+        [SerializeField] private LookContinuousZoom continuousZoom = new LookContinuousZoom();
         [Tooltip("The lattice pitch in world units, an optional arrangement key and the hit floor (T610, data-model layoutPitch). F006: the F006 lattice. A prototype may set a denser pitch.")]
         [SerializeField] private LayoutPitchSettings layoutPitch = LayoutPitchSettings.F006();
         [SerializeField] private string environmentFamily = "f006-deck";
@@ -250,6 +252,9 @@ namespace IdleFactory.Unity.Presentation.Look
         public LookFiltering Filtering => filtering;
 
         public LookCameraPolicy CameraPolicy => cameraPolicy;
+
+        /// <summary>The continuous zoom data (T659); meaningful when <see cref="CameraPolicy"/> is <see cref="LookCameraPolicy.Continuous"/>.</summary>
+        public LookContinuousZoom ContinuousZoom => continuousZoom ?? (continuousZoom = new LookContinuousZoom());
 
         /// <summary>The lattice pitch of this profile (an unset or missing field reads as the F006 lattice). The layout that the world builds for this profile reads it.</summary>
         public LayoutPitch LayoutPitch => layoutPitch != null ? layoutPitch.ToPitch() : global::IdleFactory.Unity.Presentation.LayoutPitch.F006;
@@ -433,7 +438,17 @@ namespace IdleFactory.Unity.Presentation.Look
 
             if (cameraPolicy == LookCameraPolicy.Continuous)
             {
-                return "the Continuous camera policy is not allowed before M4";
+                // T659 (M4, R15): only the mesh look may zoom continuously; every sprite look keeps the integer camera.
+                if (!DrawsMeshes)
+                {
+                    return "the Continuous camera policy is allowed only for a profile that draws meshes";
+                }
+
+                var zoomProblem = ContinuousZoom.FirstProblem();
+                if (zoomProblem != null)
+                {
+                    return zoomProblem;
+                }
             }
 
             if (worldRenderer == LookWorldRenderer.Universal && !isPrototype)

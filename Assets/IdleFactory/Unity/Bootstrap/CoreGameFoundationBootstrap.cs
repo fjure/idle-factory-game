@@ -1174,10 +1174,16 @@ namespace IdleFactory.Unity.Bootstrap
         {
             // T609: the camera reads the active profile's pixels per unit; for F006 the zoom settings are returned unchanged.
             var zoom = lookResolver != null && lookResolver.IsValid ? lookResolver.ZoomFor(zoomSettings) : zoomSettings;
-            if (framing == null || framing.Zoom.artPixelsPerCell != zoom.artPixelsPerCell)
+            if (framing == null || framing.Zoom.artPixelsPerCell != zoom.artPixelsPerCell || !framing.ScaleSettings.SameInputs(zoom.ToScaleSettings()))
             {
                 framing = new RunCameraFraming(zoom);
             }
+
+            // T659 (FR-025): a mesh look keeps the whole machine above an open card, so the machine frame reaches up to the top of its tallest mesh (as projected on the dimetric ground).
+            var meshDepth = lookResolver != null && lookResolver.IsValid && lookResolver.Active != null ? lookResolver.Active.MeshDepth : null;
+            framing.MachineOverhangWorld = meshDepth != null
+                ? Mathf.Max(0f, meshDepth.MaxMeshHeight * Mathf.Cos(meshDepth.ElevationDegrees * Mathf.Deg2Rad) - SlotGridLayout.ContentAbovePivotPixels / (float)SlotGridLayout.Density)
+                : 0f;
             // T610 (ARCH-4): the active profile's lattice pitch feeds the one layout builder before anyone asks for the layout. The pitch is part of the layout identity,
             // so a profile switch with another pitch gives another LayoutId below and the camera refits. F006 keeps the F006 pitch: the layout is unchanged.
             LatticeLayoutBuilder.UsePitch(lookResolver != null && lookResolver.IsValid ? lookResolver.LayoutPitch : (LayoutPitch?)null);
@@ -1190,8 +1196,8 @@ namespace IdleFactory.Unity.Bootstrap
 
             var settings = framing.ScaleSettings;
             var model = cameraController.Model;
-            if (model == null || model.Settings.ArtPixelsPerCell != settings.ArtPixelsPerCell ||
-                model.Settings.ReadableCellPoints != settings.ReadableCellPoints || model.Settings.MaxScale != settings.MaxScale)
+            // T659: the camera model is rebuilt when any camera input changes, the continuous-zoom policy of the mesh look included.
+            if (model == null || !model.Settings.SameInputs(settings))
             {
                 cameraController.Configure(factoryCamera, settings);
                 Viewport.ResetObserved();
