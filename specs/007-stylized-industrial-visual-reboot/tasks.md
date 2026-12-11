@@ -31,7 +31,7 @@ description: "Dependency-ordered work for the Visual Direction Reboot, milestone
 **Implementation lane**: MAQA, as in F004 and F006.
 
 - Each task is one MAQA Issue unless it is marked *Parent* or *Owner*.
-- Issues are created only by an owner-approved `$speckit-maqa-sync` run.
+- Issues are created only with the owner's approval: up to T652 by `$speckit-maqa-sync` (one per task), from T653 by hand from the ledger, one per story Issue (process slimming 2026-12-11).
 - Every accepted dependency is merged to `origin/main` before its dependents start.
 - After QA PASS the parent merges only through `scripts/maqa-merge.ps1 -Issue <n>`.
 - Every batch ends with `scripts/test-unity.ps1 -StandaloneWindowsPlayer` (needs `unity,emulator`), the `after_implement` hooks, the hook gate and the stale-worktree report.
