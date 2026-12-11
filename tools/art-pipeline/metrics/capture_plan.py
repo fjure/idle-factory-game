@@ -78,6 +78,31 @@ def build_matrix_plan(fixtures: dict, commit: str, looks: tuple[str, ...] = MATR
     return {"schema": 1, "jobs": jobs}
 
 
+EXTRA_CELLS = (("F006", "same"), ("C", "proposed"))
+EXTRA_CLASSES = ("emuP", "phoneP-card")
+
+
+def build_extra_plan(fixtures: dict, commit: str, repeat: str | None = None) -> dict:
+    """T661 supplement: the empty-factory and the waiting/inactive-machine states for F006 (same geometry) and C (proposed), on emuP and phoneP-card at 100 % text."""
+    states = [s for s in ("empty", "waiting") if s in fixtures["states"]]
+    base = build_plan(fixtures)
+    template = {(j["cls"], j["textScale"]): j for j in base["jobs"] if j["state"] == "dense"}
+    wanted = {r for r in (repeat or "").split(",") if r}
+    jobs = []
+    for state in states:
+        fx = fixtures["states"][state]
+        for look, geometry in EXTRA_CELLS:
+            for cls in EXTRA_CLASSES:
+                job = {**template[(cls, 100)]}
+                job.update(look=look, geometry=geometry, commit=commit, stem=f"{look}-{geometry}-{cls}-t100-{state}", state=state, seed=fx["seed"], stage=fx["stage"],
+                           cardSlot=fx["cardSlot"], slots=fx["slots"], notes=f"fixtures.json seed {fx['seed']}; {fx['occupied']} occupied, stage {fx['stage']}; T661 supplement state {state}")
+                job["profile"] = f"{look} look, {geometry} geometry; " + template[(cls, 100)]["profile"]
+                jobs.append(job)
+                if job["stem"] in wanted:
+                    jobs.append({**job, "stem": job["stem"] + "-repeat"})
+    return {"schema": 1, "jobs": jobs}
+
+
 MOTION_FPS = 30
 MOTION_FRAMES = 300  # 10 s at 30 fps
 STRIP_FRAMES = 60  # 2 s at 30 fps: the APNG strip of the animated process
@@ -149,6 +174,7 @@ def main(argv: list[str]) -> int:
     p.add_argument("--repeat")
     p.add_argument("--matrix", action="store_true", help="the T615 comparison matrix (all looks and geometries) instead of the F006 baseline")
     p.add_argument("--commit", help="with --matrix: the commit under capture (a 40-character sha)")
+    p.add_argument("--extra-states", action="store_true", help="the T661 supplement: empty-factory and waiting/inactive states (fixtures.json needs them); needs --commit")
     p.add_argument("--motion", action="store_true", help="the T629 motion plan (D7 clips, APNG strips, SC-010 reduced-motion captures); needs --commit")
     p.add_argument("--looks", default=",".join(MATRIX_LOOKS), help="with --matrix: the looks to plan")
     args = p.parse_args(argv)
@@ -157,6 +183,10 @@ def main(argv: list[str]) -> int:
         if not args.commit or len(args.commit) != 40:
             raise SystemExit("--motion needs --commit <40-character sha>")
         plan = build_motion_plan(fixtures, args.commit)
+    elif args.extra_states:
+        if not args.commit or len(args.commit) != 40:
+            raise SystemExit("--extra-states needs --commit <40-character sha>")
+        plan = build_extra_plan(fixtures, args.commit, args.repeat)
     elif args.matrix:
         if not args.commit or len(args.commit) != 40:
             raise SystemExit("--matrix needs --commit <40-character sha>")
