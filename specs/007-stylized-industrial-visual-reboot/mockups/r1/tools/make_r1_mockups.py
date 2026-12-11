@@ -131,6 +131,10 @@ VARIANTS = {
         sky=[hexrgb("#262640"), hexrgb("#4e3f60"), hexrgb("#9a6a6a"), hexrgb("#d49a72")],
         glow=0.5, key=(1.04, 1.0, 0.95)),
 }
+# T654 owner pick (2026-12-11): "V2 aber die Lichter von v1" -> V2 colours (machines,
+# floor, pads, ground) with V1's light (key light, lamp glow, dusk sky).
+VARIANTS["R1"] = dict(VARIANTS["V2"], name="owner pick: V2 colours, V1 light",
+                      sky=VARIANTS["V1"]["sky"], glow=VARIANTS["V1"]["glow"], key=VARIANTS["V1"]["key"])
 
 TYPE_RAMPS = {
     "miner": ramp(["copper_0", "copper_m0", "copper_1", "copper_m1", "copper_2", "copper_3"]),
@@ -441,12 +445,13 @@ def main():
         site = draw_build_here(site)
         p = frame_portrait(site, hud_p)
         l = frame_640(site, hud_l)
-        p.save(f"{OUT}/R1-{key}-phoneP.png", optimize=True)
-        l.save(f"{OUT}/R1-{key}-640x360.png", optimize=True)
+        stem = "R1-chosen" if key == "R1" else f"R1-{key}"
+        p.save(f"{OUT}/{stem}-phoneP.png", optimize=True)
+        l.save(f"{OUT}/{stem}-640x360.png", optimize=True)
         frames.append((p, l))
         names.append(f"{key}: {v['name']}")
         print("wrote", key)
-    overview(frames, names).save(f"{OUT}/R1-overview.png", optimize=True)
+    overview(frames[:3], names[:3]).save(f"{OUT}/R1-overview.png", optimize=True)
     print("wrote overview")
 
 

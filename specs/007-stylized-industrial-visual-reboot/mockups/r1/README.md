@@ -37,7 +37,9 @@ Which of the three looks do you like best: V1, V2 or V3? Or what should change, 
 
 ## Owner choice
 
-*(T654: the parent records the owner's words in `reviews/owner-checkpoints.md` and marks the chosen variant here.)*
+**Approved 2026-12-11 (T654):** "V2 aber die Lichter von v1" [V2, but with V1's lights]. That means V2's colours for the machines, floor, pads and ground, and V1's light: key light, lamp glow and dusk sky.
+
+The approved frames are `R1-chosen-phoneP.png` and `R1-chosen-640x360.png`. They come from the same script, as variant `R1`. The full record is in `reviews/owner-checkpoints.md`, section "R1 mockup pick (T654)", and `spec.md` references the frames under Clarifications, session 2026-12-11.
 
 ## Provenance
 

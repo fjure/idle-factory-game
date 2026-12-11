@@ -130,6 +130,10 @@ Problems found:
 - Q: How should the build-out stages match the speed milestones, now that the milestones compound (level 10 ×2, 25 ×4, 50 ×12, 100 ×60 cumulative speed; `MachineDef` multiplies every reached milestone)? → A: **Four looks, one per reachable speed milestone (option 1).** Stage 0 is the base look; stages 1, 2 and 3 start at levels 10, 25 and 50. Stage 3 is designed as the **fully built** machine (complete housings, paint, lamps, plaque). Level 100 gets no look of its own in F007, because no machine reaches it before a prestige with the current balance (the single level-100 step of the Miner costs more than the highest prestige threshold). The earlier T646 proposal (second threshold 25 → 50) is withdrawn; its rationale had overlooked that the milestones compound.
 - Q: What happens when a later feature raises what players can reach, for example by making level 100 reachable? → A: **Every reachable speed milestone gets a visual build-out stage (standing owner rule).** Machines visibly change when a newly reachable level arrives, as buildings do in games that unlock higher levels with each update. The feature that makes a new milestone reachable MUST add the matching build-out stage for every machine type in the same feature, with its art, the extra threshold and tests. A stage look that only shows a level the machine already has is presentation, not a new reward system (FR-027a).
 
+### Session 2026-12-11 (R1 mockup pick, T654)
+
+- Q: Which of the three R1 mockups (V1 closest to A, V2 saturated, V3 calm) should R1 be built towards? → A: "V2 aber die Lichter von v1" ("V2, but with V1's lights"). **The approved R1 mockup is `mockups/r1/R1-chosen-phoneP.png` and `mockups/r1/R1-chosen-640x360.png`.** It takes V2's colours for the machines, floor, pads and ground, and V1's light: key light, lamp glow and the dusk sky. T655 to T661 build R1 towards it, and the UI/UX and Art reviews measure against it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "user" of the decision stories (US1–US3, US7) is the owner, who decides the product's look. The "user" of the production stories (US4–US6, US8) is the player.
