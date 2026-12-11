@@ -56,6 +56,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [UnityTest]
+        [TestCaseSource(nameof(Cases))]
         public IEnumerator TheRealCameraKeepsTheWholeLoopAndTheLocationHitHeightMatchesTheModel(string name, int w, int h, float dpi, int text, bool card, bool knownConflict)
         {
             var catalog = RunPlayerFixtures.IronCatalog();
