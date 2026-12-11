@@ -44,7 +44,8 @@ namespace IdleFactory.Unity.Presentation
         private int shownMarks;
 
         /// <summary>The sorting order of the trunks on the deck layer: above the floor and the site patch, below the links layer, the depot, the plates and the machines.</summary>
-        public const int TrunkOrder = 6;
+        /// <summary>First sort order of the trunk band on <c>WorldDeck</c>. Every trunk segment takes its own order (<c>TrunkOrder + location * 3 + segment</c>) so overlapping segments never tie, which made the draw order unstable. The band lies above every deck piece (the highest, the lamps, is 34) and the layer lies below the links layer, the plates and the machines.</summary>
+        public const int TrunkOrder = 100;
 
         /// <summary>The trunk plan of the active layout, or null while the look draws no trunks (every look but C) or no layout arrived.</summary>
         public SiteTrunkPlan TrunkPlan => trunkPlan;
@@ -394,7 +395,7 @@ namespace IdleFactory.Unity.Presentation
                     renderer.sharedMaterial = material;
                     renderer.sprite = trunkEntry.Sprite;
                     renderer.sortingLayerID = trunkLayer;
-                    renderer.sortingOrder = TrunkOrder;
+                    renderer.sortingOrder = TrunkOrder + i * 3 + segment;
                     renderer.transform.localPosition = new Vector3(0.5f * (a.x + b.x), 0.5f * (a.y + b.y), 0f);
                     renderer.transform.localRotation = trunk.IsHorizontal(segment) ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
                     renderer.transform.localScale = new Vector3(length / SiteOverlayArt.Trunk.Width, SiteTrunkPlan.LineScale, 1f);

@@ -102,7 +102,7 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The range over which the top (and bottom) entries spread, measured from the depot anchor away from the lattice. It starts right of <see cref="SideEndU"/> so no port run meets a side lane, and ends clear of the side kerb.</summary>
         public const float PortMinU = -0.7f;
 
-        public const float PortMaxU = 0.9f;
+        public const float PortMaxU = 0.85f;
 
         /// <summary>How far above the depot anchor a trunk ends: inside the depot, under the depot mesh.</summary>
         public const float DockInside = 0.5f;

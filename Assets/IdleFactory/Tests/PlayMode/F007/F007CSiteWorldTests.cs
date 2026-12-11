@@ -367,10 +367,16 @@ namespace IdleFactory.Tests.PlayMode.F007
                     Assert.That(renderer.GetComponent<Collider2D>(), Is.Null, "a trunk never takes a tap");
                     Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.LessThan(links), "under the plates, the machines and the depot");
                     Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.EqualTo(deckLayer));
-                    Assert.That(renderer.sortingOrder, Is.EqualTo(SiteEnvironmentView.TrunkOrder));
+                    Assert.That(renderer.sortingOrder, Is.InRange(SiteEnvironmentView.TrunkOrder, SiteEnvironmentView.TrunkOrder + 12 * 3 - 1), "inside the trunk band");
                     Assert.That(renderer.transform.localScale.y, Is.EqualTo(SiteTrunkPlan.LineScale), "the line is drawn at the thickness of the plan");
                 }
             }
+
+            // every trunk segment has its own (layer, order) pair, so overlapping segments never tie in the draw order
+            var pairs = Enumerable.Range(0, 12).SelectMany(l => Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(l, s))).Where(r => r != null && r.enabled)
+                .Select(r => (r.sortingLayerID, r.sortingOrder)).ToList();
+            Assert.That(pairs.Count, Is.GreaterThan(7), "the shown trunks have segments");
+            Assert.That(pairs.Distinct().Count(), Is.EqualTo(pairs.Count), "no two trunk renderers share a sorting layer and order");
 
             // a machine built later gets its trunk; the layout of the plan does not move
             var before = site.TrunkPlan;
