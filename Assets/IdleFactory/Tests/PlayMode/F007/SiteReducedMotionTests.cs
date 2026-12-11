@@ -477,8 +477,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var running = grid.RendererOf(0, SlotGridView.SlotRendererRole.Badge);
                 var stopped = grid.RendererOf(4, SlotGridView.SlotRendererRole.Badge);
-                Assert.That(running.enabled && stopped.enabled, Is.True, when + ": the state badges of a running and of a stopped machine are drawn");
-                Assert.That(running.sprite, Is.Not.SameAs(stopped.sprite), when + ": a running and a stopped machine keep different state badges");
+                // F006 rule (SlotRenderers: the running cue row is intentionally empty): a running machine shows no problem badge, a stopped one shows its badge.
+                Assert.That(running.enabled, Is.False, when + ": a running machine shows no problem badge");
+                Assert.That(stopped.enabled && stopped.sprite != null, Is.True, when + ": the stopped machine keeps its state badge drawn");
             }
         }
 
@@ -640,7 +641,8 @@ namespace IdleFactory.Tests.PlayMode.F007
                 }
             }
 
-            Assert.That(worldSignatures.Count, Is.GreaterThan(10), "[" + profileId + "] the structural signature sees the motion of 10 s with motion allowed");
+            // F007-C moves continuously (a new pose nearly every 125 ms step); the F006 sprites change only at the frame cadence of their loop, so it needs just more than one distinct state.
+            Assert.That(worldSignatures.Count, Is.GreaterThan(meshWorld ? 10 : 1), "[" + profileId + "] the structural signature sees the motion of 10 s with motion allowed");
             Assert.That(movedPixels, Is.GreaterThan(0), "[" + profileId + "] the pixel comparison sees the motion of 10 s with motion allowed");
             for (var i = 0; i < states.Length; i++)
             {
