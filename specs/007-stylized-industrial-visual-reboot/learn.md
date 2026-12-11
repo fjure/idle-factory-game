@@ -1,9 +1,9 @@
 # What I Learned: Stylized Industrial 2.5D Visual Reboot (F007)
 
 **Feature**: Replace the pixel-art presentation with a stylized industrial 2.5D look; no gameplay, economy, content or save changes
-**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-11 for batches B2 to B9
-**Scope**: Batches B0 to B9 (B9: T629 to T634, T650 to T652; B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
-**Implementation status**: 46/53 tasks checked in tasks.md after mirroring (B9 merged: T629 to T634, T650 to T652; earlier batches as listed in their sections)
+**Generated**: 2026-11-27 (batch B0), merged 2026-11-28 with batch B1, updated 2026-12-11 for batches B2 to B10
+**Scope**: Batches B0 to B10 (B10: T635, T636; B9: T629 to T634, T650 to T652; B8: T619, T623, T628; B7: T618, T622, T627 plus the earlier T648, T649; B6: T617, T621, T625, T626, T639, T643, T647; B5: T605, T606, T607, T608, T616, T620, T624, docs only; B4: T601, T604, T614; B3: T646; B2: T645; B0: T600, T602, T603, T638; B1: T609, T610, T611, T612, T613, T615)
+**Implementation status**: 48/53 tasks checked in tasks.md after mirroring (B10: T635 merged, T636 recorded; B9 merged: T629 to T634, T650 to T652; earlier batches as listed in their sections)
 
 ---
 
@@ -344,6 +344,16 @@
 **Where we used it**: T650 #885, T651 #887, T629 #825, T633 #829, T630 #826, T631 #827, T634 #830, T652 #893 (`-LookProfile` runner switch, `LookProfileUnderTest` fixture, a `[SetUpFixture]` because an assembly-level `ITestAction` did not run), T632 #828; `reviews/performance-m2.md`, `trials-f007.md`, `rubric/result.md`. Wiki: `f007-batch-9-m2-evidence.md`, `f007-batch-9-m2-reviews-and-owner.md`, `f007-batch-9-m2-performance.md`.
 
 **Why it matters**: The owner's hands-on (T644) leans to A, rejects B as hyper-realistic, finds C almost better but short of colour, and suggests an A and C mix; its three cross-look problems (badges too large, machine card moving when "storage is full" toggles, missing item icons and cosy feel) are shared-shell findings, not discriminators. SC-009 was skipped by the owner. Open for T635: A world art 15.1 MB against the 8 MB budget, the 10-minute sustained Pixel repeat, the release-config check for B, and the reduced-motion proof under A and B.
+
+---
+
+### Process lessons from B10
+
+**What it is**: The M3 gate: an Art Director brief turns the M2 measurements into one recommendation, and the owner decides on the owner's own terms. (1) The brief recommends a revise option (R1, C shapes and light with A colours) instead of choosing among three imperfect looks, because the owner's own hands-on had already pointed at a mix; measured facts and labelled assumptions are kept apart ([F] and [A] marks), and the new option is explicitly "unbuilt and unmeasured" so it cannot pass as evidence. (2) Cross-look problems the owner found (oversized badges, a jumping machine card, a dry feel) became binding conditions for every option rather than discriminators, so they survive whichever look wins. (3) Questions to the owner were asked in plain language with a recommended option; expert numbers (pitch 70x54, machine-area factor 2.0, framing rule) were decided as agent defaults and stay open to veto. (4) The owner named another game as a quality reference; the parent recorded it as a reference for qualities, not a template, and scheduled a clarifying question in the mockup round, so no rule names or imitates another game. (5) The decision file quotes the owner verbatim and is committed before any production Issue exists (SC-013), which keeps the audit trail clean. (6) The QA nits (FR-022 read through SC-004 scope, D2 applying to A and C, indicator ratio 0.45 against about 0.5, effort as an assumption) are wording and bounds issues, not gate failures; carry them into Art Bible v2 rather than reopening the brief.
+
+**Where we used it**: T635 #831 (PR #898, ac8370ed), T636 (3ed4bd7e); `reviews/direction-brief.md`, `reviews/direction-decision.md`. Wiki: `f007-batch-10-m3-direction-decision.md`.
+
+**Why it matters**: The owner chose R1 with the whole loop always in view and deferred item icons and cosy details to the next feature. The next work is T637 (cleanup plan and task regeneration for M4 to M6), then a recolour mockup round with the owner, Art Bible v2 and World Bible v0.4, budget set v2 after a 10-minute Pixel soak, and a re-score of SC-002, SC-005 and SC-008 on R1. R1 itself has no capture, score or phone measurement yet.
 
 ---
 

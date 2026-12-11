@@ -1,8 +1,8 @@
-# Wiki Lint Report - 2026-12-11 (full pass, after F007 batch 9 ingest)
+# Wiki Lint Report - 2026-12-11 (full pass, after F007 batch 10 ingest)
 
-Scope: full pass after the F007 batch 9 M2 ingest (S073, commit e0d173ca). Corpus: 155 pages, 73 sources (S001-S073). Config: `stale_after_days` 90, `auto_fix` index-and-links.
+Scope: full pass after the F007 batch 10 M3 ingest (S074, commit of the batch 10 ingest; new page `f007-batch-10-m3-direction-decision.md`). Corpus: 156 pages, 74 sources (S001-S074). Config: `stale_after_days` 90, `auto_fix` index-and-links.
 
-Mechanical checks: index-drift 0 (155 pages, each listed once in INDEX.md, no dead index lines); links 0 real dead links (one scanner hit, `android-emulator-profiling.md`, is a false positive: `BLAST` sits inside a code span, not a link); unknown source IDs 0; orphans 0; frontmatter complete (title, type, sources, updated on every page); unresolved `> ⚠ conflict:` markers 0; pages without any source ID 0; pages older than 90 days 0. Mechanical fixes applied: 0 (INDEX.md already matched pages/ and no link was dead, so no regeneration was needed).
+Mechanical checks: index-drift 0 (156 pages, each listed once in INDEX.md, no dead index lines); links 0 real dead links (one scanner hit, `android-emulator-profiling.md`, is a false positive: `BLAST` sits inside a code span, not a link); unknown source IDs 0; orphans 0; frontmatter complete (title, type, sources, updated on every page); unresolved `> ⚠ conflict:` markers 0; pages without any source ID 0; pages older than 90 days 0. Mechanical fixes applied: 0 (INDEX.md already matched pages/ and no link was dead, so no regeneration was needed).
 
 Semantic checks: contradictions were bounded to conflict markers only; no shared-source or shared-link pair comparison was run in this pass. Stale is judged from frontmatter `sources` against the registry's last-ingested date. Claim-level citation coverage was not sampled.
 
@@ -25,4 +25,4 @@ Semantic checks: contradictions were bounded to conflict markers only; no shared
 
 Counts by check (this pass): index-drift 0, links 0 (1 false-positive scanner hit, see scope), orphans 0, contradictions 0 (conflict markers), stale 14 (from frontmatter sources only), citations 0 (every page carries at least one source ID; claim-level citation not sampled). Mechanical fixes applied 0; suggested 0.
 
-Not lint checks, noted only: the S073 pages carry `updated: 2026-12-11`, matching the ingest. The 2026-12-03 report's stale rows for `f007-directions-and-measurement-plan.md` and the S064 pages not listed above no longer surface from frontmatter; those pages may still need the S064 re-read if their body cites S064 without frontmatter.
+Not lint checks, noted only: the S073 and S074 pages carry `updated: 2026-12-11`, matching the ingest. The 2026-12-03 report's stale rows for `f007-directions-and-measurement-plan.md` and the S064 pages not listed above no longer surface from frontmatter; those pages may still need the S064 re-read if their body cites S064 without frontmatter.

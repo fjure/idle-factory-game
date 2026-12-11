@@ -84,6 +84,7 @@ page files, not here.
 - [F007 batch 9 M2 evidence](pages/f007-batch-9-m2-evidence.md) — T650/T651 C lighting and key check, T652 parity and -LookProfile, T629 matrix, T630 trials, T631 rubric (no look passes SC-002), SC-009 skipped.
 - [F007 batch 9 reviews and owner hands-on](pages/f007-batch-9-m2-reviews-and-owner.md) — Play-Tester, UI/UX, PO findings, ReducedMotionWorldTests under A/B, T644 owner lean to A, cross-look problems.
 - [F007 batch 9 M2 performance](pages/f007-batch-9-m2-performance.md) — T632 Pixel 60 Hz all looks, GPU deltas, A 15.1 MB art, 5 KB/frame allocation, emulator 45-50 FPS, open phone gaps.
+- [F007 batch 10 M3 direction decision](pages/f007-batch-10-m3-direction-decision.md) — T635 brief recommends R1 (C shapes and light, A colours), B rejected, A not as is; T636 owner chose R1, whole loop in view, item icons deferred, Idle Obelisk Miner as quality reference, binding conditions, pitch 70x54, factor 2.0.
 - [F007 B1 art pipeline v2 and release check](pages/f007-batch-1-art-pipeline-v2-and-release-check.md) — T613 mesh-export and per-family atlas, T615 capture matrix, release isolation, per-API variant baselines.
 - [F007 B1 gates and owner decisions](pages/f007-batch-1-gates-and-owner-decisions.md) — Merged Issues, owner decisions, review carry-overs, pitfalls pointer.
 - [Feature 006 plan overview (planned)](pages/f006-plan-overview.md) — Phases P0-P4, owner decisions OD-1..OD-16, binding versus guidance criteria, World Bible gate.
