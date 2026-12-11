@@ -62,17 +62,8 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The build-here renderer of a location, or null before it was first needed.</summary>
         public SpriteRenderer BuildHereRendererOf(int location) => location >= 0 && location < markRenderers.Count ? markRenderers[location] : null;
 
-        /// <summary>The three segment renderers of the trunk of a location (stub, lane, port), or an empty list before they were first needed.</summary>
-        public IReadOnlyList<SpriteRenderer> TrunkSegmentsOf(int location)
-        {
-            var segments = new List<SpriteRenderer>(3);
-            for (var s = 0; s < 3 && location * 3 + s < trunkRenderers.Count; s++)
-            {
-                segments.Add(trunkRenderers[location * 3 + s]);
-            }
-
-            return segments;
-        }
+        /// <summary>The renderer of one trunk segment (0 stub, 1 lane, 2 port; a side entry has no port), or null before it was first needed. Test access: it allocates nothing.</summary>
+        public SpriteRenderer TrunkSegmentRenderer(int location, int segment) => segment >= 0 && segment < 3 && location >= 0 && location * 3 + segment < trunkRenderers.Count ? trunkRenderers[location * 3 + segment] : null;
 
         /// <summary>
         /// T628 (look C): the lit floor. While set, the deck floor is drawn as chunk renderers of two by two cells that the lamp pool picks the material variant of (<see cref="LitFloorChunks"/>); null draws one tiled run, as
@@ -406,7 +397,7 @@ namespace IdleFactory.Unity.Presentation
                     renderer.sortingOrder = TrunkOrder;
                     renderer.transform.localPosition = new Vector3(0.5f * (a.x + b.x), 0.5f * (a.y + b.y), 0f);
                     renderer.transform.localRotation = trunk.IsHorizontal(segment) ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
-                    renderer.transform.localScale = new Vector3(length / SiteOverlayArt.Trunk.Width, 1f, 1f);
+                    renderer.transform.localScale = new Vector3(length / SiteOverlayArt.Trunk.Width, SiteTrunkPlan.LineScale, 1f);
                     renderer.enabled = true;
                 }
 

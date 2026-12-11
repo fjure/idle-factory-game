@@ -357,9 +357,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var occupied = i < 7;
                 Assert.That(site.IsTrunkShown(i), Is.EqualTo(occupied), "location " + i);
-                var segments = site.TrunkSegmentsOf(i);
-                Assert.That(segments.Count(r => r.enabled), Is.EqualTo(occupied ? 3 : 0), "location " + i);
                 var trunk = site.TrunkPlan.Trunks[i];
+                var segments = Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(i, s)).Where(r => r != null).ToList();
+                Assert.That(segments.Count(r => r.enabled), Is.EqualTo(occupied ? trunk.SegmentCount : 0), "location " + i);
                 Assert.That(layout.DepotRect.Contains(trunk.End), Is.True, "the trunk of location " + i + " ends inside the depot");
                 Assert.That(trunk.Start, Is.EqualTo(layout.PlateCentreOf(new BuildingLocationId(i))), "and starts under its own machine");
                 foreach (var renderer in segments.Where(r => r.enabled))
@@ -368,6 +368,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.LessThan(links), "under the plates, the machines and the depot");
                     Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.EqualTo(deckLayer));
                     Assert.That(renderer.sortingOrder, Is.EqualTo(SiteEnvironmentView.TrunkOrder));
+                    Assert.That(renderer.transform.localScale.y, Is.EqualTo(SiteTrunkPlan.LineScale), "the line is drawn at the thickness of the plan");
                 }
             }
 
@@ -394,6 +395,18 @@ namespace IdleFactory.Tests.PlayMode.F007
                         Assert.That(plan.CanTrace(a, b), Is.False, "machine " + a + " to machine " + b + " at " + columns + " columns (FR-024)");
                     }
                 }
+
+                // R1 review (UI/UX F3, Art 3, Architecture 10): no bus. Parallel runs lie side by side at least 0.19 u apart (14 px at the phone fit scale of 72 px per unit, 5.6 px at 640 x 360) in the shipped 3-column layout, and
+                // never closer than 0.13 u with 4 columns (3 rows hold more lanes per gap); no run passes over the plate of another machine, so no line seems to lead from one machine to another.
+                Assert.That(plan.MinParallelSpacing(), Is.GreaterThanOrEqualTo(columns == 3 ? 0.19f : 0.13f), columns + " columns");
+                for (var i = 0; i < 12; i++)
+                {
+                    Assert.That(plan.AvoidsOtherPlates(i), Is.True, "trunk " + i + " stays off the plates of the other locations at " + columns + " columns");
+                    Assert.That(layout.DepotRect.Contains(plan.Trunks[i].End), Is.True, "and ends inside the depot housing");
+                }
+
+                var perChannel = plan.Trunks.GroupBy(t => t.Channel).Select(g => g.Count()).Max();
+                Assert.That(perChannel, Is.LessThanOrEqualTo(columns == 3 ? 4 : 6), "the fullest row gap holds as few lanes as the layout allows");
 
                 for (var stage = 0; stage < WorldCompositionSettings.StageCount; stage++)
                 {
