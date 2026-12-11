@@ -450,6 +450,7 @@ The postprocessor and the manifest-driven integration (`F004ArtIntegration` patt
 **Plan review amendments (2026-11-27, `reviews/plan-reviews.md`).**
 
 - **Background rules (WD-3).** The background is anonymous, silhouette-only, unlit and unreachable. It has no signage or text, no named buildings, no power lines, pylons, cooling towers or grid hardware, no vehicles, people or landmarks, and nothing that reads as a second depot. The sky is only a mood band, with no sun, moon or day cycle. There are no gates, roads or exits beyond the site. The ground family stays keyed to `starter-platform`.
+- **R1 note (T659, 2026-12-11).** The mesh look (C blend) adopts the continuous camera: zoom between the whole-loop fit and a capped maximum of 2.0 (units of the look's PPU, set for overdraw), a step factor of 1.3 and a fit margin of 0.1 world units. The default view is always the whole loop. Where the loop and the 44 pt hit height cannot both hold (640 x 360 at 200 % text), the loop wins and the shortfall is flagged (`BelowFloor`) and reported. Sprite looks and F006 keep the integer model. `CameraScaleModel` and its tests are re-baselined in `reviews/rebaseline-map.md`.
 - **Hit size (ARCH-10).** The hit-size formula in `CameraScaleModel` (`:281`) becomes profile-aware. The camera keeps its single writer.
 
 ## R16 — Physical device protocol (Q3, SC-011)

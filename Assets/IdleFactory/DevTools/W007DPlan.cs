@@ -139,6 +139,55 @@ namespace IdleFactory.DevTools
             return middle == lowerBound || middle == upperBound ? new[] { lowerBound, upperBound } : new[] { lowerBound, middle, upperBound };
         }
 
+        /// <summary>
+        /// T659: the zoom stops of a camera model under either policy: the whole levels of the integer policy as before, or under the continuous policy the whole-loop fit, the middle and the
+        /// capped maximum (one stop when the range is a single level).
+        /// </summary>
+        public static float[] ZoomStopsFor(IdleFactory.Unity.Presentation.CameraScaleModel model)
+        {
+            if (!model.IsContinuous)
+            {
+                var whole = ZoomStops(model.LowerBound, model.UpperBound);
+                var converted = new float[whole.Length];
+                for (var i = 0; i < whole.Length; i++)
+                {
+                    converted[i] = whole[i];
+                }
+
+                return converted;
+            }
+
+            if (model.IsSingleLevel)
+            {
+                return new[] { model.MinZoom };
+            }
+
+            return new[] { model.MinZoom, (model.MinZoom + model.MaxZoom) * 0.5f, model.MaxZoom };
+        }
+
+        /// <summary>
+        /// One zoom-button step of <paramref name="controller"/> toward <paramref name="target"/>. False when the zoom is at the target (within 0.01) or one more step would not get closer
+        /// (a continuous step is a factor, so it need not land on the target; an overshooting step is undone).
+        /// </summary>
+        public static bool StepToward(IdleFactory.Unity.Presentation.FactoryCameraController controller, float target)
+        {
+            var zoom = controller.ZoomScale;
+            if (Mathf.Abs(zoom - target) <= 0.01f)
+            {
+                return false;
+            }
+
+            var direction = zoom < target ? 1 : -1;
+            controller.ZoomFromVisibleControl(direction);
+            if (Mathf.Abs(controller.ZoomScale - target) >= Mathf.Abs(zoom - target))
+            {
+                controller.ZoomFromVisibleControl(-direction);
+                return false;
+            }
+
+            return true;
+        }
+
         /// <summary>The index of the zoom stop at <paramref name="seconds"/> of the loop.</summary>
         public static int StopIndex(float seconds, int stopCount)
         {

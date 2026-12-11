@@ -167,7 +167,7 @@ namespace IdleFactory.Unity.Presentation
     {
         public const string BelowFloorCode = "presentation.scale.belowFloor";
         private const float Epsilon = 1e-4f;
-        private const float ContinuousEpsilon = 1e-3f;
+        private const float ContinuousEpsilon = Epsilon;
 
         /// <summary>
         /// Owner decision 2026-10-28: a floor miss under one percent is not a violation. n_min = ceil(exact - 0.01), so a

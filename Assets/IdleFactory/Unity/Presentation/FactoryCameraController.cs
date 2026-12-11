@@ -159,7 +159,7 @@ namespace IdleFactory.Unity.Presentation
                 throw new ArgumentOutOfRangeException(nameof(zoomDelta));
             }
 
-            if (!HasLayout || zoomDelta == 0f || model.LevelCount <= 1)
+            if (!HasLayout || zoomDelta == 0f || model.IsSingleLevel)
             {
                 return;
             }

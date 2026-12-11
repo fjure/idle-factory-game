@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -264,6 +265,64 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [Test]
+        public void AFitBetweenOnePointFiveAndTwoStaysAMultiLevelRangeWhoseZoomButtonsShowAndWhosePinchPreviewWorks()
+        {
+            // T659 remediation: the rounded whole bounds of a 1.7 .. 2.0 range are both 2, so LevelCount reads 1 although the range is continuous. The state and the pinch must follow IsSingleLevel.
+            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Portrait).Build();
+            Rect area = default;
+            var found = false;
+            for (var width = 1500f; width >= 300f && !found; width -= 5f)
+            {
+                var candidate = new Rect(0f, 0f, width, width * 2f);
+                var probe = new CameraScaleModel(Continuous());
+                probe.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, candidate, layout));
+                if (probe.FitZoom >= 1.6f && probe.FitZoom <= 1.9f)
+                {
+                    area = candidate;
+                    found = true;
+                }
+            }
+
+            Assert.That(found, "a rectangle with a fit between 1.6 and 1.9 exists");
+            var model = new CameraScaleModel(Continuous());
+            model.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, area, layout));
+            Assert.That(model.LevelCount, Is.LessThanOrEqualTo(1), "the rounded whole bounds collapse (the bug's precondition)");
+            Assert.That(model.IsSingleLevel, Is.False, "but the continuous range has room to zoom");
+            Assert.That(model.ZoomInState, Is.EqualTo(ZoomButtonState.Enabled));
+            Assert.That(model.MaxZoom - model.MinZoom, Is.GreaterThan(0.05f));
+
+            var host = new GameObject("t659-pinch-camera");
+            objects.Add(host);
+            host.transform.position = new Vector3(0f, 0f, -10f);
+            var camera = host.AddComponent<Camera>();
+            camera.orthographic = true;
+            var target = new RenderTexture(1080, 2400, 16);
+            objects.Add(target);
+            camera.targetTexture = target;
+            var controller = host.AddComponent<FactoryCameraController>();
+            controller.Configure(camera, Continuous(), _ => { });
+            controller.Fit(ScaleLayout.WithView(1080, 2400, 2.6309f, area, layout));
+            var rest = controller.ZoomScale;
+            var sizeBefore = camera.orthographicSize;
+            controller.PreviewPinch(0.5f, area.center);
+            Assert.That(controller.DisplayScale, Is.GreaterThan(rest), "the pinch preview moves");
+            Assert.That(camera.orthographicSize, Is.LessThan(sizeBefore), "and is written to the camera");
+            controller.EndPinch();
+            Assert.That(controller.ZoomScale, Is.GreaterThan(rest).And.LessThanOrEqualTo(controller.Model.MaxZoom + 1e-5f));
+        }
+
+        [Test]
+        public void ATabletWhereTheLoopFitsAtOrAboveTheMaximumIsASingleLevelByDesignAndOneWhereItFitsBelowIsNot()
+        {
+            // Item 4 of the T659 remediation: when the fit reaches the cap the camera has one level and the zoom buttons hide (there is nothing to zoom to; the loop already sits as large as the cap allows).
+            var tablet = Classes.First(c => c.Name == "tabL");
+            var model = Fitted(tablet, out _, out _);
+            Assert.That(model.IsSingleLevel, Is.EqualTo(model.FitZoom >= model.MaxZoom - 1e-3f), "single level exactly when the fit reaches the cap");
+            Assert.That(model.ZoomInState == ZoomButtonState.Hidden, Is.EqualTo(model.IsSingleLevel));
+            Assert.That(model.FitZoom, Is.LessThan(model.MaxZoom), "the shipped tablet fits below the cap, so it can zoom in to the cap");
+        }
+
+        [Test]
         public void PanningStaysInsideTheViewLimitsOnThePixelGridAtEveryZoom()
         {
             var screen = Classes[0];
@@ -445,7 +504,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
             var asset = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset");
             Assert.That(asset, Is.Not.Null);
-            Assert.That(asset.CameraPolicy, Is.EqualTo(LookCameraPolicy.Continuous), "rule 8 at M4: the mesh look zooms continuously");
+            Assert.That(asset.CameraPolicy, Is.EqualTo(LookCameraPolicy.Continuous), "rule 8 from R1 (T659, R15): the mesh look zooms continuously");
             Assert.That(asset.ContinuousZoom.FirstProblem(), Is.Null);
             Assert.That(asset.ContinuousZoom.ToSettings(), Is.EqualTo(settings.Continuous));
             foreach (var path in new[] { "F006", "F007-A", "F007-B" })
