@@ -57,6 +57,46 @@ namespace IdleFactory.Tests.DevTools
             ("tabL", 2560, 1600, 304f, 100, false, false),
         };
 
+        private IDisposable clockOverride;
+        private string dataRoot;
+        private ILookProfileSource previousSource;
+        private Func<LookProfile, Action<string>, bool> previousApplier;
+        private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
+        private bool stateSaved;
+
+        // Everything the case changed is put back here, also when an assertion failed: the scene is unloaded (its bootstrap, shell and overlay would otherwise stay in the next tests' world),
+        // the look source, applier and pipeline are restored, the run composition override and the temp save root are released and the Game view returns to its own resolution.
+        [UnityTearDown]
+        public IEnumerator RestoreEverythingTheCaseChanged()
+        {
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (scene.isLoaded)
+            {
+                var unload = SceneManager.UnloadSceneAsync(scene);
+                while (unload != null && !unload.isDone) yield return null;
+            }
+
+            if (stateSaved)
+            {
+                CoreGameFoundationBootstrap.DefaultLookProfileSource = previousSource;
+                LookRendererHook.Applier = previousApplier;
+                QualitySettings.renderPipeline = previousPipeline;
+                stateSaved = false;
+            }
+
+            clockOverride?.Dispose();
+            clockOverride = null;
+            if (dataRoot != null)
+            {
+                RunSceneRun.DeleteRoot(dataRoot);
+                dataRoot = null;
+            }
+
+            Time.timeScale = 1f;
+            PlayModeWindow.UseDefaultRenderingResolution();
+            for (var i = 0; i < 10; i++) yield return null;
+        }
+
         [UnityTest]
         public IEnumerator TheRealCameraKeepsTheWholeLoopAndTheLocationHitHeightMatchesTheModel([Values(0, 1, 2, 3, 4, 5)] int caseIndex)
         {
@@ -65,19 +105,19 @@ namespace IdleFactory.Tests.DevTools
             var asset = Resources.Load<TextAsset>(FixtureResource);
             var decoded = new SaveV2CheckpointCodec(catalog).Deserialize(asset.bytes);
             Assert.That(decoded.Succeeded, Is.True, decoded.Message);
-            var dataRoot = RunSceneRun.NewRoot();
+            dataRoot = RunSceneRun.NewRoot();
             var fixedNow = new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero);
-            var clockOverride = CoreGameFoundationBootstrap.OverrideRunCompositionForTests(dataRoot, () => fixedNow, () => 0.0);
-            var previousSource = CoreGameFoundationBootstrap.DefaultLookProfileSource;
-            var previousApplier = LookRendererHook.Applier;
-            var previousPipeline = QualitySettings.renderPipeline;
+            clockOverride = CoreGameFoundationBootstrap.OverrideRunCompositionForTests(dataRoot, () => fixedNow, () => 0.0);
+            previousSource = CoreGameFoundationBootstrap.DefaultLookProfileSource;
+            previousApplier = LookRendererHook.Applier;
+            previousPipeline = QualitySettings.renderPipeline;
+            stateSaved = true;
             // The dev assembly registers the applier in the packaged player; this assembly sets the same renderer-asset swap the other look tests use.
             LookRendererHook.Applier = (p, log) =>
             {
                 QualitySettings.renderPipeline = p.WorldRendererAsset as UnityEngine.Rendering.RenderPipelineAsset;
                 return QualitySettings.renderPipeline != null;
             };
-            try
             {
                 Assert.That(new JsonRunCheckpointStore(dataRoot, catalog).Promote(decoded.Checkpoint).Succeeded, Is.True);
                 PlayModeWindow.SetCustomRenderingResolution((uint)w, (uint)h, "T659 " + w + "x" + h);
@@ -167,14 +207,6 @@ namespace IdleFactory.Tests.DevTools
                 {
                     Assert.That(minHeight, Is.GreaterThanOrEqualTo(MinHitPoints - 0.5f), name + " text" + text + ": hit height at least 44 pt");
                 }
-            }
-            finally
-            {
-                CoreGameFoundationBootstrap.DefaultLookProfileSource = previousSource;
-                LookRendererHook.Applier = previousApplier;
-                QualitySettings.renderPipeline = previousPipeline;
-                clockOverride.Dispose();
-                RunSceneRun.DeleteRoot(dataRoot);
             }
         }
     }
