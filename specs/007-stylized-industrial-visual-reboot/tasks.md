@@ -657,7 +657,7 @@ Rules that apply to every direction task:
 
   **Resources**: none. **Covers**: FR-014, FR-015, FR-016, FR-022; US3 scenarios 1–3.
 - [X] T636 *Owner* Decision (OD7-12), after T635. The parent records the owner's words verbatim in `reviews/direction-decision.md` (data-model DirectionDecisionRecord), and ingests it into the wiki. **Covers**: FR-016; SC-013.
-- [ ] T637 *Parent* After T636:
+- [X] T637 *Parent* After T636 (done 2026-12-11: `reviews/cleanup-plan.md`, Phases 6–9, analyze with no CRITICAL, ledger WU50–WU64 validated, story Issues created by hand; the release check after cleanup moves to T666, because the cleanup waits for the owner's R1 verdict):
   - the cleanup plan for rejected looks (assets, profiles, the dev scene, the second URP asset if C is rejected, per-profile tests, and the test-player build inputs, followed by a release check; ARCH-12);
   - regenerate `tasks.md` for M4–M6 within T645–T699;
   - `$speckit-analyze`, the ledger refresh and `$speckit-maqa-sync`.
