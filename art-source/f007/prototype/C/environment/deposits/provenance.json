@@ -16,15 +16,15 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s1_00.png",
-      "sha256": "a3df28b20103ddd7ac49973fa9c9e209c023ec5fbecabbd4be859dc819abc9e4"
+      "sha256": "3396531a8bb037c10c1b22d93900b4eb0e505ba99170aad0d3ced5d5bbb414af"
     },
     {
       "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s2_00.png",
-      "sha256": "edee877397838b584435f2da47d00d53927fe6251d58a8440ba81a6f91849176"
+      "sha256": "1f551e0c4eee83a9ba41eb1b06391918feb11d9a5880cc4e4293e406e6159ea4"
     },
     {
       "path": "art-source/f007/prototype/C/environment/deposits/pixel/f007-c-deposit-s3_00.png",
-      "sha256": "19cf26bfa8ff7d541b380e5d1e701eebae55c177403938c7048395d7aa4f2e07"
+      "sha256": "4afa2c6e8f2f73b706b5a5104aa0b8fe6f3798c67c756a3a5e4b6469ac40d1b7"
     }
   ],
   "parameters": {
@@ -138,47 +138,27 @@
     "steps": [
       "crop the raw render to the canvas of the piece (fixed boxes in pipeline_c_environment.py CROPS, the origin of the render is the origin of the piece)",
       "dilate the colour of transparent pixels within 2 px of content (alpha stays 0)",
-      "no palette quantisation, no outline, no dither (brief section 4)"
+      "no palette quantisation, no outline, no dither (brief section 4)",
+      "R1 grade (T655, r1_environment.py): tone-map the display luma onto the V2 warm ramp of the piece class (ore: lift the light band); alpha untouched, no palette quantisation"
     ]
   },
   "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
+  "r1Grade": {
+    "assets": [
+      "f007-c-deposit-s1",
+      "f007-c-deposit-s2",
+      "f007-c-deposit-s3"
+    ],
+    "function": "art-source/f007/prototype/C/r1/r1_environment.py",
+    "input": "art-source/f007/prototype/C/r1/environment-src (byte copies of the T628 outputs)",
+    "reason": "owner pick of the R1 mockup (V2 colours for the ground, walls and pads), reviews/directions/C.md section 20",
+    "reviewPending": true,
+    "task": "T655"
+  },
   "renderPasses": [
     "beauty"
   ],
-  "reviewedBy": {
-    "acceptedDeviations": [
-      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
-      "F6 and F7 accepted as recorded in C.md section 19",
-      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
-    ],
-    "additionalReviews": [
-      {
-        "commit": "c1a42f59",
-        "date": "2026-12-03",
-        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
-        "role": "World Designer",
-        "verdict": "APPROVE_WITH_CONDITIONS"
-      },
-      {
-        "commit": "f5def896",
-        "date": "2026-12-03",
-        "note": "no conditions",
-        "role": "Software Architect",
-        "verdict": "APPROVE"
-      }
-    ],
-    "commit": "f5def896",
-    "conditions": [
-      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
-      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
-      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
-    ],
-    "date": "2026-12-03",
-    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
-    "role": "Art Director (Technical Artist lens)",
-    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
-    "verdict": "APPROVE"
-  },
+  "reviewedBy": {},
   "revision": 1,
   "rigVersion": {
     "sha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
@@ -188,11 +168,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
-      "sha256": "48cef2a8762f9ea0e29898483f3a31987faf322920baf6fc3bac49bc2f54acfe"
+      "sha256": "7c8cf5ac1d438b231635adc4283d74d7ec0729e4fc30c712b9828b3d1d0a1677"
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "5d57779e32f1a6bddd75bd54308fed88c7ec6cfcf80950621586a3a1273f7757"
+      "sha256": "90bb994b5e2ee3020dba6d8d7a656ae98527064eccf85d1d556db571fb82fad6"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -209,6 +189,10 @@
     {
       "path": "tools/art-pipeline/art_pipeline/render_hd.py",
       "sha256": "5336c2db9b8ea3b81a7aa37b77368914027b82ff096071ac967585ebbebcac53"
+    },
+    {
+      "path": "art-source/f007/prototype/C/r1/r1_environment.py",
+      "sha256": "5e06c4a42e040cbd39831094cf407899dba863c8b18d1364146a25a5739047ee"
     }
   ],
   "textureFormat": {

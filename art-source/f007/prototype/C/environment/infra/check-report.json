@@ -60,34 +60,34 @@
       "details": {
         "assets": {
           "f007-c-env-conduit": {
-            "hue": 223.7,
-            "meanY": 0.0863,
+            "hue": 325.8,
+            "meanY": 0.0461,
             "ok": true,
-            "shareAbove": 0.7707
+            "shareAbove": 0.7545
           },
           "f007-c-env-drain": {
-            "hue": 223.9,
-            "meanY": 0.0469,
+            "hue": 310.5,
+            "meanY": 0.0331,
             "ok": true,
-            "shareAbove": 0.8283
+            "shareAbove": 0.8173
           },
           "f007-c-env-rail": {
-            "hue": 221.5,
-            "meanY": 0.114,
+            "hue": 334.0,
+            "meanY": 0.0542,
             "ok": true,
-            "shareAbove": 0.9946
+            "shareAbove": 0.9881
           },
           "f007-c-env-tank": {
-            "hue": 223.6,
-            "meanY": 0.0922,
+            "hue": 329.2,
+            "meanY": 0.0475,
             "ok": true,
-            "shareAbove": 0.974
+            "shareAbove": 0.9686
           },
           "f007-c-env-walkway": {
-            "hue": 221.1,
-            "meanY": 0.1069,
+            "hue": 332.6,
+            "meanY": 0.0522,
             "ok": true,
-            "shareAbove": 0.9491
+            "shareAbove": 0.9272
           }
         }
       },
@@ -96,10 +96,10 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-c-env-conduit": 1.002,
-          "f007-c-env-drain": 1.013,
-          "f007-c-env-rail": 1.037,
-          "f007-c-env-walkway": 1.025
+          "f007-c-env-conduit": 1.003,
+          "f007-c-env-drain": 1.009,
+          "f007-c-env-rail": 1.019,
+          "f007-c-env-walkway": 1.009
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

@@ -54,20 +54,20 @@
       "details": {
         "assets": {
           "f007-c-env-silhouette": {
-            "hue": 221.9,
-            "meanY": 0.0481,
+            "hue": 292.7,
+            "meanY": 0.0189,
             "ok": true,
-            "shareAbove": 0.9033
+            "shareAbove": 0.0
           },
           "f007-c-env-sky-band": {
-            "hue": 241.3,
-            "meanY": 0.1961,
+            "hue": 8.0,
+            "meanY": 0.2097,
             "ok": true,
             "shareAbove": 1.0
           },
           "f007-c-env-sky-zenith": {
-            "hue": 215.8,
-            "meanY": 0.1242,
+            "hue": 263.1,
+            "meanY": 0.0326,
             "ok": true,
             "shareAbove": 1.0
           }

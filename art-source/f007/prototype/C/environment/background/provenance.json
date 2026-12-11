@@ -17,15 +17,15 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/C/environment/background/pixel/f007-c-env-sky-zenith_00.png",
-      "sha256": "02297a2f2ae3ab4f4bdf9bef570fbed38637ba485be9c96c842595a29bc027e3"
+      "sha256": "3949b4f204f241e354061bd23b679f59d6afee55ea60999a4e1085d0e745d2ea"
     },
     {
       "path": "art-source/f007/prototype/C/environment/background/pixel/f007-c-env-sky-band_00.png",
-      "sha256": "0a15979d152a0e6ff9d7d160f1171c0f58d40cf917ba3f07f3304bd2f5b75c52"
+      "sha256": "6ea3e6cb6ea3440de96784da216c37a2bf0dafb35ac0838fe650f5627a2313ee"
     },
     {
       "path": "art-source/f007/prototype/C/environment/background/pixel/f007-c-env-silhouette_00.png",
-      "sha256": "12c2fa807bfe67cf3632eef3e1195fe7ecde1ae288090258cffadea432233569"
+      "sha256": "d7cc5a4452fba2ceecce0d2dc7ade53412a6fc27c3c80efcb05bc4a342d78a24"
     }
   ],
   "parameters": {
@@ -56,40 +56,7 @@
     ]
   },
   "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
-  "reviewedBy": {
-    "acceptedDeviations": [
-      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
-      "F6 and F7 accepted as recorded in C.md section 19",
-      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
-    ],
-    "additionalReviews": [
-      {
-        "commit": "c1a42f59",
-        "date": "2026-12-03",
-        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
-        "role": "World Designer",
-        "verdict": "APPROVE_WITH_CONDITIONS"
-      },
-      {
-        "commit": "f5def896",
-        "date": "2026-12-03",
-        "note": "no conditions",
-        "role": "Software Architect",
-        "verdict": "APPROVE"
-      }
-    ],
-    "commit": "f5def896",
-    "conditions": [
-      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
-      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
-      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
-    ],
-    "date": "2026-12-03",
-    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
-    "role": "Art Director (Technical Artist lens)",
-    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
-    "verdict": "APPROVE"
-  },
+  "reviewedBy": {},
   "revision": 1,
   "rigVersion": {
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -99,11 +66,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
-      "sha256": "48cef2a8762f9ea0e29898483f3a31987faf322920baf6fc3bac49bc2f54acfe"
+      "sha256": "7c8cf5ac1d438b231635adc4283d74d7ec0729e4fc30c712b9828b3d1d0a1677"
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "5d57779e32f1a6bddd75bd54308fed88c7ec6cfcf80950621586a3a1273f7757"
+      "sha256": "90bb994b5e2ee3020dba6d8d7a656ae98527064eccf85d1d556db571fb82fad6"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -111,7 +78,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/env_draw_c.py",
-      "sha256": "4e229e3cc8701f26c1cb55cc8ef1041b787b0f73a72030ea51c5cb95a0f48fbd"
+      "sha256": "bf66f3f8d4079edf53411e14c3e15a48211d4868072809492c7349c9b034bdeb"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",

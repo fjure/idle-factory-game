@@ -60,16 +60,16 @@
             "shareAbove": 0.9956
           },
           "f007-c-env-ground": {
-            "hue": 224.1,
-            "meanY": 0.0587,
+            "hue": 286.0,
+            "meanY": 0.0384,
             "ok": true,
             "shareAbove": 1.0
           },
           "f007-c-env-site-patch-t1": {
-            "hue": 223.3,
-            "meanY": 0.1035,
+            "hue": 356.6,
+            "meanY": 0.1626,
             "ok": true,
-            "shareAbove": 0.9715
+            "shareAbove": 1.0
           }
         }
       },
@@ -79,7 +79,7 @@
       "details": {
         "columnContrast": {
           "f007-c-env-floor": 1.085,
-          "f007-c-env-ground": 1.07
+          "f007-c-env-ground": 1.044
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

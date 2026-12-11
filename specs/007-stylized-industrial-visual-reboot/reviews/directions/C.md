@@ -484,12 +484,27 @@ The final verdicts are on `f5def8963e20cca800d74d488d5f2bfb9eaad832` (remediatio
 - **Lamps**: the lamp lens emissive colour is A's `lit_0` (#ffd36b). A running machine glows it, a stopped one is dark (see 20.5). The cap of four real lamps (`LampAllocator`) is unchanged.
 - The shade floor (Y 0.045, cool) and the rim are unchanged.
 
-### 20.3 Deck colours
+### 20.3 Deck, pads, ground, walls and sky (owner pick: V2's colours for the floor, pads and ground, V1's dusk sky)
 
-- The deck field (lit-floor chunks) is recoloured with a per-material tint `_DeckGain` = (0.70, 0.76, 0.83) in both floor materials (same value, no chunk step). The lit deck is measured through the real grid, mean RGB (70.5, 83.5, 113.6), **Y 0.0879, hue 221.9**: inside the WB ground band (Y 0.045 to 0.115, hue 215 to 225); 0 of 1156 deck pixels below Y 0.028. The mood cap (mean Y <= 0.30) holds.
-- **Machine-to-pad separation**: machine pixels Y 0.152, pad Y 0.077, ratio (Y + 0.05) 1.60 (>= 1.3), measured by `F007CR1LookTests`.
-- **Deviation from V2**: V2's floor is lighter than the band. T655 keeps the floor inside the WB ground band (lighter V1 floor and dusk sky are kept) because the band is a binding WB anchor and the brief's condition was the band; a lighter floor needs the Art Director to widen the band in the Art Bible v2.
-- **Limit**: the slot pads and the outer ground, walls and sky are unlit art sprites and are not recoloured; only the lit deck chunks and the machines changed.
+The owner's pick outranks the WB 9 ground band (Y 0.045 to 0.115, hue 215 to 225) and the "lamps only are warm" rule. The first T655 build kept the band; the reviews (Art Director, World Designer) found that it did not deliver the picked floor, pads, ground and sky, and the parent decided that the pick wins. The deviations are recorded here for World Bible v0.4 and Art Bible v2 (T667, T668). Targets are sampled from `mockups/r1/R1-chosen-phoneP.png` (the V2 floor about 118, 112, 113; pad about 42 to 64; wall brown; sky 55, 45, 70 at the top to 241, 153, 105 at the horizon).
+
+| Surface | How | R1 value (measured on the committed art unless marked) | Old value |
+|---|---|---|---|
+| Deck (lit-floor chunks) | `_DeckGain` (1.17, 1.02, 0.83) on both floor materials, the floor tile art unchanged | warm grey-tan, **predicted** Y 0.16, red above blue (the first build measured the ungained lit deck at 100.8, 110.0, 136.8 in Unity; the target 118, 112, 113 over that gives the gain). The Unity measurement is `F007CR1LookTests` (pending the integration run). The gain no longer clamps the hue, so the warm key and the lamp pools read on the deck | Y 0.0879, hue 221.9 |
+| Site patch (tier 1) | graded sprite, class `patch` | Y 0.163, hue 357 (matches the lit deck) | Y 0.100 |
+| Slot pads | graded sprite, class `pad`, three plates | empty Y 0.040, occupied 0.039, locked 0.054; near-neutral dark (like the mockup pad 42 to 64) | Y 0.067 to 0.099 |
+| Outer ground | graded sprite, class `ground` | warm dark mauve, mean Y 0.038, hue 286, 100 percent of pixels at or above the void floor Y 0.028 | Y 0.059, hue 222 |
+| Walls, kerbs, buttress, corner | graded sprite, class `structure` | warm brown, mean Y 0.068 to 0.085; wall face over ground 1.41:1 (needs 1.3) | Y 0.09 to 0.13, cool |
+| Gantry, conduit, tank, walkway, rail, drain | graded sprite, class `metal` | darker warm metal, no tone above V 0.65 | cool |
+| Sky | zenith (56, 46, 72), band from the zenith through a rose (190, 108, 98) to the horizon (241, 153, 105), drawn in `env_draw_c.py` | band mean Y 0.21 (cap 0.30), horizon Y 0.425, wall coping over the horizon 3.75:1 | blue-grey, mean Y 0.19 |
+| Far skyline | flat (50, 36, 52), foot darker | mean Y 0.019, foot Y 0.0115, foot under the ground 1.44:1 (needs 1.3) | Y 0.047 |
+| Ore pile | gain on the light band (up to +40 percent above luma 52 to 112) and a small warm shift; the shade band and the amber specks stay | light band about +16 percent at the 90th percentile of luma | Art finding 5: too dark in the light band |
+
+How: `art-source/f007/prototype/C/r1/r1_environment.py` tone-maps the display luma of each committed T628 pixel onto a three-anchor ramp of its class, so the panel seams and bolts stay; the ungraded T628 outputs are the byte copies in `r1/environment-src/` (the Blender raw renders are not committed), and `pipeline_c_environment.py` calls the same function when the raw renders are present. Provenance of the five render families records `r1Grade` and `reviewPending: true`; `reviewedBy` stays empty for the reviewer.
+
+Checks kept: void floor (every ground pixel at or above Y 0.028, all graded ground and sky pixels opaque), mood cap (no region mean above 0.30: sky band 0.21, deck predicted 0.16), pad under machine (the machine-to-pad separation is measured in Unity: the first build measured machine Y 0.152 over pad Y 0.077, the pads are now darker; lit machines 0.15 over a pad 0.04 is 2.1), trunk and build-here readability (trunk keyline 3.8:1 and amber core 2.35:1 over the predicted deck; the build-here dashes over the empty pad at least 3:1, see `test_f007_c_r1_environment.py`). **Lamp separation 6:1** (lamp core over the ground field, sampled outside the glow radius) holds against the outer ground (Y 0.038: lit_0 core about 0.7 gives 8.3:1); it cannot hold against the lighter deck (even pure white would be 5:1 over Y 0.16), so the 6:1 rule is read against the outer ground and the deck is covered by the pool contrast. Recorded for WB v0.4.
+
+**Deviations from WB 9 / WB 10 and C.md section 2** (owner pick, recorded for T667 and T668): (1) the ground band Y 0.045 to 0.115 at hue 215 to 225 is replaced by a warm deck (about Y 0.16) and a warm dark mauve outer ground (Y 0.038, hue 286); the check constants live in `env_checks_c.py` (`R1_GROUND_*`); (2) the directional key and the deck are warm, not only the lamps (20.2); (3) the cosmetic infrastructure may be warm brown (no tone above V 0.65, `INFRA_WARM_V_MAX`); (4) the sky is the orange-to-mauve dusk with a mean Y 0.21, brighter than the old blue sky, below the 0.30 mood cap; (5) the outer ground, the walls and the pads are unlit art and carry their own colour; they do not react to the key light.
 
 ### 20.4 Cycle pace (Art Director note)
 
@@ -506,6 +521,7 @@ The final verdicts are on `f5def8963e20cca800d74d488d5f2bfb9eaad832` (remediatio
 
 ### 20.7 Open for the reviewers
 
-- Whether the warm directional key (V1's light) is accepted against WB 10 and section 5, or the lamps alone should carry the warmth.
-- Whether the lit deck in the WB band reads as light enough next to V2 on the Pixel (T665).
-- Slot pads stay unlit art and need a recolour in the M5 production families if the owner wants them warmer.
+- Whether the warm key and the warm deck (V1's light on V2's floor) read well on the Pixel (T665); the Unity measurement of the deck is pending the integration run.
+- Whether the outer ground (Y 0.038) is too dark against the lighter deck at 640 x 360; the lower value keeps the lamp separation and the void floor.
+- The ore pile keeps its blue-grey rock and amber specks and only lifts its light band (Art finding 5); a warmer iron ore (the V2 mockup shows a tan pile) is a reviewer or owner call.
+- The Blender raw renders are not committed, so a future change of the layout must regenerate them (`env_render_c.py`) and the driver applies the same grade.

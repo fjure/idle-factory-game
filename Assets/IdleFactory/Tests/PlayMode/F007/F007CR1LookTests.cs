@@ -18,7 +18,7 @@ namespace IdleFactory.Tests.PlayMode.F007
 {
     /// <summary>
     /// T655 (F007 R1, "V2 colours, V1 light" on look C; FR-020, FR-021, FR-030, FR-031). The colour and light of the C look in the engine:
-    ///  * the lit deck is scaled into the WB ground band (mean Y 0.045 to 0.115, hue 215 to 225) although the key light is warm now, and the machines separate from the pads they stand on by at least 1.3 (Y + 0.05 ratio);
+    ///  * the lit deck is V2's warm grey-tan (mean Y 0.12 to 0.21, warm hue; the owner's pick overrides the cool WB 9 ground band, recorded in C.md section 20) and above the void floor, and the machines separate from the pads they stand on by at least 1.3 (Y + 0.05 ratio);
     ///  * the lamp lenses glow A's lit_0 while the machine runs and are dark when it is stopped, through the real grid path.
     /// The ramp rows, the materials, the warm key and the pace are checked in Edit Mode by <c>IdleFactory.Tests.EditMode.F007.F007CR1RampsTests</c>.
     /// The measuring test also writes the R1 early-look frames to <c>test-results/f007-r1/</c> (the phone portrait and the 640 x 360 landscape of the whole loop). Editor Play Mode only (it needs the profile assets).
@@ -295,8 +295,10 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Debug.Log("T655 deck field: RGB " + (deckColour * 255f) + " Y " + deckY.ToString("F4") + " hue " + deckHue.ToString("F1") + " below-void-floor " + belowVoid + "/" + counted);
-            Assert.That(deckY, Is.InRange(0.045f, 0.115f), "the deck field is in the WB ground band (Y " + deckY.ToString("F4") + ")");
-            Assert.That(deckHue, Is.InRange(215f, 225f), "and keeps the ground hue under the warm key (hue " + deckHue.ToString("F1") + ")");
+            Assert.That(deckY, Is.InRange(0.12f, 0.21f), "the deck field is the V2 warm grey-tan, lighter than the old WB band and under the mood cap 0.30 (Y " + deckY.ToString("F4") + ")");
+            Assert.That(Mathf.Min(deckHue, 360f - deckHue), Is.LessThanOrEqualTo(40f), "and warm: red above blue under the warm key (hue " + deckHue.ToString("F1") + ")");
+            Assert.That(deckColour.r, Is.GreaterThan(deckColour.b), "red above blue on the deck");
+            Assert.That(deckY, Is.LessThanOrEqualTo(0.30f), "mood cap: no region mean above 0.30 outside the lamps");
             Assert.That(belowVoid / (float)counted, Is.LessThanOrEqualTo(0.005f), "at least 99.5 percent of the deck is at or above the void floor Y 0.028");
 
             // Machine against pad: the pixels the nine machines (and their blobs) change are the machine pixels; the same pixels without the machines are the pad (and deck) behind them.

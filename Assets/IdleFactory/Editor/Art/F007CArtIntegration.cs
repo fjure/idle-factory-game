@@ -227,10 +227,11 @@ namespace IdleFactory.Editor.Art
         public static readonly Color LampLit0 = new Color32(0xff, 0xd3, 0x6b, 0xff);
 
         /// <summary>
-        /// The per-channel gain of the lit deck (<c>_DeckGain</c>): it scales the key-and-ambient lit deck into the WB ground band (mean Y 0.045 to 0.115, hue 215 to 225) after the key light turned warm. Tuned on the
-        /// engine capture of the whole site (<c>F007CR1LookTests</c> records the measured value).
+        /// The per-channel gain of the lit deck (<c>_DeckGain</c>): the unlit deck tile is cool blue-grey, and the owner picked V2's warm grey-tan floor under V1's light (R1 remediation, C.md section 20). The
+        /// gain turns the key-and-ambient lit deck into about (118, 112, 113), the colour sampled from the picked mockup (<c>mockups/r1/R1-chosen-phoneP.png</c>): the first R1 build measured the ungained lit deck at
+        /// (100.8, 110.0, 136.8), so the target divided by that is (1.17, 1.02, 0.83). Red above 1 also lets the warm key and the lamp pools read on the deck. <c>F007CR1LookTests</c> records the measured value.
         /// </summary>
-        public static readonly Color DeckGain = new Color(0.70f, 0.76f, 0.83f, 1f);
+        public static readonly Color DeckGain = new Color(1.17f, 1.02f, 0.83f, 1f);
         public const string FloorLampMaterialPath = RenderingFolder + "/F007CFloorLamps.mat";
         public const string PrefabPath = MachineFolder + "/F007CMiner.prefab";
 

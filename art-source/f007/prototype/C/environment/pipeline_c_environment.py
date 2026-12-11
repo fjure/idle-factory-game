@@ -21,10 +21,12 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
 sys.path.insert(0, str(REPO / "tools" / "art-pipeline"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "r1"))
 
 from PIL import Image  # noqa: E402
 
 import env_draw_c as db  # noqa: E402
+import r1_environment as r1  # noqa: E402
 from art_pipeline.pixel_pass import png_bytes  # noqa: E402
 from art_pipeline.provenance import missing_provenance_fields, v2_provenance_problems  # noqa: E402
 from art_pipeline.render_hd import dilate_colour  # noqa: E402
@@ -82,6 +84,8 @@ CROPS = {
 }
 
 RAW_DIR = REPO / "test-results" / "t628-raw"
+#: the ungraded T628 outputs of the pieces the R1 grade changes (T655): the input of the grade when the raw renders are not at hand
+R1_SRC = HERE.parent / "r1" / "environment-src"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -97,17 +101,28 @@ def write_lf(path: Path, text: str) -> None:
         fh.write(text)
 
 
-def crop_piece(name: str) -> tuple[Image.Image, tuple[float, float]]:
+def crop_piece(name: str, asset: str) -> tuple[Image.Image, tuple[float, float]]:
+    """The cropped T628 render of a piece. Without the raw renders (they are not committed) the committed ungraded outputs stand in: the input copy of a graded piece (r1/environment-src), or the
+    committed pixel file of a piece that no step changes."""
     raw, box, pivot = CROPS[name]
-    im = Image.open(RAW_DIR / (raw + ".png")).convert("RGBA")
-    out = im.crop(box)
-    if out.getchannel("A").getbbox() is None:
-        raise SystemExit("the crop of %s is empty" % name)
-    w, h = out.size
+    raw_file = RAW_DIR / (raw + ".png")
+    w, h = box[2] - box[0], box[3] - box[1]
+    if raw_file.exists():
+        out = Image.open(raw_file).convert("RGBA").crop(box)
+        if out.getchannel("A").getbbox() is None:
+            raise SystemExit("the crop of %s is empty" % name)
+        out = dilate_colour(out, 2)
+    else:
+        stored = next(iter(sorted(R1_SRC.glob("*/%s_00.png" % asset))), None) if r1.is_graded(asset) else None
+        stored = stored or next(iter(sorted(HERE.glob("*/pixel/%s_00.png" % asset))), None)
+        if stored is None:
+            raise SystemExit("neither the raw render of %s nor a committed output exists" % name)
+        out = Image.open(stored).convert("RGBA")
+        assert out.size == (w, h), (asset, out.size, (w, h))
     if pivot == ORIGIN:
         px, py = ORIGIN[0] - box[0], ORIGIN[1] - box[1]
         pivot = (px / w, (h - py) / h)
-    return dilate_colour(out, 2), pivot
+    return out, pivot
 
 
 def _e(asset, key, frames, fps=1, pivot=(0.5, 0.5), aliases=(), **extra):
@@ -117,8 +132,8 @@ def _e(asset, key, frames, fps=1, pivot=(0.5, 0.5), aliases=(), **extra):
 
 
 def piece(asset, key, name, **extra):
-    img, pivot = crop_piece(name)
-    return _e(asset, key, img, pivot=pivot, **extra)
+    img, pivot = crop_piece(name, asset)
+    return _e(asset, key, r1.grade(asset, img), pivot=pivot, **extra)
 
 
 def families() -> dict:
@@ -284,9 +299,15 @@ def build(family: str) -> int:
 
     base_sources = ["art-source/f007/prototype/C/environment/env_checks_c.py", "art-source/f007/prototype/C/environment/pipeline_c_environment.py", "tools/art-pipeline/art_pipeline/pixel_pass.py"]
     if render:
-        info = json.loads((RAW_DIR / "render-info.json").read_text(encoding="utf-8"))
+        info_file = RAW_DIR / "render-info.json"
+        if not info_file.exists():  # no raw renders at hand: the committed record of the T628 render stays
+            info = json.loads((out / "render-info.json").read_text(encoding="utf-8"))
+            info.pop("note", None)
+        else:
+            info = json.loads(info_file.read_text(encoding="utf-8"))
         write_lf(out / "render-info.json", json.dumps({**info, "note": "the 1152 x 960 renders are not committed: they reproduce from env_render_c.py with the command in this file's parameters"}, indent=2, sort_keys=True) + "\n")
-        base_sources += ["art-source/f007/prototype/C/environment/env_render_c.py", "art-source/f007/prototype/B/miner/miner_render.py", "tools/art-pipeline/art_pipeline/render_hd.py"]
+        base_sources += ["art-source/f007/prototype/C/environment/env_render_c.py", "art-source/f007/prototype/B/miner/miner_render.py", "tools/art-pipeline/art_pipeline/render_hd.py",
+                         "art-source/f007/prototype/C/r1/r1_environment.py"]
     else:
         base_sources += ["art-source/f007/prototype/C/environment/env_draw_c.py", "art-source/f007/prototype/A/environment/env_draw.py", "art-source/f007/prototype/A/environment/palette-f007-a-env.json",
                          "art-source/f007/prototype/A/palette-f007-a.json"]
@@ -328,6 +349,13 @@ def build(family: str) -> int:
         "touchUp": [],
         "trainingDataNote": "not applicable: no generative model, LoRA or training data is used on this route",
     }
+    graded = [e["assetId"] for e in entries if r1.is_graded(e["assetId"])]
+    if render and graded:
+        # T655 (R1): the pieces below are graded after the T628 crop; the ungraded T628 outputs are the input copies in r1/environment-src
+        prov["pixelPass"]["steps"].append("R1 grade (T655, r1_environment.py): tone-map the display luma onto the V2 warm ramp of the piece class (ore: lift the light band); alpha untouched, no palette quantisation")
+        prov["r1Grade"] = {"task": "T655", "assets": graded, "function": "art-source/f007/prototype/C/r1/r1_environment.py",
+                           "input": "art-source/f007/prototype/C/r1/environment-src (byte copies of the T628 outputs)", "reviewPending": not reviewed,
+                           "reason": "owner pick of the R1 mockup (V2 colours for the ground, walls and pads), reviews/directions/C.md section 20"}
     if family == "floor":
         prov["parameters"]["purposeLines"] = {"f007-c-env-site-patch-t1": "Reinforced hardstanding for the depot approach (finish tier 1): a framed steel-rimmed pad laid on the deck grid, no run enters or leaves it"}
     if render:

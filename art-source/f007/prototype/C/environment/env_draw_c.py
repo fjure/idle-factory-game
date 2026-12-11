@@ -43,18 +43,26 @@ def resample(img: Image.Image, scale: float = SCALE) -> Image.Image:
     return out
 
 
+#: R1 (T655, owner pick "V2, but the lights of V1"): V1's dusk sky, an orange-to-mauve horizon over a mauve zenith, sampled from mockups/r1/R1-chosen-phoneP.png (top of the sky, the middle, the horizon).
+R1_SKY_TOP = (56, 46, 72)
+R1_SKY_MID = (190, 108, 98)
+R1_SKY_HORIZON = (241, 153, 105)
+#: the far skyline mass of R1: dark warm mauve (the mockup silhouette, 53, 36, 51), darker than the horizon and than the ground
+R1_FAR = (50, 36, 52)
+
+
 def sky_zenith() -> Image.Image:
-    return Image.new("RGBA", (128, 128), colour("dusk_sky_0") + (255,))
+    return Image.new("RGBA", (128, 128), R1_SKY_TOP + (255,))
 
 
 def sky_band() -> Image.Image:
-    """The horizon band (128 x 378, tileable horizontally): a smooth gradient from dusk_sky_0 (top) to dusk_sky_1 (bottom)."""
-    top, bottom = colour("dusk_sky_0"), colour("dusk_sky_1")
+    """The horizon band (128 x 378, tileable horizontally): a smooth gradient from the R1 zenith mauve (top) through a rose to the orange horizon (bottom)."""
     img = Image.new("RGBA", (128, 378))
     for y in range(378):
         t = y / 377.0
         t = t * t * (3 - 2 * t)  # smoothstep: the zenith block above stays flat, the horizon tone settles
-        c = tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,)
+        a, b, u = (R1_SKY_TOP, R1_SKY_MID, t / 0.55) if t <= 0.55 else (R1_SKY_MID, R1_SKY_HORIZON, (t - 0.55) / 0.45)
+        c = tuple(round(a[i] + (b[i] - a[i]) * u) for i in range(3)) + (255,)
         for x in range(128):
             img.putpixel((x, y), c)
     return img
@@ -91,14 +99,14 @@ def silhouette() -> Image.Image:
             d.polygon([(left, h * SS), (left, top + ridge), ((left + right) // 2, top), (right, top + ridge), (right, h * SS)], fill=255)
         x += width
     mask = mask.resize((w, h), Image.BOX)
-    img = Image.new("RGBA", (w, h), colour("dusk_far_0") + (0,))
+    img = Image.new("RGBA", (w, h), R1_FAR + (0,))
     # a base haze row: the foot of the skyline is darker than the ground and the sky band, so the horizon reads as an edge and not as a seam (T623 remediation M2)
-    foot = tuple(round(c * FOOT_MUL) for c in colour("dusk_far_0"))
+    foot = tuple(round(c * FOOT_MUL) for c in R1_FAR)
     px = img.load()
     for y in range(h - FOOT_ROWS, h):
         t = (y - (h - FOOT_ROWS)) / max(FOOT_ROWS - 1, 1)
         for x in range(w):
-            base = colour("dusk_far_0")
+            base = R1_FAR
             px[x, y] = tuple(round(base[i] + (foot[i] - base[i]) * t) for i in range(3)) + (0,)
     img.putalpha(mask)
     return img
