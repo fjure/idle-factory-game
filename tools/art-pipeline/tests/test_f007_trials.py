@@ -461,3 +461,121 @@ def test_exclusions_are_never_counted_as_misses_and_chevron_is_a_cue():
                                                          {"number": 3, "material": "iron"}, {"number": 4, "material": "steel"}, {"number": 5, "material": "steel"}]}}}
     r = ft.score_sc005_ex(key5, {"c": {1: "steel", 2: "other", 3: "steel", 4: "steel", 5: "steel"}})["c"]
     assert r["valid"] == 4 and r["correct"] == 3 and not r["pass"] and r["excluded"][0]["prompt"] == 2
+
+
+# --- R1 re-trial (T663): flat F006 folder, reference sheet, waiting and inactive tiles ----------------------------------
+
+R1_DIRS = ft.PROFILES["r1"]["directions"]
+R1_REGIONS = {"C": {"frame": ["emuP", "t100"], "regions": [{"box": [10 + 4 * i, 40, 30, 20], "material": ft.MATERIALS[i % 4]} for i in range(10)]}}
+
+
+def make_evidence_r1(root: Path) -> Path:
+    """A comparison-r1 shaped folder: F006 and C cells side by side in one folder (no `F006/` sub folder) plus the `waiting` supplement frames."""
+    make_evidence(root)
+    flat = root / "F006"
+    for p in list(flat.iterdir()):
+        p.rename(root / p.name)
+    flat.rmdir()
+    fx = json.loads((root / "fixtures.json").read_text(encoding="utf-8"))
+    states = ["waiting"] * 3 + ["inactive"] * 3 + ["running"] * 6
+    fx["states"]["waiting"] = {"slots": [{"cond": "occupied", "machine": TYPES[i], "state": states[i], "level": 2, "upgrade": False} for i in range(12)]}
+    (root / "fixtures.json").write_text(json.dumps(fx), encoding="utf-8")
+    for look, geo in R1_DIRS.items():
+        bg = KEY if look == "F006" else (50, 55, 70)
+        for cls, (w, h, scale) in {"emuP": (240, 640, 1.0), "phoneP-card": (160, 427, 2 / 3)}.items():
+            stem = f"{look}-{geo}-{cls}-t100-waiting"
+            lay = _layout(w, h, range(12), scale)
+            _frame(w, h, lay, bg).save(root / f"{stem}.png")
+            _frame(w, h, lay, KEY).save(root / f"{stem}-bodymask.png")
+            (root / f"{stem}-layout.json").write_text(json.dumps(lay), encoding="utf-8")
+            (root / f"{stem}.json").write_text(json.dumps({"columns": 3, "look": look}), encoding="utf-8")
+    return root
+
+
+@pytest.fixture(scope="module")
+def packet_r1(tmp_path_factory):
+    base = tmp_path_factory.mktemp("f007r1")
+    ev = make_evidence_r1(base / "ev")
+    out, keys = base / "out", base / "keys"
+    summary = ft.build_all(ev, out, keys, R1_REGIONS, profile="r1")
+    return ev, out, keys, summary
+
+
+def test_evidence_finds_f006_in_the_root_when_there_is_no_sub_folder(packet_r1):
+    root, _, _, _ = packet_r1
+    ev = ft.Evidence(root)
+    assert ev.folder("F006") == ev.root and ev.has("F006", "same", "emuP", "t100", "dense")
+
+
+def test_r1_profile_builds_two_sets_per_series_and_a_single_c_material_set(packet_r1):
+    _, out, keys, summary = packet_r1
+    for name, n in (("sc003-key.json", 2), ("sc008-key.json", 2), ("sc005-key.json", 1)):
+        key = json.loads((keys / name).read_text(encoding="utf-8"))
+        assert len(key["sets"]) == n
+    assert {s["direction"] for s in json.loads((keys / "sc003-key.json").read_text(encoding="utf-8"))["sets"].values()} == {"F006", "C"}
+    assert {s["direction"] for s in json.loads((keys / "sc005-key.json").read_text(encoding="utf-8"))["sets"].values()} == {"C"}
+    assert summary["leakScan"] == "clean" and ft.leak_scan(out) == []
+
+
+def test_r1_seeds_differ_from_the_t630_seeds_and_hold_only_integers():
+    old, new = ft.load_seeds(), ft.load_seeds(ft.HERE / "seeds-r1.json")
+    assert all(old[s]["seed"] != new[s]["seed"] for s in ("sc003", "sc005", "sc008"))
+    assert "answers" not in json.dumps(new).lower()
+
+
+def test_sc003_reference_sheet_is_labelled_and_its_silhouettes_are_never_numbered_tiles(packet_r1):
+    _, out, keys, _ = packet_r1
+    key = json.loads((keys / "sc003-key.json").read_text(encoding="utf-8"))
+    assert key["method"] == "reference-sheet"
+    for code, s in key["sets"].items():
+        assert (out / "sc003" / code / "reference.png").exists()
+        assert len(s["references"]) == ft.REFERENCE_PER_TYPE * len(ft.MACHINES)
+        assert {r["machine"] for r in s["references"]} == set(ft.MACHINES)
+        ref_cells = {(r["source"], r["slot"]) for r in s["references"]}
+        assert not ref_cells & {(t["source"], t["slot"]) for t in s["tiles"]}
+        counts = {m: sum(1 for t in s["tiles"] if t["machine"] == m) for m in ft.MACHINES}
+        assert counts == {m: 10 for m in ft.MACHINES}
+        task = (out / "sc003" / code / "TASK.md").read_text(encoding="utf-8")
+        assert "reference.png" in task and "reference sheet" in task
+
+
+def test_sc003_reference_sheet_has_the_type_names_only_as_pixels(packet_r1):
+    _, out, keys, _ = packet_r1
+    code = next(iter(json.loads((keys / "sc003-key.json").read_text(encoding="utf-8"))["sets"]))
+    img = Image.open(out / "sc003" / code / "reference.png").convert("RGB")
+    assert all(r == g == b for _, (r, g, b) in img.getcolors(1 << 20)) and not img.info
+
+
+def test_pick_silhouettes_avoids_used_outlines_when_the_pool_allows():
+    import random
+    base = Image.new("L", (4, 4), 255)
+
+    def cand(h, dup=False):
+        return {"machine": "miner", "defect": False, "stem": "s%s" % h, "slot": 0, "duplicate": dup, "tier": 0, "share": 0.0, "hash": h, "silhouette": base}
+    pool = [cand("a"), cand("b"), cand("c")] + [{**cand("z"), "machine": m} for m in ("smelter", "press", "assembler")]
+    got = ft.pick_silhouettes(pool, {"miner": 2, "smelter": 1, "press": 1, "assembler": 1}, random.Random(1), used_hashes={"a"})
+    assert {c["hash"] for c in got["miner"]} == {"b", "c"}
+
+
+def test_r1_sc008_includes_waiting_and_inactive_tiles(packet_r1):
+    _, out, keys, _ = packet_r1
+    key = json.loads((keys / "sc008-key.json").read_text(encoding="utf-8"))
+    for code, s in key["sets"].items():
+        states = [c["state"] for c in s["tileFilters"]["grayscale"]]
+        assert {st: states.count(st) for st in set(states)} == ft.SC008_QUOTA_R1
+        assert len(s["frames"]) == 8 and all((out / "sc008" / code / f"tiles_{m}.png").exists() for m in ft.FILTERS)
+        assert "TASK.md" in {p.name for p in (out / "sc008" / code).iterdir()}
+
+
+def test_r1_scoring_counts_waiting_and_inactive_against_the_f006_baseline(packet_r1):
+    root, _, keys, _ = packet_r1
+    ev = ft.Evidence(root)
+    key = json.loads((keys / "sc008-key.json").read_text(encoding="utf-8"))
+    parsed = {}
+    for code, s in key["sets"].items():
+        tiles = {m: {c["number"]: (c["machine"], c["state"]) for c in s["tileFilters"][m]} for m in ft.FILTERS}
+        parsed[code] = {"tiles": tiles, "frames": {int(n): {(x["row"], x["column"], x["state"]) for x in f["stopped"]} for n, f in s["frames"].items()}}
+    res = ft.score_sc008_ex(ev, key, parsed, {c: {m: [] for m in ft.FILTERS} for c in key["sets"]})
+    for v in res.values():
+        assert v["perState"]["waiting"]["valid"] == 16 and v["perState"]["inactive"]["valid"] == 16
+        assert v["vsF006"]["waiting"]["ok"] and v["vsF006"]["inactive"]["ok"] and v["framesCorrect"] == v["framesTotal"]
