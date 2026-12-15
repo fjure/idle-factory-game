@@ -6,7 +6,7 @@ Reviewer: Art Director, fresh session `t662-ad-fresh-01`, 2026-12-16. Read-only 
 
 ## Indicators against machinery
 
-- On `C-proposed-emuP-t100-dense` each plate is about 64 × 64 px (24 pt including its outline). The median machine body is 11,218 px, so a plate covers about 0.37 of a body. In the blur test the plates nearly vanish. The machines, pads and the sky band carry the composition.
+- On `C-proposed-emuP-t100-dense` the red and amber plates are 63 px (23.9 pt including the outline) and the grey upgrade plate is 49 px (18.6 pt). The median machine body is 11,218 px, so a plate covers about 0.37 of a body. In the blur test the plates nearly vanish. The machines, pads and the sky band carry the composition.
 - On `C-proposed-tabL-t100-dense` (47 px plates, median body 22,663 px) and `C-proposed-emuL-t100-dense` the indicators are clearly secondary.
 - On `C-proposed-phoneP-card-t100-dense` and `-t200-dense` (44 px plates, median body 4,984 px, ratio about 0.39) the indicators are still secondary. They are relatively larger here.
 - Saturation is what draws the eye. The red missing-input plate (232,87,58) and the amber output-full plate (242,177,52) are the most saturated small shapes and are the first thing read in colour. That is acceptable for problem states. They do not outweigh the machinery in value or mass.
@@ -22,4 +22,4 @@ Reviewer: Art Director, fresh session `t662-ad-fresh-01`, 2026-12-16. Read-only 
 
 ## phoneL640 (reported, not scored)
 
-On `C-proposed-phoneL640-t200-dense` the plates stay at 24 pt while the median body falls to 977 px. A plate is then about 0.6 of a body, so the indicators approach the dominant shapes. This is the FR-029 risk class for M6.
+On `C-proposed-phoneL640-t200-dense` the plates keep their point size (about 24 pt) while the median body falls to 977 px. A plate is then about 0.6 of a body, so the indicators approach the dominant shapes. This is the FR-029 risk class for M6.

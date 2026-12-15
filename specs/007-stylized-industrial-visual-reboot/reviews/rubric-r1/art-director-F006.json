@@ -59,8 +59,8 @@
       "justification": "3(c) fails: the dark diamond checker left of and below the lattice, above the wall, is one uniform region over 4 cells (F006-same-emuP-t100-dense, tabL dense). 1(a) does not hold; 1(b) not by eye. Empty, locked and occupied plates are distinct (emuP empty and partial)."
     },
     "stateReadability": {
-      "score": 4,
-      "justification": "Anchor 3 holds: distinct glyphs, badge about 24-25 pt on emuP, plate or outline >= 3:1 on every tone (red 3.7:1 vs floor, outline 6.5:1 vs plate). 5(f) holds: stopped bodies static in the motion clip. 5(g) fails: badge (~4.9k px) >= body (4.1k px); 5(h) badges sit between rows; 5(i) not run."
+      "score": 2,
+      "justification": "3(c) fails (revised after discussion): the unplated white chevron's edge touches the orange trunk dash (208,138,82) at 2.58:1 on both chevrons of F006-same-emuP-t100-dense (measured). Badges pass; glyphs distinct, about 24-25 pt; pause glyph finds the stopped machine. No anchor-1 property."
     },
     "animation": {
       "score": 3,

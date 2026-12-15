@@ -72,7 +72,7 @@
     },
     "stateReadability": {
       "score": 2,
-      "justification": "3(c) fails: grey upgrade plate (86,96,112) and its outline reach 1.8:1 and 1.6:1 against the dark pad, red plate 1.8:1 and 2.8:1 against press steel (C-proposed-emuP-t100-dense, measured). Glyphs distinct, about 24 pt; pause glyph finds the stopped machine (reduced frames)."
+      "justification": "3(c) fails: upgrade plate and outline 1.8:1 and 1.6:1 vs the dark pad, red plate 1.8:1 and 2.8:1 vs press steel. 3(b) fails: upgrade plate 49 px = 18.6 pt, red and amber 63 px = 23.9 pt (C-same-emuP-t100-dense, measured). Glyphs distinct; pause glyph finds the stopped machine."
     },
     "animation": {
       "score": 3,
@@ -80,7 +80,7 @@
     },
     "consistencyAcrossClasses": {
       "score": 2,
-      "justification": "3(a) fails: the upgrade plate stays under 3:1 against dark pads on tabL, emuL and phoneP-card (1.8:1 on C-proposed-phoneP-card-t100-dense). Types nameable on every class; no 200 % covering (card top 776 > body 737); same style and 24 pt cues on all classes."
+      "justification": "3(a) fails: the upgrade plate stays under 3:1 against dark pads on tabL, emuL and phoneP-card (1.8:1 on C-proposed-phoneP-card-t100-dense). Cues stay under 24 pt (upgrade about 19 pt) on every class, with no named deviation. Types nameable on every class; no 200 % covering (card top 776 > body 737)."
     }
   },
   "anchorsVersion": "2.0.0"
