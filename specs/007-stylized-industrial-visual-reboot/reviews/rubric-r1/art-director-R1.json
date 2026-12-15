@@ -1,0 +1,87 @@
+{
+  "reviewer": {
+    "role": "Art Director",
+    "session": "t662-ad-fresh-01",
+    "date": "2026-12-16"
+  },
+  "look": "F007-C",
+  "captureSet": {
+    "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
+    "captures": [
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-tabL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-tabL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-empty.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-empty.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-dense-bodymask.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-partial-bodymask.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/C-proposed-emuP-t100-dense-strip.apng",
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 662,
+      "order": ["F007-C", "F006"]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 5,
+      "justification": "Anchor 5 holds: 4 types named in grayscale and black fill (stack smelter, tall-frame press, gantry assembler, boom miner); parts show heat, force, assembly, extraction; pairs differ in footprint and top; stage 1 nameable (emuP partial mask). 3(d) no IoU. Weakest: C-proposed-emuP-t100-dense"
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(c) fails: trunk dominant colour (239,166,52) HSV S 0.78 exceeds the red cue plate (232,87,58) S 0.75, measured on C-proposed-emuP-t100-dense and tabL dense. 3(a), 3(b) hold by eye; SC-005 not run; 5(d) fails: flat faces, no surface response."
+    },
+    "environmentCoherence": {
+      "score": 4,
+      "justification": "Anchor 3 holds on all classes: authored wall, rail and ground edges; one projection and light; ore pile and water tower purposeful; markers hidden. 5(e) fails: girder and horizon band is a top blur mass, lower ground reads empty (C-proposed-emuP-t100-dense); 5(h) SC-007 not run."
+    },
+    "composition": {
+      "score": 2,
+      "justification": "3(b) fails: on C-proposed-phoneP-card-t100-dense the group's top margin is 218 px vs 59 px at the bottom (layout), over one cell (108 px), the top holding only sky and wall. deadAreaShare 0.0 everywhere; SC-004 met (emuP 2.73, tabL 2.68); no UI covering."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: the lower ground band on C-proposed-emuP-t100-dense is a flat fill of about 5 x 3 cells, and identical riveted floor panels left of and below the lattice exceed 4 cells (also tabL, emuL). 1(a)-(c) do not hold; 3(b), 3(d) hold."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(c) fails: grey upgrade plate (86,96,112) and its outline reach 1.8:1 and 1.6:1 against the dark pad, red plate 1.8:1 and 2.8:1 against press steel (C-proposed-emuP-t100-dense, measured). Glyphs distinct, about 24 pt; pause glyph finds the stopped machine (reduced frames)."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds: job loops (press ram, furnace-mouth glow, gantry, boom); stopped bodies static; no shimmer, no pan/zoom in evidence; reduced frames identical. 5(h) fails: presses in slots 4 and 7 in lockstep (corr 0.997, C-same-emuP motion clip); 5(f), 5(g), 5(i) not shown."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: the upgrade plate stays under 3:1 against dark pads on tabL, emuL and phoneP-card (1.8:1 on C-proposed-phoneP-card-t100-dense). Types nameable on every class; no 200 % covering (card top 776 > body 737); same style and 24 pt cues on all classes."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

@@ -1,0 +1,61 @@
+{
+  "reviewer": {
+    "role": "UI/UX Reviewer",
+    "session": "t662-uiux-sonnet-fresh-01",
+    "date": "2026-12-16"
+  },
+  "look": "F007-C",
+  "captureSet": {
+    "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
+    "captures": [
+      "reviews/comparison/../comparison-r1/C-proposed-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-empty.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-emuP-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-empty.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/C-proposed-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-proposed-tabL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/C-same-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/C-same-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/C-proposed-emuP-t100-dense-strip.apng",
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/C-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/C-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 662,
+      "order": ["F007-C", "F006"]
+    }
+  },
+  "scores": {
+    "silhouettes": { "score": 4, "justification": "Anchor 3 holds: stack smelter, tall-frame press, orange boom miner, teal gantry assembler nameable in grayscale (emuP dense). 5(e)/(g) not shown to hold: press and assembler share a boxy base; no IoU supplied." },
+    "materials": { "score": 4, "justification": "Anchor 3 holds (by eye; SC-005 not run): steel, copper trunks, concrete pads, dark iron read; two face values per volume. 5(d)/(f) fail: no distinct sheen or edge wear at emuP/tabL; saturated orange/teal close to amber cue (3(c) narrow)." },
+    "environmentCoherence": { "score": 4, "justification": "Anchor 3 holds: warm floor, wall, dusk sky and water tower reach every edge; coal pile and depot have clear purpose. 5(h) SC-007 not run; sky band is a high-salience mass (5(e) doubtful); emuP lower third is plain ground." },
+    "composition": { "score": 4, "justification": "deadAreaShare 0.0 all classes, SC-004 2.73 emuP and 2.68 tabL, no UI covers a machine at 100 %. 5(f) fails by eye: sky band and girder rival the machines in blur test; emuP lower third is empty ground (read with FR-025)." },
+    "densityAndClutter": { "score": 2, "justification": "3(c) fails by eye: plain ground below the grid on emuP (about 16 cells) and identical riveted panel rows below the plates on tabL form uniform areas over 4 cells. Trunks run over plate kerbs without hiding bodies (1(a) no)." },
+    "stateReadability": { "score": 2, "justification": "3(b) fails by eye: emuP chevron plate about 47 px = 18 pt (glyph about 12 pt), status plates about 23 pt, below 24 pt, no deviation seen; sidecars carry no cue size. Glyphs distinct, 3:1 on plates, no cue overlaps; stopped found in reduced frames." },
+    "animation": { "score": 3, "justification": "Anchor 3 holds: frame diff on emuP clip shows miner, press, assembler and smelter moving, the 5 stopped machines static, reduced frames identical; no pan/zoom in evidence. 5(f)-(i) not shown; smelter motion small." },
+    "consistencyAcrossClasses": { "score": 2, "justification": "3(a) fails on phoneP-card and tabL: upgrade chevron plate about 19 pt, under 24 pt, no named deviation (same defect as D6 3(b)). Style, scale and 200 % covering are clean (no machine, cue or hit area covered)." }
+  },
+  "anchorsVersion": "2.0.0"
+}
