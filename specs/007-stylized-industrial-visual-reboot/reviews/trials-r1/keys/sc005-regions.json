@@ -1,0 +1,12 @@
+{"C": {"frame": ["emuP", "t100"], "regions": [
+ {"box": [503,790,36,20], "material": "steel", "basis": "c_machines_build press crown paint_lt"},
+ {"box": [692,1040,22,20], "material": "steel", "basis": "assembler body paint (teal ramp), instance row2 col3"},
+ {"box": [272,1210,22,20], "material": "steel", "basis": "assembler body paint (teal ramp), instance row3 col1"},
+ {"box": [692,1370,22,20], "material": "steel", "basis": "assembler body paint (teal ramp), instance row4 col3"},
+ {"box": [316,772,14,48], "material": "iron", "basis": "smelter stack cast"},
+ {"box": [736,1080,14,50], "material": "iron", "basis": "smelter stack cast"},
+ {"box": [500,1040,40,22], "material": "iron", "basis": "press bed cast"},
+ {"box": [500,1205,40,22], "material": "iron", "basis": "press bed cast"},
+ {"box": [517,762,18,22], "material": "copper", "basis": "press hyd cylinder copper"},
+ {"box": [517,925,18,22], "material": "copper", "basis": "press hyd cylinder copper"}
+]}}

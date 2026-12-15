@@ -562,7 +562,7 @@ def build_sc008(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str,
             entry["frames"][str(n)] = {"fixture": fx, "filter": mode} | frame_key(ev, d, fx)
         key["sets"][codes[d]] = entry
         counts[codes[d]] = len(picked)
-        (folder / "TASK.md").write_text(SC008_TASK.replace("__CODE__", codes[d]).replace("__TILES__", str(len(picked))).replace("__FRAMES__", str(len(items))), encoding="utf-8", newline="\n")
+        (folder / "TASK.md").write_text(SC008_TASK.replace("__CODE__", codes[d]).replace("__TILES__", str(len(picked))).replace("__FRAMES2__", f"{len(items):02d}").replace("__FRAMES__", str(len(items))), encoding="utf-8", newline="\n")
         (folder / "ANSWER-TEMPLATE.md").write_text(answer_template_sc008(codes[d], len(picked), len(items)), encoding="utf-8", newline="\n")
     keys["sc008-key.json"] = key
     return {"codes": sorted(codes.values()), "tilesPerSheet": sorted(counts.values())}
@@ -684,7 +684,7 @@ A running machine shows no state cue by design: a machine with no cue is `runnin
 
 SC008_TASK = """# Task: machine state naming, set __CODE__
 
-You are an independent reviewer. You were not involved in making any of this art. Open only the files in this folder: `tiles_grayscale.png`, `tiles_deuteranopia.png`, `tiles_protanopia.png`, `tiles_tritanopia.png`, `frame_01.png` to `frame___FRAMES__.png` and this task. No answer key exists in this folder; do not look for one, and do not read any other folder.
+You are an independent reviewer. You were not involved in making any of this art. Open only the files in this folder: `tiles_grayscale.png`, `tiles_deuteranopia.png`, `tiles_protanopia.png`, `tiles_tritanopia.png`, `frame_01.png` to `frame___FRAMES2__.png` and this task. No answer key exists in this folder; do not look for one, and do not read any other folder.
 
 The images are deliberately grayscale or colour-vision simulated (deuteranopia, protanopia, tritanopia). Name only what you can see in each image.
 

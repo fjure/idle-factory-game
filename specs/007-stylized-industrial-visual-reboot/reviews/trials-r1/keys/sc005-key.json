@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "series": "sc005",
+  "required": 8,
+  "prompts": 10,
+  "sets": {
+    "f5g2": {
+      "direction": "C",
+      "frame": [
+        "emuP",
+        "t100"
+      ],
+      "prompts": [
+        {
+          "number": 1,
+          "box": [
+            692,
+            1370,
+            22,
+            20
+          ],
+          "material": "steel",
+          "basis": "assembler body paint (teal ramp), instance row4 col3"
+        },
+        {
+          "number": 2,
+          "box": [
+            692,
+            1040,
+            22,
+            20
+          ],
+          "material": "steel",
+          "basis": "assembler body paint (teal ramp), instance row2 col3"
+        },
+        {
+          "number": 3,
+          "box": [
+            272,
+            1210,
+            22,
+            20
+          ],
+          "material": "steel",
+          "basis": "assembler body paint (teal ramp), instance row3 col1"
+        },
+        {
+          "number": 4,
+          "box": [
+            500,
+            1205,
+            40,
+            22
+          ],
+          "material": "iron",
+          "basis": "press bed cast"
+        },
+        {
+          "number": 5,
+          "box": [
+            500,
+            1040,
+            40,
+            22
+          ],
+          "material": "iron",
+          "basis": "press bed cast"
+        },
+        {
+          "number": 6,
+          "box": [
+            503,
+            790,
+            36,
+            20
+          ],
+          "material": "steel",
+          "basis": "c_machines_build press crown paint_lt"
+        },
+        {
+          "number": 7,
+          "box": [
+            517,
+            762,
+            18,
+            22
+          ],
+          "material": "copper",
+          "basis": "press hyd cylinder copper"
+        },
+        {
+          "number": 8,
+          "box": [
+            736,
+            1080,
+            14,
+            50
+          ],
+          "material": "iron",
+          "basis": "smelter stack cast"
+        },
+        {
+          "number": 9,
+          "box": [
+            316,
+            772,
+            14,
+            48
+          ],
+          "material": "iron",
+          "basis": "smelter stack cast"
+        },
+        {
+          "number": 10,
+          "box": [
+            517,
+            925,
+            18,
+            22
+          ],
+          "material": "copper",
+          "basis": "press hyd cylinder copper"
+        }
+      ]
+    }
+  }
+}

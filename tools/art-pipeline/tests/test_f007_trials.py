@@ -579,3 +579,10 @@ def test_r1_scoring_counts_waiting_and_inactive_against_the_f006_baseline(packet
     for v in res.values():
         assert v["perState"]["waiting"]["valid"] == 16 and v["perState"]["inactive"]["valid"] == 16
         assert v["vsF006"]["waiting"]["ok"] and v["vsF006"]["inactive"]["ok"] and v["framesCorrect"] == v["framesTotal"]
+
+
+def test_sc008_task_names_the_last_frame_file_with_its_zero_padded_name(packet):
+    _, out, keys, _ = packet
+    code = next(iter(json.loads((keys / "sc008-key.json").read_text(encoding="utf-8"))["sets"]))
+    task = (out / "sc008" / code / "TASK.md").read_text(encoding="utf-8")
+    assert "`frame_08.png`" in task and "frame_8.png" not in task and (out / "sc008" / code / "frame_08.png").exists()
