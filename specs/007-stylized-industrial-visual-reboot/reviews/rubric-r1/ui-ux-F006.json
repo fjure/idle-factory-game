@@ -33,18 +33,45 @@
     ],
     "presentationOrder": {
       "seed": 662,
-      "order": ["F007-C", "F006"]
+      "order": [
+        "F007-C",
+        "F006"
+      ]
     }
   },
   "scores": {
-    "silhouettes": { "score": 2, "justification": "3(b) fails: the two slab types (miner and smelter) share one low striped body and need hue or detail to separate; press and assembler are nameable; 1(a) not met (emuP dense, n=3)." },
-    "materials": { "score": 2, "justification": "3(a) fails: steel, concrete and iron share navy-grey tones with one tone per face; copper reads by hue only; faces differ in value so 1(b) does not hold (emuP dense, tabL dense)." },
-    "environmentCoherence": { "score": 1, "justification": "1(a) holds: the deck is an isolated object over the green key-colour void with hard cut edges on top, bottom and right (emuP dense, tabL dense)." },
-    "composition": { "score": 1, "justification": "1(a)/(b) hold: deadAreaShare 0.424 on emuP and the world covers under half the safe-area height; tabL 0.144, phoneP-card 0.153 pass 3(a) (emuP dense)." },
-    "densityAndClutter": { "score": 2, "justification": "3(c) fails: the dark checker floor beside and below the lattice is a uniform repeated area over 4 cells (emuP dense, tabL dense); no element hides a machine body (1(a) no)." },
-    "stateReadability": { "score": 2, "justification": "3(c) fails by eye: unplated white upgrade chevrons over dark and mid tones fall under 3:1 on some tones; glyph shapes are distinct, derived cue 26 pt clears 24 pt; pause glyph finds the stopped machine." },
-    "animation": { "score": 1, "justification": "1(c) holds: frame diff on the emuP clip shows the five stopped machines (red, amber, pause cues) keep moving on every frame; reduced-motion frames identical; no pan/zoom in evidence." },
-    "consistencyAcrossClasses": { "score": 2, "justification": "3(a) fails: type identity and cue size drop on phoneP-card (median body 1852 px; cue about 19 pt, no named deviation); style stays integer-scaled pixel art, no 200 % covering (no 1(a)-(d) property holds)." }
+    "silhouettes": {
+      "score": 2,
+      "justification": "3(b) fails: the two slab types (miner and smelter) share one low striped body and need hue or detail to separate; press and assembler are nameable; 1(a) not met (emuP dense, n=3)."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: steel, concrete and iron share navy-grey tones with one tone per face; copper reads by hue only; faces differ in value so 1(b) does not hold (emuP dense, tabL dense)."
+    },
+    "environmentCoherence": {
+      "score": 1,
+      "justification": "1(a) holds: the deck is an isolated object over the green key-colour void with hard cut edges on top, bottom and right (emuP dense, tabL dense)."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(a)/(b) hold: deadAreaShare 0.424 on emuP and the world covers under half the safe-area height; tabL 0.144, phoneP-card 0.153 pass 3(a) (emuP dense)."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: the dark checker floor beside and below the lattice is a uniform repeated area over 4 cells (emuP dense, tabL dense); no element hides a machine body (1(a) no)."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(b)/(c) fail: unplated chevron glyph about 19 pt (<24 pt, no deviation); its dark outline (20,18,28) is 1.35:1 vs floor (42,47,58). Badges hold: red plate 3.8:1 vs floor, about 25 pt. 5(f) holds, 5(g) fails; same capture as CAL-1 (2)."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds (revised): body-box diff shows stopped machines static (only the badge region changes, same patch on every stopped slot), running ones move; reduced frames identical; no pan/zoom in evidence. 5(f)-(i) not shown."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: type identity and cue size drop on phoneP-card (median body 1852 px; cue about 19 pt, no named deviation); style stays integer-scaled pixel art, no 200 % covering (no 1(a)-(d) property holds)."
+    }
   },
   "anchorsVersion": "2.0.0"
 }
