@@ -225,7 +225,7 @@ namespace IdleFactory.Unity.UI
         /// <summary>The state line.</summary>
         public Label StateLabel => stateLabel;
 
-        /// <summary>The cause line (empty and hidden when there is no cause).</summary>
+        /// <summary>The cause line (with no cause it keeps its space and is hidden by visibility, T657).</summary>
         public Label CauseLabel => causeLabel;
 
         /// <summary>The inline line under Upgrade: a stale action or a rejection (empty and hidden when none).</summary>
@@ -525,16 +525,34 @@ namespace IdleFactory.Unity.UI
                     break;
             }
 
+            // T657 (FR-036, decision condition 2): with no cause the line keeps its space instead of leaving the layout (display none made the card grow and
+            // shrink as "Store is full" came and went). The hidden line carries the longest one-line cause (the store-full copy) so it reserves the same height at
+            // every text scale and width, is hidden with visibility (not display none), is not pickable, and has no text for a reader and no tooltip.
+            var shown = text != null;
+            var reserved = shown ? text : MachineCardCopy.StoreFull;
+            if (!shown)
+            {
+                iconKey = ReservedIconKey;
+                resourceIcon = false;
+                detailLine = null;
+                causeDetail = null;
+            }
+
             // B-4/C-29 (T560): the visible cause is a second line of the same label, so a touch user reads it without a tooltip.
-            causeLabel.text = text == null ? string.Empty : (detailLine == null ? text : text + "\n" + detailLine);
+            causeLabel.text = shown ? (detailLine == null ? text : text + "\n" + detailLine) : reserved;
             // The specific cause (auto-sell, no source, a full store, a slow source) comes from the model and rides in the description; T547 owns the visible copy.
-            causeLabel.tooltip = causeDetail ?? text ?? string.Empty;
-            causeLabel.style.display = text == null ? DisplayStyle.None : DisplayStyle.Flex;
+            causeLabel.tooltip = shown ? (causeDetail ?? text) : string.Empty;
+            causeLabel.style.display = DisplayStyle.Flex;
+            causeLabel.style.visibility = shown ? Visibility.Visible : Visibility.Hidden;
+            causeLabel.pickingMode = shown ? PickingMode.Position : PickingMode.Ignore;
             var sprite = iconKey != null && icons != null ? icons(iconKey) : null;
-            causeLabel.style.backgroundImage = sprite == null ? new StyleBackground(StyleKeyword.None) : new StyleBackground(sprite);
+            // The reserved line keeps the icon gutter (its padding) so it wraps like the shown one, but draws nothing.
+            causeLabel.style.backgroundImage = sprite == null || !shown ? new StyleBackground(StyleKeyword.None) : new StyleBackground(sprite);
             causeLabel.EnableInClassList("mcard__cause--icon", sprite != null);
             causeLabel.EnableInClassList("run-icon--tint-text", sprite != null && !resourceIcon);
         }
+
+        private const string ReservedIconKey = "F003-UI-ICON-STORAGE";
 
         // ------------------------------------------------------------------------------------------------------
         // Actions (each rejection shows inline and changes no state)
