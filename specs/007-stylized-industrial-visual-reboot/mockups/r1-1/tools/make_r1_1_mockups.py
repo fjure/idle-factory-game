@@ -271,7 +271,7 @@ def move_vein(img):
             h, s, v = hpp[x, y]
             if v < 92 or (s > 90 and 5 < h < 40):
                 mp[x, y] = 255
-    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3))
+    m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(5))
     floor = img.crop((x0, y0 - 160, x1, y1 - 160))
     img.paste(floor, (x0, y0))
     img.paste(patch, (x0 + VEIN_SHIFT, y0), m)
@@ -326,7 +326,6 @@ def floor_markings(img, strong=False):
     sd.rectangle((x0, y0, x1, y1), outline=255, width=12)
     ov.putalpha(ImageChops.multiply(ov.getchannel("A"), stripe))
     d2 = ImageDraw.Draw(ov)
-    d2.rectangle((x0 + 18, y0 + 18, x1 - 18, y1 - 18), outline=(214, 210, 200, 60), width=3)
     img.paste(Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB"))
 
 
@@ -540,18 +539,226 @@ def plaques(img, layout, slots):
             d.rectangle((x, y, x + 20, y + 11), fill=(196, 150, 70), outline=(70, 50, 24), width=2)
 
 
+
+# ----------------------------------------------------------------- variant D "Living Industrial Diorama"
+PAD = (15, 9, 195, 109)        # pad rect relative to the cell origin (emuP px, measured)
+ROW_Y = [835.67 + 162 * r for r in range(4)]
+COL_X = [216.99 + 210.12 * c for c in range(3)]
+LOCKED = {"half": [8, 9, 10, 11], "full": []}
+BUILD_HERE = {"half": [2, 3, 4], "full": []}
+
+
+def concrete(img, box, base, amp=5, scale=3):
+    d = ImageDraw.Draw(img)
+    d.rectangle(box, fill=base)
+    px = img.load()
+    x0, y0, x1, y1 = [int(v) for v in box]
+    for y in range(max(0, y0), min(img.size[1], y1)):
+        for x in range(max(0, x0), min(img.size[0], x1)):
+            n = int(noise(x, y, scale) * amp * 2)
+            c = px[x, y]
+            px[x, y] = (c[0] + n, c[1] + n, c[2] + n)
+
+
+SLAB = (205, 818, 853, 1452)   # one raised slab under the 3x4 grid (emuP px)
+
+
+def slab(img, body, rows_poured, formwork_rows, snapshot, state):
+    """D: one continuous raised foundation; each location is a recessed bay with expansion joints."""
+    def paint(d, layer):
+        x0, y0, x1, y1 = SLAB
+        last = max(rows_poured)
+        yb = int(ROW_Y[last] + 130)
+        concrete(layer, (x0, y0, x1, yb), (124, 120, 122), 4)
+        d.rectangle((x0, yb, x1, yb + 18), fill=(84, 80, 84))                 # front face (-20 % V)
+        d.rectangle((x0, yb - 3, x1, yb + 1), fill=(170, 176, 186))           # steel nosing
+        d.rectangle((x0, y0, x0 + 4, yb), fill=(150, 154, 162))
+        for r in formwork_rows:                                               # next row: formwork, not yet poured
+            fy0, fy1 = ROW_Y[r] - 10, ROW_Y[r] + 124
+            d.rectangle((x0, fy0, x1, fy1), fill=(86, 78, 72))
+            for xx in range(x0, x1, 16):
+                d.line([(xx, fy0), (xx, fy1)], fill=(104, 92, 80), width=2)
+            d.rectangle((x0, fy0, x1, fy1), outline=(138, 106, 70), width=7)
+        for r in rows_poured:                                                 # expansion joints
+            for c in (1, 2):
+                jx = COL_X[c] + 2
+                d.rectangle((jx - 2, ROW_Y[r] - 12, jx + 2, ROW_Y[r] + 124), fill=(92, 88, 92))
+        for slot in range(12):
+            r, c = slot // 3, slot % 3
+            if r not in rows_poured and r not in formwork_rows:
+                continue
+            cx, cy = COL_X[c], ROW_Y[r]
+            box = (cx + PAD[0], cy + PAD[1], cx + PAD[2], cy + PAD[3])
+            if slot in LOCKED[state] or slot in BUILD_HERE[state]:
+                layer.paste(snapshot.crop(tuple(int(v) for v in box)), (int(box[0]), int(box[1])))
+            else:                                                             # recessed machine bay
+                d.rectangle(box, fill=(56, 54, 60))
+                d.rectangle((box[0], box[1], box[2], box[1] + 5), fill=(36, 35, 40))
+                d.rectangle((box[0], box[1], box[0] + 5, box[3]), fill=(40, 39, 44))
+                d.line([(box[0], box[3]), (box[2], box[3])], fill=(150, 146, 148), width=2)
+        # covered utility channels in the two row gaps that carry the runs, plus the spine to the depot
+        for gy in (ROW_Y[0] + 126, ROW_Y[2] + 126):
+            if any(r in rows_poured for r in (0, 2)) and gy < yb:
+                d.rectangle((x0 + 30, gy, x1, gy + 14), fill=(70, 70, 76))
+                for xx in range(x0 + 30, x1, 7):
+                    d.line([(xx, gy + 2), (xx, gy + 12)], fill=(98, 100, 108), width=2)
+        d.rectangle((x1 - 4, ROW_Y[0] + 126, x1 + 12, DEPOT[1] + 10), fill=(70, 70, 76))
+        for yy in range(int(ROW_Y[0] + 128), DEPOT[1] + 10, 7):
+            d.line([(x1 - 2, yy), (x1 + 10, yy)], fill=(98, 100, 108), width=2)
+        for slot in range(12):                                                # short stubs: bay -> channel
+            r, c = slot // 3, slot % 3
+            if r in rows_poured and slot not in LOCKED[state] and slot not in BUILD_HERE[state]:
+                sx = COL_X[c] + 105
+                ya, yb2 = (ROW_Y[r] + 109, ROW_Y[r] + 127) if r in (0, 2) else (ROW_Y[r] - 22, ROW_Y[r] + 9)
+                d.rectangle((sx - 5, ya, sx + 5, yb2), fill=(70, 70, 76))
+                d.line([(sx, ya), (sx, yb2)], fill=(122, 94, 74), width=3)
+    draw_under_bodies(img, body, paint)
+
+
+def edge_walkway(img, body, yb):
+    """D: maintenance walkway with railing around the left and the front edge of the slab only."""
+    def paint(d, layer):
+        x0, y0, x1, _ = SLAB
+        d.rectangle((x0 - 58, y0, x0 - 2, yb + 70), fill=(100, 104, 112))
+        d.rectangle((x0 - 58, yb + 20, x1, yb + 70), fill=(100, 104, 112))
+        for xx in range(x0 - 58, x1, 9):
+            d.line([(xx, yb + 22), (xx, yb + 68)], fill=(86, 90, 98), width=2)
+        for yy in range(y0, yb + 20, 9):
+            d.line([(x0 - 56, yy), (x0 - 4, yy)], fill=(86, 90, 98), width=2)
+        d.rectangle((x0 - 62, y0, x0 - 56, yb + 74), fill=(150, 156, 166))     # railing, left
+        d.rectangle((x0 - 62, yb + 66, x1, yb + 72), fill=(150, 156, 166))     # railing, front
+        for xx in range(x0 - 60, x1, 60):
+            d.rectangle((xx, yb + 50, xx + 4, yb + 72), fill=(124, 130, 140))
+        for yy in range(y0, yb + 60, 60):
+            d.rectangle((x0 - 62, yy, x0 - 56, yy + 4), fill=(124, 130, 140))
+    draw_under_bodies(img, body, paint)
+
+
+def pipe_bridge(img, body, cols):
+    """D: pipe bridge and tank along the back wall only, behind row 1 (no links between machines)."""
+    def paint(d, layer):
+        y = 712
+        xe = SLAB[0] + 216 * cols if cols < 3 else 1046
+        for k in range(cols + 1):
+            px_ = SLAB[0] + 6 + 216 * k if k < 3 else 1040
+            d.rectangle((px_ - 5, y - 12, px_ + 5, SLAB[1]), fill=(66, 70, 80))
+        d.rectangle((SLAB[0], y - 12, xe, y - 4), fill=(78, 82, 92))
+        d.rectangle((SLAB[0], y + 2, xe, y + 14), fill=(118, 126, 138))
+        d.line([(SLAB[0], y + 4), (xe, y + 4)], fill=(156, 164, 176), width=2)
+        d.rectangle((SLAB[0], y + 20, xe, y + 30), fill=(122, 94, 74))
+        if cols == 3:
+            d.rectangle((960, y - 70, 1040, y + 40), fill=(96, 100, 110))            # tank
+            d.ellipse((960, y - 84, 1040, y - 58), fill=(122, 128, 138))
+            d.rectangle((960, y - 40, 1040, y - 34), fill=(70, 74, 84))
+    draw_under_bodies(img, body, paint)
+
+
+def light_mast(img, body, base, lit, height=170):
+    """D: site masts; baked pool only (none of the 4 real lamps), dimmer than machine work lamps."""
+    x, y = base
+
+    def paint(d, layer):
+        d.rectangle((x - 9, y - 4, x + 9, y + 6), fill=(60, 62, 70))
+        d.rectangle((x - 3, y - height, x + 3, y), fill=(72, 76, 86))
+        d.rectangle((x - 15, y - height - 9, x + 15, y - height + 2), fill=(56, 58, 66))
+        d.rectangle((x - 11, y - height + 2, x + 11, y - height + 6),
+                    fill=(250, 212, 156) if lit else (90, 88, 84))
+    draw_under_bodies(img, body, paint)
+    if lit:
+        add_light(img, (x + 20, y + 10), 150, (255, 176, 104), 0.10, body)
+
+
+def storage_bay(img, fullness):
+    """D: depot apron; pallets beside the depot follow the depot fill states (EMPTY/LOW/HIGH/FULL)."""
+    d = ImageDraw.Draw(img)
+    concrete(img, (868, 990, 1046, 1450), (110, 106, 108), 4)
+    d.rectangle((868, 1450, 1046, 1468), fill=(76, 72, 76))
+    d.rectangle((868, 1447, 1046, 1450), fill=(170, 176, 186))
+    for k in range(0, 180, 24):
+        d.polygon([(868 + k, 1240), (880 + k, 1240), (872 + k, 1252), (860 + k, 1252)], fill=(186, 160, 84))
+    slots = [(878, 1040), (936, 1040), (994, 1040), (878, 1140), (936, 1140), (994, 1140)]
+    n = round(fullness * len(slots))
+    for i, (x, y) in enumerate(slots):
+        if i < n:
+            pallet_stack(d, x, y, 1, 2, 0.8)
+        else:
+            d.rectangle((x - 2, y + 28, x + 38, y + 36), fill=(112, 84, 58))
+    # fixed jib hoist at the apron corner (allowed: no vehicle)
+    d.rectangle((1030, 1000, 1038, 1180), fill=(72, 76, 86))
+    d.rectangle((960, 994, 1040, 1002), fill=(72, 76, 86))
+    d.line([(966, 1002), (966, 1060)], fill=(40, 40, 46), width=2)
+    d.rectangle((958, 1060, 974, 1070), fill=(150, 120, 60))
+
+
+def terrace(img):
+    """D: lower terrace in front of the deck, one layer nearer and calmer (-25 % V, -30 % S); no vehicles."""
+    W = img.size[0]
+    d = ImageDraw.Draw(img)
+    concrete(img, (0, RAIL_BOTTOM, W, RAIL_BOTTOM + 90), (66, 64, 72), 4)          # retaining wall
+    for x in range(0, W, 140):
+        d.rectangle((x, RAIL_BOTTOM, x + 8, RAIL_BOTTOM + 90), fill=(54, 52, 60))
+    d.rectangle((0, RAIL_BOTTOM + 90, W, RAIL_BOTTOM + 100), fill=(34, 32, 38))
+    concrete(img, (0, RAIL_BOTTOM + 100, W, ACTION_BAR + 120), (58, 56, 62), 3)    # terrace floor
+    for x in range(0, W, 210):
+        d.line([(x, RAIL_BOTTOM + 100), (x, ACTION_BAR + 60)], fill=(50, 48, 54), width=3)
+    # pallet store on the terrace (left and middle; the Mine button corner stays empty)
+    for i, x in enumerate((90, 180, 270, 430, 520)):
+        pallet_stack(d, x, 1830 + (i % 2) * 6, 1, 2 if i % 3 else 1, 0.8, wood=(126, 96, 70))
+    d.rectangle((70, 1900, 620, 1905), fill=(150, 132, 80))
+    # cable drum and pipe stack: industrial props, muted
+    d.ellipse((660, 1800, 720, 1860), fill=(88, 70, 58), outline=(52, 42, 36), width=4)
+    d.ellipse((678, 1818, 702, 1842), fill=(60, 48, 40))
+    for k in range(4):
+        d.ellipse((80 + k * 34, 1960, 112 + k * 34, 1992), fill=(98, 104, 116), outline=(58, 62, 72), width=3)
+    for lx in (170, 470):
+        d.rectangle((lx - 8, RAIL_BOTTOM + 30, lx + 8, RAIL_BOTTOM + 40), fill=(240, 204, 150))
+        add_light(img, (lx, RAIL_BOTTOM + 70), 90, (255, 176, 100), 0.12)
+
+
+def haze(img):
+    box = (0, 132, img.size[0], DECK_TOP)
+    region = img.crop(box)
+    img.paste(Image.blend(region, Image.new("RGB", region.size, (150, 104, 112)), 0.14), box)
+
+
+def process_world_d(state, img, body, layout, occupied):
+    snapshot = img.copy()
+    rows_poured = [0, 1, 2] if state == "half" else [0, 1, 2, 3]
+    formwork = [3] if state == "half" else []
+    slab(img, body, rows_poured, formwork, snapshot, state)
+    yb = int(ROW_Y[3] + 130)
+    edge_walkway(img, body, yb)
+    pipe_bridge(img, body, 2 if state == "half" else 3)
+    storage_bay(img, 0.34 if state == "half" else 0.99)
+    terrace(img)
+    haze(img)
+    masts = [((150, 840), True), ((150, yb + 64), True), ((1056, 1460), state == "full"), ((850, yb + 64), state == "full")]
+    for base, lit in masts:
+        light_mast(img, body, base, lit)
+    for m in layout["machines"]:
+        if m["slot"] in RUNNING[state]:
+            b = m["body"]
+            add_light(img, (b["x"] + b["w"] / 2, b["y"] + b["h"] - 10), 110, (255, 178, 104), 0.12, body)
+
+
 # ----------------------------------------------------------------- scene assembly
 def process_world(state, variant):
     name = SRC[state]
     img = Image.open(CAP + name + ".png").convert("RGB")
+    capture = img.copy()
     layout = load_layout(name)
     body, flat = body_mask(name)
     occupied = [m["slot"] for m in layout["machines"]]
     reduce_beige(img, body)
     remove_cables(img, body, layout, PROBLEM[state])
     move_vein(img)
-    contact_shadows(img, body, layout, 0.48 if variant == "C" else 0.4)
-    recolor_materials(img, body, flat, layout, 1.15 if variant == "C" else 1.0)
+    contact_shadows(img, body, layout, 0.48 if variant in ("C", "D") else 0.4)
+    recolor_materials(img, body, flat, layout, 1.15 if variant in ("C", "D") else 1.0)
+    if variant == "D":
+        process_world_d(state, img, body, layout, occupied)
+        draw_upgrades(img, layout, UPGRADE[state])
+        restore_plates(img, capture, layout, state)
+        return img, layout
     if variant == "B":
         belts(img, body, layout, occupied)
     else:
@@ -576,7 +783,17 @@ def process_world(state, variant):
             plaques(img, layout, [1, 4, 7, 10])
         foreground_beam(img)
     draw_upgrades(img, layout, UPGRADE[state])
+    restore_plates(img, capture, layout, state)
     return img, layout
+
+
+def restore_plates(img, capture, layout, state):
+    """Problem plates are never repainted: paste them back from the engine capture."""
+    for m in layout["machines"]:
+        if m["slot"] in PROBLEM[state]:
+            c = m["cell"]
+            box = (int(c["x"] + 132), int(c["y"] - 9), int(c["x"] + 197), int(c["y"] + 56))
+            img.paste(capture.crop(box), box)
 
 
 def place_world(world, scale, pivot, target, size, top_fill):
@@ -705,7 +922,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for state in ("half", "full", "card"):
         before(state).save(f"{OUT}/R1-{state}.png", optimize=True)
-        for variant in ("A", "B", "C"):
+        for variant in ("A", "B", "C", "D"):
             render(state, variant).save(f"{OUT}/{variant}-{state}.png", optimize=True)
             print("wrote", variant, state)
     detail_sheet().save(f"{OUT}/detail-R1-vs-A.png", optimize=True)
