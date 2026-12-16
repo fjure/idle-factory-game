@@ -1,0 +1,338 @@
+{
+  "blobPx": [
+    106,
+    52
+  ],
+  "boundsMax": [
+    0.8999999761581421,
+    0.8899999856948853,
+    1.78249990940094
+  ],
+  "boundsMin": [
+    -0.8999999761581421,
+    -0.8999999761581421,
+    -0.019999999552965164
+  ],
+  "d2SourceSha256": "24e97468592c5a60ba21582c12e80cca9d30b6d713f244a984a69fab5a57ef5e",
+  "machine": "press",
+  "rampSet": "base",
+  "swatchMap": {
+    "blue_primer": {
+      "d2Hex": "#7e8894",
+      "deltaE": 8.65,
+      "emissive": false,
+      "index": 6,
+      "material": "paint_lt",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "brass": {
+      "d2Hex": "#c9a44e",
+      "deltaE": 8.32,
+      "emissive": false,
+      "index": 19,
+      "material": "rock_lt",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "cladding": {
+      "d2Hex": "#5d6b74",
+      "deltaE": 6.38,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "concrete": {
+      "d2Hex": "#a39486",
+      "deltaE": 5.99,
+      "emissive": false,
+      "index": 21,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": true
+    },
+    "concrete_hi": {
+      "d2Hex": "#b8a898",
+      "deltaE": 7.23,
+      "emissive": false,
+      "index": 21,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": true
+    },
+    "copper": {
+      "d2Hex": "#c27a4a",
+      "deltaE": 10.05,
+      "emissive": false,
+      "index": 17,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "hazard": {
+      "d2Hex": "#bfa25a",
+      "deltaE": 7.77,
+      "emissive": false,
+      "index": 17,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "lamp": {
+      "d2Hex": "#ffd9a0",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
+    "press_blue": {
+      "d2Hex": "#56728f",
+      "deltaE": 4.09,
+      "emissive": false,
+      "index": 2,
+      "material": "paint_dk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "press_blue_dk": {
+      "d2Hex": "#435c78",
+      "deltaE": 4.6,
+      "emissive": false,
+      "index": 4,
+      "material": "paint_dkk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "rubber": {
+      "d2Hex": "#26262c",
+      "deltaE": 6.35,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "steel": {
+      "d2Hex": "#8d98a8",
+      "deltaE": 5.79,
+      "emissive": false,
+      "index": 6,
+      "material": "paint_lt",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "steel_dk": {
+      "d2Hex": "#3e4656",
+      "deltaE": 3.77,
+      "emissive": false,
+      "index": 4,
+      "material": "paint_dkk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "steel_hi": {
+      "d2Hex": "#c3cad6",
+      "deltaE": 2.39,
+      "emissive": false,
+      "index": 14,
+      "material": "concrete",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "steel_xdk": {
+      "d2Hex": "#2a303c",
+      "deltaE": 5.28,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "teal_dk": {
+      "d2Hex": "#1f6466",
+      "deltaE": 17.65,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    }
+  },
+  "variants": {
+    "Plinth_T0": {
+      "total": 148,
+      "triangles": {
+        "Plinth_T0": 148
+      }
+    },
+    "Plinth_T1": {
+      "total": 232,
+      "triangles": {
+        "Plinth_T1": 232
+      }
+    },
+    "Plinth_T2": {
+      "total": 516,
+      "triangles": {
+        "Plinth_T2": 516
+      }
+    },
+    "Plinth_T3": {
+      "total": 684,
+      "triangles": {
+        "Plinth_T3": 684
+      }
+    },
+    "S0_T1": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.672749936580658
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.09775006771087646
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 580,
+      "triangles": {
+        "Carriage_S0_T1": 72,
+        "S0_T1": 508
+      }
+    },
+    "S1_T1": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.6934499740600586
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.10557001829147339
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 776,
+      "triangles": {
+        "Carriage_S1_T1": 72,
+        "S1_T1": 704
+      }
+    },
+    "S2_T1": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.7141499519348145
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.11339002847671509
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 1004,
+      "triangles": {
+        "Carriage_S2_T1": 72,
+        "S2_T1": 932
+      }
+    },
+    "S3_T0": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.12121003866195679
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 1236,
+      "triangles": {
+        "Carriage_S3_T0": 72,
+        "S3_T0": 1164
+      }
+    },
+    "S3_T1": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.12121003866195679
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 1236,
+      "triangles": {
+        "Carriage_S3_T1": 72,
+        "S3_T1": 1164
+      }
+    },
+    "S3_T2": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.12121003866195679
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 1304,
+      "triangles": {
+        "Carriage_S3_T2": 72,
+        "S3_T2": 1232
+      }
+    },
+    "S3_T3": {
+      "carriage": {
+        "origin": [
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
+        ],
+        "rail": [
+          0.0,
+          0.0,
+          0.12121003866195679
+        ],
+        "seconds": 1.2
+      },
+      "movingParts": 2,
+      "total": 1420,
+      "triangles": {
+        "Carriage_S3_T3": 72,
+        "S3_T3": 1348
+      }
+    }
+  }
+}

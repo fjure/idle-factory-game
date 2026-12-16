@@ -1,0 +1,728 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using IdleFactory.Unity.Presentation.Look;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using Debug = UnityEngine.Debug;
+using Object = UnityEngine.Object;
+
+namespace IdleFactory.DevTools.SpikeD2.Editor
+{
+    /// <summary>
+    /// F007 D2 Unity feasibility spike (SPIKE ONLY). Batch entry points:
+    /// <list type="bullet">
+    /// <item><c>-executeMethod IdleFactory.DevTools.SpikeD2.Editor.D2SpikeBuilder.Run</c>: import settings, the DevTools scene <c>F007D2Spike</c>, the Unity renders and
+    /// the editor measurements, written to <c>specs/007-stylized-industrial-visual-reboot/mockups/d2/unity-spike/</c>;</item>
+    /// <item><c>-executeMethod IdleFactory.DevTools.SpikeD2.Editor.D2SpikeBuilder.BuildAndroid</c>: a GLES3 ARM64 IL2CPP development APK of only that scene, without
+    /// profiler autoconnect, with the DevTools define (the project's Android graphics API setting is restored afterwards).</item>
+    /// </list>
+    /// No game scene, production prefab or Prototype/C asset is written: the scene references the existing C toon materials and sprite material.
+    /// Needs the temporary <c>Assets/csc.rsp</c> with <c>-define:IDLEFACTORY_DEV</c> (this assembly and the driver are define-constrained).
+    /// </summary>
+    public static class D2SpikeBuilder
+    {
+        public const string Root = "Assets/IdleFactory/DevTools/SpikeD2";
+        public const string ScenePath = Root + "/F007D2Spike.unity";
+        private const string MeshDir = Root + "/Mesh";
+        private const string PlatePath = Root + "/Environment/d2-spike-plate.png";
+        private const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
+        private const string SpriteMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat";
+        private const string OverdrawShaderPath = "Assets/IdleFactory/Tests/DevTools/T632OverdrawCount.shader";
+        private const string IndicatorDir = "Assets/IdleFactory/Art/F007/Prototype/Indicators/";
+        private const float PlatePixelsPerMetre = 120f;          // 1080 px over D2's 9 m orthographic width
+        private const float Cos30 = 0.8660254f;
+        private static readonly Vector2 CameraTarget = new Vector2(0.62f, 2.5f);  // D2 world camera target (0.62, 5.0, 0) on the ground: screen y = 0.5 x ground y
+        public static string OutDir => Path.GetFullPath("specs/007-stylized-industrial-visual-reboot/mockups/d2/unity-spike");
+
+        private static readonly Dictionary<string, string> MaterialOf = new Dictionary<string, string>
+        {
+            { "miner", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CAssemblerToon.mat" },   // R1 assembler ramp set: teal steel row
+            { "smelter", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSmelterToon.mat" },  // R1 smelter ramp set: brick concrete row
+            { "press", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
+            { "assembler", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
+            { "depot", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
+        };
+
+        // slot -> machine, stage: the same layout as art-source/f007/spike-d2/d2_spike_plate.py SPIKE_LAYOUT (slots 0-2 = back row)
+        private static readonly (int slot, string kind, int stage)[] Layout =
+        {
+            (0, "smelter", 3), (1, "press", 3), (2, "miner", 3), (3, "assembler", 3),
+            (4, "smelter", 0), (5, "press", 0), (6, "miner", 0), (7, "assembler", 0),
+        };
+
+        public static readonly string[] MachineVariants = { "S0_T1", "S1_T1", "S2_T1", "S3_T1", "S3_T0", "S3_T2", "S3_T3" };
+        public static readonly string[] Plinths = { "Plinth_T0", "Plinth_T1", "Plinth_T2", "Plinth_T3" };
+        public static readonly string[] DepotFills = { "Fill_Empty", "Fill_Low", "Fill_High", "Fill_Full" };
+
+        [Serializable]
+        private sealed class MotionItem
+        {
+            public string child;
+            public string kind;
+            public float[] origin;
+            public float[] vector;
+            public float period;
+        }
+
+        [Serializable]
+        private sealed class MotionDoc
+        {
+            public MotionItem[] items;
+        }
+
+        // ------------------------------------------------------------------ entry points
+
+        public static void Run()
+        {
+            var code = 0;
+            try
+            {
+                Import();
+                BuildScene();
+                RenderAndMeasure();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                code = 1;
+            }
+
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(code);
+            }
+        }
+
+        public static void BuildAndroid()
+        {
+            var code = 1;
+            var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            var useDefaults = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
+            var backend = PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android);
+            var arch = PlayerSettings.Android.targetArchitectures;
+            try
+            {
+                PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+                EditorUserBuildSettings.connectProfiler = false;
+                global::IdleFactory.Editor.DevSceneScriptCheck.AssertResolvable(new[] { ScenePath });
+                var output = Path.GetFullPath("Builds/apk/F007-d2spike-dev-gles3.apk");
+                Directory.CreateDirectory(Path.GetDirectoryName(output));
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = output,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.Development,
+                    extraScriptingDefines = new[] { "IDLEFACTORY_DEV" },
+                });
+                Debug.Log("[D2Spike] Android build " + report.summary.result + ", " + report.summary.totalSize + " bytes, " + report.summary.totalTime + ", " + output
+                    + ", profiler autoconnect False, GLES3, IL2CPP ARM64");
+                code = report.summary.result == BuildResult.Succeeded ? 0 : 1;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            finally
+            {
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, apis);
+                PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, useDefaults);
+                PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, backend);
+                PlayerSettings.Android.targetArchitectures = arch;
+                AssetDatabase.SaveAssets();
+            }
+
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(code);
+            }
+        }
+
+        // ------------------------------------------------------------------ import
+
+        public static void Import()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            foreach (var kind in MaterialOf.Keys)
+            {
+                var path = MeshDir + "/f007-d2spike-" + kind + ".fbx";
+                var mi = (ModelImporter)AssetImporter.GetAtPath(path) ?? throw new InvalidOperationException("missing " + path);
+                mi.materialImportMode = ModelImporterMaterialImportMode.None;
+                mi.importAnimation = false;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importCameras = false;
+                mi.importLights = false;
+                mi.importBlendShapes = false;
+                mi.meshCompression = ModelImporterMeshCompression.Off;
+                mi.isReadable = false;
+                mi.importNormals = ModelImporterNormals.Import;
+                mi.importTangents = ModelImporterTangents.None;
+                mi.globalScale = 1f;
+                mi.useFileScale = true;
+                mi.SaveAndReimport();
+                ImportSprite(MeshDir + "/f007-d2spike-" + kind + ".blob.png", 48f, 2048);
+            }
+
+            ImportSprite(PlatePath, PlatePixelsPerMetre, 4096);
+        }
+
+        private static void ImportSprite(string path, float ppu, int maxSize)
+        {
+            var ti = (TextureImporter)AssetImporter.GetAtPath(path) ?? throw new InvalidOperationException("missing " + path);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = ppu;
+            ti.mipmapEnabled = false;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.maxTextureSize = maxSize;
+            ti.alphaIsTransparency = true;
+            var settings = new TextureImporterSettings();
+            ti.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            settings.spriteAlignment = (int)SpriteAlignment.Center;
+            ti.SetTextureSettings(settings);
+            ti.SaveAndReimport();
+        }
+
+        // ------------------------------------------------------------------ scene
+
+        private static Vector3 BayPosition(float gx, float gy) => new Vector3(gx, 0.5f * gy, Cos30 * gy);
+
+        private static Vector2 Ground(int slot) => new Vector2((slot % 3 - 1) * 2f, (3 - slot / 3) * 3.6f);
+
+        public static void BuildScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath) ?? throw new InvalidOperationException("missing " + PipelinePath);
+            var spriteMat = AssetDatabase.LoadAssetAtPath<Material>(SpriteMaterialPath);
+            // blobs get their own copy of the sprite material: drawn right after the plate with the shared material, the editor
+            // batch run sampled the plate texture for them (sprite batch across different textures). One material asset, built here once.
+            const string blobMatPath = "Assets/IdleFactory/DevTools/SpikeD2/D2SpikeBlob.mat";
+            var blobMat = AssetDatabase.LoadAssetAtPath<Material>(blobMatPath);
+            if (blobMat == null)
+            {
+                blobMat = new Material(spriteMat) { name = "D2SpikeBlob" };
+                AssetDatabase.CreateAsset(blobMat, blobMatPath);
+                AssetDatabase.SaveAssets();
+            }
+
+            var camGo = new GameObject("D2 Spike Camera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 10f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.10f, 0.09f, 0.12f, 1f);
+            cam.allowMSAA = false;
+            cam.allowHDR = false;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 200f;
+            camGo.transform.position = new Vector3(CameraTarget.x, CameraTarget.y, -60f);
+            camGo.AddComponent<UniversalAdditionalCameraData>();
+            camGo.tag = "MainCamera";
+
+            var keyGo = new GameObject("Dusk Key (DuskKeyLight)");
+            var key = keyGo.AddComponent<Light>();
+            key.type = LightType.Directional;
+            key.color = DuskKeyLight.Colour;
+            key.intensity = DuskKeyLight.Intensity;
+            key.shadows = LightShadows.None;
+            keyGo.transform.rotation = DuskKeyLight.LightRotation();
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = DuskKeyLight.AmbientColour;
+
+            var plate = new GameObject("Environment plate (pre-rendered D2 site)");
+            var pr = plate.AddComponent<SpriteRenderer>();
+            pr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlatePath);
+            pr.sharedMaterial = spriteMat;
+            pr.sortingOrder = -100;
+            plate.transform.position = new Vector3(CameraTarget.x, CameraTarget.y, 40f);
+
+            var machinesRoot = new GameObject("Machines");
+            var bays = new List<D2SpikeDriver.Bay>();
+            var movers = new List<D2SpikeDriver.Mover>();
+            var ground = MeshDepthSettings.ForPrototypeC();
+            // D2 places machines at Blender yaw +45 (counter-clockwise) on axis-aligned plinths, camera looking along +Y.
+            // The FBX import turns Blender ground by 180 degrees and Unity yaw is clockwise, so D2 yaw a is Unity yaw 180 - a:
+            // machines 135, plinths and depot 180. The game's yaw 225 (C machines) would show these D2 machines rotated by 90 degrees.
+            var tilt = Quaternion.AngleAxis(-ground.ElevationDegrees, Vector3.right);
+            var machineRot = tilt * Quaternion.AngleAxis(180f - 45f, Vector3.up);
+            var axisRot = tilt * Quaternion.AngleAxis(180f, Vector3.up);
+            foreach (var (slot, kind, stage) in Layout)
+            {
+                var g = Ground(slot);
+                var bay = Place(kind, "Bay" + slot + " " + kind + " s" + stage, BayPosition(g.x, g.y), machineRot, machinesRoot.transform, movers);
+                bay.variants = MachineVariants.Select(n => Find(bay.root, n).gameObject).ToArray();
+                bay.plinths = Plinths.Select(n => Find(bay.root, n).gameObject).ToArray();
+                foreach (var p in bay.plinths) p.transform.rotation = axisRot * p.transform.localRotation;
+                bay.active = stage;
+                bay.activePlinth = 1;
+                Activate(bay);
+                bays.Add(bay);
+                Blob(kind, BayPosition(g.x, g.y), machinesRoot.transform, blobMat);
+            }
+
+            // the depot: D2 site position (X1 + 1.15, ROW + 0.4), axis-aligned as in D2 (D2 yaw 0 = Unity yaw 180)
+            var depotPos = BayPosition(3.1f + 1.15f, 3.6f + 0.4f);
+            var depotRot = axisRot;
+            var depot = Place("depot", "Depot (fill toggles)", depotPos, depotRot, machinesRoot.transform, movers);
+            depot.variants = DepotFills.Select(n => Find(depot.root, n).gameObject).ToArray();
+            depot.active = 3;
+            Activate(depot);
+            bays.Add(depot);
+            Blob("depot", depotPos, machinesRoot.transform, blobMat);
+
+            // the existing F007 indicator cue sprites (the real IndicatorView needs the game's world and profile: not wired in a spike)
+            var cues = new GameObject("Cues (F007 indicator sprites)");
+            Cue("f007-ind-upgrade_00.png", BayPosition(Ground(2).x, Ground(2).y) + new Vector3(0.55f, 2.25f, -4f), cues.transform, spriteMat);
+            Cue("f007-ind-missing-input_00.png", BayPosition(Ground(4).x, Ground(4).y) + new Vector3(0.55f, 1.35f, -4f), cues.transform, spriteMat);
+            Cue("f007-ind-storage-full_00.png", depotPos + new Vector3(0.0f, 2.3f, -4f), cues.transform, spriteMat);
+
+            var driverGo = new GameObject("D2 Spike Driver");
+            var rebuildHost = new GameObject("Rebuild test host (Configure pattern)");
+            rebuildHost.transform.SetPositionAndRotation(depotPos + new Vector3(100f, 0f, 0f), depotRot);   // active, but off-screen: the instance registers its renderers as in the game, without overdrawing the real depot
+            var driver = driverGo.AddComponent<D2SpikeDriver>();
+            driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues }, 9f, 11f,
+                AssetDatabase.LoadAssetAtPath<GameObject>(MeshDir + "/f007-d2spike-depot.fbx"), rebuildHost.transform);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            {
+                throw new InvalidOperationException("could not save " + ScenePath);
+            }
+
+            Debug.Log("[D2Spike] scene saved " + ScenePath + " bays=" + bays.Count + " movers=" + movers.Count);
+        }
+
+        private static void Activate(D2SpikeDriver.Bay bay)
+        {
+            for (var i = 0; i < bay.variants.Length; i++)
+            {
+                bay.variants[i].SetActive(i == bay.active);
+            }
+
+            for (var i = 0; i < bay.plinths.Length; i++)
+            {
+                bay.plinths[i].SetActive(i == bay.activePlinth);
+            }
+        }
+
+        private static Transform Find(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == name)
+                {
+                    return t;
+                }
+            }
+
+            throw new InvalidOperationException(root.name + " has no child " + name);
+        }
+
+        private static D2SpikeDriver.Bay Place(string kind, string name, Vector3 position, Quaternion rotation, Transform parent, List<D2SpikeDriver.Mover> movers)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(MeshDir + "/f007-d2spike-" + kind + ".fbx");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(position, rotation);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialOf[kind]);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                r.lightProbeUsage = LightProbeUsage.Off;
+                r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+
+            var motion = JsonUtility.FromJson<MotionDoc>(File.ReadAllText(MeshDir + "/f007-d2spike-" + kind + ".motion.json"));
+            foreach (var item in motion.items ?? Array.Empty<MotionItem>())
+            {
+                var part = Find(go.transform, item.child);
+                var map = AxisMap(part, item);
+                var v = new Vector3(map.x * item.vector[0], item.vector[2], map.y * item.vector[1]);
+                movers.Add(new D2SpikeDriver.Mover
+                {
+                    part = part,
+                    spinner = item.kind == "spinner",
+                    rest = part.localPosition,
+                    restRotation = part.localRotation,
+                    vector = item.kind == "spinner" ? v.normalized : v,
+                    period = item.period,
+                });
+            }
+
+            return new D2SpikeDriver.Bay { kind = kind, root = go.transform };
+        }
+
+        /// <summary>The signs that map Blender x and y onto the imported parent space (Unity = (sx * bx, bz, sy * by)), read from the part's imported position.</summary>
+        private static Vector2 AxisMap(Transform part, MotionItem item)
+        {
+            var lp = part.localPosition;
+            var sx = Mathf.Abs(item.origin[0]) > 1e-3f ? Mathf.Sign(lp.x / item.origin[0]) : -1f;
+            var sy = Mathf.Abs(item.origin[1]) > 1e-3f ? Mathf.Sign(lp.z / item.origin[1]) : -1f;
+            Debug.Log("[D2Spike] axis map " + item.child + " blender=(" + string.Join(",", item.origin.Select(f => f.ToString("F3", CultureInfo.InvariantCulture))) + ") unity=" + lp.ToString("F3")
+                + " localRotation=" + part.localRotation.eulerAngles.ToString("F1") + " sx=" + sx + " sy=" + sy + " yMatch=" + (Mathf.Abs(lp.y - item.origin[2]) < 1e-3f));
+            return new Vector2(sx, sy);
+        }
+
+        private static void Blob(string kind, Vector3 position, Transform parent, Material mat)
+        {
+            var go = new GameObject("Blob " + kind);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position + new Vector3(0f, 0f, 1.5f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(MeshDir + "/f007-d2spike-" + kind + ".blob.png");
+            sr.sharedMaterial = mat;
+            sr.sortingOrder = -50;
+            if (kind == "depot")
+            {
+                // the D2 depot is axis-aligned, not diamond-shaped: keep the 2:1 ellipse but its own proportions
+                go.transform.localScale = Vector3.one;
+            }
+        }
+
+        private static void Cue(string file, Vector3 position, Transform parent, Material mat)
+        {
+            var go = new GameObject("Cue " + file);
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(IndicatorDir + file);
+            sr.sharedMaterial = mat;
+            sr.sortingOrder = 100;
+            if (sr.sprite != null)
+            {
+                var width = sr.sprite.bounds.size.x;
+                go.transform.localScale = Vector3.one * (0.55f / Mathf.Max(0.01f, width));
+            }
+        }
+
+        // ------------------------------------------------------------------ renders and editor measurements
+
+        public static void RenderAndMeasure()
+        {
+            Directory.CreateDirectory(OutDir);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var pipeline = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(PipelinePath);
+            var previous = QualitySettings.renderPipeline;
+            QualitySettings.renderPipeline = pipeline;
+            var json = new StringBuilder();
+            json.Append("{\n  \"label\": \"Unity editor (batch), F007C Universal renderer, ").Append(SystemInfo.graphicsDeviceType).Append(", ").Append(Application.unityVersion).Append("\",\n");
+            try
+            {
+                var cam = Object.FindFirstObjectByType<Camera>();
+                var driver = Object.FindFirstObjectByType<D2SpikeDriver>();
+                var bays = driver.Bays;
+
+                // whole scene: portrait (the D2 world frame), landscape and the small landscape class
+                Render(cam, 1080, 2400, 10f, CameraTarget, Path.Combine(OutDir, "unity-scene-portrait-1080x2400.png"), false);
+                Render(cam, 2400, 1080, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-2400x1080.png"), false);
+                Render(cam, 640, 360, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-640x360.png"), false);
+
+                // tiles: one bay at a time, the D2 tile frame (3.1 m wide, target 0.75 m above the bay; depot 4.6 m, 0.95 m)
+                var plate = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(s => s.name.StartsWith("Environment plate"));
+                var tileDir = Path.Combine(OutDir, "tiles");
+                Directory.CreateDirectory(tileDir);
+                var roots = bays.Select(b => b.root.gameObject).ToArray();
+                var cues = GameObject.Find("Cues (F007 indicator sprites)");
+                var blobs = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(s => s.name.StartsWith("Blob")).ToArray();
+                plate.gameObject.SetActive(false);
+                cues.SetActive(false);
+                var done = new HashSet<string>();
+                json.Append("  \"variants\": [\n");
+                var firstRow = true;
+                foreach (var bay in bays)
+                {
+                    if (!done.Add(bay.kind))
+                    {
+                        continue;
+                    }
+
+                    foreach (var r in roots)
+                    {
+                        r.SetActive(r == bay.root.gameObject);
+                    }
+
+                    foreach (var b in blobs)
+                    {
+                        b.gameObject.SetActive(false);
+                    }
+
+                    var keep = bay.active;
+                    var keepPlinth = bay.activePlinth;
+                    var p = bay.root.position;
+                    var isDepot = bay.kind == "depot";
+                    var target = new Vector2(p.x, p.y + (isDepot ? 0.95f : 0.75f) * Cos30);
+                    for (var v = 0; v < bay.variants.Length; v++)
+                    {
+                        D2SpikeDriver.Show(bay, v);
+                        var tier = isDepot ? 1 : int.Parse(bay.variants[v].name.Substring(4, 1), CultureInfo.InvariantCulture);
+                        if (bay.plinths.Length > 0)
+                        {
+                            D2SpikeDriver.ShowPlinth(bay, tier);
+                        }
+
+                        var name = isDepot ? "depot-" + bay.variants[v].name.Substring(5).ToLowerInvariant() + "-t1" : bay.kind + "-s" + bay.variants[v].name[1] + "-t" + tier + "-run";
+                        Render(cam, 640, 640, (isDepot ? 4.6f : 3.1f) / 2f, target, Path.Combine(tileDir, name + ".png"), true);
+                        var tris = Triangles(bay.variants[v]);
+                        var plinthTris = bay.plinths.Length > 0 ? Triangles(bay.plinths[bay.activePlinth]) : 0;
+                        var renderers = bay.variants[v].GetComponentsInChildren<MeshRenderer>(false).Length + (bay.plinths.Length > 0 ? 1 : 0);
+                        json.Append(firstRow ? "" : ",\n").Append("    {\"tile\": \"").Append(name).Append("\", \"machineTriangles\": ").Append(tris).Append(", \"plinthTriangles\": ").Append(plinthTris)
+                            .Append(", \"meshRenderers\": ").Append(renderers).Append(", \"materials\": 1}");
+                        firstRow = false;
+                    }
+
+                    D2SpikeDriver.Show(bay, keep);
+                    if (bay.plinths.Length > 0)
+                    {
+                        D2SpikeDriver.ShowPlinth(bay, keepPlinth);
+                    }
+                }
+
+                json.Append("\n  ],\n");
+                foreach (var r in roots)
+                {
+                    r.SetActive(true);
+                }
+
+                foreach (var b in blobs)
+                {
+                    b.gameObject.SetActive(true);
+                }
+
+                plate.gameObject.SetActive(true);
+                cues.SetActive(true);
+
+                // scene totals at the D2 world frame
+                var active = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(r => r.enabled).ToArray();
+                var meshTris = active.OfType<MeshRenderer>().Sum(r => Triangles(r.gameObject, false));
+                var mats = active.Select(r => r.sharedMaterial).Where(m => m != null).Distinct().ToArray();
+                json.Append("  \"scene\": {\"renderers\": ").Append(active.Length).Append(", \"meshRenderers\": ").Append(active.OfType<MeshRenderer>().Count())
+                    .Append(", \"spriteRenderers\": ").Append(active.OfType<SpriteRenderer>().Count()).Append(", \"meshTriangles\": ").Append(meshTris)
+                    .Append(", \"distinctMaterials\": ").Append(mats.Length).Append(", \"materials\": \"").Append(string.Join(", ", mats.Select(m => m.name))).Append("\"},\n");
+
+                // overdraw proxy: the T632 method (additive count shader, ZTest Always, every rasterised fragment counts), portrait at the D2 frame, with and without machines
+                json.Append("  \"overdraw\": [").Append(Overdraw(cam, 1080, 2400, 10f, "overdraw-portrait")).Append(", ");
+                foreach (var r in roots)
+                {
+                    r.SetActive(false);
+                }
+
+                foreach (var b in blobs)
+                {
+                    b.gameObject.SetActive(false);
+                }
+
+                cues.SetActive(false);
+                json.Append(Overdraw(cam, 1080, 2400, 10f, "overdraw-portrait-plate-only")).Append("],\n");
+                foreach (var r in roots)
+                {
+                    r.SetActive(true);
+                }
+
+                foreach (var b in blobs)
+                {
+                    b.gameObject.SetActive(true);
+                }
+
+                cues.SetActive(true);
+
+                // SetActive switch in the editor (upper bound: editor callbacks run too), allocation and keyword check
+                var keywordsBefore = string.Join("|", mats.Select(m => m.name + ":" + string.Join(",", m.shaderKeywords.OrderBy(k => k))));
+                var globalBefore = Shader.enabledGlobalKeywords.Length;
+                var sw = new System.Diagnostics.Stopwatch();
+                var times = new List<double>();
+                long bytes = 0;
+                for (var i = 0; i < 2000; i++)
+                {
+                    var bay = bays[i % bays.Length];
+                    var before = GC.GetAllocatedBytesForCurrentThread();
+                    sw.Restart();
+                    D2SpikeDriver.Show(bay, (bay.active + 1) % bay.variants.Length);
+                    sw.Stop();
+                    bytes += GC.GetAllocatedBytesForCurrentThread() - before;
+                    times.Add(sw.Elapsed.TotalMilliseconds * 1000.0);
+                }
+
+                times.Sort();
+                var keywordsAfter = string.Join("|", mats.Select(m => m.name + ":" + string.Join(",", m.shaderKeywords.OrderBy(k => k))));
+                json.Append("  \"editorSwitch\": {\"switches\": 2000, \"meanUs\": ").Append(times.Average().ToString("F2", CultureInfo.InvariantCulture))
+                    .Append(", \"p99Us\": ").Append(times[(int)(times.Count * 0.99)].ToString("F2", CultureInfo.InvariantCulture)).Append(", \"maxUs\": ").Append(times.Last().ToString("F2", CultureInfo.InvariantCulture))
+                    .Append(", \"allocatedBytes\": ").Append(bytes).Append(", \"materialKeywordsUnchanged\": ").Append(keywordsBefore == keywordsAfter ? "true" : "false")
+                    .Append(", \"globalKeywordsBefore\": ").Append(globalBefore).Append(", \"globalKeywordsAfter\": ").Append(Shader.enabledGlobalKeywords.Length)
+                    .Append(", \"keywords\": \"").Append(keywordsAfter).Append("\"}\n}\n");
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);   // drop the measurement toggles, keep the saved scene
+            }
+            finally
+            {
+                QualitySettings.renderPipeline = previous;
+                File.WriteAllText(Path.Combine(OutDir, "measurements-editor.json"), json.ToString());
+                Debug.Log("[D2Spike] " + json);
+            }
+        }
+
+        private static int Triangles(GameObject go, bool children = true)
+        {
+            var filters = children ? go.GetComponentsInChildren<MeshFilter>(false) : go.GetComponents<MeshFilter>();
+            var n = 0;
+            foreach (var f in filters)
+            {
+                if (f.sharedMesh == null)
+                {
+                    continue;
+                }
+
+                for (var s = 0; s < f.sharedMesh.subMeshCount; s++)
+                {
+                    n += (int)f.sharedMesh.GetIndexCount(s) / 3;
+                }
+            }
+
+            return n;
+        }
+
+        private static void Render(Camera cam, int w, int h, float size, Vector2 target, string path, bool transparent)
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            rt.Create();
+            var prevPos = cam.transform.position;
+            var prevSize = cam.orthographicSize;
+            var prevBg = cam.backgroundColor;
+            try
+            {
+                cam.transform.position = new Vector3(target.x, target.y, -60f);
+                cam.orthographicSize = size;
+                if (transparent)
+                {
+                    cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+                }
+
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+                tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+            }
+            finally
+            {
+                cam.targetTexture = null;
+                RenderTexture.active = null;
+                cam.transform.position = prevPos;
+                cam.orthographicSize = prevSize;
+                cam.backgroundColor = prevBg;
+                rt.Release();
+                Object.DestroyImmediate(rt);
+            }
+        }
+
+        private static string Overdraw(Camera cam, int w, int h, float size, string prefix)
+        {
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(OverdrawShaderPath);
+            var count = new Material(shader);
+            var renderers = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(r => r.enabled).ToList();
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.RFloat, RenderTextureReadWrite.Linear) { antiAliasing = 1 };
+            rt.Create();
+            var originals = new Dictionary<Renderer, Material[]>();
+            var prevBg = cam.backgroundColor;
+            var prevSize = cam.orthographicSize;
+            var prevPos = cam.transform.position;
+            Texture2D tex;
+            try
+            {
+                foreach (var r in renderers)
+                {
+                    originals[r] = r.sharedMaterials;
+                    r.sharedMaterials = Enumerable.Repeat(count, r.sharedMaterials.Length).ToArray();
+                }
+
+                cam.transform.position = new Vector3(CameraTarget.x, CameraTarget.y, -60f);
+                cam.orthographicSize = size;
+                cam.backgroundColor = new Color(0, 0, 0, 0);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                tex = new Texture2D(w, h, TextureFormat.RFloat, false, true);
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+                tex.Apply();
+            }
+            finally
+            {
+                foreach (var kv in originals)
+                {
+                    kv.Key.sharedMaterials = kv.Value;
+                }
+
+                cam.targetTexture = null;
+                RenderTexture.active = null;
+                cam.backgroundColor = prevBg;
+                cam.orthographicSize = prevSize;
+                cam.transform.position = prevPos;
+                rt.Release();
+            }
+
+            var px = tex.GetPixelData<float>(0);
+            double total = 0;
+            long covered = 0;
+            var max = 0;
+            var hist = new long[64];
+            var cols = new Color32[px.Length];
+            var pal = new[] { new Color32(0, 0, 0, 255), new Color32(40, 90, 255, 255), new Color32(0, 200, 90, 255), new Color32(255, 230, 0, 255), new Color32(255, 130, 0, 255), new Color32(255, 0, 0, 255), new Color32(255, 0, 200, 255), new Color32(255, 255, 255, 255) };
+            for (var i = 0; i < px.Length; i++)
+            {
+                var c = Mathf.Max(0, Mathf.RoundToInt(px[i]));
+                total += c;
+                if (c > 0)
+                {
+                    covered++;
+                }
+
+                max = Math.Max(max, c);
+                hist[Math.Min(c, 63)]++;
+                cols[i] = pal[Math.Min(c, pal.Length - 1)];
+            }
+
+            var fc = new Texture2D(w, h, TextureFormat.RGB24, false);
+            fc.SetPixels32(cols);
+            fc.Apply();
+            File.WriteAllBytes(Path.Combine(OutDir, prefix + "-falsecolour.png"), fc.EncodeToPNG());
+            Object.DestroyImmediate(fc);
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(count);
+            double Pct(double p)
+            {
+                var need = (long)Math.Ceiling(covered * p);
+                long acc = 0;
+                for (var c = 1; c < hist.Length; c++)
+                {
+                    acc += hist[c];
+                    if (acc >= need)
+                    {
+                        return c;
+                    }
+                }
+
+                return hist.Length - 1;
+            }
+
+            var ci = CultureInfo.InvariantCulture;
+            return "{\"name\": \"" + prefix + "\", \"resolution\": \"" + w + "x" + h + "\", \"renderers\": " + renderers.Count + ", \"meanOverdrawScreen\": " + (total / px.Length).ToString("F3", ci)
+                + ", \"meanOverdrawCovered\": " + (covered > 0 ? total / covered : 0).ToString("F3", ci) + ", \"p95Covered\": " + Pct(0.95) + ", \"p99Covered\": " + Pct(0.99) + ", \"max\": " + max
+                + ", \"fragmentsMillions\": " + (total / 1e6).ToString("F2", ci) + "}";
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "assetId": "f007-d2spike-miner",
+  "builder": "art-source/f007/spike-d2/d2_spike_build.py",
+  "lods": 1,
+  "look": "F007-D2-spike",
+  "machine": "miner",
+  "pipeline": "spike",
+  "shadowCaster": false,
+  "status": "SPIKE ONLY - not a production asset",
+  "variants": 1
+}

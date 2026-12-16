@@ -1,0 +1,20 @@
+{
+  "glbTriangles": 8656,
+  "materials": 1,
+  "oneMaterial": true,
+  "pass": true,
+  "variantTriangles": {
+    "Plinth_T0": 148,
+    "Plinth_T1": 232,
+    "Plinth_T2": 516,
+    "Plinth_T3": 684,
+    "S0_T1": 340,
+    "S1_T1": 520,
+    "S2_T1": 796,
+    "S3_T0": 1304,
+    "S3_T1": 1304,
+    "S3_T2": 1348,
+    "S3_T3": 1464
+  },
+  "variantsOverBudget": {}
+}

@@ -1,0 +1,347 @@
+{
+  "blobPx": [
+    106,
+    52
+  ],
+  "boundsMax": [
+    0.8999999761581421,
+    0.8899999856948853,
+    1.9895000457763672
+  ],
+  "boundsMin": [
+    -0.8999999761581421,
+    -0.8999999761581421,
+    -0.019999999552965164
+  ],
+  "d2SourceSha256": "24e97468592c5a60ba21582c12e80cca9d30b6d713f244a984a69fab5a57ef5e",
+  "machine": "miner",
+  "rampSet": "assembler",
+  "swatchMap": {
+    "brass": {
+      "d2Hex": "#c9a44e",
+      "deltaE": 8.32,
+      "emissive": false,
+      "index": 19,
+      "material": "rock_lt",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "cladding": {
+      "d2Hex": "#5d6b74",
+      "deltaE": 6.38,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "concrete": {
+      "d2Hex": "#a39486",
+      "deltaE": 5.99,
+      "emissive": false,
+      "index": 21,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": true
+    },
+    "concrete_hi": {
+      "d2Hex": "#b8a898",
+      "deltaE": 7.23,
+      "emissive": false,
+      "index": 21,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": true
+    },
+    "copper": {
+      "d2Hex": "#c27a4a",
+      "deltaE": 10.05,
+      "emissive": false,
+      "index": 17,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "copper_dk": {
+      "d2Hex": "#8a5234",
+      "deltaE": 8.06,
+      "emissive": false,
+      "index": 18,
+      "material": "rock_lt",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "hazard": {
+      "d2Hex": "#bfa25a",
+      "deltaE": 7.77,
+      "emissive": false,
+      "index": 17,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": true
+    },
+    "lamp": {
+      "d2Hex": "#ffd9a0",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
+    "roof": {
+      "d2Hex": "#76706a",
+      "deltaE": 5.67,
+      "emissive": false,
+      "index": 20,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": false
+    },
+    "steel": {
+      "d2Hex": "#8d98a8",
+      "deltaE": 9.33,
+      "emissive": false,
+      "index": 14,
+      "material": "concrete",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "steel_dk": {
+      "d2Hex": "#3e4656",
+      "deltaE": 4.32,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "steel_hi": {
+      "d2Hex": "#c3cad6",
+      "deltaE": 2.39,
+      "emissive": false,
+      "index": 14,
+      "material": "concrete",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "steel_xdk": {
+      "d2Hex": "#2a303c",
+      "deltaE": 5.28,
+      "emissive": false,
+      "index": 16,
+      "material": "rock",
+      "rampRow": "concrete",
+      "worn": false
+    },
+    "teal": {
+      "d2Hex": "#2f8a88",
+      "deltaE": 3.93,
+      "emissive": false,
+      "index": 2,
+      "material": "paint_dk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "teal_dk": {
+      "d2Hex": "#1f6466",
+      "deltaE": 1.81,
+      "emissive": false,
+      "index": 4,
+      "material": "paint_dkk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "teal_enamel": {
+      "d2Hex": "#1b7477",
+      "deltaE": 3.03,
+      "emissive": false,
+      "index": 2,
+      "material": "paint_dk",
+      "rampRow": "steel",
+      "worn": false
+    },
+    "teal_primer": {
+      "d2Hex": "#73888a",
+      "deltaE": 11.42,
+      "emissive": false,
+      "index": 4,
+      "material": "paint_dkk",
+      "rampRow": "steel",
+      "worn": false
+    }
+  },
+  "variants": {
+    "Plinth_T0": {
+      "total": 148,
+      "triangles": {
+        "Plinth_T0": 148
+      }
+    },
+    "Plinth_T1": {
+      "total": 232,
+      "triangles": {
+        "Plinth_T1": 232
+      }
+    },
+    "Plinth_T2": {
+      "total": 516,
+      "triangles": {
+        "Plinth_T2": 516
+      }
+    },
+    "Plinth_T3": {
+      "total": 684,
+      "triangles": {
+        "Plinth_T3": 684
+      }
+    },
+    "S0_T1": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.7256499528884888
+        ]
+      },
+      "total": 716,
+      "triangles": {
+        "S0_T1": 672,
+        "Spinner_S0_T1": 44
+      }
+    },
+    "S1_T1": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.8395000100135803
+        ]
+      },
+      "total": 1048,
+      "triangles": {
+        "S1_T1": 1004,
+        "Spinner_S1_T1": 44
+      }
+    },
+    "S2_T1": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.9343749284744263
+        ]
+      },
+      "total": 1516,
+      "triangles": {
+        "S2_T1": 1472,
+        "Spinner_S2_T1": 44
+      }
+    },
+    "S3_T0": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.9976249933242798
+        ]
+      },
+      "total": 2096,
+      "triangles": {
+        "S3_T0": 2052,
+        "Spinner_S3_T0": 44
+      }
+    },
+    "S3_T1": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.9976249933242798
+        ]
+      },
+      "total": 2096,
+      "triangles": {
+        "S3_T1": 2052,
+        "Spinner_S3_T1": 44
+      }
+    },
+    "S3_T2": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.9976249933242798
+        ]
+      },
+      "total": 2164,
+      "triangles": {
+        "S3_T2": 2120,
+        "Spinner_S3_T2": 44
+      }
+    },
+    "S3_T3": {
+      "movingParts": 1,
+      "spinner": {
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "degreesPerSecond": 360.0,
+        "pivot": [
+          0.0,
+          0.0,
+          0.9976249933242798
+        ]
+      },
+      "total": 2280,
+      "triangles": {
+        "S3_T3": 2236,
+        "Spinner_S3_T3": 44
+      }
+    }
+  }
+}

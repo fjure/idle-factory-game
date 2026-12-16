@@ -1,0 +1,41 @@
+{
+  "assetId": "f007-d2spike-assembler",
+  "outputs": [
+    {
+      "path": "f007-d2spike-assembler.glb",
+      "sha256": "7c8b08f8241d612ea70653cda572e8ef41fbc82608f28e558790f9d5d046dffd"
+    },
+    {
+      "path": "f007-d2spike-assembler.fbx",
+      "sha256": "0b825e9331ec915c1d0a224254a9d96d7ac303bde33e25e173d75a3695a95e0d"
+    },
+    {
+      "path": "f007-d2spike-assembler.blob.png",
+      "sha256": "7f5f892f10fe4e0def50d5be27f77ef58aff591fe6ac1daea5fef1b079a65154"
+    },
+    {
+      "path": "f007-d2spike-assembler.nodes.json",
+      "sha256": "83f8459993143f7d573ad3b7a16205e6b131bb9f9b02487ef05fb17eee3aa139"
+    }
+  ],
+  "parameters": {
+    "builder": {
+      "path": "art-source/f007/spike-d2/d2_spike_build.py",
+      "sha256": "7c6d81f09891efc00c34a67647efac8f127970ce68120a7a3d2f4983f209c5b6"
+    },
+    "exportScript": "tools/art-pipeline/blender/export_mesh.py",
+    "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "transformsApplied": true,
+    "yUp": true
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}
