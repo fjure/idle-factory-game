@@ -51,14 +51,24 @@ PAL = {
     "line": "#d8c27a", "white_line": "#d6d0c4", "gravel": "#857a70", "cladding": "#5d6b74",
     "robot": "#c9824e", "roof": "#76706a", "tarp": "#5a6e80", "tarp_hi": "#7489a0", "epoxy": "#5b736f",
     "epoxy_dk": "#4a5f5c", "press_blue": "#56728f", "press_blue_dk": "#435c78", "cream": "#bfb4a0",
+    "soot": "#3a3236", "refractory": "#b0846a", "brick_hot": "#b25a3a", "steel_blue": "#6f8aa6",
     "teal_primer": "#73888a", "blue_primer": "#7e8894", "cream_primer": "#9a958c", "iron_primer": "#66666c",
 }
 EMIT = {"warmglass": ("#c98a5a", 0.9), "glow": ("#ff8a3c", 1.5), "lamp": ("#ffd9a0", 4.0), "hot": ("#ff7a2a", 2.2), "screen": ("#5fd0c8", 1.6),
-        "beacon": ("#ffb020", 3.0), "lens": ("#fff0d0", 3.0)}
+        "beacon": ("#ffb020", 3.0), "lens": ("#fff0d0", 3.0),
+        "heat": ("#ff6a24", 0.8), "ember": ("#ff9a40", 2.6)}
 MATS = {}
 
 
+METAL = ("steel", "iron", "copper", "brass", "teal", "press_blue", "robot", "cladding", "rubber")
+ROUGH = ("concrete", "brick", "rock", "ore", "gravel", "wood", "tarp", "roof", "soot")
+
+
 def toon(name, hexcol):
+    """Toon ramp x base colour, then contact shading (AO -> baked vertex AO in Unity), material grain (noise ->
+    detail swatch in the atlas) and, on metals, one controlled highlight band (ramp row). No PBR."""
+    metal = name.startswith(METAL)
+    rough = name.startswith(ROUGH)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -75,6 +85,9 @@ def toon(name, hexcol):
     x.color = (0.86, 0.84, 0.84, 1)
     x = e.new(0.62)
     x.color = (1.06, 1.0, 0.92, 1)
+    if metal:                                                  # controlled highlight band on lit metal faces
+        x = e.new(0.86)
+        x.color = (1.22, 1.17, 1.08, 1)
     mul = nt.nodes.new("ShaderNodeMix")
     mul.data_type = "RGBA"
     mul.blend_type = "MULTIPLY"
@@ -84,7 +97,37 @@ def toon(name, hexcol):
     nt.links.new(diff.outputs[0], s2r.inputs[0])
     nt.links.new(s2r.outputs[0], ramp.inputs[0])
     nt.links.new(ramp.outputs[0], mul.inputs[7])
-    nt.links.new(mul.outputs[2], em.inputs[0])
+    # contact shading: ambient occlusion, remapped so creases darken but nothing goes black
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 0.30
+    aor = nt.nodes.new("ShaderNodeMapRange")
+    aor.inputs[3].default_value = 0.50
+    aor.inputs[4].default_value = 1.0
+    nt.links.new(ao.outputs["AO"], aor.inputs[0])
+    # material grain: soft noise in object space (wear, mottling); stronger on rough surfaces
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 7.0 if rough else 4.0
+    nz.inputs["Detail"].default_value = 3.0
+    nzr = nt.nodes.new("ShaderNodeMapRange")
+    amp = 0.10 if rough else (0.05 if metal else 0.04)
+    nzr.inputs[1].default_value = 0.35
+    nzr.inputs[2].default_value = 0.65
+    nzr.inputs[3].default_value = 1.0 - amp
+    nzr.inputs[4].default_value = 1.0 + amp * 0.6
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    nt.links.new(nz.outputs["Fac"], nzr.inputs[0])
+    shade = nt.nodes.new("ShaderNodeMath")
+    shade.operation = "MULTIPLY"
+    nt.links.new(aor.outputs[0], shade.inputs[0])
+    nt.links.new(nzr.outputs[0], shade.inputs[1])
+    mul2 = nt.nodes.new("ShaderNodeMix")
+    mul2.data_type = "RGBA"
+    mul2.blend_type = "MULTIPLY"
+    mul2.inputs[0].default_value = 1.0
+    nt.links.new(mul.outputs[2], mul2.inputs[6])
+    nt.links.new(shade.outputs[0], mul2.inputs[7])
+    nt.links.new(mul2.outputs[2], em.inputs[0])
     nt.links.new(em.outputs[0], out.inputs[0])
     return m
 
@@ -133,12 +176,34 @@ def decal(name, hexcol, strength, alpha, dark=False):
     return m
 
 
+def flat_alpha(name, hexcol, alpha):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    m.surface_render_method = "BLENDED"
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs[0].default_value = srgb(hexcol)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = alpha
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
 def M(key):
     if key not in MATS:
         if key in EMIT:
             MATS[key] = emissive(key, *EMIT[key])
         elif key == "pool":
             MATS[key] = decal("pool", "#ffb070", 1.0, 0.30)
+        elif key == "haze":
+            MATS[key] = flat_alpha("haze", "#e0a48e", 0.22)
+        elif key == "haze_lo":
+            MATS[key] = flat_alpha("haze_lo", "#7c6a8a", 0.45)
         elif key == "blob":
             MATS[key] = decal("blob", "#000000", 0, 0.55, dark=True)
         else:
@@ -171,7 +236,7 @@ class Kit:
         self.parts.append(ob)
         return ob
 
-    def box(self, sx, sy, sz, x, y, z, mat, rz=0.0, bevel=0.015, rx=0.0, ry=0.0):
+    def box(self, sx, sy, sz, x, y, z, mat, rz=0.0, bevel=0.022, rx=0.0, ry=0.0):
         """Box with its base at z (centre in x, y)."""
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
@@ -342,6 +407,15 @@ def miner(k, s, t, running=True):
     k.cyl(0.03, th - 0.1, 0, 0, 0.18, "steel_hi", seg=8)                         # drill string
     k.box(0.16, 0.16, 0.14, 0, 0, 0.22 + th * (0.55 if running else 0.62), "copper", bevel=0.02)  # rotary head
     k.cyl(0.08, 0.10, 0, 0, 0.12, "steel_xdk", seg=10)                           # wellhead collar
+    k.cyl(0.20, 0.05, 0, 0, 0.10, "ore", seg=9, r2=0.09)                         # cuttings mound around the hole
+    k.box(0.05, 0.05, 0.10, 0, 0, 0.22 + th * (0.55 if running else 0.62) - 0.10, "steel_dk", bevel=0)  # kelly
+    if running:
+        k.cyl(0.06, 0.03, 0.0, 0.0, 0.14, "ember", seg=8)                         # spark at the bit (drilling)
+    if s >= 1:                                                                    # drill pipe rack beside the tower
+        for i in range(3 + s):
+            k.cyl(0.025, 0.62, -0.34, -0.42 + i * 0.05, 0.16 + (i % 2) * 0.04, "steel_hi" if i % 2 else "steel", seg=6, axis="X")
+        for sx in (-0.30, 0.20):
+            k.box(0.04, 0.30, 0.10, sx, -0.36, 0.10, "steel_dk", bevel=0)
     # hydraulic rams (stage 1+): twin cylinders bracing the tower
     if s >= 1:
         for sx in (-1, 1):
@@ -383,13 +457,19 @@ def smelter(k, s, t, running=True):
         for sx in (-0.41, 0.41):
             for sy in (-0.31, 0.41):
                 k.box(0.06, 0.06, h + 0.06, sx, sy, 0.10, P, bevel=0)
-        k.box(0.30, 0.05, 0.20, -0.12, -0.32, 0.18, "steel_xdk", bevel=0)
-        k.box(0.24, 0.02, 0.14, -0.12, -0.345, 0.21, glow, bevel=0)                 # fire mouth
+        for i in range(1, int(h / 0.09)):                                          # brick coursing
+            k.box(0.83, 0.73, 0.008, 0.0, 0.05, 0.10 + i * 0.09, "brick_dk", bevel=0)
+        k.box(0.34, 0.06, 0.24, -0.12, -0.32, 0.16, "refractory", bevel=0.01)
+        k.box(0.30, 0.05, 0.20, -0.12, -0.33, 0.18, "steel_xdk", bevel=0)
+        k.box(0.24, 0.02, 0.14, -0.12, -0.355, 0.21, glow, bevel=0)                 # fire mouth
+        if running:
+            k.box(0.40, 0.02, 0.06, -0.12, -0.335, 0.40, "heat", bevel=0)           # heat-tinted lintel
         if s == 1:
             k.cyl(0.36, 0.82, -0.41, 0.05, 0.10 + h, "brick_dk", seg=12, axis="X")
             k.box(0.84, 0.74, 0.04, 0.0, 0.05, 0.10 + h, P, bevel=0)
         k.cyl(0.10, 0.55 + 0.2 * s, 0.24, 0.24, 0.10 + h, P, seg=10)
         k.cyl(0.18, 0.10, 0.24, 0.24, 0.65 + 0.2 * s + h, "steel_xdk", seg=10, r2=0.06)  # hood cap
+        k.cyl(0.105, 0.14, 0.24, 0.24, 0.51 + 0.2 * s + h, "soot", seg=10)                # soot-blackened stack top
         k.cyl(0.11, 0.06, 0.24, 0.24, 0.50 + 0.2 * s + h, T, seg=10)
         k.box(0.22, 0.30, 0.10, -0.30, -0.42, 0.10, "iron")                       # tapping spout + pot
         k.cyl(0.10, 0.14, -0.30, -0.55, 0.10, "iron", seg=10, r2=0.12)
@@ -423,6 +503,15 @@ def smelter(k, s, t, running=True):
         k.cyl(0.13, 0.18, -0.20, -0.66, 0.10, "iron", seg=12, r2=0.15)
         k.cyl(0.12, 0.01, -0.20, -0.66, 0.285, glow, seg=12)
         k.cyl(0.43, 0.05, 0.0, 0.06, 0.60, "steel_dk", seg=16)                     # bustle pipe ring
+        for i in range(8):                                                        # tuyeres: hot-blast nozzles
+            a = math.pi * 2 * i / 8
+            k.beam((0.43 * math.cos(a), 0.06 + 0.43 * math.sin(a), 0.62), (0.36 * math.cos(a), 0.06 + 0.36 * math.sin(a), 0.50),
+                   0.035, "copper", seg=6)
+        if running:                                                               # hearth heat band between brick and shell
+            k.cyl(0.405, 0.03, 0.0, 0.06, 0.585, "heat", seg=16)
+        for i in range(1, 3):
+            k.box(0.93, 0.93, 0.008, 0.0, 0.0, 0.10 + i * 0.075, "brick_dk", bevel=0)
+        k.cyl(0.11, 0.08, 0.0, 0.06, top + 0.16, "soot", seg=10)
         if s == 3:
             k.cyl(0.20, 1.10, -0.42, 0.42, 0.10, "steel" if t < 2 else "cladding", seg=12)  # hot-blast stove
             k.cyl(0.20, 0.10, -0.42, 0.42, 1.20, "steel_dk", seg=12, r2=0.05)
@@ -462,22 +551,35 @@ def press(k, s, t, running=True):
             k.cyl(0.08, 0.20 + 0.04 * s, sx, 0.02, 0.36 + H + crown_h, "steel", seg=12)
             k.cyl(0.085, 0.04, sx, 0.02, 0.36 + H + crown_h + 0.17 + 0.04 * s, T, seg=12)
         k.beam((-0.18, 0.12, 0.36 + H + crown_h + 0.2), (-W / 2 - 0.05, 0.25, 0.30), 0.03, "copper", seg=6)
-    if s >= 2:                                                                         # tie rods + feed rollers
+    blank_z = 0.41
+    k.box(0.30, 0.26, 0.03, 0, -0.04, blank_z, "ember" if running else "copper_dk", bevel=0.005)    # workpiece in the die
+    if s >= 2:                                                                         # box-section side frames with gussets
         for sx in (-1, 1):
-            for sy in (-0.22, 0.26):
-                k.cyl(0.03, H + crown_h + 0.12, sx * (W / 2 + 0.02), sy, 0.30, "steel_hi", seg=6)
+            xo = sx * (W / 2 + 0.06)
+            k.box(0.10, 0.64, 0.30, xo, 0.02, 0.10, P, bevel=0.02)
+            for sy in (-0.26, 0.30):
+                k.beam((xo, sy, 0.40), (sx * (W / 2 - 0.02), sy, 0.36 + H * 0.75), 0.06, P)
+                k.cyl(0.035, H + crown_h + 0.16, sx * (W / 2 + 0.02), sy - 0.04, 0.30, "steel_hi", seg=8)   # tie rods
+                k.cyl(0.055, 0.05, sx * (W / 2 + 0.02), sy - 0.04, 0.46 + H + crown_h, "steel_xdk", seg=6)   # nuts
         for i in range(4):
             k.cyl(0.04, W * 0.6, -W * 0.3, -0.42 - i * 0.07, 0.26, "steel_hi", seg=8, axis="X")
         k.box(W * 0.62, 0.30, 0.04, 0, -0.52, 0.20, "steel_dk", bevel=0)
-    if s >= 3:                                                                         # power pack, guard posts, walkway
+    if s >= 3:                                                                         # double crown, 4 cylinders, cushion
+        k.box(W + 0.20, 0.66, 0.12, 0, 0.02, 0.36 + H + crown_h, "steel_dk", bevel=0.02)
+        for sx in (-0.34, 0.34):
+            k.cyl(0.075, 0.30, sx, 0.02, 0.48 + H + crown_h, "steel", seg=12)
+            k.cyl(0.08, 0.04, sx, 0.02, 0.76 + H + crown_h, T, seg=12)
+        for sx in (-0.34, -0.18, 0.18, 0.34):
+            k.beam((sx, 0.12, 0.70 + H + crown_h), (sx * 0.4, 0.36, 0.86 + H + crown_h), 0.025, "rubber", seg=6)
+        k.box(W * 0.7, 0.50, 0.10, 0, -0.02, 0.10, "steel_xdk", bevel=0.01)                 # die cushion under the bed
         k.box(0.36, 0.34, 0.42, -0.56, 0.40, 0.10, P, bevel=0.02)
         k.cyl(0.10, 0.36, -0.56, 0.40, 0.52, "steel", seg=10)
         k.beam((-0.40, 0.40, 0.50), (-0.18, 0.10, 0.36 + H + crown_h + 0.1), 0.03, "copper", seg=6)
         for sx in (-0.52, 0.52):
             k.box(0.05, 0.05, 0.55, sx, -0.62, 0.10, "steel_xdk", bevel=0)
             k.box(0.02, 0.02, 0.40, sx + (0.03 if sx < 0 else -0.03), -0.62, 0.18, "lamp" if running else "steel_xdk", bevel=0)
-        k.box(W + 0.16, 0.24, 0.03, 0, 0.36, 0.36 + H + crown_h, "steel", bevel=0)
-        k.railing([(-W / 2 - 0.08, 0.48, 0.39 + H + crown_h), (W / 2 + 0.08, 0.48, 0.39 + H + crown_h)], h=0.16, mat=T)
+        k.box(W + 0.16, 0.24, 0.03, 0, 0.40, 0.48 + H + crown_h, "steel", bevel=0)
+        k.railing([(-W / 2 - 0.08, 0.52, 0.51 + H + crown_h), (W / 2 + 0.08, 0.52, 0.51 + H + crown_h)], h=0.16, mat=T)
     finish_extras(k, t, (0.0, -0.36, 0.20), (-W / 2 - 0.12, -0.30, 0.10))
     if t >= 2:
         for sx in (-1, 1):
@@ -545,44 +647,100 @@ def assembler(k, s, t, running=True):
     finish_extras(k, t, (0.0, -0.30, 0.16), (0.62, -0.30, 0.10))
 
 
+DEPOT_FILL = {"empty": 0, "low": 4, "high": 10, "full": 15}      # visible pallets per game fill state
+DEPOT_GAUGE = {"empty": 0, "low": 1, "high": 3, "full": 4}
+
+
 def depot(k, fill, t, w=1.9, d=2.9):
-    """Storage plant: rack hall with a gantry crane; pallets fill 0/5/12/18 rack slots (EMPTY/LOW/HIGH/FULL)."""
+    """Automated high-bay store, rack faces turned to the camera.
+    Front: intake station (roller conveyor fed by the spine, transfer table, light curtain).
+    Then a low rack block (2 levels), the stacker-crane aisle, and a tall rack block (levels 1-3 used).
+    Pallets fill the 15 visible bays in a fixed order: EMPTY 0, LOW 4, HIGH 10, FULL 15; gauge 0/1/3/4 steps.
+    Finish tiers: 0 primer, 1 painted with hazard beams, 2 enamel + clad end walls + brass, 3 control cabin, canopy."""
+    n, steps = DEPOT_FILL[fill], DEPOT_GAUGE[fill]
+    rack = {0: "primer", 1: "teal", 2: "teal_enamel", 3: "teal_enamel"}[t]
+    beamc = {0: "steel", 1: "hazard", 2: "hazard", 3: "brass"}[t]
     k.box(w, d, 0.12, 0, 0, 0, "concrete_hi", bevel=0.03)
     k.box(w + 0.02, 0.03, 0.05, 0, -d / 2, 0.09, "steel_hi" if t < 2 else "brass", bevel=0)
-    n = {"empty": 0, "low": 5, "high": 12, "full": 18}[fill]
-    slots = [(c, r, lv) for lv in range(3) for r in range(2) for c in range(3)]
-    for r, ry in enumerate((-0.55, 0.55)):                                              # two rack rows
-        for c in range(4):
-            x = -0.66 + c * 0.44
-            k.box(0.04, 0.50, 1.05, x, ry, 0.12, "teal" if t else "primer", bevel=0)
-        for lv in range(3):
-            k.box(1.36, 0.50, 0.03, 0, ry, 0.12 + 0.05 + lv * 0.34, "steel_dk" if t else "steel", bevel=0)
-    for i, (c, r, lv) in enumerate(slots):
-        if i >= n:
+    bw, nb = 0.46, 3
+    xs = [(-1 + i) * bw for i in range(nb)]
+    yA, yB = -d / 2 + 1.55, d / 2 - 0.55
+    lvA, lvB = 2, 4
+    LV = 0.34
+
+    def rack_block(y, levels, depth=0.46):
+        for i in range(nb + 1):
+            x = -nb * bw / 2 + i * bw
+            for dy in (-depth / 2, depth / 2):
+                k.box(0.035, 0.035, 0.10 + levels * LV, x, y + dy, 0.12, rack, bevel=0)
+            k.beam((x, y - depth / 2, 0.15), (x, y + depth / 2, 0.10 + levels * LV), 0.02, rack)
+        for lv in range(levels + 1):
+            z = 0.12 + 0.06 + lv * LV
+            for dy in (-depth / 2, depth / 2):
+                k.box(nb * bw, 0.03, 0.03, 0, y + dy, z, beamc if lv else "steel_dk", bevel=0)
+    rack_block(yA, lvA)
+    rack_block(yB, lvB)
+    slots = [(yA, lv, i) for lv in range(lvA) for i in range(nb)] + [(yB, lv, i) for lv in range(1, lvB) for i in range(nb)]
+    for j, (y, lv, i) in enumerate(slots):
+        if j >= n:
             break
-        x, y, z = -0.44 + c * 0.44, (-0.55, 0.55)[r], 0.12 + 0.08 + lv * 0.34
-        k.box(0.34, 0.38, 0.04, x, y, z, "wood", bevel=0)
-        k.box(0.30, 0.34, 0.20, x, y, z + 0.04, ("copper", "steel_hi", "copper_dk")[(c + r + lv) % 3], bevel=0.015)
-    # gantry crane over the racks
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            k.box(0.07, 0.07, 1.45, sx * (w / 2 - 0.06), sy * (d / 2 - 0.10), 0.12, "steel_dk", bevel=0)
-        k.box(0.08, d - 0.1, 0.09, sx * (w / 2 - 0.06), 0, 1.57, "steel_dk", bevel=0)
-    k.box(w - 0.04, 0.12, 0.12, 0, -0.30, 1.62, "teal" if t else "primer", bevel=0.01)
-    k.box(0.18, 0.16, 0.12, 0.20, -0.30, 1.50, "steel_dk")
-    k.beam((0.20, -0.30, 1.50), (0.20, -0.30, 1.10), 0.012, "steel_xdk")
-    k.box(0.10, 0.10, 0.04, 0.20, -0.30, 1.06, "hazard")
-    # loading apron and fill gauge (a 4-step column, true to EMPTY/LOW/HIGH/FULL)
-    k.box(w, 0.40, 0.02, 0, -d / 2 + 0.30, 0.12, "concrete", bevel=0)
-    for i in range(8):
-        k.box(0.10, 0.40, 0.022, -w / 2 + 0.12 + i * 0.24, -d / 2 + 0.30, 0.12, "hazard", rz=0.5, bevel=0)
-    steps = {"empty": 0, "low": 1, "high": 3, "full": 4}[fill]
-    k.box(0.14, 0.10, 0.92, w / 2 - 0.16, -d / 2 + 0.10, 0.12, "steel_xdk", bevel=0.01)
+        z = 0.12 + 0.09 + lv * LV
+        k.box(0.38, 0.40, 0.04, xs[i], y, z, "wood", bevel=0)
+        load = ("copper", "steel_hi", "copper_dk", "steel_blue")[(j * 3 + i) % 4]
+        k.box(0.34, 0.36, 0.22, xs[i], y, z + 0.04, load, bevel=0.02)
+        if j % 3 == 0:
+            k.box(0.35, 0.37, 0.02, xs[i], y, z + 0.17, "white_line", bevel=0)               # strapping band
+    # stacker crane in the aisle between the blocks: rails, mast on a travelling base, lifting carriage
+    ya = (yA + yB) / 2
+    k.box(nb * bw + 0.3, 0.06, 0.03, 0, ya, 0.12, "steel_xdk", bevel=0)
+    Hm = 0.12 + lvB * LV + 0.16
+    cx = {"empty": -0.5, "low": 0.25, "high": -0.15, "full": 0.45}[fill]
+    k.box(0.30, 0.16, 0.10, cx, ya, 0.13, "steel_dk")
+    for dx in (-0.06, 0.06):
+        k.box(0.05, 0.08, Hm - 0.22, cx + dx, ya, 0.23, "hazard" if t < 3 else "brass", bevel=0)
+    k.box(0.22, 0.12, 0.08, cx, ya, Hm, "steel_dk")
+    k.box(nb * bw + 0.3, 0.05, 0.05, 0, ya, Hm + 0.06, "steel_xdk", bevel=0)
+    cz = 0.12 + 0.09 + (2 if fill in ("high", "full") else 1) * LV
+    k.box(0.20, 0.14, 0.14, cx, ya - 0.02, cz, "steel_dk")
+    for dx in (-0.07, 0.07):
+        k.box(0.035, 0.30, 0.02, cx + dx, ya - 0.10, cz, "steel_hi", bevel=0)
+    if fill in ("low", "high"):                                                       # crane carrying a pallet
+        k.box(0.30, 0.30, 0.18, cx, ya - 0.10, cz + 0.03, "copper", bevel=0.02)
+    k.box(0.05, 0.05, 0.05, cx, ya, Hm + 0.08, "beacon" if fill != "empty" else "steel_dk", bevel=0)
+    # intake station at the front: roller conveyor from the spine (left), transfer table, light curtain
+    iy = -d / 2 + 0.50
+    k.box(w - 0.24, 0.42, 0.22, 0.0, iy, 0.12, "steel_dk", bevel=0.01)
+    for i in range(13):
+        k.cyl(0.03, 0.42, -0.72 + i * 0.12, iy - 0.21, 0.35, "steel_hi", seg=6, axis="Y")
+    k.box(0.08, 0.46, 0.06, -w / 2 + 0.16, iy, 0.36, "hazard", bevel=0)
+    if fill != "empty":                                                               # a pallet arriving
+        k.box(0.36, 0.36, 0.04, -0.30, iy, 0.38, "wood", bevel=0)
+        k.box(0.32, 0.32, 0.20, -0.30, iy, 0.42, "steel_blue", bevel=0.02)
+    k.box(0.46, 0.46, 0.10, 0.48, iy + 0.02, 0.12, "steel_xdk", bevel=0.01)           # transfer table to the aisle
+    for sx in (0.22, 0.74):                                                          # light-curtain posts
+        k.box(0.04, 0.04, 0.46, sx, iy + 0.30, 0.12, "steel_xdk", bevel=0)
+        k.box(0.015, 0.015, 0.36, sx + 0.02, iy + 0.28, 0.16, "screen", bevel=0)
+    for i in range(7):
+        k.box(0.10, 0.30, 0.02, -w / 2 + 0.20 + i * 0.24, -d / 2 + 0.12, 0.12, "hazard", rz=0.5, bevel=0)
+    # fill gauge: four lamps, exact to the game state; amber when FULL (storage-full warning matches)
+    gx, gy = w / 2 - 0.12, (iy + yA) / 2 + 0.05
+    k.box(0.14, 0.10, 1.04, gx, gy, 0.12, "steel_xdk", bevel=0.01)
     for i in range(4):
-        k.box(0.10, 0.02, 0.18, w / 2 - 0.16, -d / 2 + 0.045, 0.18 + i * 0.21,
+        k.box(0.10, 0.02, 0.20, gx, gy - 0.055, 0.20 + i * 0.23,
               ("beacon" if fill == "full" else "screen") if i < steps else "steel_dk", bevel=0)
-    if t >= 2:
+    if t >= 2:                                                                        # clad end walls, brass trim
+        for sx in (-1, 1):
+            k.box(0.03, 0.50, 0.12 + lvB * LV, sx * (nb * bw / 2 + 0.03), yB, 0.12, "teal_enamel", bevel=0)
+            k.box(0.035, 0.52, 0.04, sx * (nb * bw / 2 + 0.03), yB, 0.24 + lvB * LV, "brass", bevel=0)
         k.box(0.30, 0.02, 0.14, -0.40, -d / 2 + 0.03, 0.30, "brass", bevel=0.005)
+    if t >= 3:                                                                        # control cabin + intake canopy
+        cxp, cyp = w / 2 - 0.30, yA - 0.02
+        k.box(0.36, 0.30, 0.36, -cxp, cyp - 0.42, 0.12, "cladding", bevel=0.02)
+        k.box(0.30, 0.02, 0.16, -cxp, cyp - 0.575, 0.30, "warmglass", bevel=0)
+        k.box(0.40, 0.34, 0.04, -cxp, cyp - 0.42, 0.48, "brass", bevel=0.01)
+        k.box(w - 0.2, 0.60, 0.03, 0.0, iy, 0.80, "roof", bevel=0.01)
+        for sx in (-1, 1):
+            k.box(0.04, 0.04, 0.68, sx * (w / 2 - 0.14), iy - 0.26, 0.12, "brass", bevel=0)
 
 
 BUILD = {"miner": miner, "smelter": smelter, "press": press, "assembler": assembler}
@@ -769,12 +927,11 @@ def sky_backdrop(fy):
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     rp = nt.nodes.new("ShaderNodeValToRGB")
     e = rp.color_ramp.elements
-    e[0].position, e[0].color = 0.10, srgb("#f0a066")
-    e[1].position, e[1].color = 0.75, srgb("#3a2f4e")
-    x = e.new(0.30)
-    x.color = srgb("#c9706e")
-    x = e.new(0.50)
-    x.color = srgb("#6a4a68")
+    e[0].position, e[0].color = 0.08, srgb("#ffc98a")
+    e[1].position, e[1].color = 0.86, srgb("#232842")
+    for pos, col in ((0.16, "#f39a64"), (0.27, "#d8706a"), (0.40, "#9a5872"), (0.56, "#5c4670"), (0.70, "#3a3a5e")):
+        x = e.new(pos)
+        x.color = srgb(col)
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     nt.links.new(sep.outputs[2], rp.inputs[0])
@@ -782,6 +939,16 @@ def sky_backdrop(fy):
     nt.links.new(em.outputs[0], o.inputs[0])
     sky.box(60, 0.2, 16, 0, fy + 4.0, 0.0, "concrete", bevel=0)
     sky.parts[-1].data.materials[0] = smat
+    sun = emissive("sun", "#ffe0a8", 1.6)
+    sky.cyl(1.1, 0.05, -5.2, fy + 3.6, 2.2, "concrete", seg=24, axis="Y")               # low sun behind the skyline
+    sky.parts[-1].data.materials[0] = sun
+    cl = emissive("cloud", "#f2a888", 1.0)
+    cl2 = emissive("cloud2", "#a8708a", 1.0)
+    for cx, cz, w, m in ((-3.0, 4.3, 5.5, cl), (3.5, 4.9, 7.0, cl2), (-7.0, 5.6, 4.0, cl2), (6.5, 3.9, 3.0, cl),
+                         (0.5, 6.4, 6.0, cl2)):
+        sky.box(w, 0.1, 0.10, cx, fy + 3.7, cz, "concrete", bevel=0)
+        sky.parts[-1].data.materials[0] = m
+    sky.box(60, 0.05, 0.55, 0, fy + 2.3, 2.45, "haze", bevel=0)                          # haze between hall and skyline
     sil = emissive("sil", "#2b2335", 1.0)
     sil2 = emissive("sil2", "#3a2c42", 1.0)
     # low distant skyline just above the hall roof: many small unlit masses, a few stacks and a truss line
@@ -804,22 +971,48 @@ def sky_backdrop(fy):
 
 
 def site(sc, cfg):
+    """Factory site that grows with existing game state only:
+    phase (from factory level: 4/8/12 unlocked bays -> 0/1/2) builds foundations, hall cladding, pipe bridge,
+    masts, maintenance bay and the lower works; the finish tier (prestige) refines railings, tank and trims;
+    depot fill drives the store. No new save data, no bonuses, no machine-to-machine transport (FR-024)."""
     tier, phase = cfg["tier"], cfg["phase"]
+    unlocked = cfg["unlocked"]
     env = Kit("site", cast_shadow=True, env=True)
     X0, X1 = -3.1, 3.1
     YF, YB = -1.3, 3 * ROW + 1.3
-    # ground, works slab (teal-grey epoxy) with warm concrete border and steel nosing
-    env.box(26, 7.5, 0.82, 0.8, YF - 3.8 + 0.0, -1.64, "concrete_dk", bevel=0)
+    rail_m = "hazard" if tier < 2 else "brass"
+    # ground: lower yard and the raised works slab (retaining wall)
+    env.box(26, 7.5, 0.82, 0.8, YF - 3.8, -1.64, "concrete_dk", bevel=0)
     env.box(14, YB - YF + 2.6, 0.82, 0.8, (YF + YB) / 2 + 0.6, -0.82, "concrete_dk", bevel=0.02)
     env.box(14, YB - YF + 2.6, 0.06, 0.8, (YF + YB) / 2 + 0.6, -0.06, "concrete", bevel=0.02)
     for i in range(-6, 8):
         env.box(0.025, YB - YF + 2.6, 0.004, 0.8 + i * 1.0, (YF + YB) / 2 + 0.6, 0.0, "concrete_dk", bevel=0)
-    env.box(X1 - X0 + 0.3, YB - YF, 0.04, 0, (YF + YB) / 2, -0.02, "epoxy", bevel=0.02)
+    for i in range(9):                                                   # retaining wall pilasters (irregular)
+        env.box(0.24, 0.10, 0.80, -5.6 + i * 1.55 + (0.3 if i % 3 == 1 else 0), YF - 0.72, -0.82, "concrete", bevel=0.01)
+    # foundations grow row by row: finished epoxy floor under unlocked rows, raw pour + formwork under locked rows
+    rows_open = (unlocked + 2) // 3
+    for r in range(4):
+        y = (3 - r) * ROW
+        y0, y1 = y - ROW / 2, y + ROW / 2
+        if r == 0:
+            y1 = YB
+        if r == 3:
+            y0 = YF
+        if r < rows_open:
+            env.box(X1 - X0 + 0.3, y1 - y0, 0.04, 0, (y0 + y1) / 2, -0.02, "epoxy", bevel=0.01)
+        else:
+            env.box(X1 - X0 + 0.3, y1 - y0, 0.03, 0, (y0 + y1) / 2, -0.02, "concrete_pit", bevel=0)
+            for sx in (X0 - 0.12, X1 + 0.12):                                     # timber formwork edge
+                env.box(0.08, y1 - y0, 0.10, sx, (y0 + y1) / 2, 0.0, "wood", bevel=0.01)
+            for i in range(10):                                                   # rebar starters
+                env.cyl(0.012, 0.18, X0 + 0.3 + i * 0.62, y0 + 0.25, 0.0, "copper_dk", seg=5)
     env.box(X1 - X0 + 0.34, 0.05, 0.05, 0, YF, 0.0, "steel_hi" if tier < 2 else "brass", bevel=0)
-    env.box(14.0, 0.06, 0.06, 0.8, YF - 0.62, -0.02, "steel_hi" if tier < 2 else "brass", bevel=0)
-    # aisles: walking lanes (painted), utility channel under grating with two visible lines
+    # aisles: channels exist only where the floor is finished; locked rows keep an open trench
     for r in range(4):
         y = (3 - r) * ROW - 1.80
+        if r >= rows_open and r > 0:
+            env.box(X1 - X0 - 0.2, 0.30, 0.02, 0.0, y, -0.01, "concrete_dk", bevel=0)
+            continue
         env.box(X1 - X0 + 0.2, 0.70, 0.005, 0, y, 0.02, "epoxy_dk", bevel=0)
         env.box(X1 - X0 - 0.2, 0.30, 0.02, 0.0, y, 0.02, "steel_xdk", bevel=0)
         env.cyl(0.05, X1 - X0 - 0.4, X0 + 0.2, y - 0.06, 0.02, "copper_dk", seg=8, axis="X")
@@ -828,34 +1021,36 @@ def site(sc, cfg):
             env.box(0.025, 0.30, 0.03, X0 + 0.15 + i * 0.09, y, 0.03, "steel_dk", bevel=0)
         for e in (-0.33, 0.33):
             env.box(X1 - X0 + 0.1, 0.035, 0.008, 0, y + e, 0.02, "line", bevel=0)
-    # spine (covered channel) along the depot side, into the depot apron
-    env.box(0.32, YB - YF - 0.6, 0.03, X1 + 0.05, (YF + YB) / 2, 0.02, "steel_xdk", bevel=0)
-    for i in range(int((YB - YF - 0.6) / 0.1)):
-        env.box(0.32, 0.03, 0.04, X1 + 0.05, YF + 0.3 + i * 0.1, 0.02, "steel_dk", bevel=0)
+    # spine channel into the depot intake, only along finished rows
+    ys0 = YF + 0.3
+    ys1 = min(YB - 0.3, (3 - (rows_open - 1)) * ROW - ROW / 2 + ROW) if rows_open < 4 else YB - 0.3
+    ys1 = YB - 0.3 if rows_open >= 4 else max(ys1, 2 * ROW)
+    env.box(0.32, ys1 - ys0, 0.03, X1 + 0.05, (ys0 + ys1) / 2, 0.02, "steel_xdk", bevel=0)
+    for i in range(int((ys1 - ys0) / 0.1)):
+        env.box(0.32, 0.03, 0.04, X1 + 0.05, ys0 + i * 0.1, 0.02, "steel_dk", bevel=0)
     occ = cfg["occ"]
     for slot in range(12):
         x, y = slot_xy(slot)
         if slot in occ:
-            # stub from the machine plinth to the aisle channel (utility feed, no goods)
             env.box(0.16, 0.95, 0.04, x + 0.45, y - 1.20, 0.02, "steel_xdk", bevel=0)
             continue
-        if slot < cfg["unlocked"]:                                     # build here: clean open pit, dashed outline
+        if slot < unlocked:                                            # build here: open pit, dashed outline
             env.box(1.66, 1.66, 0.02, x, y, -0.005, "concrete_pit", bevel=0)
-            for a in range(6):
-                f = -0.75 + a * 0.30
+            for a_ in range(6):
+                f = -0.75 + a_ * 0.30
                 for (bx, by, w_, d_) in ((x + f + 0.09, y - 0.83, 0.16, 0.05), (x + f + 0.09, y + 0.83, 0.16, 0.05),
                                          (x - 0.83, y + f + 0.09, 0.05, 0.16), (x + 0.83, y + f + 0.09, 0.05, 0.16)):
                     env.box(w_, d_, 0.02, bx, by, 0.01, "white_line", bevel=0)
             for sx, sy in ((-0.55, -0.55), (0.55, -0.55), (-0.55, 0.55), (0.55, 0.55)):
                 env.cyl(0.03, 0.05, x + sx, y + sy, 0.0, "steel_dk", seg=6)
-        else:                                                          # locked: tarp-covered bay, sandbags, no hazard frame
+        else:                                                          # locked: tarp-covered bay, sandbags
             env.box(1.62, 1.62, 0.10, x, y, 0.0, "tarp", bevel=0.05)
             for i in range(4):
                 env.box(1.58, 0.06, 0.03, x, y - 0.60 + i * 0.40, 0.09, "tarp_hi", bevel=0.01)
             for sx, sy in ((-0.76, -0.76), (0.76, -0.76), (-0.76, 0.76), (0.76, 0.76)):
                 env.box(0.22, 0.14, 0.10, x + sx, y + sy, 0.06, "wood", bevel=0.04)
     lamps = []
-    for slot, (stage, running) in occ.items():
+    for slot, (stage, running) in (() if cfg.get("env_only") else occ.items()):
         x, y = slot_xy(slot)
         k = Kit(f"m{slot}", cast_shadow=False)
         BUILD[DENSE[slot]](k, stage, tier, running=running)
@@ -868,56 +1063,76 @@ def site(sc, cfg):
         if running:
             lamps.append((x, y))
             pd = Kit("pool", cast_shadow=False)
-            ob = grid_plane(pd, 2.0, 1.5, x, y - 0.6, 0.03, "pool")
-    # back maintenance walkway (grating, railing) between the grid and the pipe bridge
+            grid_plane(pd, 2.0, 1.5, x, y - 0.6, 0.03, "pool")
+    # back maintenance walkway; railing
     env.box(X1 - X0 + 2.0, 0.8, 0.10, 0.6, YB + 0.10, 0.0, "steel_dk", bevel=0.01)
     for i in range(int((X1 - X0 + 2.0) / 0.08)):
         env.box(0.025, 0.76, 0.02, X0 - 0.4 + i * 0.08, YB + 0.10, 0.10, "steel", bevel=0)
-    env.railing([(X0 - 0.4, YB + 0.5, 0.10), (X1 + 1.6, YB + 0.5, 0.10)], h=0.36, mat="hazard" if tier < 2 else "brass")
-    # front edge railing
-    env.railing([(X0 - 1.0, YF - 0.62, 0.0), (X1 + 3.0, YF - 0.62, 0.0)], h=0.34, mat="hazard" if tier < 2 else "brass")
-    # pipe bridge on portal frames
+    env.railing([(X0 - 0.4, YB + 0.5, 0.10), (X1 + 1.6, YB + 0.5, 0.10)], h=0.36, mat=rail_m)
+    env.railing([(X0 - 1.0, YF - 0.62, 0.0), (X1 + 3.0, YF - 0.62, 0.0)], h=0.34, mat=rail_m)
+    # pipe bridge grows: 3 frames + 1 line early; 6 frames + 4 lines and the drop to the depot later; cable tray at full
     py = YB + 1.1
-    for i in range(6):
+    nframes = (3, 6, 6)[phase]
+    for i in range(nframes):
         x = X0 - 0.6 + i * 1.75
         for dy in (0.0, 0.9):
             env.box(0.12, 0.12, 2.0, x, py + dy, 0.0, "steel_dk", bevel=0)
         env.box(0.14, 1.06, 0.12, x, py + 0.45, 1.9, "steel_dk", bevel=0)
         env.box(0.14, 1.06, 0.08, x, py + 0.45, 1.30, "steel_dk", bevel=0)
         env.beam((x, py, 0.3), (x, py + 0.9, 1.3), 0.05, "steel_xdk")
-    length = 10.4 if phase >= 1 else 6.6
-    for dy, dz, r, m in ((0.15, 2.02, 0.16, "steel_hi"), (0.55, 2.02, 0.12, "copper"), (0.80, 2.0, 0.09, "teal"),
-                         (0.30, 1.38, 0.10, "steel")):
+    length = (3.6, 10.4, 10.4)[phase]
+    lines = ((0.15, 2.02, 0.16, "steel_hi"), (0.55, 2.02, 0.12, "copper"), (0.80, 2.0, 0.09, "teal"), (0.30, 1.38, 0.10, "steel"))
+    for dy, dz, r, m in lines[: (1, 4, 4)[phase]]:
         env.cyl(r, length, X0 - 0.8, py + dy, dz + r, m, seg=14, axis="X")
         for i in range(int(length / 1.1)):
             env.cyl(r + 0.03, 0.06, X0 - 0.6 + i * 1.1, py + dy, dz + r, "steel_dk", seg=14, axis="X")
     if phase >= 1:
         env.cyl(0.12, 2.1, X1 + 2.4, py + 0.55, 0.0, "copper", seg=12)
         env.cyl(0.16, 2.2, X1 + 2.4, py + 0.15, 0.0, "steel_hi", seg=12)
-    # hall facade: steel frame, two-tone corrugated cladding, roller doors with door lamps, roof edge
+    if phase >= 2:
+        env.box(10.4, 0.30, 0.05, X0 + 4.4, py + 0.45, 2.45, "steel_xdk", bevel=0)
+        for i in range(26):
+            env.box(0.05, 0.30, 0.06, X0 - 0.6 + i * 0.4, py + 0.45, 2.50, "copper_dk", bevel=0)
+    if phase == 0:                                                       # unfinished bridge end: stacked beams
+        for i in range(4):
+            env.box(2.0, 0.14, 0.14, X1 - 1.2, py - 0.4 + i * 0.05, 0.0 + i * 0.14, "steel_dk", bevel=0.01)
+    # hall facade: steel frame always; cladding grows with phase; doors and band; prestige colour band
     fy = py + 2.0
-    env.box(18, 0.3, 2.6, 0.8, fy, 0.0, "cladding", bevel=0)
-    for i in range(90):
-        env.box(0.06, 0.04, 1.45, -8.0 + i * 0.2, fy - 0.16, 1.12, "steel_dk" if i % 2 else "cladding", bevel=0)
-    env.box(18, 0.06, 1.1, 0.8, fy - 0.17, 0.0, "concrete_dk", bevel=0)
+    clad_to = (4, 8, 9)[phase]
+    env.box(18, 0.3, 2.6, 0.8, fy, 0.0, "steel_xdk" if phase == 0 else "cladding", bevel=0)
     for i in range(10):
-        env.box(0.22, 0.28, 2.7, -7.2 + i * 1.8, fy - 0.22, 0.0, "steel_xdk", bevel=0)
-    for dx in (-2.6, 4.0):
+        bx = -7.2 + i * 1.8
+        env.box(0.22, 0.28, 2.7, bx, fy - 0.22, 0.0, "steel_xdk", bevel=0)
+        if i < clad_to:
+            for j in range(9):
+                env.box(0.06, 0.04, 1.45, bx + 0.1 + j * 0.2, fy - 0.16, 1.12, "steel_dk" if j % 2 else "cladding", bevel=0)
+        else:                                                            # open bays: bracing and scaffold
+            env.beam((bx, fy - 0.2, 0.2), (bx + 1.8, fy - 0.2, 2.5), 0.05, "steel_dk")
+            for zz in (0.8, 1.6):
+                env.box(1.8, 0.35, 0.04, bx + 0.9, fy - 0.45, zz, "wood", bevel=0)
+            env.box(0.04, 0.04, 2.2, bx + 0.9, fy - 0.62, 0.0, "hazard", bevel=0)
+    env.box(18, 0.06, 1.1, 0.8, fy - 0.17, 0.0, "concrete_dk", bevel=0)
+    doors = ((-2.6,), (-2.6, 4.0), (-2.6, 4.0))[phase]
+    for dx in doors:
         env.box(1.5, 0.05, 1.9, dx, fy - 0.26, 0.0, "steel_xdk", bevel=0)
         for i in range(12):
             env.box(1.46, 0.06, 0.03, dx, fy - 0.28, 0.1 + i * 0.15, "roof", bevel=0)
         env.box(0.18, 0.10, 0.06, dx, fy - 0.34, 2.05, "lamp")
         grid_plane(Kit("dpool", cast_shadow=False), 2.2, 1.4, dx, fy - 1.0, 0.03, "pool")
+    if phase >= 1:
+        env.box(18.0, 0.04, 0.14, 0.8, fy - 0.19, 2.30, "teal" if tier < 2 else "teal_enamel", bevel=0)
+    if tier >= 2:
+        env.box(18.0, 0.04, 0.04, 0.8, fy - 0.20, 2.46, "brass", bevel=0)
     env.box(18.2, 0.9, 0.16, 0.8, fy - 0.1, 2.6, "steel_xdk", bevel=0)
-    # tank with ladder behind the depot
+    # tank (left back): primer early, painted, enamel + brass bands with prestige
     tx, ty = X0 - 1.0, YB + 0.3
-    env.cyl(0.60, 1.7, tx, ty, 0.0, "steel" if tier < 2 else "teal_enamel", seg=20)
+    env.cyl(0.60, 1.7, tx, ty, 0.0, ("primer", "steel", "teal_enamel", "teal_enamel")[tier], seg=20)
     env.cyl(0.62, 0.20, tx, ty, 1.7, "steel_dk", seg=20, r2=0.30)
     for z in (0.45, 0.9, 1.35):
-        env.cyl(0.615, 0.04, tx, ty, z, "steel_dk", seg=20)
+        env.cyl(0.615, 0.04, tx, ty, z, "brass" if tier >= 2 else "steel_dk", seg=20)
     env.box(0.10, 0.05, 1.8, tx + 0.60, ty - 0.20, 0.0, "hazard", bevel=0)
-    # light masts (lattice); the lens is emissive and the floor pool is a decal: no real light
-    masts = [(X0 - 0.6, 2 * ROW - 1.9), (X1 + 2.05, 2 * ROW + 1.0), (X0 - 0.6, -0.4), (X1 + 2.05, -0.6)][: 2 + phase]
+    # light masts: irregular, more with phase (lens emissive + pool decal; no real light)
+    masts = [(X0 - 0.7, 2 * ROW - 1.6), (X1 + 2.15, 2 * ROW + 1.3), (X0 - 0.5, 0.2), (X1 + 1.95, -0.9)][: (1, 2, 4)[phase]]
     for mx, my in masts:
         m = Kit("mast", cast_shadow=True, env=True)
         m.box(0.36, 0.36, 0.12, 0, 0, 0.0, "concrete_hi", bevel=0.03)
@@ -926,58 +1141,159 @@ def site(sc, cfg):
         m.box(0.40, 0.02, 0.06, 0.0, -0.16, 2.74, "lens")
         m.root.location = (mx, my, 0)
         grid_plane(Kit("mpool", cast_shadow=False), 3.2, 2.6, mx + (0.9 if mx < 0 else -0.9), my - 0.7, 0.035, "pool")
-    # ore vein: rock outcrop with an ore seam at the left edge (Mine button target); nothing links it to the Miners
+    # maintenance bay beside the depot intake (phase 1+): tool cabinet, spare-part rack, hoist frame
+    if phase >= 1:
+        mx, my = X1 + 1.15, -0.55
+        env.box(1.5, 1.1, 0.02, mx, my, 0.0, "epoxy_dk", bevel=0)
+        for e in (-0.55, 0.55):
+            env.box(1.5, 0.04, 0.012, mx, my + e, 0.02, "line", bevel=0)
+        env.box(0.40, 0.25, 0.55, mx - 0.45, my + 0.35, 0.0, "teal" if tier < 2 else "teal_enamel", bevel=0.02)
+        env.box(0.55, 0.30, 0.62, mx + 0.25, my + 0.38, 0.0, "steel_dk", bevel=0.01)
+        for lv in range(3):
+            env.box(0.50, 0.26, 0.12, mx + 0.25, my + 0.38, 0.06 + lv * 0.20, ("copper", "steel_hi", "copper_dk")[lv], bevel=0.01)
+        if phase >= 2:
+            for sx in (-0.7, 0.7):
+                env.box(0.06, 0.06, 1.2, mx + sx, my - 0.3, 0.0, "hazard", bevel=0)
+            env.box(1.5, 0.08, 0.10, mx, my - 0.3, 1.2, "hazard", bevel=0)
+            env.box(0.16, 0.12, 0.10, mx + 0.2, my - 0.3, 1.08, "steel_dk")
+    # ore vein at the left edge (Mine button target); nothing links it to the Miners
     for vx, vy, r, h in ((-4.25, 2 * ROW, 0.62, 0.62), (-3.95, 2 * ROW - 1.0, 0.48, 0.42), (-4.35, 2 * ROW + 1.0, 0.44, 0.48),
                          (-3.75, 2 * ROW + 0.5, 0.30, 0.28)):
         env.cyl(r, h, vx, vy, -0.02, "rock", seg=7, r2=r * 0.42)
         env.cyl(r * 0.5, h * 0.72, vx + 0.16, vy - 0.14, 0.0, "ore", seg=6, r2=r * 0.18)
         env.cyl(r * 0.22, h * 0.5, vx - 0.10, vy - 0.30, 0.0, "copper", seg=5, r2=0.02)
-    # depot: storage plant at the right on its apron
-    dk = Kit("depot", cast_shadow=False)
-    depot(dk, cfg["fill"], tier, w=1.7, d=3.6)
-    dk.blob(1.0, 1.8)
-    place(dk, X1 + 1.15, ROW + 0.4, 0.0)
-    # lower level: sawtooth roof of the lower workshop hall (glazing faces the sky), vents, stores
-    yr = YF - 0.9
-    env.box(26, 12, 0.02, 0.8, yr - 6.0, -0.95, "roof", bevel=0)
-    for i in range(7):
-        y0 = yr - 0.6 - i * 1.25
-        env.box(26.0, 1.25, 0.06, 0.8, y0, -0.88, "roof", bevel=0, rx=math.radians(-18))
-        env.box(26.0, 0.05, 0.42, 0.8, y0 + 0.58, -0.90, "glass", bevel=0)
-        for gx in ((-2.4, 3.2) if i in (1, 3) else (0.6,) if i == 5 else ()):         # lit bays of the lower hall
-            env.box(1.6, 0.06, 0.34, gx, y0 + 0.56, -0.86, "warmglass", bevel=0)
-        for j in range(30):
-            env.box(0.03, 0.06, 0.42, -11.0 + j * 0.8, y0 + 0.57, -0.90, "steel_xdk", bevel=0)
-    for vx, vy in ((-3.4, 1.9), (0.2, 1.9), (2.8, 3.15), (-1.6, 4.4), (1.4, 5.65), (-3.0, 5.65)):
-        env.cyl(0.16, 0.26, vx, yr - vy, -0.68, "steel", seg=10)
-        env.cyl(0.22, 0.05, vx, yr - vy, -0.42, "steel_dk", seg=10)
-    for vx, vy in ((-2.2, 3.15), (2.6, 5.65)):                                     # rooftop AC units
-        env.box(0.9, 0.6, 0.36, vx, yr - vy, -0.86, "cladding", bevel=0.02)
-        env.cyl(0.2, 0.04, vx - 0.2, yr - vy, -0.50, "steel_xdk", seg=12)
-        env.cyl(0.2, 0.04, vx + 0.22, yr - vy, -0.50, "steel_xdk", seg=12)
-    for i in range(2 + phase * 2):                                                  # cable drums on the yard edge
-        env.cyl(0.22, 0.18, -4.3 + i * 0.6, YF - 0.95, -0.55, "wood", seg=12, axis="Y")
-        env.cyl(0.13, 0.20, -4.3 + i * 0.6, YF - 0.96, -0.55, "copper_dk", seg=12, axis="Y")
-    env.box(0.6, 0.45, 0.45, -0.9, YF - 1.0, -0.82, "cladding", bevel=0.02)          # transformer
-    # roof walkway with railing and a fixed jib crane over the yard edge (no vehicles)
-    env.box(0.7, 7.5, 0.05, -4.1, yr - 4.2, -0.70, "steel_dk", bevel=0)
-    env.railing([(-4.45, yr - 0.6, -0.65), (-4.45, yr - 7.9, -0.65)], h=0.3, mat="hazard")
-    env.box(0.16, 0.16, 1.5, 1.9, YF - 1.05, -0.82, "teal" if tier else "teal_primer", bevel=0)
-    env.box(1.5, 0.12, 0.12, 1.4, YF - 1.05, 0.62, "teal" if tier else "teal_primer", bevel=0)
-    env.beam((0.85, YF - 1.05, 0.62), (0.85, YF - 1.05, 0.1), 0.012, "steel_xdk")
-    env.box(0.22, 0.18, 0.12, 0.85, YF - 1.05, 0.02, "hazard")
-    for i in range(3):
-        env.cyl(0.03, 0.20, -1.08 + i * 0.18, YF - 1.0, -0.37, "white_line", seg=6)
+    if not cfg.get("env_only"):
+        dk = Kit("depot", cast_shadow=False)
+        depot(dk, cfg["fill"], tier, w=1.7, d=3.6)
+        dk.blob(1.0, 1.8)
+        place(dk, X1 + 1.15, ROW + 0.4, 0.0)
+    lower_works(env, phase, tier, YF)
     lamps.sort(key=lambda p: (abs(p[0]) + abs(p[1] - 1.5 * ROW)))
     for x, y in lamps[:4]:
         point_lamp(sc, (x + 0.5, y - 1.0, 1.3), energy=70)
     sky_backdrop(fy)
 
 
+def lower_works(env, phase, tier, YF):
+    """Lower yard below the retaining wall, asymmetric and growing with phase:
+    early a workshop shell and a materials yard; mid adds the boiler house with its stack and a link stair to the
+    works slab; full adds a short sawtooth bay, a jib crane and the transformer compound. Roofs stay below the slab
+    edge so nothing covers the front row; no vehicles (World Bible §4), no lit background (only foreground glazing)."""
+    z0 = -0.82
+    yr = YF - 1.0
+    # yard surface details: painted walkway, drainage channel, bollards
+    env.box(13.0, 0.40, 0.004, 0.0, yr - 0.15, z0 + 0.002, "epoxy_dk", bevel=0)
+    env.box(1.2, 0.22, 0.01, 1.4, yr - 4.6, z0 + 0.002, "steel_xdk", bevel=0)          # drain grate
+    # second terrace: the yard ends in a retaining wall; below lies a darker, hazy lower district (depth layer)
+    ye = yr - 4.3
+    env.box(26, 0.3, 1.6, 0.8, ye, z0 - 1.6, "concrete_dk", bevel=0)
+    for i in range(12):
+        env.box(0.22, 0.10, 1.56, -8.0 + i * 1.6 + (0.4 if i % 4 == 2 else 0), ye - 0.18, z0 - 1.6, "concrete", bevel=0)
+    env.railing([(-9.0, ye, z0), (11.0, ye, z0)], h=0.3, mat="steel")
+    zl = z0 - 1.6
+    env.box(26, 9, 0.02, 0.8, ye - 4.6, zl, "concrete_dk", bevel=0)
+    for bx, by, w, d, h, m in ((-5.6, ye - 1.6, 3.4, 2.2, 0.9, "cladding"), (-2.2, ye - 2.4, 2.6, 3.2, 0.6, "brick"),
+                               (0.6, ye - 1.4, 2.0, 1.6, 1.1, "roof"), (3.1, ye - 2.0, 2.8, 2.6, 0.7, "cladding"),
+                               (6.0, ye - 1.5, 2.4, 2.0, 1.0, "brick"), (-4.4, ye - 4.6, 3.0, 2.4, 0.8, "roof"),
+                               (1.6, ye - 4.4, 3.6, 2.2, 0.5, "brick"), (5.4, ye - 4.8, 2.6, 2.6, 0.9, "cladding")):
+        env.box(w, d, h, bx, by, zl, m, bevel=0.02)
+        env.box(w + 0.08, d + 0.08, 0.05, bx, by, zl + h, "steel_xdk", bevel=0)
+    for vx, vy in ((-5.0, ye - 1.3), (3.6, ye - 1.7), (-1.8, ye - 2.2)):
+        env.cyl(0.15, 0.25, vx, vy, zl + 0.9, "steel", seg=8)
+    env.cyl(0.14, 2.2, -2.6, ye - 3.0, zl, "brick", seg=10, r2=0.10)
+    env.box(30, 12, 0.05, 0.8, ye - 6.0, zl + 1.25, "haze_lo", bevel=0)                 # atmospheric separation
+    for i in range(5):
+        env.cyl(0.05, 0.30, -0.4 + i * 0.55, yr - 0.45, z0, "hazard", seg=8)
+    # workshop A (left, always): brick base, clad upper, flat roof with parapet, skylight strip and vents
+    ax, ay, aw, ad = -3.6, yr - 2.4, 3.8, 3.0
+    env.box(aw, ad, 0.30, ax, ay, z0, "brick", bevel=0.01)
+    env.box(aw, ad, 0.32, ax, ay, z0 + 0.30, "cladding" if phase else "steel_xdk", bevel=0.01)
+    for i in range(int(aw / 0.2)):
+        env.box(0.05, 0.03, 0.28, ax - aw / 2 + 0.1 + i * 0.2, ay + ad / 2 + 0.01, z0 + 0.32, "steel_dk", bevel=0)
+    env.box(aw + 0.1, ad + 0.1, 0.06, ax, ay, z0 + 0.62, "roof", bevel=0.01)
+    for sx in (-1, 1):
+        env.box(aw + 0.1, 0.06, 0.08, ax, ay + sx * (ad / 2 + 0.02), z0 + 0.68, "concrete", bevel=0)
+    env.box(0.06, ad, 0.08, ax - aw / 2, ay, z0 + 0.68, "concrete", bevel=0)
+    env.box(0.5, ad - 0.5, 0.10, ax + 0.6, ay, z0 + 0.68, "glass", bevel=0.01)
+    env.box(0.44, ad - 0.6, 0.02, ax + 0.6, ay, z0 + 0.78, "warmglass" if phase else "glass", bevel=0)
+    for vx, vy in ((ax - 0.8, ay + 0.5), (ax - 0.2, ay - 0.6)):
+        env.cyl(0.13, 0.20, vx, vy, z0 + 0.68, "steel", seg=10)
+        env.cyl(0.18, 0.04, vx, vy, z0 + 0.88, "steel_dk", seg=10)
+    env.box(1.0, 0.05, 0.55, ax + 0.6, ay + ad / 2 + 0.03, z0, "steel_xdk", bevel=0)              # door to the yard
+    env.box(0.16, 0.08, 0.05, ax + 0.6, ay + ad / 2 + 0.07, z0 + 0.58, "lamp")
+    grid_plane(Kit("wpool", cast_shadow=False), 1.8, 1.2, ax + 0.6, ay + ad / 2 + 0.6, z0 + 0.01, "pool")
+    if phase == 0:                                                     # materials yard: beams, gravel, formwork panels
+        for i in range(5):
+            env.box(1.8, 0.14, 0.12, 0.7, yr - 1.2 - i * 0.16, z0 + (i % 2) * 0.12, "steel_dk", bevel=0.01)
+        env.cyl(0.9, 0.45, 2.7, yr - 2.4, z0, "gravel", seg=9, r2=0.15)
+        for i in range(3):
+            env.box(1.2, 0.08, 0.7, 4.2, yr - 1.4 - i * 0.12, z0, "wood", rx=math.radians(-12), bevel=0.01)
+    if phase >= 1:                                                     # boiler house with stack (centre-right)
+        bx, by = 0.9, yr - 2.6
+        env.box(1.6, 1.8, 0.62, bx, by, z0, "brick", bevel=0.01)
+        for i in range(1, 7):
+            env.box(1.61, 1.81, 0.006, bx, by, z0 + i * 0.09, "brick_dk", bevel=0)
+        env.box(1.7, 1.9, 0.08, bx, by, z0 + 0.62, "roof", bevel=0.01)
+        env.cyl(0.18, 1.9, bx - 0.4, by - 0.3, z0 + 0.62, "brick", seg=12, r2=0.13)
+        env.cyl(0.15, 0.20, bx - 0.4, by - 0.3, z0 + 2.45, "soot", seg=12)
+        for zz in (1.0, 1.6):
+            env.cyl(0.165, 0.04, bx - 0.4, by - 0.3, z0 + zz, "steel_dk", seg=12)
+        for i in range(3):
+            env.box(0.22, 0.04, 0.20, bx + 0.1 + i * 0.35 - 0.3, by + 0.91, z0 + 0.25, "warmglass", bevel=0)
+        env.beam((bx + 0.8, by + 0.6, z0 + 0.55), (bx + 0.8, YF - 0.80, z0 + 0.55), 0.08, "copper", seg=8)  # steam line
+        env.beam((bx + 0.8, YF - 0.80, z0 + 0.55), (bx + 0.8, YF - 0.80, 0.0), 0.08, "copper", seg=8)
+        # link stair from the yard to the works slab (right), with landing
+        sx0 = 3.6
+        for i in range(8):
+            env.box(0.7, 0.18, 0.10, sx0, YF - 1.7 + i * 0.12, z0 + i * 0.10, "steel_dk", bevel=0)
+        env.railing([(sx0 + 0.35, YF - 1.7, z0 + 0.1), (sx0 + 0.35, YF - 0.8, z0 + 0.9)], h=0.3, mat="hazard" if tier < 2 else "brass")
+    if phase == 1:                                                     # lean-to store shed where the sawtooth bay comes later
+        env.box(2.2, 2.0, 0.42, 5.0, yr - 2.2, z0, "steel_xdk", bevel=0.01)
+        env.box(2.3, 2.1, 0.05, 5.0, yr - 2.2, z0 + 0.44, "roof", bevel=0, rx=math.radians(-6))
+        for i in range(4):
+            env.box(0.40, 0.40, 0.30, 4.3 + i * 0.48, yr - 0.95, z0, ("copper", "steel_hi", "wood", "copper_dk")[i], bevel=0.02)
+    if phase >= 2:                                                     # short sawtooth bay, transformer compound, jib crane
+        sxc, syc = 5.0, yr - 2.4
+        env.box(2.6, 2.8, 0.36, sxc, syc, z0, "cladding", bevel=0.01)
+        for i in range(3):
+            y0 = syc + 1.0 - i * 0.95
+            env.box(2.6, 0.95, 0.05, sxc, y0, z0 + 0.40, "roof", bevel=0, rx=math.radians(-18))
+            env.box(2.6, 0.04, 0.30, sxc, y0 + 0.44, z0 + 0.38, "warmglass" if i == 1 else "glass", bevel=0)
+        cx, cy = -0.6, yr - 4.3
+        env.box(1.6, 1.0, 0.02, cx, cy, z0, "gravel", bevel=0)
+        for i in range(2):
+            env.box(0.5, 0.4, 0.45, cx - 0.35 + i * 0.7, cy, z0, "cladding", bevel=0.02)
+            for j in range(3):
+                env.cyl(0.03, 0.18, cx - 0.48 + i * 0.7 + j * 0.13, cy, z0 + 0.45, "white_line", seg=6)
+        env.railing([(cx - 0.8, cy - 0.5, z0), (cx + 0.8, cy - 0.5, z0), (cx + 0.8, cy + 0.5, z0)], h=0.28, mat="steel")
+        env.box(0.14, 0.14, 1.3, 2.4, yr - 0.6, z0, "teal" if tier else "teal_primer", bevel=0)
+        env.box(1.4, 0.10, 0.10, 1.9, yr - 0.6, z0 + 1.3, "teal" if tier else "teal_primer", bevel=0)
+        env.beam((1.4, yr - 0.6, z0 + 1.3), (1.4, yr - 0.6, z0 + 0.7), 0.012, "steel_xdk")
+        env.box(0.20, 0.16, 0.10, 1.4, yr - 0.6, z0 + 0.62, "hazard")
+    for i in range(1 + phase * 2):                                     # cable drums (count grows)
+        env.cyl(0.20, 0.16, -1.2 + i * 0.5, yr - 0.95, z0 + 0.2, "wood", seg=12, axis="Y")
+        env.cyl(0.12, 0.18, -1.2 + i * 0.5, yr - 0.96, z0 + 0.2, "copper_dk", seg=12, axis="Y")
+
+
+X_SPINE = 3.15
+
+
 def project(sc, cam, p):
     v = world_to_camera_view(sc, cam, Vector(p))
     W, H = sc.render.resolution_x, sc.render.resolution_y
     return v.x * W, (1 - v.y) * H
+
+
+def render_envplates():
+    """Environment-only plates for the Unity spike: same camera as the world view; no machines, plinths, depot or
+    real lamps (those are real-time in Unity). One plate per growth phase."""
+    for name, cfg in SCENES.items():
+        sc, sun = reset((1080, 2400))
+        sc.render.film_transparent = False
+        site(sc, dict(cfg, env_only=True))
+        camera(sc, (0.62, 5.0, 0.0), 9.0)
+        sc.render.filepath = os.path.join(OUT, f"env-{name}.png")
+        bpy.ops.render.render(write_still=True)
 
 
 def render_scenes():
@@ -1010,4 +1326,4 @@ def render_scenes():
             json.dump(lay, open(os.path.join(OUT, f"scene-{name}-{view}-layout.json"), "w"), indent=1)
 
 
-{"tiles": render_tiles, "scenes": render_scenes, "oldtiles": render_old_tiles}[MODE]()
+{"tiles": render_tiles, "scenes": render_scenes, "oldtiles": render_old_tiles, "envplates": render_envplates}[MODE]()
