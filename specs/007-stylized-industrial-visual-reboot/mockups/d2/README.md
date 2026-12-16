@@ -27,6 +27,8 @@ The D2 round has no paint-overs. The R1.1 round's images live in `../r1-1/`.
 | `img/d2-growth.png` | The three views side by side |
 | `img/d2-card.png` | Card open (720 × 1280, phoneP); the selected Smelter is level 54, so it shows stage 3 |
 | `img/d2-full-world-only.png` | Full build-out without HUD and cues |
+| `img/d2-v1-vs-v2.png`, `img/v1/` | First D2 round vs the refinement (2026-12-16) |
+| `render/env-*.png` | Environment-only plates (no machines, plinths, depot) per growth phase, for the Unity spike |
 | `render/` | Raw Blender output: `tiles/*.png`, `tiles/tris.json`, `scene-*.png`, and `scene-*-layout.json` (projected bays, plate anchors, depot, vein) |
 
 ## Provenance
@@ -44,7 +46,9 @@ The D2 round has no paint-overs. The R1.1 round's images live in `../r1-1/`.
   "$B" -b --factory-startup -P $D/tools/d2_blender.py -- tiles "$A/render/tiles"
   "$B" -b --factory-startup -P $D/tools/d2_blender.py -- oldtiles "$A/render/tiles"
   "$B" -b --factory-startup -P $D/tools/d2_blender.py -- scenes "$A/render"
+  "$B" -b --factory-startup -P $D/tools/d2_blender.py -- envplates "$A/render"
   python $D/tools/make_d2_sheets.py
+  python $D/tools/make_d2_compare.py
   ```
   Output paths must be absolute, because Blender resolves relative render paths against its own location.
 - **Licence.** Authored in this repository; no third-party content.

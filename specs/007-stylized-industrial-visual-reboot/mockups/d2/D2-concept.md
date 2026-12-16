@@ -31,7 +31,26 @@ Shared rules:
 | Assembler (station) | Bench with one gantry axis, tool head, parts tray | Second axis and a gripper head | Copper robot arm, rotary table with gear workpiece, cable-chain cabinet | Second robot arm, cell frame with light bar, control cabinet with screen |
 | Depot (storage plant) | Rack hall with gantry crane, loading apron, and a fill gauge with 4 segments | — | — | — |
 
-**Depot fill.** It shows the game's 4 states, EMPTY, LOW, HIGH and FULL (`DepotLinkGeometry.FillStateOf`), with 0, 5, 12 and 18 pallets and 0, 1, 3 and 4 gauge segments. FULL turns the gauge amber, matching the storage-full warning plate.
+**Depot fill.** It shows the game's 4 states, EMPTY, LOW, HIGH and FULL (`DepotLinkGeometry.FillStateOf`), with 0, 4, 10 and 15 visible pallets and 0, 1, 3 and 4 gauge segments. FULL turns the gauge amber, matching the storage-full warning plate.
+
+**Refinement 2026-12-16 (after T690 interim 2).**
+- **Depot:** rebuilt as an automated high-bay store with the rack faces turned to the camera: an intake station (roller conveyor from the spine, transfer table, light curtain), a low and a tall rack block, and a stacker crane in the aisle between them.
+- **Materials:** contact shading (AO; in Unity, baked vertex AO), object-space grain (in Unity, a detail swatch), one highlight band on metals (a ramp row), larger bevels, soot and heat tints on the Smelter.
+- **Press:** stage 2 adds box-section side frames with gussets and tie rods; stage 3 adds a double crown with 4 cylinders, hoses and a die cushion. The hot workpiece sits in the die.
+- **Miner:** the drilling reads through a kelly, a cuttings mound, a spark at the bit and a pipe rack.
+- **Site growth** is keyed to factory level (phase 0/1/2):
+  - foundations go from raw concrete with formwork to an epoxy floor, row by row;
+  - channels exist only on finished rows;
+  - the hall cladding goes from frame and scaffold to clad, with a band;
+  - the pipe bridge grows from 1 line to 4 lines plus a cable tray;
+  - masts go from 1 to 2 to 4;
+  - a maintenance bay appears beside the depot;
+  - the lower works grow from a workshop and materials yard to a boiler house with a stack and a link stair, then a sawtooth bay, a transformer compound and a jib crane.
+- **Prestige** refines railings, the tank and the facade band.
+- **Lower area:** a second, hazy terrace below adds depth.
+- **Sky:** a warmer horizon, a haze band, clouds.
+
+The first D2 round is kept in `img/v1/`; `img/d2-v1-vs-v2.png` compares the two.
 
 **Triangles.** Measured in Blender (`render/tiles/tris.json`), including bevels, the blob excluded:
 
