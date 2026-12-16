@@ -1,0 +1,9 @@
+FINDING [dev-define-source] Assets/csc.rsp contains IDLEFACTORY_DEV outside an exempt defineConstraints array
+INFO   positive control: the dev build contains the holder scene (6 packed item(s))
+INFO   positive control: the dev build contains the first-machine showcase scene (6 packed item(s))
+FINDING [devtools-metadata] global-metadata.dat contains DevTools name 'IdleFactory.DevTools'
+FINDING [devtools-metadata] global-metadata.dat contains DevTools name 'DevTimeScale'
+FINDING [devtools-metadata] global-metadata.dat contains DevTools name 'DevToolsOverlay'
+FINDING [devtools-metadata] global-metadata.dat contains DevTools name 'DevToolsRuntime'
+INFO   backup manifest source: APK merged manifest (aapt2)
+check-release-build: FAIL, 5 finding(s)

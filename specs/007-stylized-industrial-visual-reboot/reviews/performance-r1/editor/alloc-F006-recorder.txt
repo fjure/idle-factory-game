@@ -1,0 +1,1 @@
+look=F006 frames=300 gcBytesPerFrameMean=112475.75 gcAllocsPerFrameMean=2567.023

@@ -1,0 +1,1 @@
+{"trace": "run01-F006.pftrace", "ftrace_event_counts_by_field": {"488": 69, "332": 78, "340": 84}, "uid": 10358, "periods": 0, "gpu_frequency_shaped_events": {"332:460000000": 52}}

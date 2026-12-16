@@ -28,6 +28,9 @@ namespace IdleFactory.DevTools
         /// <summary>False (<c>gpu=0</c>) skips the frame-timing capture, to attribute per-frame allocation to the driver's own sampling.</summary>
         public bool CaptureTimings { get; private set; } = true;
 
+        /// <summary>T664: a non-empty <c>prof=&lt;file&gt;</c> records a binary profiler log of the sample window to that file (allocation attribution). Empty (default) records nothing.</summary>
+        public string ProfilerLogPath { get; private set; } = string.Empty;
+
         /// <summary>Parses <c>key=value</c> tokens separated by whitespace; unknown keys and malformed values keep the default.</summary>
         public static W007DOptions Parse(string text)
         {
@@ -72,6 +75,9 @@ namespace IdleFactory.DevTools
                         break;
                     case "quit":
                         options.QuitAtEnd = value == "1";
+                        break;
+                    case "prof":
+                        options.ProfilerLogPath = value;
                         break;
                     case "cam":
                         options.DriveCamera = value != "0";

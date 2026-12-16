@@ -1,0 +1,75 @@
+{
+  "reviewer": {
+    "role": "Art Director",
+    "session": "t662-ad-fresh-01",
+    "date": "2026-12-16"
+  },
+  "look": "F006",
+  "captureSet": {
+    "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
+    "captures": [
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-tabL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-empty.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-empty.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-dense-bodymask.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 662,
+      "order": ["F007-C", "F006"]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 2,
+      "justification": "3(b) fails: press (Z slab) and miner (wedge) have no part sticking out of their low body block, and all four bodies share one height (F006-same-emuP-t100-dense black fill). 1(a) does not hold: all four types can be named in grayscale and black fill. No IoU supplied."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: steel, concrete and iron are flat blue-grey pixel fills told apart only by value; copper reads by hue alone (emuP and tabL dense). 1(a) does not hold (tones differ), 1(b) does not hold (faces differ in value). SC-005 not run. Weakest: F006-same-emuP-t100-dense."
+    },
+    "environmentCoherence": {
+      "score": 1,
+      "justification": "1(a) holds: the deck is an isolated object over the flat key-colour void, with hard cut edges at the top, bottom and right of F006-same-emuP-t100-dense, and on the right of emuL, tabL and phoneP-card."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(a) holds: deadAreaShare 0.4236 on F006-same-emuP-t100-dense (> 0.30); 1(b) also holds there, the world covers about 47 % of the screen height. Other classes: tabL 0.144, emuL 0.14, phoneP-card 0.153."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: the dark diamond checker left of and below the lattice, above the wall, is one uniform region over 4 cells (F006-same-emuP-t100-dense, tabL dense). 1(a) does not hold; 1(b) not by eye. Empty, locked and occupied plates are distinct (emuP empty and partial)."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(c) fails (revised after discussion): the unplated white chevron's edge touches the orange trunk dash (208,138,82) at 2.58:1 on both chevrons of F006-same-emuP-t100-dense (measured). Badges pass; glyphs distinct, about 24-25 pt; pause glyph finds the stopped machine. No anchor-1 property."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds: turntable, press, furnace-window and miner loops; stopped bodies static (trunk stubs animate on every cell); no shimmer, no pan/zoom in evidence; reduced frames identical. 5(h) fails: presses in slots 4 and 7 in lockstep (corr 0.999, F006-same-emuP motion clip)."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: on F006-same-phoneP-card-t100-dense the badge is about 23 pt (42 px fill plus outline at 2.0 px/pt) with no named deviation. No whole-class loss, integer pixel scale and one style on all classes, no 200 % covering (card top 776 > body 742)."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

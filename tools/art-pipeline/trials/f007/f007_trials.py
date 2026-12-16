@@ -54,6 +54,12 @@ STATE_WORDS = {"running": "running", "waiting": "waiting", "missing input": "mis
 MATERIALS = ["steel", "copper", "concrete", "iron"]
 # direction id (kept only in keys) -> geometry of its matrix cells. F006 exists only in the frozen "same" geometry; looks A to C are judged in their proposed one.
 DIRECTIONS = {"F006": "same", "A": "proposed", "B": "proposed", "C": "proposed"}
+# R1 re-trial (T663): the F006 control and the shipped look C (R1) from the comparison-r1 re-capture; looks A and B are not re-captured.
+SC008_QUOTA_R1 = {"missing-input": 8, "storage-full": 4, "paused": 2, "running": 8, "waiting": 4, "inactive": 4}
+PROFILES = {
+    "t630": {"directions": DIRECTIONS, "seeds": "seeds.json", "reference": False, "quota": None, "states": ("dense", "partial")},
+    "r1": {"directions": {"F006": "same", "C": "proposed"}, "seeds": "seeds-r1.json", "reference": True, "quota": SC008_QUOTA_R1, "states": ("dense", "partial", "waiting")},
+}
 FORBIDDEN_NAME_PARTS = ["f006", "proposed", "same", "key", "dense", "partial", "onestopped", "reduced", "bodymask", "layout", "look", "stopped"]
 CLASS_PORTRAIT = ["emuP", "phoneP-card"]
 
@@ -108,7 +114,8 @@ class Evidence:
         self.fixtures = json.loads((self.root / "fixtures.json").read_text(encoding="utf-8"))
 
     def folder(self, look: str) -> Path:
-        return self.root / "F006" if look == "F006" else self.root
+        """The frozen F006 cells sit in an `F006/` sub folder of the T629 evidence and in the root of a re-capture (comparison-r1), which holds F006 and C side by side."""
+        return self.root / "F006" if look == "F006" and (self.root / "F006").is_dir() else self.root
 
     def stem(self, look: str, geo: str, cls: str, text: str, state: str) -> str:
         return f"{look}-{geo}-{cls}-{text}-{state}"
@@ -276,10 +283,12 @@ def silhouette_pool(ev: Evidence, look: str, geo: str) -> list[dict]:
     return out
 
 
-def pick_silhouettes(pool: list[dict], per_type: int | dict, rng: random.Random, used: set | None = None) -> dict[str, list[dict]]:
-    """`per_type` silhouettes of every machine type: phone-portrait tier first, least neighbour bleed first (seeded shuffle breaks ties), then the other tiers."""
+def pick_silhouettes(pool: list[dict], per_type: int | dict, rng: random.Random, used: set | None = None, used_hashes: set | None = None) -> dict[str, list[dict]]:
+    """`per_type` silhouettes of every machine type: phone-portrait tier first, least neighbour bleed first (seeded shuffle breaks ties), then the other tiers.
+    Candidates whose (frame, slot) is in `used`, or whose silhouette hash is in `used_hashes` (an identical outline of a reference), come last."""
     chosen: dict[str, list[dict]] = {}
     used = used or set()
+    used_hashes = used_hashes or set()
     for machine in MACHINES:
         want = per_type[machine] if isinstance(per_type, dict) else per_type
         if want == 0:
@@ -287,7 +296,7 @@ def pick_silhouettes(pool: list[dict], per_type: int | dict, rng: random.Random,
             continue
         cands = [c for c in pool if c["machine"] == machine and not c["defect"]]
         rng.shuffle(cands)
-        cands.sort(key=lambda c: ((c["stem"], c["slot"]) in used, c["duplicate"], c["tier"], round(c["share"], 2)))
+        cands.sort(key=lambda c: ((c["stem"], c["slot"]) in used, c["hash"] in used_hashes, c["duplicate"], c["tier"], round(c["share"], 2)))
         if len(cands) < want:
             raise SystemExit(f"only {len(cands)} usable silhouettes of {machine}; {want} needed")
         chosen[machine] = cands[:want]
@@ -298,20 +307,55 @@ TILE_COLS_SC003 = 5
 SHEET_TILES_SC003 = 10
 
 
-def build_sc003(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str) -> dict:
+REFERENCE_PER_TYPE = 2  # labelled example silhouettes per machine type on the reference sheet (R1 method, brief 6.2)
+
+
+def reference_sheet(refs: dict[str, list[dict]], tw: int, th: int) -> Image.Image:
+    """One labelled row per machine type: the type name, then its example silhouettes at the same pixel scale as the numbered tiles."""
+    gap, label_w = 8, 150
+    n = max(len(v) for v in refs.values())
+    sheet = Image.new("RGB", (label_w + n * (tw + gap) + gap, len(MACHINES) * (th + gap) + gap), (200, 200, 200))
+    draw = ImageDraw.Draw(sheet)
+    for r, m in enumerate(MACHINES):
+        y = gap + r * (th + gap)
+        draw.rectangle([gap, y, label_w - gap, y + th - 1], fill=(0, 0, 0))
+        draw.text((gap + 10, y + th // 2 - 11), m, fill=(255, 255, 255), font=fr._font(22))
+        for i, c in enumerate(refs[m]):
+            x = label_w + i * (tw + gap)
+            tile = Image.new("RGB", (tw, th), (255, 255, 255))
+            tile.paste((0, 0, 0), ((tw - c["silhouette"].width) // 2, (th - c["silhouette"].height) // 2), c["silhouette"])
+            sheet.paste(tile, (x, y))
+    return sheet
+
+
+def build_sc003(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str, directions: dict | None = None, reference: bool = False) -> dict:
+    """`reference` adds the R1 method: a labelled reference sheet (two example silhouettes per type from the same set, never among the numbered tiles and, where the
+    set has enough different outlines, never an identical outline) so the namer matches shapes instead of guessing names."""
+    directions = directions or DIRECTIONS
     cfg = seeds["sc003"]
-    codes = set_codes(cfg["seed"], salt, "sc003", list(DIRECTIONS))
-    key = {"schema": 1, "series": "sc003", "required": cfg["required"], "perType": cfg["perType"], "sets": {}}
-    for d, geo in DIRECTIONS.items():
+    codes = set_codes(cfg["seed"], salt, "sc003", list(directions))
+    key = {"schema": 1, "series": "sc003", "required": cfg["required"], "perType": cfg["perType"], "method": "reference-sheet" if reference else "blind-naming", "sets": {}}
+    for d, geo in directions.items():
         rng = rng_for(cfg["seed"], salt, f"sc003-{d}")
-        picked = pick_silhouettes(silhouette_pool(ev, d, geo), cfg["perType"], rng)  # defective candidates are rejected here
+        pool = silhouette_pool(ev, d, geo)
+        refs: dict[str, list[dict]] = {}
+        used: set = set()
+        used_hashes: set = set()
+        if reference:
+            refs = pick_silhouettes(pool, REFERENCE_PER_TYPE, rng_for(cfg["seed"], salt, f"sc003-ref-{d}"))
+            used = {(c["stem"], c["slot"]) for lst in refs.values() for c in lst}
+            used_hashes = {c["hash"] for lst in refs.values() for c in lst}
+        picked = pick_silhouettes(pool, cfg["perType"], rng, used, used_hashes)  # defective candidates are rejected here
         flat = [dict(c, machine=m) for m, lst in picked.items() for c in lst]
         rng.shuffle(flat)
-        tw = max(c["silhouette"].width for c in flat) + 24
-        th = max(c["silhouette"].height for c in flat) + 24
+        every = flat + [c for lst in refs.values() for c in lst]
+        tw = max(c["silhouette"].width for c in every) + 24
+        th = max(c["silhouette"].height for c in every) + 24
         gap, header = 8, 22
         folder = out_dir / "sc003" / codes[d]
         sheets = []
+        if reference:
+            save_png(reference_sheet(refs, tw, th), folder / "reference.png")
         for s in range(0, len(flat), SHEET_TILES_SC003):
             chunk = flat[s:s + SHEET_TILES_SC003]
             rows = -(-len(chunk) // TILE_COLS_SC003)
@@ -328,12 +372,15 @@ def build_sc003(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str)
             save_png(sheet, folder / name)
             sheets.append(name)
         key["sets"][codes[d]] = {"direction": d, "geometry": geo,
+                                 "references": [{"machine": m, "source": c["stem"], "slot": c["slot"], "hash": c["hash"]} for m, lst in refs.items() for c in lst],
                                  "tiles": [{"number": n + 1, "machine": c["machine"], "source": c["stem"], "slot": c["slot"], "scale": c["scale"],
-                                            "neighbourBleed": round(c["share"], 4), "duplicateSilhouette": c["duplicate"], "hash": c["hash"]} for n, c in enumerate(flat)]}
-        (folder / "TASK.md").write_text(SC003_TASK.replace("__CODE__", codes[d]).replace("__N__", str(len(flat))).replace("__SHEETS__", str(len(sheets))), encoding="utf-8", newline="\n")
+                                            "neighbourBleed": round(c["share"], 4), "duplicateSilhouette": c["duplicate"], "hash": c["hash"],
+                                            "sameOutlineAsReference": c["hash"] in used_hashes} for n, c in enumerate(flat)]}
+        (folder / "TASK.md").write_text((SC003_REF_TASK if reference else SC003_TASK).replace("__CODE__", codes[d]).replace("__N__", str(len(flat))).replace("__SHEETS__", str(len(sheets))), encoding="utf-8", newline="\n")
         (folder / "ANSWER-TEMPLATE.md").write_text(answer_template_sc003(codes[d], len(flat)), encoding="utf-8", newline="\n")
     keys["sc003-key.json"] = key
-    return {"codes": sorted(codes.values()), "tilesPerSet": len(flat)}
+    return {"codes": sorted(codes.values()), "tilesPerSet": len(flat),
+            "tilesWithReferenceOutline": {c: sum(t["sameOutlineAsReference"] for t in s["tiles"]) for c, s in key["sets"].items()}}
 
 
 def answer_template_sc003(code: str, n: int) -> str:
@@ -384,12 +431,12 @@ def tile_coverage(ev: Evidence, look: str, geo: str, frame: str, slot: int) -> f
     return round(1 - ((right - left) * (bottom - top) - covered) / area, 4)
 
 
-def tile_universe(ev: Evidence, look: str, geo: str) -> list[dict]:
+def tile_universe(ev: Evidence, look: str, geo: str, states: tuple = ("dense", "partial")) -> list[dict]:
     """Every machine of the static reduced-motion frames of one look: the matrix cells (dense, partial) at the two phone-portrait classes plus the one-stopped
     frames. Each carries the machine type and the state the frame shows."""
     tiles = []
     for cls in CLASS_PORTRAIT:
-        for state in ("dense", "partial"):
+        for state in states:
             if not ev.has(look, geo, cls, "t100", state):
                 continue
             img, layout = ev.cell(look, geo, cls, "t100", state)
@@ -486,14 +533,17 @@ def frame_key(ev: Evidence, look: str, fixture: str) -> dict:
     return {"stopped": [{"slot": s, "row": s // cols + 1, "column": s % cols + 1, "state": st, "machine": ev.slots("dense")[s]["machine"]} for s, st in stops], "columns": cols}
 
 
-def build_sc008(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str) -> dict:
+def build_sc008(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str, directions: dict | None = None, quota: dict | None = None,
+                states: tuple = ("dense", "partial")) -> dict:
+    directions = directions or DIRECTIONS
+    quota = quota or SC008_QUOTA
     cfg = seeds["sc008"]
-    codes = set_codes(cfg["seed"], salt, "sc008", list(DIRECTIONS))
+    codes = set_codes(cfg["seed"], salt, "sc008", list(directions))
     key = {"schema": 1, "series": "sc008", "sets": {}, "f006Baseline": cfg["f006Baseline"]}
     counts = {}
-    for d, geo in DIRECTIONS.items():
+    for d, geo in directions.items():
         rng = rng_for(cfg["seed"], salt, f"sc008-{d}")
-        picked = pick_tiles(tile_universe(ev, d, geo), SC008_QUOTA, rng)
+        picked = pick_tiles(tile_universe(ev, d, geo, states), quota, rng)
         rendered = [render_tile(t) for t in picked]
         folder = out_dir / "sc008" / codes[d]
         entry = {"direction": d, "geometry": geo, "tileFilters": {}, "frames": {}}
@@ -512,7 +562,7 @@ def build_sc008(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str)
             entry["frames"][str(n)] = {"fixture": fx, "filter": mode} | frame_key(ev, d, fx)
         key["sets"][codes[d]] = entry
         counts[codes[d]] = len(picked)
-        (folder / "TASK.md").write_text(SC008_TASK.replace("__CODE__", codes[d]).replace("__TILES__", str(len(picked))).replace("__FRAMES__", str(len(items))), encoding="utf-8", newline="\n")
+        (folder / "TASK.md").write_text(SC008_TASK.replace("__CODE__", codes[d]).replace("__TILES__", str(len(picked))).replace("__FRAMES2__", f"{len(items):02d}").replace("__FRAMES__", str(len(items))), encoding="utf-8", newline="\n")
         (folder / "ANSWER-TEMPLATE.md").write_text(answer_template_sc008(codes[d], len(picked), len(items)), encoding="utf-8", newline="\n")
     keys["sc008-key.json"] = key
     return {"codes": sorted(codes.values()), "tilesPerSheet": sorted(counts.values())}
@@ -531,14 +581,15 @@ def answer_template_sc008(code: str, tiles: int, frames: int) -> str:
 
 # --- SC-005: material prompts ------------------------------------------------------------------------------------------
 
-def build_sc005(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str, regions: dict) -> dict:
+def build_sc005(ev: Evidence, out_dir: Path, keys: dict, seeds: dict, salt: str, regions: dict, directions: dict | None = None) -> dict:
     """regions: {direction: {"frame": [class, text], "regions": [{"box": [x, y, w, h], "material": "steel"|..., "basis": "..."}]}} (authored outside the repository)."""
+    directions = directions or DIRECTIONS
     cfg = seeds["sc005"]
-    dirs = [d for d in DIRECTIONS if d in regions]
+    dirs = [d for d in directions if d in regions]
     codes = set_codes(cfg["seed"], salt, "sc005", dirs)
     key = {"schema": 1, "series": "sc005", "required": cfg["required"], "prompts": cfg["prompts"], "sets": {}}
     for d in dirs:
-        geo = DIRECTIONS[d]
+        geo = directions[d]
         spec = regions[d]
         cls, text = spec["frame"]
         frame = neutralise(ev.cell(d, geo, cls, text, "dense")[0])
@@ -605,6 +656,25 @@ You have no pictures of the machines in colour, only what the game does. Decide 
 Fill in `ANSWER-TEMPLATE.md` (copy it to a new file `answer.md` in this folder, or return the completed text in your reply). One row per tile: the number, the machine type, and your certainty (`sure` or `unsure`) with the shape feature that decided it. List the pairs of tiles you could not separate with confidence at the end.
 """.replace("__VOCAB__", VOCAB_TYPES)
 
+SC003_REF_TASK = """# Task: silhouette naming with a labelled reference sheet, set __CODE__
+
+You are an independent reviewer. You were not involved in making any of this art. Open only the files in this folder: `reference.png`, `sheet_1.png` to `sheet___SHEETS__.png` and this task. No answer key exists in this folder; do not search for one, and do not read any other folder.
+
+## What you see
+
+`reference.png` is a labelled reference sheet: one row per machine type (`miner`, `smelter`, `press`, `assembler`), each row showing two example silhouettes of that type, black on white, drawn from the same machines and at the same scale as the numbered tiles. The __SHEETS__ sheets `sheet_1.png` to `sheet___SHEETS__.png` show __N__ numbered black-on-white silhouettes (10 per sheet, tiles numbered 1 to __N__ across the sheets) of industrial machines from a factory game, at the scale they have on a phone screen in portrait. Small fragments of a neighbouring machine may touch a tile border; name the machine that fills the centre of the tile.
+
+## What to do
+
+Name every numbered tile with exactly one machine type from this list, using the reference sheet:
+
+__VOCAB__
+
+The reference sheet shows what each type looks like in this set. A numbered tile may be a different example of a type than the two on the sheet (a different size or build stage), so match overall mass, height, projections, openings, stacks, arms and bases, not exact pixels. Do not use the tile position, the sheet or the number to guess (the order is random); every type occurs several times.
+
+Fill in `ANSWER-TEMPLATE.md` (copy it to a new file `answer.md` in this folder, or return the completed text in your reply). One row per tile: the number, the machine type, and your certainty (`sure` or `unsure`) with the shape feature that decided it. List the pairs of tiles you could not separate with confidence at the end, and any reference rows you found hard to tell apart.
+""".replace("__VOCAB__", VOCAB_TYPES)
+
 STATE_VOCAB = """| Field | Allowed names |
 |---|---|
 | Machine type | `miner`, `smelter`, `press`, `assembler` (see the list above) |
@@ -614,7 +684,7 @@ A running machine shows no state cue by design: a machine with no cue is `runnin
 
 SC008_TASK = """# Task: machine state naming, set __CODE__
 
-You are an independent reviewer. You were not involved in making any of this art. Open only the files in this folder: `tiles_grayscale.png`, `tiles_deuteranopia.png`, `tiles_protanopia.png`, `tiles_tritanopia.png`, `frame_01.png` to `frame___FRAMES__.png` and this task. No answer key exists in this folder; do not look for one, and do not read any other folder.
+You are an independent reviewer. You were not involved in making any of this art. Open only the files in this folder: `tiles_grayscale.png`, `tiles_deuteranopia.png`, `tiles_protanopia.png`, `tiles_tritanopia.png`, `frame_01.png` to `frame___FRAMES2__.png` and this task. No answer key exists in this folder; do not look for one, and do not read any other folder.
 
 The images are deliberately grayscale or colour-vision simulated (deuteranopia, protanopia, tritanopia). Name only what you can see in each image.
 
@@ -1137,19 +1207,21 @@ def need_outside(*paths: Path) -> None:
             raise SystemExit(f"{p} lies inside the repository; answer keys must stay outside it until scoring is finished")
 
 
-def build_all(evidence: Path, out_dir: Path, keys_dir: Path, regions: dict | None) -> dict:
+def build_all(evidence: Path, out_dir: Path, keys_dir: Path, regions: dict | None, profile: str = "t630") -> dict:
     need_outside(keys_dir)
+    prof = PROFILES[profile]
     ev = Evidence(evidence)
-    seeds = load_seeds()
+    seeds = load_seeds(HERE / prof["seeds"])
     keys_dir.mkdir(parents=True, exist_ok=True)
     salt_path = keys_dir / "salt.txt"
     if not salt_path.exists():
         salt_path.write_text(secrets.token_hex(16) + "\n", encoding="utf-8")
     salt = salt_path.read_text(encoding="utf-8").strip()
     keys: dict[str, dict] = {}
-    summary = {"sc003": build_sc003(ev, out_dir, keys, seeds, salt), "sc008": build_sc008(ev, out_dir, keys, seeds, salt)}
+    summary = {"sc003": build_sc003(ev, out_dir, keys, seeds, salt, prof["directions"], prof["reference"]),
+               "sc008": build_sc008(ev, out_dir, keys, seeds, salt, prof["directions"], prof["quota"], prof["states"])}
     if regions:
-        summary["sc005"] = build_sc005(ev, out_dir, keys, seeds, salt, regions)
+        summary["sc005"] = build_sc005(ev, out_dir, keys, seeds, salt, regions, prof["directions"])
     for name, data in keys.items():
         write_json(keys_dir / name, data)
     problems = leak_scan(out_dir)
@@ -1167,6 +1239,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--keys", type=Path, required=True)
     b.add_argument("--regions", type=Path, default=None, help="SC-005 region file (holds the material answers; keep it outside the repository)")
+    b.add_argument("--profile", choices=sorted(PROFILES), default="t630", help="t630: looks F006, A, B, C; r1: F006 control and look C of comparison-r1 (reference-sheet SC-003, waiting and inactive tiles)")
     for name in ("score-sc003", "score-sc005", "score-sc008"):
         s = sub.add_parser(name)
         s.add_argument("--key", type=Path, required=True)
@@ -1202,7 +1275,7 @@ def main(argv: list[str] | None = None) -> int:
         regions = json.loads(args.regions.read_text(encoding="utf-8")) if args.regions else None
         if args.regions:
             need_outside(args.regions)
-        print(json.dumps(build_all(args.evidence, args.out, args.keys, regions), indent=2))
+        print(json.dumps(build_all(args.evidence, args.out, args.keys, regions, args.profile), indent=2))
         return 0
     key = json.loads(args.key.read_text(encoding="utf-8"))
     text = "\n".join(p.read_text(encoding="utf-8") for p in args.named)

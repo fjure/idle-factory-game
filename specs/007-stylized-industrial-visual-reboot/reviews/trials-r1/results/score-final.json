@@ -1,0 +1,914 @@
+{
+  "sc003": {
+    "h5y9": {
+      "direction": "F006",
+      "excludedDefectTiles": [],
+      "perType": {
+        "miner": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "smelter": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "press": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "assembler": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        }
+      },
+      "pass": true
+    },
+    "x4t2": {
+      "direction": "C",
+      "excludedDefectTiles": [],
+      "perType": {
+        "miner": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "smelter": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "press": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        },
+        "assembler": {
+          "correct": 10,
+          "valid": 10,
+          "confusions": []
+        }
+      },
+      "pass": true
+    }
+  },
+  "sc008": {
+    "s9y5": {
+      "direction": "F006",
+      "perState": {
+        "running": {
+          "correct": 32,
+          "valid": 32
+        },
+        "waiting": {
+          "correct": 16,
+          "valid": 16
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 16,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 8,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 16,
+          "valid": 16
+        }
+      },
+      "machineType": {
+        "correct": 44,
+        "total": 120
+      },
+      "excludedDefectTiles": {
+        "grayscale": [],
+        "deuteranopia": [],
+        "protanopia": [],
+        "tritanopia": []
+      },
+      "stateConfusions": [],
+      "chevronConfusions": [],
+      "chevronNamedOnFrames": [],
+      "frames": {
+        "1": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 8,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "paused": {
+          "rate": 1.0,
+          "valid": 8,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "inactive": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        }
+      }
+    },
+    "g2c3": {
+      "direction": "C",
+      "perState": {
+        "running": {
+          "correct": 32,
+          "valid": 32
+        },
+        "waiting": {
+          "correct": 16,
+          "valid": 16
+        },
+        "missing-input": {
+          "correct": 32,
+          "valid": 32
+        },
+        "storage-full": {
+          "correct": 16,
+          "valid": 16
+        },
+        "paused": {
+          "correct": 8,
+          "valid": 8
+        },
+        "inactive": {
+          "correct": 16,
+          "valid": 16
+        }
+      },
+      "machineType": {
+        "correct": 120,
+        "total": 120
+      },
+      "excludedDefectTiles": {
+        "grayscale": [],
+        "deuteranopia": [],
+        "protanopia": [],
+        "tritanopia": []
+      },
+      "stateConfusions": [],
+      "chevronConfusions": [],
+      "chevronNamedOnFrames": [],
+      "frames": {
+        "1": {
+          "fixture": "onestopped",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "2": {
+          "fixture": "onestopped",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "3": {
+          "fixture": "reduced",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "4": {
+          "fixture": "reduced",
+          "filter": "grayscale",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "5": {
+          "fixture": "onestopped",
+          "filter": "protanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        },
+        "6": {
+          "fixture": "reduced",
+          "filter": "deuteranopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "7": {
+          "fixture": "reduced",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ],
+            [
+              1,
+              2,
+              "missing-input"
+            ],
+            [
+              2,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              1,
+              "storage-full"
+            ],
+            [
+              4,
+              3,
+              "paused"
+            ]
+          ]
+        },
+        "8": {
+          "fixture": "onestopped",
+          "filter": "tritanopia",
+          "correct": true,
+          "named": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ],
+          "key": [
+            [
+              1,
+              1,
+              "missing-input"
+            ]
+          ]
+        }
+      },
+      "framesCorrect": 8,
+      "framesTotal": 8,
+      "vsF006": {
+        "running": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "waiting": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "missing-input": {
+          "rate": 1.0,
+          "valid": 32,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "storage-full": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "paused": {
+          "rate": 1.0,
+          "valid": 8,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        },
+        "inactive": {
+          "rate": 1.0,
+          "valid": 16,
+          "f006Arm": 1.0,
+          "f006Recorded": 1.0,
+          "ok": true
+        }
+      }
+    }
+  },
+  "sc005": {
+    "f5g2": {
+      "direction": "C",
+      "valid": 10,
+      "correct": 5,
+      "excluded": [],
+      "confusions": [
+        {
+          "prompt": 1,
+          "named": "other",
+          "key": "steel"
+        },
+        {
+          "prompt": 2,
+          "named": "other",
+          "key": "steel"
+        },
+        {
+          "prompt": 3,
+          "named": "other",
+          "key": "steel"
+        },
+        {
+          "prompt": 4,
+          "named": "steel",
+          "key": "iron"
+        },
+        {
+          "prompt": 5,
+          "named": "steel",
+          "key": "iron"
+        }
+      ],
+      "perMaterial": {
+        "steel": {
+          "correct": 1,
+          "valid": 4
+        },
+        "iron": {
+          "correct": 2,
+          "valid": 4
+        },
+        "copper": {
+          "correct": 2,
+          "valid": 2
+        }
+      },
+      "pass": false
+    }
+  }
+}

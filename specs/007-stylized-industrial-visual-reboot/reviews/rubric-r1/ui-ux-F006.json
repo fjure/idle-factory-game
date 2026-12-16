@@ -1,0 +1,77 @@
+{
+  "reviewer": {
+    "role": "UI/UX Reviewer",
+    "session": "t662-uiux-sonnet-fresh-01",
+    "date": "2026-12-16"
+  },
+  "look": "F006",
+  "captureSet": {
+    "commit": "1dd9b809c563d807cfac212045091765d0f8bb3e",
+    "captures": [
+      "reviews/comparison/../comparison-r1/F006-same-emuL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuL-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-empty.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-emuP-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-empty.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t100-waiting.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t200-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-phoneP-card-t200-partial.png",
+      "reviews/comparison/../comparison-r1/F006-same-tabL-t100-dense.png",
+      "reviews/comparison/../comparison-r1/F006-same-tabL-t100-partial.png"
+    ],
+    "motionEvidence": [
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-motion.apng",
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/F006-same-emuP-t100-dense-reduced-onestopped.png",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-reduced.png",
+      "reviews/comparison-r1/motion/F006-same-phoneP-card-t100-dense-reduced-onestopped.png"
+    ],
+    "presentationOrder": {
+      "seed": 662,
+      "order": [
+        "F007-C",
+        "F006"
+      ]
+    }
+  },
+  "scores": {
+    "silhouettes": {
+      "score": 2,
+      "justification": "3(b) fails: the two slab types (miner and smelter) share one low striped body and need hue or detail to separate; press and assembler are nameable; 1(a) not met (emuP dense, n=3)."
+    },
+    "materials": {
+      "score": 2,
+      "justification": "3(a) fails: steel, concrete and iron share navy-grey tones with one tone per face; copper reads by hue only; faces differ in value so 1(b) does not hold (emuP dense, tabL dense)."
+    },
+    "environmentCoherence": {
+      "score": 1,
+      "justification": "1(a) holds: the deck is an isolated object over the green key-colour void with hard cut edges on top, bottom and right (emuP dense, tabL dense)."
+    },
+    "composition": {
+      "score": 1,
+      "justification": "1(a)/(b) hold: deadAreaShare 0.424 on emuP and the world covers under half the safe-area height; tabL 0.144, phoneP-card 0.153 pass 3(a) (emuP dense)."
+    },
+    "densityAndClutter": {
+      "score": 2,
+      "justification": "3(c) fails: the dark checker floor beside and below the lattice is a uniform repeated area over 4 cells (emuP dense, tabL dense); no element hides a machine body (1(a) no)."
+    },
+    "stateReadability": {
+      "score": 2,
+      "justification": "3(b)/(c) fail: unplated chevron glyph about 19 pt (<24 pt, no deviation); its dark outline (20,18,28) is 1.35:1 vs floor (42,47,58). Badges hold: red plate 3.8:1 vs floor, about 25 pt. 5(f) holds, 5(g) fails; same capture as CAL-1 (2)."
+    },
+    "animation": {
+      "score": 3,
+      "justification": "Anchor 3 holds (revised): body-box diff shows stopped machines static (only the badge region changes, same patch on every stopped slot), running ones move; reduced frames identical; no pan/zoom in evidence. 5(f)-(i) not shown."
+    },
+    "consistencyAcrossClasses": {
+      "score": 2,
+      "justification": "3(a) fails: type identity and cue size drop on phoneP-card (median body 1852 px; cue about 19 pt, no named deviation); style stays integer-scaled pixel art, no 200 % covering (no 1(a)-(d) property holds)."
+    }
+  },
+  "anchorsVersion": "2.0.0"
+}

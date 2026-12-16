@@ -118,7 +118,7 @@ namespace IdleFactory.Tests.DevTools
             clockOverride.Dispose(); RunSceneRun.DeleteRoot(dataRoot);
         }
 
-        private static void Capture(CoreGameFoundationBootstrap bootstrap, int w, int h, string outDir, string prefix, string look, float zoom)
+        internal static void Capture(CoreGameFoundationBootstrap bootstrap, int w, int h, string outDir, string prefix, string look, float zoom)
         {
             var camera = bootstrap.FactoryCamera;
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/IdleFactory/Tests/DevTools/T632OverdrawCount.shader");
