@@ -42,14 +42,123 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private static readonly Vector2 CameraTarget = new Vector2(0.62f, 2.5f);  // D2 world camera target (0.62, 5.0, 0) on the ground: screen y = 0.5 x ground y
         public static string OutDir => Path.GetFullPath("specs/007-stylized-industrial-visual-reboot/mockups/d2/unity-spike");
 
+        // machine -> R1 ramp set (the same sets as d2_spike_build.py RAMP_SET); the spike material of a set is a copy of the R1 material with the spike shader,
+        // the spike atlas (R1 swatches + exact D2 swatches), the spike ramp of that set (R1 rows + metal + stone) and the baked-AO strength
         private static readonly Dictionary<string, string> MaterialOf = new Dictionary<string, string>
         {
-            { "miner", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CAssemblerToon.mat" },   // R1 assembler ramp set: teal steel row
-            { "smelter", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSmelterToon.mat" },  // R1 smelter ramp set: brick concrete row
-            { "press", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
-            { "assembler", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
-            { "depot", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CBaseToon.mat" },
+            { "miner", "assembler" },     // R1 assembler ramp set: teal steel row
+            { "smelter", "smelter" },     // R1 smelter ramp set: brick concrete row
+            { "press", "base" },
+            { "assembler", "base" },
+            { "depot", "base" },
         };
+
+        private const string R1Rendering = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/";
+        private const string R1Mesh = "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/";
+        private const string SpikeMaterials = Root + "/Materials/";
+        private const string SpikeShaderPath = Root + "/Shaders/D2SpikeToon.shader";
+        private const float AOStrength = 0.85f;
+
+        private static string R1MaterialOf(string set) => R1Rendering + (set == "assembler" ? "F007CAssemblerToon" : set == "smelter" ? "F007CSmelterToon" : "F007CBaseToon") + ".mat";
+
+        private static string SpikeMaterialOf(string set) => SpikeMaterials + "D2Spike" + char.ToUpperInvariant(set[0]) + set.Substring(1) + "Toon.mat";
+
+        private static void CopyTextureImport(string from, string to)
+        {
+            var src = (TextureImporter)AssetImporter.GetAtPath(from) ?? throw new InvalidOperationException("missing " + from);
+            var dst = (TextureImporter)AssetImporter.GetAtPath(to) ?? throw new InvalidOperationException("missing " + to);
+            var settings = new TextureImporterSettings();
+            src.ReadTextureSettings(settings);
+            dst.SetTextureSettings(settings);
+            dst.SetPlatformTextureSettings(src.GetDefaultPlatformTextureSettings());
+            foreach (var platform in new[] { "Android", "Standalone" })
+            {
+                var ps = src.GetPlatformTextureSettings(platform);
+                ps.name = platform;
+                dst.SetPlatformTextureSettings(ps);
+            }
+
+            dst.SaveAndReimport();
+        }
+
+        private static void BuildSpikeMaterials()
+        {
+            CopyTextureImport(R1Mesh + "f007-c-miner.albedo.png", SpikeMaterials + "d2spike-albedo.png");
+            CopyTextureImport(R1Mesh + "f007-c-miner.emissive.png", SpikeMaterials + "d2spike-emissive.png");
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>(SpikeShaderPath) ?? throw new InvalidOperationException("missing " + SpikeShaderPath);
+            foreach (var set in new[] { "base", "smelter", "assembler" })
+            {
+                CopyTextureImport(R1Mesh + "f007-c-r1-" + set + "-ramp.png", SpikeMaterials + "d2spike-ramp-" + set + ".png");
+                var r1 = AssetDatabase.LoadAssetAtPath<Material>(R1MaterialOf(set)) ?? throw new InvalidOperationException("missing " + R1MaterialOf(set));
+                var path = SpikeMaterialOf(set);
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null)
+                {
+                    m = new Material(shader);
+                    AssetDatabase.CreateAsset(m, path);
+                }
+
+                m.shader = shader;
+                m.CopyPropertiesFromMaterial(r1);
+                m.shader = shader;
+                m.renderQueue = r1.renderQueue;
+                m.SetTexture("_AlbedoTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SpikeMaterials + "d2spike-albedo.png"));
+                m.SetTexture("_EmissiveTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SpikeMaterials + "d2spike-emissive.png"));
+                m.SetTexture("_RampTex", AssetDatabase.LoadAssetAtPath<Texture2D>(SpikeMaterials + "d2spike-ramp-" + set + ".png"));
+                m.SetFloat("_AOStrength", AOStrength);
+                EditorUtility.SetDirty(m);
+            }
+
+            AssetDatabase.SaveAssets();
+        }
+
+        // Compiled GLES3 code of the ForwardLit pass, CToon against the spike shader: a size proxy for the instruction count (no offline Mali compiler on this host).
+        private static string ShaderCost()
+        {
+            var sb = new StringBuilder("{");
+            var dir = Path.Combine(OutDir, "shader-cost");
+            Directory.CreateDirectory(dir);
+            var first = true;
+            foreach (var (label, path) in new[] { ("CToon", R1Rendering + "F007CToon.shader"), ("D2SpikeToon", SpikeShaderPath) })
+            {
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+                var data = ShaderUtil.GetShaderData(shader);
+                var pass = data.GetSubshader(0).GetPass(0);
+                foreach (var (kw, keywords) in new[] { ("base", new string[0]), ("additionalLights", new[] { "_ADDITIONAL_LIGHTS" }) })
+                {
+                    foreach (var stage in new[] { UnityEditor.Rendering.ShaderType.Vertex, UnityEditor.Rendering.ShaderType.Fragment })
+                    {
+                        var info = pass.CompileVariant(stage, keywords, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x, BuildTarget.Android);
+                        var code = info.Success && info.ShaderData != null ? Encoding.UTF8.GetString(info.ShaderData) : "";
+                        var name = label + "-" + kw + "-" + stage.ToString().ToLowerInvariant();
+                        File.WriteAllText(Path.Combine(dir, name + ".glsl.txt"), code);
+                        var statements = code.Count(c => c == ';');
+                        var samples = CountOf(code, "texture(") + CountOf(code, "textureLod(");
+                        sb.Append(first ? "" : ", ").Append('"').Append(name).Append("\": {\"ok\": ").Append(info.Success ? "true" : "false")
+                            .Append(", \"bytes\": ").Append(code.Length).Append(", \"statements\": ").Append(statements).Append(", \"textureSamples\": ").Append(samples)
+                            .Append(", \"attributes\": ").Append(info.Attributes?.Length ?? 0).Append('}');
+                        first = false;
+                        if (!info.Success)
+                        {
+                            Debug.LogWarning("[D2Spike] shader compile " + name + ": " + string.Join(" | ", info.Messages.Select(m => m.message)));
+                        }
+                    }
+                }
+            }
+
+            return sb.Append('}').ToString();
+        }
+
+        private static int CountOf(string text, string needle)
+        {
+            var n = 0;
+            for (var i = text.IndexOf(needle, StringComparison.Ordinal); i >= 0; i = text.IndexOf(needle, i + needle.Length, StringComparison.Ordinal))
+            {
+                n++;
+            }
+
+            return n;
+        }
 
         // slot -> machine, stage: the same layout as art-source/f007/spike-d2/d2_spike_plate.py SPIKE_LAYOUT (slots 0-2 = back row)
         private static readonly (int slot, string kind, int stage)[] Layout =
@@ -175,6 +284,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
 
             ImportSprite(PlatePath, PlatePixelsPerMetre, 4096);
+            BuildSpikeMaterials();
         }
 
         private static void ImportSprite(string path, float ppu, int maxSize)
@@ -196,6 +306,20 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         }
 
         // ------------------------------------------------------------------ scene
+
+        // D2's sun (d2_blender.py: Euler XYZ 52, 0, -62 degrees, shining along its local -Z) in the spike's Unity frame: Blender world -> FBX axes (-x, z, -y)
+        // -> D2 yaw 0 = Unity yaw 180 -> the 30 degree ground tilt; the same chain that places the machines.
+        private static Quaternion D2SunRotation()
+        {
+            var a = 52f * Mathf.Deg2Rad;
+            var c = -62f * Mathf.Deg2Rad;
+            var rx = new Vector3(0f, Mathf.Sin(a), -Mathf.Cos(a));
+            var b = new Vector3(rx.x * Mathf.Cos(c) - rx.y * Mathf.Sin(c), rx.x * Mathf.Sin(c) + rx.y * Mathf.Cos(c), rx.z);
+            var unity = new Vector3(-b.x, b.z, -b.y);
+            var ground = MeshDepthSettings.ForPrototypeC();
+            var d = Quaternion.AngleAxis(-ground.ElevationDegrees, Vector3.right) * Quaternion.AngleAxis(180f, Vector3.up) * unity;
+            return Quaternion.LookRotation(d.normalized, Vector3.up);
+        }
 
         private static Vector3 BayPosition(float gx, float gy) => new Vector3(gx, 0.5f * gy, Cos30 * gy);
 
@@ -231,13 +355,13 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             camGo.AddComponent<UniversalAdditionalCameraData>();
             camGo.tag = "MainCamera";
 
-            var keyGo = new GameObject("Dusk Key (DuskKeyLight)");
+            var keyGo = new GameObject("Key (DuskKeyLight colour, D2 sun direction)");
             var key = keyGo.AddComponent<Light>();
             key.type = LightType.Directional;
             key.color = DuskKeyLight.Colour;
             key.intensity = DuskKeyLight.Intensity;
             key.shadows = LightShadows.None;
-            keyGo.transform.rotation = DuskKeyLight.LightRotation();
+            keyGo.transform.rotation = D2SunRotation();   // the game's DuskKeyLight.LightRotation() lights the D2 machines from another side (see README)
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = DuskKeyLight.AmbientColour;
 
@@ -336,7 +460,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             go.name = name;
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(position, rotation);
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialOf[kind]);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(SpikeMaterialOf(MaterialOf[kind]));
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
             {
                 r.sharedMaterial = mat;
@@ -565,7 +689,8 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                     .Append(", \"p99Us\": ").Append(times[(int)(times.Count * 0.99)].ToString("F2", CultureInfo.InvariantCulture)).Append(", \"maxUs\": ").Append(times.Last().ToString("F2", CultureInfo.InvariantCulture))
                     .Append(", \"allocatedBytes\": ").Append(bytes).Append(", \"materialKeywordsUnchanged\": ").Append(keywordsBefore == keywordsAfter ? "true" : "false")
                     .Append(", \"globalKeywordsBefore\": ").Append(globalBefore).Append(", \"globalKeywordsAfter\": ").Append(Shader.enabledGlobalKeywords.Length)
-                    .Append(", \"keywords\": \"").Append(keywordsAfter).Append("\"}\n}\n");
+                    .Append(", \"keywords\": \"").Append(keywordsAfter).Append("\"},\n");
+                json.Append("  \"shaderCost\": ").Append(ShaderCost()).Append("\n}\n");
                 EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);   // drop the measurement toggles, keep the saved scene
             }
             finally

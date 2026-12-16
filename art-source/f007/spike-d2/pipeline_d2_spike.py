@@ -24,6 +24,7 @@ BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 RIG = REPO / "tools" / "art-pipeline" / "blender" / "rig-v3.blend"
 EXPORT = REPO / "tools" / "art-pipeline" / "blender" / "export_mesh.py"
 UNITY_MESH = REPO / "Assets" / "IdleFactory" / "DevTools" / "SpikeD2" / "Mesh"
+UNITY_MATS = REPO / "Assets" / "IdleFactory" / "DevTools" / "SpikeD2" / "Materials"
 MACHINES = ("miner", "smelter", "press", "assembler", "depot")
 SOURCES = ["art-source/f007/spike-d2/d2_spike_build.py", "art-source/f007/spike-d2/d2_loader.py", "art-source/f007/spike-d2/pipeline_d2_spike.py",
            "specs/007-stylized-industrial-visual-reboot/mockups/d2/tools/d2_blender.py", "art-source/f007/prototype/C/miner/miner_mesh_build.py",
@@ -61,13 +62,18 @@ def run(machine, copy):
             "sharedTextures": {p: sha(REPO / p) for p in ("Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.albedo.png",
                                                             "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.emissive.png")},
             "outputs": {f.name: sha(f) for f in sorted(out.iterdir()) if f.suffix in (".fbx", ".glb", ".png") or f.name.endswith(".nodes.json")},
-            "transformations": ["D2 builders run unchanged (d2_loader)", "palette keys -> nearest shared swatch (Lab dE), bevel strips -> worn swatch",
+            "transformations": ["D2 builders run unchanged (d2_loader)", "palette keys -> exact D2 swatch in the spike atlas (12 keys) or nearest R1 swatch (Lab dE), bevel strips -> worn swatch",
+                                "spike ramp: the R1 rows plus a metal row (brighter sheen band)", "vertex AO (ray-cast contact shading) in the colour attribute 'ao'",
                                 "variants joined to one mesh each, moving parts split into Spinner_/Carriage_ children", "FBX export with the C machine settings"]}
     (out / "provenance.json").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     if copy:
         UNITY_MESH.mkdir(parents=True, exist_ok=True)
         for suffix in (".fbx", ".blob.png"):
             shutil.copyfile(out / (asset + suffix), UNITY_MESH / (asset + suffix))
+        # the spike-only atlas, emissive mask and ramps (identical for every machine; spike copies, never the Prototype/C textures)
+        UNITY_MATS.mkdir(parents=True, exist_ok=True)
+        for tex in sorted(out.glob("d2spike-*.png")):
+            shutil.copyfile(tex, UNITY_MATS / tex.name)
         # the motion data Unity needs, flat for JsonUtility (Blender coordinates; the Unity builder maps them with the axis signs it reads from the import)
         items = []
         for name, v in sorted(nodes["variants"].items()):
