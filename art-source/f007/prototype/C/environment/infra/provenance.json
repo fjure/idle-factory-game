@@ -191,7 +191,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "90bb994b5e2ee3020dba6d8d7a656ae98527064eccf85d1d556db571fb82fad6"
+      "sha256": "74ec285ab09e168af8f065d983a23b36c7dbc2dd1c16fb052d0e3eee0f8ba79c"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
