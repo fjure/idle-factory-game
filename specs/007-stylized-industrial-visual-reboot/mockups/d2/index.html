@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2 – Industrie-Diorama, überarbeitet</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f6f4ef;color:#222;margin:0;line-height:1.5;font-size:17px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.7em;margin:.3em 0}
+h2{font-size:1.35em;border-bottom:3px solid #d9822b;padding-bottom:4px;margin-top:2.2em}
+h3{margin:.4em 0 .2em}
+img{max-width:100%;height:auto;display:block;border:1px solid #bbb;border-radius:6px;background:#fff}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cap{font-weight:bold;text-align:center;margin:4px 0}
+.cap small{display:block;font-weight:normal}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;margin:16px 0}
+.box{background:#fff8e6;border-left:6px solid #d9822b;padding:10px 14px;margin:14px 0}
+.frage{background:#eef4ff;border-left:6px solid #3a6fd8;padding:10px 14px;margin:14px 0}
+.note{background:#f0f0f0;border-left:6px solid #999;padding:8px 12px;margin:12px 0;color:#444}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.pill{display:inline-block;min-width:4.5em;text-align:center;padding:2px 10px;border-radius:14px;font-weight:bold;color:#fff}
+.g{background:#2e9d4f}.y{background:#d9a400}.r{background:#c93a2f}
+.pro{color:#1f7a3a}.con{color:#a3322a}
+ul{margin:.3em 0 .6em 1.1em;padding:0}
+@media (max-width:760px){.grid4{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>D2: das Industrie-Diorama, gründlich überarbeitet</h1>
+
+<div class="box">
+<b>Worum geht es?</b> Du hast D als Richtung bestätigt, die Bilder aber noch nicht freigegeben. D2 ist keine neue Richtung, sondern D noch einmal richtig ausgearbeitet:
+<ul>
+<li>neue Maschinenformen;</li>
+<li>vier echte Ausbaustufen;</li>
+<li>Prestige-Ausführungen;</li>
+<li>ein zusammenhängendes Werk in 3D.</li>
+</ul>
+<b>Was die Bilder diesmal sind:</b>
+<ul>
+<li>Alles ist ein <b>Blender-Rendering</b>, also in 3D gebaut und mit derselben Kamera, demselben Licht und denselben Materialien abgebildet. Diesmal gibt es keine Übermalungen.</li>
+<li>HUD, Warnschilder und Bau- und Schloss-Marker sind aus dem echten Spiel eingesetzt.</li>
+<li>Es ist <b>noch kein Unity-Bild</b>. Ein kleiner Unity-Test folgt als nächster Schritt (Abschnitt 8).</li>
+</ul>
+<b>Deine Aufgabe:</b> Ganz unten beurteilen. Erst nach deiner Freigabe werden echte Spielmodelle gebaut.
+</div>
+
+<h2>1. Bisherige und neue Maschinen</h2>
+<img src="img/d2-machines-old-vs-new.png" alt="Bisherige und neue Maschinenformen">
+<ul>
+<li><b>Bohrer:</b> ein echter Bohrturm, kein liegender Kran mehr.</li>
+<li><b>Schmelze:</b> ein Ofen mit Feuerloch und Glut, der zum Hochofen wächst.</li>
+<li><b>Presse:</b> das Portal bleibt; dazu kommen Schwungrad, Hydraulikzylinder und Zuganker.</li>
+<li><b>Montage:</b> eine Station mit Portalachsen und kupferfarbenen Roboterarmen.</li>
+<li><b>Lager:</b> eine eigene Regalhalle mit Brückenkran.</li>
+</ul>
+
+<h2>2. Die vier Ausbaustufen</h2>
+<img src="img/d2-stages.png" alt="Ausbaustufen aller Maschinen">
+<p>Bei Level 10, 25 und 50 wird jede Maschine sichtbar zu einer größeren Anlage: neue Bauteile, stärkere Rahmen, Plattformen, mehr Technik. Grundfläche und Tippbereich bleiben gleich, und es gibt keinen Spielbonus. Jedes Modell bleibt unter der Grenze von 3000 Dreiecken; das größte hat 2280.</p>
+<p>Beim Lager sieht man genau den Füllstand, den das Spiel kennt: leer, niedrig, hoch und voll. Bei „voll“ wird die Anzeige gelb, passend zum Warnschild.</p>
+<img src="img/d2-stages-phone-size.png" alt="Stufen in echter Handygröße">
+<p class="note">Dieses Bild am besten auf dem Handy bei 100 % ansehen: So groß erscheinen die Maschinen im Spiel.</p>
+
+<h2>3. Prestige-Ausführungen</h2>
+<img src="img/d2-prestige.png" alt="Prestige-Ausführungen">
+<p>Von der Grundierung über Lack zu Emaille mit Messing, und zuletzt veredelt mit gestuftem Sockel, Messingeinlage und Lampen. Die Ausführung bleibt nach einem Prestige erhalten.</p>
+<p><b>Ehrlich gesagt:</b> Der Schritt von Ausführung 2 zu 3 ist an der Maschine selbst noch zu klein. In der Produktion bekommt jede Maschine dafür noch ein eigenes Bauteil.</p>
+
+<h2>4. Die Fabrik wächst: früh, mittel, voll</h2>
+<img src="img/d2-growth.png" alt="Früher, mittlerer und voller Ausbau">
+<ul>
+<li><b>Früh:</b> wenige Maschinen. Die gesperrten Plätze sind abgedeckt (Plane und Sandsäcke, mit dem Schloss aus dem Spiel), freie Plätze sind offene Gruben mit dem „+“. Es gibt kaum Masten, und das Lager ist fast leer.</li>
+<li><b>Mittel:</b> größere Anlagen. Die Rohrbrücke reicht bis zum Lager, es gibt mehr Masten, das Lager füllt sich.</li>
+<li><b>Voll:</b> alle Plätze bebaut, viele Anlagen in Stufe 3, Prestige-Ausführung mit Messing.</li>
+</ul>
+<p>Alles hängt nur an Dingen, die das Spiel schon kennt: Fabrikstufe, Maschinen-Level, Prestige und Lagerfüllung.</p>
+
+<h2>5. Voller Ausbau und geöffnete Karte</h2>
+<div class="grid2">
+<div><img src="img/d2-full.png" alt="Voller Ausbau mit HUD"><p class="cap">Voller Ausbau<small>Warnschilder bleiben das Auffälligste im Bild</small></p></div>
+<div><img src="img/d2-card.png" alt="Karte offen"><p class="cap">Karte offen<small>Alle 12 Plätze bleiben sichtbar; die gewählte Schmelze (Level 54) zeigt Stufe 3</small></p></div>
+</div>
+
+<h2>6. Nur die Welt, ohne HUD und Warnschilder</h2>
+<div class="grid2">
+<div><img src="img/d2-full-world-only.png" alt="Welt ohne HUD"></div>
+<div>
+<ul>
+<li><b>Keine dunklen Kacheln mehr:</b> Maschinen stehen auf hellen Betonsockeln im türkisgrauen Hallenboden.</li>
+<li><b>Gänge:</b> Zwischen den Reihen liegen Gänge mit abgedeckten Versorgungskanälen. Ein Strang führt ins Lager, und zwischen den Maschinen fährt keine Ware.</li>
+<li><b>Hinten:</b> Laufsteg, Rohrbrücke, Hallenwand mit Rolltoren und eine dunkle Silhouette in der Abenddämmerung.</li>
+<li><b>Unten:</b> das Sheddach der unteren Werkhalle mit einigen erleuchteten Feldern, Lüftern, Kabeltrommeln und einem Schwenkkran. Fahrzeuge gibt es nicht.</li>
+<li><b>Farben:</b> kühler Stahl, warmer Beton, Türkis, Kupfer und warme Lampen. Jede Maschinenart hat ihre eigene Farbe.</li>
+</ul>
+</div>
+</div>
+
+<h2>7. Was sich ändern würde, und was noch zu prüfen ist</h2>
+<div class="card">
+<ul>
+<li><b>Größere Plätze:</b> Die Reihen liegen weiter auseinander, damit die großen Stufe-3-Anlagen Platz haben. Jeder Platz ist etwa 82 × 82 Punkte groß, mehr als heute und weit über dem Minimum von 44. Das ist eine Änderung der Anordnung, die mit den Kamera-Tests geprüft werden muss, auch im Querformat und bei 200 % Text.</li>
+<li><b>Umgebung als vorgefertigte Bilder:</b> Die Umgebung würde in Blender vorab gerendert und als Bilder ins Spiel kommen. Das ist günstig fürs Handy, solange die Kamera nicht gedreht wird; Zoomen bleibt möglich.</li>
+<li><b>Handy-Leistung:</b> Mehr und größere Umgebungsbilder kosten Grafikleistung. Ob es in die Reserve passt, zeigt erst ein Test auf dem Pixel.</li>
+<li><b>Nicht möglich auf dem Handy</b> und daher nicht verwendet: Leuchtschleier (Bloom), Unschärfe, echte Schatten der Maschinen. Lichtflecken sind aufgemalt, es gibt höchstens 4 echte Lampen.</li>
+</ul>
+</div>
+
+<h2>8. Nächster Schritt: kleiner Unity-Test</h2>
+<p>Damit du nicht nur Blender-Bilder siehst, baue ich als Nächstes einen kleinen, abgeschlossenen Test im echten Spiel-Renderer:</p>
+<ul>
+<li>zwei bis drei der neuen Maschinen über die vorhandene Grafik-Pipeline;</li>
+<li>ein Stück vorgerenderte Umgebung;</li>
+<li>ein Bildschirmfoto aus Unity und erste Messwerte.</li>
+</ul>
+<p>Das ist ein Test, keine Produktion. Am Spiel selbst ändert sich dabei nichts.</p>
+
+<h2>9. Deine Beurteilung</h2>
+<div class="frage">
+<b>Frage 1: Treffen die neuen Maschinenformen und Ausbaustufen das, was du dir vorstellst?</b>
+<ul><li>Ja, so weiter</li><li>Ja, aber einzelne Maschinen ändern (bitte nennen)</li><li>Nein, noch zu weit weg</li></ul>
+<b>Frage 2: Wirkt das Werk jetzt wie eine zusammenhängende Industriewelt, statt wie ein Spielbrett?</b>
+<ul><li>Ja</li><li>Teilweise (bitte nennen, was noch stört)</li><li>Nein</li></ul>
+<b>Frage 3: Sollen die Reihen weiter auseinander liegen, damit die großen Anlagen Platz haben?</b> Das ändert die Anordnung leicht.
+<ul><li>Ja (empfohlen)</li><li>Nein, Abstand wie heute; dann werden die Anlagen niedriger</li></ul>
+Wenn du D2 freigibst, wird es die verbindliche Bildvorlage. Danach folgt der Unity-Test, und erst dann beginnt die Produktion.
+</div>
+<p class="note">Technische Fassung: <code>D2-concept.md</code>. Herkunft aller Bilder: <code>README.md</code>. Die frühere D-Seite: <a href="../r1-1/variant-d.html">variant-d.html</a>.</p>
+
+</main>
+</body>
+</html>
