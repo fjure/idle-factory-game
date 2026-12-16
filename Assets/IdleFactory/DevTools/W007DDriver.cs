@@ -146,6 +146,13 @@ namespace IdleFactory.DevTools
                     warmingUp = false;
                     phaseStart = now;
                     ResetWindow();
+                    if (!string.IsNullOrEmpty(options.ProfilerLogPath))
+                    {
+                        UnityEngine.Profiling.Profiler.logFile = options.ProfilerLogPath;
+                        UnityEngine.Profiling.Profiler.enableBinaryLog = true;
+                        UnityEngine.Profiling.Profiler.enabled = true;
+                    }
+
                     Emit($"[W007D] warmup done at loop {now - loopStart:F1} s; {DescribeMachines()}");
                 }
 
@@ -190,6 +197,12 @@ namespace IdleFactory.DevTools
             if (now - phaseStart >= options.WindowSeconds)
             {
                 window++;
+                if (!string.IsNullOrEmpty(options.ProfilerLogPath))
+                {
+                    UnityEngine.Profiling.Profiler.enabled = false;
+                    UnityEngine.Profiling.Profiler.enableBinaryLog = false;
+                }
+
                 EmitWindow(now);
                 ResetWindow();
                 phaseStart = now;

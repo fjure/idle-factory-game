@@ -1,0 +1,48 @@
+look=F006 frames=304 (frame 0..303) GC.Alloc samples=777980 bytes=34090316 per frame: 112139.197 B, 2559.145 allocs
+--- by parent path (bytes, allocs, share, per frame B, per frame allocs)
+15669272	386018	45.964%	51543.658	1269.796	OnGUI
+13873773	335213	40.697%	45637.411	1102.674	
+1431520	15560	4.199%	4708.947	51.184	GameView.Render > UIR.DrawChain > IMGUIContainer
+1062588	7278	3.117%	3495.355	23.941	UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: MCPForUnity.Editor.Services.EditorStateCache.OnUpdate
+718142	12215	2.107%	2362.309	40.181	IdleFactory.Unity.dll!IdleFactory.Unity.Bootstrap::CoreGameFoundationBootstrap.Update() [Invoke]
+436680	3639	1.281%	1436.447	11.97	UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke]
+254762	3640	0.747%	838.033	11.974	UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner.ExecuteCallback > TestJobRunner.ExecuteStep
+203784	3639	0.598%	670.342	11.97	UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner.ExecuteCallback > TestJobRunner.ExecuteStep > PlayModeRunTask.Progress
+155600	3890	0.456%	511.842	12.796	EditorApplication.update: UnityEditor.TestTools.TestRunner.CommandLineTest.Executer.ExitIfRunIsCompleted
+73292	502	0.215%	241.092	1.651	Main Thread > UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: MCPForUnity.Editor.Services.EditorStateCache.OnUpdate
+61234	3602	0.18%	201.428	11.849	Application.TickSceneTracker > editorBeforeUpdate.Invoke > Input.PreUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+31000	269	0.091%	101.974	0.885	Update.ScriptRunBehaviourUpdate > BehaviourUpdate > IdleFactory.DevTools.dll!IdleFactory.DevTools::DevToolsOverlay.Update() [Invoke]
+30120	251	0.088%	99.079	0.826	Main Thread > UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke]
+17570	251	0.052%	57.796	0.826	Main Thread > UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner.ExecuteCallback > TestJobRunner.ExecuteStep
+14056	251	0.041%	46.237	0.826	Main Thread > UnityEditor.CoreModule.dll!UnityEditor::EditorApplication.Internal_CallUpdateFunctions() [Invoke] > EditorApplication.update: UnityEditor.TestTools.TestRunner.TestRun.TestJobRunner.ExecuteCallback > TestJobRunner.ExecuteStep > PlayModeRunTask.Progress
+12000	300	0.035%	39.474	0.987	Update.ScriptRunDelayedDynamicFrameRate > CoroutinesDelayedCalls > UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.WrapEnumeratorForChecks() [Coroutine: MoveNext] [Invoke]
+11120	111	0.033%	36.579	0.365	Main Thread > Profiler.CollectMethodsMetadata
+6160	54	0.018%	20.263	0.178	UpdateScene > PlayerLoop > UpdateScene > Update.ScriptRunBehaviourUpdate > BehaviourUpdate > IdleFactory.DevTools.dll!IdleFactory.DevTools::DevToolsOverlay.Update() [Invoke]
+5151	303	0.015%	16.944	0.997	PlayerLoop > RenderPlayModeViewCameras > FrameEvents.NewInputBeforeRenderUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+4896	288	0.014%	16.105	0.947	Main Thread > Application.TickSceneTracker > editorBeforeUpdate.Invoke > Input.PreUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+4352	256	0.013%	14.316	0.842	UpdateSceneIfNeeded > UpdateScene > PlayerLoop > UpdateScene > FixedUpdate.NewInputFixedUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+4301	253	0.013%	14.148	0.832	PreUpdate.NewInputUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+1024	16	0.003%	3.368	0.053	UnityEngine.UIElementsModule.dll!UnityEngine.UIElements::UIElementsRuntimeUtilityNative.RepaintPanels() [Invoke] > CoreGameFoundationPanelSettings.PrepareRepaint > UIElements.UpdateRenderData > RenderTreeManager.Process > RenderTree.UpdateVisuals > UIR.GenerateEntries
+1024	16	0.003%	3.368	0.053	UnityEngine.UIElementsModule.dll!UnityEngine.UIElements::UIElementsRuntimeUtilityNative.RepaintPanels() [Invoke] > CoreGameFoundationPanelSettings.PrepareRepaint > UIElements.UpdateRenderData > RenderTreeManager.Process > RenderTree.UpdateVisuals > MeshGenerator.DrawRectangle
+894	9	0.003%	2.941	0.03	DrawScreenSpaceUI > UI.RenderOverlays > UnityEngine.UIModule.dll!UnityEngine::Canvas.EndRenderExtraOverlays() [Invoke] > CoreGameFoundationPanelSettings.Render > UIR.DrawChain
+864	5	0.003%	2.842	0.016	UIR.ConvertEntriesToCommands
+850	50	0.002%	2.796	0.164	UpdateSceneIfNeeded > UpdateScene > PlayerLoop > UpdateScene > PreUpdate.NewInputUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+736	23	0.002%	2.421	0.076	Application.Tick > MonoCompiler.Tick
+672	1	0.002%	2.211	0.003	PostLateUpdate.UIElementsRepaintPanels > UnityEngine.UIElementsModule.dll!UnityEngine.UIElements::UIElementsRuntimeUtilityNative.RepaintPanels() [Invoke] > CoreGameFoundationPanelSettings.PrepareRepaint > UIElements.UpdateRenderData > RenderTreeManager.Process > UIR.AdvanceFrame
+460	23	0.001%	1.513	0.076	Application.Tick > MonoCompiler.Tick > UnityEditor.CoreModule.dll!UnityEditor.Scripting.ScriptCompilation::EditorCompilationInterface.TickCompilationPipeline() [Invoke]
+384	6	0.001%	1.263	0.02	UIR.GenerateEntries
+384	6	0.001%	1.263	0.02	MeshGenerator.DrawRectangle
+336	4	0.001%	1.105	0.013	DevToolsPanelSettings.Render > UIR.DrawChain
+288	6	0.001%	0.947	0.02	DrawScreenSpaceUI > UI.RenderOverlays > UnityEngine.UIModule.dll!UnityEngine::Canvas.EndRenderExtraOverlays() [Invoke] > CoreGameFoundationPanelSettings.Render > UIR.DrawChain > Mono.JIT
+254	4	0.001%	0.836	0.013	Mono.JIT
+206	6	0.001%	0.678	0.02	PlayerEndOfFrame > Profiler.ScreenshotUpdate > Profiler.RequestScreenshot > UnityEditor.CoreModule.dll!UnityEditor::MaterialEditor.ApplyMaterialPropertyDrawersFromNative() [Invoke]
+187	11	0.001%	0.615	0.036	FixedUpdate.NewInputFixedUpdate > UnityEngine.InputModule.dll!UnityEngineInternal.Input::NativeInputSystem.NotifyBeforeUpdate() [Invoke]
+96	3	0%	0.316	0.01	Main Thread > Application.Tick > MonoCompiler.Tick
+88	2	0%	0.289	0.007	Profiler.CollectUIToolkitStats > Mono.JIT
+60	3	0%	0.197	0.01	Main Thread > Application.Tick > MonoCompiler.Tick > UnityEditor.CoreModule.dll!UnityEditor.Scripting.ScriptCompilation::EditorCompilationInterface.TickCompilationPipeline() [Invoke]
+48	1	0%	0.158	0.003	Inl_RecordRenderGraph > Inl_On Record Render Graph
+48	1	0%	0.158	0.003	Profiler.CollectUIToolkitStats
+40	1	0%	0.132	0.003	PlayerEndOfFrame > Profiler.ScreenshotUpdate > Profiler.RequestScreenshot
+--- by managed callstack, GC.Alloc samples under IdleFactory.* sample paths only (innermost frame first, 14 frames)
+736366	12289	2422.257	? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ?
+18936	249	62.289	? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < ? < IdleFactory.Unity.dll!IdleFactory.Unity.Bootstrap::CoreGameFoundationBootstrap.Update()

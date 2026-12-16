@@ -1,0 +1,11 @@
+﻿moved existing dev save aside: C:\Users\Domenik\AppData\LocalLow\DefaultCompany\idle-factory-game\IdleFactory-Dev.t632-backup
+player=C:/Users/Domenik/ai-projects/idle-factory-game/w/904/Builds/win-deep/IdleFactory.exe gpu=AMD Radeon(TM) Graphics window=540x1200 warmup=20 window_s=40 looks=F006,F007-C rounds=2
+run01-F006 start 2026-12-16T00:37:33 host_cpu_pct=1
+run01-F006 end 2026-12-16T00:38:44
+run02-F007-C start 2026-12-16T00:38:59 host_cpu_pct=10
+run02-F007-C end 2026-12-16T00:40:11
+run03-F006 start 2026-12-16T00:40:26 host_cpu_pct=17
+run03-F006 end 2026-12-16T00:41:37
+run04-F007-C start 2026-12-16T00:41:52 host_cpu_pct=2
+run04-F007-C end 2026-12-16T00:43:04
+restored the original dev save folder
