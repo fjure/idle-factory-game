@@ -13,7 +13,7 @@
     -0.8999999761581421,
     -0.019999999552965164
   ],
-  "d2SourceSha256": "24e97468592c5a60ba21582c12e80cca9d30b6d713f244a984a69fab5a57ef5e",
+  "d2SourceSha256": "bf8a14662f56a670d8ee034563a234adf892a99317712609ba504d71723f5f3e",
   "machine": "miner",
   "rampSet": "assembler",
   "swatchMap": {
@@ -71,6 +71,15 @@
       "rampRow": "concrete",
       "worn": false
     },
+    "ember": {
+      "d2Hex": "#ff9a40",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
     "hazard": {
       "d2Hex": "#bfa25a",
       "deltaE": 7.77,
@@ -87,6 +96,15 @@
       "index": 24,
       "material": "lens",
       "rampRow": "glass",
+      "worn": false
+    },
+    "ore": {
+      "d2Hex": "#8a5a3c",
+      "deltaE": 5.54,
+      "emissive": false,
+      "index": 18,
+      "material": "rock_lt",
+      "rampRow": "concrete",
       "worn": false
     },
     "roof": {
@@ -197,7 +215,7 @@
       }
     },
     "S0_T1": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -208,17 +226,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.7256499528884888
+          0.6681499481201172
         ]
       },
-      "total": 716,
+      "total": 788,
       "triangles": {
-        "S0_T1": 672,
-        "Spinner_S0_T1": 44
+        "S0_T1": 732,
+        "Spinner_S0_T1": 56
       }
     },
     "S1_T1": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -229,17 +247,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.8395000100135803
+          0.7820000052452087
         ]
       },
-      "total": 1048,
+      "total": 1224,
       "triangles": {
-        "S1_T1": 1004,
-        "Spinner_S1_T1": 44
+        "S1_T1": 1168,
+        "Spinner_S1_T1": 56
       }
     },
     "S2_T1": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -250,17 +268,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.9343749284744263
+          0.8768749237060547
         ]
       },
-      "total": 1516,
+      "total": 1712,
       "triangles": {
-        "S2_T1": 1472,
-        "Spinner_S2_T1": 44
+        "S2_T1": 1656,
+        "Spinner_S2_T1": 56
       }
     },
     "S3_T0": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -271,17 +289,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.9976249933242798
+          0.9401249885559082
         ]
       },
-      "total": 2096,
+      "total": 2312,
       "triangles": {
-        "S3_T0": 2052,
-        "Spinner_S3_T0": 44
+        "S3_T0": 2256,
+        "Spinner_S3_T0": 56
       }
     },
     "S3_T1": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -292,17 +310,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.9976249933242798
+          0.9401249885559082
         ]
       },
-      "total": 2096,
+      "total": 2312,
       "triangles": {
-        "S3_T1": 2052,
-        "Spinner_S3_T1": 44
+        "S3_T1": 2256,
+        "Spinner_S3_T1": 56
       }
     },
     "S3_T2": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -313,17 +331,17 @@
         "pivot": [
           0.0,
           0.0,
-          0.9976249933242798
+          0.9401249885559082
         ]
       },
-      "total": 2164,
+      "total": 2380,
       "triangles": {
-        "S3_T2": 2120,
-        "Spinner_S3_T2": 44
+        "S3_T2": 2324,
+        "Spinner_S3_T2": 56
       }
     },
     "S3_T3": {
-      "movingParts": 1,
+      "movingParts": 2,
       "spinner": {
         "axis": [
           0,
@@ -334,13 +352,13 @@
         "pivot": [
           0.0,
           0.0,
-          0.9976249933242798
+          0.9401249885559082
         ]
       },
-      "total": 2280,
+      "total": 2496,
       "triangles": {
-        "S3_T3": 2236,
-        "Spinner_S3_T3": 44
+        "S3_T3": 2440,
+        "Spinner_S3_T3": 56
       }
     }
   }

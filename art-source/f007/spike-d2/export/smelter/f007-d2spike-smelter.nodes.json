@@ -13,7 +13,7 @@
     -0.9315000176429749,
     -0.019999999552965164
   ],
-  "d2SourceSha256": "24e97468592c5a60ba21582c12e80cca9d30b6d713f244a984a69fab5a57ef5e",
+  "d2SourceSha256": "bf8a14662f56a670d8ee034563a234adf892a99317712609ba504d71723f5f3e",
   "machine": "smelter",
   "rampSet": "smelter",
   "swatchMap": {
@@ -107,6 +107,15 @@
       "rampRow": "concrete",
       "worn": false
     },
+    "heat": {
+      "d2Hex": "#ff6a24",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
     "iron": {
       "d2Hex": "#4a4a50",
       "deltaE": 7.4,
@@ -132,6 +141,24 @@
       "index": 24,
       "material": "lens",
       "rampRow": "glass",
+      "worn": false
+    },
+    "refractory": {
+      "d2Hex": "#b0846a",
+      "deltaE": 9.28,
+      "emissive": false,
+      "index": 21,
+      "material": "cast",
+      "rampRow": "castiron",
+      "worn": true
+    },
+    "soot": {
+      "d2Hex": "#3a3236",
+      "deltaE": 5.45,
+      "emissive": false,
+      "index": 22,
+      "material": "ink",
+      "rampRow": "castiron",
       "worn": false
     },
     "steel": {
@@ -207,51 +234,51 @@
     },
     "S0_T1": {
       "movingParts": 0,
-      "total": 340,
+      "total": 480,
       "triangles": {
-        "S0_T1": 340
+        "S0_T1": 480
       }
     },
     "S1_T1": {
       "movingParts": 0,
-      "total": 520,
+      "total": 660,
       "triangles": {
-        "S1_T1": 520
+        "S1_T1": 660
       }
     },
     "S2_T1": {
       "movingParts": 0,
-      "total": 796,
+      "total": 1076,
       "triangles": {
-        "S2_T1": 796
+        "S2_T1": 1076
       }
     },
     "S3_T0": {
       "movingParts": 0,
-      "total": 1304,
+      "total": 1584,
       "triangles": {
-        "S3_T0": 1304
+        "S3_T0": 1584
       }
     },
     "S3_T1": {
       "movingParts": 0,
-      "total": 1304,
+      "total": 1584,
       "triangles": {
-        "S3_T1": 1304
+        "S3_T1": 1584
       }
     },
     "S3_T2": {
       "movingParts": 0,
-      "total": 1348,
+      "total": 1628,
       "triangles": {
-        "S3_T2": 1348
+        "S3_T2": 1628
       }
     },
     "S3_T3": {
       "movingParts": 0,
-      "total": 1464,
+      "total": 1744,
       "triangles": {
-        "S3_T3": 1464
+        "S3_T3": 1744
       }
     }
   }

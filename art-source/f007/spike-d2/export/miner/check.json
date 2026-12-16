@@ -1,5 +1,5 @@
 {
-  "glbTriangles": 13496,
+  "glbTriangles": 14804,
   "materials": 1,
   "oneMaterial": true,
   "pass": true,
@@ -8,13 +8,13 @@
     "Plinth_T1": 232,
     "Plinth_T2": 516,
     "Plinth_T3": 684,
-    "S0_T1": 716,
-    "S1_T1": 1048,
-    "S2_T1": 1516,
-    "S3_T0": 2096,
-    "S3_T1": 2096,
-    "S3_T2": 2164,
-    "S3_T3": 2280
+    "S0_T1": 788,
+    "S1_T1": 1224,
+    "S2_T1": 1712,
+    "S3_T0": 2312,
+    "S3_T1": 2312,
+    "S3_T2": 2380,
+    "S3_T3": 2496
   },
   "variantsOverBudget": {}
 }

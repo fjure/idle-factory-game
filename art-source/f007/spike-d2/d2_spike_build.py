@@ -23,6 +23,7 @@ import json
 import math
 import os
 import sys
+import difflib
 import tempfile
 
 import bmesh
@@ -196,12 +197,22 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
     run = _build_kit(kind, stage, tier, True, fill)
     stop = _build_kit(kind, stage, tier, False, fill) if kind != "depot" else None
     moving = set()
+    pair = {}                                     # running part index -> stopped part index, for parts present in both poses
     if stop is not None:
-        if len(run.parts) != len(stop.parts):
-            raise SystemExit("d2_spike_build.py: running and stopped builds differ in part count for " + name)
-        for i, (a, b) in enumerate(zip(run.parts, stop.parts)):
-            if _signature(a) != _signature(b):
+        # the refined builders add parts only while running (spark, ember, cuttings): align the two part lists by (material, vertex count);
+        # running-only parts stay static in the running variant, stopped-only parts are dropped
+        def key(ob):
+            return (ob.data.materials[0].name if ob.data.materials else "", len(ob.data.vertices))
+        sm = difflib.SequenceMatcher(None, [key(o) for o in run.parts], [key(o) for o in stop.parts], autojunk=False)
+        for blk in sm.get_matching_blocks():
+            for j in range(blk.size):
+                pair[blk.a + j] = blk.b + j
+        for i, j in pair.items():
+            if _signature(run.parts[i]) != _signature(stop.parts[j]):
                 moving.add(i)
+        rec_only = len(run.parts) - len(pair)
+        if rec_only:
+            print("d2_spike_build.py: %s: %d running-only part(s) kept static" % (name, rec_only))
     static = [p for i, p in enumerate(run.parts) if i not in moving]
     mov = [run.parts[i] for i in sorted(moving)]
     rec = {"triangles": {}}
@@ -218,11 +229,11 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
             # rail from the running pose to the stopped pose of the first moving part (Press: the ram travels up; Assembler: the carriage travels along x)
             si = sorted(moving)[0]
             a = run.parts[si].matrix_world.translation.copy()
-            b = stop.parts[si].matrix_world.translation.copy()
+            b = stop.parts[pair[si]].matrix_world.translation.copy()
             if kind == "assembler":
                 # only the parts that slide along x ride the carriage; the robot arm keeps its running pose
-                ride = [run.parts[i] for i in sorted(moving) if abs((stop.parts[i].matrix_world.translation - run.parts[i].matrix_world.translation).y) < 1e-4
-                        and abs((stop.parts[i].matrix_world.translation - run.parts[i].matrix_world.translation).z) < 1e-4]
+                ride = [run.parts[i] for i in sorted(moving) if abs((stop.parts[pair[i]].matrix_world.translation - run.parts[i].matrix_world.translation).y) < 1e-4
+                        and abs((stop.parts[pair[i]].matrix_world.translation - run.parts[i].matrix_world.translation).z) < 1e-4]
                 rest = [p for p in mov if p not in ride]
                 if rest:
                     extra = _joined(name + "_arm", rest, smap, Vector((0, 0, 0)), rec["triangles"])

@@ -7,7 +7,7 @@
     },
     {
       "path": "f007-d2spike-assembler.fbx",
-      "sha256": "0b825e9331ec915c1d0a224254a9d96d7ac303bde33e25e173d75a3695a95e0d"
+      "sha256": "4dd96eac4390f0697f2fc6828d2fc991c852edb52df9982d5337b8b9ae46db5f"
     },
     {
       "path": "f007-d2spike-assembler.blob.png",
@@ -15,13 +15,13 @@
     },
     {
       "path": "f007-d2spike-assembler.nodes.json",
-      "sha256": "83f8459993143f7d573ad3b7a16205e6b131bb9f9b02487ef05fb17eee3aa139"
+      "sha256": "b4488f032fdcc258d2ef2b9fec37abb32d5ee9341ca453ae765d1e26f3813685"
     }
   ],
   "parameters": {
     "builder": {
       "path": "art-source/f007/spike-d2/d2_spike_build.py",
-      "sha256": "7c6d81f09891efc00c34a67647efac8f127970ce68120a7a3d2f4983f209c5b6"
+      "sha256": "6c4d998f5895b78ac13f3c6db1e48536eef71fea3f90e67ab2350c62b734e333"
     },
     "exportScript": "tools/art-pipeline/blender/export_mesh.py",
     "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",

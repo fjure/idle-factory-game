@@ -1,13 +1,13 @@
 {
-  "glbTriangles": 4520,
+  "glbTriangles": 7356,
   "materials": 1,
   "oneMaterial": true,
   "pass": true,
   "variantTriangles": {
-    "Fill_Empty": 640,
-    "Fill_Full": 1648,
-    "Fill_High": 1312,
-    "Fill_Low": 920
+    "Fill_Empty": 1336,
+    "Fill_Full": 2292,
+    "Fill_High": 2044,
+    "Fill_Low": 1684
   },
   "variantsOverBudget": {}
 }

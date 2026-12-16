@@ -3,11 +3,11 @@
   "outputs": [
     {
       "path": "f007-d2spike-depot.glb",
-      "sha256": "dc80f216e5c97de8a72a690a57c2ddea5a9b71e9b0098ce04652707089da338c"
+      "sha256": "73b8842bf91e9344cb3640c7cba5b313338fb61080171d15ccb3fbf49bf6f917"
     },
     {
       "path": "f007-d2spike-depot.fbx",
-      "sha256": "c517a38b484817790e5707dd1a72571a3583a5b19ede3889e6134f5f2a8035aa"
+      "sha256": "a61121cbd924a180725a64211df8312591efb94453b67b8810eff8a72f0ab2f3"
     },
     {
       "path": "f007-d2spike-depot.blob.png",
@@ -15,13 +15,13 @@
     },
     {
       "path": "f007-d2spike-depot.nodes.json",
-      "sha256": "af1e93bc122d2fa54ee01a00e4d52cf80c0313d326cd2083376b0e71d3b35be1"
+      "sha256": "b7eb529755ed76c43710e50d351eee39ad893304be1f05e5048632f7a0a2b47a"
     }
   ],
   "parameters": {
     "builder": {
       "path": "art-source/f007/spike-d2/d2_spike_build.py",
-      "sha256": "7c6d81f09891efc00c34a67647efac8f127970ce68120a7a3d2f4983f209c5b6"
+      "sha256": "6c4d998f5895b78ac13f3c6db1e48536eef71fea3f90e67ab2350c62b734e333"
     },
     "exportScript": "tools/art-pipeline/blender/export_mesh.py",
     "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",

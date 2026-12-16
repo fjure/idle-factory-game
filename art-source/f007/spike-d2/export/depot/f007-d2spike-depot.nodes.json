@@ -4,16 +4,16 @@
     94
   ],
   "boundsMax": [
-    1.0897642374038696,
+    0.9057930111885071,
     1.7999999523162842,
-    1.7400000095367432
+    1.7699999809265137
   ],
   "boundsMin": [
-    -0.8697642683982849,
-    -1.8149999380111694,
+    -0.8600000143051147,
+    -1.8356086015701294,
     0.0
   ],
-  "d2SourceSha256": "24e97468592c5a60ba21582c12e80cca9d30b6d713f244a984a69fab5a57ef5e",
+  "d2SourceSha256": "bf8a14662f56a670d8ee034563a234adf892a99317712609ba504d71723f5f3e",
   "machine": "depot",
   "rampSet": "base",
   "swatchMap": {
@@ -25,15 +25,6 @@
       "material": "lens",
       "rampRow": "glass",
       "worn": false
-    },
-    "concrete": {
-      "d2Hex": "#a39486",
-      "deltaE": 5.99,
-      "emissive": false,
-      "index": 21,
-      "material": "cast",
-      "rampRow": "castiron",
-      "worn": true
     },
     "concrete_hi": {
       "d2Hex": "#b8a898",
@@ -80,6 +71,15 @@
       "rampRow": "glass",
       "worn": false
     },
+    "steel_blue": {
+      "d2Hex": "#6f8aa6",
+      "deltaE": 5.47,
+      "emissive": false,
+      "index": 2,
+      "material": "paint_dk",
+      "rampRow": "steel",
+      "worn": false
+    },
     "steel_dk": {
       "d2Hex": "#3e4656",
       "deltaE": 3.77,
@@ -116,6 +116,15 @@
       "rampRow": "concrete",
       "worn": false
     },
+    "white_line": {
+      "d2Hex": "#d6d0c4",
+      "deltaE": 8.43,
+      "emissive": false,
+      "index": 14,
+      "material": "concrete",
+      "rampRow": "concrete",
+      "worn": false
+    },
     "wood": {
       "d2Hex": "#9a7454",
       "deltaE": 3.92,
@@ -129,30 +138,30 @@
   "variants": {
     "Fill_Empty": {
       "movingParts": 0,
-      "total": 640,
+      "total": 1336,
       "triangles": {
-        "Fill_Empty": 640
+        "Fill_Empty": 1336
       }
     },
     "Fill_Full": {
       "movingParts": 0,
-      "total": 1648,
+      "total": 2292,
       "triangles": {
-        "Fill_Full": 1648
+        "Fill_Full": 2292
       }
     },
     "Fill_High": {
       "movingParts": 0,
-      "total": 1312,
+      "total": 2044,
       "triangles": {
-        "Fill_High": 1312
+        "Fill_High": 2044
       }
     },
     "Fill_Low": {
       "movingParts": 0,
-      "total": 920,
+      "total": 1684,
       "triangles": {
-        "Fill_Low": 920
+        "Fill_Low": 1684
       }
     }
   }

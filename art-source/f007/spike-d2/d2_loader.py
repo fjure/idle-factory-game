@@ -8,6 +8,7 @@ byte as they did for the D2 concept renders; the spike records the sha256 of the
 SPIKE ONLY: nothing here is a production asset or a production route.
 """
 import hashlib
+import re
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,7 +17,7 @@ D2_SOURCE = os.path.join(REPO, "specs", "007-stylized-industrial-visual-reboot",
 
 _ARGV = 'ARGV = sys.argv[sys.argv.index("--") + 1:]\nMODE, OUT = ARGV[0], ARGV[1]\n'
 _MAKEDIRS = "os.makedirs(OUT, exist_ok=True)\n"
-_DISPATCH = '{"tiles": render_tiles, "scenes": render_scenes, "oldtiles": render_old_tiles}[MODE]()'
+_DISPATCH_RE = re.compile(r'^\{"tiles": render_tiles,[^\n]*\}\[MODE\]\(\)$', re.M)   # the mode dispatch, whatever modes it lists
 
 
 def source_sha256():
@@ -28,12 +29,14 @@ def load(out_dir):
     """Returns the namespace (dict) of d2_blender.py with MODE = "spike" and OUT = out_dir; nothing is rendered."""
     with open(D2_SOURCE, encoding="utf-8") as f:
         src = f.read().replace("\r\n", "\n")
-    for needle in (_ARGV, _MAKEDIRS, _DISPATCH):
+    for needle in (_ARGV, _MAKEDIRS):
         if src.count(needle) != 1:
             raise SystemExit("d2_loader.py: d2_blender.py changed, expected exactly one %r" % needle[:40])
+    if len(_DISPATCH_RE.findall(src)) != 1:
+        raise SystemExit("d2_loader.py: d2_blender.py changed, expected exactly one mode dispatch line")
     src = src.replace(_ARGV, 'ARGV = ["spike", %r]\nMODE, OUT = ARGV[0], ARGV[1]\n' % out_dir)
     src = src.replace(_MAKEDIRS, "")
-    src = src.replace(_DISPATCH, "")
+    src = _DISPATCH_RE.sub("", src)
     ns = {"__name__": "d2_blender_spike", "__file__": D2_SOURCE}
     exec(compile(src, D2_SOURCE, "exec"), ns)
     return ns

@@ -1,7 +1,7 @@
 # F007 D2 Unity spike (SPIKE ONLY)
 
 Question: do the D2 "Industrial Diorama Refinement" machines carry over from the Blender concept into the game's Unity renderer, and what do they cost?
-Status: editor renders and editor numbers done; **Pixel 11 Pro measurements pending** (section 4). Everything here is DevTools / spike scope: no game scene, production prefab or `Prototype/C` asset was changed.
+Status: re-exported from the refined D2 builders (branch `claude/f007-r1-1-mockups-cc17d3`, commit 615eebd7); editor renders and editor numbers done; **Pixel 11 Pro measurements pending** (section 4). Everything here is DevTools / spike scope: no game scene, production prefab or `Prototype/C` asset was changed.
 
 Every Unity image in this folder is labelled **Unity-Rendering (Spike)**: rendered by Unity 6000.6.0f1 (editor, batch mode) with the F007C Universal renderer (`F007C_UniversalURP.asset`), the R1 toon materials and the game camera (orthographic, 30° elevation). It is not a Blender render and not a paint-over.
 
@@ -19,6 +19,8 @@ Every Unity image in this folder is labelled **Unity-Rendering (Spike)**: render
 | Scene | `Assets/IdleFactory/DevTools/SpikeD2/F007D2Spike.unity` | built by `Editor/D2SpikeBuilder.Run` (Unity tooling, no hand-edited YAML); Miner, Smelter, Press, Assembler at s0 and s3, depot full |
 | Device build | `Builds/apk/F007-d2spike-dev-gles3.apk` (not committed) | `D2SpikeBuilder.BuildAndroid`: IL2CPP ARM64, GLES3, development, `IDLEFACTORY_DEV`, profiler not auto-connected |
 | Phone runner | `scripts/f007-d2spike/d2spike-phone-run.ps1` | the T632 / R1 protocol (PERF-7 settings, Perfetto GPU busy, SurfaceFlinger timestats, meminfo, driver result line) |
+
+Export notes for the refined builders: running and stopped builds no longer have the same part list (parts that exist only while running); the export aligns them by material and vertex count and keeps running-only parts static. New palette keys (`soot`, `refractory`, `brick_hot`, `steel_blue`) and emissive keys (`heat`, `ember`) map through the same nearest-swatch rule (emissive to the lens swatch).
 
 Orientation: D2 sets machines at Blender yaw +45° on axis-aligned plinths. In Unity that is yaw 135° for machines and 180° for plinths and depot. The game's current mesh yaw (225°, for the C machines) would show the D2 machines turned by 90°, with the wrong face to the camera. **A D2 production must take the D2 yaw, not the C yaw** (finding).
 
@@ -38,12 +40,12 @@ Orientation: D2 sets machines at Blender yaw +45° on axis-aligned plinths. In U
 
 | Measure | Value | Status |
 |---|---|---|
-| Triangles per variant | equal to the D2 Blender counts: Miner 716 (s0) to 2,096 (s3), 2,280 (s3 T3); Smelter 340 to 1,464; Press 580 to 1,420; Assembler 322 to 1,498; depot 640 to 1,648; plinth 148 to 684 | proven (Unity mesh) |
-| Scene triangles (8 machines + plinths + depot) | 11,436 (R1 scene: 15.0 k) | proven |
+| Triangles per variant (refined builders, 615eebd7) | equal to the D2 Blender counts: Miner 788 (s0) to 2,312 (s3), 2,496 (s3 T3); Smelter 480 to 1,744; Press 624 to 2,056; Assembler 322 to 1,498; depot (T1) 1,336 empty to 2,292 full; plinth 148 to 684 | proven (Unity mesh) |
+| Scene triangles (8 machines + plinths + depot) | 13,468 (R1 scene: 15.0 k) | proven |
 | Renderers / materials | 37 renderers (24 mesh, 13 sprite), 5 materials (3 toon, sprite, blob) | proven |
 | Materials per machine | 1 | proven |
-| Overdraw at fit (portrait, 1080x2400) | mean 1.69, p95 6, p99 10, max 34; plate alone 1.00. Target S2 ≤ 2.7; F006 fit 1.64 | proven (proxy, editor) |
-| Stage / tier switch by `SetActive` | 2,000 switches: mean 5.2 µs, p99 48 µs, max 1.3 ms (editor, upper bound), **0 bytes allocated** | proven (editor); phone pending |
+| Overdraw at fit (portrait, 1080x2400) | mean 1.75, p95 6, p99 12, max 34; plate alone 1.00. Target S2 ≤ 2.7; F006 fit 1.64 | proven (proxy, editor) |
+| Stage / tier switch by `SetActive` | 2,000 switches: mean 2.8 µs, p99 20 µs, max 0.3 ms (editor, upper bound), **0 bytes allocated** | proven (editor); phone pending |
 | Shader keywords | material keywords unchanged; global keywords 9 before and after the switches; no new shader | proven |
 | Shader variants | `IdleFactory/F007/CToon` gles3: 2 variants in the spike build, the same shader as R1; no new keyword, so the game total stays at 367 | proven (spike build log) / estimated (game total) |
 | Draw calls / SetPass | phone driver recorder | pending |
@@ -68,6 +70,8 @@ Code reading confirms the suspicion: in the mesh look a depot fill change runs `
 - **Landscape.** The plate covers 9 m width only. In landscape the frame shows plate edges and empty sides. A landscape layout needs a wider plate or a second plate.
 - **Press stroke.** The stroke is short: 0.10–0.12 m from the running pose to the stopped pose. It reads only as a small movement at fit zoom.
 - **Swatch mapping.** The swatch mapping is automatic (nearest ΔE), not curated.
+- **Refined material features.** The refined D2 toon material adds AO contact shading, object-space grain and a metal highlight band. These exist only in the Blender shader. In Unity they would need vertex AO baked at export (no runtime cost, estimated), a detail swatch or vertex colour variation, and an extra ramp row. None of this is in the spike; the Unity images use the R1 toon shading.
+- **Running-only parts.** The refined Miner's spark, ember and cuttings stay as static geometry in the running variant: no flicker, no particles.
 
 ## 7. Risks
 

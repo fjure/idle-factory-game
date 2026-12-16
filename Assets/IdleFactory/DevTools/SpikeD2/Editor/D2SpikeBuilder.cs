@@ -427,6 +427,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 var bays = driver.Bays;
 
                 // whole scene: portrait (the D2 world frame), landscape and the small landscape class
+                // warm-up: in the batch editor the first capture bound one sprite texture for consecutive same-material sprites (all cues showed
+                // the upgrade icon); a throwaway render first lets every sprite texture upload
+                Render(cam, 1080, 2400, 10f, CameraTarget, Path.Combine(Path.GetTempPath(), "d2spike-warmup.png"), false);
                 Render(cam, 1080, 2400, 10f, CameraTarget, Path.Combine(OutDir, "unity-scene-portrait-1080x2400.png"), false);
                 Render(cam, 2400, 1080, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-2400x1080.png"), false);
                 Render(cam, 640, 360, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-640x360.png"), false);
