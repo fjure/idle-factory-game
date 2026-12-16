@@ -1,0 +1,16 @@
+﻿run01-F006 start: epoch=1797416648 battery=32% ac=true usb=false batt_c=30.2 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=34 MID=36 GPU=33 soc=32.5 skin=31.8 gpu_hz=460000000 cpu0/4/6_khz=614000/533000/788000
+run01-F006 launch: pid=5812 loaded_after_s= reconcile_ms= am_total_ms=570
+run01-F006 end: epoch=1797417011 battery=39% ac=true usb=false batt_c=30.9 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=32 MID=33 GPU=31 soc=33.1 skin=32.8 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000 | timestats_window_s=58.2 | same_pid=True
+run01-F006 unity-log: 
+run02-F007-C start: epoch=1797417141 battery=42% ac=true usb=false batt_c=31 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=35 MID=36 GPU=34 soc=33.4 skin=32.7 gpu_hz=460000000 cpu0/4/6_khz=394000/533000/788000
+run02-F007-C launch: pid=8040 loaded_after_s= reconcile_ms= am_total_ms=410
+run02-F007-C end: epoch=1797417483 battery=49% ac=true usb=false batt_c=32.4 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=36 MID=36 GPU=35 soc=36.1 skin=34.5 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 | timestats_window_s=58.1 | same_pid=True
+run02-F007-C unity-log: 12-16 11:36:27.893  8040  8068 D Unity   : Failed to load native plugin: Unable to lookup library path for '_burst_0_0'. || 12-16 11:36:32.195  8040  8068 I Unity   : [W007D] zoom levels lower=0,75 upper=2 fit=0,75 current=0,75 continuous=True stops=0,7504169,1,375208,2 levelCount=2 look=F007-C
+run03-F006 start: epoch=1797417614 battery=51% ac=true usb=false batt_c=32.9 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=36 MID=39 GPU=36 soc=35 skin=34.2 gpu_hz=460000000 cpu0/4/6_khz=533000/533000/788000
+run03-F006 launch: pid=10631 loaded_after_s= reconcile_ms= am_total_ms=513
+run03-F006 end: epoch=1797417972 battery=58% ac=true usb=false batt_c=34.7 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=37 MID=38 GPU=37 soc=38.2 skin=36.3 gpu_hz=460000000 cpu0/4/6_khz=394000/394000/788000 | timestats_window_s=58.2 | same_pid=True
+run03-F006 unity-log: 
+run04-F007-C start: epoch=1797418101 battery=61% ac=true usb=false batt_c=35.2 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=40 MID=42 GPU=40 soc=38.5 skin=36.3 gpu_hz=460000000 cpu0/4/6_khz=614000/614000/788000
+run04-F007-C launch: pid=13327 loaded_after_s=73.29 reconcile_ms=162 am_total_ms=458
+run04-F007-C end: epoch=1797418271 battery=64% ac=true usb=false batt_c=35.5 brightness=128/mode0 saver=0 wake=Awake render_hz=60.000004 thermal_status=0 BIG=40 MID=41 GPU=40 soc=40.6 skin=37.6 gpu_hz=460000000 cpu0/4/6_khz=533000/533000/788000 | timestats_window_s=58.2 | same_pid=True
+run04-F007-C unity-log: 12-16 11:49:35.573 13327 13376 D Unity   : Failed to load native plugin: Unable to lookup library path for '_burst_0_0'. || 12-16 11:49:39.817 13327 13376 I Unity   : [W007D] zoom levels lower=0,75 upper=2 fit=0,75 current=0,75 continuous=True stops=0,7504169,1,375208,2 levelCount=2 look=F007-C

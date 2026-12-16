@@ -31,6 +31,7 @@ param(
     [int] $TapX = 918,
     [int] $TapY = 1866,
     [switch] $InApp,
+    [switch] $CooldownScreenOn,
     [string] $ExtraOptions = '',
     [string] $Package = 'com.DefaultCompany.idlefactorygame',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
@@ -86,7 +87,7 @@ function Get-StateLine {
 }
 function Wait-Cooldown {
     Adb shell am force-stop $Package | Out-Null
-    if ($isPhone) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }
+    if ($isPhone -and -not $CooldownScreenOn) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }  # -CooldownScreenOn: app stopped, screen kept on (a secure lock screen would block the next run)
     Start-Sleep -Seconds $CooldownSeconds
     Wake
     Start-Sleep -Seconds 2
