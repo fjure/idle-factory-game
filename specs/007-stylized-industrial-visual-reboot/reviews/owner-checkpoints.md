@@ -190,3 +190,48 @@ The owner's answer on `mockups/r1-1/variant-d.html`, summarised from the owner's
 - Existing gameplay, performance and accessibility requirements, F007 owner decisions, Art Bible, World Bible, FR-024 and the stage and finish-tier rules stay binding. (The owner's message was cut off after "Maschinen-Ausbaustufen und Prestige-Finish-T…"; the remaining list items are assumed to repeat already binding requirements.)
 
 Consequence: T690 stays open until the owner approves a D2 visual reference. T691–T697 keep waiting. Silhouette changes are allowed, which T667 (Art Bible v2) will record.
+
+## T690 interim 2: D2 is the design basis; final approval after a Unity prototype (2026-12-16)
+
+The owner's answer on `mockups/d2/index.html`, summarised from the owner's German message (verbatim points in quotes):
+
+- "D2 ist die bevorzugte gestalterische Grundlage." No further design direction and no restart of the art direction.
+- The new machine shapes are accepted in principle, and the four visible stages stay.
+- The larger spacing between positions is accepted in principle, provided the camera, layout and accessibility requirements are met.
+- The R1.1 / later F007 / future split stays.
+- "Die endgültige visuelle und technische Freigabe erfolgt nach einem repräsentativen Unity-Prototyp."
+- **Machines:**
+  - Miner: keep the tower, but the drilling and the mechanics must read.
+  - Smelter: better steel, stone and heat surfaces, with subtle warm light accents.
+  - Press: later stages must differ more (more massive frames, visible hydraulics, reinforcement, a convincing press stroke).
+  - Assembler: credible, time-offset robot motion and a visible production process.
+  - Depot: should become an automated storage plant (depth, material intake, visible pallets, an automatic stacker crane, a fill display that stays exact to the game state, high-quality prestige finishes).
+- **Materials:** "Stylized Industrial 3D – hochwertige industrielle Miniaturwelt": chamfered edges, differentiated steel, iron, copper and concrete, subtle wear, mechanical detail, controlled highlights, contact shadow. No photorealism, no high-resolution textures without visible benefit; prefer the existing toon pipeline.
+- **Lower area:** the sawtooth roof is too dominant and repetitive. Wanted: varied, asymmetric industrial architecture, credible technical structures, a spatial link to the depot and the site, and no large unrelated surfaces; World Bible rules apply.
+- **Growth:** the environment must grow visibly from early to late ("eine Fabrik aufbauen"): foundations, workshop buildings, storage, channels, pipe bridges, maintenance areas, lighting and prestige refinements. Each change is tied to existing game states, with no gameplay bonuses, no new save fields and no fictitious production.
+- **Atmosphere:** keep the dusk; improve the sky gradient, the warm and cool mix, the layer separation, the machine-to-environment link and the light; avoid regular, symmetric layouts. The warning cues stay on top, and the gameplay grid does not change.
+- **Unity prototype**, the next focus, in the real render pipeline and without affecting production states. It must contain:
+  - the Miner early and late, the Smelter early and late, and at least one more machine;
+  - a section of the new architecture;
+  - contact shadows and materials;
+  - the existing warning and upgrade cues;
+  - at least one functional animation;
+  - a first pre-rendered environment asset.
+- **Validation:**
+  - Measured on the physical Pixel: the GPU margin (about 0.53 ms), budgets, frame time and hitches, draw and SetPass calls, overdraw, memory, animation, stage and tier switches.
+  - Layout sizes, portrait and landscape, 200 % text, reduced motion.
+  - Blender numbers are no proof.
+  - Investigate or fix the known hitches per the F007 plan.
+- **Result** is a compact decision page with:
+  1. D2 vs the improvements;
+  2. real Unity screenshots;
+  3. animation clips or GIFs;
+  4. early, mid and late growth;
+  5. stage comparison;
+  6. measured performance;
+  7. open risks;
+  8. a concrete implementation recommendation within F007.
+  
+  Plus independent Art Direction, Technical Art, Mobile UX and Game Design reviews of the actual rendered results. No duplicate work packages and no unnecessary new features.
+
+Consequence: T690 stays open until the owner approves after the Unity prototype. The prototype is a DevTools spike (no production scene, prefab or `Prototype/C` change). Hitch work follows T696's scope and record.
