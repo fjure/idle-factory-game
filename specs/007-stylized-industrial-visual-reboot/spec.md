@@ -146,6 +146,30 @@ The parent decided these expert questions with the recommended default (AGENTS.m
 | At 640 × 360 with 200 % text the default view keeps the whole loop and lets the location hit height fall to about 39 pt (computed 39.3 pt; 49.6 pt at 100 % text, 44.9 pt on phoneP-card); the player can zoom in to reach 44 pt, and the camera logs `presentation.scale.belowFloor` | Both cannot hold there (about 440 pt of width needed, 375 pt available). Decision condition 6 (whole loop) is the owner's explicit choice; the 44 pt floor holds on every other class and at 100 % text. The hit height is the 90 × 45 art-px hit diamond, not the 70 × 35 plate rect that the capture sidecars call `cell`; `ContinuousCameraEnginePlayTests` measures it on the real camera. |
 | On that one class the fixed 24 pt indicator plate may slightly exceed its 26 art px cue box | It follows from the row above; the plate keeps its fixed screen size, which is the owner's "small, calm" request. |
 
+The 640 × 360 / 200 % row above is no longer only an agent default: the owner approved it as an explicit exception at T665 (taste question 4, option A, below).
+
+### Session 2026-12-16 (R1 verdict, T665)
+
+- Q: Confirm, adjust or reject R1 after the evaluation (rubric T662, trials T663, Pixel T664, `reviews/owner-r1-decision/index.html`)? → A: **Adjust (option 2), "R1 anpassen".** R1 stays the design basis; final approval only after R1.1 and a re-evaluation (T698, T699). All improvement items a–g are accepted, plus the owner's R1.1 sections 1–5 (composition and camera, materials and surfaces, visual hierarchy, liveliness, technical quality). Verbatim in `reviews/owner-checkpoints.md`, section "R1 verdict (T665)".
+- Q1 (half build-out in portrait shows machines at 1.67× instead of 2.0×): → **B.** The half-built factory is shown larger; the machine-area factor ≥ 2.0 against F006 applies at half build-out too (FR-005, SC-004).
+- Q2 (the cable bundle reads as 4–5 lines): → **B.** 2–3 visible main runs, muted matte copper, never brighter than a problem plate (FR-024, FR-029).
+- Q3 (the beige 2×2 loading area above the depot): → **B.** Visually reduced and replaced by subtle industrial floor markings.
+- Q4 (640 × 360 with 200 % text: about 39 pt hit height, whole factory visible): → **A.** The whole factory stays visible in the default view; zoom still reaches ≥ 44 pt. **Explicit, owner-approved exception to the 44 pt default-view floor on this one class and text scale**, verified by a test (T693).
+- **R1.1 acceptance bar** (owner, verbatim list in the checkpoint record): ≥ 4 of 5 in all eight SC-002 dimensions; SC-003 40/40 kept; SC-005 ≥ 8/10 materials; upgrade opportunities recognised in an independent blind test; warnings understood without explanation; deliberate composition at every build-out stage; every supported class and text scale; Pixel targets of 60 FPS, GPU ≤ 3.5 ms in the W007-D scenario, at most one relevant hitch (≥ 50 ms) in 10 minutes, no thermal throttling, no unnecessary memory increase, no usability regression; mechanics and saves stay compatible.
+- **Next owner step**: pick one of three R1.1 mockup variants (A refined R1, B living industrial world, C high-quality industrial miniature world) on `mockups/r1-1/index.html` (T690) before any R1.1 build. The owner's further ideas R1.2+ A–G are proposals only ("Future feature candidates" below).
+
+### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
+
+| Default | Reason |
+|---|---|
+| The R1.1 mockups are paint-overs and composites of committed R1 engine captures (`reviews/comparison-r1/` emuP partial and dense, phoneP-card partial and dense), made with a Pillow script; no generative model, no `gpu` lease | The owner asked for hours, not days; the T653 method is proven, reproducible and licence-free, and keeps the three variants comparable on identical game situations. |
+| Half build-out = the `partial` capture state (6 machines, 3 build-here marks, 3 locked); full build-out = `dense` (12 machines); card open = `phoneP-card` (720 × 1280) at both states | These are the capture states the rubric and trials used, so before/after compares like with like. |
+| T691–T697 form one story Issue (WU67) created by hand after T690, because the picked variant sets its exact scope; T698 and T699 are their own units | Slim MAQA rule (one Issue per story, IDs in the title); creating it before the pick would fix a scope the owner has not chosen yet. |
+| R1.1 keeps the 4 build-out stages of FR-027a as planned for M5; it does not pull idea B (machine evolution) forward | FR-027a already covers stage looks; R1.1 is a fix round on the existing look, not new content. |
+| The hitch fix (T696) is a pure engineering task with no owner question | The owner already set the targets; root cause and method are expert questions. |
+| The new ledger units WU65–WU69 are appended at the end of the ledger, not renumbered into execution order | Open Issues #905–#909 cite WU56–WU62 by number; renumbering would desync them. The T699 gate before WU56 and WU57 is in tasks.md "Dependencies and execution order". |
+| The target values in `mockups/r1-1/reviews.md` (material HSV bands, cable S ≤ 0.45 / V ≤ 0.55, upgrade plate 24 pt with a light rim, contact shadow about 0.4, phase spread ≥ 0.25 cycle, camera ease about 350 ms on state changes only) are the starting values for T691–T695 | They come from the Art Director and UI/UX reviews; the implementers may tune them, but the re-evaluation (T698) measures the outcome, not the numbers. |
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "user" of the decision stories (US1–US3, US7) is the owner, who decides the product's look. The "user" of the production stories (US4–US6, US8) is the player.
@@ -539,3 +563,15 @@ The approved assets replace the current ones one family at a time. Every family 
 | Additional regions and ground families | A new world structure under the World Bible swappable-ground rule |
 | Audio feedback and ambience | Not in the brief |
 | Day/night or global lighting changes | A presentation feature with readability re-validation; only if the approved direction does not include it |
+
+**Owner ideas for R1.2 and later (T665, 2026-12-16; proposals only, no F007 tasks).** Each needs the owner's approval before any implementation and, where it adds mechanics or save data, its own Spec Kit feature. Short proposals are on `mockups/r1-1/index.html`.
+
+| Idea | Proposal in one line | Likely home |
+|---|---|---|
+| A. Visible material flow between machines | Cosmetic goods (ore, bars, parts) moving along the 2–3 main runs at a rate derived from the simulation's output, never driving it | Presentation; overlaps "Real conveyors" above if it becomes logistics |
+| B. Machine evolution with several visible stages | Already planned as FR-027a (4 stages at levels 0/10/25/50) for M5; R1.2 would make each stage more distinct and add a short build-up moment | F007 M5 (FR-027a) for the stages; extra polish later |
+| C. Visible storage fill | Crates and pallets at the depot that fill in 4–5 steps with the store percentage | Presentation over existing storage state |
+| D. Surroundings growing with progress | Backdrop and yard props unlock with prestige/finish tier (FR-027c) and milestones | Presentation over existing persisted state; new art family |
+| E. Industrial-styled UI matching the world | Riveted metal panels, enamel buttons, brass edges for HUD and card, keeping 44 pt, 200 % text and contrast | The icon-first UI feature after F007 (owner Q3) |
+| F. Subtle rewards | One short, non-blinking effect per purchase, upgrade, unlock and milestone (brief light sweep, small puff), off under reduced motion | Presentation; F007 FR-031 effects family or the next feature |
+| G. Industrial architecture in the lower screen area | Foreground wall, pipe rack or loading dock below the site, low contrast so it never competes with machines or the Mine button | Environment family (M5) or R1.2 |
