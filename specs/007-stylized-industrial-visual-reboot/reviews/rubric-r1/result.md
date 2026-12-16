@@ -45,7 +45,7 @@ R1 fails SC-002. Under section 6 step 4 a failure blocks unless the owner record
 
 ## Findings for T665 and the next art pass
 
-1. **Cue sizes below the #903 claim.** Two independent measurements show the plated cues are not 24 pt; the upgrade cue is about 19 pt. #903 recorded them as 24 pt. Verify in engine before T665.
+1. **Cue sizes (engine-verified, `../performance-r1/cue-size-engine.md`).** The five state plates measure exactly 24.0 pt including the outline (22.2 pt fill) on emuP and phoneP-card at 100 % and 200 % text. The reviewers' 23.9 pt is the same value within measurement. The upgrade chevron measures 18.7 pt (17.3 pt fill) by design: `UpgradeSizeRatio` is 0.78 of `indicatorScreenPoints` = 24. This is not a #903 defect. Whether the 24 pt floor of D6 3(b) should cover the upgrade cue is a design question for R1.1. The reviewers' D6 3(b) citation applies to the chevron only.
 2. Trunk colour: use a darker, duller copper with saturation below the cue colours.
 3. Upgrade cue: needs a lighter rim, 3:1 or more against both the pads and the steel.
 4. Phone portrait: the empty lower third (emuP), and the top margin with the card open (phoneP-card).

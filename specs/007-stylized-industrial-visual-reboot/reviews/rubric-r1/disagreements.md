@@ -45,3 +45,12 @@ Unlike T631, every value is in Git history: first-round files in commit 853fd991
 ## Remaining spreads
 
 None above 1. One spread of exactly 1 needs no discussion: R1 D1 (AD 5, UX 4).
+
+## Engine check of the cue sizes (2026-12-16)
+
+The T664 measurement in engine (`../performance-r1/cue-size-engine.md`, measured, editor) confirms both reviewers' screen readings:
+
+- The five state plates are 24.0 pt with the outline. The reviewers measured 23.9 pt, which is the same value within measurement, so the state plates meet the 24 pt floor.
+- The upgrade chevron is 18.7 pt by design (`UpgradeSizeRatio` 0.78).
+
+The "below the #903 claim" note in the section above therefore applies only to the upgrade cue, and it is a design choice, not a defect. No score changes. The D6 and D8 3(b) citations stand for the upgrade cue under the anchor wording.
