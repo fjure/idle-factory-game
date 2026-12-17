@@ -1,7 +1,7 @@
 # F007 D2 Unity spike (SPIKE ONLY)
 
 Question: do the D2 "Industrial Diorama Refinement" machines carry over from the Blender concept into the game's Unity renderer, and what do they cost?
-Status: re-exported from the refined D2 builders (branch `claude/f007-r1-1-mockups-cc17d3`, commit 615eebd7); material pass done (section 3a: spike atlas with exact D2 swatches, baked contact shading, metal highlight row, D2 sun direction); editor renders and editor numbers done; **Pixel 11 Pro measurements pending** (section 4). Everything here is DevTools / spike scope: no game scene, production prefab or `Prototype/C` asset was changed.
+Status: re-exported from the refined D2 builders (branch `claude/f007-r1-1-mockups-cc17d3`, commit 615eebd7); material pass done (section 3a: spike atlas with exact D2 swatches, baked contact shading, metal highlight row, D2 sun direction); editor renders and editor numbers done; **Pixel 11 Pro measured** (section 4, 2026-12-17). Everything here is DevTools / spike scope: no game scene, production prefab or `Prototype/C` asset was changed.
 
 Every Unity image in this folder is labelled **Unity-Rendering (Spike)**: rendered by Unity 6000.6.0f1 (editor, batch mode) with the F007C Universal renderer (`F007C_UniversalURP.asset`), the spike toon materials (section 3a) and the game camera (orthographic, 30° elevation). It is not a Blender render and not a paint-over.
 
@@ -36,7 +36,9 @@ Orientation: D2 sets machines at Blender yaw +45° on axis-aligned plinths. In U
 | `overdraw-portrait-falsecolour.png`, `overdraw-portrait-plate-only-falsecolour.png` | overdraw proxy (T632 method) |
 | `before-material/*.png` | the same views before the material pass (shared R1 atlas, nearest swatch, game key direction, no AO) |
 | `shader-cost/*.glsl.txt` | compiled GLES3 code of the ForwardLit pass, F007CToon and D2SpikeToon, both keyword states (the GLES3 compile returns vertex and fragment in one program, so the `-fragment` files are empty) |
-| `clips/*.mp4` | animation clips from the phone (pending, section 4) |
+| `clips/clip-static.mp4`, `clip-static-rm.mp4`, `clip-cycle.mp4` | Unity-Rendering (Spike) on the Pixel 11 Pro, 8 s, 540 px, `adb screenrecord`: animation running; reduced motion (movers frozen); stage and tier cycling every 2 s by `SetActive`. MP4 only (no converter on the host) |
+| `pixel/pixel-screenshot-static.png`, `pixel/pixel-screenshot-plate-only.png` | phone screenshots (1080 x 2410), the scene and the plate-only control |
+| `pixel/summary.tsv`, `pixel/driver-results.txt`, `pixel/protocol.txt` | the decoded phone runs (SurfaceFlinger timestats, Perfetto GPU busy, meminfo), the driver's result lines and the run protocol |
 
 ## 3. Numbers (editor; proven = measured in Unity, estimated = derived)
 
@@ -47,11 +49,12 @@ Orientation: D2 sets machines at Blender yaw +45° on axis-aligned plinths. In U
 | Renderers / materials | 37 renderers (24 mesh, 13 sprite), 5 materials (3 toon, sprite, blob) | proven |
 | Materials per machine | 1 | proven |
 | Overdraw at fit (portrait, 1080x2400) | mean 1.75, p95 6, p99 12, max 34; plate alone 1.00. Target S2 ≤ 2.7; F006 fit 1.64 | proven (proxy, editor) |
-| Stage / tier switch by `SetActive` | 2,000 switches: mean 2.8 µs, p99 20 µs, max 0.3 ms (editor, upper bound), **0 bytes allocated** | proven (editor); phone pending |
+| Stage / tier switch by `SetActive` | editor: 2,000 switches, mean 2.2 µs, p99 4.4 µs, max 0.3 ms, 0 bytes. **Pixel: 3,606 switches (one per frame), mean 69 µs, p99 173 µs, max 0.93 ms; no frame over 17.9 ms; GC per frame unchanged against the static runs (163.9 B)**, so the switch allocates nothing | proven (editor and phone) |
 | Shader keywords | material keywords unchanged; global keywords 9 before and after the switches; no new keyword | proven |
 | Shader variants | `IdleFactory/DevTools/D2SpikeToon` gles3: 2 variants, the same keyword as CToon (section 3a). As a replacement of CToon the game total stays at 367; next to it, +2 | proven (spike build log) / estimated (game total) |
-| Draw calls / SetPass | phone driver recorder | pending |
-| GPU busy, frame p95/p99, ≥ 33 ms, PSS | phone | pending |
+| SetPass (phone) | 5 per frame with machines, 3 plate-only (R1 game scene: 16) | proven (phone, profiler recorder) |
+| Draw calls / batches (phone) | not available: the recorders return 0 in this build | not measured |
+| GPU busy (phone) | see section 4: **2.42–2.50 ms** mean with machines (R1 2.97, budget 3.5) | proven |
 
 ## 3a. Material pass (owner asked for "Materialdarstellung")
 
@@ -68,14 +71,40 @@ Before: `before-material/`. After: every image in this folder.
 
 Remaining difference to Blender (taste, not mapping): the Unity frame is the game's dusk grade (warm key, cool shade floor), so blues read greyer and the whole machine reads darker than the neutral Blender sun; the toon ramp has 3 bands where Blender's toon shows a softer gradient; no grain (the refined D2 grain would be a detail swatch or vertex colour variation, not done).
 
-## 4. Pixel 11 Pro (pending)
+## 4. Pixel 11 Pro (measured 2026-12-17)
 
-Runner: `scripts/f007-d2spike/d2spike-phone-run.ps1 -Serial <ip:port> -OutDir test-results/d2spike/pixel` with runs static, plate (machines hidden), static, plate, static-rm (reduced motion), switchtest (one stage switch per frame), rebuildtest (the depot Configure pattern every 30th frame), then `-Clips`. Comparison: R1 baseline GPU busy 2.97 ms (budget 3.5 ms), p99 4.7 ms, SetPass 16, PSS about 432 MB, 1 to 2 hitches of about 50 ms per minute.
-Blocked on the phone's wireless debugging port (mDNS shows no service, 5555 refuses connections).
+Setup: Pixel 11 Pro over WiFi adb (`-Serial 192.168.2.181:39215`). APK `F007-d2spike-dev-gles3.apk` (development, IL2CPP ARM64, GLES3, profiler not auto-connected, the material pass of section 3a, sha256 `28463ebf…`).
+Protocol `scripts/f007-d2spike/d2spike-phone-run.ps1`, the R1 protocol: PERF-7 phone settings, 60 s cool-down, 20 s warm-up, 60 s capture; SurfaceFlinger timestats, Perfetto `power/gpu_work_period` (decoded by `scripts/f007-t604/pftrace-gpu.py` through `scripts/f007-t632/summarize-run.py`), meminfo, the driver's own recorders. Thermal status 0 and render rate 60 Hz in every run; the phone was charging (battery 18–30 %).
+The frame shows the dev build's speed overlay (×1 … Max, from the DevTools assembly) in every run, including the plate-only control, so the machine deltas are fair; the absolute numbers include it.
+
+| Run | Frames (SF) | p50 / p95 / p99 (SF, ms) | ≥ 33 / ≥ 50 ms (SF) | Driver max frame (ms) | GPU busy mean / p95 / p99 (ms), % of frame | SetPass | Triangles | PSS / Graphics (MB) |
+|---|---|---|---|---|---|---|---|---|
+| static | 3489 | 16 / 16 / 16 | 1 / 1 | 49.96 | 2.46 / 2.92 / 3.89, 14.8 % | 5 | 13,572 | 380.5 / 114.8 |
+| plate only | 3494 | 16 / 16 / 16 | 1 / 1 | 49.95 | 2.13 / 2.44 / 2.99, 12.8 % | 3 | 80 | 386.6 / 114.8 |
+| static | 3496 | 16 / 16 / 16 | 1 / 0 | 17.50 | 2.42 / 3.02 / 3.92, 14.5 % | 5 | 13,572 | 350.9 / 114.8 |
+| plate only | 3492 | 16 / 16 / 16 | 1 / 1 | 49.93 | 2.13 / 2.56 / 3.45, 12.8 % | 3 | 80 | 356.2 / 114.8 |
+| static, reduced motion | 3494 | 16 / 16 / 16 | 0 / 0 | 18.74 | 2.48 / 2.96 / 3.77, 14.9 % | 5 | 13,572 | 357.6 / 114.8 |
+| switchtest (1 switch per frame) | 3494 | 16 / 16 / 16 | 0 / 0 | 17.86 | 2.50 / 2.94 / 3.87, 15.0 % | 5 | 15,022 | 369.4 / 114.8 |
+| rebuildtest (Configure pattern every 30th frame) | 3491 | 16 / 16 / 16 | 1 / 0 | 17.11 | 2.48 / 2.92 / 3.62, 14.9 % | 5 | 13,572 | 378.1 / 114.8 |
+
+Reading (all proven on the phone unless marked):
+- **GPU:** the D2 scene (8 machines, plinths, depot, plate, cues) costs **2.42–2.50 ms** GPU busy per frame: **0.5 ms under the R1 baseline of 2.97 ms and 1.0 ms under the 3.5 ms budget**; p99 3.6–3.9 ms (R1 4.7, budget 6). The machines themselves add **about 0.3 ms** over the plate-only control (2.13 ms). Not comparable one to one with R1: R1 is the whole game scene (UI, floor, cues, nine bays); the spike is a representative section without game UI (estimated: a full nine-bay D2 site at s3 would add a few tenths of a millisecond more).
+- **Frame pacing:** 60 Hz in every run, p95 and p99 at 16.7 ms (driver p99 16.68–16.78 ms).
+- **Hitches:** three single three-vsync frames (about 50 ms) in seven minutes, **two of them in the plate-only runs** that draw no machine at all. So the D2 machines do not cause them; the rate is in the range of R1's 1 to 2 per minute (section 5).
+- **SetPass:** 5 with machines, 3 plate-only (the R1 game scene: 16).
+- **Memory:** Graphics 114.8 MB with and without machines (delta +0.04 MB); total PSS 351–387 MB varies by ±20 MB between identical runs and shows no machine delta (static minus plate: −6 and −5 MB). The PSS delta of the D2 meshes and spike textures is below the run-to-run noise (budget: ≤ +3 MB).
+- **Stage and tier switch:** 3,606 switches on the device, one per frame (two `SetActive` calls each, plinth switches every third frame): mean 69 µs, p99 173 µs, max 0.93 ms. Pacing is unchanged and GC per frame is unchanged (163.9 B, the same as the static runs), so a switch allocates nothing. (The per-call `GC.GetAllocatedBytesForCurrentThread` reads 0 even for the rebuild, so on IL2CPP only the frame recorder is evidence.)
+- **Animation cost:** reduced motion (all movers frozen) against motion on: GPU 2.48 against 2.42–2.46 ms, frame times identical. **The Carriage/Spinner animation costs nothing measurable** (a transform write per moving part of the shown variants; 42 movers are pre-built, inactive ones are skipped).
+- **Reduced motion:** `motion=0` freezes every mover in its rest pose (`clips/clip-static-rm.mp4`). The scene stays complete; the stage cues remain readable.
+- **Managed allocation:** 163.9 B per frame mean (max 2.5 KB) in every mode, plate-only included, so it is engine and dev-build overhead, not the spike's code (the driver's frame loop allocates nothing by inspection). R1 game scene: 5.2 KB per frame.
+- **Layout checks:** portrait on the phone (1080 x 2410, the D2 frame fits). Landscape and 640 x 360 come from the editor renders (section 2); the spike APK is portrait-locked like the game, and the spike scene has no text, so "200 % text" does not apply (the cues are sprites at their game size).
+- **Phone state after the run:** the phone settings were restored by the runner. The spike APK replaced the game package (`com.DefaultCompany.idlefactorygame`); the R1 dev APK was not on disk to reinstall.
 
 ## 5. Hitches (T696 / D-concept §4)
 
-Code reading confirms the suspicion: in the mesh look a depot fill change runs `DepotLinkView.PresentMeshDepot` → `MeshMachineView.Configure` → `Clear()` (Destroy) + `Instantiate(prefab)` + `GetComponentsInChildren`. `CoreGameFoundationBootstrap.PresentDepotAndDeposit` runs every frame and also allocates about 226 B per frame through `Object.GetName` in `PresentDepot`. The spike's `rebuildtest` mode repeats that pattern on the device next to `switchtest` (SetActive only), to put a number on it.
+Code reading confirms the suspicion: in the mesh look a depot fill change runs `DepotLinkView.PresentMeshDepot` → `MeshMachineView.Configure` → `Clear()` (Destroy) + `Instantiate(prefab)` + `GetComponentsInChildren`. `CoreGameFoundationBootstrap.PresentDepotAndDeposit` runs every frame and also allocates about 226 B per frame through `Object.GetName` in `PresentDepot`. The spike's `rebuildtest` mode repeats that pattern on the device next to `switchtest` (SetActive only).
+**Measured on the Pixel:** one Configure-style rebuild of the D2 depot (Destroy + Instantiate + GetComponentsInChildren, 2,292 triangles) takes **0.44 ms mean, p99 0.99 ms, max 1.4 ms** and allocates about 190 B (GC per frame 170.2 against 163.9 B at one rebuild per 30 frames); a `SetActive` switch takes 0.07 ms and allocates nothing. Neither caused a frame over 17.9 ms. The 50 ms hitches appeared in the plate-only runs too.
+**Conclusion:** the depot Configure rebuild is worth replacing (6 times dearer than a switch, and it allocates), but a single rebuild at D2 mesh size does **not** explain a 33 ms extra frame. The 1–2 hitches per minute are more likely engine or platform events (managed GC of the per-frame allocations, SurfaceFlinger or HWC); the next step is a timeline capture (Perfetto with `sched` and the Unity markers) of a hitch.
 **Recommendation** (outside spike scope, not changed here): pre-build the depot fill states (and the D2 stage and tier children) as children and switch them with `SetActive`; cache the depot name string; call `Configure` only when the machine kind changes.
 
 ## 6. What does not carry over
@@ -94,7 +123,7 @@ Code reading confirms the suspicion: in the mesh look a depot fill change runs `
 
 - Colour fidelity depends on the exact D2 swatches (section 3a) becoming production data; the dusk grade still reads darker than the concept page.
 - The plate is pre-rendered per layout. Any site change or unlock state needs a re-render or layered plates (memory and authoring cost; estimated).
-- Mesh count: s3 machines reach 2,100–2,300 triangles. A full 9-bay s3 site is about 20 k triangles (estimated), above R1's 15 k.
+- Mesh count: s3 machines reach 1,500–2,500 triangles. A full 9-bay s3 site is about 20 k triangles (estimated), above R1's 15 k; the measured 13.6 k section costs 0.3 ms GPU, so the triangle count is not the limiting cost.
 - The hitch fix touches game code (`DepotLinkView`, `MeshMachineView`), not spike code.
 
 ## 8. Provenance

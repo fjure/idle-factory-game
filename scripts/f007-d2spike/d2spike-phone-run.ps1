@@ -19,6 +19,9 @@ param(
     [int] $CaptureSeconds = 60,
     [int] $CooldownSeconds = 60,
     [switch] $Clips,
+    [int] $ClipSeconds = 12,
+    [int] $ClipBitRate = 8000000,
+    [string] $ClipSize = '',
     [string] $Package = 'com.DefaultCompany.idlefactorygame',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
@@ -101,7 +104,8 @@ try {
             Push-Command $Run
             Start-App
             Start-Sleep -Seconds 6
-            Adb shell screenrecord --time-limit 12 --bit-rate 8000000 "/sdcard/d2spike-$Run.mp4" | Out-Null
+            $sizeArgs = if ($ClipSize) { @('--size', $ClipSize) } else { @() }
+            Adb shell screenrecord --time-limit $ClipSeconds --bit-rate $ClipBitRate @sizeArgs "/sdcard/d2spike-$Run.mp4" | Out-Null
             Adb pull "/sdcard/d2spike-$Run.mp4" (Join-Path $OutDir "clip-$Run.mp4") | Out-Null
             Adb shell rm "/sdcard/d2spike-$Run.mp4" | Out-Null
             Save-Shot "clip-$Run-still"
