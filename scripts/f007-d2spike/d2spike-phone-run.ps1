@@ -27,6 +27,7 @@ param(
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
 )
 $ErrorActionPreference = 'Continue'
+$Runs = @($Runs | ForEach-Object { $_ -split ',' } | Where-Object { $_ })   # powershell -File passes "a,b" as one string
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $filesRoot = "/sdcard/Android/data/$Package/files"
 $perfCfg = @'
@@ -53,9 +54,13 @@ function Get-StateLine {
     "epoch=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) battery=$lvl% ac=$ac wake=$wake render_hz=$rr thermal_status=$ts soc=$soc"
 }
 function Push-Command([string] $Run) {
-    $mode = $Run; $motion = 1
-    if ($Run -eq 'static-rm') { $mode = 'static'; $motion = 0 }
+    # a run is "<mode>[+<light variant>[+<local mode>]]", for example static+B+lights (Gate A); static-rm = static with reduced motion
+    $parts = $Run -split '\+'
+    $mode = $parts[0]; $motion = 1
+    if ($mode -eq 'static-rm') { $mode = 'static'; $motion = 0 }
     $text = "mode=$mode`nmotion=$motion`nwarmup=$WarmupSeconds`nsample=$CaptureSeconds`n"
+    if ($parts.Count -gt 1) { $text += "light=$($parts[1])`n" }
+    if ($parts.Count -gt 2) { $text += "local=$($parts[2])`n" }
     $tmp = Join-Path $OutDir 'd2spike-cmd.txt'
     [IO.File]::WriteAllText($tmp, $text)
     Adb push $tmp "$filesRoot/d2spike-cmd.txt" | Out-Null

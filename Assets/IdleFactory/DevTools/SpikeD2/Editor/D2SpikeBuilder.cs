@@ -27,12 +27,14 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
     /// No game scene, production prefab or Prototype/C asset is written: the scene references the existing C toon materials and sprite material.
     /// Needs the temporary <c>Assets/csc.rsp</c> with <c>-define:IDLEFACTORY_DEV</c> (this assembly and the driver are define-constrained).
     /// </summary>
-    public static class D2SpikeBuilder
+    public static partial class D2SpikeBuilder
     {
         public const string Root = "Assets/IdleFactory/DevTools/SpikeD2";
         public const string ScenePath = Root + "/F007D2Spike.unity";
+        private static string scenePath = ScenePath;      // Gate A builds its own scene per framing
         private const string MeshDir = Root + "/Mesh";
         private const string PlatePath = Root + "/Environment/d2-spike-plate.png";
+        private static string platePath = PlatePath;      // Gate A: the study's plate
         private const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
         private const string SpriteMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat";
         private const string OverdrawShaderPath = "Assets/IdleFactory/Tests/DevTools/T632OverdrawCount.shader";
@@ -42,7 +44,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private const string UpgradeCuePath = Root + "/Environment/d2spike-cue-upgrade.png";
         private const float PlatePixelsPerMetre = 120f;          // 1080 px over D2's 9 m orthographic width
         private const float Cos30 = 0.8660254f;
-        private static readonly Vector2 CameraTarget = new Vector2(0.62f, 2.5f);  // D2 world camera target (0.62, 5.0, 0) on the ground: screen y = 0.5 x ground y
+        private static Vector2 CameraTarget = new Vector2(0.62f, 2.5f);  // D2 world camera target (0.62, 5.0, 0) on the ground: screen y = 0.5 x ground y (Gate A: per framing)
+        private static float orthoWidth = 9f;                              // D2 orthographic width (Gate A: per framing)
+        private static Vector2[] groundOverride;                            // Gate A: bay ground positions from the plate json (D2_ROW)
+        private static Vector2 depotGround = new Vector2(3.1f + 1.15f, 3.6f + 0.4f);
         public static string OutDir => Path.GetFullPath("specs/007-stylized-industrial-visual-reboot/mockups/d2/unity-spike");
 
         // machine -> R1 ramp set (the same sets as d2_spike_build.py RAMP_SET); the spike material of a set is a copy of the R1 material with the spike shader,
@@ -236,7 +241,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
         }
 
-        public static void BuildAndroid()
+        public static void BuildAndroid() => BuildAndroidCore(ScenePath, "F007-d2spike-dev-gles3.apk");
+
+        private static void BuildAndroidCore(string sceneToBuild, string apkName)
         {
             var code = 1;
             var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
@@ -250,12 +257,12 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
                 PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
                 EditorUserBuildSettings.connectProfiler = false;
-                global::IdleFactory.Editor.DevSceneScriptCheck.AssertResolvable(new[] { ScenePath });
-                var output = Path.GetFullPath("Builds/apk/F007-d2spike-dev-gles3.apk");
+                global::IdleFactory.Editor.DevSceneScriptCheck.AssertResolvable(new[] { sceneToBuild });
+                var output = Path.GetFullPath("Builds/apk/" + apkName);
                 Directory.CreateDirectory(Path.GetDirectoryName(output));
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { ScenePath },
+                    scenes = new[] { sceneToBuild },
                     locationPathName = output,
                     target = BuildTarget.Android,
                     options = BuildOptions.Development,
@@ -354,7 +361,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
 
         private static Vector3 BayPosition(float gx, float gy) => new Vector3(gx, 0.5f * gy, Cos30 * gy);
 
-        private static Vector2 Ground(int slot) => new Vector2((slot % 3 - 1) * 2f, (3 - slot / 3) * 3.6f);
+        private static Vector2 Ground(int slot) => groundOverride != null ? groundOverride[slot] : new Vector2((slot % 3 - 1) * 2f, (3 - slot / 3) * 3.6f);
 
         public static void BuildScene()
         {
@@ -375,7 +382,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var camGo = new GameObject("D2 Spike Camera");
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 10f;
+            cam.orthographicSize = orthoWidth * 2400f / 1080f / 2f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.10f, 0.09f, 0.12f, 1f);
             cam.allowMSAA = false;
@@ -398,7 +405,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
 
             var plate = new GameObject("Environment plate (pre-rendered D2 site)");
             var pr = plate.AddComponent<SpriteRenderer>();
-            pr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlatePath);
+            pr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(platePath);
             pr.sharedMaterial = spriteMat;
             pr.sortingOrder = -100;
             plate.transform.position = new Vector3(CameraTarget.x, CameraTarget.y, 40f);
@@ -428,7 +435,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
 
             // the depot: D2 site position (X1 + 1.15, ROW + 0.4), axis-aligned as in D2 (D2 yaw 0 = Unity yaw 180)
-            var depotPos = BayPosition(3.1f + 1.15f, 3.6f + 0.4f);
+            var depotPos = BayPosition(depotGround.x, depotGround.y);
             var depotRot = axisRot;
             var depot = Place("depot", "Depot (fill toggles)", depotPos, depotRot, machinesRoot.transform, movers);
             depot.variants = DepotFills.Select(n => Find(depot.root, n).gameObject).ToArray();
@@ -467,15 +474,19 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var rebuildHost = new GameObject("Rebuild test host (Configure pattern)");
             rebuildHost.transform.SetPositionAndRotation(depotPos + new Vector3(100f, 0f, 0f), depotRot);   // active, but off-screen: the instance registers its renderers as in the game, without overdrawing the real depot
             var driver = driverGo.AddComponent<D2SpikeDriver>();
-            driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues, overlays }, 9f, 11f,
+            driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues, overlays }, orthoWidth, 11f,
                 AssetDatabase.LoadAssetAtPath<GameObject>(MeshDir + "/f007-d2spike-depot.fbx"), rebuildHost.transform);
-            EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            if (gateA != null)
             {
-                throw new InvalidOperationException("could not save " + ScenePath);
+                GateASceneExtras(gateA, driver, key, pr, machinesRoot, overlays, spriteMat);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, scenePath))
+            {
+                throw new InvalidOperationException("could not save " + scenePath);
             }
 
-            Debug.Log("[D2Spike] scene saved " + ScenePath + " bays=" + bays.Count + " movers=" + movers.Count);
+            Debug.Log("[D2Spike] scene saved " + scenePath + " bays=" + bays.Count + " movers=" + movers.Count);
         }
 
         private static void Activate(D2SpikeDriver.Bay bay)

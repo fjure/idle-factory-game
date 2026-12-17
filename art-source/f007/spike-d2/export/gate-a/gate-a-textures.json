@@ -1,0 +1,30 @@
+{
+  "brief": "F007 D2 Gate A V01 lighting studies (reviews/owner-checkpoints.md, T690 decision); SPIKE ONLY, not production-ready",
+  "generator": "art-source/f007/spike-d2/gate_a_textures.py (Blender 5.2.1 LTS, d2_loader.py)",
+  "inputs": {
+    "art-source/f007/prototype/C/r1/export/r1-ramps.json": "791bfe36f910fc1fbd9e97e7fd37cad109ae9e03f7ba54f76e2c5cbf46d6f83d",
+    "art-source/f007/spike-d2/gate_a_variants.json": "38bc9e8341c126e1c3d4764a91054ee1affdf5464e419aba1a8c37cf005eec6e",
+    "specs/007-stylized-industrial-visual-reboot/mockups/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+  },
+  "license": "project-original (generated from the project's own D2 palette and R1 ramps; no third-party data)",
+  "transformation": "albedo = saturate(PAL, saturation) x 0.74 x tint / (key colour x intensity x mean mid-light ramp multiplier), clamped to 1; ramp metal/stone rows: shade = lit mean x shadeRatio x shadeTint, sheen = light x metalSheen, rim x rimScale; R1 cells and rows copied",
+  "variants": {
+    "A": {
+      "clampedCells": [],
+      "clampedChannels": 0,
+      "worstClamp": 1.0
+    },
+    "B": {
+      "clampedCells": [
+        59
+      ],
+      "clampedChannels": 1,
+      "worstClamp": 1.037
+    },
+    "C": {
+      "clampedCells": [],
+      "clampedChannels": 0,
+      "worstClamp": 1.0
+    }
+  }
+}

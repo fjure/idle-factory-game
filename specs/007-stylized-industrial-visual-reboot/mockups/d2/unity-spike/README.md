@@ -3,6 +3,8 @@
 Question: do the D2 "Industrial Diorama Refinement" machines carry over from the Blender concept into the game's Unity renderer, and what do they cost?
 Status: re-exported from the refined D2 builders (branch `claude/f007-r1-1-mockups-cc17d3`, commit 615eebd7); material pass done (section 3a: spike atlas with exact D2 swatches, baked contact shading, metal highlight row, D2 sun direction); editor renders and editor numbers done; **Pixel 11 Pro measured** (section 4, 2026-12-17); **review fixes done** (section 3b: emissive hue, visible motion, grid states as runtime overlays, depot fill at phone size). Everything here is DevTools / spike scope: no game scene, production prefab or `Prototype/C` asset was changed.
 
+**Gate A (2026-12-17):** lighting studies A / B / C / D, local light and camera framings, with Pixel numbers: [gate-a/README.md](gate-a/README.md).
+
 Every Unity image in this folder is labelled **Unity-Rendering (Spike)**: rendered by Unity 6000.6.0f1 (editor, batch mode) with the F007C Universal renderer (`F007C_UniversalURP.asset`), the spike toon materials (section 3a) and the game camera (orthographic, 30° elevation). It is not a Blender render and not a paint-over.
 
 ## 1. What was built

@@ -1,0 +1,4 @@
+# Gate A plates and Blender references: the plates are committed once, as their Unity copies in
+# Assets/IdleFactory/DevTools/SpikeD2/GateA/Plates/; both are reproducible with d2_spike_plate.py (D2_LIGHT, D2_CAM, D2_ROW, D2_RES)
+# and the references are shown in mockups/d2/unity-spike/gate-a/sheet-blender-vs-unity.png.
+plates/*/*.png

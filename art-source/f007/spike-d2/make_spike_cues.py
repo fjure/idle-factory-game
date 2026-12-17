@@ -4,8 +4,11 @@
 
   * `d2spike-cue-locked.png`: the F007 upgrade badge (26 x 26) with its chevron removed and the F003 UI padlock icon in its place: the padlock cue of a locked bay.
   * `d2spike-cue-upgrade.png`: the F007 upgrade badge with a 1 px light outline, for more contrast on the dark hall floor (review 2026-12-17).
-Both go to `Assets/IdleFactory/DevTools/SpikeD2/Environment/`; the Unity builder copies the upgrade badge's import settings to them.
+  * `d2spike-pool.png` (Gate A, V05): the warm floor pool under a running machine, the cheap alternative to a real lamp: a 256 x 128 radial falloff
+    ((1 - r^2)^1.5) in the B variant's pool colour and alpha (`gate_a_variants.json`), drawn as an alpha-blended sprite on the ground.
+All go to `Assets/IdleFactory/DevTools/SpikeD2/Environment/`; the Unity builder copies the upgrade badge's import settings to the two cues.
 """
+import json
 from pathlib import Path
 
 from PIL import Image
@@ -54,6 +57,18 @@ def main():
     up.alpha_composite(badge, (1, 1))
     up.save(OUT / "d2spike-cue-upgrade.png")
     print("cues written", fill)
+    local = json.load(open(Path(__file__).with_name("gate_a_variants.json"), encoding="utf-8"))["variants"]["B"]["localLight"]
+    h = local["pool"].lstrip("#")
+    rgb = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    pool = Image.new("RGBA", (256, 128))
+    pp = pool.load()
+    for y in range(128):
+        for x in range(256):
+            r = ((x + 0.5 - 128) / 128) ** 2 + ((y + 0.5 - 64) / 64) ** 2
+            a = max(0.0, 1.0 - r) ** 1.5 * local["poolAlpha"]      # r is the squared radius: (1 - r^2)^1.5, flat enough to show around the plinth
+            pp[x, y] = rgb + (int(round(255 * a)),)
+    pool.save(OUT / "d2spike-pool.png")
+    print("pool written", rgb, local["poolAlpha"])
 
 
 if __name__ == "__main__":

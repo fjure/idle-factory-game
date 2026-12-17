@@ -9,6 +9,8 @@ elevation, 9 m wide, centred on (0.62, 5.0, 0), 1080 x 2400):
   * `d2-spike-blender-reference.png`: the same frame WITH the D2 machines, for the side-by-side with the Unity render;
   * `d2-spike-plate.json`: the camera, the pixels per metre and the bay centres, which the Unity spike scene uses.
 This plate proves the route only; the final D2 plates come from the refined `d2_blender.py`.
+Gate A: D2_LIGHT (A | B | C | D) and D2_ROW are read by d2_blender.py itself; D2_CAM ("target_x,target_y,ortho") sets this plate's camera, D2_RES
+("1080x2400" or "2400x1080") its resolution, and D2_SPIKE_REF=0 skips the Blender reference render.
 """
 import json
 import math
@@ -28,7 +30,10 @@ os.makedirs(OUT, exist_ok=True)
 SPIKE_LAYOUT = {0: ("smelter", 3), 1: ("press", 3), 2: ("miner", 3), 3: ("assembler", 3),
                 4: ("smelter", 0), 5: ("press", 0), 6: ("miner", 0), 7: ("assembler", 0)}
 CFG = dict(unlocked=9, occ={s: (st, True) for s, (_m, st) in SPIKE_LAYOUT.items()}, fill="full", tier=1, phase=2)
-TARGET, ORTHO, RES = (0.62, 5.0, 0.0), 9.0, (1080, 2400)
+_cam = [float(v) for v in os.environ.get("D2_CAM", "0.62,5.0,9.0").split(",")]
+TARGET, ORTHO = (_cam[0], _cam[1], 0.0), _cam[2]
+RES = tuple(int(v) for v in os.environ.get("D2_RES", "1080x2400").split("x"))
+WITH_REF = os.environ.get("D2_SPIKE_REF", "1") != "0"
 
 
 MARKING_MATS = {"concrete_pit", "white_line", "steel_dk", "tarp", "tarp_hi", "wood"}
@@ -81,7 +86,8 @@ ns = d2_loader.load(OUT)
 ns["DENSE"] = {s: m for s, (m, _st) in SPIKE_LAYOUT.items()}
 for s in range(12):
     ns["DENSE"].setdefault(s, "miner")
-sc, cam = render(ns, "d2-spike-blender-reference", True)
+if WITH_REF:
+    sc, cam = render(ns, "d2-spike-blender-reference", True)
 ns = d2_loader.load(OUT)
 ns["DENSE"] = {s: m for s, (m, _st) in SPIKE_LAYOUT.items()}
 for s in range(12):
@@ -94,6 +100,7 @@ for slot in range(12):
     bays.append({"slot": slot, "ground": [x, y], "machine": m[0] if m else None, "stage": m[1] if m else None,
                  "state": "occupied" if m else ("build" if slot < CFG["unlocked"] else "locked"), "px": list(ns["project"](sc, cam, (x, y, 0)))})
 doc = {"camera": {"target": list(TARGET), "orthoWidth": ORTHO, "elevationDegrees": 30, "resolution": list(RES), "pixelsPerMetre": RES[0] / ORTHO},
+       "light": ns["LIGHT"], "lightSettings": list(ns["LIGHTS"][:4]), "row": ns["ROW"],
        "machineScale": ns["MSCALE"], "machineYawDegrees": 45, "tier": CFG["tier"], "phase": CFG["phase"], "depotFill": CFG["fill"],
        "depot": {"ground": [3.1 + 1.15, ns["ROW"] + 0.4], "yawDegrees": 0, "px": list(ns["project"](sc, cam, (3.1 + 1.15, ns["ROW"] + 0.4, 0)))},
        "bays": bays, "bayMarkingsRemoved": MARKINGS, "d2SourceSha256": d2_loader.source_sha256()}
