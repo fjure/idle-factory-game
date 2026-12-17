@@ -235,3 +235,46 @@ The owner's answer on `mockups/d2/index.html`, summarised from the owner's Germa
   Plus independent Art Direction, Technical Art, Mobile UX and Game Design reviews of the actual rendered results. No duplicate work packages and no unnecessary new features.
 
 Consequence: T690 stays open until the owner approves after the Unity prototype. The prototype is a DevTools spike (no production scene, prefab or `Prototype/C` change). Hitch work follows T696's scope and record.
+
+## T690 decision: D2 approved with conditions; Gate A studies next (2026-12-17)
+
+The owner answered the D2 decision page (`mockups/d2/entscheidung.html`) with a written brief. It was pasted into the #904 session and forwarded verbatim. Key quotes:
+
+- "The owner approves the D2 Industrial Diorama Refinement direction as the binding visual foundation for F007, subject to the additional conditions described below."
+- "Do not restart the visual redesign or introduce an unrelated D3 direction."
+- "Machine geometry is approved. Its current presentation is not yet considered final."
+
+The conditions, as summarised from the owner's brief:
+
+- **V01 Lighting, colour and material presentation.** Three comparable Unity lighting studies: A Industrial Daylight, B Warm Industrial (the preferred direction to explore), C Refined Dusk. Use identical framing, layout and stages for all three; no geometry change to compensate for lighting; no photorealism, excess bloom or shader complexity.
+- **V02 Camera composition.** The active factory becomes dominant; about 65 % coverage as an exploratory target. Covers row spacing for S3, HUD-safe framing, portrait and landscape, and side-by-side comparisons of the current and proposed compositions.
+- **V03 Living factory.** Production activity readable at the default zoom and tied to the real game state; running, stopped, blocked and idle distinguishable; no fake logistics; reduced motion kept.
+- **V04 Utility infrastructure.** The channels must not read as conveyors: covered trenches, grating, ducts, no rollers or directional movement. FR-024 and the global inventory semantics apply.
+- **V05 Local lighting.** Warm local light at running machines within the 4-light maximum (or cheaper alternatives); cost measured on the device.
+- **V06 Environment refinement.** Selected details (platforms, ventilation, pipes and trays, railings and stairs, floor markings, storage, structure, foreground layering); no clutter; baked where possible; deterministic exports.
+- **V07 Prestige identity.** Family-specific geometric progression, especially from T2 to T3, readable at phone zoom and kept distinct from stages.
+- **V08 UI consistency.** Cues, icon style, colour semantics, anchoring, touch targets, contrast, HUD and world composition, within F007 scope; other proposals are documented separately.
+- **Production architecture** must address the review findings:
+  - AO folded into the production toon shader; queues and SRP Batcher compatibility;
+  - atlas bleeding and compression;
+  - camera, plate and light consistency;
+  - runtime grid overlays and bay-based selection;
+  - moving-part AO;
+  - landscape plates;
+  - allocation-free depot switching;
+  - reproducible generation.
+  
+  Spike shortcuts may not be promoted without evaluation, and the simulation, save and progression semantics stay as they are.
+- **Performance:** three separate approvals (visual direction, production implementation, final technical acceptance). Re-measure on the Pixel across the listed scenarios (early, mid, full, worst-case S3, highest prestige, full depot, animations, reduced motion, local lights, full HUD, cues, switching, portrait and landscape) for GPU, CPU, percentiles, pacing, memory, GC, draw and SetPass calls, overdraw and thermals. Investigate the long frames with profiling evidence.
+- **Evidence** must be actual Unity and device captures, labelled; a concept is never presented as proof.
+- **Gates:**
+  - A: Unity lighting and camera studies on the existing decision page, then owner approval before locking.
+  - B: production integration in the existing dependency order, updating specs, tasks, acceptance criteria and the Art Bible.
+  - C: independent AD, Technical Art, Mobile UX, Game Design and Performance/Rendering reviews.
+  - D: the final decision package. F007 is not complete while mandatory criteria are unverified.
+
+**Consequences:**
+- T690 is decided: D2 is the binding visual foundation.
+- Gate A runs next (lighting studies A/B/C, camera studies, the V04 channel redesign shown in them), on the D2 decision page.
+- The lighting and framing decisions are not locked before the owner approves them.
+- Gate B folds V01–V08 and the review conditions into the existing tasks (T691–T699, T667, T670–T679), with no redundant new tasks.
