@@ -1014,25 +1014,20 @@ def site(sc, cfg):
             env.box(X1 - X0 - 0.2, 0.30, 0.02, 0.0, y, -0.01, "concrete_dk", bevel=0)
             continue
         env.box(X1 - X0 + 0.2, 0.70, 0.005, 0, y, 0.02, "epoxy_dk", bevel=0)
-        env.box(X1 - X0 - 0.2, 0.30, 0.02, 0.0, y, 0.02, "steel_xdk", bevel=0)
-        env.cyl(0.05, X1 - X0 - 0.4, X0 + 0.2, y - 0.06, 0.02, "copper_dk", seg=8, axis="X")
-        env.cyl(0.04, X1 - X0 - 0.4, X0 + 0.2, y + 0.07, 0.02, "steel", seg=8, axis="X")
-        for i in range(int((X1 - X0 - 0.2) / 0.09)):
-            env.box(0.025, 0.30, 0.03, X0 + 0.15 + i * 0.09, y, 0.03, "steel_dk", bevel=0)
+        utility_trench(env, X0 + 0.1, X1 - 0.1, y)
         for e in (-0.33, 0.33):
             env.box(X1 - X0 + 0.1, 0.035, 0.008, 0, y + e, 0.02, "line", bevel=0)
     # spine channel into the depot intake, only along finished rows
     ys0 = YF + 0.3
     ys1 = min(YB - 0.3, (3 - (rows_open - 1)) * ROW - ROW / 2 + ROW) if rows_open < 4 else YB - 0.3
     ys1 = YB - 0.3 if rows_open >= 4 else max(ys1, 2 * ROW)
-    env.box(0.32, ys1 - ys0, 0.03, X1 + 0.05, (ys0 + ys1) / 2, 0.02, "steel_xdk", bevel=0)
-    for i in range(int((ys1 - ys0) / 0.1)):
-        env.box(0.32, 0.03, 0.04, X1 + 0.05, ys0 + i * 0.1, 0.02, "steel_dk", bevel=0)
+    utility_trench(env, ys0, ys1, X1 + 0.05, along="Y")
     occ = cfg["occ"]
     for slot in range(12):
         x, y = slot_xy(slot)
         if slot in occ:
-            env.box(0.16, 0.95, 0.04, x + 0.45, y - 1.20, 0.02, "steel_xdk", bevel=0)
+            env.box(0.18, 0.95, 0.035, x + 0.45, y - 1.20, 0.02, "steel", bevel=0.01)      # covered feed duct
+            env.box(0.20, 0.10, 0.05, x + 0.45, y - 0.78, 0.02, "steel_dk", bevel=0.01)
             continue
         if slot < unlocked:                                            # build here: open pit, dashed outline
             env.box(1.66, 1.66, 0.02, x, y, -0.005, "concrete_pit", bevel=0)
@@ -1066,8 +1061,10 @@ def site(sc, cfg):
             grid_plane(pd, 2.0, 1.5, x, y - 0.6, 0.03, "pool")
     # back maintenance walkway; railing
     env.box(X1 - X0 + 2.0, 0.8, 0.10, 0.6, YB + 0.10, 0.0, "steel_dk", bevel=0.01)
-    for i in range(int((X1 - X0 + 2.0) / 0.08)):
-        env.box(0.025, 0.76, 0.02, X0 - 0.4 + i * 0.08, YB + 0.10, 0.10, "steel", bevel=0)
+    for j in range(7):                                                   # lengthwise walkway grating (no cross slats)
+        env.box(X1 - X0 + 1.96, 0.05, 0.02, 0.6, YB - 0.22 + j * 0.105, 0.10, "steel", bevel=0)
+    for i in range(int((X1 - X0 + 2.0) / 1.2) + 1):                       # panel joints every 1.2 m
+        env.box(0.04, 0.78, 0.025, X0 - 0.4 + i * 1.2, YB + 0.10, 0.10, "steel_dk", bevel=0)
     env.railing([(X0 - 0.4, YB + 0.5, 0.10), (X1 + 1.6, YB + 0.5, 0.10)], h=0.36, mat=rail_m)
     env.railing([(X0 - 1.0, YF - 0.62, 0.0), (X1 + 3.0, YF - 0.62, 0.0)], h=0.34, mat=rail_m)
     # pipe bridge grows: 3 frames + 1 line early; 6 frames + 4 lines and the drop to the depot later; cable tray at full
@@ -1172,6 +1169,30 @@ def site(sc, cfg):
     for x, y in lamps[:4]:
         point_lamp(sc, (x + 0.5, y - 1.0, 1.3), energy=70)
     sky_backdrop(fy)
+
+
+def utility_trench(env, a, b, c, along="X"):
+    """Utility trench (V04): a closed service duct, not a conveyor. Concrete kerbs, long checker-plate covers in
+    1.2 m segments with recessed lifting handles, a lengthwise grating strip, and an inspection hatch with a
+    cable junction box every 2.4 m. No transverse slats, no rollers, nothing that suggests moving goods."""
+    L = b - a
+    n = max(1, round(L / 1.2))
+    seg = L / n
+
+    def bx(u0, lu, wv, h, z, mat, dv=0.0, bevel=0.0):
+        if along == "X":
+            env.box(lu, wv, h, a + u0 + lu / 2, c + dv, z, mat, bevel=bevel)
+        else:
+            env.box(wv, lu, h, c + dv, a + u0 + lu / 2, z, mat, bevel=bevel)
+    bx(0, L, 0.42, 0.03, 0.0, "concrete_hi", bevel=0.01)                              # kerbs
+    for i in range(n):
+        u = i * seg
+        bx(u + 0.02, seg - 0.04, 0.24, 0.025, 0.03, "steel", dv=-0.04, bevel=0.006)     # checker-plate cover
+        bx(u + seg / 2 - 0.05, 0.10, 0.03, 0.006, 0.055, "steel_xdk", dv=-0.04)         # lifting handle recess
+        bx(u + 0.02, seg - 0.04, 0.07, 0.02, 0.03, "steel_xdk", dv=0.13)                # lengthwise grating strip
+        if i % 2 == 1:                                                                 # inspection hatch + junction box
+            bx(u + seg / 2 - 0.14, 0.28, 0.26, 0.03, 0.035, "steel_dk", dv=-0.04, bevel=0.006)
+            bx(u + seg / 2 - 0.06, 0.12, 0.10, 0.10, 0.03, "teal_dk", dv=0.25, bevel=0.01)
 
 
 def lower_works(env, phase, tier, YF):
