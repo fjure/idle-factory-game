@@ -1,0 +1,245 @@
+{
+  "aoMean": {
+    "Fill_Empty": 0.737,
+    "Fill_Full": 0.674,
+    "Fill_High": 0.688,
+    "Fill_Low": 0.705
+  },
+  "blobPx": [
+    110,
+    94
+  ],
+  "boundsMax": [
+    0.9057930111885071,
+    1.7999999523162842,
+    1.7699999809265137
+  ],
+  "boundsMin": [
+    -0.8600000143051147,
+    -1.8356086015701294,
+    0.0
+  ],
+  "d2SourceSha256": "bf8a14662f56a670d8ee034563a234adf892a99317712609ba504d71723f5f3e",
+  "machine": "depot",
+  "rampSet": "base",
+  "spikeMaterial": {
+    "aoDistance": 0.3,
+    "aoFloor": 0.35,
+    "aoRays": 24,
+    "atlas": "8x16 cells, R1 swatches 0-25, exact D2 pairs 26-119",
+    "metalSheen": 1.5,
+    "rampRows": [
+      "steel",
+      "copper",
+      "concrete",
+      "castiron",
+      "glass",
+      "metal",
+      "stone"
+    ]
+  },
+  "swatchMap": {
+    "beacon": {
+      "d2Hex": "#ffb020",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
+    "concrete_hi": {
+      "d2Hex": "#b8a898",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 30,
+      "material": "d2-exact:concrete_hi",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        146,
+        134,
+        126
+      ],
+      "worn": false
+    },
+    "copper": {
+      "d2Hex": "#c27a4a",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 54,
+      "material": "d2-exact:copper",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        175,
+        108,
+        63
+      ],
+      "worn": false
+    },
+    "copper_dk": {
+      "d2Hex": "#8a5234",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 56,
+      "material": "d2-exact:copper_dk",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        125,
+        72,
+        44
+      ],
+      "worn": false
+    },
+    "hazard": {
+      "d2Hex": "#bfa25a",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 66,
+      "material": "d2-exact:hazard",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        152,
+        130,
+        74
+      ],
+      "worn": false
+    },
+    "screen": {
+      "d2Hex": "#5fd0c8",
+      "deltaE": null,
+      "emissive": true,
+      "index": 24,
+      "material": "lens",
+      "rampRow": "glass",
+      "worn": false
+    },
+    "steel_blue": {
+      "d2Hex": "#6f8aa6",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 110,
+      "material": "d2-exact:steel_blue",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        100,
+        122,
+        141
+      ],
+      "worn": false
+    },
+    "steel_dk": {
+      "d2Hex": "#3e4656",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 40,
+      "material": "d2-exact:steel_dk",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        56,
+        62,
+        73
+      ],
+      "worn": false
+    },
+    "steel_hi": {
+      "d2Hex": "#c3cad6",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 38,
+      "material": "d2-exact:steel_hi",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        176,
+        179,
+        181
+      ],
+      "worn": false
+    },
+    "steel_xdk": {
+      "d2Hex": "#2a303c",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 42,
+      "material": "d2-exact:steel_xdk",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        38,
+        42,
+        51
+      ],
+      "worn": false
+    },
+    "teal": {
+      "d2Hex": "#2f8a88",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 46,
+      "material": "d2-exact:teal",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        42,
+        122,
+        115
+      ],
+      "worn": false
+    },
+    "white_line": {
+      "d2Hex": "#d6d0c4",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 80,
+      "material": "d2-exact:white_line",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        170,
+        166,
+        162
+      ],
+      "worn": false
+    },
+    "wood": {
+      "d2Hex": "#9a7454",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 72,
+      "material": "d2-exact:wood",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        122,
+        93,
+        69
+      ],
+      "worn": false
+    }
+  },
+  "variants": {
+    "Fill_Empty": {
+      "movingParts": 0,
+      "total": 1336,
+      "triangles": {
+        "Fill_Empty": 1336
+      }
+    },
+    "Fill_Full": {
+      "movingParts": 0,
+      "total": 2292,
+      "triangles": {
+        "Fill_Full": 2292
+      }
+    },
+    "Fill_High": {
+      "movingParts": 0,
+      "total": 2044,
+      "triangles": {
+        "Fill_High": 2044
+      }
+    },
+    "Fill_Low": {
+      "movingParts": 0,
+      "total": 1684,
+      "triangles": {
+        "Fill_Low": 1684
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+<#
+.SYNOPSIS
+F007 D2 Unity feasibility spike (SPIKE ONLY): Pixel runs of the spike APK (scene F007D2Spike, Assets/IdleFactory/DevTools/SpikeD2).
+
+.DESCRIPTION
+Same device protocol as scripts/f007-t632/w007d-run.ps1 (PERF-7: battery saver off, brightness 128 manual, 60 Hz fixed, stay on; settings restored in a
+finally block; adb only, no host input). Per run: app force-stopped, cool-down with the screen on, the run options pushed to
+files/d2spike-cmd.txt, cold start, the driver's warm-up (marker "D2SPIKE warmup-done"), then a -CaptureSeconds window with SurfaceFlinger TimeStats and a
+Perfetto power/gpu_work_period trace (GPU busy time, decoded by scripts/f007-t604/pftrace-gpu.py), the driver's own result line (frame times, SetPass,
+draw calls, triangles, GC, switch cost), meminfo (PSS), a screenshot and a state line (thermal, clocks). -Clips records screenrecord clips instead.
+Run under the unity,emulator,gpu leases (owner d2-unity-spike); the lease is not touched here.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)] [string] $Serial,
+    [Parameter(Mandatory)] [string] $OutDir,
+    [string[]] $Runs = @('static', 'plate', 'static', 'plate', 'static-rm', 'switchtest', 'rebuildtest'),
+    [int] $WarmupSeconds = 20,
+    [int] $CaptureSeconds = 60,
+    [int] $CooldownSeconds = 60,
+    [switch] $Clips,
+    [int] $ClipSeconds = 12,
+    [int] $ClipBitRate = 8000000,
+    [string] $ClipSize = '',
+    [string] $Package = 'com.DefaultCompany.idlefactorygame',
+    [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
+    [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe')
+)
+$ErrorActionPreference = 'Continue'
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$filesRoot = "/sdcard/Android/data/$Package/files"
+$perfCfg = @'
+buffers { size_kb: 65536 fill_policy: DISCARD }
+data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "power/gpu_frequency" ftrace_events: "power/gpu_work_period" ftrace_events: "gpu_mem/gpu_mem_total" } } }
+duration_ms: __MS__
+'@
+
+function Adb { & $AdbPath -s $Serial @args }
+function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
+function Log([string] $Line) { Add-Content -Encoding utf8 (Join-Path $OutDir 'protocol.txt') $Line; Write-Host $Line }
+function Get-StateLine {
+    $b = AdbText shell dumpsys battery
+    $d = AdbText shell dumpsys display
+    $t = AdbText shell dumpsys thermalservice
+    $lvl = if ($b -match 'level: (\d+)') { $Matches[1] } else { '?' }
+    $ac = if ($b -match 'AC powered: (\w+)') { $Matches[1] } else { '?' }
+    $rr = if ($d -match 'mActiveRenderFrameRate=([\d.]+)') { $Matches[1] } else { '?' }
+    $ts = if ($t -match 'Thermal Status: (\d+)') { $Matches[1] } else { '?' }
+    $wake = if ((AdbText shell dumpsys power) -match 'mWakefulness=(\w+)') { $Matches[1] } else { '?' }
+    $i0 = $t.IndexOf('Current temperatures from HAL'); if ($i0 -ge 0) { $t = $t.Substring($i0) }
+    $m = [regex]::Match($t, 'mValue=([-\d.]+), mType=-?\d+, mName=soc_therm,')
+    $soc = if ($m.Success) { [math]::Round([double]$m.Groups[1].Value, 1) } else { '?' }
+    "epoch=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) battery=$lvl% ac=$ac wake=$wake render_hz=$rr thermal_status=$ts soc=$soc"
+}
+function Push-Command([string] $Run) {
+    $mode = $Run; $motion = 1
+    if ($Run -eq 'static-rm') { $mode = 'static'; $motion = 0 }
+    $text = "mode=$mode`nmotion=$motion`nwarmup=$WarmupSeconds`nsample=$CaptureSeconds`n"
+    $tmp = Join-Path $OutDir 'd2spike-cmd.txt'
+    [IO.File]::WriteAllText($tmp, $text)
+    Adb push $tmp "$filesRoot/d2spike-cmd.txt" | Out-Null
+}
+function Start-App { Adb logcat -c | Out-Null; Adb shell am start -W -n "$Package/$Activity" | Out-Null }
+function Wait-Marker([string] $Pattern, [int] $Seconds) {
+    for ($i = 0; $i -lt $Seconds * 2; $i++) {
+        $l = AdbText logcat -d -s Unity:I
+        if ($l -match $Pattern) { return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    return $false
+}
+function Start-Perfetto([string] $Name, [int] $Seconds) {
+    $cfgPath = Join-Path $OutDir "$Name-perfetto.cfg"
+    $perfCfg.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
+    $devPath = "/data/misc/perfetto-traces/$Name.pftrace"
+    $p = Start-Process -FilePath $AdbPath -ArgumentList @('-s', $Serial, 'shell', "perfetto -c - --txt -o $devPath") -RedirectStandardInput $cfgPath -RedirectStandardOutput (Join-Path $OutDir "$Name-perfetto.out") -RedirectStandardError (Join-Path $OutDir "$Name-perfetto.err") -PassThru -WindowStyle Hidden
+    [pscustomobject]@{ Proc = $p; Dev = $devPath; Name = $Name }
+}
+function Stop-Perfetto($h) {
+    $null = $h.Proc.WaitForExit(90000)
+    Adb pull $h.Dev (Join-Path $OutDir "$($h.Name).pftrace") | Out-Null
+    Adb shell rm $h.Dev | Out-Null
+}
+function Save-Shot([string] $Name) { Adb shell screencap -p /sdcard/d2spike-shot.png | Out-Null; Adb pull /sdcard/d2spike-shot.png (Join-Path $OutDir "$Name.png") | Out-Null; Adb shell rm /sdcard/d2spike-shot.png | Out-Null }
+
+$phoneSettings = @(@('global', 'low_power', '0'), @('system', 'screen_brightness_mode', '0'), @('system', 'screen_brightness', '128'),
+    @('system', 'peak_refresh_rate', '60.0'), @('system', 'min_refresh_rate', '60.0'), @('system', 'screen_off_timeout', '1800000'))
+$original = @{}
+try {
+    foreach ($e in $phoneSettings) { $original["$($e[0]).$($e[1])"] = (AdbText shell settings get $e[0] $e[1]).Trim() }
+    ($original.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) | Set-Content -Encoding utf8 (Join-Path $OutDir 'phone-settings-original.txt')
+    foreach ($e in $phoneSettings) { Adb shell settings put $e[0] $e[1] $e[2] | Out-Null }
+    Adb shell svc power stayon true | Out-Null
+    Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
+    $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
+    $uid = if ($uidMatch.Success) { $uidMatch.Groups[1].Value } else { '' }
+    $apkHash = ((AdbText shell "sha256sum `$(pm path $Package | sed 's/package://')") -split '\s+')[0]
+    Log "setup serial=$Serial package=$Package uid=$uid apk_sha256=$apkHash runs=$($Runs -join ',') warmup=$WarmupSeconds capture=$CaptureSeconds cooldown=$CooldownSeconds clips=$Clips"
+    Adb shell dumpsys SurfaceFlinger --timestats -enable | Out-Null
+
+    if ($Clips) {
+        foreach ($Run in $Runs) {
+            Adb shell am force-stop $Package | Out-Null
+            Push-Command $Run
+            Start-App
+            Start-Sleep -Seconds 6
+            $sizeArgs = if ($ClipSize) { @('--size', $ClipSize) } else { @() }
+            Adb shell screenrecord --time-limit $ClipSeconds --bit-rate $ClipBitRate @sizeArgs "/sdcard/d2spike-$Run.mp4" | Out-Null
+            Adb pull "/sdcard/d2spike-$Run.mp4" (Join-Path $OutDir "clip-$Run.mp4") | Out-Null
+            Adb shell rm "/sdcard/d2spike-$Run.mp4" | Out-Null
+            Save-Shot "clip-$Run-still"
+            Log "clip $Run done"
+        }
+        return
+    }
+
+    $n = 0
+    foreach ($Run in $Runs) {
+        $n++
+        $name = ('run{0:D2}-{1}' -f $n, $Run)
+        Adb shell am force-stop $Package | Out-Null
+        Start-Sleep -Seconds $CooldownSeconds
+        Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
+        Push-Command $Run
+        Log "$name start: $(Get-StateLine)"
+        Start-App
+        if (-not (Wait-Marker 'D2SPIKE warmup-done' ($WarmupSeconds + 60))) { Log "$name warm-up marker NOT seen"; continue }
+        Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
+        $h = Start-Perfetto $name $CaptureSeconds
+        Start-Sleep -Seconds ($CaptureSeconds - 2)
+        (AdbText shell dumpsys SurfaceFlinger --timestats -dump) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-timestats.txt")
+        Stop-Perfetto $h
+        [void](Wait-Marker 'D2SPIKE result' 30)
+        ((AdbText logcat -d -s Unity:I) -split "`r?`n" | Where-Object { $_ -match 'D2SPIKE|Exception|Error' }) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-driver.txt")
+        (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-meminfo.txt")
+        Save-Shot $name
+        Log "$name end: $(Get-StateLine)"
+    }
+}
+finally {
+    foreach ($e in $phoneSettings) {
+        $v = $original["$($e[0]).$($e[1])"]
+        if ($v -eq 'null' -or [string]::IsNullOrEmpty($v)) { Adb shell settings delete $e[0] $e[1] | Out-Null } else { Adb shell settings put $e[0] $e[1] $v | Out-Null }
+    }
+    Adb shell svc power stayon false | Out-Null
+    Adb shell am force-stop $Package | Out-Null
+    $restored = foreach ($e in $phoneSettings) { "$($e[0]).$($e[1])=$((AdbText shell settings get $e[0] $e[1]).Trim())" }
+    $restored | Set-Content -Encoding utf8 (Join-Path $OutDir 'phone-settings-restored.txt')
+}

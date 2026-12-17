@@ -1,0 +1,109 @@
+{
+  "items": [
+    {
+      "child": "Spinner_S0_T1",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.6681499481201172
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S1_T1",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.7820000052452087
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S2_T1",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.8768749237060547
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S3_T0",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.9401249885559082
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S3_T1",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.9401249885559082
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S3_T2",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.9401249885559082
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "child": "Spinner_S3_T3",
+      "kind": "spinner",
+      "origin": [
+        0.0,
+        0.0,
+        0.9401249885559082
+      ],
+      "period": 1.0,
+      "vector": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}
