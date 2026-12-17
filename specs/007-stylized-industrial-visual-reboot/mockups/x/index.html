@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F007 X · holistic exploration — owner decision page</title>
+<style>
+:root{--bg:#17141a;--ink:#efe6da;--mute:#a99f95;--amber:#f2a541;--line:#3a3437;--f:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f)}
+main{max-width:1100px;margin:auto;padding:28px}
+h1{margin:0 0 6px;font-size:30px}
+.lead{color:#d9cfc3;max-width:860px}
+.warn{display:inline-block;border:1px solid #6b4a1e;background:#2a1f12;color:#f6c98a;padding:3px 9px;border-radius:4px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:22px 0}
+a.card{display:block;text-decoration:none;color:var(--ink);background:#211d21;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .2s}
+a.card:hover{border-color:var(--amber)}
+a.card .hero{height:150px;background:#2a2430 center/cover no-repeat;position:relative}
+a.card .hero span{position:absolute;left:12px;bottom:10px;background:#000a;padding:2px 8px;border-radius:4px;font-size:13px;color:var(--amber);letter-spacing:.1em}
+a.card div.t{padding:12px 14px}
+a.card b{font-size:19px;display:block}
+a.card p{margin:6px 0 0;color:var(--mute);font-size:14px}
+h2{margin:30px 0 8px;color:var(--amber);font-size:16px;letter-spacing:.14em;text-transform:uppercase}
+ol li,ul li{margin:4px 0}
+.q{background:#231d14;border:1px solid #5a4a2a;border-radius:10px;padding:14px 18px}
+code{background:#2a2529;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>F007 · Holistic visual redesign, industrial life &amp; UX — exploration round X</h1>
+<p class="lead">You asked for real alternatives before anything is locked. This page collects them. D2's machines, Warm Industrial light (B) and the D2 material language are the shared starting point; everything else — layout, camera, interface, motion, progression feedback — is open, and each alternative below is genuinely different, not a recolour.</p>
+<p><span class="warn">All visuals here are concepts: the factory images are real D2 renders composited in the browser, not Unity or device evidence.</span> The next round turns the chosen directions into a Unity prototype on the Pixel.</p>
+
+<div class="grid">
+  <a class="card" href="composition.html"><div class="hero" style="background-image:url(assets/ref/unity-F1-B-both.jpg);background-position:center 40%"><span>V03 · V02 · V06</span></div><div class="t"><b>1 · The living factory — four compositions</b><p>Refined Diorama, Living Production Hall, Modular Complex, Portrait Vertical Factory. Measured coverage, machine size and occlusion; early/mid/full; portrait and landscape.</p></div></a>
+  <a class="card" href="ui-lab.html"><div class="hero" style="background:linear-gradient(135deg,#2b2219,#1b1819)"><span>V08</span></div><div class="t"><b>2 · Interface — three interaction directions</b><p>Control Deck, Foreman's Tag, Control Room. Each one is fully playable: inspect, select, upgrade, build, inventory, research, prestige.</p></div></a>
+  <a class="card" href="motion.html"><div class="hero" style="background:linear-gradient(135deg,#3a1f10,#1b1819)"><span>A01–A08 · V03</span></div><div class="t"><b>3 · Machines with purpose &amp; rewarding progress</b><p>Production cycles per machine, the phone-size honesty check, motion modes, the feedback ladder from a single upgrade to prestige, environment life.</p></div></a>
+</div>
+
+<h2>Supporting documents</h2>
+<ul>
+  <li><a href="decision-brief.md">decision-brief.md</a> — every alternative with rationale, player experience, technical and performance implications, pros/cons and a recommendation; the questions for you.</li>
+  <li><a href="traceability.md">traceability.md</a> — V01–V08 and A01–A08: what is evidenced, what remains, what this round challenges; classified as vision, requirement, constraint, preference, exploration or existing implementation.</li>
+  <li><a href="reviews.md">reviews.md</a> — independent reviews (Art Direction, Game Design, Mobile UX, UI Design, Technical Art, Animation &amp; Game Feel, Accessibility, Performance, Architecture). They were asked to challenge, not to confirm.</li>
+</ul>
+
+<h2>What I need from you</h2>
+<div class="q" id="questions">
+<ol>
+  <li><b>Factory composition:</b> which of the four layouts should become the Unity prototype (one, or two to compare on the phone)?</li>
+  <li><b>Interface:</b> which interaction direction — or the recommended hybrid — should the prototype use?</li>
+  <li><b>Machine motion:</b> is the stronger, more theatrical production cycle the right energy for the game, or too busy?</li>
+  <li><b>Progress feedback:</b> should sound and vibration be part of the game's feel from the start (switchable, off by default for vibration)?</li>
+</ol>
+<p style="color:var(--mute);margin-bottom:0">Smaller, clearly beneficial fixes (for example the overexposed machine tops under light B) go ahead without a separate approval and are reported back.</p>
+</div>
+</main>
+</body>
+</html>

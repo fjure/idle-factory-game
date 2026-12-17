@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F007 X - Motion and game feel exploration (concept)</title>
+<style>
+:root{
+  --bg:#1d1a1f; --panel:#26222a; --panel2:#2e2932; --line:#3d3641; --cream:#efe6da; --dim:#a89f94;
+  --amber:#f2a541; --brass:#c9a24a; --molten:#ff7a2f; --steel:#8fa3b3; --ok:#6fcf97; --warn:#f2a541; --bad:#ff7a2f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--amber)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:.2px}
+h1{font-size:28px} h2{font-size:22px;margin-bottom:6px} h3{font-size:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.top{padding:34px 0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#26202a,var(--bg))}
+header.top p{max-width:820px;color:var(--dim);margin:8px 0 0}
+.tag{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border:1px dashed var(--brass);color:var(--brass);border-radius:999px;background:rgba(201,162,74,.08);white-space:nowrap}
+.bar{position:sticky;top:0;z-index:50;background:rgba(29,26,31,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.bar nav{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.bar nav a{text-decoration:none;color:var(--dim)} .bar nav a:hover{color:var(--amber)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--cream);border:0;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--amber);color:#1d1a1f;font-weight:650}
+button.b{background:var(--panel2);color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+button.b:hover{border-color:var(--amber)} button.b:active{transform:translateY(1px)}
+button.b[aria-pressed=true]{background:#4a3a22;border-color:var(--amber)}
+section{padding:34px 0 10px;border-bottom:1px solid var(--line)}
+section>.wrap>p.lead{color:var(--dim);max-width:900px;margin:0 0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 18px}
+.panel header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.panel header .sp{flex:1}
+.views{display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.views{grid-template-columns:1fr}}
+.big{background:#16131a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.big svg{display:block;width:100%;height:auto}
+.phones{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.phones.hidden{display:none}
+.phone figure{margin:0;width:112px}
+.phone .box{width:112px;height:94px;background:#16131a;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.phone .box svg{width:110px;height:auto;display:block}
+.phone .box img{width:110px;height:110px;object-fit:contain;display:block}
+.phone figcaption{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.25}
+.phone figcaption b{color:var(--cream)}
+.tl{position:relative;display:flex;margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:34px;background:#16131a}
+.tl .ph{display:flex;align-items:center;justify-content:center;font-size:12px;color:#1d1a1f;font-weight:650;cursor:pointer;border-right:1px solid rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;transition:filter .15s}
+.tl .ph:hover{filter:brightness(1.15)}
+.tl .ph.act{box-shadow:inset 0 -4px 0 #fff}
+.tl .head{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ctl input[type=range]{flex:1;min-width:140px;accent-color:var(--amber)}
+.states{display:flex;gap:6px;flex-wrap:wrap}
+.states button{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:4px 9px 4px 5px;cursor:pointer;font:inherit;font-size:12.5px}
+.states button[aria-pressed=true]{border-color:var(--amber);background:#40321f}
+.now{margin:10px 0 0;font-size:13.5px;color:var(--cream);min-height:42px}
+.now .mat{color:var(--brass)}
+.chain{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.chain span{padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.chain span.on{border-color:var(--amber);color:#1d1a1f;background:var(--amber);font-weight:650}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px;font-size:13px;color:var(--dim)}
+.legend div{display:flex;gap:6px;align-items:center}
+.grid{position:relative;display:grid;grid-template-columns:repeat(4,128px);grid-auto-rows:128px;gap:6px;justify-content:center;padding:14px;background:linear-gradient(180deg,#221e25,#18151b);border:1px solid var(--line);border-radius:14px;width:max-content;max-width:100%}
+.bay{position:relative;border-radius:10px;cursor:pointer;outline:2px solid transparent;transition:outline-color .15s}
+.bay:hover{outline-color:rgba(201,162,74,.35)} .bay.sel{outline-color:var(--brass)}
+.bay img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform-origin:50% 85%}
+.bay.dim img{filter:brightness(.74) saturate(.55)}
+.bay .gl{position:absolute;left:3px;top:3px;pointer-events:none}
+.bay .lamp{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;gap:2px;pointer-events:none}
+.bay .lamp i{width:9px;height:5px;border-radius:1px;background:#3a343b;display:block}
+.bay .lamp i.on{background:var(--amber);box-shadow:0 0 4px rgba(242,165,65,.8)}
+.bay .floor{position:absolute;left:12px;right:12px;top:46px;bottom:18px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#2f2a33,#232027);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);text-align:center}
+.bay .floor.lit{background:linear-gradient(135deg,#4d4128,#2e2a22)}
+.bay .lock{position:absolute;inset:0;background:rgba(10,8,12,.78);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:11px;color:var(--dim)}
+.bay.f-hide img{opacity:0}
+.fxc{position:absolute;inset:0;pointer-events:none;border-radius:14px}
+.toasts{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:5;pointer-events:none;width:max-content;max-width:94%}
+.toast{background:#40321f;border:1px solid var(--brass);color:var(--cream);padding:6px 14px;border-radius:999px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:toast 3s ease both}
+.toast.big{font-size:17px;background:#5a4219;border-width:2px;padding:9px 22px}
+@keyframes toast{0%{opacity:0;transform:translateY(-10px) scale(.96)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.mfwrap{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:74px;min-height:200px}
+.side{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.side{grid-template-columns:1fr}}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ladder button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--cream);cursor:pointer;font:inherit;font-size:13px}
+.ladder button:hover{border-color:var(--amber)}
+.ladder button small{color:var(--dim);font-size:11.5px}
+.ladder button .dur{color:var(--brass);font-size:11.5px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:13px}
+.stats div{background:#16131a;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.stats b{color:var(--amber);font-variant-numeric:tabular-nums}
+.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px;color:var(--dim)}
+.opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--cream)}
+.env{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card .vig{background:#16131a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card .vig svg{display:block;width:100%;height:auto}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12.5px}
+.card dt{color:var(--dim)} .card dd{margin:0}
+.chip{display:inline-flex;gap:5px;align-items:center;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+.v-yes{color:var(--ok);border-color:var(--ok)} .v-no{color:var(--bad);border-color:var(--bad)} .v-mid{color:var(--amber);border-color:var(--amber)}
+.dots{letter-spacing:2px;color:var(--amber)}
+.env svg *{animation-play-state:running}
+body.mode-reduced .env svg *, body.mode-off .env svg *{animation-play-state:paused !important}
+body.mode-off .bay .lamp i.on.breath, body.mode-reduced .bay .lamp i.on.breath{animation:none}
+.bay .lamp i.on.breath{animation:breath 3.2s ease-in-out infinite}
+@keyframes breath{0%,100%{opacity:.75}50%{opacity:1}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+pre{background:#16131a;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;line-height:1.45;color:#d9cdbb}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+ul.t{margin:6px 0;padding-left:18px} ul.t li{margin:3px 0}
+.note{color:var(--dim);font-size:13px}
+footer{padding:30px 0 60px;color:var(--dim);font-size:13px}
+@media (prefers-reduced-motion:reduce){.toast{animation-duration:3s}}
+
+/* environment keyframes */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes puff{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:.8}100%{transform:translateY(-34px) scale(1.7);opacity:0}}
+@keyframes lampp{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes trolley{0%,100%{transform:translateX(0)}50%{transform:translateX(52px)}}
+@keyframes hook{0%,15%{transform:scaleY(.3)}45%,60%{transform:scaleY(1)}90%,100%{transform:scaleY(.3)}}
+@keyframes lift{0%,10%{transform:translateY(0)}45%,60%{transform:translateY(-44px)}95%,100%{transform:translateY(0)}}
+@keyframes jib{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes cart{0%,100%{transform:translateX(0)}50%{transform:translateX(66px)}}
+@keyframes wheelr{to{transform:rotate(360deg)}}
+@keyframes sparkle{0%,100%{opacity:.2}50%{opacity:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="tag">Concept - not in-engine evidence</span>
+    <h1 style="margin-top:8px">F007 X exploration: motion and game feel</h1>
+    <p>A builder's response to the owner feedback on the D2 animation studies: "technically fine, visually still too subtle; at phone size running and reduced motion look almost the same." The question here is not "does it oscillate", it is "does the machine show what it is for, and can you read it at 110 px". Everything below is a 2D concept using the real D2 tile renders and hand-drawn schematics. Nothing is locked, and none of it is Unity evidence.</p>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+  <b style="font-size:13px">Motion mode</b>
+  <span class="seg" role="group" aria-label="Motion mode" id="modeSeg">
+    <button data-m="full" aria-pressed="true">Full</button><button data-m="reduced" aria-pressed="false">Reduced</button><button data-m="off" aria-pressed="false">Off</button>
+  </span>
+  <span class="note" id="modeNote">Full: everything moves.</span>
+  <nav><a href="#s1">1 Cycles</a><a href="#s2">2 Modes</a><a href="#s3">3 Progression</a><a href="#s4">4 Environment</a><a href="#s5">5 Notes</a></nav>
+</div></div>
+
+<section id="s1"><div class="wrap">
+  <h2>1. Production cycles that show their purpose</h2>
+  <p class="lead">Five cut-away schematics, one per machine family. Each cycle changes the material (ore chunk, glowing bar, cooling steel plate, gear, crate) and ends with a readable product pop. The proposal's phases and cycle lengths are kept. The three small views per panel are the honesty check at the real on-screen size of a machine in the F1 framing (about 110 CSS px wide): the new cycle, the Off still frame, and the "before" tile with a transform oscillation.</p>
+  <div class="legend" id="legend"></div>
+  <div class="ctl" style="margin-bottom:12px"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="phoneToggle" checked> Phone-size honesty check (110 px views)</label><span class="note">The small schematics are exaggerated on purpose: bigger workpieces, a brighter halo. That is a proposal for the real models too, not a trick of the mockup.</span></div>
+  <div id="panels"></div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2>2. Motion modes on a mini factory</h2>
+  <p class="lead">Twelve bays with the real D2 tiles. The Full / Reduced / Off switch is the sticky bar at the top (it drives the whole page). Full adds a warm light pulse per bay, steam, sparks, dust and a product pop at the end of each cycle. Reduced keeps only the production pops at 0.6x speed. Off is the SC-010 still frame: nothing moves, yet every bay still shows a state glyph, a lamp level and a dimmed tile when stopped.</p>
+  <div class="mfwrap"><div class="toasts" id="toasts2" role="status" aria-live="polite"></div><div class="grid" id="f2"></div></div>
+  <p class="note" style="text-align:center;margin-top:8px">Bays 6 to 9 (row 2 right, row 3 left) are stopped, each with a different cause: Input shortage, Idle, Output unavailable, Disabled. Switch to Off and compare: the state stays readable.</p>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2>3. Progression feedback ladder</h2>
+  <p class="lead">Each button plays one event tier on the factory. Every effect runs on a non-blocking overlay (pointer-events none). Click anything while an effect plays and the counters below show that the input was accepted. Click a bay to select it as the target. In Reduced and Off, the new look appears at once and a text toast carries the news.</p>
+  <div class="side">
+    <div class="mfwrap"><div class="toasts" id="toasts3" role="status" aria-live="polite"></div><div class="grid" id="f3"></div></div>
+    <div>
+      <div class="ladder" id="ladder"></div>
+      <div class="stats" id="stats"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="optSound"> Sound (synthesised, very short)</label>
+        <label><input type="checkbox" id="optHaptic"> Haptics</label>
+        <span id="hapNote"></span>
+        <button class="b" id="resetF">Reset factory</button>
+        <button class="b" id="tapPad">Tap pad (input proof)</button>
+      </div>
+      <p class="note">Sound and haptics default to OFF. Sound is generated with WebAudio (clunk, ratchet tick, rising chime), no files. Haptics use navigator.vibrate, which works on Android Chrome and is not available on desktop browsers or iOS Safari.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2>4. Environmental life catalogue</h2>
+  <p class="lead">Eight small vignettes for the site around the machines, each rated. They pause in Reduced and Off. The ratings are the builder's opinion and are the starting point for a decision, not a verdict.</p>
+  <div class="env" id="env"></div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2>5. Recommendations and technical notes</h2>
+  <div class="cols">
+    <div class="panel"><h3>What I would change in the proposal</h3>
+      <ul class="t">
+        <li><b>Add "light and material" as first-class channels.</b> The proposal counts motion amplitude. At 110 px, 0.3 m is 2.5 mm; what the eye catches is colour and light change. Each family gets one hot-to-cold material ramp and one lamp or halo level tied to the active phase.</li>
+        <li><b>One signature accent per cycle, with anticipation and overshoot.</b> Press: a 6 percent rise before the slam, impact flash, 2 px body shake, bounce. Miner: bit chatter plus dust. Smelter: the tap stream. Assembler: the steady weld glow (about 2 Hz, no strobe). Depot: the slot lamp.</li>
+        <li><b>A readable product pop at the output</b> (halo ring, scale 1.0 to 1.35 to 1.0, 0.4 s hang). It is the "what did this machine do" statement. It never travels to another machine (FR-024).</li>
+        <li><b>State the amplitude floor in screen pixels as well as metres:</b> at least 8 px of travel or one material change per cycle on the 110 px machine. SC-015 (c) stays the judge.</li>
+        <li><b>Off must separate running from stopped without motion:</b> work-pose (piece in the machine, tools extended), glyph, lamp level and a dimmed tile for stopped. Lamp alone is not enough (Blocked, Missing input and Output full share the same lamp).</li>
+        <li><b>Reduced differs from Full in specific things:</b> production at 0.6x and the pop, no glow pulse, steam, sparks or event effects. It needs a visible difference from Off, otherwise there is little reason for the mode.</li>
+        <li><b>Challenge: Depot at 6.0 s is slow.</b> At 110 px the crane barely reads. Keep 6.0 s only if the slot lamp pop is added, or shorten to 4.5 s.</li>
+        <li><b>Challenge: an environment cart moving on a fixed track</b> looks like transport between machines and conflicts with FR-024. Recommended: no.</li>
+      </ul>
+    </div>
+    <div class="panel"><h3>Data-driven definition fit</h3>
+      <p class="note" style="margin:4px 0 8px">Every channel in these studies is a pure function of the cycle position c (0..1), so the JSON track model fits. Extra fields needed beyond v1:</p>
+<pre>{
+  "family": "press", "cycleSeconds": 2.8,
+  "phases": [["feed",0,0.2],["press",0.2,0.45],["form",0.45,0.6],["lift",0.6,0.8],["eject",0.8,1.0]],
+  "tracks": [
+    {"target":"Head","channel":"plunge","keys":[[0.2,0],[0.26,-0.08],[0.38,1],[0.45,0.94],[0.6,1],[0.8,0]],"ease":"segment"},
+    {"target":"Workpiece","channel":"material","ramp":"heat","keys":[[0,1],[0.45,1],[0.6,0.4],[1,0.05]]},
+    {"target":"Halo","channel":"emissive","keys":[[0.38,1],[0.5,0.25]]}
+  ],
+  "pop": {"node":"Output","at":0.93,"scale":[1,1.35,1],"ring":true,"hang":0.4},
+  "holdPoses": {"rest":0.0,"done":0.5,"empty":0.0,"output":0.96},
+  "stillFrame": 0.5,
+  "modes": {"reduced":{"speed":0.6,"glow":false,"events":false},"off":{"speed":0}}
+}</pre>
+      <p class="note">New v1 fields: <code>material.ramp</code> (named colour ramp), <code>pop</code>, <code>stillFrame</code>, <code>act</code> and <code>inmark</code> per hold pose (activity level, empty-input placeholder). Overshoot and anticipation are plain keys; no new easing code.</p>
+    </div>
+    <div class="panel"><h3>Performance notes (to be measured, not claimed)</h3>
+      <ul class="t">
+        <li><b>CPU 0.25 ms p99:</b> one closed-form evaluation per channel per frame. These studies have 8 to 14 channels per machine. At 12 visible machines this is about 150 channel writes per frame; plausible, but only the Pixel run decides.</li>
+        <li><b>Heat colour without MaterialPropertyBlock:</b> an 8-step ramp as shared material variants (swap sharedMaterial) keeps the SRP Batcher. Hot workpieces are small, so 8 steps are enough; steps below the floor snap to steel.</li>
+        <li><b>Light as carrier, not post-process:</b> the halo and ground spill are additive sprite quads under the machine, one per active machine. No bloom, no real-time lights. Fill-rate impact is to be measured against the 3.5 ms GPU budget.</li>
+        <li><b>Pops and steam</b> come from the existing EffectPool (pooled sprites, 250 ms coalescing window). Event effects hold to the FR-031a durations and never touch simulation state.</li>
+        <li><b>Flash safety:</b> weld modulation about 2 Hz, lamp pulse below 0.4 Hz, impact flash once per 2.8 s. All below the 3 per second limit.</li>
+      </ul>
+    </div>
+    <div class="panel"><h3>What must be proven on the Pixel next</h3>
+      <ul class="t">
+        <li>SC-015 on device at the default camera: running vs stopped in 5 s, silhouette-masked family naming, Full vs Off side-by-side. This page cannot answer that.</li>
+        <li>Product pop and halo legibility in daylight and at low brightness, with the Pixel's display at 110 px per machine.</li>
+        <li>Frame time with 12 machines running plus a Buy Max burst (coalescing) plus a prestige wave.</li>
+        <li>Heat ramp readability with 8 material variants; whether 4 are enough.</li>
+        <li>Whether the depot crane, at 4.5 or 6 s, reads at all without the slot lamp pop.</li>
+        <li>Optional sound and haptics: battery and annoyance, default OFF, with a single master toggle.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin:20px 0 8px">State to pose table used in this page</h3>
+  <table>
+    <tr><th>Owner term / state</th><th>Cycle</th><th>Pose (held)</th><th>Lamp</th><th>Glyph (shape + icon)</th><th>Off mode shows</th></tr>
+    <tr><td>Running</td><td>runs</td><td>-</td><td>on, work-driven</td><td id="g-run"></td><td>representative work pose, halo steady</td></tr>
+    <tr><td>Idle (Paused)</td><td>holds</td><td>rest: tools parked, no workpiece</td><td>dim (1/4)</td><td id="g-paused"></td><td>parked pose, dim tile</td></tr>
+    <tr><td>Blocked (Waiting)</td><td>holds</td><td>done: finished piece held</td><td>on</td><td id="g-waiting"></td><td>piece in machine, dim tile</td></tr>
+    <tr><td>Input shortage (MissingInput)</td><td>holds</td><td>empty: dashed placeholder at the input</td><td>on</td><td id="g-missing"></td><td>placeholder visible, dim tile</td></tr>
+    <tr><td>Output unavailable (StorageFull)</td><td>holds</td><td>output: piece waiting at the output</td><td>on</td><td id="g-full"></td><td>piece at output, dim tile</td></tr>
+    <tr><td>Disabled (Inactive)</td><td>holds</td><td>rest</td><td>off</td><td id="g-inactive"></td><td>parked pose, lamp off, dim tile</td></tr>
+  </table>
+</div></section>
+<footer><div class="wrap">Concept - not in-engine evidence. Assets: D2 Blender tile renders (assets/tiles). Schematics, particles and effects are hand-coded 2D for exploration. Source of the cycle table and event tiers: d2-animation-proposal.md on the D2 animation branch.</div></footer>
+
+<script>
+'use strict';
+/* ---------- utils ---------- */
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);if(a)for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const seg=(c,a,b)=>clamp((c-a)/(b-a));
+const eio=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const eo=t=>1-Math.pow(1-t,3);
+const ei=t=>t*t*t;
+const back=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const rgb2hex=a=>'#'+a.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
+const mixc=(a,b,t)=>{const A=hex2rgb(a),B=hex2rgb(b);return rgb2hex(A.map((v,i)=>lerp(v,B[i],t)));};
+const HEAT=[[0,'#8fa3b3'],[.15,'#9a8f9a'],[.4,'#b4452a'],[.7,'#ff7a2f'],[1,'#ffd27a']];
+function heatCol(h){h=clamp(h);for(let i=1;i<HEAT.length;i++){if(h<=HEAT[i][0]){const a=HEAT[i-1],b=HEAT[i];return mixc(a[1],b[1],(h-a[0])/(b[0]-a[0]));}}return HEAT[HEAT.length-1][1];}
+function lerpObj(a,b,t){const o={};for(const k in b){o[k]=(typeof b[k]==='number'&&typeof a[k]==='number')?lerp(a[k],b[k],t):b[k];}return o;}
+let MODE='full';
+const speedOf=()=>MODE==='off'?0:(MODE==='reduced'?.6:1);
+
+/* ---------- state table and glyphs ---------- */
+const STATES={
+  run:{label:'Running',short:'Running',col:'#6fcf97',shape:'circle',lamp:1,pose:null},
+  paused:{label:'Idle (Paused)',short:'Idle',col:'#8fa3b3',shape:'circle',lamp:.3,pose:'rest',show:0,act:0,inmark:0},
+  waiting:{label:'Blocked (Waiting)',short:'Blocked',col:'#f2a541',shape:'diamond',lamp:1,pose:'done',show:1,act:.4,inmark:0},
+  missing:{label:'Input shortage',short:'No input',col:'#ff7a2f',shape:'square',lamp:1,pose:'empty',show:0,act:.25,inmark:1},
+  full:{label:'Output unavailable',short:'Output full',col:'#c9a24a',shape:'hex',lamp:1,pose:'output',show:1,act:.4,inmark:0},
+  inactive:{label:'Disabled',short:'Disabled',col:'#7b7480',shape:'square',lamp:0,pose:'rest',show:0,act:0,inmark:0}
+};
+const SHAPES={
+  circle:'M12 1.5a10.5 10.5 0 1 0 .01 0z',
+  diamond:'M12 1.2 22.8 12 12 22.8 1.2 12z',
+  square:'M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z',
+  hex:'M12 1.5 21 6.75v10.5L12 22.5 3 17.25V6.75z'
+};
+function glyphG(parent,key){
+  const s=STATES[key],g=el('g',{},parent);
+  el('path',{d:SHAPES[s.shape],fill:'#1d1a1f',stroke:s.col,'stroke-width':2},g);
+  const f={fill:s.col},st={fill:'none',stroke:s.col,'stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'};
+  if(key==='run')el('path',{d:'M9 7 17 12 9 17z',...f},g);
+  if(key==='paused'){el('rect',{x:8,y:7,width:3,height:10,...f},g);el('rect',{x:13,y:7,width:3,height:10,...f},g);}
+  if(key==='waiting')el('path',{d:'M8 6H16L12 12 16 18H8L12 12Z',...st},g);
+  if(key==='missing'){el('rect',{x:6.5,y:13.5,width:11,height:5,'stroke-dasharray':'2 2',...st},g);el('path',{d:'M12 5v6M9 8.5l3 3 3-3',...st},g);}
+  if(key==='full'){el('rect',{x:7,y:13,width:10,height:4,...f},g);el('rect',{x:7,y:8.5,width:10,height:3.2,...f},g);el('path',{d:'M6 5.5H18',...st},g);}
+  if(key==='inactive'){el('path',{d:'M12 4.5v7M8.2 8a6 6 0 1 0 7.6 0',...st},g);}
+  return g;
+}
+function glyphSVG(key,size=22){const s=el('svg',{viewBox:'0 0 24 24',width:size,height:size,role:'img','aria-label':STATES[key].label});glyphG(s,key);return s;}
+const legend=$('#legend');
+Object.keys(STATES).forEach(k=>{const d=document.createElement('div');d.appendChild(glyphSVG(k,20));d.appendChild(document.createTextNode(STATES[k].label));legend.appendChild(d);});
+['run','paused','waiting','missing','full','inactive'].forEach(k=>{const t=document.getElementById('g-'+k);if(t){t.appendChild(glyphSVG(k,20));t.appendChild(document.createTextNode(' '+STATES[k].short));}});
+
+/* ---------- drawing helpers ---------- */
+function gearPts(r1,r2,n){const p=[];for(let i=0;i<n*4;i++){const a=i/(n*4)*Math.PI*2,k=i%4;const r=(k===1||k===2)?r1:r2;p.push((Math.cos(a)*r).toFixed(1)+','+(Math.sin(a)*r).toFixed(1));}return p.join(' ');}
+function icon(p,kind){
+  const g=el('g',{},p);
+  if(kind==='ore'){el('polygon',{points:'-7,3 -5,-5 2,-7 8,-1 6,6 -2,7',fill:'#8a7466',stroke:'#3a2f2a','stroke-width':1.5},g);el('circle',{cx:-1,cy:-1,r:1.8,fill:'#f2a541'},g);el('circle',{cx:3,cy:2,r:1.4,fill:'#f2a541'},g);}
+  if(kind==='plate'){el('rect',{x:-10,y:-3,width:20,height:6,rx:1.2,fill:'#a8bac8',stroke:'#34414c','stroke-width':1.5},g);el('rect',{x:-8,y:-2,width:16,height:1.6,fill:'#e4edf3'},g);}
+  if(kind==='gear'){el('polygon',{points:gearPts(8,6,6),fill:'#e0b84f',stroke:'#6b5416','stroke-width':1.4},g);el('circle',{r:2.4,fill:'#26222a'},g);}
+  if(kind==='crate'){el('rect',{x:-7,y:-7,width:14,height:14,rx:1.5,fill:'#c07f4d',stroke:'#5b3a22','stroke-width':1.5},g);el('path',{d:'M-7-1H7M-7 3H7',stroke:'#5b3a22','stroke-width':1.2},g);}
+  return g;
+}
+function mkPop(parent,kind,x,y){
+  const g=el('g',{opacity:0},parent);
+  const ring=el('circle',{r:10,fill:'none',stroke:'#ffd27a','stroke-width':3},g);
+  const rays=el('g',{stroke:'#ffd27a','stroke-width':2.6,'stroke-linecap':'round'},g);
+  [[0,-17,0,-22],[0,17,0,22],[-17,0,-22,0],[17,0,22,0],[12,-12,16,-16],[-12,-12,-16,-16],[12,12,16,16],[-12,12,-16,16]].forEach(a=>el('line',{x1:a[0],y1:a[1],x2:a[2],y2:a[3]},rays));
+  const halo=el('circle',{r:15,fill:'#ffd27a',opacity:.35},g);
+  const ic=el('g',{},g);icon(ic,kind);
+  return {set(t){ // t 0..1 life of the pop
+    if(t<=0){g.setAttribute('opacity',0);return;}
+    const a=t<.72?1:1-(t-.72)/.28;
+    const s=1+.38*Math.sin(Math.PI*Math.min(1,t*2.6));
+    g.setAttribute('opacity',(a*1).toFixed(3));
+    g.setAttribute('transform',`translate(${x},${y-t*10}) scale(${s.toFixed(3)})`);
+    ring.setAttribute('r',(8+t*16).toFixed(1));ring.setAttribute('opacity',(1-t).toFixed(2));
+    rays.setAttribute('opacity',(t<.5?1-t*2:0).toFixed(2));
+    halo.setAttribute('opacity',(.45*(1-t)).toFixed(2));
+  }};
+}
+function ik(bx,by,tx,ty,l1,l2,pick){
+  let dx=tx-bx,dy=ty-by,d=Math.min(Math.hypot(dx,dy),l1+l2-.01);d=Math.max(d,Math.abs(l1-l2)+.01);
+  const a=Math.atan2(dy,dx),ca=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),b=Math.acos(ca);
+  const e1={x:bx+l1*Math.cos(a+b),y:by+l1*Math.sin(a+b)},e2={x:bx+l1*Math.cos(a-b),y:by+l1*Math.sin(a-b)};
+  const e=pick==='up'?(e1.y<e2.y?e1:e2):(pick==='out'?(e1.x>e2.x?e1:e2):(e1.y>e2.y?e1:e2));
+  const tipx=bx+(e.x-bx)+ (tx-bx>=0?0:0);
+  // tip along direction from elbow to target, length l2
+  const vx=tx-e.x,vy=ty-e.y,vl=Math.hypot(vx,vy)||1;
+  return {e,t:{x:e.x+vx/vl*l2,y:e.y+vy/vl*l2}};
+}
+
+/* ---------- common layers ---------- */
+let UID=0;
+function commonBack(s,uid){
+  const d=el('defs',{},s);const rg=el('radialGradient',{id:uid+'h'},d);
+  el('stop',{offset:0,'stop-color':'#ffb25e','stop-opacity':.9},rg);el('stop',{offset:1,'stop-color':'#ff7a2f','stop-opacity':0},rg);
+  const halo=el('ellipse',{cx:120,cy:112,rx:118,ry:92,fill:`url(#${uid}h)`,opacity:0},s);
+  el('ellipse',{cx:120,cy:178,rx:100,ry:9,fill:'#000',opacity:.3},s);
+  return {set(P){halo.setAttribute('opacity',clamp((P.halo||0)*P.act*.95).toFixed(3));}};
+}
+function commonFront(s,fixedKey){
+  const glow=el('circle',{cx:214,cy:20,r:12,fill:'#f2a541',opacity:0},s);
+  const lamp=el('circle',{cx:214,cy:20,r:5.5,fill:'#f2a541',stroke:'#1d1a1f','stroke-width':1.5},s);
+  const bars=[0,1,2,3].map(i=>el('rect',{x:14+i*10,y:186,width:8,height:6,rx:1,fill:'#3a343b'},s));
+  const badge=el('g',{transform:'translate(5,4) scale(1.35)'},s);let cur=null;
+  return {set(P,key){
+    const L=clamp(P.lamp);glow.setAttribute('opacity',(L*.45).toFixed(2));lamp.setAttribute('opacity',(.2+.8*L).toFixed(2));
+    const n=Math.round(L*4);bars.forEach((b,i)=>b.setAttribute('fill',i<n?'#f2a541':'#3a343b'));
+    if(cur!==key){cur=key;while(badge.firstChild)badge.removeChild(badge.firstChild);glyphG(badge,key);}
+  }};
+}
+function platform(s,x1=14,x2=226){el('rect',{x:x1,y:162,width:x2-x1,height:14,rx:3,fill:'#3a343b',stroke:'#17141a','stroke-width':2},s);el('rect',{x:x1+4,y:164,width:x2-x1-8,height:3,fill:'#c9a24a',opacity:.55},s);}
+function mkInmark(s,x,y,w,h){return el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:3,fill:'none',stroke:'#ff7a2f','stroke-width':2.2,'stroke-dasharray':'4 3',opacity:0},s);}
+
+/* ---------- machines ---------- */
+const MACH={};
+
+MACH.miner={name:'Miner',cycle:4.0,still:.42,holds:{done:.75,output:.945},
+ phases:[['Lower',0,.2,'The carriage with the bit rides the cable down the shaft; the headframe wheel turns.',0],['Drill',.2,.55,'Bit spins and chatters against the rock face. Dust and amber ore flecks fly, the bucket fills with ore.',1],['Raise',.55,.75,'Loaded carriage rises; the wheel turns the other way.',1],['Hoist',.75,1,'Carriage tips at the top, an ore chunk slides down the chute into the bin. Product pop: ore chunk.',2]],
+ chain:['rock face','ore in bucket','ore chunk'],
+ params(c){
+  const lo=seg(c,0,.2),dr=seg(c,.2,.55),ra=seg(c,.55,.75);
+  const car=c<.2?eio(lo):c<.55?1:c<.75?1-eio(ra):0;
+  const env=(c>.2&&c<.55)?Math.sin(Math.PI*dr):0;
+  const fill=c<.2?0:c<.55?eo(dr):c<.8?1:1-eio(seg(c,.8,.9));
+  const tip=c<.75?0:c<.9?eo(seg(c,.75,.82)):1-eio(seg(c,.9,.97));
+  return {car,env,fill,tip,shake:env*Math.sin(c*900)*1.6,spin:(c>.2&&c<.55)?c*70:0,c,
+    outT:seg(c,.8,.92),chunk:(c>.8&&c<.97)?1:0,pop:seg(c,.93,1),halo:.3+.7*env,wheel:car*620};
+ },
+ build(s){
+  const gd=el('g',{},s);
+  el('rect',{x:10,y:100,width:220,height:90,fill:'#2a2429'},gd);
+  el('rect',{x:10,y:96,width:220,height:6,fill:'#6b5a4a'},gd);
+  el('rect',{x:84,y:100,width:40,height:90,fill:'#120f14'},gd);
+  el('path',{d:'M84 190V176l7-4 8 3 9-5 9 4 7-3V190z',fill:'#6a5649',stroke:'#3a2f2a','stroke-width':1.5},gd);
+  el('path',{d:'M56 100 104 34 152 100M70 80H138M84 62H124',stroke:'#2fa39d','stroke-width':6,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},s);
+  const wheel=el('g',{},s);
+  el('circle',{cx:0,cy:0,r:14,fill:'#17141a',stroke:'#c9a24a','stroke-width':4},wheel);
+  [0,60,120].forEach(a=>el('line',{x1:-13,y1:0,x2:13,y2:0,stroke:'#c9a24a','stroke-width':3,transform:`rotate(${a})`},wheel));
+  const cable=el('line',{x1:104,y1:44,x2:104,y2:60,stroke:'#cfc4b3','stroke-width':2.5},s);
+  const car=el('g',{},s);
+  el('rect',{x:-14,y:-12,width:28,height:24,rx:3,fill:'#2fa39d',stroke:'#14504d','stroke-width':2.5},car);
+  el('rect',{x:-10,y:-8,width:20,height:18,rx:2,fill:'#1a1620'},car);
+  const pile=el('path',{d:'',fill:'#8a7466',stroke:'#3a2f2a','stroke-width':1.2},car);
+  const fl=[[-5,0],[2,-3],[5,2]].map(a=>el('circle',{cx:a[0],cy:a[1],r:1.6,fill:'#f2a541'},car));
+  el('polygon',{points:'-9,12 9,12 0,28',fill:'#a8bac8',stroke:'#34414c','stroke-width':2},car);
+  const stripe=el('line',{x1:-6,y1:17,x2:6,y2:17,stroke:'#34414c','stroke-width':3,'stroke-dasharray':'4 3'},car);
+  el('line',{x1:104,y1:0,x2:104,y2:0,stroke:'none'},s);
+  el('path',{d:'M116 66 184 94',stroke:'#8fa3b3','stroke-width':6,'stroke-linecap':'round'},s);
+  el('rect',{x:182,y:78,width:44,height:22,rx:3,fill:'#2a3b4a',stroke:'#14202a','stroke-width':2.5},s);
+  const heap=el('path',{d:'M188 80 L198 70 L208 72 L220 80Z',fill:'#8a7466',stroke:'#3a2f2a','stroke-width':1.5},s);
+  const dust=[0,1,2].map(i=>el('circle',{cx:0,cy:0,r:4,fill:'#bfae98',opacity:0},s));
+  const chunk=el('g',{opacity:0},s);icon(chunk,'ore');
+  const spk=[0,1,2].map(i=>el('circle',{r:1.8,fill:'#ffb347',opacity:0},s));
+  const pop=mkPop(s,'ore',204,56);const inm=mkInmark(s,108,60,22,18);
+  const rockPts=[];
+  return {r(P){
+   const cy=lerp(52,146,P.car);
+   car.setAttribute('transform',`translate(${(104+P.shake).toFixed(1)},${cy.toFixed(1)}) rotate(${(-P.tip*38).toFixed(1)} 12 12)`);
+   cable.setAttribute('y2',(cy-12).toFixed(1));
+   wheel.setAttribute('transform',`translate(104,34) rotate(${P.wheel.toFixed(1)})`);
+   const f=P.fill*P.show;
+   pile.setAttribute('d',`M-9 10 L-8 ${(10-f*14).toFixed(1)} L-2 ${(10-f*18).toFixed(1)} L5 ${(10-f*15).toFixed(1)} L9 ${(10-f*10).toFixed(1)} L9 10Z`);pile.setAttribute('opacity',f>.02?1:0);
+   fl.forEach((e,i)=>e.setAttribute('opacity',f>.3?1:0));
+   stripe.setAttribute('stroke-dashoffset',(P.spin*2).toFixed(1));
+   dust.forEach((d,i)=>{const ph=(P.c*6+i/3)%1;d.setAttribute('cx',(96+i*11+Math.sin(P.c*30+i)*3).toFixed(1));d.setAttribute('cy',(176-ph*26).toFixed(1));d.setAttribute('r',(3+ph*5).toFixed(1));d.setAttribute('opacity',(P.env*(1-ph)*.85).toFixed(2));});
+   spk.forEach((d,i)=>{const on=P.env>.15&&Math.sin(P.c*140+i*2)>0;d.setAttribute('cx',(104+(i-1)*9).toFixed(1));d.setAttribute('cy',(cy+30-(i%2)*7).toFixed(1));d.setAttribute('opacity',on?P.env:0);});
+   let x,y;const t=P.outT;if(t<.65){const u=t/.65;x=lerp(120,180,u);y=lerp(64,88,u);}else{const u=(t-.65)/.35;x=lerp(180,200,u);y=lerp(88,86,u)-Math.sin(Math.PI*u)*10;}
+   chunk.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);chunk.setAttribute('opacity',P.chunk*P.show);
+   heap.setAttribute('transform',`translate(0,${(8-8*clamp(.6+P.pop*.4)).toFixed(1)})`);
+   pop.set(P.pop*P.show);inm.setAttribute('opacity',P.inmark);
+  }};
+ }};
+
+MACH.smelter={name:'Smelter',cycle:5.0,still:.62,holds:{done:.74,output:.955},
+ phases:[['Charge',0,.2,'An ore chunk rides the skip ramp and drops into the hopper. The furnace shell starts to warm.',0],['Melt',.2,.55,'The banded shell glows from dark to orange, molten level rises in the window, the stack smokes harder.',1],['Tap',.55,.75,'The ladle slides under the spout and the molten stream fills it. Bright, steady stream.',1],['Cool',.75,1,'The ladle pours into the mould. The glowing bar cools from white-hot to steel; the plate pops out.',2]],
+ chain:['ore chunk','molten metal','glowing bar','steel plate'],
+ params(c){
+  const heat=c<.2?lerp(.25,.4,eo(seg(c,0,.2))):c<.55?lerp(.4,1,eo(seg(c,.2,.55))):c<.75?lerp(1,.85,seg(c,.55,.75)):lerp(.85,.25,eio(seg(c,.75,1)));
+  const level=c<.2?.2:c<.55?lerp(.2,.9,seg(c,.2,.55)):c<.75?lerp(.9,.2,eio(seg(c,.55,.75))):.2;
+  let lx=184,tilt=0;
+  if(c<.55)lx=184;else if(c<.62)lx=lerp(184,158,eio(seg(c,.55,.62)));else if(c<.75)lx=158;else if(c<.82)lx=lerp(158,204,eio(seg(c,.75,.82)));else if(c<.9){lx=204;tilt=eio(seg(c,.82,.88));}else{lx=lerp(204,184,eio(seg(c,.9,1)));tilt=1-eio(seg(c,.9,.95));}
+  const lfill=c<.55?0:c<.75?eo(seg(c,.58,.75)):c<.82?1:c<.9?1-eio(seg(c,.84,.9)):0;
+  return {heat,level,lx,tilt,lfill,stream:(c>.6&&c<.74)?1:0,pour:(c>.84&&c<.9)?1:0,
+   ore:c<.2?eio(c/.2):-1,bar:c>.84?(c<.97?1:0):0,barHeat:c>.84?lerp(1,.1,seg(c,.85,.97)):0,pop:seg(c,.955,1),c,halo:.25+.75*heat};
+ },
+ build(s){
+  platform(s);
+  el('path',{d:'M16 140 106 56',stroke:'#8fa3b3','stroke-width':5,'stroke-linecap':'round',opacity:.8},s);
+  const tank=el('g',{},s);
+  el('rect',{x:30,y:62,width:30,height:100,rx:4,fill:'#6c7a89',stroke:'#2b3540','stroke-width':2.5},tank);
+  [38,45,52].forEach(x=>el('line',{x1:x,y1:66,x2:x,y2:158,stroke:'#55626f','stroke-width':1.5},tank));
+  el('ellipse',{cx:45,cy:62,rx:15,ry:5,fill:'#8fa3b3',stroke:'#2b3540','stroke-width':2},tank);
+  const shell='M78 160 L82 96 Q84 70 112 66 Q140 70 142 96 L146 160 Z';
+  el('path',{d:shell,fill:'#2d3140',stroke:'#14121a','stroke-width':3},s);
+  const glow=el('path',{d:shell,fill:'#ff7a2f',opacity:0},s);
+  ['M82 100H142','M80 126H144','M79 150H145'].forEach(d=>el('path',{d,stroke:'#c9a24a','stroke-width':4.5,fill:'none'},s));
+  el('path',{d:'M94 66 100 52H124L130 66Z',fill:'#1f1c23',stroke:'#c9a24a','stroke-width':2.5},s);
+  el('path',{d:'M99 140V122a13 13 0 0 1 26 0V140Z',fill:'#120f14',stroke:'#c9a24a','stroke-width':2.5},s);
+  const win=el('rect',{x:99,y:139,width:26,height:0,fill:'#ff7a2f'},s);
+  const wglow=el('path',{d:'M99 140V122a13 13 0 0 1 26 0V140Z',fill:'#ffd27a',opacity:0},s);
+  el('path',{d:'M144 126 160 130',stroke:'#1f1c23','stroke-width':6,'stroke-linecap':'round'},s);
+  const stream=el('rect',{x:157,y:131,width:4,height:20,fill:'#ffb347',opacity:0},s);
+  const smoke=[0,1,2].map(i=>el('circle',{cx:45,cy:56,r:6,fill:'#cfc4b3',opacity:0},s));
+  const ore=el('g',{opacity:0},s);icon(ore,'ore');
+  const mould=el('rect',{x:192,y:156,width:30,height:7,rx:1.5,fill:'#26222a',stroke:'#c9a24a','stroke-width':2},s);
+  const bar=el('rect',{x:196,y:150,width:22,height:6,rx:1.5,fill:'#ffd27a',opacity:0},s);
+  const pstream=el('rect',{x:0,y:0,width:3.5,height:16,fill:'#ffb347',opacity:0},s);
+  const ladle=el('g',{},s);
+  el('path',{d:'M12 2 28 -6',stroke:'#c9a24a','stroke-width':3.5,'stroke-linecap':'round'},ladle);
+  el('path',{d:'M-10 0H12L8 14H-6Z',fill:'#1f1c23',stroke:'#c9a24a','stroke-width':2.5,'stroke-linejoin':'round'},ladle);
+  const lf=el('ellipse',{cx:1,cy:1,rx:10,ry:2.8,fill:'#ffb347',opacity:0},ladle);
+  const pop=mkPop(s,'plate',214,128);const inm=mkInmark(s,30,142,22,16);
+  return {r(P){
+   const h=P.heat*P.act;glow.setAttribute('opacity',(h*.85).toFixed(2));
+   const lv=P.level*26*clamp(.2+P.act);win.setAttribute('y',(139-lv).toFixed(1));win.setAttribute('height',lv.toFixed(1));win.setAttribute('fill',heatCol(.55+.45*P.level*P.act));
+   wglow.setAttribute('opacity',(h*.25).toFixed(2));
+   smoke.forEach((d,i)=>{const ph=(P.c*3+i/3)%1;d.setAttribute('cy',(54-ph*30).toFixed(1));d.setAttribute('cx',(45+Math.sin(ph*6+i)*4+ph*8).toFixed(1));d.setAttribute('r',(5+ph*8).toFixed(1));d.setAttribute('opacity',(h*(1-ph)*.7).toFixed(2));});
+   if(P.ore>=0){const u=P.ore;const x=u<.8?lerp(18,104,u/.8):lerp(104,111,(u-.8)/.2),y=u<.8?lerp(136,58,u/.8):lerp(58,70,(u-.8)/.2);ore.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);ore.setAttribute('opacity',(u>.92?1-(u-.92)/.08:1)*P.show);}else ore.setAttribute('opacity',0);
+   ladle.setAttribute('transform',`translate(${P.lx.toFixed(1)},150) rotate(${(P.tilt*52).toFixed(1)} 11 0)`);
+   lf.setAttribute('opacity',(P.lfill*P.show>.05?1:0));lf.setAttribute('ry',(.6+P.lfill*3).toFixed(1));
+   stream.setAttribute('opacity',P.stream*P.show*clamp(P.act*3));
+   if(P.pour*P.show>0){pstream.setAttribute('x',(P.lx+12).toFixed(1));pstream.setAttribute('y',(152).toFixed(1));pstream.setAttribute('height',(Math.max(0,156-152-2+8)).toFixed(1));pstream.setAttribute('opacity',1);pstream.setAttribute('x',(206).toFixed(1));}else pstream.setAttribute('opacity',0);
+   bar.setAttribute('opacity',P.bar*P.show);bar.setAttribute('fill',heatCol(P.barHeat));
+   pop.set(P.pop*P.show);inm.setAttribute('opacity',P.inmark);
+  }};
+ }};
+
+MACH.press={name:'Press',cycle:2.8,still:.4,holds:{done:.5,output:.97},
+ phases:[['Feed',0,.2,'A glowing bar rolls in on the feed rollers and settles on the die.',0],['Press',.2,.45,'Small anticipation lift, then the slam. Impact flash, sparks, 2 px body shake and a bounce.',1],['Form',.45,.6,'Dwell under pressure. The squashed workpiece starts cooling from yellow to red.',1],['Lift',.6,.8,'Head rises slowly on its crown cylinders.',2],['Eject',.8,1,'The cool plate slides out to the right and pops at the output.',2]],
+ chain:['glowing bar','pressed workpiece','steel plate'],
+ params(c){
+  let hy;if(c<.2)hy=0;else if(c<.26)hy=-.08*eo(seg(c,.2,.26));else if(c<.38)hy=-.08+1.08*ei(seg(c,.26,.38));else if(c<.45)hy=1-.06*Math.sin(Math.PI*seg(c,.38,.45));else if(c<.6)hy=1;else if(c<.8)hy=1-eio(seg(c,.6,.8));else hy=0;
+  const px=c<.2?lerp(26,120,eo(seg(c,0,.2))):c<.8?120:lerp(120,196,eio(seg(c,.8,.95)));
+  const k=eo(seg(c,.38,.44));
+  const flash=(c>.38&&c<.5)?1-seg(c,.38,.5):0;
+  const heat=c<.45?1:c<.6?lerp(1,.4,seg(c,.45,.6)):c<.8?lerp(.4,.2,seg(c,.6,.8)):lerp(.2,.05,seg(c,.8,1));
+  return {hy,px,thick:lerp(8,3.5,k),wid:lerp(1,1.4,k),pa:(c<.04?seg(c,0,.04):c>.96?1-seg(c,.96,1):1),heat,flash,spark:(c>.38&&c<.52)?seg(c,.38,.52):0,shake:flash*Math.sin(c*500)*2.4,pop:seg(c,.93,1),halo:.2+.8*flash+.3*heat,c};
+ },
+ build(s){
+  const body=el('g',{},s);
+  platform(s);
+  el('rect',{x:20,y:150,width:58,height:8,rx:2,fill:'#3a4350',stroke:'#17141a','stroke-width':2},s);
+  [30,44,58,70].forEach(x=>el('circle',{cx:x,cy:154,r:3.4,fill:'#8fa3b3',stroke:'#17141a','stroke-width':1},s));
+  el('path',{d:'M162 152 222 152 214 160 170 160Z',fill:'#8fa3b3',stroke:'#34414c','stroke-width':2},s);
+  el('rect',{x:62,y:38,width:16,height:124,fill:'#3d5f8f',stroke:'#17283f','stroke-width':3},body);
+  el('rect',{x:162,y:38,width:16,height:124,fill:'#3d5f8f',stroke:'#17283f','stroke-width':3},body);
+  el('rect',{x:78,y:146,width:84,height:14,fill:'#2a3b52',stroke:'#17141a','stroke-width':3},body);
+  el('rect',{x:50,y:28,width:140,height:20,rx:4,fill:'#4f7fb8',stroke:'#17283f','stroke-width':3},body);
+  el('rect',{x:50,y:34,width:140,height:4,fill:'#c9a24a'},body);
+  [86,154].forEach(x=>{el('rect',{x:x-9,y:6,width:18,height:24,rx:3,fill:'#8fa3b3',stroke:'#2b3540','stroke-width':2.5},body);el('rect',{x:x-9,y:6,width:18,height:5,fill:'#c9a24a'},body);});
+  const rods=[86,154].map(x=>el('line',{x1:x,y1:30,x2:x,y2:60,stroke:'#cfd8df','stroke-width':4},s));
+  const head=el('g',{},s);
+  el('rect',{x:84,y:60,width:72,height:24,rx:3,fill:'#3d5f8f',stroke:'#17283f','stroke-width':3},head);
+  el('rect',{x:84,y:66,width:72,height:4,fill:'#c9a24a'},head);
+  el('rect',{x:94,y:82,width:52,height:7,fill:'#1d2a3a',stroke:'#17141a','stroke-width':2},head);
+  const flashE=el('ellipse',{cx:120,cy:142,rx:44,ry:16,fill:'#fff3c8',opacity:0},s);
+  const wp=el('g',{},s);const wpr=el('rect',{x:-10,y:-4,width:20,height:8,rx:1.5,fill:'#ffd27a',stroke:'#7a2d0f','stroke-width':1.5},wp);
+  const sp=[];for(let i=0;i<8;i++){sp.push(el('line',{stroke:'#ffd27a','stroke-width':2.6,'stroke-linecap':'round',opacity:0},s));}
+  const pop=mkPop(s,'plate',198,126);const inm=mkInmark(s,40,138,22,10);
+  return {r(P){
+   const sy=P.hy*56;head.setAttribute('transform',`translate(0,${sy.toFixed(1)})`);
+   rods.forEach(r=>r.setAttribute('y2',(60+sy).toFixed(1)));
+   body.setAttribute('transform',`translate(${(P.shake*P.show).toFixed(1)},0)`);
+   wp.setAttribute('transform',`translate(${P.px.toFixed(1)},${(146-P.thick/2).toFixed(1)}) scale(${P.wid.toFixed(2)},${(P.thick/8).toFixed(2)})`);
+   wpr.setAttribute('fill',heatCol(P.heat));wpr.setAttribute('stroke',P.heat>.3?'#7a2d0f':'#34414c');wp.setAttribute('opacity',P.pa*P.show);
+   flashE.setAttribute('opacity',(P.flash*.85*P.show).toFixed(2));
+   sp.forEach((l,i)=>{const a=-Math.PI*(.1+.8*i/7),r0=10+P.spark*8,r1=r0+8+P.spark*16;l.setAttribute('x1',(120+Math.cos(a)*r0*1.6).toFixed(1));l.setAttribute('y1',(142+Math.sin(a)*r0).toFixed(1));l.setAttribute('x2',(120+Math.cos(a)*r1*1.6).toFixed(1));l.setAttribute('y2',(142+Math.sin(a)*r1).toFixed(1));l.setAttribute('opacity',P.spark>0?(1-P.spark)*P.show:0);});
+   pop.set(P.pop*P.show);inm.setAttribute('opacity',P.inmark);
+  }};
+ }};
+
+MACH.assembler={name:'Assembler',cycle:4.8,still:.7,holds:{done:.8,output:.96},
+ phases:[['Pick',0,.2,'Arm A reaches the plate bin and grips a steel plate.',0],['Carry',.2,.4,'Arm A swings the plate across, lifted in an arc.',0],['Place',.4,.55,'Plate set on the fixture, arm A retracts to its rest pose.',0],['Weld',.55,.8,'Arm B lowers its torch. Steady bright arc; the plate becomes a brass gear.',1],['Unload',.8,1,'Arm B carries the finished gear to the tray. Product pop: gear.',2]],
+ chain:['steel plate','welded blank','brass gear'],
+ params(c){
+  const A0={x:62,y:92},bin={x:30,y:140},fixA={x:118,y:118},fixP={x:120,y:136};
+  let a;if(c<.2){const u=eio(seg(c,0,.17));a={x:lerp(A0.x,bin.x,u),y:lerp(A0.y,bin.y,u)};}
+  else if(c<.4){const u=eio(seg(c,.2,.4));a={x:lerp(bin.x,fixA.x,u),y:lerp(bin.y,fixA.y,u)-24*Math.sin(Math.PI*u)};}
+  else if(c<.47){const u=eio(seg(c,.4,.47));a={x:lerp(fixA.x,fixP.x,u),y:lerp(fixA.y,fixP.y,u)};}
+  else if(c<.6){const u=eio(seg(c,.47,.6));a={x:lerp(fixP.x,A0.x,u),y:lerp(fixP.y,A0.y,u)};}else a=A0;
+  const B0={x:196,y:96},weld={x:120,y:128},tray={x:190,y:146};let b;
+  if(c<.55)b=B0;else if(c<.62){const u=eio(seg(c,.55,.62));b={x:lerp(B0.x,weld.x,u),y:lerp(B0.y,weld.y,u)};}
+  else if(c<.8)b=weld;else if(c<.92){const u=eio(seg(c,.8,.92));b={x:lerp(weld.x,tray.x,u),y:lerp(weld.y,tray.y,u)-12*Math.sin(Math.PI*u)};}
+  else{const u=eio(seg(c,.92,1));b={x:lerp(tray.x,B0.x,u),y:lerp(tray.y,B0.y,u)};}
+  let part;if(c<.2)part={x:30,y:140};else if(c<.47)part={x:a.x,y:a.y+8};else part={x:120,y:142};
+  let gear;if(c<.8)gear={x:120,y:142};else if(c<.92)gear={x:b.x,y:b.y+8};else gear={x:190,y:150};
+  const arc=(c>.63&&c<.78)?1:0;
+  return {ax:a.x,ay:a.y,bx:b.x,by:b.y,partx:part.x,party:part.y,gx:gear.x,gy:gear.y,
+   plateA:c<.66?1:c<.78?1-seg(c,.66,.78):0,gearA:c<.7?0:c>.96?1-seg(c,.96,1):seg(c,.7,.78),
+   arc,arcF:arc?.78+.22*Math.sin(c*60):0,gh:c>.7&&c<.92?(c<.78?1:lerp(1,.15,seg(c,.78,.92))):0,fing:seg(c,.8,.86)*(c<.95?1:1-seg(c,.95,1)),pop:seg(c,.93,1),c,halo:.25+.75*arc};
+ },
+ build(s){
+  platform(s);
+  el('rect',{x:6,y:130,width:38,height:32,rx:2,fill:'#2f2a33',stroke:'#17141a','stroke-width':2.5},s);
+  [0,1,2,3].forEach(i=>el('rect',{x:9,y:154-i*6,width:32,height:4,rx:1,fill:'#a8bac8',stroke:'#34414c','stroke-width':1},s));
+  el('rect',{x:94,y:148,width:52,height:12,rx:2,fill:'#3a343b',stroke:'#c9a24a','stroke-width':2.5},s);
+  el('rect',{x:100,y:144,width:6,height:6,fill:'#c9a24a'},s);el('rect',{x:134,y:144,width:6,height:6,fill:'#c9a24a'},s);
+  el('rect',{x:174,y:150,width:42,height:10,rx:2,fill:'#2f2a33',stroke:'#8fa3b3','stroke-width':2.5},s);
+  el('rect',{x:48,y:34,width:8,height:128,fill:'#4a4350',stroke:'#17141a','stroke-width':2},s);
+  el('rect',{x:206,y:34,width:8,height:128,fill:'#4a4350',stroke:'#17141a','stroke-width':2},s);
+  el('rect',{x:48,y:30,width:166,height:12,rx:2,fill:'#5a5262',stroke:'#17141a','stroke-width':2.5},s);
+  el('rect',{x:48,y:34,width:166,height:3,fill:'#c9a24a'},s);
+  el('rect',{x:68,y:118,width:12,height:46,fill:'#4a4350',stroke:'#17141a','stroke-width':2},s);
+  el('circle',{cx:74,cy:118,r:8,fill:'#26222a',stroke:'#c9a24a','stroke-width':3},s);
+  el('circle',{cx:164,cy:44,r:8,fill:'#26222a',stroke:'#c9a24a','stroke-width':3},s);
+  const armA=el('polyline',{fill:'none',stroke:'#f2a541','stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round'},s);
+  const armB=el('polyline',{fill:'none',stroke:'#e0703a','stroke-width':8,'stroke-linecap':'round','stroke-linejoin':'round'},s);
+  const jA=el('circle',{r:4.5,fill:'#26222a',stroke:'#fff3c8','stroke-width':1.5},s),jB=el('circle',{r:4.5,fill:'#26222a',stroke:'#fff3c8','stroke-width':1.5},s);
+  const gripA=el('path',{d:'M-6 0V8M6 0V8M-6 8H-2M6 8H2',stroke:'#cfd8df','stroke-width':3,'stroke-linecap':'round',fill:'none'},s);
+  const torch=el('g',{},s);el('path',{d:'M-4 -4H4L2 8H-2Z',fill:'#cfd8df',stroke:'#34414c','stroke-width':1.8},torch);
+  const fing=el('path',{d:'M-8 4V12M8 4V12',stroke:'#cfd8df','stroke-width':3,'stroke-linecap':'round',fill:'none'},torch);
+  const arcg=el('g',{opacity:0},s);
+  el('circle',{r:12,fill:'#bfe6ff',opacity:.5},arcg);el('circle',{r:5.5,fill:'#fff'},arcg);
+  const arcl=[0,1,2,3,4,5].map(i=>el('line',{stroke:'#e8f6ff','stroke-width':2.4,'stroke-linecap':'round'},arcg));
+  const plate=el('g',{},s);icon(plate,'plate');
+  const gearG=el('g',{},s);const gi=el('g',{},gearG);icon(gi,'gear');const gglow=el('circle',{r:12,fill:'#ff7a2f',opacity:0},gearG);gearG.insertBefore(gglow,gi);
+  const pop=mkPop(s,'gear',208,128);const inm=mkInmark(s,26,140,26,8);
+  return {r(P){
+   const ra=ik(74,118,P.ax,P.ay,40,38,'up'),rb=ik(164,44,P.bx,P.by,54,50,'out');
+   armA.setAttribute('points',`74,118 ${ra.e.x.toFixed(1)},${ra.e.y.toFixed(1)} ${ra.t.x.toFixed(1)},${ra.t.y.toFixed(1)}`);
+   armB.setAttribute('points',`164,44 ${rb.e.x.toFixed(1)},${rb.e.y.toFixed(1)} ${rb.t.x.toFixed(1)},${rb.t.y.toFixed(1)}`);
+   jA.setAttribute('cx',ra.e.x);jA.setAttribute('cy',ra.e.y);jB.setAttribute('cx',rb.e.x);jB.setAttribute('cy',rb.e.y);
+   gripA.setAttribute('transform',`translate(${ra.t.x.toFixed(1)},${(ra.t.y-1).toFixed(1)})`);
+   torch.setAttribute('transform',`translate(${rb.t.x.toFixed(1)},${(rb.t.y-2).toFixed(1)})`);fing.setAttribute('opacity',P.fing.toFixed(2));
+   plate.setAttribute('transform',`translate(${P.partx.toFixed(1)},${P.party.toFixed(1)})`);plate.setAttribute('opacity',(P.plateA*(P.show||0)).toFixed(2));
+   gearG.setAttribute('transform',`translate(${P.gx.toFixed(1)},${P.gy.toFixed(1)}) rotate(${(P.c*30).toFixed(1)})`);gearG.setAttribute('opacity',(P.gearA*P.show).toFixed(2));gglow.setAttribute('opacity',(P.gh*.6).toFixed(2));
+   arcg.setAttribute('transform',`translate(${(rb.t.x+2).toFixed(1)},${(rb.t.y+9).toFixed(1)})`);arcg.setAttribute('opacity',(P.arcF*P.act*(P.show?1:.0)).toFixed(2));
+   arcl.forEach((l,i)=>{const a=i*1.05+P.c*40,r=9+(i%2)*6;l.setAttribute('x1',Math.cos(a)*5);l.setAttribute('y1',Math.sin(a)*5);l.setAttribute('x2',Math.cos(a)*r);l.setAttribute('y2',Math.sin(a)*r);});
+   pop.set(P.pop*P.show);inm.setAttribute('opacity',P.inmark);
+  }};
+ }};
+
+MACH.depot={name:'Depot',cycle:6.0,still:.5,holds:{done:.64,output:.9},
+ phases:[['Intake',0,.3,'A crate rolls in on the intake conveyor; the crane mast drives to the intake.',0],['Transfer',.3,.65,'Forks take the crate; mast and carriage travel to the free slot together.',1],['Store',.65,1,'Forks extend, the crate sits in its slot, the slot lamp lights and pops. The crane returns.',2]],
+ chain:['crate at intake','crate on forks','stored crate'],
+ params(c){
+  const home={x:36,y:140},slot={x:156,y:53};let mx,cy,z=0;
+  if(c<.4){mx=home.x;cy=home.y;}else if(c<.65){const u=eio(seg(c,.4,.65));mx=lerp(home.x,slot.x,u);cy=lerp(home.y,slot.y,u);}else if(c<.85){mx=slot.x;cy=slot.y;}else{const u=eio(seg(c,.85,1));mx=lerp(slot.x,home.x,u);cy=lerp(slot.y,home.y,u);}
+  if(c<.3)z=0;else if(c<.34)z=eo(seg(c,.3,.34));else if(c<.4)z=1-eio(seg(c,.34,.4));else if(c<.65)z=0;else if(c<.75)z=eo(seg(c,.65,.75));else if(c<.85)z=1-eio(seg(c,.75,.85));else z=0;
+  let kx,ky,ks=1;if(c<.34){kx=lerp(-12,36,eo(seg(c,0,.25)));ky=140;}else if(c<.75){kx=mx;ky=cy-1;ks=1+.12*z;}else{kx=slot.x;ky=slot.y;}
+  const placed=c<.74?0:c>.97?1-seg(c,.97,1):seg(c,.74,.78);
+  return {mx,cy,z,kx,ky,ks,ka:(c<.04?seg(c,0,.04):(c<.75?1:0)),placed,lamp:c>.76?1:0,pop:seg(c,.8,1),halo:.2+.5*(c>.76?1:0),c};
+ },
+ build(s){
+  platform(s);
+  el('line',{x1:20,y1:28,x2:186,y2:28,stroke:'#4a4350','stroke-width':5},s);el('line',{x1:20,y1:158,x2:186,y2:158,stroke:'#4a4350','stroke-width':5},s);
+  el('rect',{x:8,y:150,width:54,height:8,rx:2,fill:'#3a343b',stroke:'#8fa3b3','stroke-width':2},s);
+  [14,28,42,56].forEach(x=>el('circle',{cx:x,cy:154,r:2.4,fill:'#8fa3b3'},s));
+  el('rect',{x:80,y:34,width:6,height:126,fill:'#2f8f89'},s);el('rect',{x:170,y:34,width:6,height:126,fill:'#2f8f89'},s);
+  el('rect',{x:80,y:34,width:96,height:5,fill:'#2f8f89'},s);
+  const cols=[84,114,144],rows=[40,72,104],cc=['#c07f4d','#a8bac8','#e0b84f','#c07f4d'];
+  const slots=[];
+  rows.forEach((y,ri)=>cols.forEach((x,ci)=>{
+    el('rect',{x,y,width:26,height:26,rx:2,fill:'#1a1620',stroke:'#4a4350','stroke-width':2},s);
+    if(!(ri===0&&ci===2)&&!(ri===2&&ci===0)){el('rect',{x:x+2,y:y+3,width:22,height:21,rx:2,fill:cc[(ri+ci)%4],stroke:'#17141a','stroke-width':1.8},s);el('line',{x1:x+2,y1:y+13,x2:x+24,y2:y+13,stroke:'#17141a','stroke-width':1.2},s);}
+  }));
+  const slotFrame=el('rect',{x:144,y:40,width:26,height:26,rx:2,fill:'none',stroke:'#f2a541','stroke-width':3.5,opacity:0},s);
+  const slotCrate=el('g',{},s);icon(slotCrate,'crate');
+  const mast=el('rect',{x:-3,y:28,width:6,height:130,fill:'#f2a541',stroke:'#17141a','stroke-width':1.5},s);
+  const carr=el('g',{},s);el('rect',{x:-9,y:-6,width:18,height:12,rx:2,fill:'#e0703a',stroke:'#17141a','stroke-width':2},carr);
+  const fork=el('rect',{x:-12,y:6,width:24,height:3.5,fill:'#cfd8df',stroke:'#34414c','stroke-width':1},carr);
+  const shade=el('rect',{x:-8,y:-8,width:16,height:16,rx:2,fill:'#000',opacity:0},s);
+  const crate=el('g',{},s);icon(crate,'crate');
+  const pop=mkPop(s,'crate',157,30);const inm=mkInmark(s,36,140,18,16);
+  return {r(P){
+   mast.setAttribute('x',(P.mx-3).toFixed(1));carr.setAttribute('transform',`translate(${P.mx.toFixed(1)},${(P.cy-8).toFixed(1)})`);
+   fork.setAttribute('transform',`scale(${(1+P.z*.25).toFixed(2)},1)`);
+   crate.setAttribute('transform',`translate(${P.kx.toFixed(1)},${P.ky.toFixed(1)}) scale(${(P.ks*1).toFixed(2)})`);
+   crate.setAttribute('opacity',(P.ka*P.show).toFixed(2));
+   shade.setAttribute('transform',`translate(${(P.kx+P.z*5).toFixed(1)},${(P.ky+P.z*5).toFixed(1)})`);shade.setAttribute('opacity',(P.z*.3*P.ka*P.show).toFixed(2));
+   slotCrate.setAttribute('transform','translate(157,53)');slotCrate.setAttribute('opacity',(P.placed*P.show).toFixed(2));
+   slotFrame.setAttribute('opacity',(P.lamp*P.show*(.7+.3*Math.sin(P.c*60))).toFixed(2));
+   pop.set(P.pop*P.show);inm.setAttribute('opacity',P.inmark);
+  }};
+ }};
+const FAMS=['miner','smelter','press','assembler','depot'];
+const TILEOF={miner:'miner-s3-t1-run.png',smelter:'smelter-s3-t1-run.png',press:'press-s3-t1-run.png',assembler:'assembler-s3-t1-run.png',depot:'depot-high-t1.png'};
+const PHASE_COL=['#f2a541','#ff9a40','#c9a24a','#8fa3b3','#6fcf97'];
+
+/* ---------- machine instance ---------- */
+function mkMachine(host,fam,key){
+  const uid='u'+(UID++);const svg=el('svg',{viewBox:'0 0 240 200',role:'img','aria-label':MACH[fam].name+' cut-away schematic'});host.appendChild(svg);
+  el('rect',{width:240,height:200,fill:'#1a161d'},svg);
+  const B=commonBack(svg,uid);const M=MACH[fam].build(svg);const F=commonFront(svg);
+  return {render(P,state){B.set(P);M.r(P);F.set(P,state);}};
+}
+function stillP(fam){return {...MACH[fam].params(MACH[fam].still),show:1,act:1,inmark:0,lamp:1};}
+
+/* ---------- panels ---------- */
+const panels=[];
+class Panel{
+  constructor(fam,root){
+    this.fam=fam;this.def=MACH[fam];this.c=0;this.playing=true;this.state='run';this.vis=true;this.blend=1;this.from=null;this.P=null;this.lastMode=MODE;
+    const art=document.createElement('article');art.className='panel';art.id='p-'+fam;
+    art.innerHTML=`<header><h3>${this.def.name}</h3><span class="note">cycle ${this.def.cycle.toFixed(1)} s</span><span class="sp"></span><span class="tag">Concept - not in-engine evidence</span></header>
+    <div class="views"><div class="big"></div><div class="phones"></div></div>
+    <div class="tl"></div>
+    <div class="ctl"><button class="b play" aria-label="Play or pause">Pause</button><input type="range" class="scrub" min="0" max="1000" value="0" aria-label="Cycle position"><span class="note cl"></span></div>
+    <div class="ctl"><span class="note">Held state:</span><div class="states"></div></div>
+    <div class="now"></div><div class="chain"></div>`;
+    root.appendChild(art);this.art=art;
+    this.big=mkMachine($('.big',art),fam);
+    const ph=$('.phones',art);this.phones=ph;
+    const mk=(cap,sub)=>{const f=document.createElement('div');f.className='phone';f.innerHTML=`<figure><div class="box"></div><figcaption><b>${cap}</b><br>${sub}</figcaption></figure>`;ph.appendChild(f);return $('.box',f);};
+    this.small=mkMachine(mk('New: live','110 px, follows mode and state'),fam);
+    this.smallOff=mkMachine(mk('New: Off','110 px, still frame'),fam);
+    this.smallOff.render(stillP(fam),'run');
+    const bx=mk('Before: oscillation','D2 tile + transform sway');this.osc=document.createElement('img');this.osc.src='assets/tiles/'+TILEOF[fam];this.osc.alt=this.def.name+' D2 tile';bx.appendChild(this.osc);
+    const tl=$('.tl',art);this.segEls=this.def.phases.map((p,i)=>{const d=document.createElement('div');d.className='ph';d.style.flex=String(p[2]-p[1]);d.style.background=PHASE_COL[i%5];d.textContent=p[0];d.title=p[3];d.onclick=()=>{this.c=p[1]+.001;this.state!=='run'&&this.setState('run');};tl.appendChild(d);return d;});
+    this.head=document.createElement('div');this.head.className='head';tl.appendChild(this.head);
+    this.playBtn=$('.play',art);this.playBtn.onclick=()=>{this.playing=!this.playing;this.playBtn.textContent=this.playing?'Pause':'Play';};
+    this.scrub=$('.scrub',art);this.scrub.oninput=()=>{this.playing=false;this.playBtn.textContent='Play';this.c=this.scrub.value/1000;if(this.state!=='run')this.setState('run');};
+    this.stBox=$('.states',art);this.stBtn={};
+    Object.keys(STATES).forEach(k=>{const b=document.createElement('button');b.setAttribute('aria-pressed',k==='run');b.appendChild(glyphSVG(k,20));b.appendChild(document.createTextNode(STATES[k].short));b.onclick=()=>this.setState(k);this.stBox.appendChild(b);this.stBtn[k]=b;});
+    this.nowEl=$('.now',art);this.chainEl=$('.chain',art);this.clEl=$('.cl',art);
+    new IntersectionObserver(es=>{this.vis=es[0].isIntersecting;}).observe(art);
+    panels.push(this);
+  }
+  setState(k){this.from=this.P;this.blend=MODE==='off'?1:0;this.state=k;for(const x in this.stBtn)this.stBtn[x].setAttribute('aria-pressed',x===k);}
+  modeChanged(){this.from=this.P;this.blend=MODE==='off'?1:0;this.art.classList.toggle('off',MODE==='off');}
+  target(){
+    if(this.state==='run'){const cc=MODE==='off'?this.def.still:this.c;return {...this.def.params(cc),show:1,act:1,inmark:0,lamp:1};}
+    const s=STATES[this.state];const cc=s.pose==='done'?this.def.holds.done:s.pose==='output'?this.def.holds.output:0;
+    return {...this.def.params(cc),show:s.show,act:s.act,inmark:s.inmark,lamp:s.lamp};
+  }
+  tick(dt,t){
+    if(!this.vis)return;
+    const sp=speedOf();
+    if(this.playing&&this.state==='run'&&sp>0)this.c=(this.c+dt*sp/this.def.cycle)%1;
+    const tg=this.target();let P=tg;
+    if(this.blend<1&&this.from){this.blend=Math.min(1,this.blend+dt/.45);P=lerpObj(this.from,tg,eio(this.blend));}
+    this.P=P;
+    this.big.render(P,this.state);
+    if(!$('.phones',this.art).classList.contains('hidden')){
+      this.small.render(P,this.state);
+      this.osc.style.transform=sp>0?`translateY(${(Math.sin(t*2*Math.PI/this.def.cycle*1)*1.6).toFixed(2)}px)`:'none';
+    }
+    const cc=this.state==='run'?(MODE==='off'?this.def.still:this.c):-1;
+    this.head.style.left=(this.state==='run'?cc*100:-5)+'%';
+    this.clEl.textContent=this.state==='run'?(MODE==='off'?'Off: still frame':'c = '+cc.toFixed(2)+(MODE==='reduced'?' (0.6x)':'')):'cycle held';
+    if(this.playing&&this.state==='run')this.scrub.value=Math.round(this.c*1000);
+    let pi=-1;if(cc>=0)this.def.phases.forEach((p,i)=>{if(cc>=p[1]&&cc<p[2])pi=i;});
+    this.segEls.forEach((e,i)=>e.classList.toggle('act',i===pi));
+    if(pi!==this._pi||this.state!==this._st){this._pi=pi;this._st=this.state;
+      if(pi>=0){const p=this.def.phases[pi];this.nowEl.innerHTML=`<b>${p[0]}.</b> ${p[3]}`;this.chainEl.innerHTML=this.def.chain.map((c,i)=>`<span class="${i===p[4]?'on':''}">${c}</span>`).join('<span style="border:0">&rarr;</span>');}
+      else{const s=STATES[this.state];this.nowEl.innerHTML=`<b>${s.label}.</b> Held pose: <b>${s.pose||'-'}</b>. ${s.pose==='rest'?'Tools parked, no workpiece.':s.pose==='done'?'The finished piece is held in the machine; nothing new is produced.':s.pose==='empty'?'No workpiece; a dashed placeholder shows where input is missing.':s.pose==='output'?'The finished piece waits at the output, not taken.':''}`;this.chainEl.innerHTML='';}
+    }
+  }
+}
+const pRoot=$('#panels');FAMS.forEach(f=>new Panel(f,pRoot));
+$('#phoneToggle').onchange=e=>panels.forEach(p=>p.phones.classList.toggle('hidden',!e.target.checked));
+
+/* ---------- audio / haptics ---------- */
+let AC=null;const OPT={sound:false,haptic:false};
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
+function tone(f0,f1,dur,type='sine',vol=.12,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02);}
+function noise(dur,vol=.1,delay=0){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;s.buffer=b;g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+delay);}
+const SND={
+ tick(){tone(1400,900,.03,'square',.05);},
+ clunk(){tone(120,45,.14,'sine',.2);noise(.06,.08);},
+ ratchet(){for(let i=0;i<4;i++)tone(1100,800,.02,'square',.04,i*.06);},
+ chime(){[660,880,1320].forEach((f,i)=>tone(f,f*1.01,.35,'sine',.08,i*.09));},
+ big(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,f*1.005,.5,'sine',.09,i*.1));noise(.12,.06);}
+};
+function snd(n){if(OPT.sound)SND[n]&&SND[n]();}
+const VIB={pulse:[12],stage:[20,30,40],build:[15,40,15,40,30],unlock:[10,30,60],research:[25],prestige:[30,40,30,40,80],milestone:[40,50,40,50,40,50,120]};
+function hap(n){if(OPT.haptic&&navigator.vibrate)navigator.vibrate(VIB[n]||[10]);}
+$('#optSound').onchange=e=>{OPT.sound=e.target.checked;if(OPT.sound){ac();SND.tick();}};
+$('#optHaptic').onchange=e=>{OPT.haptic=e.target.checked;if(OPT.haptic&&navigator.vibrate)navigator.vibrate(15);};
+$('#hapNote').textContent=navigator.vibrate?'Haptics: supported in this browser.':'Haptics: not supported in this browser (desktop and iOS Safari have no vibrate API); switch does nothing here.';
+
+/* ---------- mini factory ---------- */
+const IMG='assets/tiles/';
+const CYC={miner:4.0,smelter:5.0,press:2.8,assembler:4.8,depot:6.0};
+const ANCH={miner:{dust:[.5,.8],pop:[.74,.62]},smelter:{steam:[.27,.3],pop:[.78,.7]},press:{steam:[.5,.17],spark:[.5,.56],pop:[.82,.72]},assembler:{spark:[.5,.5],pop:[.78,.7]},depot:{pop:[.66,.28]}};
+const POPK={miner:'ore',smelter:'plate',press:'plate',assembler:'gear',depot:'crate'};
+function tileSrc(b){
+  if(b.fam==='depot')return IMG+`depot-${b.tier>=3?'full':b.level}-t${b.tier>=3?3:1}.png`;
+  let st=b.stage,t=b.tier;if(st<3)t=1;
+  const stopped=b.state!=='run';
+  if(st===3&&t===1&&stopped)return IMG+`${b.fam}-s3-t1-stop.png`;
+  return IMG+`${b.fam}-s${st}-t${t}-run.png`;
+}
+const L2=[ // mode demo layout
+ {fam:'miner',stage:3,state:'run'},{fam:'smelter',stage:3,state:'run'},{fam:'press',stage:3,state:'run'},{fam:'assembler',stage:3,state:'run'},
+ {fam:'depot',level:'high',state:'run'},{fam:'miner',stage:3,state:'missing'},{fam:'smelter',stage:3,state:'paused'},{fam:'press',stage:3,state:'full'},
+ {fam:'assembler',stage:3,state:'inactive'},{fam:'depot',level:'low',state:'run'},{fam:'smelter',stage:3,state:'run'},{fam:'miner',stage:3,state:'run'}];
+const L3=[
+ {fam:'miner',stage:0,state:'run'},{fam:'smelter',stage:2,state:'run'},{fam:'press',stage:3,state:'run'},{fam:'assembler',stage:3,state:'run'},
+ {fam:'depot',level:'high',state:'run'},{empty:true},{locked:true},{fam:'miner',stage:3,state:'run'},
+ {fam:'assembler',stage:1,state:'run'},{fam:'smelter',stage:3,state:'run'},{fam:'press',stage:3,state:'waiting'},{fam:'depot',level:'low',state:'run'}];
+const factories=[];
+class Factory{
+  constructor(root,layout,toastEl,ladle){
+    this.root=root;this.toastEl=toastEl;this.layout=layout;this.fx=[];this.parts=[];this.sel=0;this.ladle=ladle;this.time=0;this.vis=true;
+    this.cv=document.createElement('canvas');this.cv.className='fxc';root.appendChild(this.cv);this.ctx=this.cv.getContext('2d');
+    this.build();new IntersectionObserver(es=>{this.vis=es[0].isIntersecting;}).observe(root);
+    new ResizeObserver(()=>this.resize()).observe(root);factories.push(this);
+  }
+  build(){
+    [...this.root.querySelectorAll('.bay')].forEach(n=>n.remove());
+    this.bays=this.layout.map((d,i)=>{const b={...d,i,c:Math.random(),el:document.createElement('div'),tier:d.tier||1};b.el.className='bay';b.el.tabIndex=0;b.el.setAttribute('role','button');
+      b.el.onclick=()=>this.select(i);b.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.select(i);}};
+      this.root.insertBefore(b.el,this.cv);this.paint(b);return b;});
+    this.select(this.layout.findIndex(d=>!d.empty&&!d.locked&&d.state==='run'));
+    this.parts=[];this.fx=[];
+    setTimeout(()=>this.resize(),0);
+  }
+  select(i){this.sel=i;this.bays&&this.bays.forEach((b,k)=>b.el.classList.toggle('sel',k===i));}
+  paint(b){
+    const e=b.el;e.innerHTML='';e.classList.remove('dim');
+    e.setAttribute('aria-label',b.locked?'Locked bay':b.empty?'Empty bay':`${b.fam} ${STATES[b.state].label}`);
+    if(b.locked){e.innerHTML='<div class="lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="#26222a"/><path class="sh" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</div>';return;}
+    if(b.empty){e.innerHTML=`<div class="floor ${b.lit?'lit':''}">Empty bay</div>`;return;}
+    const img=document.createElement('img');img.src=tileSrc(b);img.alt='';e.appendChild(img);b.img=img;
+    if(b.state!=='run')e.classList.add('dim');
+    const gl=document.createElement('span');gl.className='gl';gl.appendChild(glyphSVG(b.state,20));e.appendChild(gl);
+    const lp=document.createElement('div');lp.className='lamp';const n=Math.round(STATES[b.state].lamp*4);for(let k=0;k<4;k++){const i=document.createElement('i');if(k<n){i.className='on'+(k===n-1&&b.state==='run'?' breath':'');}lp.appendChild(i);}e.appendChild(lp);
+  }
+  resize(){const r=this.root.getBoundingClientRect();const d=devicePixelRatio||1;this.cv.width=r.width*d;this.cv.height=r.height*d;this.ctx.setTransform(d,0,0,d,0,0);this.W=r.width;this.H=r.height;}
+  rect(b){const r=b.el.getBoundingClientRect(),q=this.root.getBoundingClientRect();return {x:r.left-q.left,y:r.top-q.top,w:r.width,h:r.height};}
+  toast(msg,big){const t=document.createElement('div');t.className='toast'+(big?' big':'');t.textContent=msg;this.toastEl.appendChild(t);setTimeout(()=>t.remove(),3000);}
+  addFx(name,dur,upd,end){const f={name,t0:performance.now(),dur:dur*1000,upd,end};this.fx.push(f);return f;}
+  spawn(p){this.parts.push({life:0,...p});}
+  /* ambient production overlay */
+  ambient(dt){
+    const sp=speedOf();
+    this.bays.forEach(b=>{
+      if(b.empty||b.locked||b.state!=='run'||sp===0)return;
+      const R=this.rect(b),a=ANCH[b.fam],prev=b.c;b.c=(b.c+dt*sp/CYC[b.fam])%1;
+      const cross=x=>(prev<x&&b.c>=x)||(prev>b.c&&(x>prev||x<=b.c));
+      if(cross(.94))this.spawn({kind:'pop',pk:POPK[b.fam],x:R.x+a.pop[0]*R.w,y:R.y+a.pop[1]*R.h,max:.9});
+      if(MODE==='full'){
+        if(b.fam==='press'&&cross(.38)){for(let k=0;k<9;k++)this.spawn({kind:'spark',x:R.x+a.spark[0]*R.w,y:R.y+a.spark[1]*R.h,vx:(Math.random()-.5)*110,vy:-30-Math.random()*70,max:.4});}
+        if((b.fam==='smelter'||b.fam==='press')&&Math.random()<dt*3)this.spawn({kind:'steam',x:R.x+a.steam[0]*R.w,y:R.y+a.steam[1]*R.h,vx:(Math.random()-.3)*8,vy:-16-Math.random()*8,max:1.8});
+        if(b.fam==='assembler'&&b.c>.55&&b.c<.8&&Math.random()<dt*14)this.spawn({kind:'spark',x:R.x+a.spark[0]*R.w,y:R.y+a.spark[1]*R.h,vx:(Math.random()-.5)*90,vy:-20-Math.random()*50,max:.3,col:'#e8f6ff'});
+        if(b.fam==='miner'&&b.c>.2&&b.c<.55&&Math.random()<dt*7)this.spawn({kind:'dust',x:R.x+(a.dust[0]+(Math.random()-.5)*.2)*R.w,y:R.y+a.dust[1]*R.h,vx:(Math.random()-.5)*14,vy:-10-Math.random()*10,max:1});
+        if(b.fam==='depot'&&b.c>.8&&b.c<.9&&Math.random()<dt*6)this.spawn({kind:'spark',x:R.x+.66*R.w,y:R.y+.3*R.h,vx:(Math.random()-.5)*30,vy:-18,max:.35,col:'#f2a541'});
+      }
+    });
+  }
+  drawAmbient(){
+    const c=this.ctx;if(MODE!=='full')return;
+    c.save();c.globalCompositeOperation='lighter';
+    this.bays.forEach(b=>{
+      if(b.empty||b.locked||b.state!=='run')return;
+      const R=this.rect(b),hot=b.fam==='smelter'||b.fam==='press';
+      const pulse=.55+.45*Math.sin(b.c*Math.PI*2);const a=(hot?.30:.17)*(.6+.4*pulse);
+      const cx=R.x+R.w*.5,cy=R.y+R.h*.62,r=R.w*.62;
+      const g=c.createRadialGradient(cx,cy,2,cx,cy,r);g.addColorStop(0,`rgba(255,150,60,${a})`);g.addColorStop(1,'rgba(255,122,47,0)');c.fillStyle=g;c.fillRect(R.x,R.y,R.w,R.h);
+    });
+    c.restore();
+  }
+  drawParts(dt){
+    const c=this.ctx;
+    this.parts=this.parts.filter(p=>{p.life+=dt;if(p.life>=p.max)return false;const t=p.life/p.max;
+      if(p.kind==='pop'){drawPop(c,p.pk,p.x,p.y,t);return true;}
+      p.x+=(p.vx||0)*dt;p.y+=(p.vy||0)*dt;if(p.kind==='spark'||p.kind==='conf'){p.vy+=(p.kind==='conf'?160:200)*dt;}
+      if(p.kind==='steam'){c.fillStyle=`rgba(239,230,218,${.32*(1-t)})`;c.beginPath();c.arc(p.x,p.y,3+t*9,0,7);c.fill();}
+      else if(p.kind==='dust'){c.fillStyle=`rgba(191,174,152,${.5*(1-t)})`;c.beginPath();c.arc(p.x,p.y,2+t*6,0,7);c.fill();}
+      else if(p.kind==='spark'||p.kind==='conf'){c.fillStyle=p.col||(p.kind==='conf'?['#ffd27a','#c9a24a','#fff3c8','#ff7a2f'][p.i%4]:'#ffb347');c.globalAlpha=1-t;c.fillRect(p.x-1.5,p.y-1.5,3,3);c.globalAlpha=1;}
+      return true;});
+  }
+  frame(dt){
+    if(!this.vis||!this.W)return;this.time+=dt;
+    this.ctx.clearRect(0,0,this.W,this.H);
+    this.ambient(dt);this.drawAmbient();
+    const now=performance.now();
+    this.fx=this.fx.filter(f=>{const p=clamp((now-f.t0)/f.dur);f.upd&&f.upd(this.ctx,p,dt);if(p>=1){f.end&&f.end(now-f.t0);return false;}return true;});
+    this.drawParts(dt);
+  }
+  /* mode change: Off shows static info only */
+  modeChanged(){if(MODE!=='full'||true){this.parts=this.parts.filter(p=>MODE!=='off');}}
+}
+function drawPop(c,kind,x,y,t){
+  c.save();const a=t<.72?1:1-(t-.72)/.28,s=1+.38*Math.sin(Math.PI*Math.min(1,t*2.6));
+  c.translate(x,y-t*12);c.scale(s,s);c.globalAlpha=a;
+  c.strokeStyle=`rgba(255,210,122,${1-t})`;c.lineWidth=2;c.beginPath();c.arc(0,0,6+t*13,0,7);c.stroke();
+  c.fillStyle='rgba(255,210,122,.35)';c.beginPath();c.arc(0,0,9,0,7);c.fill();
+  c.globalAlpha=a;
+  if(kind==='ore'){c.fillStyle='#8a7466';c.strokeStyle='#3a2f2a';c.lineWidth=1.2;c.beginPath();c.moveTo(-5,2);c.lineTo(-3,-4);c.lineTo(2,-5);c.lineTo(6,-1);c.lineTo(4,4);c.lineTo(-2,5);c.closePath();c.fill();c.stroke();c.fillStyle='#f2a541';c.fillRect(-1,-1,2,2);}
+  else if(kind==='plate'){c.fillStyle='#a8bac8';c.strokeStyle='#34414c';c.lineWidth=1.2;c.fillRect(-7,-2.5,14,5);c.strokeRect(-7,-2.5,14,5);}
+  else if(kind==='gear'){c.fillStyle='#e0b84f';c.strokeStyle='#6b5416';c.lineWidth=1.2;c.beginPath();for(let i=0;i<24;i++){const r=(i%4===1||i%4===2)?6:4.5,an=i/24*Math.PI*2;c.lineTo(Math.cos(an)*r,Math.sin(an)*r);}c.closePath();c.fill();c.stroke();c.fillStyle='#26222a';c.beginPath();c.arc(0,0,1.7,0,7);c.fill();}
+  else{c.fillStyle='#c07f4d';c.strokeStyle='#5b3a22';c.lineWidth=1.2;c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);}
+  c.restore();
+}
+
+/* factory 2 */
+const F2=new Factory($('#f2'),L2,$('#toasts2'));
+
+/* factory 3 with ladder */
+const F3=new Factory($('#f3'),L3,$('#toasts3'),true);
+const ST={naive:0,played:0,coalesced:0,replaced:0,inputs:0,during:0,last:{}};
+const statsEl=$('#stats');
+function renderStats(){statsEl.innerHTML=`<div>Naive animations <b>${ST.naive}</b></div><div>Played <b>${ST.played}</b></div><div>Coalesced <b>${ST.coalesced}</b></div><div>Replaced by stage <b>${ST.replaced}</b></div><div>Effects running <b id="nfx">${F3.fx.length}</b></div><div>Inputs accepted during effects <b>${ST.during}</b> / ${ST.inputs}</div>`;}
+renderStats();
+const LAST={};
+function done(name,ms){LAST[name]=ms;const b=document.querySelector(`[data-ev="${name}"] .last`);if(b)b.textContent=`measured ${(ms/1000).toFixed(2)} s`;}
+function active(){return MODE==='full';}
+const NEXT_STAGE=b=>b.stage+1;
+
+Factory.prototype.running=function(){return this.bays.filter(b=>!b.empty&&!b.locked&&b.state==='run');};
+Factory.prototype.pick=function(pred){const s=this.bays[this.sel];if(s&&pred(s))return s;return this.bays.find(pred);};
+
+Factory.prototype.pulse=function(b,coalesce){
+  const now=performance.now();ST.naive++;
+  if(coalesce&&b._lp&&now-b._lp<250){ST.coalesced++;return false;}
+  if(b._stageUntil&&now<b._stageUntil){ST.replaced++;return false;}
+  b._lp=now;ST.played++;snd('tick');hap('pulse');
+  if(!active())return true;
+  const R0=()=>this.rect(b);
+  b.img&&b.img.animate([{transform:'scale(1)'},{transform:'scale(1.06)',offset:.35},{transform:'scale(1)'}],{duration:420,easing:'ease-out'});
+  this.addFx('pulse',.5,(c,p)=>{const R=R0();c.save();c.strokeStyle=`rgba(239,230,218,${(1-p)*.9})`;c.lineWidth=3*(1-p)+1;c.beginPath();c.ellipse(R.x+R.w/2,R.y+R.h*.78,R.w*(.2+p*.35),R.w*(.07+p*.12),0,0,7);c.stroke();
+    c.fillStyle=`rgba(255,243,200,${(1-p)})`;c.font='bold 13px Segoe UI';c.textAlign='center';c.fillText('+1',R.x+R.w/2,R.y+R.h*.3-p*16);c.restore();},ms=>done('pulse',ms));
+  return true;
+};
+Factory.prototype.stageUp=function(b,silent){
+  if(b.stage>=3)return;
+  const now=performance.now();b._stageUntil=now+1200;ST.played++;ST.naive+=silent?0:1;snd('clunk');hap('stage');
+  const nxt=b.stage+1;
+  if(!active()){b.stage=nxt;this.paint(b);this.toast(`${b.fam} rebuilt: stage ${nxt}`);return;}
+  let swapped=false;
+  const R=()=>this.rect(b);
+  b.img.animate([{transform:'scale(1)',filter:'brightness(1)'},{transform:'scale(.95)',filter:'brightness(.55)',offset:.3},{transform:'scale(.95)',filter:'brightness(2)',offset:.45},{transform:'scale(1.08)',filter:'brightness(1.25)',offset:.78},{transform:'scale(1)',filter:'brightness(1)'}],{duration:1150,easing:'ease-in-out'});
+  this.addFx('stage',1.15,(c,p)=>{
+    const r=R();if(p>.42&&!swapped){swapped=true;b.stage=nxt;b.img.src=tileSrc(b);for(let i=0;i<16;i++)this.spawn({kind:'dust',x:r.x+r.w*(.2+Math.random()*.6),y:r.y+r.h*.8,vx:(Math.random()-.5)*50,vy:-12-Math.random()*20,max:.8});}
+    c.save();
+    if(p<.5){const a=Math.sin(Math.PI*seg(p,0,.5));c.strokeStyle=`rgba(201,162,74,${a})`;c.lineWidth=2.4;
+      const x0=r.x+r.w*.18,x1=r.x+r.w*.82,y0=r.y+r.h*.22,y1=r.y+r.h*.86;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0,y1);c.moveTo(x1,y0);c.lineTo(x1,y1);c.moveTo(x0,y0+(y1-y0)*.35);c.lineTo(x1,y0+(y1-y0)*.35);c.moveTo(x0,y1);c.lineTo(x1,y0+(y1-y0)*.35);c.moveTo(x0,y0+(y1-y0)*.35);c.lineTo(x1,y1);c.stroke();}
+    if(p>.35&&p<.62){const a=1-Math.abs(p-.48)/.13;c.fillStyle=`rgba(255,243,200,${clamp(a)*.7})`;c.fillRect(r.x,r.y,r.w,r.h);}
+    if(p>.7){const u=seg(p,.7,1);c.strokeStyle=`rgba(201,162,74,${1-u})`;c.lineWidth=3;c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h*.8,r.w*(.25+u*.3),r.w*(.08+u*.1),0,0,7);c.stroke();}
+    c.restore();},ms=>done('stage',ms));
+};
+Factory.prototype.build_=function(b){
+  b.empty=false;b.fam=b._fam||'miner';b.stage=0;b.state='run';b.tier=1;b.c=0;this.paint(b);snd('clunk');setTimeout(()=>snd('ratchet'),300);hap('build');
+  if(!active()){this.toast('New machine built: Miner (stage 0)');return;}
+  b.img.style.clipPath='inset(100% 0 0 0)';[...b.el.children].forEach(n=>{if(n!==b.img)n.style.opacity=0;});
+  const R=()=>this.rect(b);
+  this.addFx('build',1.75,(c,p)=>{
+    const r=R();c.save();
+    // chalk plate outline
+    const o=seg(p,0,.25);c.strokeStyle='rgba(201,162,74,.9)';c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();const cx=r.x+r.w/2,cy=r.y+r.h*.74,rx=r.w*.36,ry=r.w*.17;
+    c.ellipse(cx,cy,rx,ry,0,-Math.PI/2,-Math.PI/2+Math.PI*2*o);c.stroke();c.setLineDash([]);
+    // crane at left edge
+    const sw=Math.sin(p*Math.PI*2.2)*.5;const mx=r.x+6,my=r.y+r.h*.9;
+    c.strokeStyle='#c9a24a';c.lineWidth=3;c.beginPath();c.moveTo(mx,my);c.lineTo(mx,r.y+8);c.stroke();
+    const jx=mx+Math.cos(sw*.8)*r.w*.7,jy=r.y+8-Math.sin(sw)*6;c.lineWidth=2.4;c.beginPath();c.moveTo(mx,r.y+8);c.lineTo(jx,jy);c.stroke();
+    const hy=lerp(jy+8,r.y+r.h*.72,eio(seg(p,.1,.5)))* (p<.8?1:1)-(p>.8?eo(seg(p,.8,1))*(r.h*.5):0);
+    c.strokeStyle='#cfc4b3';c.lineWidth=1.4;c.beginPath();c.moveTo(jx,jy);c.lineTo(jx,hy);c.stroke();c.fillStyle='#c9a24a';c.fillRect(jx-4,hy,8,5);
+    // reveal and sparks
+    const rv=eo(seg(p,.25,.8));b.img.style.clipPath=`inset(${((1-rv)*100).toFixed(1)}% 0 0 0)`;
+    if(rv>0&&rv<1){const ly=r.y+r.h*(.98-.78*rv);c.strokeStyle='rgba(255,243,200,.9)';c.lineWidth=2;c.beginPath();c.moveTo(r.x+r.w*.2,ly);c.lineTo(r.x+r.w*.8,ly);c.stroke();if(Math.random()<.6)this.spawn({kind:'spark',x:r.x+r.w*(.25+Math.random()*.5),y:ly,vx:(Math.random()-.5)*90,vy:-30,max:.3});}
+    c.restore();
+  },ms=>{b.img.style.clipPath='';[...b.el.children].forEach(n=>n.style.opacity='');this.spawn({kind:'pop',pk:'gear',x:this.rect(b).x+this.rect(b).w*.78,y:this.rect(b).y+this.rect(b).h*.55,max:.9});done('build',ms);});
+};
+Factory.prototype.unlock=function(b){
+  snd('chime');hap('unlock');
+  if(!active()){b.locked=false;b.empty=true;b.lit=true;this.paint(b);this.toast('Bay unlocked');return;}
+  const sh=b.el.querySelector('.sh');sh&&sh.animate([{transform:'translateY(0)'},{transform:'translateY(-5px) rotate(-18deg)',offset:.5},{transform:'translateY(-7px) rotate(-30deg)'}],{duration:500,fill:'forwards',easing:'ease-out'});
+  const lock=b.el.querySelector('.lock');let opened=false;
+  this.addFx('unlock',1.7,(c,p)=>{
+    const r=this.rect(b);
+    if(p>.3&&!opened){opened=true;for(let i=0;i<22;i++)this.spawn({kind:'conf',i,x:r.x+r.w/2,y:r.y+r.h/2,vx:(Math.random()-.5)*160,vy:-60-Math.random()*60,max:.8});}
+    if(lock)lock.style.opacity=String(1-eo(seg(p,.28,.7)));
+    c.save();c.globalCompositeOperation='lighter';
+    const rad=r.w*(.2+eo(seg(p,.28,1))*1.1),a=Math.sin(Math.PI*seg(p,.25,1))*.7;
+    const g=c.createRadialGradient(r.x+r.w/2,r.y+r.h*.65,2,r.x+r.w/2,r.y+r.h*.65,rad);g.addColorStop(0,`rgba(255,210,122,${a})`);g.addColorStop(1,'rgba(201,162,74,0)');c.fillStyle=g;
+    c.beginPath();c.rect(r.x-r.w*.5,r.y-r.h*.5,r.w*2,r.h*2);c.fill();
+    // neighbour floors light up
+    c.restore();
+  },ms=>{b.locked=false;b.empty=true;b.lit=true;this.paint(b);this.spawn({kind:'pop',pk:'crate',x:this.rect(b).x+this.rect(b).w/2,y:this.rect(b).y+this.rect(b).h*.55,max:.9});done('unlock',ms);});
+};
+Factory.prototype.research=function(fam){
+  snd('chime');hap('research');
+  this.toast('Research complete: Insulated furnace lining (+10% smelter output)');
+  if(!active())return;
+  const list=this.bays.filter(b=>b.fam===fam&&!b.empty&&!b.locked);
+  list.forEach((b,i)=>setTimeout(()=>{this.addFx('research',.9,(c,p)=>{const r=this.rect(b);c.save();c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.globalCompositeOperation='lighter';
+    const x=lerp(r.x-r.w*.4,r.x+r.w*1.4,eio(p));const g=c.createLinearGradient(x-r.w*.2,r.y,x+r.w*.2,r.y+r.h*.6);g.addColorStop(0,'rgba(255,243,200,0)');g.addColorStop(.5,`rgba(255,243,200,${.75*Math.sin(Math.PI*p)})`);g.addColorStop(1,'rgba(255,243,200,0)');c.fillStyle=g;c.fillRect(r.x,r.y,r.w,r.h);
+    c.restore();},ms=>done('research',ms));},i*110));
+};
+Factory.prototype.prestige=function(){
+  snd('clunk');setTimeout(()=>snd('chime'),500);hap('prestige');
+  const L=this.bays.filter(b=>!b.empty&&!b.locked);
+  if(!active()){L.forEach(b=>{if(b.fam!=='depot'&&b.stage===3){b.tier=Math.min(3,b.tier+1);}this.paint(b);});this.toast('Prestige: tier up');return;}
+  this.toast('Prestige: the factory is re-forged');
+  let total=0;
+  this.bays.forEach(b=>{if(b.empty||b.locked)return;const col=b.i%4,row=Math.floor(b.i/4),delay=(col*.16+row*.12);total=Math.max(total,delay+1.2);
+    setTimeout(()=>{let sw=false;
+      b.img.animate([{filter:'brightness(1) sepia(0)'},{filter:'brightness(1.8) sepia(1) saturate(2.2)',offset:.4},{filter:'brightness(1.1) sepia(.2)',offset:.8},{filter:'brightness(1) sepia(0)'}],{duration:1200});
+      this.addFx('prestige',1.2,(c,p)=>{const r=this.rect(b);if(p>.4&&!sw){sw=true;if(b.fam!=='depot'&&b.stage===3){b.tier=Math.min(3,b.tier+1);b.img.src=tileSrc(b);}}
+        c.save();c.globalCompositeOperation='lighter';const rad=r.w*(.15+eo(p)*.7);c.strokeStyle=`rgba(201,162,74,${(1-p)})`;c.lineWidth=4*(1-p)+1;c.beginPath();c.ellipse(r.x+r.w/2,r.y+r.h*.72,rad,rad*.4,0,0,7);c.stroke();
+        const g=c.createRadialGradient(r.x+r.w/2,r.y+r.h*.6,2,r.x+r.w/2,r.y+r.h*.6,r.w*.7);g.addColorStop(0,`rgba(201,162,74,${.45*Math.sin(Math.PI*p)})`);g.addColorStop(1,'rgba(201,162,74,0)');c.fillStyle=g;c.fillRect(r.x,r.y,r.w,r.h);c.restore();},ms=>done('prestige',ms));},delay*1000);});
+  // global sweeping brass band
+  this.addFx('wave',total,(c,p)=>{c.save();c.globalCompositeOperation='lighter';const x=lerp(-60,this.W+60,p);const g=c.createLinearGradient(x-70,0,x+70,this.H*.4);g.addColorStop(0,'rgba(201,162,74,0)');g.addColorStop(.5,'rgba(255,210,122,.28)');g.addColorStop(1,'rgba(201,162,74,0)');c.fillStyle=g;c.fillRect(0,0,this.W,this.H);c.restore();},()=>{});
+};
+Factory.prototype.milestone=function(){
+  snd('big');hap('milestone');
+  this.toast('MILESTONE  -  100 machines built',true);
+  if(!active()){return;}
+  let burst=0;
+  this.addFx('milestone',2.4,(c,p,dt)=>{
+    c.save();c.globalCompositeOperation='lighter';const a=Math.sin(Math.PI*Math.min(1,p*1.2))*.35;const g=c.createRadialGradient(this.W/2,this.H*.55,10,this.W/2,this.H*.55,Math.max(this.W,this.H)*.7);g.addColorStop(0,`rgba(255,210,122,${a})`);g.addColorStop(1,'rgba(201,162,74,0)');c.fillStyle=g;c.fillRect(0,0,this.W,this.H);c.restore();
+    if(p<.5&&Math.random()<dt*70)this.spawn({kind:'conf',i:(Math.random()*4)|0,x:this.W*(.2+Math.random()*.6),y:this.H*.95,vx:(Math.random()-.5)*160,vy:-220-Math.random()*180,max:1.4});
+    this.bays.forEach(b=>{if(b.empty||b.locked)return;const T=(b.i%4)*.06+Math.floor(b.i/4)*.04;if(!b['_m'+burst]&&p>T){}});
+  },ms=>done('milestone',ms));
+  this.bays.forEach(b=>{if(b.empty||b.locked||!b.img)return;setTimeout(()=>b.img.animate([{transform:'scale(1)'},{transform:'scale(1.07)',offset:.4},{transform:'scale(1)'}],{duration:420}),(b.i%4)*70+Math.floor(b.i/4)*50);});
+};
+Factory.prototype.reset=function(){this.layout=L3.map(d=>({...d}));this.build();};
+
+/* ladder buttons */
+const LADDER=[
+ ['pulse','Buy x1','upgrade pulse','<=0.5 s'],
+ ['buy10','Buy x10','10 purchases, one location','coalesced to 1 pulse'],
+ ['buymax','Buy Max','~40 purchases across bays','coalescing + stage replace'],
+ ['stage','Stage up','s0 to s1 to s2 to s3 rebuild','<=1.2 s'],
+ ['build','Build machine','construction on an empty bay','<=1.8 s'],
+ ['unlock','Unlock bay','lock opens, floor lights up','<=1.8 s'],
+ ['research','Research complete','toast plus smelter glint','<=0.9 s + toast'],
+ ['prestige','Prestige','staggered brass wave, tier swap','<=2 s per location'],
+ ['milestone','Milestone','rare, bigger celebration','<=2.4 s, rare']
+];
+const lad=$('#ladder');
+LADDER.forEach(([id,t,s,d])=>{const b=document.createElement('button');b.dataset.ev=id;b.innerHTML=`<b>${t}</b><small>${s}</small><span class="dur">${d}</span><span class="dur last"></span>`;b.onclick=()=>runEv(id);lad.appendChild(b);});
+function runEv(id){
+  ST.inputs++;if(F3.fx.length>0)ST.during++;
+  const f=F3;const sel=f.bays[f.sel];
+  if(id==='pulse'){const b=f.pick(x=>!x.empty&&!x.locked&&x.state==='run');b&&f.pulse(b,true);}
+  if(id==='buy10'){const b=f.pick(x=>!x.empty&&!x.locked&&x.state==='run');if(b)for(let i=0;i<10;i++)setTimeout(()=>f.pulse(b,true),i*20);}
+  if(id==='buymax'){
+    const run=f.running();const sb=run.find(b=>b.stage<3);
+    let n=0;for(let i=0;i<40;i++){const b=run[i%run.length];const when=Math.floor(i/run.length)*190+(i%run.length)*17;setTimeout(()=>{if(b===sb&&when>300&&!sb._stg){sb._stg=true;f.stageUp(sb);setTimeout(()=>{sb._stg=false;},1300);return;}f.pulse(b,true);},when);}
+  }
+  if(id==='stage'){const b=f.pick(x=>!x.empty&&!x.locked&&x.fam!=='depot'&&x.stage<3);if(b)f.stageUp(b);else f.toast('All machines are at stage 3. Press Reset.');}
+  if(id==='build'){const b=f.pick(x=>x.empty&&!x.locked&&!x.built);if(b){b._fam='miner';b.built=true;f.build_(b);}else f.toast('No empty bay. Unlock one or press Reset.');}
+  if(id==='unlock'){const b=f.pick(x=>x.locked);if(b)f.unlock(b);else f.toast('No locked bay left. Press Reset.');}
+  if(id==='research')f.research('smelter');
+  if(id==='prestige')f.prestige();
+  if(id==='milestone')f.milestone();
+  renderStats();
+}
+$('#resetF').onclick=()=>{F3.reset();Object.assign(ST,{naive:0,played:0,coalesced:0,replaced:0,inputs:0,during:0});renderStats();};
+$('#tapPad').onclick=()=>{ST.inputs++;if(F3.fx.length>0)ST.during++;renderStats();F3.toast('Tap accepted'+(F3.fx.length?' during '+F3.fx.length+' effect(s)':''));};
+
+/* ---------- environment catalogue ---------- */
+const O=(x,y)=>`style="transform-origin:${x}px ${y}px"`;
+const ENV=[
+ {t:'Ventilation fan',a:3,d:['Low','tri'],p:'mesh mover (1 node)',v:['yes','Yes'],n:'Roof fan, 1.2 s per turn. Reads as "this site is alive" even at distance.',svg:`<rect x="0" y="62" width="120" height="28" fill="#2a2429"/><rect x="30" y="50" width="60" height="14" rx="3" fill="#4a4350" stroke="#17141a" stroke-width="2"/><circle cx="60" cy="40" r="22" fill="#1a1620" stroke="#8fa3b3" stroke-width="3"/><g ${O(60,40)} style="transform-origin:60px 40px;animation:spin 1.3s linear infinite"><g fill="#c9a24a"><path d="M60 40 L60 20 Q70 24 62 40Z"/><path d="M60 40 L80 40 Q76 50 60 42Z"/><path d="M60 40 L60 60 Q50 56 58 40Z"/><path d="M60 40 L40 40 Q44 30 60 38Z"/></g></g><circle cx="60" cy="40" r="4" fill="#26222a"/>`},
+ {t:'Steam vent',a:4,d:['Low to medium','dia'],p:'sprite particles (up to 4 quads)',v:['yes','Yes: only beside a running smelter or press'],n:'Warm puffs, 2 s period, low contrast. Stops when the machine stops, so it carries state.',svg:`<rect x="0" y="70" width="120" height="20" fill="#2a2429"/><rect x="50" y="52" width="20" height="20" rx="2" fill="#4a4350" stroke="#17141a" stroke-width="2"/><rect x="46" y="48" width="28" height="6" rx="2" fill="#8fa3b3"/><g fill="#efe6da"><circle cx="60" cy="44" r="6" style="animation:puff 2.4s ease-out infinite"/><circle cx="62" cy="44" r="6" style="animation:puff 2.4s ease-out .8s infinite"/><circle cx="58" cy="44" r="6" style="animation:puff 2.4s ease-out 1.6s infinite"/></g>`},
+ {t:'Warm work lamp pulse',a:3,d:['Low','tri'],p:'material variant (emissive step)',v:['yes','Yes: slow 0.3 Hz breathing, never a flash'],n:'Light as a carrier of "running". Flicker-free: 3.2 s period, 25 percent depth.',svg:`<rect x="0" y="70" width="120" height="20" fill="#2a2429"/><rect x="58" y="30" width="4" height="42" fill="#4a4350"/><path d="M44 30 H76 L68 16 H52Z" fill="#2a2429" stroke="#c9a24a" stroke-width="2.5"/><path d="M52 30 L28 72 H92 L68 30Z" fill="#ffb25e" style="animation:lampp 3.2s ease-in-out infinite" opacity=".25"/><ellipse cx="60" cy="72" rx="32" ry="6" fill="#ffb25e" style="animation:lampp 3.2s ease-in-out infinite" opacity=".35"/><circle cx="60" cy="30" r="5" fill="#fff3c8"/>`},
+ {t:'Rotating beacon on a stopped machine',a:2,d:['High if several','sq'],p:'sprite (rotating cone)',v:['mid','Conditional: Output-full only, off in Reduced'],n:'Strong attention signal. The glyph and lamp already carry state; a spinning beacon at 0.4 Hz on many bays is noise. Reserve it for "player must act".',svg:`<rect x="0" y="70" width="120" height="20" fill="#2a2429"/><rect x="30" y="40" width="60" height="32" rx="3" fill="#4a4350" stroke="#17141a" stroke-width="2"/><rect x="52" y="34" width="16" height="8" fill="#2a2429"/><circle cx="60" cy="30" r="6" fill="#f2a541"/><g style="transform-origin:60px 30px;animation:sweep 2.5s linear infinite"><path d="M60 30 L100 22 L100 38Z" fill="#f2a541" opacity=".55"/><path d="M60 30 L20 22 L20 38Z" fill="#f2a541" opacity=".25"/></g>`},
+ {t:'Gantry / jib hoist',a:4,d:['Medium','dia'],p:'mesh mover (2 nodes: trolley, hook)',v:['yes','Yes: one per site, 18 s loop'],n:'Large, slow, says "heavy industry". One per site; it must not pass in front of a machine hit area.',svg:`<rect x="0" y="72" width="120" height="18" fill="#2a2429"/><rect x="14" y="18" width="6" height="56" fill="#4a4350"/><rect x="100" y="18" width="6" height="56" fill="#4a4350"/><rect x="12" y="14" width="96" height="8" fill="#2f8f89" stroke="#17141a" stroke-width="2"/><g style="animation:trolley 6s ease-in-out infinite"><rect x="22" y="22" width="14" height="8" fill="#e0703a" stroke="#17141a" stroke-width="1.5"/><g style="transform-origin:29px 30px;animation:hook 6s ease-in-out infinite"><line x1="29" y1="30" x2="29" y2="60" stroke="#cfc4b3" stroke-width="2"/><rect x="24" y="58" width="10" height="9" fill="#c07f4d" stroke="#5b3a22" stroke-width="1.5"/></g></g>`},
+ {t:'Storage lift',a:3,d:['Low','tri'],p:'mesh mover (1 node)',v:['yes','Yes: depot only'],n:'A crate platform goes up and down a shaft. Slow, local, tells you the depot is busy.',svg:`<rect x="0" y="74" width="120" height="16" fill="#2a2429"/><rect x="38" y="14" width="44" height="62" fill="#1a1620" stroke="#4a4350" stroke-width="3"/><rect x="36" y="12" width="4" height="64" fill="#2f8f89"/><rect x="80" y="12" width="4" height="64" fill="#2f8f89"/><g style="animation:lift 5s ease-in-out infinite"><rect x="40" y="68" width="40" height="5" fill="#f2a541" stroke="#17141a" stroke-width="1"/><rect x="50" y="54" width="20" height="14" fill="#c07f4d" stroke="#5b3a22" stroke-width="1.5"/></g>`},
+ {t:'Construction crane at the factory edge',a:5,d:['Medium','dia'],p:'mesh mover + dust sprites, event-bound',v:['yes','Yes: only during expansion events'],n:'Doubles as a progression signal: when the crane is there, the factory is growing. Ties to the build and unlock events.',svg:`<rect x="0" y="74" width="120" height="16" fill="#2a2429"/><rect x="84" y="20" width="5" height="56" fill="#f2a541" stroke="#17141a" stroke-width="1.5"/><path d="M80 76H94M82 60H92M82 44H92M82 28H92" stroke="#c9a24a" stroke-width="1.5"/><g style="transform-origin:86px 20px;animation:jib 5s ease-in-out infinite"><rect x="20" y="16" width="84" height="5" fill="#f2a541" stroke="#17141a" stroke-width="1.5"/><line x1="30" y1="21" x2="30" y2="46" stroke="#cfc4b3" stroke-width="2"/><rect x="24" y="44" width="12" height="10" fill="#8fa3b3" stroke="#34414c" stroke-width="1.5"/></g><rect x="20" y="64" width="30" height="10" fill="none" stroke="#c9a24a" stroke-width="2" stroke-dasharray="4 3"/>`},
+ {t:'Maintenance cart on a fixed track',a:3,d:['Medium to high','sq'],p:'mesh mover (1 node + wheels)',v:['no','No: reads as transport between machines (FR-024)'],n:'Pleasant, but a cart moving from one machine to another suggests material flowing between them, which the game does not simulate. Rejected unless it never touches a machine.',svg:`<rect x="0" y="70" width="120" height="20" fill="#2a2429"/><rect x="10" y="66" width="100" height="3" fill="#8fa3b3"/><g style="animation:cart 6s ease-in-out infinite"><rect x="14" y="50" width="30" height="14" rx="2" fill="#e0703a" stroke="#17141a" stroke-width="2"/><rect x="18" y="44" width="10" height="8" fill="#c9a24a"/><circle cx="20" cy="66" r="4" fill="#26222a" stroke="#cfc4b3" stroke-width="1.5"/><circle cx="38" cy="66" r="4" fill="#26222a" stroke="#cfc4b3" stroke-width="1.5"/></g>`}
+];
+const envEl=$('#env');
+ENV.forEach(e=>{
+  const c=document.createElement('div');c.className='card';
+  const dist=e.d[0].startsWith('Low')?'v-yes':e.d[0].startsWith('Medium')?'v-mid':'v-no';
+  const gl=e.d[1]==='tri'?'&#9651;':e.d[1]==='dia'?'&#9670;':'&#9632;';
+  c.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>${e.t}</h3><span class="sp" style="flex:1"></span><span class="tag">Concept - not in-engine evidence</span></div>
+  <div class="vig"><svg viewBox="0 0 120 90" role="img" aria-label="${e.t}">${e.svg}</svg></div>
+  <dl><dt>Atmosphere</dt><dd><span class="dots" aria-label="${e.a} of 5">${'&#9679;'.repeat(e.a)}<span style="opacity:.25">${'&#9679;'.repeat(5-e.a)}</span></span></dd>
+  <dt>Distraction</dt><dd><span class="chip ${dist}">${gl} ${e.d[0]}</span></dd>
+  <dt>Perf cost</dt><dd>${e.p}</dd>
+  <dt>Recommend</dt><dd><span class="chip v-${e.v[0]}">${e.v[0]==='yes'?'&#10003;':e.v[0]==='no'?'&#10007;':'&#9680;'} ${e.v[1]}</span></dd></dl>
+  <div class="note">${e.n}</div>`;
+  envEl.appendChild(c);
+});
+
+/* ---------- mode switch and main loop ---------- */
+const MODENOTE={full:'Full: everything moves.',reduced:'Reduced: production cycles at 0.6x and pops only. No glow, steam, sparks, environment or event effects.',off:'Off: the still frame. State is carried by pose, glyph, lamp and dimming.'};
+function setMode(m){
+  MODE=m;document.body.className='mode-'+m;
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#modeNote').textContent=MODENOTE[m];
+  panels.forEach(p=>p.modeChanged());factories.forEach(f=>f.modeChanged());
+}
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  panels.forEach(p=>p.tick(dt,now/1000));
+  factories.forEach(f=>f.frame(dt));
+  if(now-(window._rs||0)>200){window._rs=now;renderStats();}
+  requestAnimationFrame(loop);
+}
+setMode('full');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>F007 exploration X - V03 Living factory and world composition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#1c1713;--panel:#2a221b;--panel2:#33291f;--ink:#efe3cf;--mute:#b3a48c;--brass:#e0a63e;--teal:#4f9c92;--red:#e0624a;--ok:#8cc76f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:14px 20px 8px;border-bottom:1px solid #3d3226}
+header h1{margin:0;font-size:19px;letter-spacing:.2px}
+header .sub{color:var(--mute);font-size:12.5px;margin-top:2px}
+.badge{display:inline-block;background:#4a2a20;color:#ffbf9a;border:1px solid #8a4a38;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;margin-right:6px}
+#controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px 20px;background:var(--panel);border-bottom:1px solid #3d3226;position:sticky;top:0;z-index:20}
+.grp{display:flex;align-items:center;gap:5px}
+.grp>label.t{color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;margin-right:2px}
+.seg{display:flex;border:1px solid #5a4833;border-radius:6px;overflow:hidden}
+.seg button{background:#3a2f23;color:var(--ink);border:0;border-right:1px solid #5a4833;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brass);color:#2a1d08;font-weight:700}
+.seg button:hover:not(.on){background:#4a3b2a}
+.chk{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;user-select:none}
+.tabs .seg button{font-size:14px;padding:6px 14px}
+main{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start;padding:18px 16px}
+.col{width:230px}
+.panel{background:var(--panel);border:1px solid #3d3226;border-radius:8px;padding:10px 12px}
+.panel h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--brass)}
+.refimg{width:150px;height:333px;object-fit:cover;border-radius:10px;border:2px solid #4a3b2a;display:block;margin:0 auto 6px}
+.small{font-size:12px;color:var(--mute)}
+#stagewrap{display:flex;flex-direction:column;align-items:center}
+#phone{position:relative;background:#000;border:9px solid #0c0a08;box-shadow:0 0 0 2px #4a3b2a,0 18px 40px rgba(0,0,0,.55);overflow:hidden}
+#phone.p{width:378px;height:818px;border-radius:44px}
+#phone.l{width:818px;height:378px;border-radius:38px}
+#scene{display:block}
+.hudstrip{position:absolute;left:0;right:0;background:rgba(40,110,220,.28);border:1px dashed rgba(140,190,255,.9);color:#cfe3ff;font-size:11px;display:flex;align-items:center;justify-content:center;pointer-events:none;letter-spacing:.8px}
+.watermark{margin-top:8px;font-size:12px;color:#ffbf9a;max-width:380px;text-align:center}
+.mtable{width:100%;border-collapse:collapse;font-size:13px}
+.mtable td{padding:3px 0;border-bottom:1px solid #3d3226;vertical-align:top}
+.mtable td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bad{color:var(--red)}.good{color:var(--ok)}.warn{color:#e8b34a}
+#note{font-size:12px;color:var(--mute);margin-top:6px}
+section.wide{max-width:1180px;margin:8px auto 24px;padding:0 18px}
+section.wide h2{font-size:17px;margin:4px 0 10px;color:var(--brass)}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid #3d3226;border-radius:8px;padding:10px 14px}
+.card h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--teal)}
+.card p,.card ul{margin:0;font-size:13.2px}
+.card ul{padding-left:18px}
+.score{font-size:26px;font-weight:700;color:var(--brass)}
+table.cmp{width:100%;border-collapse:collapse;background:var(--panel);font-size:13px}
+table.cmp th,table.cmp td{border:1px solid #3d3226;padding:6px 8px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--panel2);color:var(--brass)}
+table.cmp td.rec,table.cmp th.rec{background:#2f3a24}
+.reco{background:#2f3a24;border:2px solid var(--ok);border-radius:8px;padding:12px 16px;margin-top:14px}
+.reco h3{margin:0 0 6px;color:var(--ok)}
+.kbd{font-family:Consolas,monospace;font-size:12px;color:#cdb98f}
+/* life layer */
+#phone .a-fan{animation:fan 2.6s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fan{to{transform:rotate(360deg)}}
+#phone .a-puff{animation:puff 6s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:.34}100%{transform:translate(7px,-32px) scale(1.7);opacity:0}}
+#phone .a-glow{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.16}50%{opacity:.5}}
+#phone .a-press{animation:stroke 2.3s ease-in-out infinite;transform-origin:160px 267px}
+@keyframes stroke{0%,55%,100%{transform:scaleY(1)}72%{transform:scaleY(.978)}}
+#phone .a-bob{animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(2.6px)}}
+#phone .a-blink{animation:blink 1.3s steps(2,jump-none) infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:.12}100%{opacity:1}}
+#phone .a-crane{animation:crane 26s ease-in-out infinite}
+@keyframes crane{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--cd,200px))}}
+#phone .a-trolley{animation:trolley 17s ease-in-out infinite}
+@keyframes trolley{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--td,60px))}}
+#phone .a-lift{animation:lift 20s ease-in-out infinite}
+@keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(var(--ld,-300px))}}
+#phone .a-spark{animation:blink 2.1s steps(2,jump-none) infinite}
+#phone .a-led{animation:glow 1.9s ease-in-out infinite}
+#phone.nolife .lf{display:none}
+#phone.nolife *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#phone *{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>F007 exploration X / V03 - Living factory and world composition</h1>
+  <div class="sub"><span class="badge">Concept composite from real D2 renders - not in-engine evidence</span>Exploration phase (owner brief 2026-12-17). Nothing here is locked. Machine tiles are real Blender renders of the approved D2 machines; floors, halls, pads, lifts and light are drawn here in SVG/CSS.</div>
+</header>
+
+<div id="controls">
+  <div class="grp tabs"><label class="t">Alternative</label><div class="seg" id="sc"></div></div>
+  <div class="grp"><label class="t">State</label><div class="seg" id="sn"></div></div>
+  <div class="grp"><label class="t">Stage</label><div class="seg" id="ss"></div></div>
+  <div class="grp"><label class="t">Prestige tier</label><div class="seg" id="st"></div></div>
+  <div class="grp"><label class="t">Orientation</label><div class="seg" id="so"></div></div>
+  <label class="chk"><input type="checkbox" id="kHud"> HUD-safe overlay</label>
+  <label class="chk"><input type="checkbox" id="kMet" checked> Coverage metrics</label>
+  <label class="chk"><input type="checkbox" id="kLife" checked> Life (animation)</label>
+  <label class="chk"><input type="checkbox" id="kLock" checked> Empty locked bays</label>
+</div>
+
+<main>
+  <div class="col">
+    <div class="panel">
+      <h3>Current reference</h3>
+      <img class="refimg" src="assets/ref/unity-F1-B-both.jpg" alt="Current D2 in Unity, light B, framing F1">
+      <div class="small">Current D2 in Unity (light B, framing F1, 720x1600 shot, 3x4 bays plus side depot). Factory share of the HUD-free area about 54 %. Real in-engine capture, shown for comparison only.</div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h3>Reading the picture</h3>
+      <div class="small">Machine tiles = real renders. Everything else (floors, trenches, halls, pads, lifts, sky, light, animation) is a flat 2D stand-in. Dashed lime = factory tile bounding box, red = plinth covered more than 15 % by a tile in front, white dotted = tap cells. Blue strips = HUD-safe zones.</div>
+    </div>
+  </div>
+
+  <div id="stagewrap">
+    <div id="phone" class="p"><svg id="scene"></svg><div class="hudstrip" id="hudT"></div><div class="hudstrip" id="hudB"></div></div>
+    <div class="watermark">Concept composite from real D2 renders - not in-engine evidence</div>
+  </div>
+
+  <div class="col" style="width:290px">
+    <div class="panel" id="metrics"></div>
+    <div class="panel" style="margin-top:12px"><h3>State notes</h3><div id="note"></div></div>
+  </div>
+</main>
+
+<section class="wide" id="cardsec"></section>
+<section class="wide" id="cmpsec"></section>
+
+<script>
+const TD={"assembler-s0-t1-run":{"b":[74,121,245,268],"c":[999,999,999,999,174,174,154,146,138,130,122,121,153,161,169,177,999,999,999,999]},"assembler-s1-t1-run":{"b":[74,113,245,268],"c":[999,999,999,999,174,174,148,140,132,124,116,113,121,129,137,177,999,999,999,999]},"assembler-s2-t1-run":{"b":[74,106,245,268],"c":[999,999,999,999,174,149,141,133,125,117,109,106,113,121,129,177,999,999,999,999]},"assembler-s3-t0-run":{"b":[74,66,245,268],"c":[999,999,999,999,114,106,98,90,82,74,66,66,105,106,98,98,999,999,999,999]},"assembler-s3-t1-run":{"b":[74,66,245,268],"c":[999,999,999,999,114,106,98,90,82,74,66,66,105,106,98,98,999,999,999,999]},"assembler-s3-t1-stop":{"b":[74,66,245,268],"c":[999,999,999,999,114,106,98,90,82,74,66,66,105,106,98,98,999,999,999,999]},"assembler-s3-t2-run":{"b":[74,66,246,270],"c":[999,999,999,999,114,106,98,90,82,74,66,66,105,106,98,98,999,999,999,999]},"assembler-s3-t3-run":{"b":[67,66,253,275],"c":[999,999,999,999,114,106,98,90,82,74,66,66,105,106,98,98,999,999,999,999]},"depot-empty-t1":{"b":[93,82,227,267],"c":[999,999,999,999,999,160,82,82,82,82,82,82,82,82,160,999,999,999,999,999]},"depot-full-t1":{"b":[93,82,227,267],"c":[999,999,999,999,999,160,82,82,82,82,82,82,82,82,160,999,999,999,999,999]},"depot-full-t3":{"b":[93,78,227,267],"c":[999,999,999,999,999,160,78,82,82,82,82,82,82,78,160,999,999,999,999,999]},"depot-high-t1":{"b":[93,82,227,267],"c":[999,999,999,999,999,160,82,82,82,82,82,82,82,82,160,999,999,999,999,999]},"depot-low-t1":{"b":[93,82,227,267],"c":[999,999,999,999,999,160,82,82,82,82,82,82,82,82,160,999,999,999,999,999]},"miner-s0-t1-run":{"b":[74,120,245,268],"c":[999,999,999,999,174,174,177,177,131,120,120,131,143,151,159,177,999,999,999,999]},"miner-s1-t1-run":{"b":[74,98,245,268],"c":[999,999,999,999,174,174,177,171,112,98,99,112,137,145,153,177,999,999,999,999]},"miner-s2-t1-run":{"b":[74,79,245,268],"c":[999,999,999,999,174,174,158,150,97,79,80,95,126,134,147,177,999,999,999,999]},"miner-s3-t0-run":{"b":[60,41,245,268],"c":[999,999,999,177,169,161,153,130,42,41,47,81,82,130,143,177,999,999,999,999]},"miner-s3-t1-run":{"b":[60,41,245,268],"c":[999,999,999,177,169,161,153,130,42,41,47,81,82,130,143,177,999,999,999,999]},"miner-s3-t1-stop":{"b":[60,41,245,268],"c":[999,999,999,177,169,161,153,130,42,41,47,81,82,130,143,177,999,999,999,999]},"miner-s3-t2-run":{"b":[60,41,246,270],"c":[999,999,999,177,169,161,153,130,42,41,47,81,82,130,143,173,999,999,999,999]},"miner-s3-t3-run":{"b":[60,41,253,275],"c":[999,999,999,177,169,161,153,130,42,41,47,81,82,130,143,173,999,999,999,999]},"press-s0-t1-run":{"b":[74,67,245,268],"c":[999,999,999,999,174,174,119,111,103,71,67,72,81,93,117,177,999,999,999,999]},"press-s1-t1-run":{"b":[74,60,245,268],"c":[999,999,999,999,174,174,113,105,90,65,60,63,70,80,108,177,999,999,999,999]},"press-s2-t1-run":{"b":[74,53,245,268],"c":[999,999,999,999,174,99,99,99,79,59,53,54,59,67,80,177,999,999,999,999]},"press-s3-t0-run":{"b":[51,21,260,268],"c":[999,999,999,175,63,55,47,37,28,23,21,36,37,55,71,162,162,999,999,999]},"press-s3-t1-run":{"b":[51,21,260,268],"c":[999,999,999,175,63,55,47,37,28,23,21,36,37,55,71,162,162,999,999,999]},"press-s3-t1-stop":{"b":[51,21,260,268],"c":[999,999,999,175,63,55,47,37,28,23,21,36,37,55,71,162,162,999,999,999]},"press-s3-t2-run":{"b":[51,21,260,270],"c":[999,999,999,175,63,55,47,37,28,23,21,36,37,55,71,162,162,999,999,999]},"press-s3-t3-run":{"b":[51,21,260,275],"c":[999,999,999,175,63,55,47,37,28,23,21,36,37,55,71,162,162,999,999,999]},"smelter-s0-t1-run":{"b":[74,79,245,268],"c":[999,999,999,999,174,160,160,152,86,79,79,86,152,156,158,177,999,999,999,999]},"smelter-s1-t1-run":{"b":[74,52,253,268],"c":[999,999,999,999,174,146,100,97,59,52,52,59,108,124,152,177,999,999,999,999]},"smelter-s2-t1-run":{"b":[74,44,245,268],"c":[999,999,999,999,174,174,123,91,63,48,44,83,98,177,174,177,999,999,999,999]},"smelter-s3-t0-run":{"b":[66,31,245,268],"c":[999,999,999,999,93,90,88,79,50,34,31,64,67,97,174,177,999,999,999,999]},"smelter-s3-t1-run":{"b":[66,31,245,268],"c":[999,999,999,999,93,90,88,79,50,34,31,64,67,97,174,177,999,999,999,999]},"smelter-s3-t1-stop":{"b":[66,31,245,268],"c":[999,999,999,999,93,90,88,79,50,34,31,64,67,97,174,177,999,999,999,999]},"smelter-s3-t2-run":{"b":[66,31,246,270],"c":[999,999,999,999,93,90,88,79,50,34,31,64,67,97,173,173,999,999,999,999]},"smelter-s3-t3-run":{"b":[66,31,253,275],"c":[999,999,999,999,93,90,88,79,50,34,31,64,67,97,173,173,999,999,999,999]}};
+const AX=160,AY=267,PLM=[74,228,245,268],PLD=[93,232,227,268];
+const FAM=['miner','smelter','press','assembler'];
+const FAMNAME={miner:'Miner',smelter:'Smelter',press:'Press',assembler:'Assembler'};
+const MIX=[3,3,2,3,1,2,3,0,2,1,3,2];
+const STOPPED=[2,7];
+const C={conc:'#8c7f72',concL:'#a99b88',concD:'#665c52',teal:'#3a6b66',tealD:'#2b5450',brass:'#d9a441',amber:'#f2a33a',brick:'#7a5a47',brickD:'#5a4233',steel:'#3b4552',steelL:'#5f6e7e',dark:'#2a2420'};
+const ST={comp:'C1',n:12,stage:'3',tier:1,orient:'p',hud:false,met:true,life:true,lock:true};
+const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));
+if(q.get('c'))ST.comp=q.get('c');if(q.get('n'))ST.n=+q.get('n');if(q.get('s'))ST.stage=q.get('s');if(q.get('t'))ST.tier=+q.get('t');
+if(q.get('o'))ST.orient=q.get('o');if(q.get('hud')==='1')ST.hud=true;if(q.get('met')==='0')ST.met=false;
+if(q.get('life')==='0')ST.life=false;
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(REDUCED&&!q.get('life'))ST.life=false;
+
+/* ---------- svg helpers ---------- */
+const f=n=>Math.round(n*10)/10;
+const R=(x,y,w,h,fill,ex='')=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" ${ex}/>`;
+const LN=(x1,y1,x2,y2,st,w=1,ex='')=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${st}" stroke-width="${w}" ${ex}/>`;
+const PG=(pts,fill,ex='')=>`<polygon points="${pts.map(p=>f(p[0])+','+f(p[1])).join(' ')}" fill="${fill}" ${ex}/>`;
+const EL=(cx,cy,rx,ry,fill,ex='')=>`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}" ${ex}/>`;
+const PL=(pts,st,w=1,ex='')=>`<polyline points="${pts.map(p=>f(p[0])+','+f(p[1])).join(' ')}" fill="none" stroke="${st}" stroke-width="${w}" ${ex}/>`;
+const TX=(x,y,t,sz=10,fill='#fff',ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" font-family="Segoe UI,sans-serif" ${ex}>${t}</text>`;
+
+function slab(x,y,w,h,d=10,top=C.conc,side=C.concD){return R(x,y,w,h,top)+R(x,y+h,w,d,side)+R(x,y+h,w,1.6,'rgba(255,214,150,.35)');}
+function band(x,y,w,h){return R(x,y,w,h,C.teal)+R(x,y,w,h*.5,'rgba(255,255,255,.04)')+R(x,y,w,1.6,C.brass,'opacity=".85"')+R(x,y+h-1,w,1,C.tealD)+LN(x,y+h*.5,x+w,y+h*.5,'rgba(0,0,0,.12)',.6);}
+function lane(x,y,w,h){return R(x,y,w,h,C.concL)+R(x,y,2,h,'#e1b53d','opacity=".7"')+R(x+w-2,y,2,h,'#e1b53d','opacity=".7"');}
+function trench(pts,w=9){const a=pts.map(p=>p.join(',')).join(' ');
+  return `<polyline points="${a}" fill="none" stroke="#3d352e" stroke-width="${w+4}" stroke-linejoin="round"/><polyline points="${a}" fill="none" stroke="#716557" stroke-width="${w}" stroke-linejoin="round"/><polyline points="${a}" fill="none" stroke="#b58f45" stroke-width="1.3" stroke-dasharray="3 6" stroke-linejoin="round" opacity=".85"/>`;}
+function wall(x,y,w,h,win=true){let s=R(x,y,w,h,'url(#pBrick)')+R(x,y,w,3,'rgba(0,0,0,.35)')+R(x,y+h-8,w,8,'#5a4636')+R(x,y+h-8,w,1.5,C.brass,'opacity=".8"');
+  if(win){for(let wx=x+10;wx+26<x+w;wx+=38){s+=R(wx,y+14,26,Math.min(40,h-40),'#f0b266')+R(wx,y+14,26,Math.min(40,h-40),'url(#gWin)')+LN(wx+13,y+14,wx+13,y+14+Math.min(40,h-40),'#3a2b20',1.6)+LN(wx,y+14+Math.min(40,h-40)/2,wx+26,y+14+Math.min(40,h-40)/2,'#3a2b20',1.2);}}return s;}
+function fan(x,y,r,ex=''){return `<g ${ex}>`+EL(x,y,r+2,r+2,'#2f2924')+EL(x,y,r,r,'#4a4038')+`<g class="a-fan">`+EL(x,y,r*.9,r*.22,'#c8b38a')+EL(x,y,r*.22,r*.9,'#c8b38a')+`</g>`+EL(x,y,2.2,2.2,'#e0a63e')+`</g>`;}
+function puffs(x,y,n=3,r=5){let s='';for(let i=0;i<n;i++)s+=`<circle class="lf a-puff" cx="${x+i*2-2}" cy="${y}" r="${r}" fill="#efe2cf" style="animation-delay:${(i*2.0).toFixed(1)}s"/>`;return s;}
+function stack(x,y,h,w=10,withPuff=true){return R(x,y-h,w,h,'#9a5f45')+R(x,y-h,w*.32,h,'rgba(255,255,255,.12)')+R(x+w*.7,y-h,w*.3,h,'rgba(0,0,0,.22)')+R(x-2,y-h-4,w+4,5,'#3a2f28')+R(x,y-h*.55,w,2,'#e6c07a','opacity=".7"')+(withPuff?puffs(x+w/2,y-h-8):'');}
+function lamp(x,y,h=70){return R(x-1.5,y-h,3,h,'#2a2420')+R(x-1.5,y-h,12,2.5,'#2a2420')+`<circle cx="${x+9}" cy="${y-h+5}" r="22" fill="url(#gLamp)" opacity=".7"/>`+EL(x+9,y-h+4,3.6,2.2,'#ffe2a6');}
+function crate(x,y,w=14,h=10,c='#a46f3f'){return R(x,y-h,w,h,c)+R(x,y-h,w,2,'rgba(255,255,255,.25)')+LN(x,y-h/2,x+w,y-h/2,'rgba(0,0,0,.25)',.8)+R(x,y-1,w,1,'rgba(0,0,0,.3)');}
+function drum(x,y,c='#4f7d79'){return R(x,y-14,10,14,c)+EL(x+5,y-14,5,2,'rgba(255,255,255,.22)')+EL(x+5,y,5,2,'rgba(0,0,0,.25)');}
+function tank(x,y,w,h,c='#7e8791'){return R(x,y-h,w,h,c)+R(x,y-h,w*.3,h,'rgba(255,255,255,.14)')+R(x+w*.72,y-h,w*.28,h,'rgba(0,0,0,.2)')+EL(x+w/2,y-h,w/2,3,'#a7afb7')+EL(x+w/2,y,w/2,3,'rgba(0,0,0,.25)');}
+function ingots(x,y,n=3,c='#b9703d'){let s='';for(let i=0;i<n;i++)for(let j=0;j<=i;j++)s+=R(x+j*9-i*4.5,y-7-(n-1-i)*6+ (n-1)*6,8,5.4,c)+R(x+j*9-i*4.5,y-7-(n-1-i)*6+(n-1)*6,8,1.3,'rgba(255,255,255,.28)');return s;}
+function railing(x,y,w,c='#e1b53d'){let s=R(x,y-9,w,1.6,c)+R(x,y-5,w,1,c,'opacity=".7"');for(let px=x;px<=x+w;px+=18)s+=R(px,y-10,1.6,10,c);return s;}
+function hazard(x,y,w,h){return R(x,y,w,h,'#d8a933')+`<g>${Array.from({length:Math.ceil(w/8)},(_,i)=>PG([[x+i*8,y+h],[x+i*8+4,y+h],[x+i*8+8,y],[x+i*8+4,y]],'#2a2420')).join('')}</g>`;}
+function lockIcon(cx,cy,k=1){return `<g transform="translate(${cx},${cy}) scale(${k})"><rect x="-8" y="-6" width="16" height="12" rx="2.5" fill="#575f6a" stroke="#cfd6de" stroke-width="1"/><path d="M-4.5,-6 v-3 a4.5,4.5 0 0 1 9,0 v3" fill="none" stroke="#cfd6de" stroke-width="1.6"/><circle cx="0" cy="0" r="1.6" fill="#cfd6de"/></g>`;}
+function truss(x1,x2,y,h,op=.5){const m=(x1+x2)/2;return `<g opacity="${op}">`+PL([[x1,y],[m,y-h],[x2,y]],'#7a8795',3)+LN(x1,y,x2,y,'#7a8795',3)+LN(m,y-h,m,y,'#7a8795',1.6)+LN(x1+(m-x1)/2,y-h/2,x1+(m-x1)/2,y,'#7a8795',1.2)+LN(m+(x2-m)/2,y-h/2,m+(x2-m)/2,y,'#7a8795',1.2)+LN(x1+(m-x1)/2,y,m,y-h,'#7a8795',1)+LN(m+(x2-m)/2,y,m,y-h,'#7a8795',1)+`</g>`;}
+function scaffold(cx,fy,w,h,tag=''){const x=cx-w/2,y=fy-h;let s=`<g>`+R(x,y,w,h,'rgba(80,140,110,.22)')+R(x-3,fy-3,w+6,5,'#5b5046')+R(x-3,fy+2,w+6,3,'#3a322b');
+  for(let i=0;i<=3;i++)s+=R(x+i*(w/3)-1.2,y,2.4,h,'#e08a2e');
+  for(let j=0;j<=3;j++)s+=R(x,y+j*(h/3)-1,w,2,'#e8b34a');
+  for(let i=0;i<3;i++){s+=LN(x+i*(w/3),y+h,x+(i+1)*(w/3),y+h*2/3,'#e08a2e',1.2)+LN(x+i*(w/3),y+h*2/3,x+(i+1)*(w/3),y+h/3,'#e08a2e',1.2);}
+  s+=R(x+w*.6,y-22,2.4,22,'#3d4651')+LN(x+w*.6,y-22,x+w*.1,y-14,'#3d4651',2)+LN(x+w*.15,y-14,x+w*.15,y-2,'#c9bfa8',.9);
+  s+=`<g class="lf"><circle class="a-spark" cx="${x+w*.62}" cy="${y+h*.45}" r="2.2" fill="#fff3b0"/><circle class="a-spark" cx="${x+w*.3}" cy="${y+h*.7}" r="1.8" fill="#ffd27a" style="animation-delay:.7s"/></g></g>`;
+  return s;}
+
+/* ---------- tile resolution ---------- */
+function stageOf(slot){return ST.stage==='m'?MIX[slot%12]:+ST.stage;}
+function keyFor(slot){const fam=FAM[slot%4];const s=stageOf(slot);const stopped=STOPPED.includes(slot)&&s===3;
+  const t=s===3?(stopped?1:ST.tier):1;return {key:`${fam}-s${s}-t${t}-${stopped?'stop':'run'}`,fam,stg:s,stopped};}
+function depotKey(){const lv=ST.n<=4?'low':ST.n<=8?'high':'full';const t=(ST.tier===3&&lv==='full')?3:1;return `depot-${lv}-t${t}`;}
+
+function mkScene(W,H,orient){return {W,H,orient,back:[],mid:[],front:[],items:[],struct:[],tag:''};}
+function addTile(sc,it){const d=TD[it.key];it.b=d.b;it.c=d.c;it.pl=it.dep?PLD:PLM;sc.items.push(it);
+  const s=it.s,tx=it.fx-AX*s,ty=it.fy-AY*s;
+  const sh=R(it.fx-(AX-it.pl[0])*s+5*s,it.fy-(AY-it.pl[1])*s+7*s,(it.pl[2]-it.pl[0])*s,(it.pl[3]-it.pl[1])*s,'rgba(35,18,8,.34)','rx="3"');
+  const img=`<image href="assets/tiles/${it.key}.png" width="320" height="320"/>`;
+  let g=`<g transform="translate(${f(tx)},${f(ty)}) scale(${s})" data-k="${it.key}">`;
+  if(!it.dep){
+    if(it.fam==='press'&&!it.stopped)g+=`<g class="a-press">${img}</g>`;
+    else g+=img;
+    if(!it.stopped){
+      if(it.fam==='miner')g+=`<g class="lf"><g clip-path="url(#clipDrill)"><g class="a-bob">${img}</g></g></g>`;
+      if(it.fam==='smelter')g+=`<g class="lf" style="mix-blend-mode:screen">`+EL(192,238,24,13,'url(#gGlow)','class="a-glow"')+EL(150,205,30,22,'url(#gGlow)','class="a-glow" style="animation-delay:1.1s"')+`</g>`;
+      if(it.fam==='assembler')g+=`<g class="lf" style="mix-blend-mode:screen">`+EL(160,215,26,10,'url(#gGlow)','class="a-led" opacity=".3"')+`</g>`;
+    }else{
+      g+=`<g class="lf"><circle class="a-blink" cx="${(it.b[0]+it.b[2])/2}" cy="${it.b[1]+10}" r="16" fill="url(#gBeacon)"/><circle class="a-blink" cx="${(it.b[0]+it.b[2])/2}" cy="${it.b[1]+10}" r="5.5" fill="#ff5a3c" stroke="#fff3d0" stroke-width="1.6"/></g>`;
+    }
+  }else g+=img;
+  g+=`</g>`;
+  it.z=it.fy+(it.zb||0);
+  sc.mid.push({z:it.z,s:sh+g,item:it});
+}
+function addM(sc,slot,fx,fy,s,cw,ch,zb=0){const k=keyFor(slot);const it={slot,fx,fy,s,...k,zb};addTile(sc,it);
+  const b=TD[k.key].b;it.hw=Math.min((b[2]-b[0])*s,cw);it.hh=Math.min((268-b[1])*s,ch);}
+function addD(sc,fx,fy,s,zb=0){const it={dep:true,key:depotKey(),fx,fy,s,zb,fam:'depot'};addTile(sc,it);}
+function lockedBay(sc,slot,fx,fy,s,next,zb=0){
+  const x=fx-(AX-74)*s,y=fy-(AY-228)*s,w=171*s,h=40*s;
+  if(ST.lock)sc.mid.push({z:fy-2+zb,s:R(x,y,w,h,'rgba(0,0,0,.16)','rx="3"')+`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="3" fill="none" stroke="#e0b24e" stroke-width="1.3" stroke-dasharray="6 4" opacity=".85"/>`+lockIcon(fx,y+h/2,Math.max(.55,s*1.1))});
+  if(next)sc.mid.push({z:fy+zb,s:scaffold(fx,fy-2,w*.92,150*s)});
+}
+function bay(sc,slot,fx,fy,s,cw,ch,zb=0){if(slot<ST.n)addM(sc,slot,fx,fy,s,cw,ch,zb);else lockedBay(sc,slot,fx,fy,s,slot===ST.n,zb);}
+
+/* ---------- compositions ---------- */
+const LAY={};
+const DEFS=`<defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset=".45" stop-color="#85505f"/><stop offset=".8" stop-color="#da8f6b"/><stop offset="1" stop-color="#f4bd80"/></linearGradient>
+<linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c8d7b"/><stop offset="1" stop-color="#6f6357"/></linearGradient>
+<linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c4" stop-opacity=".55"/><stop offset="1" stop-color="#d77a3a" stop-opacity=".25"/></linearGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".5" stop-color="#ff8a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gBeacon"><stop offset="0" stop-color="#ff6a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gLamp"><stop offset="0" stop-color="#ffd8a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient>
+<linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a4a" stop-opacity=".22"/><stop offset=".5" stop-color="#ffb067" stop-opacity=".08"/><stop offset="1" stop-color="#ff9a4a" stop-opacity=".16"/></linearGradient>
+<radialGradient id="gVig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#1a0d08" stop-opacity="0"/><stop offset="1" stop-color="#1a0d08" stop-opacity=".36"/></radialGradient>
+<radialGradient id="gPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc77a" stop-opacity=".45"/><stop offset="1" stop-color="#ffc77a" stop-opacity="0"/></radialGradient>
+<pattern id="pBrick" width="14" height="7" patternUnits="userSpaceOnUse"><rect width="14" height="7" fill="#7a5a47"/><path d="M0 .5H14M0 7H14M3 0V3.5M10 3.5V7" stroke="#5a4233" stroke-width=".9" fill="none"/></pattern>
+<pattern id="pGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16M0 0V16" stroke="rgba(0,0,0,.1)" stroke-width=".7" fill="none"/></pattern>
+<clipPath id="clipDrill"><rect x="40" y="10" width="240" height="145"/></clipPath>
+</defs>`;
+
+/* ===== C1 Refined Diorama ===== */
+LAY.C1={};
+LAY.C1.p=function(){
+  const W=360,H=800,sc=mkScene(W,H,'p'),s=.52,cx=[66,180,294],foot=r=>540-r*120;
+  sc.back.push(R(0,0,W,H,'url(#gGround)'),wall(0,0,W,140),R(0,0,W,34,'#2b2229'),R(0,34,W,3,C.brass,'opacity=".6"'));
+  sc.back.push(fan(52,104,10),fan(308,104,10),stack(120,100,52,9),stack(246,100,40,9,true));
+  sc.back.push(slab(8,126,344,562),R(8,126,344,562,'url(#pGrid)'));
+  for(let r=0;r<4;r++)sc.back.push(band(16,foot(r)-36,328,50));
+  sc.back.push(R(104,548,152,138,'#7a6e61'),hazard(104,548,152,5),hazard(104,681,152,5));
+  for(const x of [123,237]){sc.back.push(trench([[x,562],[x,150]],9));}
+  for(let r=0;r<4;r++)for(const [x,dir] of [[123,-1],[123,1],[237,-1],[237,1]]){const px=x+dir*(x===123&&dir===-1?-1:1)*0;}
+  for(let r=0;r<4;r++){const y=foot(r)-12;sc.back.push(R(111,y-2,12,4,'#716557'),R(123,y-2,12,4,'#716557'),R(225,y-2,12,4,'#716557'),R(237,y-2,12,4,'#716557'));}
+  sc.back.push(EL(180,330,170,260,'url(#gPool)','opacity=".55"'));
+  for(let slot=0;slot<12;slot++){const col=slot%3,row=Math.floor(slot/3);bay(sc,slot,cx[col],foot(row),s,114,120);}
+  addD(sc,180,668,.58);
+  sc.struct.push([8,126,344,562]);
+  sc.front.push(railing(10,684,340),R(0,692,W,108,'#4f453b'),R(0,692,W,3,'#8a7a66'),crate(24,740,22,16),crate(50,740,16,12,'#8b5a30'),drum(300,742),drum(314,742,'#a4502f'),ingots(200,742,3));
+  sc.front.push(lamp(14,686,150),lamp(346,686,150));
+  sc.tag='3 columns x 4 rows, depot centre-bottom, row pitch 120 px (tall S3 body 113 to 128 px)';
+  return sc;};
+LAY.C1.l=function(){
+  const W=800,H=360,sc=mkScene(W,H,'l'),s=.5,foot=r=>292-r*128;
+  sc.back.push(R(0,0,W,H,'url(#gGround)'),wall(0,0,W,50),R(0,0,W,16,'#2b2229'));
+  sc.back.push(slab(8,38,784,262),R(8,38,784,262,'url(#pGrid)'));
+  for(let r=0;r<2;r++)sc.back.push(band(14,foot(r)-34,612,48));
+  sc.back.push(R(636,150,150,150,'#7a6e61'),hazard(636,150,150,5));
+  sc.back.push(trench([[640,262],[30,262]],8));
+  sc.back.push(fan(40,28,7),fan(760,28,7));
+  for(let slot=0;slot<12;slot++){const c=5-Math.floor(slot/2),r=slot%2;bay(sc,slot,56+c*104,foot(r),s,104,128);}
+  addD(sc,712,296,.62);
+  sc.struct.push([8,38,784,262]);
+  sc.front.push(railing(10,304,780),R(0,312,W,48,'#4f453b'));
+  sc.tag='Reflows to 6 columns x 2 rows + depot at right (s 0.50)';
+  return sc;};
+
+/* ===== C2 Living Production Hall ===== */
+LAY.C2={};
+LAY.C2.p=function(){
+  const W=360,H=800,sc=mkScene(W,H,'p'),s=.44,colx=[50,130,230,310];
+  const rowsAll=3,built=Math.ceil(ST.n/4),foot=r=>384+r*108;
+  const hallFront=foot(built-1)+26;
+  sc.back.push(R(0,0,W,H,'url(#gSky)'));
+  // distant skyline
+  sc.back.push(PG([[0,60],[0,38],[28,38],[28,26],[60,26],[60,40],[110,40],[110,32],[150,32],[150,44],[360,44],[360,60]],'rgba(60,40,60,.55)'));
+  // yard ground
+  sc.back.push(R(0,150,W,650,'url(#gGround)'));
+  // end wall + roof
+  sc.back.push(wall(6,58,348,212,false));
+  for(const x of [22,92,162,232,302]){sc.back.push(R(x,74,34,60,'#f0b266'),R(x,74,34,60,'url(#gWin)'),LN(x+17,74,x+17,134,'#3a2b20',2),LN(x,104,x+34,104,'#3a2b20',1.6));}
+  sc.back.push(R(0,34,W,24,'#3b2f33'),R(0,34,W,3,C.brass,'opacity=".7"'),R(0,58,W,5,'#2a2024'));
+  {let z='';for(let x=6;x<354;x+=24)z+=LN(x,58,x+12,38,'#7f8d9b',2)+LN(x+12,38,x+24,58,'#7f8d9b',2);sc.back.push(`<g opacity=".85">`+z+LN(6,38,354,38,'#7f8d9b',2.4)+`</g>`);}
+  sc.back.push(fan(40,48,8),fan(320,48,8),fan(180,48,8));
+  // hall floor
+  const hx=6,hw=348;
+  sc.back.push(R(hx,270,hw,hallFront-270,C.conc),R(hx,270,hw,hallFront-270,'url(#pGrid)'));
+  sc.back.push(band(8,338,158,hallFront-344),band(194,338,158,hallFront-344));
+  sc.back.push(lane(166,270,28,hallFront-270));
+  sc.back.push(trench([[180,276],[180,hallFront-14]],7));
+  for(let r=0;r<built;r++){const y=foot(r)-12;sc.back.push(R(130,y-2,50,4,'#716557'),R(180,y-2,50,4,'#716557'));}
+  // side walls with columns
+  for(const x of [0,354]){sc.back.push(R(x,63,6,hallFront-63,'#5a4636'),R(x+(x?0:5),63,1,hallFront-63,C.brass,'opacity=".7"'));}
+  for(let r=0;r<=built;r++){const y=270+r*108;for(const x of [0,352])sc.back.push(R(x,y-3,8,8,'#8c7a66'),R(x,y-3,8,2,C.brass));}
+  // hall front lip
+  sc.back.push(R(hx-2,hallFront,hw+4,10,C.concD),R(hx-2,hallFront,hw+4,2,C.brass),hazard(hx-2,hallFront+10,hw+4,5));
+  // yard in front of hall
+  sc.back.push(R(0,hallFront+15,W,H,'#7d7064'));
+  sc.back.push(EL(180,hallFront+80,150,36,'url(#gPool)','opacity=".5"'));
+  const yy=hallFront+60;sc.back.push(crate(24,yy+30,22,16),crate(50,yy+30,16,12,'#8b5a30'),drum(296,yy+30),drum(310,yy+30,'#a4502f'),ingots(160,yy+34,3),tank(36,yy+8,22,40));
+  // machines
+  for(let slot=0;slot<12;slot++){const r=Math.floor(slot/4),c=slot%4;if(r>=rowsAll)break;
+    // locked rows only drawn when row<3 and beyond built: show scaffold at next slot
+    bay(sc,slot,colx[c],foot(r),s,80,108);}
+  addD(sc,180,268,.82);
+  sc.mid.push({z:262,s:R(112,116,136,152,'#2f2a2d','opacity=".55"')+PG([[112,116],[180,92],[248,116]],'#2f2a2d','opacity=".55"')});
+  sc.struct.push([0,34,360,hallFront-34]);
+  // overhead: trusses and gantry crane (front layer, low contrast)
+  sc.front.push(R(2,270,5,hallFront-270,'rgba(224,166,62,.5)'),R(353,270,5,hallFront-270,'rgba(224,166,62,.5)'));
+  const span=Math.max(40,hallFront-90-262);
+  sc.front.push(`<g class="a-crane" style="--cd:${span}px"><g transform="translate(0,268)">`+R(0,-4,360,7,'rgba(232,179,74,.82)')+R(0,3,360,2,'rgba(40,25,10,.5)')+R(0,-6,10,12,'#c28a2e')+R(350,-6,10,12,'#c28a2e')+`<g class="a-trolley" style="--td:90px"><g transform="translate(120,0)">`+R(-9,-7,18,10,'#3b4552')+LN(0,3,0,34,'rgba(30,24,20,.8)',1)+R(-3,34,6,7,'#e0a63e')+`</g></g></g></g>`);
+  sc.front.push(lamp(18,hallFront+6,90),lamp(342,hallFront+6,90));
+  sc.front.push(`<rect x="0" y="${hallFront+30}" width="360" height="${H-hallFront-30}" fill="rgba(40,22,10,.18)"/>`);
+  sc.tag=`Hall with ${built} bay section(s) built, 4 machine columns in 2 banks, central walkway, depot as end wall`;
+  return sc;};
+LAY.C2.l=function(){
+  const W=800,H=360,sc=mkScene(W,H,'l'),s=.5,colx=c=>200+c*100;
+  const built=Math.max(1,Math.ceil(ST.n/4)),len=built*100+ (ST.n>0?10:0);
+  const hallR=Math.min(780,170+built*200+30);
+  sc.back.push(R(0,0,W,H,'url(#gSky)'),R(0,150,W,210,'url(#gGround)'));
+  sc.back.push(R(0,0,W,40,'#3b2f33'),R(0,40,W,3,C.brass,'opacity=".7"'));
+  sc.back.push(R(8,43,hallR-8,262,C.conc),R(8,43,hallR-8,262,'url(#pGrid)'));
+  sc.back.push(band(170,100,hallR-176,60),band(170,192,hallR-176,100),lane(170,164,hallR-176,26));
+  sc.back.push(R(2,43,160,262,'#5a4636'),R(2,43,160,34,'url(#pBrick)'));
+  sc.back.push(R(hallR,43,10,262,C.concD),R(hallR,43,3,262,C.brass));
+  sc.back.push(fan(60,30,8),fan(400,30,8),fan(700,30,8));
+  sc.back.push(R(hallR+10,60,W-hallR-10,300,'#7d7064'));
+  for(let slot=0;slot<12;slot++){const bank=slot%2,c=Math.floor(slot/2);bay(sc,slot,colx(c),bank?292:158,s,100,bank?130:124);}
+  addD(sc,86,262,.74);
+  sc.struct.push([2,43,hallR,262]);
+  sc.front.push(`<g class="a-trolley" style="--td:${Math.max(40,hallR-260)}px"><g transform="translate(180,0)">`+R(0,56,6,236,'rgba(232,179,74,.8)')+R(-4,170,14,8,'#3b4552')+LN(3,178,3,200,'rgba(30,24,20,.8)',1)+R(0,200,6,7,'#e0a63e')+`</g></g>`);
+  sc.front.push(R(0,306,W,54,'#4f453b'));
+  sc.tag='Hall rotated: depot at left end wall, two banks facing a horizontal walkway';
+  return sc;};
+
+/* ===== C3 Modular Factory Complex ===== */
+LAY.C3={};
+const MODORDER=[0,1,2,3,4,5];
+function moduleP(sc,j,cxm,yb,yf,s){
+  const padW=106,built=(2*j)<ST.n,x=cxm-padW/2,top=yb-32,bot=yf+14,yr=yb-134;
+  sc.mid.push({z:yb-70,s:slab(x,top,padW,bot-top,10,'#b09f88','#5d5248')+R(x,top,padW,bot-top,'url(#pGrid)')+R(x+3,top+3,padW-6,2.4,C.brass,'opacity=".75"')+R(x+3,bot-4,padW-6,2,C.brass,'opacity=".45"')});
+  bay(sc,2*j,cxm,yb,s,padW,116);
+  bay(sc,2*j+1,cxm,yf,s,padW,116);
+  // open workshop frame: pylons + roof ridge above the machines, small stack and vent fan
+  let g=R(x+1,yr+8,3,yb-yr-30,'#4a5560')+R(x+padW-4,yr+8,3,yb-yr-30,'#4a5560')+R(x+1,yr+8,1,yb-yr-30,'rgba(255,255,255,.25)')
+   +PG([[x-6,yr+9],[x+padW+6,yr+9],[x+padW,yr-2],[x,yr-2]],'#46606a')+R(x-6,yr+8,padW+12,3,'#8fb3b3')+R(x,yr-2,padW,2,'rgba(255,255,255,.22)')+R(x-6,yr+11,padW+12,2,'rgba(0,0,0,.4)');
+  g+=built?stack(x+padW-16,yr-2,26,8,true)+fan(x+20,yr+3,5):stack(x+padW-16,yr-2,16,8,false);
+  sc.mid.push({z:yf+22,s:g});
+}
+LAY.C3.p=function(){
+  const W=360,H=800,sc=mkScene(W,H,'p'),s=.48,cxs=[62,180,298],hub=[180,410];
+  sc.back.push(R(0,0,W,H,'url(#gSky)'),R(0,120,W,680,'url(#gGround)'));
+  sc.back.push(PG([[0,130],[0,100],[40,100],[40,84],[90,84],[90,104],[140,104],[140,92],[220,92],[220,108],[300,108],[300,88],[360,88],[360,130]],'rgba(60,40,60,.5)'));
+  // roads
+  sc.back.push(R(0,316,W,26,'#5b5148'),R(0,329,W,1.5,'#d8a933','opacity=".6"'));
+  sc.back.push(R(0,430,W,78,'#5b5148'),R(0,469,W,1.5,'#d8a933','opacity=".6"'));
+  sc.back.push(EL(180,400,150,100,'url(#gPool)','opacity=".6"'));
+  // hub plaza
+  sc.back.push(EL(180,408,60,24,'#847868'),EL(180,408,60,24,'none','stroke="#d9a441" stroke-width="1.6" opacity=".8"'));
+  const topY=[178,292],botY=[556,670];
+  const pads=[];
+  const place=[ [0,1,0],[1,2,0],[2,0,1],[3,2,1],[4,1,1],[5,0,0] ];
+  // module j -> (col, rowIndex) : 0 bottom-left,1 bottom-right,2 top-left,3 top-right,4 bottom-mid,5 top-mid
+  const pos=[[0,'B'],[2,'B'],[0,'T'],[2,'T'],[1,'B'],[1,'T']];
+  // ducts first (radiating from the hub only)
+  const ductsTargets=[];
+  for(let j=0;j<6;j++){const [c,tb]=pos[j];const px=cxs[c];const py=tb==='T'?306:524;ductsTargets.push([px,py,j]);}
+  for(const [px,py,j] of ductsTargets){sc.back.push(trench([[hub[0],hub[1]-4],[px,py]],5));}
+  for(let j=0;j<6;j++){const [c,tb]=pos[j];const yb=tb==='T'?topY[0]:botY[0],yf=tb==='T'?topY[1]:botY[1];moduleP(sc,j,cxs[c],yb,yf,s);}
+  addD(sc,hub[0],hub[1],.56);
+  // plaza decor, flanks of hub (utility yard)
+  sc.mid.push({z:380,s:tank(24,420,24,44)+tank(52,420,20,34,'#8a7e70')+drum(84,422)+drum(96,422,'#a4502f')});
+  sc.mid.push({z:380,s:crate(256,420,22,16)+crate(282,420,16,12,'#8b5a30')+ingots(318,422,3)});
+  sc.struct.push([8,105,344,576]);
+  sc.front.push(R(0,686,W,114,'#4f453b'),R(0,686,W,3,'#8a7a66'),railing(8,688,344),lamp(14,684,120),lamp(346,684,120));
+  sc.tag='6 module pads (2 bays each, stacked), central depot hub, ducts radiate hub-to-pad only';
+  return sc;};
+LAY.C3.l=function(){
+  const W=800,H=360,sc=mkScene(W,H,'l'),s=.42;
+  sc.back.push(R(0,0,W,H,'url(#gSky)'),R(0,40,W,320,'url(#gGround)'));
+  sc.back.push(R(0,150,W,24,'#5b5148'),R(0,161,W,1.4,'#d8a933','opacity=".6"'));
+  sc.back.push(EL(400,230,190,90,'url(#gPool)','opacity=".6"'),EL(400,250,56,22,'#847868'),EL(400,250,56,22,'none','stroke="#d9a441" stroke-width="1.5" opacity=".8"'));
+  const mods=[[250,'B'],[550,'B'],[250,'T'],[550,'T'],[90,'B'],[710,'B']];
+  for(const [mx,tb] of mods){}
+  for(let j=0;j<6;j++){const [mx,tb]=mods[j];sc.back.push(trench([[400,246],[mx+(mx<400?30:-30),tb==='T'?158:262]],6));}
+  for(let j=0;j<6;j++){const [mx,tb]=mods[j];const yb=tb==='T'?160:290;
+    const padW=164,x=mx-padW/2,top=yb-26,bot=yb+12;
+    sc.mid.push({z:yb-60,s:slab(x,top,padW,bot-top,8,'#9a8d7b','#5a5047')+R(x,top,padW,bot-top,'url(#pGrid)')});
+    sc.mid.push({z:yb-58,s:R(x-3,top-12,padW+6,10,'#3f4d53')+R(x-3,top-12,padW+6,3,'#6c8a8a')+(2*j<ST.n?stack(x+padW-16,top-8,22,7,true)+fan(x+14,top-6,4):'')});
+    bay(sc,2*j,mx-39,yb,s,78,120);bay(sc,2*j+1,mx+39,yb,s,78,120);}
+  addD(sc,400,262,.58);
+  sc.struct.push([10,40,780,272]);
+  sc.front.push(R(0,312,W,48,'#4f453b'));
+  sc.tag='Landscape: pairs side by side around the hub; hub row holds the depot';
+  return sc;};
+
+/* ===== C4 Portrait Vertical Factory ===== */
+LAY.C4={};
+LAY.C4.p=function(){
+  const W=360,H=800,sc=mkScene(W,H,'p'),s=.38,colx=[84,180];
+  const foot=t=>556-t*84,builtT=Math.ceil(ST.n/2);
+  sc.back.push(R(0,0,W,H,'url(#gSky)'));
+  sc.back.push(PG([[0,200],[0,150],[30,150],[30,120],[70,120],[70,160],[110,160],[110,100],[150,100],[150,150],[360,150],[360,200]],'rgba(60,40,60,.38)'));
+  sc.back.push(R(0,540,W,260,'url(#gGround)'));
+  // ground plaza
+  sc.back.push(slab(6,566,348,118),R(6,566,348,118,'url(#pGrid)'),hazard(6,684,348,5));
+  sc.back.push(EL(180,640,170,50,'url(#gPool)','opacity=".6"'));
+  // lift tower
+  const liftTop=foot(Math.max(builtT-1,0))-60;
+  sc.back.push(R(276,liftTop,5,690-liftTop,'#4a5560'),R(331,liftTop,5,690-liftTop,'#4a5560'));
+  for(let y=liftTop+10;y<660;y+=36){sc.back.push(LN(281,y,331,y+36,'#5f6e7e',1.4),LN(331,y,281,y+36,'#5f6e7e',1.4),R(276,y,60,2,'#5f6e7e'));}
+  sc.back.push(R(272,liftTop-12,68,14,'#3b4552'),R(272,liftTop-12,68,3,C.brass));
+  // tiers
+  const tiersToDraw=6;
+  for(let t=tiersToDraw-1;t>=0;t--){
+    const fy=foot(t),exists=t<builtT,ghost=!exists;
+    const x0=26+t*2,x1=240-t*2;
+    if(exists||(t===builtT&&true)||ST.lock){
+      if(exists){
+        sc.mid.push({z:fy-60,s:R(x0,fy-32,x1-x0,38,'#9a8d7b')+R(x0,fy-32,x1-x0,38,'url(#pGrid)')+R(x0,fy-32,x1-x0,38,'url(#gTierShade)')+R(x0-2,fy+6,x1-x0+4,14,'#6a5e52')+R(x0-2,fy+6,x1-x0+4,2,'#cbb07a')+R(x0-2,fy+18,x1-x0+4,2,'rgba(0,0,0,.35)')+R(x0+3,fy-30,x1-x0-6,2.4,C.brass,'opacity=".7"')+railing(x0,fy-30,x1-x0,'#e1b53d')});
+      }else if(ST.lock){
+        sc.mid.push({z:fy-60,s:`<rect x="${x0}" y="${fy-32}" width="${x1-x0}" height="50" rx="3" fill="rgba(0,0,0,.10)" stroke="#e0b24e" stroke-width="1.2" stroke-dasharray="6 4" opacity=".7"/>`});
+      }
+    }
+    // stair landing + bridge to the stair/lift side
+    if(exists){sc.mid.push({z:fy-59,s:R(x1,fy-4,36,6,'#6a5e52')+R(x1,fy-4,36,1.6,'#cbb07a')+R(272,fy-4,6,6,'#c28a2e')});
+      sc.mid.push({z:fy-59,s:R(26,fy-2,5,8,'#3d3d44')});}
+  }
+  // stairs strip
+  const topF=foot(Math.max(builtT-1,0));
+  for(let t=0;t<builtT-1;t++){const a=foot(t),b=foot(t+1);let st=PG([[242,a],[268,b+0],[268,b+9],[242,a+9]],'#6a5e52');for(let k=0;k<8;k++){const u=k/8;st+=LN(242+u*26,a+(b-a)*u,242+u*26,a+(b-a)*u+9,'rgba(255,230,170,.45)',.9);}
+    sc.mid.push({z:a-58,s:st});}
+  // utility riser (depot -> tiers only)
+  sc.back.push(R(10,foot(Math.max(builtT-1,0))-10,8,700-(foot(Math.max(builtT-1,0))-10),'#3d352e'),R(11.5,foot(Math.max(builtT-1,0))-10,3,700-(foot(Math.max(builtT-1,0))-10),'#8a6f3a','opacity=".8"'));
+  for(let t=0;t<builtT;t++){const y=foot(t)-10;sc.back.push(R(14,y-2,18,4,'#716557'));}
+  sc.back.push(R(10,560,8,100,'#3d352e'),R(14,654,120,4,'#716557'));
+  // machines
+  for(let slot=0;slot<12;slot++){const t=Math.floor(slot/2),c=slot%2;
+    if(slot<ST.n)addM(sc,slot,colx[c],foot(t),s,96,84,0);
+    else if(ST.lock&&t===builtT){/*ghost handled*/}
+  }
+  // locked bay markers for ghost tiers
+  if(ST.lock){for(let slot=ST.n;slot<12;slot++){const t=Math.floor(slot/2),c=slot%2;const fy=foot(t);const x=colx[c]-(AX-74)*s,y=fy-(AY-228)*s;
+    sc.mid.push({z:fy-40,s:`<rect x="${f(x)}" y="${f(y)}" width="${f(171*s)}" height="${f(40*s)}" rx="3" fill="none" stroke="#e0b24e" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>`+lockIcon(colx[c],y+40*s/2,.55)});}}
+  // scaffold above the top built tier
+  if(builtT<6){const nt=builtT;const fy=foot(nt);sc.mid.push({z:fy,s:scaffold(133,fy+4,200,90)});}
+  else sc.mid.push({z:foot(5)-70,s:R(110,foot(5)-86,2,26,'#3d4651')+`<circle class="lf a-blink" cx="111" cy="${foot(5)-88}" r="3" fill="#ff5a3c"/>`});
+  // lift carriage
+  const cd=Math.max(80,(655-(foot(Math.max(builtT-1,0))-30)));
+  sc.front.push(`<g class="a-lift" style="--ld:${-cd}px"><g transform="translate(284,640)">`+R(0,0,44,5,'#e0a63e')+R(2,-12,40,12,'rgba(60,50,40,.9)')+crate(6,0,14,10)+crate(24,0,12,8,'#8b5a30')+LN(10,-12,10,-20,'#2a2420',1)+LN(34,-12,34,-20,'#2a2420',1)+`</g></g>`);
+  addD(sc,128,668,.55);
+  sc.mid.push({z:700,s:crate(214,670,20,14)+crate(238,670,16,12,'#8b5a30')+drum(260,672)});
+  sc.struct.push([6,Math.min(foot(Math.max(builtT-1,0))-100,500),348,690-Math.min(foot(Math.max(builtT-1,0))-100,500)]);
+  sc.front.push(R(0,692,W,108,'#4f453b'),R(0,692,W,3,'#8a7a66'),lamp(346,688,110));
+  sc.tag=`${builtT} of 6 tiers built; a new level adds the next tier (scaffold on top). Zoom 0.38 fits all 6 tiers.`;
+  return sc;};
+LAY.C4.l=function(){
+  const W=800,H=360,sc=mkScene(W,H,'l'),s=.26;
+  sc.back.push(R(0,0,W,H,'url(#gSky)'),R(0,300,W,60,'url(#gGround)'));
+  sc.back.push(slab(8,296,200,50));
+  const builtT=Math.ceil(ST.n/2);
+  for(let t=5;t>=0;t--){const fy=290-t*36,x0=190+t*100;
+    sc.mid.push({z:fy-60,s:(t<builtT?R(x0-10,fy-22,106,26,'#9a8d7b')+R(x0-10,fy+4,106,8,'#6a5e52')+R(x0-10,fy+4,106,1.5,'#cbb07a'):(ST.lock?`<rect x="${x0-10}" y="${fy-22}" width="106" height="34" rx="3" fill="none" stroke="#e0b24e" stroke-dasharray="5 3" opacity=".7"/>`:''))});}
+  for(let slot=0;slot<12;slot++){const t=Math.floor(slot/2),c=slot%2;const fx=190+t*100+22+c*52,fy=290-t*36;
+    if(slot<ST.n)addM(sc,slot,fx,fy,s,52,60);else if(ST.lock){const x=fx-(AX-74)*s,y=fy-(AY-228)*s;sc.mid.push({z:fy-40,s:`<rect x="${f(x)}" y="${f(y)}" width="${f(171*s)}" height="${f(40*s)}" fill="none" stroke="#e0b24e" stroke-dasharray="3 2" opacity=".8"/>`});}}
+  if(builtT<6){const fy=290-builtT*36,fx=190+builtT*100+48;sc.mid.push({z:fy,s:scaffold(fx,fy,90,50)});}
+  addD(sc,100,340,.4);
+  sc.struct.push([8,60,780,290]);
+  sc.front.push(R(0,346,W,14,'#4f453b'));
+  sc.tag='Landscape forces a diagonal staircase at 0.26 zoom (or panning); machines become small';
+  return sc;};
+
+/* ---------- rendering ---------- */
+let LAST=null;
+function sceneSVG(sc){
+  const mid=sc.mid.map((m,i)=>({...m,i})).sort((a,b)=>a.z-b.z||a.i-b.i);
+  // sorted item order for occlusion
+  sc.sorted=mid.filter(m=>m.item).map(m=>m.item);
+  return `<svg id="scene" width="${sc.W}" height="${sc.H}" viewBox="0 0 ${sc.W} ${sc.H}" xmlns="http://www.w3.org/2000/svg">${DEFS.replace('</defs>',`<linearGradient id="gTierShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>`)}`
+   +sc.back.join('')+mid.map(m=>m.s).join('')+sc.front.join('')
+   +`<rect width="${sc.W}" height="${sc.H}" fill="url(#gDusk)"/><rect width="${sc.W}" height="${sc.H}" fill="#ffa955" opacity=".16" style="mix-blend-mode:soft-light"/><rect width="${sc.W}" height="${sc.H}" fill="url(#gVig)"/>`
+   +`@@OVERLAY@@</svg>`;}
+
+function hudFree(o){return o==='p'?{x:0,y:48,w:360,h:632,top:48,bot:120}:{x:0,y:36,w:800,h:268,top:36,bot:56};}
+function computeMetrics(sc){
+  const hf=hudFree(sc.orient),its=sc.sorted;
+  const rect=it=>({x0:it.fx-(AX-it.b[0])*it.s,y0:it.fy-(AY-it.b[1])*it.s,x1:it.fx-(AX-it.b[2])*it.s,y1:it.fy-(AY-it.b[3])*it.s});
+  let ux0=1e9,uy0=1e9,ux1=-1e9,uy1=-1e9;
+  its.forEach(it=>{const r=it.r=rect(it);ux0=Math.min(ux0,r.x0);uy0=Math.min(uy0,r.y0);ux1=Math.max(ux1,r.x1);uy1=Math.max(uy1,r.y1);
+    it.px=[it.fx-(AX-it.pl[0])*it.s,it.fy-(AY-it.pl[1])*it.s,it.fx-(AX-it.pl[2])*it.s,it.fy-(AY-it.pl[3])*it.s];});
+  const inter=(a,b,c,d,e,f2,g,h)=>Math.max(0,Math.min(c,g)-Math.max(a,e))*Math.max(0,Math.min(d,h)-Math.max(b,f2));
+  const bbArea=inter(ux0,uy0,ux1,uy1,hf.x,hf.y,hf.x+hf.w,hf.y+hf.h);
+  const cover=bbArea/(hf.w*hf.h);
+  let sx0=ux0,sy0=uy0,sx1=ux1,sy1=uy1;sc.struct.forEach(r=>{sx0=Math.min(sx0,r[0]);sy0=Math.min(sy0,r[1]);sx1=Math.max(sx1,r[0]+r[2]);sy1=Math.max(sy1,r[1]+r[3]);});
+  const sArea=inter(sx0,sy0,sx1,sy1,hf.x,hf.y,hf.x+hf.w,hf.y+hf.h);
+  const ms=its.filter(i=>!i.dep);
+  const meanW=ms.length?ms.reduce((a,i)=>a+(i.r.x1-i.r.x0),0)/ms.length:0;
+  const tap=ms.length?Math.min(...ms.map(i=>Math.min(i.hw,i.hh))):0;
+  // occlusion: B plinth covered by silhouettes of tiles drawn later (in front)
+  let occ=0,maxc=0;const occl=[];
+  its.forEach((B,bi)=>{const pw=B.px[2]-B.px[0],ph=B.px[3]-B.px[1];let cv=0;
+    for(let ai=bi+1;ai<its.length;ai++){const A=its[ai];const cw=16*A.s,ax0=A.fx-AX*A.s;
+      for(let k=0;k<20;k++){const ct=A.c[k];if(ct>900)continue;const x0=ax0+k*cw,x1=x0+cw;
+        const ytop=A.fy-(AY-ct)*A.s,ybot=A.fy;cv+=inter(x0,ytop,x1,ybot,B.px[0],B.px[1],B.px[2],B.px[3]);}}
+    const fr=Math.min(1,cv/(pw*ph));maxc=Math.max(maxc,fr);B.cov=fr;if(fr>.15){occ++;occl.push(B);}});
+  const out=Math.max(0,hf.y-uy0)+Math.max(0,uy1-(hf.y+hf.h));
+  return {hf,bbox:[ux0,uy0,ux1,uy1],cover,scover:sArea/(hf.w*hf.h),meanW,tap,occ,maxc,occl,count:ms.length,outside:out,bw:ux1-ux0,bh:uy1-uy0,sbox:[sx0,sy0,sx1,sy1]};
+}
+function overlaySVG(sc,m){
+  if(!ST.met)return '';let s='';
+  s+=`<rect x="${f(m.bbox[0])}" y="${f(m.bbox[1])}" width="${f(m.bbox[2]-m.bbox[0])}" height="${f(m.bbox[3]-m.bbox[1])}" fill="none" stroke="#9cf04a" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  sc.sorted.forEach(it=>{if(!it.dep&&it.hw)s+=`<rect x="${f(it.fx-it.hw/2)}" y="${f(it.fy-it.hh)}" width="${f(it.hw)}" height="${f(it.hh)}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="1.5 3"/>`;});
+  m.occl.forEach(B=>{s+=`<rect x="${f(B.px[0])}" y="${f(B.px[1])}" width="${f(B.px[2]-B.px[0])}" height="${f(B.px[3]-B.px[1])}" fill="rgba(255,60,40,.28)" stroke="#ff4a30" stroke-width="1.4"/>`;});
+  return s;}
+
+function build(comp,orient,n){const keep=ST.n;ST.n=n;const sc=LAY[comp][orient]();ST.n=keep;return sc;}
+function render(){
+  const sc=LAY[ST.comp][ST.orient]();
+  const raw=sceneSVG(sc);const m=computeMetrics(sc);LAST={sc,m};
+  const html=raw.replace('@@OVERLAY@@',overlaySVG(sc,m));
+  const ph=$('phone');ph.className=(ST.orient==='p'?'p':'l')+(ST.life?'':' nolife');
+  $('scene').outerHTML=html;
+  const hf=m.hf;const hudT=$('hudT'),hudB=$('hudB');
+  [hudT,hudB].forEach(h=>h.style.display=ST.hud?'flex':'none');
+  hudT.style.top='0';hudT.style.height=hf.top+'px';hudT.textContent=`HUD top ${hf.top}px`;
+  hudB.style.bottom='0';hudB.style.height=hf.bot+'px';hudB.textContent=`HUD bottom ${hf.bot}px`;
+  drawMetrics(sc,m);drawNote();drawCard();drawCompare();syncUI();
+}
+const $=id=>document.getElementById(id);
+function pctCls(v,g,w){return v>=g?'good':v>=w?'warn':'bad';}
+function drawMetrics(sc,m){
+  const pt=v=>v.toFixed(0);
+  const tapc=m.tap>=44?'good':'bad';
+  $('metrics').innerHTML=`<h3>Metrics - ${ST.comp} ${ST.orient==='p'?'portrait 360x800':'landscape 800x360'}, ${ST.n} bays</h3>
+  <table class="mtable">
+  <tr><td>Factory tile bbox / HUD-free area<br><span class="small">${pt(m.bw)} x ${pt(m.bh)} px in ${m.hf.w} x ${m.hf.h} px</span></td><td class="${pctCls(m.cover,.65,.5)}">${(m.cover*100).toFixed(0)} %</td></tr>
+  <tr><td>Incl. architecture footprint<br><span class="small">hall / pads / terraces / slab</span></td><td>${(m.scover*100).toFixed(0)} %</td></tr>
+  <tr><td>Mean machine width</td><td>${m.meanW.toFixed(0)} px / ${m.meanW.toFixed(0)} pt</td></tr>
+  <tr><td>Smallest tap cell<br><span class="small">tile silhouette clipped to its own cell; 44 pt min</span></td><td class="${tapc}">${m.tap.toFixed(0)} pt</td></tr>
+  <tr><td>Occluded plinths (&gt;15 % covered)<br><span class="small">max cover ${(m.maxc*100).toFixed(0)} %</span></td><td class="${m.occ?'warn':'good'}">${m.occ} of ${sc.sorted.length}</td></tr>
+  <tr><td>Machines placed</td><td>${m.count}</td></tr>
+  <tr><td>Tiles outside HUD-free area</td><td class="${m.outside>1?'warn':'good'}">${m.outside.toFixed(0)} px</td></tr>
+  </table>
+  <div class="small" style="margin-top:6px">${sc.tag}. Metrics computed from the placed tile rectangles and per-column silhouettes of the real renders. HUD strips: ${m.hf.top} px top, ${m.hf.bot} px bottom${ST.orient==='l'?' (landscape strips are my assumption)':''}. Coverage uses the tile bounding box; the architecture row also counts the drawn floor structures.</div>`;
+}
+function drawNote(){
+  let t=[];
+  if(ST.stage!=='3'&&ST.stage!=='m')t.push('Stages s0-s2 only have a t1 render, so the prestige tier selector has no effect on them (t1 shown).');
+  if(ST.stage==='m')t.push('Mixed: each bay has its own stage, so tiers apply only to the bays that are at s3 (others stay t1).');
+  if(ST.stage==='3'||ST.stage==='m')t.push('Stopped machines (bays 3 and 8) use the s3-t1-stop render with a warning beacon; the stop render only exists at t1.');
+  t.push('Depot fill follows the state: Early = low, Mid = high, Full = full (t3 render at tier t3 + Full only).');
+  t.push('Projection: the renders are a fixed 3/4 view and the drawn floors are screen-aligned rectangles, so the composites keep the current D2 look. True diamond isometric floors are not used (flagged deviation, same as the existing D2).');
+  $('note').innerHTML=t.map(x=>`<div style="margin-bottom:5px">${x}</div>`).join('');
+}
+
+/* ---------- rationale content ---------- */
+const INFO={
+C1:{name:'C1 Refined Diorama',score:'6.5 / 10',cost:'S',
+ rationale:'The current D2, tightened. The depot moves from the right side to the bottom, so the factory becomes taller than wide and uses the portrait height. Row pitch grows to 120 px so tall S3 machines no longer sit on the plinth of the row behind (the press, the tallest model, is the limiting case). Foreground layers (railing, lamp posts, yard) hide the HUD edge and frame the diorama.',
+ interaction:'Fixed camera, no pan or zoom. One tap on a machine opens its panel. Tap cells are about 114 x 120 px grid cells, far above 44 pt. Camera framing is a single orthographic fit of the whole slab, same as today.',
+ player:'Familiar, readable and calm: one glance shows all 12 bays and the depot. Growth is shown by locked pads filling in; there is little sense of a place beyond the slab. Machines stay about as big as now.',
+ unity:'Closest to the current scene: same bay prefabs, same slot grid, move depot prefab and change the framing preset. Plates: one baked floor plate (portrait) plus a second layout preset for landscape (6x2, depot at right). Sorting by foot y as today. Hit areas = plinth plus body, already built. Landscape needs a second slot map, not a second scene.',
+ perf:'Lowest. About 12 machine sprites or meshes plus one floor plate; overdraw limited to overlapping tall bodies. Plate memory one portrait plate at about 720x1600 plus a landscape plate.',
+ adv:['Lowest implementation risk and cost, reuses all current work.','Biggest tap cells, easiest accessibility story.','Landscape reflow to 6x2 is clean.'],
+ dis:['Machines barely larger than today (about 93 px).','Looks like a table of machines, not a place; weakest growth story.','More than 12 bays needs a rebuilt grid or camera scroll.'],
+ risk:'Lowest simulation risk: slots map 1:1 to grid cells. Expansion beyond 12 bays means a fifth row, which overflows the portrait height unless machines shrink or the camera pans.'},
+C2:{name:'C2 Living Production Hall',score:'7 / 10',cost:'M to L',
+ rationale:'One building tells the story: a cut-away hall with roof trusses and an overhead gantry crane, two banks of machines facing a central walkway, and the depot as the high-bay store at the end wall. The hall gets longer as the factory levels up, so the player literally builds the hall. The structure is the hero; machines are slightly smaller.',
+ interaction:'Fixed camera framing the whole hall; the hall lengthens in the foreground as bays unlock, with the framing preset easing to keep the far wall pinned. Tap cells about 80 x 108 px. No pan needed for 12 bays; beyond 12 the hall grows toward the viewer and a pan or zoom-out is needed.',
+ player:'A strong sense of a working building with a clear depot destination at the end of the walkway. Early game is a short hall in a big empty yard, mid and late game fill it. The crane and fans make it feel alive without touching machines.',
+ unity:'Hall shell built from modular wall, truss and floor sections (one prefab per bay section) added by level. Plates: the floor and back wall bake into a plate, the roof trusses are an overlay sorted above machines and must be skinned to fade or cut away near tall S3 bodies. Machine slots sorted per row by foot y; crane is a separate animated prefab above the sort layer. Landscape rotates the hall to run horizontally (depot at the left end), a second set of section prefabs or a rotated plate.',
+ perf:'Moderate: roof and crane overlays add transparent overdraw across the whole screen (low alpha, thin geometry). 12 machines plus a few modular sections; plate memory one portrait plate plus one landscape plate.',
+ adv:['Best architectural story and growth feeling.','Clear reading of "everything flows to the depot".','Walkway and crane give a natural focal point and life layer.'],
+ dis:['Machines are smaller (about 80 px) because four columns share 360 px.','Roof trusses must not hide machines; a cut-away needs careful art direction.','Hall sections multiply art assets and plate variants (4 growth states).'],
+ risk:'Medium: slots map to a 4 x 3 grid but hall length must be data-driven per level. More than 12 bays means more sections toward the viewer or a second hall; one hall plus a second building is the natural extension.'},
+C3:{name:'C3 Modular Factory Complex',score:'8 / 10',cost:'M',
+ rationale:'The factory grows as a campus: each two-bay workshop sits on its own raised pad with a small canopy, vent fan and stack, arranged around the depot hub. Growth adds a whole module, which reads as a building project rather than a lock icon. Covered ducts radiate from the hub to each pad only, never from module to module, so nothing reads as a conveyor (FR-024).',
+ interaction:'Fixed camera over the campus; the hub row stays at the screen centre. Tap cells are the bay plus body, about 100 x 116 px. The next module under construction (scaffold) is a clear tap target for upgrades. Pan is only needed beyond 12 bays (a seventh pad ring).',
+ player:'Reads as a real industrial estate. Every level visibly adds a building with a roof and smoke, so progress is celebrated in the world, not only in numbers. Machines are as large as C1.',
+ unity:'Module prefab (pad + canopy + stack + 2 bay slots) instantiated per unlock, which maps well to the existing slot data (module = 2 slots). Plates: ground and roads in one plate, pads as sprites sorted by foot y. Duct overlays are decals under machines. Hub depot stays one prefab. Landscape uses a second module position table (hub in the middle, pairs side by side), no new assets.',
+ perf:'Low to moderate: six pad sprites, six canopies and stacks, 12 machines. Overdraw limited to canopy strips; steam puffs are tiny sprites. Plate memory the same as C1.',
+ adv:['Growth adds whole buildings; strongest "world" feeling per art cost.','Machines stay large (about 93 px) with low occlusion.','Natural headroom: more modules ring the hub; landscape reflow works.'],
+ dis:['Back-row machines of a module sit under a canopy sprite; art must keep the sightline clean.','Depot hub is in the middle, further from the thumb than the other options.','Hub row at screen centre leaves filler decor space left and right.'],
+ risk:'Low to medium: module = two consecutive slots, so the slot order needs a module table. Expansion beyond 12 means a second ring of pads; the camera then needs zoom or pan, same as everyone, but the layout generalises.'},
+C4:{name:'C4 Portrait Vertical Factory',score:'6 / 10',cost:'L',
+ rationale:'The portrait screen is tall, so the factory is tall: two machine columns stacked as stepped terraces with stairs, a freight lift and a utility riser, with the depot at ground level near the thumb. A construction scaffold sits on top of the newest tier, so levelling up literally builds upward. It is the most distinctive silhouette of the four.',
+ interaction:'Fit view at zoom 0.38 shows all 6 tiers (machines small); a play view at about 0.55 pans vertically with the camera following the active tier. Tap cells about 94 x 80 px in fit view. Vertical pan fits portrait scrolling and thumb reach, but landscape is poor.',
+ player:'Dramatic vertical growth and a clear "tower" goal. Early game is a short stack with lots of sky; late game fills the screen. Machines are the smallest of the four in fit view, and nothing is reachable without pan in play view.',
+ unity:'Tier prefab (platform, retaining wall, rail, two slots) stacked by level; lift and stair are shared sprites. Plates: the ground plaza plus per-tier terraces. Sorting must handle tier-over-tier overlap (rear tier behind the front tier body) and the camera needs a vertical follow rig with clamp. Landscape needs a diagonal staircase layout at about 0.26 zoom, or rotating to a panning side view.',
+ perf:'Moderate: tier count drives overdraw (stacked bodies overlap more). Lift carriage and scaffold are small animated sprites. Plate memory higher if each tier is baked separately.',
+ adv:['Uses the portrait height fully and has the best "growth up" metaphor.','Depot at the bottom is close to the thumb and the HUD.','Unlimited headroom upward (more tiers).'],
+ dis:['Machines smallest in fit view (about 72 px) and occlusion is highest.','Landscape is weak: machines about 48 px, factory needs pan.','Camera follow rig plus tier sorting adds the most implementation cost.'],
+ risk:'Medium to high: pan and camera follow touch input and onboarding; sorting between tiers is new. Expansion headroom is excellent in principle (add tiers) but each tier adds camera travel.'}
+};
+function drawCard(){
+  const i=INFO[ST.comp];const L=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  $('cardsec').innerHTML=`<h2>${i.name} - rationale</h2><div class="cardgrid">
+  <div class="card"><h4>Design rationale</h4><p>${i.rationale}</p></div>
+  <div class="card"><h4>Interaction concept</h4><p>${i.interaction}</p></div>
+  <div class="card"><h4>Expected player experience</h4><p>${i.player}</p></div>
+  <div class="card"><h4>Technical implications for Unity</h4><p>${i.unity}</p></div>
+  <div class="card"><h4>Performance considerations</h4><p>${i.perf}</p></div>
+  <div class="card"><h4>Advantages</h4>${L(i.adv)}</div>
+  <div class="card"><h4>Disadvantages</h4>${L(i.dis)}</div>
+  <div class="card"><h4>Risk to simulation and future expansion</h4><p>${i.risk}</p></div>
+  <div class="card"><h4>Recommendation score (Technical Art / World Design lens)</h4><div class="score">${i.score}</div><p class="small">Implementation cost ${i.cost}. Scores weigh machine size, occlusion, growth story, expansion and cost together; owner taste is the deciding vote.</p></div>
+  </div>`;
+}
+const STATIC={
+ C1:{exp:'Poor (5th row overflows)',land:'Good (6x2 reflow)',cost:'S',nov:'Low'},
+ C2:{exp:'Medium (hall lengthens, then second building)',land:'Good (hall rotates, depot left)',cost:'M-L',nov:'High'},
+ C3:{exp:'Good (more modules ring the hub)',land:'Good (pairs side by side)',cost:'M',nov:'Medium-High'},
+ C4:{exp:'Good (more tiers, more camera travel)',land:'Weak (diagonal at 0.26 or pan)',cost:'L',nov:'High'}};
+function drawCompare(){
+  const rows=['C1','C2','C3','C4'].map(c=>{const sc=build(c,'p',12);sceneSVG(sc);const m=computeMetrics(sc);
+    const ls=build(c,'l',12);sceneSVG(ls);const lm=computeMetrics(ls);return {c,m,lm};});
+  const th=['C1','C2','C3','C4'].map(c=>`<th class="${c==='C3'?'rec':''}">${INFO[c].name}</th>`).join('');
+  const tr=(lab,fn)=>`<tr><th>${lab}</th>${rows.map(r=>`<td class="${r.c==='C3'?'rec':''}">${fn(r)}</td>`).join('')}</tr>`;
+  $('cmpsec').innerHTML=`<h2>Comparison - portrait, Full (12 bays), current stage/tier selection</h2>
+  <table class="cmp"><tr><th></th>${th}</tr>
+  ${tr('Factory bbox of HUD-free area',r=>`${(r.m.cover*100).toFixed(0)} % (incl. architecture ${(r.m.scover*100).toFixed(0)} %)`)}
+  ${tr('Mean machine width',r=>`${r.m.meanW.toFixed(0)} px`)}
+  ${tr('Smallest tap cell',r=>`${r.m.tap.toFixed(0)} pt`)}
+  ${tr('Occluded plinths (&gt;15 %)',r=>`${r.m.occ} of ${r.m.count+1}`)}
+  ${tr('Expansion headroom (&gt;12 bays)',r=>STATIC[r.c].exp)}
+  ${tr('Landscape fit',r=>`${STATIC[r.c].land}<br><span class="small">mean machine ${r.lm.meanW.toFixed(0)} px, bbox ${(r.lm.cover*100).toFixed(0)} %, occluded ${r.lm.occ}</span>`)}
+  ${tr('Implementation cost',r=>STATIC[r.c].cost)}
+  ${tr('Novelty',r=>STATIC[r.c].nov)}
+  ${tr('Score',r=>INFO[r.c].score)}
+  </table>
+  <div class="reco"><h3>Recommendation (this lens, exploration only, not a decision)</h3>
+  <p><b>Take C3 Modular Factory Complex forward as the main candidate, keep C1 Refined Diorama as the low-risk fallback, and borrow C2's overhead gantry as an optional life element.</b> C3 keeps machines as large as C1, has the strongest growth story (each level adds a whole building), maps cleanly onto the slot data (module = 2 slots), reflows to landscape without new assets, and has headroom beyond 12 bays. C2 is the most atmospheric but pays for it in machine size and hall assets; C4 has the best silhouette but the smallest machines, a camera rig, and a weak landscape. Honest caveat: none of the four reaches the 65 % target for machine-only coverage with S3 machines at full size, because tall S3 bodies fix the row pitch; the real lever is machine scale versus occlusion, and the owner decides that trade-off by eye.</p></div>`;
+}
+
+/* ---------- UI ---------- */
+function seg(id,items,key,conv){const el=$(id);el.innerHTML=items.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;ST[key]=conv?conv(b.dataset.v):b.dataset.v;render();};}
+function syncUI(){
+  const mark=(id,val)=>[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v==String(val)));
+  mark('sc',ST.comp);mark('sn',ST.n);mark('ss',ST.stage);mark('st',ST.tier);mark('so',ST.orient);
+  $('kHud').checked=ST.hud;$('kMet').checked=ST.met;$('kLife').checked=ST.life;$('kLock').checked=ST.lock;
+}
+seg('sc',[['C1','C1 Diorama'],['C2','C2 Hall'],['C3','C3 Modules'],['C4','C4 Vertical']],'comp');
+seg('sn',[[4,'Early (4)'],[8,'Mid (8)'],[12,'Full (12)']],'n',Number);
+seg('ss',[['0','s0'],['1','s1'],['2','s2'],['3','s3'],['m','mixed']],'stage');
+seg('st',[[0,'t0'],[1,'t1'],[2,'t2'],[3,'t3']],'tier',Number);
+seg('so',[['p','Portrait'],['l','Landscape']],'orient');
+for(const [id,k] of [['kHud','hud'],['kMet','met'],['kLife','life'],['kLock','lock']])$(id).onchange=e=>{ST[k]=e.target.checked;render();};
+render();
+if(q.get('clean')){document.getElementById('controls').style.display='none';document.querySelector('header').style.display='none';document.querySelector('main').style.padding='0';document.querySelectorAll('.col').forEach(e=>e.style.display='none');document.getElementById('phone').style.zoom=+q.get('clean');}
+</script>
+</body>
+</html>

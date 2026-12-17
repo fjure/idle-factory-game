@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F007 X · V08 UI/UX direction lab</title>
+<style>
+:root{--bg:#17141a;--ink:#efe6da;--mute:#a99f95;--amber:#f2a541;--brass:#c9a24a;--molten:#ff7a2f;--steel:#8fa3b3;--ok:#5cc8a4;--bad:#e8613c;--full:#e0b23c;--line:#3a3437;
+--f:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--f)}
+a{color:var(--amber)}
+header.page{padding:22px 28px 8px;max-width:1500px;margin:auto}
+header.page h1{margin:0 0 4px;font-size:26px;letter-spacing:.02em}
+header.page p{margin:4px 0;color:var(--mute);max-width:1000px}
+.warn{display:inline-block;border:1px solid #6b4a1e;background:#2a1f12;color:#f6c98a;padding:3px 9px;border-radius:4px;font-size:13px}
+.dirtabs{display:flex;gap:10px;padding:10px 28px;max-width:1500px;margin:auto;flex-wrap:wrap}
+.dirtabs button{flex:1;min-width:220px;text-align:left;background:#221e22;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;font:inherit}
+.dirtabs button b{display:block;font-size:17px}
+.dirtabs button span{color:var(--mute);font-size:13px}
+.dirtabs button.on{border-color:var(--amber);background:#2b2219;box-shadow:inset 0 -3px 0 var(--amber)}
+.lab{display:grid;grid-template-columns:270px auto 1fr;gap:22px;padding:10px 28px 30px;max-width:1500px;margin:auto;align-items:start}
+aside.flows,aside.notes{background:#1e1a1e;border:1px solid var(--line);border-radius:10px;padding:14px}
+aside h3{margin:2px 0 8px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.flowbtn{display:block;width:100%;text-align:left;margin:0 0 6px;background:#262126;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px 10px;font:inherit;cursor:pointer}
+.flowbtn:hover{border-color:var(--amber)}
+.flowbtn small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.opts label{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:14px;cursor:pointer}
+.opts .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.opts button{background:#2b2629;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
+#steps{margin-top:10px;font-size:13px;color:var(--ink);background:#151215;border-radius:6px;padding:8px 10px;min-height:40px}
+#steps ol{margin:0;padding-left:18px}
+.stagewrap{display:flex;justify-content:center}
+.phone{position:relative;width:410px;height:864px;border-radius:44px;background:#0b0a0c;padding:10px;box-shadow:0 30px 60px #0008,inset 0 0 0 2px #333}
+.phone.land{width:864px;height:410px}
+.screen{position:relative;width:390px;height:844px;border-radius:34px;overflow:hidden;background:radial-gradient(120% 80% at 50% 45%,#8a7b6e,#5b4f49 70%,#3a3236);font-family:var(--f);user-select:none;-webkit-user-select:none}
+.phone.land .screen{width:844px;height:390px}
+.screen.gray{filter:grayscale(1)}
+.notes p,.notes li{font-size:14px;color:#ddd3c7}
+.notes ul{padding-left:18px;margin:4px 0 10px}
+.notes h4{margin:12px 0 4px;color:var(--ink);font-size:15px}
+.score{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0 12px}
+.score span:nth-child(even){color:var(--amber);letter-spacing:2px}
+section.cmp{max-width:1500px;margin:0 auto 40px;padding:0 28px}
+section.cmp table{width:100%;border-collapse:collapse;font-size:14px}
+section.cmp th,section.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+section.cmp th{color:var(--amber);font-weight:600}
+.rec{border:1px solid #5a4a2a;background:#231d14;border-radius:10px;padding:14px 18px;margin-top:16px}
+
+/* ===== world ===== */
+.world{position:absolute;left:0;top:0;width:720px;height:1600px;transform-origin:0 0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.rm .world{transition:none}
+.world .plate{position:absolute;inset:0;width:720px;height:1600px}
+.mach{position:absolute;width:260px;height:260px;margin:-182px 0 0 -130px;pointer-events:none}
+.mach img{width:100%;height:100%;display:block}
+.mach.depot{width:236px;height:236px;margin:-170px 0 0 -118px}
+.pool{position:absolute;width:190px;height:90px;margin:-45px 0 0 -95px;border-radius:50%;background:radial-gradient(closest-side,#ff9a5066,#ff9a5022 60%,transparent);pointer-events:none;mix-blend-mode:screen}
+.lifeon .pool.hot{animation:pool 2.6s ease-in-out infinite}
+@keyframes pool{50%{opacity:.55}}
+.ring{position:absolute;width:176px;height:84px;margin:-40px 0 0 -88px;border-radius:50%;border:5px solid var(--amber);box-shadow:0 0 18px #f2a54188;pointer-events:none;opacity:0;transition:opacity .2s}
+.ring.on{opacity:1}
+.glyph{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:12px;display:grid;place-items:center;pointer-events:none;box-shadow:0 2px 0 #0006;border:3px solid #0008}
+.glyph svg{width:30px;height:30px}
+.glyph.missing{background:var(--bad)}
+.glyph.full{background:var(--full)}
+.glyph.paused{background:#7f8ea0}
+.ghost{position:absolute;width:150px;height:74px;margin:-37px 0 0 -75px;border:4px dashed #e9dcc0aa;border-radius:10px;display:grid;place-items:center;color:#f3e6c9;font-size:44px;font-weight:700;pointer-events:none;background:#00000018}
+.lock{position:absolute;width:150px;height:74px;margin:-37px 0 0 -75px;border-radius:10px;background:#1b1a1fb0;display:grid;place-items:center;pointer-events:none;color:#cfc6bb}
+.lock svg{width:32px;height:32px}
+.hit{position:absolute;width:160px;height:150px;margin:-110px 0 0 -80px;cursor:pointer;border-radius:10px}
+.hit.depot{width:150px;height:260px;margin:-200px 0 0 -75px}
+.targets .hit,.targets [data-act]{outline:2px dashed #39f8}
+.targets .small{outline:3px solid #f33!important}
+.steam{position:absolute;width:22px;height:22px;border-radius:50%;background:#f4efe8;opacity:0;pointer-events:none}
+.lifeon .steam{animation:steam 3.2s ease-out infinite}
+@keyframes steam{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.55}100%{opacity:0;transform:translate(14px,-90px) scale(2.4)}}
+.pulse{animation:pulse .35s ease-out}
+@keyframes pulse{40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.uring{position:absolute;width:150px;height:70px;margin:-35px 0 0 -75px;border-radius:50%;border:4px solid #fff3d6;pointer-events:none;animation:uring .5s ease-out forwards}
+@keyframes uring{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.rebuild{animation:rebuild .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rebuild{0%{transform:translateY(0) scale(1)}25%{transform:translateY(12px) scale(.94,.9);filter:brightness(1.6)}100%{transform:none;filter:none}}
+.dust{position:absolute;width:30px;height:30px;border-radius:50%;background:#d9c6a8;pointer-events:none;animation:dust .9s ease-out forwards}
+@keyframes dust{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2)}}
+.construct{animation:construct 1.4s ease-out}
+@keyframes construct{0%{opacity:0;transform:translateY(-40px) scale(.85);filter:brightness(2) saturate(0)}45%{opacity:1;transform:translateY(6px) scale(1.02)}70%{transform:translateY(0) scale(.99);filter:none}100%{transform:none}}
+.wave{animation:wave 1.4s ease-in-out}
+@keyframes wave{30%{filter:brightness(1.7) sepia(.6) saturate(1.6)}100%{filter:none}}
+.rm .pulse,.rm .rebuild,.rm .construct,.rm .wave{animation:none}
+.rm .steam,.rm .uring,.rm .dust{display:none}
+
+/* ===== shared phone UI ===== */
+.screen{--ts:1}
+.ui{position:absolute;inset:0;pointer-events:none;font-size:calc(14px*var(--ts))}
+.ui *{pointer-events:auto}
+.ui .pe-none{pointer-events:none}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.toasts{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:50}
+.toast{background:#1d1a1cf0;color:var(--ink);border:1px solid #5a4a2a;border-radius:20px;padding:7px 14px;font-size:calc(13px*var(--ts));box-shadow:0 6px 16px #0007;animation:tin .25s ease-out}
+.toast.big{border-color:var(--amber);font-size:calc(15px*var(--ts));padding:10px 18px;background:#2b2015f2}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.hl{animation:hl 1s ease-in-out infinite;outline:3px solid #4be0ff!important;outline-offset:2px}
+@keyframes hl{50%{outline-color:#4be0ff22}}
+button{font-family:inherit}
+.pip{display:inline-block;width:.7em;height:.7em;border-radius:2px;background:#4a4146;margin-right:2px;transform:rotate(45deg)}
+.pip.on{background:var(--amber)}
+.dis{opacity:.45;filter:saturate(.4)}
+.need{font-size:.8em;color:#f6b49e}
+.empty{color:var(--mute);text-align:center;padding:18px 10px;font-size:.95em}
+
+/* ===== U1 Control Deck ===== */
+.u1 .top{position:absolute;left:0;right:0;top:0;height:calc(98px + 22px*(var(--ts) - 1));padding:30px 10px 0;background:linear-gradient(#1d1a1cf5,#25201ff0);border-bottom:1px solid #000;box-shadow:0 2px 0 #3a3330}
+.u1 .row1{display:flex;align-items:center;gap:8px}
+.u1 .cash{font-size:1.55em;font-weight:700;letter-spacing:.01em}
+.u1 .cash small{font-size:.55em;color:var(--ok);font-weight:400;margin-left:4px}
+.u1 .chip{display:flex;align-items:center;gap:4px;background:#2f2926;border:1px solid #463c36;border-radius:14px;padding:2px 9px;font-size:.88em;min-height:28px}
+.u1 .sp{flex:1}
+.u1 .cog{width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;margin-right:-6px}
+.u1 .row2{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.u1 .res{flex:1;display:flex;align-items:center;gap:4px;min-width:0;background:#141214;border-radius:6px;padding:2px 6px;font-size:.86em;min-height:30px;border:0;color:var(--ink);text-align:left}
+.u1 .res b{font-weight:600}
+.u1 .res i{font-style:normal;color:var(--ok);font-size:.82em;margin-left:auto}
+.u1 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(76px + 14px*(var(--ts) - 1));display:flex;background:linear-gradient(#262120,#1a1718);border-top:1px solid #000;box-shadow:0 -2px 0 #3a3330;padding-bottom:12px}
+.u1 .nav button{flex:1;border:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78em;letter-spacing:.06em;text-transform:uppercase;position:relative}
+.u1 .nav button svg{width:24px;height:24px}
+.u1 .nav button.on{color:var(--amber)}
+.u1 .nav button.on:before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--amber);border-radius:0 0 3px 3px}
+.u1 .nav .dot{position:absolute;top:8px;right:28%;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.u1 .od{position:absolute;right:12px;bottom:calc(90px + 14px*(var(--ts) - 1));width:56px;height:56px;border-radius:50%;border:2px solid #000;background:radial-gradient(circle at 40% 35%,#ffcf7a,#d27a1c);color:#2a1606;font-weight:800;font-size:.75em;box-shadow:0 4px 0 #6b3a0d,0 8px 14px #0007}
+.u1 .od.cool{background:#3b3532;color:var(--mute);box-shadow:0 4px 0 #1b1817}
+.u1 .sheet{position:absolute;left:0;right:0;bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#2c2725,#221e1d);border-top:2px solid #4a3f37;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0008;padding:6px 14px 14px;max-height:64%;overflow:auto;animation:sup .22s ease-out}
+.rm .sheet,.rm .drawer,.rm .tag{animation:none!important}
+@keyframes sup{from{transform:translateY(40px);opacity:0}}
+.u1 .grab{width:44px;height:5px;border-radius:3px;background:#5a4f48;margin:2px auto 8px}
+.u1 .sh-h{display:flex;align-items:center;gap:10px}
+.u1 .sh-h img{width:58px;height:58px;object-fit:contain;background:#1a1718;border-radius:8px}
+.u1 .sh-h h2{margin:0;font-size:1.25em}
+.u1 .sh-h .x{margin-left:auto;width:44px;height:44px;border:0;background:#3a3330;color:var(--ink);border-radius:10px;font-size:1.2em}
+.u1 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.u1 .stat{background:#1a1718;border-radius:8px;padding:6px 8px}
+.u1 .stat small{display:block;color:var(--mute);font-size:.75em;letter-spacing:.08em;text-transform:uppercase}
+.u1 .seg{display:flex;background:#151214;border-radius:9px;padding:3px;gap:3px}
+.u1 .seg button{flex:1;min-height:40px;border:0;border-radius:7px;background:none;color:var(--mute);font-weight:600;font-size:.95em}
+.u1 .seg button.on{background:#463a2c;color:var(--amber)}
+.u1 .buy{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:8px;min-height:56px;border-radius:12px;border:0;background:linear-gradient(#f6b552,#d9862a);color:#2a1606;font-weight:800;font-size:1.1em;padding:0 16px;box-shadow:0 4px 0 #7a4512}
+.u1 .buy.no{background:#3a3330;color:var(--mute);box-shadow:0 4px 0 #1b1817}
+.u1 .sec{display:flex;gap:8px;margin-top:10px}
+.u1 .sec button{flex:1;min-height:44px;border-radius:10px;border:1px solid #4a3f37;background:#2a2523;color:var(--ink)}
+.u1 .ms{font-size:.85em;color:#e9c98f;margin-top:6px}
+.u1 .full{position:absolute;left:0;right:0;top:calc(98px + 22px*(var(--ts) - 1));bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#231f1ef8,#1b1819fa);overflow:auto;padding:12px 14px;animation:sup .2s ease-out}
+.u1 .full h2{margin:0 0 4px;font-size:1.3em;letter-spacing:.04em}
+.u1 .tabs{display:flex;gap:6px;margin:8px 0}
+.u1 .tabs button{flex:1;min-height:40px;border-radius:8px;border:1px solid #463c36;background:#262120;color:var(--mute)}
+.u1 .tabs button.on{color:var(--amber);border-color:var(--amber)}
+.u1 .card{background:#2a2523;border:1px solid #3c3430;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.u1 .card img{width:64px;height:64px;object-fit:contain}
+.u1 .card .grow{flex:1;min-width:0}
+.u1 .card button{min-height:44px;min-width:84px;border-radius:9px;border:0;background:#d9862a;color:#2a1606;font-weight:700}
+.u1 .card button.no{background:#3a3330;color:var(--mute)}
+.u1 .bar{height:8px;border-radius:4px;background:#151214;overflow:hidden;margin-top:4px}
+.u1 .bar i{display:block;height:100%;background:linear-gradient(90deg,#d9862a,#f6c06a)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lane h5{margin:6px 0;font-size:.75em;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.node{display:block;width:100%;text-align:left;border-radius:9px;border:1px solid #463c36;background:#262120;color:var(--ink);padding:7px;margin-bottom:8px;min-height:58px;font-size:.88em;position:relative}
+.node.lockd{opacity:.5}
+.node.maxd{border-color:#3f6b57}
+.node.sel{border-color:var(--amber);box-shadow:0 0 0 2px #f2a54155}
+.node .lv{display:block;color:var(--mute);font-size:.85em}
+.modal{position:absolute;inset:0;background:#000a;display:grid;place-items:center;z-index:40}
+.modal .box{width:86%;background:#2a2523;border:2px solid var(--amber);border-radius:14px;padding:16px;font-size:.95em}
+.modal .box h3{margin:0 0 8px}
+.modal .box ul{padding-left:18px;margin:6px 0}
+.modal .box .btns{display:flex;gap:8px;margin-top:12px}
+.modal .box .btns button{flex:1;min-height:48px;border-radius:10px;border:0;font-weight:700}
+
+/* ===== U2 Foreman's Tag ===== */
+.u2 .top{position:absolute;left:10px;right:10px;top:34px;display:flex;align-items:flex-start;gap:8px}
+.u2 .cashp{background:#1b1819d8;border-radius:14px;padding:4px 12px 5px;backdrop-filter:blur(4px);border:1px solid #ffffff14}
+.u2 .cashp b{font-size:1.6em;display:block;line-height:1.1}
+.u2 .cashp small{color:var(--ok);font-size:.82em}
+.u2 .alert{display:flex;align-items:center;gap:5px;background:#3a1d14e8;border:1px solid var(--bad);color:#ffd9cc;border-radius:14px;padding:0 11px;min-height:44px;font-size:.88em;border-width:1px}
+.u2 .crate{margin-left:auto;width:52px;height:52px;border-radius:14px;background:#1b1819d8;border:1px solid #ffffff14;display:grid;place-items:center;position:relative;color:var(--ink)}
+.u2 .crate svg.r{position:absolute;inset:3px;width:44px;height:44px}
+.u2 .ledger{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:2px;background:#1b1819e8;border:1px solid #ffffff1a;border-radius:22px;padding:4px;box-shadow:0 6px 20px #0008}
+.u2 .ledger button{min-width:64px;min-height:48px;border-radius:18px;border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;gap:1px}
+.u2 .ledger button svg{width:22px;height:22px}
+.u2 .ledger button.on{background:#3a2e20;color:var(--amber)}
+.u2 .od{position:absolute;right:14px;bottom:22px;width:52px;height:52px;border-radius:50%;border:2px solid #000;background:radial-gradient(circle at 40% 35%,#ffcf7a,#d27a1c);color:#2a1606;font-weight:800;font-size:.7em;box-shadow:0 3px 0 #6b3a0d}
+.u2 .od.cool{background:#3b3532;color:var(--mute);box-shadow:none}
+.u2 .tag{position:absolute;width:236px;background:linear-gradient(#f3e7cd,#e6d6b3);color:#2a2118;border-radius:6px 6px 14px 14px;padding:10px 12px 12px;box-shadow:0 10px 24px #0009,inset 0 0 0 1px #0002;animation:tagin .25s cubic-bezier(.2,1.3,.4,1);font-size:.95em}
+@keyframes tagin{from{opacity:0;transform:translateY(-10px) rotate(-2deg)}}
+.u2 .tag:before{content:"";position:absolute;left:50%;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#2a2118;box-shadow:0 0 0 3px #c9a24a}
+.u2 .tag .t1{display:flex;align-items:baseline;gap:6px}
+.u2 .tag h2{margin:0;font-size:1.2em}
+.u2 .tag .lvl{margin-left:auto;font-weight:700}
+.u2 .tag .meta{font-size:.85em;color:#5d4f40;margin:3px 0 8px}
+.u2 .tag .pip{background:#cdbb97}.u2 .tag .pip.on{background:#b36a12}
+.u2 .tag .up{position:relative;width:100%;min-height:54px;border-radius:12px;border:0;background:linear-gradient(#3a3330,#221d1b);color:#ffd27d;font-weight:800;font-size:1.05em;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 3px 0 #000}
+.u2 .tag .up.no{color:#9a8f86}
+.u2 .tag .up .cnt{position:absolute;right:-6px;top:-10px;background:var(--amber);color:#2a1606;border-radius:10px;padding:0 7px;font-size:.85em}
+.u2 .tag .tiny{display:flex;gap:6px;margin-top:8px}
+.u2 .tag .tiny button{flex:1;min-height:44px;border-radius:10px;border:1px solid #b9a27a;background:#efe2c4;color:#2a2118;font-weight:600}
+.u2 .tag .hint{font-size:.72em;color:#6d5d4a;text-align:center;margin-top:5px}
+.u2 .tagline{position:absolute;width:2px;background:#c9a24a;transform-origin:top}
+.u2 .radial{position:absolute;width:0;height:0}
+.u2 .radial button{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(#3a3330,#1d1a1b);color:var(--ink);padding:0;font-size:.72em;animation:rin .3s cubic-bezier(.2,1.4,.4,1) backwards;box-shadow:0 6px 14px #0009}
+.u2 .radial button img{width:60px;height:60px;display:block;margin:-6px auto -10px}
+.u2 .radial button.no{border-color:#555;opacity:.6}
+@keyframes rin{from{transform:scale(.3);opacity:0}}
+.u2 .drawer{position:absolute;left:0;right:0;bottom:0;height:76%;background:linear-gradient(#272221,#1c1919);border-radius:20px 20px 0 0;border-top:2px solid #c9a24a;box-shadow:0 -12px 30px #000a;animation:sup .25s ease-out;display:flex;flex-direction:column}
+.u2 .dtabs{display:flex;gap:4px;padding:8px 10px 0}
+.u2 .dtabs button{flex:1;min-height:46px;border:0;border-radius:10px 10px 0 0;background:#1a1718;color:var(--mute);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.8em}
+.u2 .dtabs button.on{background:#3a2e20;color:var(--amber)}
+.u2 .dbody{flex:1;overflow:auto;padding:10px 14px 90px;border-top:1px solid #3a2e20}
+.u2 .dclose{position:absolute;right:10px;top:-56px;width:48px;height:48px;border-radius:50%;border:0;background:#1b1819e8;color:var(--ink);font-size:1.3em}
+.u2 .shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.u2 .crt{background:#2f2926;border-radius:10px;padding:9px;border:1px solid #463c36}
+.u2 .crt b{font-size:1.35em;display:block}
+.u2 .crt .fill{height:6px;background:#151214;border-radius:3px;margin:5px 0;overflow:hidden}
+.u2 .crt .fill i{display:block;height:100%;background:var(--steel)}
+.u2 .crt .sell{display:flex;gap:4px}
+.u2 .crt .sell button{flex:1;min-height:44px;border-radius:8px;border:0;background:#463a2c;color:var(--amber);font-weight:700;font-size:.85em}
+.u2 .bp{background:#1f2a33;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:20px 20px;border-radius:10px;padding:10px;position:relative}
+.u2 .bp .node{background:#243543;border-color:#4b6a80;color:#e6f0f6}
+.u2 .bp .node.maxd{border-color:#5cc8a4}
+.u2 .row{display:flex;gap:8px;align-items:center;background:#2a2523;border-radius:10px;padding:9px;margin:7px 0}
+.u2 .row .grow{flex:1}
+.u2 .row button{min-height:44px;min-width:80px;border-radius:9px;border:0;background:#c9a24a;color:#241a08;font-weight:700}
+.u2 .row button.no{background:#3a3330;color:var(--mute)}
+.u2 .pin{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--bad);display:grid;place-items:center;border:3px solid #0008;box-shadow:0 4px 10px #0008}
+
+/* ===== U3 Control Room ===== */
+.u3 .gauge{position:absolute;left:0;right:0;top:0;height:76px;padding:28px 12px 0;display:flex;gap:10px;align-items:center;background:linear-gradient(#1c1a1af2,#1c1a1a00)}
+.u3 .odo{display:flex;gap:2px;font-family:Consolas,monospace;font-size:1.35em;font-weight:700}
+.u3 .odo span{background:#0f0d0c;color:#ffcf7a;border-radius:3px;padding:0 4px;box-shadow:inset 0 2px 3px #000}
+.u3 .needle{width:56px;height:34px}
+.u3 .gauge .lbl{font-size:.75em;color:var(--mute);line-height:1.1}
+.u3 .console{position:absolute;left:0;right:0;bottom:0;height:374px;background:repeating-linear-gradient(90deg,#3b3733 0 2px,#383430 2px 4px);border-top:3px solid #57504a;box-shadow:0 -12px 24px #000a;padding:10px 10px 22px;display:grid;grid-template-columns:86px 1fr 92px;grid-template-rows:auto 1fr auto;gap:8px}
+.u3 .lcd{grid-column:1/4;background:#140f08;border-radius:8px;box-shadow:inset 0 3px 8px #000,0 1px 0 #6a625a;color:#ffb347;font-family:Consolas,"Lucida Console",monospace;font-size:.86em;padding:7px 10px;min-height:96px;max-height:170px;overflow:auto;text-shadow:0 0 6px #ff9a2a66}
+.u3 .lcd .dim{color:#8a6a3a}
+.u3 .lcd button{font-family:inherit;background:#2a1d0c;color:#ffcf7a;border:1px solid #6a4a1a;border-radius:5px;min-height:44px;padding:0 8px;font-size:.95em}
+.u3 .lcd button.no{color:#6a5a3a}
+.u3 .lcd .lrow{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;border-bottom:1px dashed #3a2a12}
+.u3 .dial{display:flex;flex-direction:column;align-items:center;gap:4px}
+.u3 .knob{width:76px;height:76px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#6d655d,#2b2724 70%);box-shadow:0 4px 0 #161412,inset 0 0 0 4px #1f1c1a;position:relative;color:#fff}
+.u3 .knob:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:20px;margin-left:-2px;background:var(--amber);border-radius:2px;transform-origin:2px 32px;transform:rotate(var(--rot,-60deg));transition:transform .2s}
+.u3 .knob b{position:absolute;inset:0;display:grid;place-items:center;font-size:.95em}
+.u3 .dial small{font-size:.7em;color:var(--mute);letter-spacing:.1em}
+.u3 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;align-content:start}
+.u3 .key{position:relative;min-height:44px;border-radius:7px;border:0;background:linear-gradient(#2e2a27,#1f1c1a);color:var(--ink);box-shadow:0 3px 0 #0d0c0b,inset 0 1px 0 #48413b;font-size:.78em;display:flex;align-items:center;gap:3px;padding:0 5px}
+.u3 .key img{width:30px;height:30px;object-fit:contain;margin:-4px -2px}
+.u3 .key.sel{background:linear-gradient(#5a4428,#3a2c1a);box-shadow:0 1px 0 #0d0c0b,inset 0 0 0 2px var(--amber);transform:translateY(2px)}
+.u3 .key .lamp{position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#2f5;box-shadow:0 0 6px #2f5}
+.u3 .key .lamp.missing{background:var(--bad);box-shadow:0 0 6px var(--bad)}
+.u3 .key .lamp.full{background:var(--full);box-shadow:0 0 6px var(--full)}
+.u3 .key .lamp.paused{background:#8899aa;box-shadow:none}
+.u3 .key.empty,.u3 .key.locked{color:var(--mute);justify-content:center}
+.u3 .bigbuy{width:88px;height:88px;border-radius:50%;border:4px solid #241a08;background:radial-gradient(circle at 40% 35%,#f7d27a,#b9862a 70%);color:#241a08;font-weight:800;font-size:.8em;box-shadow:0 6px 0 #5a3d0f,0 10px 16px #0008;align-self:start}
+.u3 .bigbuy:active{transform:translateY(4px);box-shadow:0 2px 0 #5a3d0f}
+.u3 .bigbuy.no{background:radial-gradient(circle at 40% 35%,#6a625a,#3a3530 70%);color:#999;box-shadow:0 6px 0 #1b1817}
+.u3 .switches{grid-column:1/4;display:flex;gap:6px}
+.u3 .sw{flex:1;min-height:50px;border-radius:8px;border:0;background:#24211f;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.66em;letter-spacing:.1em;gap:3px;box-shadow:inset 0 2px 4px #000}
+.u3 .sw i{width:12px;height:20px;border-radius:6px;background:#111;position:relative;display:block}
+.u3 .sw i:after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:9px;border-radius:5px;background:#777}
+.u3 .sw.on{color:var(--amber)}
+.u3 .sw.on i:after{top:1px;bottom:auto;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+
+/* landscape */
+.land.u1 .top{height:64px;padding:10px 12px 0}
+.land.u1 .row1{position:absolute;left:12px;top:8px}
+.land.u1 .row2{position:absolute;left:280px;right:150px;top:10px;margin:0;flex-wrap:nowrap}
+.land.u1 .nav{left:0;top:64px;bottom:0;width:84px;height:auto;flex-direction:column;padding:0;border-top:0;border-right:1px solid #000}
+.land.u1 .sheet{left:auto;right:0;bottom:0;top:64px;width:340px;max-height:none;border-radius:16px 0 0 0}
+.land.u1 .full{left:84px;top:64px;bottom:0}
+.land.u1 .od{bottom:16px;right:16px}
+.land.u2 .drawer{left:auto;right:0;top:0;width:380px;height:100%;border-radius:20px 0 0 20px;border-top:0;border-left:2px solid #c9a24a}
+.land.u2 .dclose{top:10px;right:auto;left:-58px}
+.land.u3 .console{left:auto;top:0;width:360px;height:100%;border-top:0;border-left:3px solid #57504a;grid-template-columns:76px 1fr 84px;padding:10px 8px}
+.land.u3 .knob{width:64px;height:64px}
+.land.u3 .bigbuy{width:76px;height:76px}
+.land.u3 .lcd{min-height:80px;max-height:120px}
+.land.u3 .gauge{right:360px}
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>F007 · V08 holistic UI/UX — three interaction directions</h1>
+  <p>Three meaningfully different ways to play the same factory: not three skins. Each direction runs the full player loop on one shared mini-simulation built from the real content file (4 resources, 4 machines, 9 research nodes, 5 Industry upgrades, contracts, items, Overdrive, factory levels 4→12 bays). Use the flow list to walk the seven required flows, then switch direction and repeat.</p>
+  <p><span class="warn">Concept mockup — not in-engine evidence.</span> The factory is the approved D2 Blender renders (real tiles, real stages s0–s3 and tiers t0–t3) composited on the D2 site plate. Numbers are illustrative; costs use the real base costs and growth 1.18. Prestige rules follow F003 FR-022.</p>
+</header>
+<nav class="dirtabs" id="dirtabs"></nav>
+<div class="lab">
+  <aside class="flows">
+    <h3>Player flows</h3>
+    <div id="flowlist"></div>
+    <div id="steps"><span style="color:var(--mute)">Pick a flow: its steps for this direction appear here and the first tap target glows.</span></div>
+    <h3 style="margin-top:14px">Checks</h3>
+    <div class="opts">
+      <label><input type="checkbox" id="o-land"> Landscape (phone)</label>
+      <label><input type="checkbox" id="o-ts"> Text 200 %</label>
+      <label><input type="checkbox" id="o-rm"> Reduced motion</label>
+      <label><input type="checkbox" id="o-gray"> Grayscale (colour-free state check)</label>
+      <label><input type="checkbox" id="o-tg"> Show touch targets (red &lt; 44 pt)</label>
+      <label><input type="checkbox" id="o-life" checked> Factory life</label>
+      <div class="row">
+        <button id="b-cash">Demo: +$25K</button><button id="b-rp">+40 RP</button><button id="b-early">Early factory</button><button id="b-full">Full factory</button><button id="b-reset">Reset</button>
+      </div>
+    </div>
+  </aside>
+  <div class="stagewrap"><div class="phone" id="phone"><div class="screen u1" id="screen">
+    <div class="world" id="world"></div>
+    <div class="ui" id="ui"></div>
+    <div class="toasts" id="toasts"></div>
+  </div></div></div>
+  <aside class="notes" id="notes"></aside>
+</div>
+<section class="cmp">
+  <h2>Comparison (designer's first assessment — the independent reviews challenge it)</h2>
+  <table>
+    <tr><th></th><th>U1 Control Deck</th><th>U2 Foreman's Tag</th><th>U3 Control Room</th></tr>
+    <tr><td>Core idea</td><td>Familiar mobile structure, done with premium industrial craft: resource ribbon, bottom tabs, machine bottom sheet with multiplier.</td><td>World first. No tab bar; the factory is the menu. A hanging tag on the machine, a build ring on the bay, one ledger for everything else.</td><td>The phone becomes the plant's control desk: a physical console with bay keys, rotary multiplier and a brass buy button under a smaller factory view.</td></tr>
+    <tr><td>Factory visible (portrait, nothing open)</td><td>≈ 79 % of the screen is world (HUD 98 + nav 76 pt)</td><td>≈ 100 % world; only floating controls</td><td>≈ 56 % world; console 374 pt</td></tr>
+    <tr><td>Taps: upgrade a machine ×10</td><td>3 (machine, ×10, buy)</td><td>2 + hold (machine, hold ≈ 1.6 s) or ⋯ ×10</td><td>2 (key or machine, buy) with dial pre-set</td></tr>
+    <tr><td>Taps: build a machine</td><td>2 (empty bay, card)</td><td>2 (bay, ring)</td><td>3 (key, choose, buy)</td></tr>
+    <tr><td>Information density</td><td>Medium; all 4 rates always visible</td><td>Low at rest, rich on demand</td><td>High; every bay's state always on the keys</td></tr>
+    <tr><td>Identity / "premium game" feel</td><td>Good, but the pattern is the genre default</td><td>Highest charm; the UI belongs to the world</td><td>Strongest diegetic identity; risks feeling like a cockpit</td></tr>
+    <tr><td>Implementation (UI Toolkit, existing hub/card)</td><td>S–M: maps onto the existing card and hub</td><td>M: world-anchored tag, camera focus (FR-025 already exists), radial, hold-repeat</td><td>M–L: custom controls, two console layouts, bay-key mirror</td></tr>
+    <tr><td>Accessibility risks</td><td>Low</td><td>Hold gesture needs the ⋯ ×10/Max alternative (provided); discoverability of the ledger</td><td>LCD text contrast at 200 %; small keys in landscape</td></tr>
+    <tr><td>Scales to more bays / regions</td><td>Yes</td><td>Yes (camera pans, pins point off-screen)</td><td>Key grid is tied to 12; needs paging beyond</td></tr>
+  </table>
+  <div class="rec"><b>Preliminary recommendation (before reviews):</b> build on <b>U2 Foreman's Tag</b> for everything that happens <i>on</i> the factory (select, upgrade, build, problems), and take <b>U1's</b> predictable full-screen structure for the meta screens inside the ledger (Depot, Research, Industry). Borrow <b>U3's</b> material language — machined metal, amber LCD numerals, brass primary button — as the visual system for all of it. The decision is the owner's; see the decision brief.</div>
+</section>
+
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="#c9a24a"/><circle cx="12" cy="12" r="3.2" fill="#5a4410"/><rect x="5" y="8" width="2" height="8" fill="#e8cf86"/></symbol>
+  <symbol id="i-ore" viewBox="0 0 24 24"><path d="M4 16l3-7 5-3 6 3 2 7-6 3z" fill="#6f6a72"/><path d="M7 9l5-3 2 6-6 2z" fill="#8d8894"/><circle cx="14" cy="14" r="1.6" fill="#c77b4a"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 15l4-6h14l-4 6z" fill="#b9c3cc"/><path d="M3 15h14v3H3z" fill="#7d8790"/><path d="M17 15l4-6v3l-4 6z" fill="#5d666e"/></symbol>
+  <symbol id="i-plate" viewBox="0 0 24 24"><path d="M2 14l6-5h14l-6 5z" fill="#9fb0bf"/><path d="M2 14h14v2H2z" fill="#6c7b88"/><path d="M16 14l6-5v2l-6 5z" fill="#4e5a64"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2l2 3 3-1 1 3 3 1-1 3 3 2-3 2 1 3-3 1-1 3-3-1-2 3-2-3-3 1-1-3-3-1 1-3-3-2 3-2-1-3 3-1 1-3 3 1z" fill="#d79a3c"/><circle cx="12" cy="12" r="3.5" fill="#3a2a12"/></symbol>
+  <symbol id="i-rp" viewBox="0 0 24 24"><path d="M9 3h6v2l-1 1v4l5 8a2 2 0 01-2 3H7a2 2 0 01-2-3l5-8V6L9 5z" fill="#7fb8d8"/><path d="M7 16h10l2 3H5z" fill="#3e88b4"/></symbol>
+  <symbol id="i-ip" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#e0b23c"/><path d="M12 7l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 15.2l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fff2c4"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 21V11l6 3V11l6 3V6h4l1-3h2v18z" fill="currentColor"/></symbol>
+  <symbol id="i-depot" viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v12H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12h10v8H7zM7 15h10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-research" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16h10" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-industry" viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="g-missing" viewBox="0 0 24 24"><path d="M4 13h4l1 3h6l1-3h4v7H4z" fill="#fff"/><path d="M12 2v8M8 7l4 4 4-4" stroke="#fff" stroke-width="3" fill="none"/></symbol>
+  <symbol id="g-full" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1" fill="#2a1d05"/><path d="M3 8h18M8 3h8v5H8z" stroke="#2a1d05" stroke-width="2.5" fill="none"/><path d="M8 14h8" stroke="#e0b23c" stroke-width="2.5"/></symbol>
+  <symbol id="g-paused" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1" fill="#fff"/><rect x="14" y="4" width="5" height="16" rx="1" fill="#fff"/></symbol>
+  <symbol id="g-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/></symbol>
+ </defs>
+</svg>
+
+<script>
+"use strict";
+// ---------- content (from Assets/IdleFactory/Content/Iron/iron-factory-content.json) ----------
+const RES=[{id:'ore',label:'Iron Ore',price:1},{id:'bar',label:'Iron Bar',price:3},{id:'plate',label:'Iron Plate',price:8},{id:'gear',label:'Gear',price:24}];
+const MT={
+ miner:{label:'Miner',inp:null,inA:0,out:'ore',outA:2,cyc:2.0,base:30,what:'Extracts iron ore'},
+ smelter:{label:'Smelter',inp:'ore',inA:2,out:'bar',outA:1,cyc:0.8,base:9,what:'Melts ore into bars'},
+ press:{label:'Press',inp:'bar',inA:2,out:'plate',outA:1,cyc:1.6,base:21,what:'Presses bars into plates'},
+ assembler:{label:'Assembler',inp:'plate',inA:2,out:'gear',outA:1,cyc:2.0,base:78,what:'Builds gears from plates'}};
+const ORDER=['miner','smelter','press','assembler'];
+const FL=[{l:1,s:4,c:0},{l:2,s:6,c:480},{l:3,s:8,c:3000},{l:4,s:10,c:8500},{l:5,s:12,c:48000}];
+const RESEARCH=[
+ {id:'miner-tuning',label:'Miner Tuning',max:5,base:3,pre:[],lane:0,eff:'+speed Miner'},
+ {id:'smelter-tuning',label:'Smelter Tuning',max:5,base:5,pre:[['miner-tuning',2]],lane:0,eff:'+speed Smelter'},
+ {id:'press-tuning',label:'Press Tuning',max:5,base:8,pre:[['smelter-tuning',2]],lane:0,eff:'+speed Press'},
+ {id:'assembler-tuning',label:'Assembler Tuning',max:5,base:12,pre:[['press-tuning',2]],lane:0,eff:'+speed Assembler'},
+ {id:'tool-discount',label:'Tool Discount',max:3,base:10,pre:[['miner-tuning',1]],lane:1,eff:'−upgrade cost'},
+ {id:'warehouse-planning',label:'Expansion Planning',max:3,base:25,pre:[['tool-discount',2]],lane:1,eff:'−expansion cost'},
+ {id:'deep-veins',label:'Deep Veins',max:1,base:40,pre:[['miner-tuning',3]],lane:1,eff:'+Miner output'},
+ {id:'bargaining',label:'Bargaining',max:5,base:4,pre:[],lane:2,eff:'+sale price, all'},
+ {id:'market-analysis',label:'Gear Market Analysis',max:3,base:20,pre:[['bargaining',2]],lane:2,eff:'+Gear price'}];
+const INDUSTRY=[
+ {id:'calibration',label:'Machine Calibration',max:8,base:1,eff:'+machine speed'},
+ {id:'market-contacts',label:'Market Contacts',max:5,base:2,eff:'+sale price'},
+ {id:'seed-capital',label:'Seed Capital',max:10,base:5,eff:'+starting cash'},
+ {id:'toolmaker',label:'Toolmaker',max:3,base:3,eff:'−upgrade cost'},
+ {id:'warehouse',label:'Bigger Warehouse',max:2,base:20,eff:'+starting storage'}];
+const CONTRACTS=[
+ {id:'plate',label:'Plate order',res:'plate',qty:100,mult:1.5,rp:6},
+ {id:'gear',label:'Gear order',res:'gear',qty:100,mult:1.5,rp:10},
+ {id:'timed-bar',label:'Rush: bars (4 min)',res:'bar',qty:100,mult:1.5,rp:4},
+ {id:'bonus-plate',label:'Bonus: plates',res:'plate',qty:100,mult:1.8,rp:8}];
+const ITEMS=[{id:'drill',label:'Diamond Drill Head',tier:'I',eff:'Miners faster, 60 s'},{id:'flux',label:'Flux Catalyst',tier:'II',eff:'Press + Smelter, 90 s'},{id:'core',label:'Overclock Core',tier:'III',eff:'Whole factory ×1.2, 90 s'}];
+const STEP=1.18;
+// ---------- world geometry (D2 site plate, 720x1600 world px) ----------
+const COLS=[128,293,458], ROWS=[592,735,878,1020], DEPOT={x:636,y:905};
+const bayXY=i=>({x:COLS[i%3],y:ROWS[Math.floor(i/3)]});
+const FRECT={x:28,y:400,w:690,h:690};
+// ---------- state ----------
+let S;
+function fresh(kind){
+ const b=(t,l,p)=>({type:t,level:l,paused:!!p,state:'run'});
+ const mid=[b('smelter',52),b('press',30),b('miner',60),b('assembler',12),b('smelter',27),b('press',8),b('miner',15),null,null,null,null,null];
+ const early=[b('miner',4),b('smelter',3),null,null,null,null,null,null,null,null,null,null];
+ const full=[b('smelter',62),b('press',55),b('miner',70),b('assembler',51),b('smelter',58),b('press',50),b('miner',66),b('assembler',52),b('miner',57),b('press',53),b('smelter',54),b('assembler',50)];
+ const bays=kind==='early'?early:kind==='full'?full:mid;
+ return {cash:kind==='early'?37+120:kind==='full'?640000:18450,rp:46,ip:3,prest:kind==='full'?3:1,life:kind==='full'?11.8e6:6.2e6,
+  flvl:kind==='early'?1:kind==='full'?5:3,cap:kind==='early'?1000:4000,
+  inv:{ore:kind==='early'?40:820,bar:kind==='early'?0:310,plate:kind==='early'?0:140,gear:kind==='early'?0:22},
+  items:{drill:1,flux:0,core:1},bays,sel:null,panel:null,ptab:null,mult:1,odUntil:0,odCd:0,
+  res:{'miner-tuning':3,'smelter-tuning':2,'press-tuning':1,'tool-discount':1,'bargaining':2},
+  ind:{calibration:2,'market-contacts':1},rsel:null,c3:'bay',kind};
+}
+S=fresh('mid');
+let DIR='u1';
+const lvlStage=l=>l>=50?3:l>=25?2:l>=10?1:0;
+const tier=()=>Math.min(3,S.prest);
+const slots=()=>FL[S.flvl-1].s;
+const fmt=n=>{n=Math.floor(n);if(n<1000)return ''+n;const u=['K','M','B','T'];let i=-1;while(n>=1000&&i<3){n/=1000;i++}return (n<10?n.toFixed(2):n<100?n.toFixed(1):n.toFixed(0))+u[i]};
+const fmtR=r=>r<10?r.toFixed(1):fmt(r);
+function upCost(b,n){let c=0,base=MT[b.type].base*(1-0.05*(S.res['tool-discount']||0));for(let k=0;k<n;k++)c+=Math.ceil(base*Math.pow(STEP,b.level-1+k));return c}
+function maxAff(b){let n=0,c=0;while(n<500){const nx=upCost1(b,b.level+n);if(c+nx>S.cash)break;c+=nx;n++}return Math.max(n,0)}
+function upCost1(b,l){return Math.ceil(MT[b.type].base*(1-0.05*(S.res['tool-discount']||0))*Math.pow(STEP,l-1))}
+function nFor(b){return S.mult==='max'?Math.max(1,maxAff(b)):S.mult}
+function speed(b){const l=b.level;let m=1+(l-1)*0.12;if(l>=10)m*=2;if(l>=25)m*=2;if(l>=50)m*=2;m*=1+0.1*((S.res[b.type+'-tuning'])||0);m*=1+0.05*(S.ind.calibration||0);if(Date.now()<S.odUntil)m*=2;return m}
+function cps(b){return speed(b)/MT[b.type].cyc}
+function outRate(b){return cps(b)*MT[b.type].outA}
+function buildCost(t){return MT[t].base*(1+S.bays.filter(x=>x&&x.type===t).length*1.5)|0}
+function rsCost(r){return Math.ceil(r.base*Math.pow(1.5,(S.res[r.id]||0)))}
+function inCost(r){return Math.ceil(r.base*Math.pow(1.5,(S.ind[r.id]||0)))}
+function ipGain(){return Math.floor(10*Math.sqrt(S.life/1e7))}
+function priceOf(id){const r=RES.find(x=>x.id===id);let p=r.price*(1+0.05*(S.res.bargaining||0))*(1+0.06*(S.ind['market-contacts']||0));if(id==='gear')p*=1+0.1*(S.res['market-analysis']||0);return p}
+// ---------- simulation (illustrative) ----------
+let net={ore:0,bar:0,plate:0,gear:0};
+function simStep(dt){
+ const d={ore:0,bar:0,plate:0,gear:0};
+ S.bays.forEach((b,i)=>{if(!b)return;const m=MT[b.type];
+  if(b.paused){b.state='paused';return}
+  const c=cps(b)*dt;
+  if(S.inv[m.out]>=S.cap){b.state='full';return}
+  if(m.inp&&S.inv[m.inp]<c*m.inA){b.state='missing';return}
+  b.state='run';if(m.inp){S.inv[m.inp]-=c*m.inA;d[m.inp]-=c*m.inA}
+  S.inv[m.out]=Math.min(S.cap,S.inv[m.out]+c*m.outA);d[m.out]+=c*m.outA});
+ for(const k in net)net[k]=net[k]*0.8+(d[k]/dt)*0.2;
+}
+// ---------- world rendering ----------
+const world=document.getElementById('world'),ui=document.getElementById('ui'),screen=document.getElementById('screen'),phone=document.getElementById('phone');
+let tf={s:.5,x:0,y:0};
+function tilePath(b){const s=lvlStage(b.level);let t=s<3?1:tier();let run='run';if(s===3&&t===1&&b.state!=='run')run='stop';return `assets/tiles/${b.type}-s${s}-t${t}-${run}.png`}
+function depotPath(){const tot=RES.reduce((a,r)=>a+S.inv[r.id],0)/(S.cap*4);const f=tot<.04?'empty':tot<.3?'low':tot<.7?'high':'full';return `assets/tiles/depot-${f==='full'&&tier()>=3?'full':f}-t${f==='full'&&tier()>=3?3:1}.png`}
+function buildWorld(){
+ let h='<img class="plate" src="assets/ref/d2-env-full.jpg" alt="">';
+ // draw back rows first
+ for(let i=0;i<12;i++){const p=bayXY(i);const b=S.bays[i];const open=i<slots();
+  h+=`<div class="pool" id="pool${i}" style="left:${p.x}px;top:${p.y+8}px;display:none"></div>`;
+  h+=`<div class="ring" id="ring${i}" style="left:${p.x}px;top:${p.y+6}px"></div>`;
+  if(b) h+=`<div class="mach" id="m${i}" style="left:${p.x}px;top:${p.y}px"><img alt="${MT[b.type].label}" src="${tilePath(b)}"></div>`;
+  else if(open) h+=`<div class="ghost" style="left:${p.x}px;top:${p.y}px">+</div>`;
+  else h+=`<div class="lock" style="left:${p.x}px;top:${p.y}px"><svg><use href="#g-lock"/></svg></div>`;
+  h+=`<div class="steam" id="st${i}" style="left:${p.x-30}px;top:${p.y-150}px;display:none;animation-delay:${(i*0.7)%3}s"></div>`;
+  h+=`<div class="glyph" id="g${i}" style="left:${p.x+62}px;top:${p.y-30}px;display:none"></div>`;
+ }
+ h+=`<div class="ring" id="ringD" style="left:${DEPOT.x}px;top:${DEPOT.y+4}px"></div><div class="mach depot" id="mD" style="left:${DEPOT.x}px;top:${DEPOT.y}px"><img alt="Depot" src="${depotPath()}"></div>`;
+ for(let i=0;i<12;i++){const p=bayXY(i);h+=`<div class="hit" data-act="bay" data-i="${i}" style="left:${p.x}px;top:${p.y}px" title="Bay ${i+1}"></div>`}
+ h+=`<div class="hit depot" data-act="depot" style="left:${DEPOT.x}px;top:${DEPOT.y}px" title="Depot"></div>`;
+ world.innerHTML=h;updWorld();
+}
+let lastD='';
+function updWorld(){
+ S.bays.forEach((b,i)=>{if(!b)return;const el=document.getElementById('m'+i);if(!el)return;const img=el.firstChild;const p=tilePath(b);if(!img.src.endsWith(p))img.src=p;
+  const g=document.getElementById('g'+i);if(b.state!=='run'){g.style.display='grid';g.className='glyph '+b.state;g.innerHTML=`<svg><use href="#g-${b.state}"/></svg>`}else g.style.display='none';
+  const hot=(b.type==='smelter'||b.type==='press')&&b.state==='run';const pl=document.getElementById('pool'+i);pl.style.display=hot?'block':'none';pl.className='pool'+(hot?' hot':'');
+  document.getElementById('st'+i).style.display=(b.type==='smelter'&&b.state==='run')?'block':'none';});
+ const dp=depotPath();if(dp!==lastD){document.querySelector('#mD img').src=dp;lastD=dp}
+ for(let i=0;i<12;i++){const r=document.getElementById('ring'+i);if(r)r.classList.toggle('on',S.sel===i)}
+ document.getElementById('ringD').classList.toggle('on',S.sel==='D');
+}
+function vp(){ // HUD-free viewport per direction, in screen px
+ const L=phone.classList.contains('land'),W=L?844:390,H=L?390:844,ts=S._ts||1;
+ if(DIR==='u1')return L?{x:84,y:64,w:W-84-(S.sel!==null&&!S.panel?340:0),h:H-64}:{x:0,y:98+22*(ts-1),w:W,h:H-98-76-36*(ts-1)};
+ if(DIR==='u2')return L?{x:0,y:0,w:W,h:H}:{x:0,y:40,w:W,h:H-40-60};
+ return L?{x:0,y:60,w:W-360,h:H-60}:{x:0,y:70,w:W,h:H-70-374};
+}
+function fit(rect,v){const s=Math.min(v.w/rect.w,v.h/rect.h);return {s,x:v.x+(v.w-rect.w*s)/2-rect.x*s,y:v.y+(v.h-rect.h*s)/2-rect.y*s}}
+function setTf(t){tf=t;world.style.transform=`translate(${t.x}px,${t.y}px) scale(${t.s})`}
+function camera(){
+ const v=vp();
+ if(DIR==='u2'&&S.sel!==null&&!S.panel){ // focus camera: zoom on the selected location, keep it above the tag
+  const p=S.sel==='D'?DEPOT:bayXY(S.sel);const L=phone.classList.contains('land');const s=L?0.62:0.78;
+  const cx=L?260:195,cy=L?210:300;setTf({s,x:cx-p.x*s,y:cy-(p.y-60)*s});return}
+ const t=fit(FRECT,v);
+ if(DIR==='u1'&&S.sel!==null&&!S.panel&&!phone.classList.contains('land')){ // FR-025: keep the selected machine above the sheet
+  const p=S.sel==='D'?DEPOT:bayXY(S.sel);const sy=t.y+(p.y+30)*t.s;const lim=844-76-360;if(sy>lim)t.y-=sy-lim}
+ setTf(t);
+}
+const w2s=(x,y)=>({x:tf.x+x*tf.s,y:tf.y+y*tf.s});
+// ---------- feedback ----------
+let lastPulse={};
+function toast(t,big){const el=document.createElement('div');el.className='toast'+(big?' big':'');el.innerHTML=t;const box=document.getElementById('toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),big?2600:1600)}
+function haptic(p){if(S._hap&&navigator.vibrate)navigator.vibrate(p)}
+function fx(i,kind){
+ const el=document.getElementById(i==='D'?'mD':'m'+i);if(!el)return;const p=i==='D'?DEPOT:bayXY(i);
+ if(kind==='pulse'){const now=performance.now();if(now-(lastPulse[i]||0)<250)return;lastPulse[i]=now;
+  el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+  const r=document.createElement('div');r.className='uring';r.style.left=p.x+'px';r.style.top=(p.y+6)+'px';world.appendChild(r);setTimeout(()=>r.remove(),520)}
+ if(kind==='rebuild'||kind==='construct'||kind==='wave'){el.classList.remove('pulse','rebuild','construct','wave');void el.offsetWidth;el.classList.add(kind);
+  if(kind!=='wave')for(let k=0;k<7;k++){const d=document.createElement('div');d.className='dust';d.style.left=(p.x-15+(k-3)*14)+'px';d.style.top=(p.y-10)+'px';d.style.setProperty('--dx',((k-3)*22)+'px');d.style.setProperty('--dy',(-20-Math.random()*30)+'px');world.appendChild(d);setTimeout(()=>d.remove(),950)}}
+}
+// ---------- actions ----------
+function buy(i,nOverride){
+ const b=S.bays[i];if(!b)return 0;const n=nOverride||nFor(b);const c=upCost(b,n);if(c>S.cash||b.level>=100){toast(`Need $${fmt(c)}`);return 0}
+ const st=lvlStage(b.level);S.cash-=c;b.level=Math.min(100,b.level+n);const st2=lvlStage(b.level);
+ if(st2>st){fx(i,'rebuild');toast(`<b>${MT[b.type].label}</b> rebuilt — Stage ${st2} · speed ×2`,true);haptic([20,40,30])}else{fx(i,'pulse');haptic(8)}
+ return n}
+function build(i,t){const c=buildCost(t);if(c>S.cash){toast(`Need $${fmt(c)}`);return}S.cash-=c;S.bays[i]={type:t,level:1,paused:false,state:'run'};buildWorld();fx(i,'construct');toast(`${MT[t].label} built`);haptic([10,30,10])}
+function expand(){const nx=FL[S.flvl];if(!nx)return;const c=Math.ceil(nx.c*(1-0.08*(S.res['warehouse-planning']||0)));if(c>S.cash){toast(`Need $${fmt(c)}`);return}S.cash-=c;const before=slots();S.flvl++;buildWorld();for(let i=before;i<slots();i++)fx(i,'construct');toast(`Factory level ${S.flvl}: ${slots()} bays`,true);haptic([20,50,20])}
+function research(id){const r=RESEARCH.find(x=>x.id===id);const c=rsCost(r);if(!rsOpen(r)||(S.res[id]||0)>=r.max)return;if(c>S.rp){toast(`Need ${c} RP`);return}S.rp-=c;S.res[id]=(S.res[id]||0)+1;toast(`Research complete: <b>${r.label}</b> ${S.res[id]}/${r.max}`,true);
+ const fam=id.replace('-tuning','');S.bays.forEach((b,i)=>{if(b&&b.type===fam)setTimeout(()=>fx(i,'pulse'),i*60)})}
+const rsOpen=r=>r.pre.every(([p,l])=>(S.res[p]||0)>=l);
+function industry(id){const r=INDUSTRY.find(x=>x.id===id);const c=inCost(r);if((S.ind[id]||0)>=r.max)return;if(c>S.ip){toast(`Need ${c} IP`);return}S.ip-=c;S.ind[id]=(S.ind[id]||0)+1;toast(`${r.label} → ${S.ind[id]}`)}
+function prestige(){const g=ipGain();S.ip+=g;S.prest++;S.cash=37+60*(S.ind['seed-capital']||0);S.flvl=1;S.res={};S.inv={ore:0,bar:0,plate:0,gear:0};S.bays=S.bays.map((b,i)=>i===0?{type:'miner',level:1,paused:false,state:'run'}:null);S.sel=null;S.panel=null;S.life=0;
+ buildWorld();render();camera();toast(`New factory founded · +${g} IP · finish tier ${tier()}`,true);haptic([30,60,30,60,60]);setTimeout(()=>fx(0,'wave'),200)}
+function sell(id,n){const have=Math.floor(S.inv[id]);const k=n==='all'?have:Math.min(n,have);if(k<=0){toast('Nothing to sell');return}S.inv[id]-=k;const v=k*priceOf(id);S.cash+=v;S.life+=v;toast(`Sold ${fmt(k)} ${RES.find(r=>r.id===id).label} · +$${fmt(v)}`)}
+function deliver(cid){const c=CONTRACTS.find(x=>x.id===cid);if(S.inv[c.res]<c.qty){toast(`Need ${c.qty} ${c.res}`);return}S.inv[c.res]-=c.qty;const v=c.qty*priceOf(c.res)*c.mult;S.cash+=v;S.life+=v;S.rp+=c.rp;toast(`Order delivered · +$${fmt(v)} · +${c.rp} RP`,true)}
+function od(){if(Date.now()<S.odCd)return;S.odUntil=Date.now()+30000;S.odCd=Date.now()+300000;toast('Overdrive · ×2 speed for 30 s',true);S.bays.forEach((b,i)=>b&&setTimeout(()=>fx(i,'pulse'),i*40))}
+// ---------- shared fragments ----------
+const ico=(id,c='ico')=>`<svg class="${c}"><use href="#${id}"/></svg>`;
+const tthumb=t=>`assets/tiles/${t}-s0-t1-run.png`;
+const pips=l=>[0,1,2,3].map(s=>`<i class="pip ${lvlStage(l)>=s?'on':''}"></i>`).join('');
+function nextMs(l){const m=[10,25,50,100].find(x=>x>l);return m?`Lv ${m} → ${m===100?'max':'Stage '+lvlStage(m)} · speed ×2`:'Fully built'}
+const stTxt={run:'Running',missing:'Input missing',full:'Depot full',paused:'Paused'};
+function machineInfo(b){const m=MT[b.type];return {rate:outRate(b),inRate:m.inp?cps(b)*m.inA:0,m}}
+function bind(){ui.querySelectorAll('[data-b]').forEach(e=>{const k=e.dataset.b,a=e.dataset.a;let v='';
+ switch(k){case'cash':v='$'+fmt(S.cash);break;case'inc':v='+$'+fmt(RES.reduce((s,r)=>s+Math.max(0,net[r.id])*priceOf(r.id),0))+'/s';break;
+  case'inv':v=fmt(S.inv[a]);break;case'net':{const n=net[a];v=(n>=0?'+':'−')+fmtR(Math.abs(n))+'/s';e.style.color=n<-0.05?'#f6b49e':'';break}
+  case'rp':v=fmt(S.rp);break;case'ip':v=fmt(S.ip);break;
+  case'od':{const t=S.odUntil-Date.now(),c=S.odCd-Date.now();v=t>0?Math.ceil(t/1000)+'s':c>0?Math.ceil(c/60000)+'m':'OD';e.classList.toggle('cool',t<=0&&c>0);break}
+  case'cap':v=fmt(S.cap);break;case'probs':{const n=S.bays.filter(b=>b&&b.state!=='run').length;v=n;e.style.display=n?'':'none';break}
+  case'odo':v=String(Math.floor(S.cash)).padStart(8,'0').split('').map(c=>`<span>${c}</span>`).join('');e.innerHTML=v;return;
+  case'rate':{const b=S.bays[S.sel];if(b)v=fmtR(outRate(b))+'/s';break}
+  case'state':{const b=S.bays[S.sel];if(b)v=stTxt[b.state];break}
+  case'upc':{const b=S.bays[S.sel];if(b){const n=nFor(b);v='$'+fmt(upCost(b,n));e.closest('button').classList.toggle(DIR==='u3'?'no':'no',upCost(b,n)>S.cash)}break}
+  case'upn':{const b=S.bays[S.sel];if(b)v=(S.mult==='max'?'Max (+'+nFor(b)+')':'×'+S.mult);break}
+  case'lvl':{const b=S.bays[S.sel];if(b)v='Lv '+b.level;break}
+ }e.textContent=v});
+ if(DIR==='u3')ui.querySelectorAll('.key[data-i]').forEach(k=>{const b=S.bays[+k.dataset.i];const l=k.querySelector('.lamp');if(b&&l)l.className='lamp '+b.state});
+}
+// ---------- U1 Control Deck ----------
+function u1(){
+ const L=phone.classList.contains('land');
+ let h=`<div class="top"><div class="row1"><div class="cash">${ico('i-cash')} <span data-b="cash"></span><small data-b="inc"></small></div><span class="sp"></span>
+ <div class="chip" title="Research points">${ico('i-rp')}<span data-b="rp"></span></div><div class="chip" title="Industry points">${ico('i-ip')}<span data-b="ip"></span></div>
+ <button class="cog" data-act="settings" aria-label="Settings">${ico('i-cog')}</button></div>
+ <div class="row2">${RES.map(r=>`<button class="res" data-act="tab" data-t="depot" aria-label="${r.label}">${ico('i-'+r.id)}<b data-b="inv" data-a="${r.id}"></b><i data-b="net" data-a="${r.id}"></i></button>`).join('')}</div></div>`;
+ const tabs=[['factory','i-factory','Factory'],['depot','i-depot','Depot'],['research','i-research','Research'],['industry','i-industry','Industry']];
+ h+=`<div class="nav">${tabs.map(([k,i,l])=>`<button data-act="tab" data-t="${k}" class="${(S.panel||'factory')===k?'on':''}">${ico(i)}${l}${k==='factory'?'<span class="dot" data-b="probs"></span>':''}</button>`).join('')}</div>`;
+ if(!S.panel){h+=`<button class="od" data-act="od" data-b="od" aria-label="Overdrive"></button>`;
+  if(S.sel!==null)h+=u1Sheet();}
+ else h+=`<div class="full">${S.panel==='depot'?u1Depot():S.panel==='research'?u1Research():S.panel==='industry'?u1Industry():u1Settings()}</div>`;
+ return h;
+}
+function u1Sheet(){
+ if(S.sel==='D')return `<div class="sheet"><div class="grab"></div><div class="sh-h"><img src="${depotPath()}" alt=""><div><h2>Depot</h2><div class="need">Capacity <span data-b="cap"></span> per resource</div></div><button class="x" data-act="close">✕</button></div><button class="buy" data-act="tab" data-t="depot"><span>Open stock &amp; orders</span><span>›</span></button></div>`;
+ const i=S.sel,b=S.bays[i];
+ if(!b){if(i>=slots()){const nx=FL[S.flvl];return `<div class="sheet"><div class="grab"></div><div class="sh-h"><div><h2>Locked bay</h2><div class="need">Factory level ${S.flvl+1} opens ${nx?nx.s-slots():0} more bays</div></div><button class="x" data-act="close">✕</button></div>${nx?`<button class="buy ${nx.c>S.cash?'no':''}" data-act="expand"><span>Expand factory</span><span>$${fmt(nx.c)}</span></button>`:''}</div>`}
+  return `<div class="sheet"><div class="grab"></div><div class="sh-h"><div><h2>Build on bay ${i+1}</h2><div class="need" style="color:var(--mute)">Every machine delivers to the depot</div></div><button class="x" data-act="close">✕</button></div>
+  ${ORDER.map(t=>{const c=buildCost(t);return `<div class="card"><img src="${tthumb(t)}" alt=""><div class="grow"><b>${MT[t].label}</b><div style="color:var(--mute);font-size:.85em">${MT[t].what}</div></div><button class="${c>S.cash?'no':''}" data-act="build" data-t="${t}">$${fmt(c)}</button></div>`}).join('')}</div>`}
+ const {m}=machineInfo(b);
+ return `<div class="sheet"><div class="grab"></div><div class="sh-h"><img src="${tilePath(b)}" alt=""><div><h2>${m.label} <span style="color:var(--mute);font-weight:400" data-b="lvl"></span></h2><div>${pips(b.level)} <span class="ms">${nextMs(b.level)}</span></div></div><button class="x" data-act="close" aria-label="Close">✕</button></div>
+ <div class="stats"><div class="stat"><small>Output</small>${ico('i-'+m.out)} <span data-b="rate"></span></div><div class="stat"><small>Input</small>${m.inp?ico('i-'+m.inp)+' '+fmtR(machineInfo(b).inRate)+'/s':'—'}</div><div class="stat"><small>State</small><span data-b="state"></span></div></div>
+ <div class="seg">${[1,10,25,'max'].map(n=>`<button data-act="mult" data-n="${n}" class="${S.mult===n?'on':''}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
+ <button class="buy" data-act="up"><span>Upgrade <span data-b="upn"></span></span><span data-b="upc"></span></button>
+ <div class="sec"><button data-act="pause">${b.paused?'Resume':'Pause'}</button><button data-act="tab" data-t="depot" data-pt="items">Use item</button></div></div>`;
+}
+function u1Depot(){const t=S.ptab||'stock';
+ let h=`<h2>Depot</h2><div class="tabs">${['stock','orders','items'].map(k=>`<button data-act="ptab" data-t="${k}" class="${t===k?'on':''}">${k}</button>`).join('')}</div>`;
+ if(t==='stock')h+=RES.map(r=>`<div class="card">${ico('i-'+r.id,'ico" style="width:44px;height:44px')}<div class="grow"><b>${r.label}</b> <span style="float:right"><span data-b="inv" data-a="${r.id}"></span> / <span data-b="cap"></span></span><div class="bar"><i style="width:${Math.min(100,S.inv[r.id]/S.cap*100)}%"></i></div><div style="font-size:.8em;color:var(--mute)">$${priceOf(r.id).toFixed(1)} each · <span data-b="net" data-a="${r.id}"></span></div></div><button data-act="sell" data-r="${r.id}" data-n="all">Sell all</button></div>`).join('');
+ if(t==='orders')h+=CONTRACTS.map(c=>`<div class="card"><div class="grow"><b>${c.label}</b><div style="font-size:.85em;color:var(--mute)">${c.qty} ${c.res} · pays ×${c.mult} · +${c.rp} RP</div><div class="bar"><i style="width:${Math.min(100,S.inv[c.res]/c.qty*100)}%"></i></div></div><button class="${S.inv[c.res]<c.qty?'no':''}" data-act="deliver" data-c="${c.id}">Deliver</button></div>`).join('');
+ if(t==='items'){const any=ITEMS.some(it=>S.items[it.id]);h+=any?ITEMS.filter(it=>S.items[it.id]).map(it=>`<div class="card"><div class="grow"><b>${it.label}</b> <span style="color:var(--mute)">Tier ${it.tier} · ×${S.items[it.id]}</span><div style="font-size:.85em;color:var(--mute)">${it.eff}</div></div><button data-act="item" data-x="${it.id}">Use</button></div>`).join(''):'<div class="empty">No items yet. Orders sometimes pay out an item.</div>'}
+ return h}
+function rsNode(r){const lv=S.res[r.id]||0,op=rsOpen(r),mx=lv>=r.max;return `<button class="node ${!op?'lockd':''} ${mx?'maxd':''} ${S.rsel===r.id?'sel':''}" data-act="rsel" data-x="${r.id}">${r.label}<span class="lv">${mx?'Complete':op?`${lv}/${r.max} · ${rsCost(r)} RP`:'Needs '+r.pre.map(([p,l])=>RESEARCH.find(x=>x.id===p).label+' '+l).join(', ')}</span></button>`}
+function u1Research(){
+ let h=`<h2>Research <span style="float:right;font-size:.75em">${ico('i-rp')} <span data-b="rp"></span> RP</span></h2><div class="lanes">${['Production','Engineering','Market'].map((n,k)=>`<div class="lane"><h5>${n}</h5>${RESEARCH.filter(r=>r.lane===k).map(rsNode).join('')}</div>`).join('')}</div>`;
+ const r=RESEARCH.find(x=>x.id===S.rsel);
+ if(r){const lv=S.res[r.id]||0,c=rsCost(r),ok=rsOpen(r)&&lv<r.max;h+=`<div class="card" style="position:sticky;bottom:0;background:#332a22;border-color:var(--amber)"><div class="grow"><b>${r.label}</b> ${lv}/${r.max}<div style="font-size:.85em;color:var(--mute)">${r.eff}</div></div><button class="${!ok||c>S.rp?'no':''}" data-act="research" data-x="${r.id}">${lv>=r.max?'Done':c+' RP'}</button></div>`}
+ else h+='<div class="empty">Tap a node to see what it does.</div>';return h}
+function u1Industry(){const g=ipGain(),thr=1e7,pr=Math.min(1,S.life/thr);
+ return `<h2>Industry</h2><div class="card" style="flex-direction:column;align-items:stretch"><div><b>Found a new factory</b> <span style="float:right">${ico('i-ip')} +${g} IP</span></div><div class="bar" style="height:12px"><i style="width:${pr*100}%"></i></div><div style="font-size:.85em;color:var(--mute)">Lifetime earnings $${fmt(S.life)} of $${fmt(thr)} for the first threshold · finish tier now ${tier()}, next ${Math.min(3,tier()+1)}</div><button class="${g<1?'no':''}" style="margin-top:8px;min-height:50px" data-act="pconfirm">Prestige…</button></div>
+ <div style="color:var(--mute);margin:10px 0 4px;font-size:.85em;letter-spacing:.1em">INDUSTRY UPGRADES · <span data-b="ip"></span> IP</div>
+ ${INDUSTRY.map(r=>{const lv=S.ind[r.id]||0,c=inCost(r);return `<div class="card"><div class="grow"><b>${r.label}</b> <span style="color:var(--mute)">${lv}/${r.max}</span><div style="font-size:.85em;color:var(--mute)">${r.eff}</div></div><button class="${c>S.ip||lv>=r.max?'no':''}" data-act="industry" data-x="${r.id}">${lv>=r.max?'Max':c+' IP'}</button></div>`}).join('')}`}
+function u1Settings(){return `<h2>Settings</h2><div class="card"><div class="grow">Reduced motion<div style="font-size:.85em;color:var(--mute)">System · On · Off</div></div></div><div class="card"><div class="grow">Sound · Haptics<div style="font-size:.85em;color:var(--mute)">Off by default; nothing depends on them</div></div><button data-act="hap">${S._hap?'Haptics on':'Haptics off'}</button></div><div class="card"><div class="grow">Text size<div style="font-size:.85em;color:var(--mute)">100–200 %</div></div></div>`}
+function prestigeModal(){const g=ipGain();return `<div class="modal"><div class="box"><h3>${ico('i-ip')} Found a new factory?</h3><p>You gain <b>+${g} Industry points</b> and finish tier ${Math.min(3,S.prest+1)} — every machine and the site get the next finish.</p><b>Starts over</b><ul><li>Cash, stock, machines and levels</li><li>Factory size, storage, unlocks</li><li>Orders, research, active effects</li></ul><b>You keep</b><ul><li>Industry points and upgrades</li><li>Unused items</li></ul><div class="btns"><button data-act="close-modal" style="background:#3a3330;color:var(--ink)">Not yet</button><button data-act="prestige" style="background:var(--amber);color:#2a1606">Found it</button></div></div></div>`}
+// ---------- U2 Foreman's Tag ----------
+function u2(){
+ const L=phone.classList.contains('land');
+ let h=`<div class="top"><div class="cashp"><b data-b="cash"></b><small data-b="inc"></small></div>
+ <button class="alert" data-act="nextprob" style="display:none" data-b2="probs">${ico('g-missing')}<span data-b="probs"></span> need you</button>
+ <button class="crate" data-act="ledger" data-t="depot" aria-label="Depot">${ico('i-depot')}<svg class="r" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" stroke="#ffffff22" stroke-width="4" fill="none"/><circle id="fillring" cx="22" cy="22" r="19" stroke="#8fa3b3" stroke-width="4" fill="none" stroke-dasharray="0 120" transform="rotate(-90 22 22)"/></svg></button></div>`;
+ if(S.panel){const t=S.panel;h+=`<div class="drawer"><button class="dclose" data-act="close" aria-label="Close">✕</button><div class="dtabs">${[['depot','Depot'],['research','Research'],['industry','Industry']].map(([k,l])=>`<button data-act="ledger" data-t="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><div class="dbody">${t==='depot'?u2Depot():t==='research'?u2Research():u1Industry().replace(/class="card"/g,'class="row"').replace('<h2>Industry</h2>','')}</div></div>`;return h}
+ h+=`<div class="ledger">${[['depot','i-depot','Depot'],['research','i-research','Research'],['industry','i-industry','Industry']].map(([k,i,l])=>`<button data-act="ledger" data-t="${k}">${ico(i)}${l}</button>`).join('')}</div>`;
+ h+=`<button class="od" data-act="od" data-b="od" aria-label="Overdrive"></button>`;
+ if(S.sel!==null)h+=u2Tag();
+ // off-screen / edge pins are not needed at the 12-bay fit; shown when zoomed
+ return h;
+}
+function u2Tag(){
+ const L=phone.classList.contains('land');const i=S.sel;const p=i==='D'?DEPOT:bayXY(i);const sp=w2s(p.x,p.y+40);
+ const left=Math.max(8,Math.min((L?844:390)-244,sp.x-118)),top=Math.min(sp.y+14,(L?390:844)-260);
+ if(i==='D')return `<div class="tag" style="left:${left}px;top:${top}px"><div class="t1"><h2>Depot</h2></div><div class="meta">Stores everything the factory makes · cap <span data-b="cap"></span></div><button class="up" data-act="ledger" data-t="depot"><span>Open the depot</span><span>›</span></button></div>`;
+ const b=S.bays[i];
+ if(!b){if(i>=slots()){const nx=FL[S.flvl];return `<div class="tag" style="left:${left}px;top:${top}px"><div class="t1"><h2>Locked bay</h2></div><div class="meta">Expanding opens ${nx?nx.s-slots():0} bays at once</div>${nx?`<button class="up ${nx.c>S.cash?'no':''}" data-act="expand"><span>Expand factory</span><span>$${fmt(nx.c)}</span></button>`:''}</div>`}
+  // build ring around the bay
+  const c=w2s(p.x,p.y-40),R=L?96:112,ang=[-150,-110,-70,-30];
+  return `<div class="radial" style="left:${c.x}px;top:${c.y}px">${ORDER.map((t,k)=>{const a=ang[k]*Math.PI/180,cost=buildCost(t);return `<button class="${cost>S.cash?'no':''}" data-act="build" data-t="${t}" style="left:${Math.cos(a)*R}px;top:${Math.sin(a)*R}px;animation-delay:${k*40}ms" aria-label="Build ${MT[t].label} $${fmt(cost)}"><img src="${tthumb(t)}" alt="">${MT[t].label}<br>$${fmt(cost)}</button>`}).join('')}</div>`}
+ const {m}=machineInfo(b);
+ return `<div class="tagline" style="left:${sp.x}px;top:${sp.y-30}px;height:44px"></div><div class="tag" style="left:${left}px;top:${top}px">
+ <div class="t1"><h2>${m.label}</h2><span class="lvl" data-b="lvl"></span></div>
+ <div class="meta">${pips(b.level)} ${nextMs(b.level)}<br>${ico('i-'+m.out)} <span data-b="rate"></span> · <span data-b="state"></span></div>
+ <button class="up" data-hold="1"><span>Upgrade</span><span data-b="upc"></span><span class="cnt" id="cnt" style="display:none"></span></button>
+ <div class="hint">Tap = +1 · hold to keep buying</div>
+ <div class="tiny"><button data-act="u2bulk" data-n="10">+10</button><button data-act="u2bulk" data-n="max">Max</button><button data-act="pause">${b.paused?'Resume':'Pause'}</button></div></div>`;
+}
+function u2Depot(){
+ return `<div class="shelf">${RES.map(r=>`<div class="crt">${ico('i-'+r.id)} ${r.label}<b data-b="inv" data-a="${r.id}"></b><div class="fill"><i style="width:${Math.min(100,S.inv[r.id]/S.cap*100)}%"></i></div><small data-b="net" data-a="${r.id}"></small><div class="sell"><button data-act="sell" data-r="${r.id}" data-n="100">100</button><button data-act="sell" data-r="${r.id}" data-n="all">All</button></div></div>`).join('')}</div>
+ <h4 style="margin:14px 0 4px;color:var(--brass)">ORDERS</h4>${CONTRACTS.map(c=>`<div class="row"><div class="grow"><b>${c.label}</b><br><small style="color:var(--mute)">${c.qty} ${c.res} · ×${c.mult} · +${c.rp} RP</small></div><button class="${S.inv[c.res]<c.qty?'no':''}" data-act="deliver" data-c="${c.id}">Deliver</button></div>`).join('')}
+ <h4 style="margin:14px 0 4px;color:var(--brass)">ITEMS</h4>${ITEMS.filter(it=>S.items[it.id]).map(it=>`<div class="row"><div class="grow"><b>${it.label}</b> ×${S.items[it.id]}<br><small style="color:var(--mute)">${it.eff}</small></div><button data-act="item" data-x="${it.id}">Use</button></div>`).join('')||'<div class="empty">No items yet.</div>'}`}
+function u2Research(){const r=RESEARCH.find(x=>x.id===S.rsel);
+ return `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="color:#9cc8e0">BLUEPRINTS</b><span>${ico('i-rp')} <span data-b="rp"></span> RP</span></div><div class="bp"><div class="lanes">${['Production','Engineering','Market'].map((n,k)=>`<div class="lane"><h5 style="color:#9cc8e0">${n}</h5>${RESEARCH.filter(r=>r.lane===k).map(rsNode).join('')}</div>`).join('')}</div></div>
+ ${r?`<div class="row" style="position:sticky;bottom:0;border:1px solid #c9a24a"><div class="grow"><b>${r.label}</b> ${(S.res[r.id]||0)}/${r.max}<br><small style="color:var(--mute)">${r.eff}</small></div><button class="${!rsOpen(r)||(S.res[r.id]||0)>=r.max||rsCost(r)>S.rp?'no':''}" data-act="research" data-x="${r.id}">${rsCost(r)} RP</button></div>`:'<div class="empty">Tap a blueprint.</div>'}`}
+// ---------- U3 Control Room ----------
+function u3(){
+ let h=`<div class="gauge"><svg class="needle" viewBox="0 0 56 34"><path d="M4 32a24 24 0 0148 0" stroke="#5a524a" stroke-width="5" fill="none"/><path d="M4 32a24 24 0 0130-23" stroke="#f2a541" stroke-width="5" fill="none"/><line x1="28" y1="32" x2="40" y2="12" stroke="#fff" stroke-width="2.5"/></svg><div><div class="odo" data-b="odo"></div><div class="lbl"><span data-b="inc"></span> · ${ico('i-rp')}<span data-b="rp"></span> ${ico('i-ip')}<span data-b="ip"></span></div></div></div>`;
+ const rot={1:-60,10:-20,100:20,max:60}[S.mult]??-60;
+ h+=`<div class="console"><div class="lcd" id="lcd">${u3Lcd()}</div>
+ <div class="dial"><button class="knob" data-act="knob" style="--rot:${rot}deg" aria-label="Buy amount"><b>${S.mult==='max'?'MAX':'×'+S.mult}</b></button><small>AMOUNT</small><button class="key" data-act="od" data-b="od" style="justify-content:center;width:76px"></button></div>
+ <div class="keys">${S.bays.map((b,i)=>{if(b)return `<button class="key ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}"><img src="${tthumb(b.type)}" alt="">${b.level}<span class="lamp ${b.state}"></span></button>`;
+   return i<slots()?`<button class="key empty ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}">＋</button>`:`<button class="key locked ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}"><svg class="ico"><use href="#g-lock"/></svg></button>`}).join('')}</div>
+ ${u3Buy()}
+ <div class="switches">${[['bay','FACTORY'],['depot','DEPOT'],['research','RESEARCH'],['industry','INDUSTRY']].map(([k,l])=>`<button class="sw ${S.c3===k?'on':''}" data-act="c3" data-t="${k}"><i></i>${l}</button>`).join('')}</div></div>`;
+ return h;
+}
+function u3Buy(){
+ if(S.c3!=='bay')return `<button class="bigbuy no" disabled>—</button>`;
+ const i=S.sel,b=S.bays[i];
+ if(i===null||i==='D')return `<button class="bigbuy no" disabled>SELECT</button>`;
+ if(!b){if(i>=slots())return `<button class="bigbuy ${FL[S.flvl]&&FL[S.flvl].c>S.cash?'no':''}" data-act="expand">EXPAND</button>`;return `<button class="bigbuy ${buildCost(S._pick||'miner')>S.cash?'no':''}" data-act="build" data-t="${S._pick||'miner'}">BUILD</button>`}
+ return `<button class="bigbuy" data-act="up">BUY<br><span data-b="upn"></span><br><span data-b="upc"></span></button>`}
+function u3Lcd(){
+ const c=S.c3;
+ if(c==='depot')return RES.map(r=>`<div class="lrow"><span>${r.label.toUpperCase().padEnd(10,'.')} <span data-b="inv" data-a="${r.id}"></span>/<span data-b="cap"></span> <span class="dim" data-b="net" data-a="${r.id}"></span></span><button data-act="sell" data-r="${r.id}" data-n="all">SELL</button></div>`).join('')+CONTRACTS.map(o=>`<div class="lrow"><span>ORDER ${o.res.toUpperCase()} ${o.qty} ×${o.mult}</span><button class="${S.inv[o.res]<o.qty?'no':''}" data-act="deliver" data-c="${o.id}">SHIP</button></div>`).join('');
+ if(c==='research')return `<div class="dim">RP <span data-b="rp"></span> · ▸ = available</div>`+RESEARCH.map(r=>{const lv=S.res[r.id]||0,op=rsOpen(r);return `<div class="lrow"><span>${op&&lv<r.max?'▸':' '} ${r.label.toUpperCase()} ${lv}/${r.max}</span>${lv>=r.max?'<span class="dim">DONE</span>':op?`<button class="${rsCost(r)>S.rp?'no':''}" data-act="research" data-x="${r.id}">${rsCost(r)} RP</button>`:'<span class="dim">LOCKED</span>'}</div>`}).join('');
+ if(c==='industry'){const g=ipGain();return `<div class="lrow"><span>NEW FACTORY: +${g} IP · LIFETIME $${fmt(S.life)}</span><button class="${g<1?'no':''}" data-act="pconfirm">FOUND</button></div>`+INDUSTRY.map(r=>{const lv=S.ind[r.id]||0;return `<div class="lrow"><span>${r.label.toUpperCase()} ${lv}/${r.max}</span><button class="${inCost(r)>S.ip||lv>=r.max?'no':''}" data-act="industry" data-x="${r.id}">${inCost(r)} IP</button></div>`}).join('')}
+ const i=S.sel;if(i===null)return `<div class="dim">FACTORY LEVEL ${S.flvl} · ${S.bays.filter(Boolean).length}/${slots()} BAYS IN USE</div><div>TAP A MACHINE OR A KEY.</div><div class="dim">LAMPS: GREEN RUN · RED INPUT · AMBER DEPOT FULL · GREY PAUSED</div>`;
+ if(i==='D')return `<div>DEPOT · CAP <span data-b="cap"></span> EACH</div><div class="dim">SWITCH TO DEPOT FOR STOCK AND ORDERS ▾</div>`;
+ const b=S.bays[i];
+ if(!b){if(i>=slots()){const nx=FL[S.flvl];return `<div>BAY ${i+1} LOCKED</div><div class="dim">${nx?`FACTORY LV ${nx.l}: +${nx.s-slots()} BAYS · $${fmt(nx.c)}`:'MAX SIZE'}</div>`}
+  const pk=S._pick||'miner';return `<div>BAY ${i+1} EMPTY · CHOOSE A MACHINE</div>`+ORDER.map(t=>`<div class="lrow"><span>${t===pk?'▸':' '} ${MT[t].label.toUpperCase()} → ${MT[t].out.toUpperCase()}</span><button data-act="pick" data-t="${t}">$${fmt(buildCost(t))}</button></div>`).join('')}
+ const {m}=machineInfo(b);return `<div>${m.label.toUpperCase()} · BAY ${i+1} · <span data-b="lvl"></span></div><div>OUT <span data-b="rate"></span> ${m.out.toUpperCase()} · <span data-b="state"></span></div><div class="dim">${nextMs(b.level).toUpperCase()}</div><div class="lrow"><span class="dim">${m.inp?'NEEDS '+m.inp.toUpperCase():'NO INPUT'}</span><button data-act="pause">${b.paused?'RESUME':'PAUSE'}</button></div>`}
+// ---------- render & events ----------
+function render(){
+ screen.className='screen '+DIR+(phone.classList.contains('land')?' land':'')+(S._rm?' rm':'')+(S._gray?' gray':'')+(S._tg?' targets':'')+(S._life?' lifeon':'');
+ screen.style.setProperty('--ts',S._ts||1);
+ let h=DIR==='u1'?u1():DIR==='u2'?u2():u3();
+ if(S.modal==='prestige')h+=prestigeModal();
+ ui.innerHTML=h;bind();camera();if(DIR==='u2'&&S.sel!==null&&!S.panel){ui.innerHTML=(DIR==='u2'?u2():'')+(S.modal==='prestige'?prestigeModal():'');bind()}
+ markSmall();
+}
+function markSmall(){if(!S._tg)return;screen.querySelectorAll('[data-act],[data-hold]').forEach(e=>{const r=e.getBoundingClientRect(),k=(phone.getBoundingClientRect().width>0)?1:1;e.classList.toggle('small',r.width<43.5||r.height<43.5)})}
+screen.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');
+ if(!t){ if(e.target.closest('.ui > *'))return; if(S.sel!==null&&!S.panel){S.sel=null;S._pick=null;render()} return}
+ const a=t.dataset.act;clearHl();
+ switch(a){
+  case'bay':{const i=+t.dataset.i;if(DIR==='u3'&&S.c3!=='bay')S.c3='bay';S.sel=(S.sel===i&&DIR!=='u3')?null:i;S._pick=null;if(DIR==='u1')S.panel=null;if(DIR==='u2')S.panel=null;updWorld();render();break}
+  case'depot':S.sel='D';if(DIR==='u1')S.panel=null;updWorld();render();break;
+  case'close':S.sel=null;S.panel=null;S.rsel=null;updWorld();render();break;
+  case'tab':S.panel=t.dataset.t==='factory'?null:t.dataset.t;S.ptab=t.dataset.pt||null;S.sel=S.panel?null:S.sel;S.rsel=null;updWorld();render();break;
+  case'ptab':S.ptab=t.dataset.t;render();break;
+  case'ledger':S.panel=t.dataset.t;S.sel=null;S.rsel=null;updWorld();render();break;
+  case'mult':S.mult=t.dataset.n==='max'?'max':+t.dataset.n;render();break;
+  case'knob':{const o=[1,10,100,'max'];S.mult=o[(o.indexOf(S.mult)+1)%4]||1;render();break}
+  case'up':buy(S.sel);render();break;
+  case'u2bulk':{const b=S.bays[S.sel];if(b){const n=t.dataset.n==='max'?Math.max(1,maxAff(b)):10;buy(S.sel,n)}render();break}
+  case'build':if(DIR==='u3')S._pick=t.dataset.t;build(S.sel,t.dataset.t);if(DIR!=='u3')S.sel=S.sel;render();break;
+  case'pick':S._pick=t.dataset.t;render();break;
+  case'expand':expand();render();break;
+  case'pause':{const b=S.bays[S.sel];if(b){b.paused=!b.paused;simStep(0.01);updWorld()}render();break}
+  case'od':od();render();break;
+  case'sell':sell(t.dataset.r,t.dataset.n==='all'?'all':+t.dataset.n);render();break;
+  case'deliver':deliver(t.dataset.c);render();break;
+  case'item':{const id=t.dataset.x;if(S.items[id]){S.items[id]--;toast(`${ITEMS.find(x=>x.id===id).label} active`,true)}render();break}
+  case'rsel':S.rsel=t.dataset.x;render();break;
+  case'research':research(t.dataset.x);render();break;
+  case'industry':industry(t.dataset.x);render();break;
+  case'pconfirm':S.modal='prestige';render();break;
+  case'close-modal':S.modal=null;render();break;
+  case'prestige':S.modal=null;prestige();break;
+  case'settings':S.panel='settings';render();break;
+  case'hap':S._hap=!S._hap;render();break;
+  case'c3':S.c3=t.dataset.t;render();break;
+  case'nextprob':{const idx=S.bays.findIndex((b,i)=>b&&b.state!=='run'&&i!==S.sel);const j=idx>=0?idx:S.bays.findIndex(b=>b&&b.state!=='run');if(j>=0){S.sel=j;S.panel=null;updWorld();render()}break}
+ }
+});
+// hold-to-buy (U2)
+let holdT=null,holdN=0;
+screen.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-hold]');if(!t)return;e.preventDefault();holdN=0;
+ const step=(delay)=>{const n=buy(S.sel,1);if(n){holdN++;const c=document.getElementById('cnt');if(c){c.style.display='block';c.textContent='+'+holdN}bind()}else{stopHold();return}holdT=setTimeout(()=>step(Math.max(55,delay*0.82)),delay)};
+ step(420)});
+function stopHold(){if(holdT){clearTimeout(holdT);holdT=null;if(holdN>1)toast(`+${holdN} levels`);setTimeout(()=>{const c=document.getElementById('cnt');if(c)c.style.display='none'},600);render()}}
+['pointerup','pointerleave','pointercancel'].forEach(ev=>screen.addEventListener(ev,stopHold));
+// ---------- tick ----------
+let lastT=performance.now(),acc=0;
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-lastT)/1000);lastT=now;simStep(dt);updWorld();bind();
+ if(DIR==='u2'){const fr=document.getElementById('fillring');if(fr){const f=RES.reduce((a,r)=>a+S.inv[r.id],0)/(S.cap*4);fr.setAttribute('stroke-dasharray',`${(f*119).toFixed(1)} 120`)}
+  const al=ui.querySelector('.alert');if(al)al.style.display=S.bays.some(b=>b&&b.state!=='run')?'flex':'none'}
+ acc+=dt;if(acc>2&&(S.panel==='depot'||S.c3==='depot')&&!holdT){acc=0}
+},200);
+// ---------- flows ----------
+const FLOWS=[
+ ['inspect','1 · Inspect the factory','Read production, problems and storage at a glance'],
+ ['select','2 · Select a machine','From the world, see its state and next stage'],
+ ['upgrade','3 · Purchase upgrades','Single and bulk; watch the stage rebuild at Lv 25/50'],
+ ['build','4 · Build a new machine','On an empty bay; expand into a locked bay'],
+ ['inventory','5 · Inspect inventory','Stock, rates, selling, orders, items'],
+ ['research','6 · Access research','Find an available node and research it'],
+ ['prestige','7 · Prestige progression','See the reward, confirm what resets, found a new factory']];
+const STEPS={
+ u1:{inspect:['Top ribbon: cash with income per second, RP and IP.','Second row: all four resources with stock and net rate (red when falling).','Problem machines carry a glyph lamp in the world; the Factory tab shows a count.'],
+  select:['Tap any machine in the world (try the Press with the red lamp).','A bottom sheet rises: level, stage pips, next milestone, output, input, state.','Tap the world or ✕ to close.'],
+  upgrade:['Select the Press (bay 2, Lv 30).','Choose ×1, ×10, ×25 or Max.','Tap Upgrade. Crossing Lv 50 rebuilds the machine to Stage 3 (one rebuild, no repeated pulses).'],
+  build:['Tap the empty bay (dashed +).','Pick a machine card — it is built in place.','Tap a locked bay to expand the factory (opens 2 bays).'],
+  inventory:['Tap any resource chip, or the Depot tab.','Stock / Orders / Items tabs. Sell all, deliver orders, use items.'],
+  research:['Tap the Research tab.','Three lanes; greyed nodes show what they need.','Tap a node, then the RP button.'],
+  prestige:['Tap the Industry tab.','Progress toward the threshold and the IP you would gain.','Prestige… opens a plain list of what resets and what stays.']},
+ u2:{inspect:['Nothing covers the factory except cash, a depot ring (fill level) and the ledger.','When machines stop, a red “need you” pill appears; tap it to jump between them.'],
+  select:['Tap a machine: the camera eases in and a tag hangs from it.','The tag holds level, stage pips, next milestone, output and state.','Tap empty ground to zoom back out.'],
+  upgrade:['Select a machine.','Tap Upgrade for +1, or press and hold: it keeps buying, faster and faster, with a counter.','+10 and Max are one tap away for players who cannot or do not want to hold.'],
+  build:['Tap the empty bay.','A ring of four machines opens around it; tap one to build it right there.','Tap a locked bay for the Expand tag.'],
+  inventory:['Tap the depot ring (top right), the depot in the world, or Ledger › Depot.','Crates show stock, fill and rate; orders and items below.'],
+  research:['Ledger › Research.','The blueprint board; tap a blueprint, then RP.'],
+  prestige:['Ledger › Industry.','Same content and confirm as U1, inside the ledger.']},
+ u3:{inspect:['The odometer and gauge show cash and income.','Every bay is a key on the console with its own lamp: the whole factory state at a glance.'],
+  select:['Tap a machine in the world or its key: both select the same bay.','The amber LCD shows output, state and next stage.'],
+  upgrade:['Turn the AMOUNT dial (tap) to ×1, ×10, ×100 or MAX.','Press the brass BUY button. The dial stays where you left it.'],
+  build:['Tap an empty (＋) key or bay.','Choose a machine on the LCD, then press BUILD.','A lock key or bay: press EXPAND.'],
+  inventory:['Flip the DEPOT switch: the LCD becomes the stock and order board.'],
+  research:['Flip the RESEARCH switch: available nodes are marked ▸.'],
+  prestige:['Flip the INDUSTRY switch: FOUND opens the confirm.']}};
+const FIRST={u1:{inspect:'.u1 .row2',select:'#world .hit[data-i="1"]',upgrade:'#world .hit[data-i="1"]',build:'#world .hit[data-i="7"]',inventory:'.u1 .res',research:'.u1 .nav [data-t="research"]',prestige:'.u1 .nav [data-t="industry"]'},
+ u2:{inspect:'.u2 .crate',select:'#world .hit[data-i="0"]',upgrade:'#world .hit[data-i="1"]',build:'#world .hit[data-i="7"]',inventory:'.u2 .crate',research:'.u2 .ledger [data-t="research"]',prestige:'.u2 .ledger [data-t="industry"]'},
+ u3:{inspect:'.u3 .keys',select:'.u3 .key[data-i="1"]',upgrade:'.u3 .knob',build:'.u3 .key[data-i="7"]',inventory:'.u3 [data-t="depot"]',research:'.u3 [data-t="research"]',prestige:'.u3 [data-t="industry"]'}};
+function clearHl(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+document.getElementById('flowlist').innerHTML=FLOWS.map(([k,t,s])=>`<button class="flowbtn" data-flow="${k}">${t}<small>${s}</small></button>`).join('');
+document.getElementById('flowlist').addEventListener('click',e=>{const b=e.target.closest('[data-flow]');if(!b)return;const k=b.dataset.flow;S.sel=null;S.panel=null;S.modal=null;S.rsel=null;if(DIR==='u3')S.c3='bay';updWorld();render();
+ document.getElementById('steps').innerHTML=`<b>${FLOWS.find(f=>f[0]===k)[1]}</b> — ${DIRS.find(d=>d.id===DIR).name}<ol>${STEPS[DIR][k].map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ setTimeout(()=>{clearHl();const el=screen.querySelector(FIRST[DIR][k]);if(el)el.classList.add('hl')},60)});
+// ---------- directions & notes ----------
+const DIRS=[
+ {id:'u1',name:'U1 · Control Deck',sub:'Refined, familiar structure; industrial craft'},
+ {id:'u2',name:'U2 · Foreman’s Tag',sub:'World-first; the factory is the menu'},
+ {id:'u3',name:'U3 · Control Room',sub:'Diegetic console; the phone is the plant desk'}];
+const NOTES={
+ u1:`<h3>U1 · Control Deck</h3><p><b>Rationale.</b> The lowest-risk route to "premium": keep the structure players already know from the genre (resource ribbon, bottom tabs, bottom sheet), and spend the effort on craft — stamped-metal panels, one amber primary action per screen, real machine thumbnails, stage pips that echo the build-out stages.</p>
+ <h4>Interaction concept</h4><ul><li>World tap → bottom sheet at ≈ 45 % height, factory still visible above.</li><li>Multiplier as a segmented control inside the sheet (×1 ×10 ×25 Max), remembered.</li><li>Meta screens are full screens under the tabs; nothing is more than 2 taps away.</li></ul>
+ <h4>Expected player experience</h4><p>Instantly understood; efficient for bulk play. Less "wow": the factory becomes a backdrop behind the chrome.</p>
+ <h4>Technical implications</h4><ul><li>Maps directly onto the existing UI Toolkit card, detail view and hub (F006).</li><li>Camera F1 width-fit unchanged; the sheet only needs the existing FR-025 focus rule.</li><li>Landscape: tabs become a left rail, the sheet a right panel.</li></ul>
+ <h4>Performance</h4><p>Static UI, no world-anchored elements; cheapest option.</p>
+ <div class="score"><span>Visual quality</span><span>●●●○○</span><span>Usability</span><span>●●●●●</span><span>Information density</span><span>●●●●○</span><span>Feasibility</span><span>●●●●●</span><span>Accessibility</span><span>●●●●●</span><span>Factory visibility</span><span>●●●○○</span></div>
+ <h4>Advantages / disadvantages</h4><ul><li>+ Predictable, scalable, easy to test.</li><li>+ All rates always on screen.</li><li>− Genre-default; the "dashboard" risk the brief warns about.</li><li>− Two bars take ≈ 21 % of the portrait screen.</li></ul>`,
+ u2:`<h3>U2 · Foreman's Tag</h3><p><b>Rationale.</b> The owner wants the factory to dominate and the UI to feel like part of the world. Here the factory <i>is</i> the interface: you touch machines, not menus. Controls hang from the machines as manila work tags, the build choice opens as a ring on the bay itself, and everything that is not on the factory floor lives in one ledger.</p>
+ <h4>Interaction concept</h4><ul><li>Tap a machine → the camera eases in (≈ 0.45 s) and a tag hangs from it; tap ground to zoom out.</li><li>Upgrade: tap = +1, press-and-hold keeps buying with acceleration and a counter; +10 and Max as explicit taps (accessibility alternative to holding).</li><li>Problems: a red "need you" pill cycles the camera between stopped machines; at larger factories, edge pins point off-screen.</li><li>Ledger: Depot · Research · Industry as tabs in one drawer (portrait bottom, landscape right).</li></ul>
+ <h4>Expected player experience</h4><p>Tactile and charming; the factory is always the hero; upgrades feel physical. Risk: the meta layer is one step further away, and hold-to-buy must be discovered (first-time hint on the tag).</p>
+ <h4>Technical implications</h4><ul><li>World-anchored UI: one UI Toolkit element positioned from the camera each frame while a selection is open (no per-machine UI).</li><li>Camera focus: extends the existing FR-025 fit/focus with a zoom target; needs the landscape plate.</li><li>Build ring and hold-repeat are small custom controls; purchases go through the same command as today (one command per step, so coalescing stays valid).</li></ul>
+ <h4>Performance</h4><p>Camera zoom changes plate sampling (mip level) — measure on the Pixel; the tag adds one panel. No change to draw passes otherwise.</p>
+ <div class="score"><span>Visual quality</span><span>●●●●●</span><span>Usability</span><span>●●●●○</span><span>Information density</span><span>●●●○○</span><span>Feasibility</span><span>●●●○○</span><span>Accessibility</span><span>●●●●○</span><span>Factory visibility</span><span>●●●●●</span></div>
+ <h4>Advantages / disadvantages</h4><ul><li>+ Maximum factory, strongest "this is a game, not an app" feel.</li><li>+ Build-in-place makes growth visible where it happens.</li><li>− Rates of all resources are not always visible (only cash + depot fill).</li><li>− Zooming changes the view players were watching; needs a calm, consistent camera.</li></ul>`,
+ u3:`<h3>U3 · Control Room</h3><p><b>Rationale.</b> Lean fully into the industrial fantasy: the player is the plant operator at a control desk. A rotary dial sets the buy amount, bay keys mirror the floor with state lamps, a brass button buys. Distinctive, very readable, great for bulk players.</p>
+ <h4>Interaction concept</h4><ul><li>The key grid mirrors the factory layout (3 × 4): select from the world or the keys.</li><li>The dial is persistent state, the brass button is the only primary action.</li><li>Four toggle switches turn the amber LCD into the depot, research or industry board while the factory stays visible.</li></ul>
+ <h4>Expected player experience</h4><p>Satisfying and "crunchy"; you always see every machine's state. Risk: the console takes 44 % of the screen, and LCD text is dense at 200 % text size.</p>
+ <h4>Technical implications</h4><ul><li>Custom controls (dial, keys, switches) — more UI art and tests.</li><li>The key grid is bound to 12 bays; future regions need paging.</li><li>Landscape: the console moves to the right edge.</li></ul>
+ <h4>Performance</h4><p>Static UI; cheap. More UI texture memory for the console art.</p>
+ <div class="score"><span>Visual quality</span><span>●●●●○</span><span>Usability</span><span>●●●●○</span><span>Information density</span><span>●●●●●</span><span>Feasibility</span><span>●●●○○</span><span>Accessibility</span><span>●●●○○</span><span>Factory visibility</span><span>●●○○○</span></div>
+ <h4>Advantages / disadvantages</h4><ul><li>+ Unmistakable identity; state of every bay at a glance.</li><li>+ The dial makes bulk buying fast and deliberate.</li><li>− Factory gets the smallest share — works against V02/V03.</li><li>− Cockpit density can feel like work rather than play.</li></ul>`};
+document.getElementById('dirtabs').innerHTML=DIRS.map(d=>`<button data-d="${d.id}" class="${d.id===DIR?'on':''}"><b>${d.name}</b><span>${d.sub}</span></button>`).join('');
+document.getElementById('dirtabs').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;setDir(b.dataset.d)});
+function setDir(d){DIR=d;S.sel=null;S.panel=null;S.modal=null;S.rsel=null;S.c3='bay';document.querySelectorAll('#dirtabs button').forEach(x=>x.classList.toggle('on',x.dataset.d===d));document.getElementById('notes').innerHTML=NOTES[d];document.getElementById('steps').innerHTML='<span style="color:var(--mute)">Pick a flow.</span>';updWorld();render();history.replaceState(null,'','#'+d)}
+// options
+const opt=(id,f)=>document.getElementById(id).addEventListener('change',e=>{f(e.target.checked);render()});
+opt('o-land',v=>{phone.classList.toggle('land',v)});
+opt('o-ts',v=>{S._ts=v?2:1});
+opt('o-rm',v=>{S._rm=v});
+opt('o-gray',v=>{S._gray=v});
+opt('o-tg',v=>{S._tg=v});
+opt('o-life',v=>{S._life=v});
+document.getElementById('b-cash').onclick=()=>{S.cash+=25000;S.life+=25000;render()};
+document.getElementById('b-rp').onclick=()=>{S.rp+=40;render()};
+const keepOpts=()=>({_ts:S._ts,_rm:S._rm,_gray:S._gray,_tg:S._tg,_life:S._life,_hap:S._hap});
+document.getElementById('b-early').onclick=()=>{const o=keepOpts();S=Object.assign(fresh('early'),o);buildWorld();render()};
+document.getElementById('b-full').onclick=()=>{const o=keepOpts();S=Object.assign(fresh('full'),o);buildWorld();render()};
+document.getElementById('b-reset').onclick=()=>{const o=keepOpts();S=Object.assign(fresh('mid'),o);buildWorld();render()};
+S._life=true;S._rm=matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('o-rm').checked=S._rm;
+buildWorld();setDir(['u1','u2','u3'].includes(location.hash.slice(1))?location.hash.slice(1):'u1');
+</script>
+</body>
+</html>
