@@ -20,7 +20,7 @@ Owner brief: "F007-X3 – Premium Industrial Art Direction & Portrait-Only Playe
 |---|---|---|---|
 | W1 | X3 design round: art direction, portrait cameras, growth, eras, U4 v2 interactive with the X2 findings fixed | this session, branch `claude/f007-x-holistic-exploration` | started |
 | W2 | Unity animation slice: Miner, then the other families | session "F007 D2: animation, industrial life & game feel" (has the A01–A08 proposal and spike), its own worktree, `unity` lease | handed over |
-| W3 | Portrait-only reconciliation in spec, plan, tasks, tests and settings | R1.1 session owns `spec.md`/`tasks.md`; normal Spec Kit gates | impact list sent |
+| W3 | Portrait-only reconciliation in spec, plan, tasks, tests and settings | R1.1 session owns `spec.md`/`tasks.md`; normal Spec Kit gates | spec/tasks done in 4447a688 on `claude/f007-r1-1-mockups-cc17d3` (FR-011b, superseded table, T700/WU70 for settings, code and tests) |
 
 ## 3. Portrait-only impact inventory (for W3; counted 2026-12-17 on `claude/f007-x-holistic-exploration`)
 
@@ -41,3 +41,7 @@ Owner brief: "F007-X3 – Premium Industrial Art Direction & Portrait-Only Playe
 ## 5. Not in W1
 
 No Unity production work, no spec edits (W3), no device evidence. Unity evidence for animation comes from W2.
+
+## 6. Task numbering
+
+T700 is taken by the portrait-only implementation task (WU70, R1.1 session). X2/X3 tasks start at **T701**.
