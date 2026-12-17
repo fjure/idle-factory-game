@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "id": "d2-animation-study",
+  "limits": { "maxUpgradeSeconds": 0.5, "maxStageSeconds": 1.2, "maxPrestigeSeconds": 2.0, "maxFlashHz": 3.0, "minCycleSeconds": 1.5 },
+  "motionModes": [
+    { "id": "full", "machineMotion": true, "machineGlowPulse": true, "environment": true, "effects": true, "stateBlend": true, "cycleSpeed": 1.0 },
+    { "id": "reduced", "machineMotion": true, "machineGlowPulse": false, "environment": false, "effects": false, "stateBlend": true, "cycleSpeed": 0.6 },
+    { "id": "off", "machineMotion": false, "machineGlowPulse": false, "environment": false, "effects": false, "stateBlend": false, "cycleSpeed": 0.0 }
+  ],
+  "states": [
+    { "id": "running", "gameState": "Running", "cycle": "run", "pose": "work", "lamp": 1.0, "cue": "" },
+    { "id": "idle", "gameState": "Paused", "cycle": "hold", "pose": "rest", "lamp": 0.35, "cue": "paused" },
+    { "id": "blocked", "gameState": "Waiting", "cycle": "hold", "pose": "done", "lamp": 1.0, "cue": "waiting" },
+    { "id": "missingInput", "gameState": "MissingInput", "cycle": "hold", "pose": "empty", "lamp": 1.0, "cue": "missing-input" },
+    { "id": "storageFull", "gameState": "StorageFull", "cycle": "hold", "pose": "output", "lamp": 1.0, "cue": "storage-full" },
+    { "id": "disabled", "gameState": "Inactive", "cycle": "hold", "pose": "rest", "lamp": 0.0, "cue": "inactive" }
+  ],
+  "families": [
+    {
+      "id": "press",
+      "cycleSeconds": 2.8,
+      "phases": [
+        { "id": "feed", "from": 0.0, "to": 0.25 },
+        { "id": "press", "from": 0.25, "to": 0.33 },
+        { "id": "form", "from": 0.33, "to": 0.45 },
+        { "id": "lift", "from": 0.45, "to": 0.62 },
+        { "id": "eject", "from": 0.62, "to": 0.85 },
+        { "id": "rest", "from": 0.85, "to": 1.0 }
+      ],
+      "poses": [
+        { "id": "work", "at": 0.40 }, { "id": "rest", "at": 0.95 }, { "id": "done", "at": 0.62 }, { "id": "empty", "at": 0.95 }, { "id": "output", "at": 0.84 }
+      ],
+      "props": [
+        { "id": "work", "shape": "box", "size": [0.26, 0.24, 0.09], "swatch": "ember", "anchors": [0, 0.0, -0.04, 0.455, 3, 0.0, -0.04, 0.455], "parent": "", "emissive": 1.0 }
+      ],
+      "tracks": [
+        { "target": "Carriage", "channel": "travel", "a": [0.0], "b": [1.1], "keys": [0.0, 1.0, 0.25, 1.0, 0.31, 0.0, 0.45, 0.0, 0.62, 1.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "work", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.0, -0.62, -0.03], "keys": [0.0, -0.8, 0.22, 0.0, 0.62, 0.0, 0.82, 1.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "work", "channel": "scale", "a": [1.0, 1.0, 1.0], "b": [1.5, 1.4, 0.3], "keys": [0.0, 0.0, 0.29, 0.0, 0.32, 1.0, 1.0, 1.0], "ease": "out" },
+        { "target": "work", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 1.0, 0.9, 1.0, 0.9, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "work", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 1.0, 0.62, 1.0, 0.85, 0.1, 1.0, 0.1], "ease": "smooth" },
+        { "target": "body", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.75, 0.30, 0.75, 0.33, 1.0, 0.5, 0.75, 1.0, 0.75], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "miner",
+      "cycleSeconds": 4.0,
+      "phases": [
+        { "id": "lower", "from": 0.0, "to": 0.15 },
+        { "id": "drill", "from": 0.15, "to": 0.5 },
+        { "id": "raise", "from": 0.5, "to": 0.62 },
+        { "id": "hoist", "from": 0.62, "to": 0.85 },
+        { "id": "dump", "from": 0.85, "to": 1.0 }
+      ],
+      "poses": [
+        { "id": "work", "at": 0.30 }, { "id": "rest", "at": 0.0 }, { "id": "done", "at": 0.84 }, { "id": "empty", "at": 0.0 }, { "id": "output", "at": 0.84 }
+      ],
+      "props": [
+        { "id": "spark", "shape": "box", "size": [0.14, 0.14, 0.05], "swatch": "ember", "anchors": [0, 0.0, 0.0, 0.17], "parent": "", "emissive": 1.0 },
+        { "id": "cuttings", "shape": "box", "size": [0.30, 0.30, 0.05], "swatch": "ore", "anchors": [0, 0.0, 0.0, 0.13], "parent": "", "emissive": 0.0 },
+        { "id": "bucket", "shape": "box", "size": [0.17, 0.17, 0.15], "swatch": "ore", "anchors": [2, 0.0, -0.22, 0.30], "parent": "", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "Spinner", "channel": "plunge", "a": [0.0], "b": [1.25], "keys": [0.0, 0.0, 0.15, 1.0, 0.5, 1.0, 0.62, 0.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "Spinner", "channel": "spin", "a": [0.0], "b": [1440.0], "keys": [0.0, 0.0, 0.1, 0.05, 0.5, 0.95, 0.62, 1.0, 1.0, 1.0], "ease": "linear" },
+        { "target": "spark", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.15, 0.0, 0.15, 1.0, 0.5, 1.0, 0.5, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "spark", "channel": "scale", "a": [0.6, 0.6, 1.0], "b": [1.4, 1.4, 1.0], "keys": [0.0, 0.0, 0.15, 0.0, 0.25, 1.0, 0.35, 0.3, 0.45, 1.0, 0.5, 0.3, 1.0, 0.0], "ease": "smooth" },
+        { "target": "cuttings", "channel": "scale", "a": [1.0, 1.0, 1.0], "b": [1.6, 1.6, 2.2], "keys": [0.0, 0.0, 0.15, 0.0, 0.5, 1.0, 0.62, 1.0, 0.7, 0.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "bucket", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.0, 0.0, 0.95], "keys": [0.0, 0.0, 0.62, 0.0, 0.84, 1.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "bucket", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.58, 0.0, 0.58, 1.0, 0.93, 1.0, 0.93, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "body", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.8, 0.15, 1.0, 0.5, 1.0, 0.62, 0.8, 1.0, 0.8], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "smelter",
+      "cycleSeconds": 5.0,
+      "phases": [
+        { "id": "charge", "from": 0.0, "to": 0.2 },
+        { "id": "melt", "from": 0.2, "to": 0.55 },
+        { "id": "tap", "from": 0.55, "to": 0.8 },
+        { "id": "cool", "from": 0.8, "to": 1.0 }
+      ],
+      "poses": [
+        { "id": "work", "at": 0.70 }, { "id": "rest", "at": 0.98 }, { "id": "done", "at": 0.79 }, { "id": "empty", "at": 0.98 }, { "id": "output", "at": 0.79 }
+      ],
+      "props": [
+        { "id": "charge", "shape": "box", "size": [0.16, 0.16, 0.13], "swatch": "ore", "anchors": [0, 0.24, -0.05, 1.05, 2, 0.0, 0.06, 1.52, 3, 0.0, 0.06, 1.66], "parent": "", "emissive": 0.0 },
+        { "id": "heat", "shape": "ring", "size": [0.90, 0.90, 0.05], "swatch": "heat", "anchors": [0, 0.0, 0.05, 0.12, 2, 0.0, 0.06, 0.585], "parent": "", "emissive": 0.4 },
+        { "id": "stream", "shape": "box", "size": [0.07, 0.40, 0.035], "swatch": "heat", "anchors": [0, -0.30, -0.42, 0.215, 2, -0.20, -0.40, 0.37], "parent": "", "emissive": 1.0 },
+        { "id": "ladle", "shape": "box", "size": [0.20, 0.20, 0.02], "swatch": "heat", "anchors": [0, -0.30, -0.55, 0.255, 2, -0.20, -0.66, 0.295], "parent": "", "emissive": 0.2 },
+        { "id": "smokeA", "shape": "puff", "size": [0.42, 0.42, 0.42], "swatch": "", "anchors": [0, 0.24, 0.24, 1.30, 2, 0.0, 0.06, 1.62, 3, 0.0, 0.06, 1.72], "parent": "", "emissive": 0.0 },
+        { "id": "smokeB", "shape": "puff", "size": [0.34, 0.34, 0.34], "swatch": "", "anchors": [0, 0.24, 0.24, 1.30, 2, 0.0, 0.06, 1.62, 3, 0.0, 0.06, 1.72], "parent": "", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "charge", "channel": "position", "a": [0.0, 0.0, 0.55], "b": [0.0, 0.0, -0.08], "keys": [0.0, 0.0, 0.18, 1.0, 1.0, 1.0], "ease": "in" },
+        { "target": "charge", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 1.0, 0.18, 1.0, 0.18, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "heat", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.35, 0.2, 0.35, 0.5, 1.0, 0.8, 1.0, 1.0, 0.35], "ease": "smooth" },
+        { "target": "stream", "channel": "scale", "a": [1.0, 0.05, 1.0], "b": [1.0, 1.0, 1.0], "keys": [0.0, 0.0, 0.55, 0.0, 0.62, 1.0, 0.76, 1.0, 0.82, 0.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "stream", "channel": "position", "a": [0.0, 0.19, 0.0], "b": [0.0, 0.0, 0.0], "keys": [0.0, 0.0, 0.55, 0.0, 0.62, 1.0, 0.76, 1.0, 0.82, 0.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "stream", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.55, 0.0, 0.55, 1.0, 0.82, 1.0, 0.82, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "ladle", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.15, 0.6, 0.15, 0.78, 1.0, 1.0, 0.3], "ease": "smooth" },
+        { "target": "smokeA", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.12, 0.0, 0.75], "keys": [0.0, 0.0, 0.5, 1.0, 0.5, 0.0, 1.0, 1.0], "ease": "out" },
+        { "target": "smokeA", "channel": "scale", "a": [0.5, 0.5, 0.5], "b": [1.5, 1.5, 1.5], "keys": [0.0, 0.0, 0.5, 1.0, 0.5, 0.0, 1.0, 1.0], "ease": "out" },
+        { "target": "smokeA", "channel": "emissive", "a": [0.0], "b": [0.75], "keys": [0.0, 0.0, 0.08, 1.0, 0.5, 0.0, 0.58, 1.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "smokeB", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.10, 0.0, 0.7], "keys": [0.0, 0.5, 0.25, 1.0, 0.25, 0.0, 0.75, 1.0, 0.75, 0.0, 1.0, 0.5], "ease": "linear" },
+        { "target": "smokeB", "channel": "emissive", "a": [0.0], "b": [0.6], "keys": [0.0, 0.5, 0.25, 0.0, 0.33, 1.0, 0.75, 0.0, 0.83, 1.0, 1.0, 0.5], "ease": "smooth" },
+        { "target": "body", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.7, 0.5, 1.0, 0.8, 1.0, 1.0, 0.7], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "assembler",
+      "cycleSeconds": 4.8,
+      "phases": [
+        { "id": "pick", "from": 0.0, "to": 0.25 },
+        { "id": "carry", "from": 0.25, "to": 0.45 },
+        { "id": "place", "from": 0.45, "to": 0.55 },
+        { "id": "weld", "from": 0.55, "to": 0.8 },
+        { "id": "unload", "from": 0.8, "to": 1.0 }
+      ],
+      "poses": [
+        { "id": "work", "at": 0.62 }, { "id": "rest", "at": 0.0 }, { "id": "done", "at": 0.80 }, { "id": "empty", "at": 0.0 }, { "id": "output", "at": 0.97 }
+      ],
+      "props": [
+        { "id": "gripped", "shape": "box", "size": [0.10, 0.10, 0.08], "swatch": "copper", "anchors": [2, -0.057, 0.047, 0.60], "parent": "Swing0", "emissive": 0.0 },
+        { "id": "onTable", "shape": "box", "size": [0.12, 0.12, 0.07], "swatch": "copper", "anchors": [2, -0.05, -0.12, 0.60], "parent": "", "emissive": 0.0 },
+        { "id": "weld", "shape": "box", "size": [0.09, 0.09, 0.09], "swatch": "ember", "anchors": [3, 0.012, -0.128, 0.66], "parent": "Swing1", "emissive": 1.0 },
+        { "id": "carried", "shape": "box", "size": [0.12, 0.12, 0.08], "swatch": "steel_hi", "anchors": [0, 0.10, 0.10, 0.40, 1, 0.10, 0.10, 0.46, 2, 0.10, 0.10, 0.52, 3, 0.10, 0.10, 0.58], "parent": "Carriage", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "Swing0", "channel": "swing", "a": [-40.0], "b": [35.0], "keys": [0.0, 0.0, 0.18, 1.0, 0.27, 1.0, 0.45, 0.0, 0.55, 0.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "Swing1", "channel": "swing", "a": [-35.0], "b": [30.0], "keys": [0.0, 1.0, 0.5, 1.0, 0.58, 0.0, 0.78, 0.0, 0.88, 1.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "gripped", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.2, 0.0, 0.2, 1.0, 0.5, 1.0, 0.5, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "onTable", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.5, 0.0, 0.5, 1.0, 0.82, 1.0, 0.82, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "weld", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.6, 0.0, 0.6, 1.0, 0.76, 1.0, 0.76, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "weld", "channel": "emissive", "a": [0.2], "b": [1.0], "keys": [0.0, 0.0, 0.6, 1.0, 0.65, 0.2, 0.7, 1.0, 0.76, 0.2, 1.0, 0.0], "ease": "smooth" },
+        { "target": "Carriage", "channel": "travel", "a": [0.0], "b": [1.0], "keys": [0.0, 1.0, 0.3, 1.0, 0.55, 0.5, 0.8, 0.5, 0.97, 0.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "carried", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 0.0, 0.82, 0.0, 0.82, 1.0, 0.985, 1.0, 0.985, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "body", "channel": "emissive", "a": [0.0], "b": [1.0], "keys": [0.0, 0.8, 0.6, 1.0, 0.76, 1.0, 0.8, 0.8, 1.0, 0.8], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "depot",
+      "cycleSeconds": 6.0,
+      "phases": [
+        { "id": "arrive", "from": 0.0, "to": 0.35 },
+        { "id": "transfer", "from": 0.35, "to": 0.55 },
+        { "id": "store", "from": 0.55, "to": 0.8 },
+        { "id": "signal", "from": 0.8, "to": 1.0 }
+      ],
+      "poses": [
+        { "id": "work", "at": 0.30 }, { "id": "rest", "at": 0.95 }, { "id": "done", "at": 0.95 }, { "id": "empty", "at": 0.95 }, { "id": "output", "at": 0.95 }
+      ],
+      "props": [
+        { "id": "pallet", "shape": "box", "size": [0.34, 0.34, 0.26], "swatch": "steel_blue", "anchors": [0, 0.0, -0.95, 0.50], "parent": "", "emissive": 0.0 },
+        { "id": "beacon", "shape": "box", "size": [0.09, 0.09, 0.09], "swatch": "beacon", "anchors": [0, 0.45, 0.50, 1.76], "parent": "", "emissive": 0.4 }
+      ],
+      "tracks": [
+        { "target": "pallet", "channel": "position", "a": [-0.85, 0.0, 0.0], "b": [0.0, 0.0, 0.0], "keys": [0.0, 0.0, 0.35, 1.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "pallet", "channel": "scale", "a": [1.0, 1.0, 1.0], "b": [1.0, 1.0, 1.0], "keys": [0.0, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "pallet", "channel": "visible", "a": [0.0], "b": [1.0], "keys": [0.0, 1.0, 0.72, 1.0, 0.72, 0.0, 1.0, 0.0], "ease": "linear" },
+        { "target": "beacon", "channel": "emissive", "a": [0.3], "b": [1.0], "keys": [0.0, 0.0, 0.55, 0.0, 0.65, 1.0, 0.8, 0.0, 1.0, 0.0], "ease": "smooth" }
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "id": "fans",
+      "channelClass": "environment",
+      "cycleSeconds": 1.6,
+      "plate": [395, 1935],
+      "props": [
+        { "id": "fanA", "shape": "fan", "size": [0.40, 0.40, 0.03], "swatch": "steel_hi", "anchors": [0, -0.36, 0.0, 0.25], "parent": "", "emissive": 0.0 },
+        { "id": "fanB", "shape": "fan", "size": [0.40, 0.40, 0.03], "swatch": "steel_hi", "anchors": [0, 0.36, 0.0, 0.25], "parent": "", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "fanA", "channel": "spin", "a": [0.0], "b": [360.0], "keys": [0.0, 0.0, 1.0, 1.0], "ease": "linear" },
+        { "target": "fanB", "channel": "spin", "a": [0.0], "b": [-360.0], "keys": [0.0, 0.0, 1.0, 1.0], "ease": "linear" }
+      ]
+    },
+    {
+      "id": "steam",
+      "channelClass": "environment",
+      "cycleSeconds": 3.2,
+      "plate": [526, 1622],
+      "props": [
+        { "id": "puffA", "shape": "puff", "size": [0.55, 0.55, 0.55], "swatch": "", "anchors": [0, 0.0, 0.0, 0.0], "parent": "", "emissive": 0.0 },
+        { "id": "puffB", "shape": "puff", "size": [0.45, 0.45, 0.45], "swatch": "", "anchors": [0, 0.0, 0.0, 0.0], "parent": "", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "puffA", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.25, 0.0, 1.1], "keys": [0.0, 0.0, 1.0, 1.0], "ease": "out" },
+        { "target": "puffA", "channel": "scale", "a": [0.5, 0.5, 0.5], "b": [1.6, 1.6, 1.6], "keys": [0.0, 0.0, 1.0, 1.0], "ease": "out" },
+        { "target": "puffA", "channel": "emissive", "a": [0.0], "b": [0.7], "keys": [0.0, 0.0, 0.12, 1.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "puffB", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.2, 0.0, 1.0], "keys": [0.0, 0.5, 0.5, 1.0, 0.5, 0.0, 1.0, 0.5], "ease": "linear" },
+        { "target": "puffB", "channel": "scale", "a": [0.5, 0.5, 0.5], "b": [1.5, 1.5, 1.5], "keys": [0.0, 0.5, 0.5, 1.0, 0.5, 0.0, 1.0, 0.5], "ease": "linear" },
+        { "target": "puffB", "channel": "emissive", "a": [0.0], "b": [0.6], "keys": [0.0, 0.45, 0.5, 0.0, 0.62, 1.0, 1.0, 0.45], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "beacons",
+      "channelClass": "environment",
+      "cycleSeconds": 2.4,
+      "plate": [540, 1200],
+      "props": [
+        { "id": "mastA", "shape": "box", "size": [0.12, 0.12, 0.10], "swatch": "lamp", "anchors": [0, -4.25, 0.0, 2.6], "parent": "", "emissive": 0.5 },
+        { "id": "mastB", "shape": "box", "size": [0.12, 0.12, 0.10], "swatch": "lamp", "anchors": [0, -4.25, 0.0, -0.1], "parent": "", "emissive": 0.5 },
+        { "id": "bridge", "shape": "box", "size": [0.10, 0.10, 0.10], "swatch": "beacon", "anchors": [0, 3.36, 0.0, 6.65], "parent": "", "emissive": 0.5 }
+      ],
+      "tracks": [
+        { "target": "mastA", "channel": "emissive", "a": [0.35], "b": [1.0], "keys": [0.0, 0.0, 0.5, 1.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "mastB", "channel": "emissive", "a": [0.35], "b": [1.0], "keys": [0.0, 1.0, 0.5, 0.0, 1.0, 1.0], "ease": "smooth" },
+        { "target": "bridge", "channel": "emissive", "a": [0.2], "b": [1.0], "keys": [0.0, 0.0, 0.1, 1.0, 0.3, 0.0, 1.0, 0.0], "ease": "smooth" }
+      ]
+    },
+    {
+      "id": "jib",
+      "channelClass": "environment",
+      "cycleSeconds": 9.0,
+      "plate": [640, 1640],
+      "props": [
+        { "id": "hook", "shape": "box", "size": [0.16, 0.16, 0.14], "swatch": "hazard", "anchors": [0, 0.0, 0.0, -0.45], "parent": "", "emissive": 0.0 }
+      ],
+      "tracks": [
+        { "target": "hook", "channel": "position", "a": [0.0, 0.0, 0.0], "b": [0.85, 0.0, 0.0], "keys": [0.0, 0.0, 0.2, 0.0, 0.5, 1.0, 0.7, 1.0, 1.0, 0.0], "ease": "smooth" },
+        { "target": "hook", "channel": "scale", "a": [1.0, 1.0, 1.0], "b": [1.0, 1.0, 1.0], "keys": [0.0, 0.0, 1.0, 0.0], "ease": "linear" }
+      ]
+    }
+  ],
+  "events": [
+    { "id": "upgrade", "seconds": 0.35, "scalePeak": 1.06, "staggerSeconds": 0.0, "coalesceSeconds": 0.25, "ringSeconds": 0.45, "dust": false },
+    { "id": "stage", "seconds": 0.9, "scalePeak": 1.0, "staggerSeconds": 0.0, "coalesceSeconds": 0.0, "ringSeconds": 0.8, "dust": true },
+    { "id": "prestige", "seconds": 1.4, "scalePeak": 1.0, "staggerSeconds": 0.07, "coalesceSeconds": 0.0, "ringSeconds": 1.2, "dust": false },
+    { "id": "construct", "seconds": 1.4, "scalePeak": 1.0, "staggerSeconds": 0.0, "coalesceSeconds": 0.0, "ringSeconds": 1.4, "dust": true },
+    { "id": "unlock", "seconds": 0.8, "scalePeak": 1.0, "staggerSeconds": 0.0, "coalesceSeconds": 0.0, "ringSeconds": 0.0, "dust": true }
+  ]
+}

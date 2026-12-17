@@ -96,6 +96,8 @@ namespace IdleFactory.DevTools.SpikeD2
 
         public Bay[] Bays => bays;
 
+        public Mover[] Movers => movers;
+
         public void Configure(RenderPipelineAsset universal, Camera cameraRef, Bay[] bayList, Mover[] moverList, GameObject[] machineRootList, float width, float height,
             GameObject rebuildModel, Transform rebuildHost)
         {

@@ -1,0 +1,9 @@
+run	motion	gpu_ms_mean	gpu_ms_p95	gpu_ms_p99	frame_ms_p50	frame_ms_p99	frame_ms_max	anim_eval_us_p50	anim_eval_us_p99	gc_bytes_per_frame_mean	setpass_mean	thermal_status	soc_c_end
+run01	full	2.485	2.954	3.663	16.65	16.84	17.78	174.3	354.2	416.7	41.21	0	32.6
+run02	off	2.469	2.942	3.724	16.65	16.80	19.23	140.1	277.3	416.7	42.00	0	32.3
+run03	full	2.503	3.019	3.827	16.65	16.81	17.94	172.3	335.0	416.7	41.21	0	32.2
+run04	off	2.468	2.998	3.808	16.65	16.81	28.86	137.6	263.9	418.2	42.00	0	32.1
+run05	reduced	2.333	2.934	3.631	16.65	16.92	33.29	157.9	337.3	416.7	40.07	0	32.7
+# Pixel 11 Pro, APK F007-d2anim-dev-gles3.apk (sha256 15eb390f...), 2026-12-17, 60 Hz fixed, brightness 128, battery saver off, screen-on cool-down 60 s, 20 s warm-up, 60 s capture.
+# GPU = Perfetto power/gpu_work_period for the app uid, decoded by scripts/f007-t604/pftrace-gpu.py (16.667 ms bins). Spike baseline (static D2, no study props): 2.42-2.50 ms.
+# GC per frame = ProfilerRecorder "GC Allocated In Frame" (whole player). Spike baseline 163.9 B; the study adds ~253 B in every mode, Off included, so it is not the animation evaluation. Unverified suspect: the study driver's OnGUI caption hook (IMGUI allocates per frame even when it draws nothing).

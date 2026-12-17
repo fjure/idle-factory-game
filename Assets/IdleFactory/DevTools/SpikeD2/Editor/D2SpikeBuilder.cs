@@ -27,7 +27,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
     /// No game scene, production prefab or Prototype/C asset is written: the scene references the existing C toon materials and sprite material.
     /// Needs the temporary <c>Assets/csc.rsp</c> with <c>-define:IDLEFACTORY_DEV</c> (this assembly and the driver are define-constrained).
     /// </summary>
-    public static class D2SpikeBuilder
+    public static partial class D2SpikeBuilder
     {
         public const string Root = "Assets/IdleFactory/DevTools/SpikeD2";
         public const string ScenePath = Root + "/F007D2Spike.unity";
@@ -356,7 +356,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
 
         private static Vector2 Ground(int slot) => new Vector2((slot % 3 - 1) * 2f, (3 - slot / 3) * 3.6f);
 
-        public static void BuildScene()
+        public static void BuildScene() => BuildScene(ScenePath);
+
+        /// <summary>Builds the spike scene and saves it at <paramref name="path"/> (the animation study saves its own copy and adds to it).</summary>
+        public static D2SpikeDriver BuildScene(string path)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath) ?? throw new InvalidOperationException("missing " + PipelinePath);
@@ -470,12 +473,13 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues, overlays }, 9f, 11f,
                 AssetDatabase.LoadAssetAtPath<GameObject>(MeshDir + "/f007-d2spike-depot.fbx"), rebuildHost.transform);
             EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            if (!EditorSceneManager.SaveScene(scene, path))
             {
-                throw new InvalidOperationException("could not save " + ScenePath);
+                throw new InvalidOperationException("could not save " + path);
             }
 
-            Debug.Log("[D2Spike] scene saved " + ScenePath + " bays=" + bays.Count + " movers=" + movers.Count);
+            Debug.Log("[D2Spike] scene saved " + path + " bays=" + bays.Count + " movers=" + movers.Count);
+            return driver;
         }
 
         private static void Activate(D2SpikeDriver.Bay bay)

@@ -1,0 +1,13 @@
+﻿setup serial=192.168.2.181:34061 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=15eb390fdfac6bf2d1ef4e3ace90d7fc6183ba5c3ce45eb03d92de113734a217 runs=full::full,full::reduced,full::off,states::full,toggle::full,progress::full,closeup:press:full,closeup:miner:full,closeup:smelter:full,closeup:assembler:full,closeup:depot:full,closeup:env:full warmup=20 capture=60 cooldown=60 clips=True
+clip full::full done
+clip full::reduced done
+clip full::off done
+clip states::full done
+clip toggle::full done
+clip progress::full done
+clip closeup:press:full done
+clip closeup:miner:full done
+clip closeup:smelter:full done
+clip closeup:assembler:full done
+clip closeup:depot:full done
+clip closeup:env:full done

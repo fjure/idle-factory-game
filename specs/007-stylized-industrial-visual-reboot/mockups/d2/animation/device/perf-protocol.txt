@@ -1,0 +1,11 @@
+﻿setup serial=192.168.2.181:34061 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=15eb390fdfac6bf2d1ef4e3ace90d7fc6183ba5c3ce45eb03d92de113734a217 runs=full::full,full::off,full::full,full::off,full::reduced warmup=20 capture=60 cooldown=60 clips=False
+run01-full-full start: epoch=1797531649 battery=56% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.1
+run01-full-full end: epoch=1797531736 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.6
+run02-full-off start: epoch=1797531798 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.7
+run02-full-off end: epoch=1797531886 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.3
+run03-full-full start: epoch=1797531948 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.5
+run03-full-full end: epoch=1797532036 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.2
+run04-full-off start: epoch=1797532098 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.3
+run04-full-off end: epoch=1797532186 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.1
+run05-full-reduced start: epoch=1797532247 battery=55% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.2
+run05-full-reduced end: epoch=1797532335 battery=54% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.7

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2 Animation – Studien zur Entscheidung</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f6f4ef;color:#222;margin:0;line-height:1.5;font-size:17px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.7em;margin:.3em 0}
+h2{font-size:1.35em;border-bottom:3px solid #d9822b;padding-bottom:4px;margin-top:2.2em}
+img{max-width:100%;height:auto;display:block;border:1px solid #bbb;border-radius:6px;background:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cap{font-weight:bold;text-align:center;margin:4px 0}
+.cap small{display:block;font-weight:normal}
+.box{background:#fff8e6;border-left:6px solid #d9822b;padding:10px 14px;margin:14px 0}
+.frage{background:#eef4ff;border-left:6px solid #3a6fd8;padding:10px 14px;margin:14px 0}
+.note{background:#f0f0f0;border-left:6px solid #999;padding:8px 12px;margin:12px 0;color:#444}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+ul{margin:.3em 0 .6em 1.1em;padding:0}
+video{width:100%;max-width:360px;border-radius:8px;background:#111;display:block;margin:0 auto}
+video.sq{max-width:360px}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.8em;font-weight:600;background:#123826;color:#7fe0a0;margin-left:6px}
+.tag.d{background:#3a2a10;color:#ffd08a}
+@media (max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>D2 Animation: Leben in der Fabrik</h1>
+
+<div class="box">
+<b>Kurz gesagt:</b> Du hattest gesagt, dass die laufende Fabrik auf dem Handy fast genauso aussieht wie eine stehende. Das stimmt; die Bewegungen im ersten Prototyp waren auf dem Handy nur 2–3 mm groß. Diese Studien zeigen eine neue Richtung:
+<ul>
+<li><b>Jede Maschine arbeitet sichtbar an etwas:</b> Die Presse formt ein glühendes Werkstück, der Bohrer fördert Erz, die Schmelze gießt flüssiges Metall, die Roboter greifen und schweißen ein Teil, das Lager nimmt Paletten auf.</li>
+<li><b>Zustände sind ohne Lesen erkennbar:</b> Läuft, Pause, wartet, Material fehlt, Lager voll, abgeschaltet.</li>
+<li><b>Fortschritt fühlt sich an:</b> Upgrade-Puls, Umbau bei neuer Ausbaustufe, Prestige-Welle, Bau einer neuen Maschine und Freischalten eines Platzes.</li>
+<li><b>Die Umgebung lebt leise mit:</b> Lüfter, Dampf, Signallichter und ein Hebezug.</li>
+</ul>
+<b>Wichtig:</b> Die Teile in den Maschinen (Werkstück, Erzkübel, Gießstrahl, Palette) sind hier einfache Platzhalter-Klötze. Es geht nur darum, ob die <i>Abläufe</i> auf dem Handy lesbar sind und sich richtig anfühlen. Die fertigen Teile werden später passend zum D2-Stil modelliert.<br>
+<b>Kennzeichnung:</b> <span class="tag">Unity-Editor</span> ist das echte Spielbild, am PC aufgenommen. <span class="tag d">Gerät</span> ist auf deinem Pixel aufgenommen. Alles ist ein abgetrennter Test; das Spiel selbst wurde nicht verändert.
+</div>
+
+<h2>1. Die ganze Fabrik in normaler Handy-Ansicht <span class="tag">Unity-Editor</span></h2>
+<div class="grid3">
+<div><video src="editor/factory-full.mp4" controls loop muted playsinline autoplay></video><p class="cap">Volle Bewegung<small>Alle Maschinen arbeiten zeitversetzt</small></p></div>
+<div><video src="editor/factory-reduced.mp4" controls loop muted playsinline autoplay></video><p class="cap">Weniger Bewegung<small>Nur die Arbeitsabläufe, langsamer; keine Umgebung, keine Effekte</small></p></div>
+<div><video src="editor/factory-off.mp4" controls loop muted playsinline autoplay></video><p class="cap">Bewegung aus<small>Ein vollständiges, ruhiges Standbild</small></p></div>
+</div>
+
+<h2>2. Was jede Maschine tut (Nahaufnahme) <span class="tag">Unity-Editor</span></h2>
+<p class="note">Die Nahaufnahmen zeigen zuerst den Arbeitsablauf und dann nacheinander die Zustände. Die Beschriftung oben im Bild sagt, was gerade zu sehen ist.</p>
+<div class="grid3">
+<div><video class="sq" src="editor/closeup-press.mp4" controls loop muted playsinline></video><p class="cap">Presse<small>Rohling rein, glühend pressen, flaches Teil raus</small></p></div>
+<div><video class="sq" src="editor/closeup-miner.mp4" controls loop muted playsinline></video><p class="cap">Bohrer<small>Absenken, bohren mit Funken, Erz kommt hoch</small></p></div>
+<div><video class="sq" src="editor/closeup-smelter.mp4" controls loop muted playsinline></video><p class="cap">Schmelze<small>Beschicken, Hitze, Abstich in die Pfanne, Rauch</small></p></div>
+<div><video class="sq" src="editor/closeup-assembler.mp4" controls loop muted playsinline></video><p class="cap">Montage<small>Roboter greift, setzt ab, schweißt, Teil fährt raus</small></p></div>
+<div><video class="sq" src="editor/closeup-depot.mp4" controls loop muted playsinline></video><p class="cap">Lager<small>Paletten werden angenommen, Signallicht</small></p></div>
+<div><video class="sq" src="editor/closeup-env.mp4" controls loop muted playsinline></video><p class="cap">Umgebung<small>Lüfter, Dampf, Signallichter, Hebezug</small></p></div>
+</div>
+
+<h2>3. Zustände erkennen <span class="tag">Unity-Editor</span></h2>
+<div class="grid2">
+<div><video src="editor/states.mp4" controls loop muted playsinline></video><p class="cap">Alle Zustände nebeneinander<small>Jeder Platz zeigt einen anderen Zustand</small></p></div>
+<div><video src="editor/running-vs-stopped.mp4" controls loop muted playsinline></video><p class="cap">Laufend gegen gestoppt<small>Die Fabrik wird an- und abgeschaltet</small></p></div>
+</div>
+<table>
+<tr><th>Zustand</th><th>Was du siehst</th></tr>
+<tr><td>Läuft</td><td>Arbeitsablauf, Arbeitslicht an</td></tr>
+<tr><td>Pause</td><td>Werkzeug in Ruhestellung, Licht gedimmt, Pause-Symbol</td></tr>
+<tr><td>Wartet (Ausgabe blockiert)</td><td>Fertiges Teil bleibt in der Maschine stehen, Warte-Symbol</td></tr>
+<tr><td>Material fehlt</td><td>Maschine leer, Material-fehlt-Symbol</td></tr>
+<tr><td>Lager voll</td><td>Fertiges Teil steht, Lager-voll-Symbol</td></tr>
+<tr><td>Abgeschaltet</td><td>Alles aus, kein Licht, Aus-Symbol</td></tr>
+</table>
+<p class="note">Die Zustände kommen immer aus dem Spiel selbst. Die Animation zeigt sie nur an und rechnet nie etwas anderes aus als das Spiel.</p>
+
+<h2>4. Fortschritt: Upgrade, Ausbaustufe, Prestige, Bau, neuer Platz <span class="tag">Unity-Editor</span></h2>
+<div class="grid2">
+<div><video src="editor/progress.mp4" controls loop muted playsinline></video><p class="cap">Fortschritts-Effekte<small>Kurzer Puls bei Upgrade · Umbau bei Ausbaustufe · Welle bei Prestige · Maschine wächst aus dem Boden · Abdeckung rollt hoch</small></p></div>
+<div>
+<ul>
+<li><b>Upgrade:</b> 0,35 s. Bei vielen Käufen hintereinander gibt es nur einen Puls pro Maschine.</li>
+<li><b>Neue Ausbaustufe:</b> 0,9 s mit etwas Staub.</li>
+<li><b>Prestige:</b> 1,4 s, eine Welle über alle Plätze.</li>
+<li><b>Neue Maschine:</b> 1,4 s, sie wächst aus der Baugrube.</li>
+<li><b>Platz freischalten:</b> 0,8 s.</li>
+</ul>
+<p>Keiner dieser Effekte hält das Spiel an; du kannst währenddessen weiter tippen. Bei „Weniger Bewegung“ und „Bewegung aus“ erscheint das neue Aussehen sofort.</p>
+</div>
+</div>
+
+<h2>5. Auf deinem Pixel <span class="tag d">Gerät</span></h2>
+<p>So sieht es auf dem Handy in der normalen Ansicht aus, ohne Vergrößerung. Zum Vergleich links der bisherige Prototyp.</p>
+<div class="grid3">
+<div><video src="../unity-spike/clips/clip-static.mp4" controls loop muted playsinline></video><p class="cap">Bisher<small>Erster Prototyp: Bewegung kaum zu sehen</small></p></div>
+<div><video src="device/clip-full-full.mp4" controls loop muted playsinline></video><p class="cap">Neu: volle Bewegung</p></div>
+<div><video src="device/clip-full-off.mp4" controls loop muted playsinline></video><p class="cap">Neu: Bewegung aus</p></div>
+<div><video src="device/clip-full-reduced.mp4" controls loop muted playsinline></video><p class="cap">Neu: weniger Bewegung</p></div>
+<div><video src="device/clip-toggle-full.mp4" controls loop muted playsinline></video><p class="cap">Laufend gegen gestoppt</p></div>
+<div><video src="device/clip-states-full.mp4" controls loop muted playsinline></video><p class="cap">Zustände</p></div>
+<div><video src="device/clip-progress-full.mp4" controls loop muted playsinline></video><p class="cap">Fortschritts-Effekte</p></div>
+</div>
+<p>Einzelne Maschinen auf dem Handy, ebenfalls in normaler Ansicht. Die Beschriftung unten sagt, welche Maschine gerade welchen Zustand zeigt.</p>
+<div class="grid3">
+<div><video src="device/clip-closeup-press-full.mp4" controls loop muted playsinline></video><p class="cap">Presse</p></div>
+<div><video src="device/clip-closeup-miner-full.mp4" controls loop muted playsinline></video><p class="cap">Bohrer</p></div>
+<div><video src="device/clip-closeup-smelter-full.mp4" controls loop muted playsinline></video><p class="cap">Schmelze</p></div>
+<div><video src="device/clip-closeup-assembler-full.mp4" controls loop muted playsinline></video><p class="cap">Montage</p></div>
+<div><video src="device/clip-closeup-depot-full.mp4" controls loop muted playsinline></video><p class="cap">Lager</p></div>
+<div><video src="device/clip-closeup-env-full.mp4" controls loop muted playsinline></video><p class="cap">Umgebung</p></div>
+</div>
+<div class="box"><b>Läuft es flüssig?</b> Ja. Gemessen auf deinem Pixel:
+<ul>
+<li><b>Grafikzeit:</b> etwa 2,5 ms mit voller Bewegung und 2,47 ms ohne Bewegung. Die Grenze liegt bei 3,5 ms.</li>
+<li><b>Bildrate:</b> stabile 60 Bilder pro Sekunde in allen drei Stufen.</li>
+<li><b>Hitze:</b> Das Handy blieb kühl.</li>
+</ul>
+Die Bewegung kostet also praktisch nichts.</div>
+
+<h2>Deine Entscheidung</h2>
+<div class="frage">
+<b>Frage 1 – Richtung:</b> Fühlt sich die Fabrik so lebendig und „industriell“ an, wie du es dir vorstellst?
+<ul><li>(a) Ja, so weiterbauen. <b>Empfehlung.</b></li><li>(b) Ja, aber mehr Bewegung.</li><li>(c) Ja, aber ruhiger.</li><li>(d) Nein, und zwar weil …</li></ul>
+</div>
+<div class="frage">
+<b>Frage 2 – „Weniger Bewegung“:</b> Soll es neben „Bewegung aus“ eine eigene Einstellung „Weniger Bewegung“ für Spieler geben?
+<ul><li>(a) Nein. Es gibt nur an/aus. „Weniger“ schaltet sich nur automatisch ein, wenn das Handy Strom spart oder heiß wird. <b>Empfehlung:</b> keine zusätzliche Einstellung.</li><li>(b) Ja, als eigene Wahl in den Einstellungen.</li></ul>
+</div>
+<div class="frage">
+<b>Frage 3 – Stärke der Fortschritts-Effekte:</b> Wie kräftig sollen Upgrade, Prestige und Bau wirken?
+<ul><li>(a) So wie gezeigt: kurz und dezent, Prestige etwas größer. <b>Empfehlung.</b></li><li>(b) Kräftiger, mit mehr Funken und Staub.</li><li>(c) Noch zurückhaltender.</li></ul>
+</div>
+<p class="note">Antwort zum Beispiel: „1a, 2a, 3a“. Bevor du zustimmst, wird nichts festgelegt. Danach wird die Richtung in den Plan von F007 übernommen und dort gebaut.</p>
+
+</main>
+</body>
+</html>
