@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F007-X2 · U4 Industrial Command – interaktives Mockup</title>
+<meta name="claude:search" content="Clickable phone mockup of an industrial-style idle factory game interface over a rendered factory hall. Select machines, buy upgrades in bulk, build, open depot, research and prestige screens, and switch between three machine-interaction concepts, text sizes and landscape.">
+<style>
+:root{
+  --steel-0:#14181f;--steel-1:#1d232c;--steel-2:#272e39;--steel-3:#343d4a;--steel-edge:#4a5463;
+  --amber:#ffb84a;--amber-dim:#a8772e;--brass:#c9a44e;--brass-hi:#ecd28a;--brass-dk:#8a6a24;
+  --teal:#2f8a88;--teal-hi:#5fd0c8;--hazard:#e0b84a;--ink:#f1ead8;--ink-2:#b9b2a2;--warn:#ff8a5a;
+  --ts:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2730;color:#e8e2d4;font:15px/1.45 system-ui,Segoe UI,sans-serif}
+.page{max-width:1280px;margin:0 auto;padding:18px}
+h1{font:600 22px/1.2 Bahnschrift,'DIN Alternate','Roboto Condensed',system-ui;margin:0 0 4px;letter-spacing:.02em}
+.lede{color:#c9c2b2;margin:0 0 14px;max-width:900px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#1f1c24;border:1px solid #3c3644;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.ctl fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;align-items:center}
+.ctl legend{float:left;margin-right:6px;color:#b4aca0;font-size:13px}
+.ctl button{background:#2c2834;color:#eee;border:1px solid #4a4454;border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:#c9a44e;color:#1d1a12;border-color:#ecd28a;font-weight:600}
+.stage{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.notes{flex:1;min-width:280px;max-width:520px;font-size:14px;color:#d6cfbf}
+.notes h2{font:600 16px Bahnschrift,system-ui;margin:14px 0 6px;color:#f1ead8}
+.notes ul{margin:4px 0 8px;padding-left:18px}
+.tag-sim{display:inline-block;background:#3a2f1c;border:1px solid #8a6a24;color:#ecd28a;border-radius:5px;padding:0 6px;font-size:12px}
+/* ---------- phone ---------- */
+.phone{position:relative;width:390px;height:844px;border-radius:38px;background:#000;padding:10px;box-shadow:0 20px 60px #0008, inset 0 0 0 2px #3a3a40;flex:none}
+.phone.land{width:844px;height:390px}
+.screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#3b3540;font-family:Bahnschrift,'DIN Alternate','Roboto Condensed','Arial Narrow',system-ui;font-size:calc(13px*var(--ts))}
+.screen.gray{filter:grayscale(1)}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.cell{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;border-radius:10px}
+.cell:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.cell.sel{box-shadow:0 0 0 2px var(--amber),0 0 22px 6px #ffb84a55;border-radius:12px}
+.cell.pulse::after{content:"";position:absolute;inset:-6px;border-radius:14px;border:3px solid var(--brass-hi);animation:pulse .7s ease-out forwards}
+.cell.find{animation:find 1.2s ease-in-out 2}
+@keyframes pulse{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
+@keyframes find{50%{box-shadow:0 0 0 4px var(--warn),0 0 30px 10px #ff8a5a88}}
+.badge{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:3px;background:linear-gradient(#3b2a1c,#24180f);border:1.5px solid var(--hazard);color:var(--ink);border-radius:6px;padding:1px 5px 1px 3px;font-size:calc(11px*var(--ts));pointer-events:none;white-space:nowrap}
+.badge svg{width:14px;height:14px}
+.reduced .badge,.reduced .cell.pulse::after{animation:none}
+/* HUD: gauge strip */
+.hud-top{position:absolute;left:0;right:0;top:0;padding:8px 8px 6px;background:linear-gradient(180deg,#0f1218ee 0%,#141921d9 75%,#14192100 100%);display:flex;flex-direction:column;gap:5px}
+.gauges{display:flex;gap:4px;align-items:stretch}
+.gauge{flex:1;min-width:0;background:linear-gradient(#262d37,#1a2028);border:1px solid #47505d;border-radius:7px;padding:3px 5px;box-shadow:inset 0 1px 0 #5b6573,inset 0 -1px 0 #0b0e12;display:flex;gap:4px;align-items:center}
+.gauge svg{width:18px;height:18px;flex:none}
+.gauge .v{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:600;font-size:calc(14px*var(--ts));line-height:1.05;text-shadow:0 0 6px #ffb84a55}
+.gauge .r{font-size:calc(10px*var(--ts));color:var(--ink-2);line-height:1.1}
+.gauge .r.neg{color:var(--warn)}
+.gauge.cash{flex:1.25;border-color:var(--brass-dk)}
+.toprow{display:flex;gap:6px;align-items:center}
+.goal{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:linear-gradient(#2e2a20,#1f1c16);border:1px solid var(--brass-dk);border-radius:6px;padding:3px 7px;color:var(--ink);cursor:pointer;font:inherit;font-size:calc(11.5px*var(--ts));text-align:left}
+.goal b{color:var(--brass-hi);font-weight:600}
+.goal .bar{flex:0 0 54px;height:6px;border-radius:3px;background:#0d0f13;border:1px solid #4a4030;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-dk),var(--brass-hi))}
+.iconbtn{width:44px;height:30px;border-radius:7px;background:linear-gradient(#2e3540,#1c2129);border:1px solid #4a5463;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn svg{width:18px;height:18px}
+/* problem chip */
+.problem{position:absolute;left:10px;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 6px;border-radius:8px;cursor:pointer;color:var(--ink);font:inherit;font-size:calc(12px*var(--ts));background:repeating-linear-gradient(135deg,#2a2016 0 8px,#33271a 8px 16px);border:1.5px solid var(--hazard)}
+.problem svg{width:20px;height:20px}
+/* bottom nav */
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;padding:6px 8px 10px;background:linear-gradient(0deg,#0f1218f2 60%,#0f121800)}
+.nav button{flex:1;min-height:50px;background:linear-gradient(#2a313b,#1a1f27);border:1px solid #47505d;border-radius:9px;color:var(--ink-2);font:inherit;font-size:calc(11px*var(--ts));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;box-shadow:inset 0 1px 0 #5b6573}
+.nav button svg{width:20px;height:20px}
+.nav button[aria-current=page]{color:#1d1a12;background:linear-gradient(var(--brass-hi),var(--brass));border-color:#f4e2a8}
+.nav .dot{position:absolute;margin:-26px 0 0 26px;width:8px;height:8px;border-radius:4px;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+/* steel panel language */
+.panel{background:linear-gradient(#232a34,#181d24);border:1px solid #4d5766;border-radius:12px;box-shadow:inset 0 1px 0 #66717f,0 10px 30px #000a;color:var(--ink)}
+.panel h3{margin:0;font-size:calc(15px*var(--ts));letter-spacing:.03em;font-weight:600}
+.panel .sub{color:var(--ink-2);font-size:calc(11.5px*var(--ts))}
+.rivets{position:relative}
+.rivets::before,.rivets::after{content:"";position:absolute;top:7px;width:5px;height:5px;border-radius:3px;background:radial-gradient(#9aa4b2,#3a414c)}
+.rivets::before{left:7px}.rivets::after{right:7px}
+.amt{display:flex;gap:3px;margin:6px 0}
+.amt button{flex:1;min-height:36px;border-radius:6px;background:linear-gradient(#2c333d,#1d2229);border:1px solid #4a5463;color:var(--ink-2);font:inherit;font-weight:600;font-size:calc(12px*var(--ts));cursor:pointer}
+.amt button[aria-pressed=true]{color:var(--amber);border-color:var(--amber-dim);box-shadow:inset 0 0 8px #ffb84a33}
+.buy{width:100%;min-height:46px;border-radius:9px;border:1px solid #f4e2a8;background:linear-gradient(#ecd28a,#c9a44e 55%,#a8842e);color:#1d1a12;font:inherit;font-weight:700;font-size:calc(14px*var(--ts));cursor:pointer;box-shadow:inset 0 1px 0 #fff6d0,0 2px 0 #5a4614;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.buy small{font-weight:500;font-size:calc(11px*var(--ts))}
+.buy:disabled{background:linear-gradient(#3a3a3a,#2a2a2a);color:#9a9488;border-color:#555;box-shadow:none;cursor:not-allowed}
+.need{color:var(--warn);font-size:calc(11.5px*var(--ts));margin-top:4px;display:flex;gap:4px;align-items:center}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:calc(12px*var(--ts));margin:6px 0}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.stagebar{display:flex;gap:2px;margin:4px 0}
+.stagebar i{flex:1;height:5px;border-radius:2px;background:#0d1014;border:1px solid #3d4552}
+.stagebar i.on{background:var(--teal-hi);border-color:var(--teal)}
+.x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:transparent;color:var(--ink-2);font-size:22px;cursor:pointer}
+/* K1 tag */
+.tag{position:absolute;width:212px;padding:12px 12px 10px;border-radius:6px 6px 10px 10px;background:linear-gradient(#efe4c8,#e0d2ae);color:#2a2418;border:1px solid #b8a272;box-shadow:0 8px 18px #000a;font-size:calc(12px*var(--ts))}
+.tag::before{content:"";position:absolute;left:50%;top:-1px;width:16px;height:16px;margin-left:-8px;margin-top:-8px;border-radius:8px;background:radial-gradient(#3a3020 35%,var(--brass) 38%,var(--brass-dk) 70%)}
+.tag h3{font-size:calc(15px*var(--ts));margin:2px 0 0}
+.tag .sub{color:#6a5c40}
+.tag .kv dt{color:#6a5c40}.tag .kv dd{color:#2a2418}
+.tag .amt button{background:#f6eedb;border-color:#b8a272;color:#5a4c30}
+.tag .amt button[aria-pressed=true]{background:#2a2418;color:var(--amber);border-color:#2a2418}
+.tag .need{color:#a2401c}
+.tag .x{color:#6a5c40;width:36px;height:36px}
+.string{position:absolute;height:2px;background:#6a5c40;transform-origin:0 0;pointer-events:none}
+/* K2 terminal */
+.term{position:absolute;width:224px;padding:10px 10px 10px;border-radius:10px;background:linear-gradient(#2f3843,#1b2129);border:2px solid #56606e;box-shadow:inset 0 0 0 3px #11151b,0 10px 22px #000b}
+.term .scr{background:radial-gradient(120% 90% at 50% 40%,#103a38,#071a1a);border:1px solid #2a5654;border-radius:6px;padding:6px 8px;color:#bff4ee;font-variant-numeric:tabular-nums;text-shadow:0 0 5px #5fd0c855}
+.term .scr h3{color:#e6fffb}
+.term .scr .sub,.term .scr .kv dt{color:#7fc4bc}
+.term .post{position:absolute;width:10px;background:linear-gradient(90deg,#2a303c,#56606e,#2a303c);pointer-events:none}
+/* K3 compact sheet */
+.sheet{position:absolute;left:6px;right:6px;bottom:72px;padding:10px 12px 10px;border-radius:14px 14px 12px 12px}
+.sheet .grip{width:36px;height:4px;border-radius:2px;background:#56606e;margin:-4px auto 6px}
+.marker{position:absolute;pointer-events:none;border:2px solid var(--amber);border-radius:50%;box-shadow:0 0 16px #ffb84a88}
+.marker::before,.marker::after{content:"";position:absolute;left:50%;width:2px;height:12px;background:var(--amber);margin-left:-1px}
+.marker::before{top:-14px}.marker::after{bottom:-14px}
+/* drawers / meta screens */
+.drawer{position:absolute;left:0;right:0;bottom:66px;top:96px;padding:12px;overflow:auto;border-radius:16px 16px 0 0;animation:up .22s ease-out}
+.land .drawer{left:auto;width:420px;top:8px;bottom:8px;right:8px;border-radius:14px}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.reduced .drawer{animation:none}
+.row{display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #2f3742}
+.row .grow{flex:1;min-width:0}
+.mini{min-height:40px;padding:0 12px;border-radius:7px;border:1px solid #f4e2a8;background:linear-gradient(#ecd28a,#c9a44e);color:#1d1a12;font:inherit;font-weight:700;cursor:pointer}
+.mini:disabled{background:#333;color:#888;border-color:#555}
+.mini.sec{background:linear-gradient(#2f3843,#1f252e);color:var(--ink);border-color:#56606e}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.node{background:#1a2028;border:1px solid #3d4552;border-radius:8px;padding:6px;font-size:calc(11px*var(--ts));min-height:64px;cursor:pointer;color:var(--ink);font-family:inherit;text-align:left}
+.node.done{border-color:var(--teal)}.node.lock{opacity:.5}
+.pips{display:flex;gap:2px;margin-top:3px}.pips i{width:8px;height:4px;background:#0d1014;border:1px solid #3d4552}.pips i.on{background:var(--teal-hi)}
+.modal{position:absolute;inset:0;background:#000a;display:grid;place-items:center;padding:16px}
+.modal .panel{width:100%;max-width:360px;padding:16px}
+.toast{position:absolute;left:50%;top:104px;z-index:5;transform:translateX(-50%);background:linear-gradient(#3a3324,#231e14);border:1.5px solid var(--brass);color:var(--brass-hi);padding:6px 12px;border-radius:7px;font-size:calc(12.5px*var(--ts));white-space:nowrap;box-shadow:0 6px 16px #000a;animation:toast 2.2s ease forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.reduced .toast{animation:none}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.picker button{min-height:64px;border-radius:8px;background:linear-gradient(#2c333d,#1d2229);border:1px solid #4a5463;color:var(--ink);font:inherit;font-size:calc(12px*var(--ts));cursor:pointer;text-align:left;padding:6px 8px}
+.tag .picker button{background:#f6eedb;border-color:#b8a272;color:#2a2418}
+.seg{display:flex;gap:4px}.seg button{flex:1;min-height:40px;border-radius:7px;border:1px solid #4a5463;background:#1d2229;color:var(--ink-2);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(#ecd28a,#c9a44e);color:#1d1a12;border-color:#f4e2a8;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:#cfc8b8;margin-top:8px}
+.legend span{display:flex;gap:4px;align-items:center}
+.legend svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+<div class="page">
+<p style="margin:0 0 6px"><a href="index.html" style="color:#ecd28a">← zurück zur Übersicht</a></p><h1>U4 „Industrial Command“ – interaktives Mockup</h1>
+<p class="lede">Alles hier ist anklickbar. Die Fabrik ist das Blender-Konzept der Variante B „Hallenschiff“ (Fabrikstufe 3, Ära 1; quer: Stufe 5). Darüber liegt die neue Oberfläche. Wirtschaft, Kosten und Raten sind die echten Spielwerte aus dem Content, im Browser stark vereinfacht nachgerechnet. <span class="tag-sim">Simuliert</span>: Produktion, Offline-Rückkehr und Sound sind hier nur angedeutet.</p>
+<div class="ctl" role="toolbar" aria-label="Mockup-Einstellungen">
+  <fieldset><legend>Maschinen-Bedienung</legend>
+    <button data-k="1" aria-pressed="true">K1 Werkstatt-Anhänger</button>
+    <button data-k="2" aria-pressed="false">K2 Maschinen-Terminal</button>
+    <button data-k="3" aria-pressed="false">K3 Markierung + Leiste</button></fieldset>
+  <fieldset><legend>Ausrichtung</legend><button data-o="P" aria-pressed="true">Hochkant</button><button data-o="L" aria-pressed="false">Quer</button></fieldset>
+  <fieldset><legend>Text</legend><button data-t="1" aria-pressed="true">100 %</button><button data-t="1.5" aria-pressed="false">150 %</button><button data-t="2" aria-pressed="false">200 %</button></fieldset>
+  <fieldset><legend>Prüfen</legend><button id="gray" aria-pressed="false">Graustufen</button><button id="offline">Offline-Rückkehr zeigen</button></fieldset>
+</div>
+<div class="stage">
+  <div class="phone" id="phone"><div class="screen" id="screen"></div></div>
+  <div class="notes">
+    <h2>Was du ausprobieren kannst</h2>
+    <ul>
+      <li>Eine Maschine antippen → Bedienung nach gewähltem Konzept (K1/K2/K3 oben umschalten).</li>
+      <li>Kaufmenge ×1 / ×10 / ×25 / Max → Gesamtkosten, neue Stufe, nächste Bau-Stufe.</li>
+      <li>Das gestrichelte Feld antippen → bauen an Ort und Stelle.</li>
+      <li>Das Lager (oben in der Halle) antippen oder unten „Lager“.</li>
+      <li>Das Warnschild unten links → springt nacheinander zu stehenden Maschinen.</li>
+      <li>Die Zielzeile oben → was als Nächstes kommt.</li>
+      <li>„Industrie“ → Prestige mit Vorschau der nächsten Ära.</li>
+      <li>Zahnrad → Bewegung, Ton, Vibration, Textgröße, Gedrückt-halten-Kauf.</li>
+    </ul>
+    <h2>Die drei Bedien-Konzepte</h2>
+    <ul>
+      <li><b>K1 Werkstatt-Anhänger</b>: ein Papier-Anhänger mit Messing-Öse hängt neben der Maschine. Am charmantesten, aber Papier passt schlecht zu einem Bedienfeld mit vielen Zahlen.</li>
+      <li><b>K2 Maschinen-Terminal</b>: ein kleines Bedienpult auf einem Pfosten neben der Maschine, mit grünlichem Schirm und Messingtasten. Wirkt wie ein Teil der Welt.</li>
+      <li><b>K3 Markierung + Leiste</b>: die Maschine bekommt in der Welt eine Markierung; die Bedienung sitzt in einer kompakten Leiste unten. Am besten lesbar bei großer Schrift und quer, die Maschine bleibt frei sichtbar.</li>
+    </ul>
+    <h2>Zustände ohne Farbe</h2>
+    <div class="legend" id="legend"></div>
+    <h2>Von Agenten entschieden (du kannst widersprechen)</h2>
+    <ul>
+      <li><b>Max</b> kauft so viele Stufen, wie das Geld reicht, auch über eine Umbau-Grenze hinweg. Die Umbau-Animation spielt dann einmal am Ende. Das Ergebnis ist exakt gleich wie Einzelkäufe.</li>
+      <li><b>Gedrückt halten</b> ist aus, bis du es in den Einstellungen anschaltest. Dann zählt die Menge hoch, und beim Loslassen wird <i>ein</i> Kauf ausgeführt.</li>
+      <li>Das <b>Warnschild</b> blinkt nicht und hat keinen Ton. Es zeigt nur die Zahl stehender Maschinen.</li>
+      <li><b>Ton und Vibration</b> sind getrennt schaltbar. Die Voreinstellung entscheiden wir, nachdem du echte Klänge gehört hast.</li>
+    </ul>
+  </div>
+</div>
+</div>
+<script>
+const LAYOUTS=/*LAYOUTS*/null;
+const IMG={P:'img/B-L3-T1-P.jpg',L:'img/B-L5-T1-L.jpg'};
+const ICON={
+ ore:'<svg viewBox="0 0 24 24"><path d="M4 15l4-8 6 1 5 6-3 5H8z" fill="#8a5a3c" stroke="#e0a070" stroke-width="1.4"/></svg>',
+ bar:'<svg viewBox="0 0 24 24"><path d="M3 15l4-5h14l-4 5z" fill="#8d98a8" stroke="#c3cad6" stroke-width="1.4"/><path d="M3 15h14v3H3z" fill="#5d6b74"/></svg>',
+ plate:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" fill="#6f8aa6" stroke="#c3cad6" stroke-width="1.4"/><circle cx="7" cy="9" r="1" fill="#c3cad6"/><circle cx="17" cy="15" r="1" fill="#c3cad6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M12 3l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.4 1.4 2.4-2.6 1.6-.6 3-3-.6L12 21l-1.6-2.6-3 .6-.6-3L4.2 14.4 5.6 12 4.2 9.6 6.8 8l.6-3 3 .6z" fill="#c27a4a" stroke="#e0a070" stroke-width="1.2"/><circle cx="12" cy="12" r="3" fill="#1a2028"/></svg>',
+ cash:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#c9a44e" stroke="#ecd28a" stroke-width="1.4"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.5-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6" stroke="#5a4614" stroke-width="1.4" fill="none"/></svg>',
+ factory:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20V10l5 3V10l5 3V6h3l1 4v10z"/><path d="M3 20h18"/></svg>',
+ depot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5v11H3z"/><path d="M7 20v-7h10v7M7 16h10"/></svg>',
+ research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+ industry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg>',
+ gearset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ stop:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><rect x="8" y="7" width="3" height="10" fill="#f1ead8"/><rect x="13" y="7" width="3" height="10" fill="#f1ead8"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><path d="M12 9v6M12 17v1.5" stroke="#f1ead8" stroke-width="2.2"/></svg>',
+ off:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><path d="M7 7l10 10" stroke="#f1ead8" stroke-width="2.2"/></svg>',
+ build:'<svg viewBox="0 0 24 24" fill="none" stroke="#f1ead8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 2" stroke="#e0b84a"/><path d="M12 7v10M7 12h10"/></svg>',
+};
+const RES=[{id:'ore',label:'Eisenerz',price:1},{id:'bar',label:'Eisenbarren',price:3},{id:'plate',label:'Eisenplatte',price:8},{id:'gear',label:'Zahnrad',price:24}];
+const MT={miner:{label:'Förderanlage',inp:null,inA:0,out:'ore',outA:2,cyc:2.0,base:30,what:'Fördert Eisenerz'},
+ smelter:{label:'Schmelzofen',inp:'ore',inA:2,out:'bar',outA:1,cyc:0.8,base:9,what:'Schmilzt Erz zu Barren'},
+ press:{label:'Presse',inp:'bar',inA:2,out:'plate',outA:1,cyc:1.6,base:21,what:'Presst Barren zu Platten'},
+ assembler:{label:'Montage',inp:'plate',inA:2,out:'gear',outA:1,cyc:2.0,base:78,what:'Baut Zahnräder aus Platten'}};
+const STEP=1.18, STAGES=[10,25,50,100];
+const RESEARCH=[
+ {id:'miner-tuning',label:'Förder-Feinabstimmung',max:5,base:3,pre:[],lane:0},
+ {id:'smelter-tuning',label:'Ofen-Feinabstimmung',max:5,base:5,pre:[['miner-tuning',2]],lane:0},
+ {id:'press-tuning',label:'Pressen-Feinabstimmung',max:5,base:8,pre:[['smelter-tuning',2]],lane:0},
+ {id:'tool-discount',label:'Werkzeugrabatt',max:3,base:10,pre:[['miner-tuning',1]],lane:1},
+ {id:'warehouse-planning',label:'Ausbauplanung',max:3,base:25,pre:[['tool-discount',2]],lane:1},
+ {id:'deep-veins',label:'Tiefe Adern',max:1,base:40,pre:[['miner-tuning',3]],lane:1},
+ {id:'bargaining',label:'Verhandeln',max:5,base:4,pre:[],lane:2},
+ {id:'market-analysis',label:'Zahnrad-Marktanalyse',max:3,base:20,pre:[['bargaining',2]],lane:2}];
+const INDUSTRY=[{id:'calibration',label:'Maschinen-Kalibrierung',max:8,base:1},{id:'market-contacts',label:'Marktkontakte',max:5,base:2},{id:'seed-capital',label:'Startkapital',max:10,base:5},{id:'toolmaker',label:'Werkzeugmacher',max:3,base:3}];
+const ERAS=['Werkstatt-Ära','Stahlbau-Ära','Emaille-Ära','Gießerei-Ära'];
+const S={k:1,o:'P',ts:1,gray:false,sel:null,amt:1,panel:null,modal:null,hold:false,motion:'system',sound:true,ambience:true,haptic:true,
+ cash:1840,stock:{ore:220,bar:96,plate:41,gear:12},rp:14,ip:3,era:1,res:{'miner-tuning':2,'bargaining':1},ind:{},fl:3,probIdx:0,
+ m:{}};
+function initMachines(lay){S.m={};lay.slots.forEach(s=>{if(s.machine)S.m[s.slot]={type:s.machine,level:s.stage>=2?31+s.slot*2:12+s.slot,state:s.state==='stopped'&&s.machine==='miner'?'full':s.state}})}
+function stageOf(l){let st=0;STAGES.forEach((t,i)=>{if(l>=t)st=i+1});return Math.min(st,3)}
+function nextStage(l){return STAGES.find(t=>t>l)}
+function cost1(b,l){return Math.ceil(MT[b.type].base*(1-0.05*(S.res['tool-discount']||0))*Math.pow(STEP,l-1))}
+function costN(b,n){let c=0;for(let k=0;k<n;k++)c+=cost1(b,b.level+k);return c}
+function maxN(b){let c=0,n=0;while(n<500){const d=cost1(b,b.level+n);if(c+d>S.cash)break;c+=d;n++}return n}
+function fmt(v){if(v>=1e6)return (v/1e6).toFixed(2)+' Mio';if(v>=1e4)return (v/1e3).toFixed(1)+' k';return Math.round(v).toLocaleString('de-DE')}
+function rateOf(id){let r=0;Object.values(S.m).forEach(b=>{if(b.state!=='running')return;const t=MT[b.type];const spd=1+0.1*(b.level-1);if(t.out===id)r+=t.outA/t.cyc*spd*0.25;if(t.inp===id)r-=t.inA/t.cyc*spd*0.25});return r}
+const lay=()=>LAYOUTS[S.o==='P'?'B-L3-T1-P':'B-L5-T1-L'];
+let toastT=0;
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;el.setAttribute('role','status');el.style.top=(S.o==='P'?114:20)+'px';phone.appendChild(el);setTimeout(()=>el.remove(),2300)}
+const scr=document.getElementById('screen'),phone=document.getElementById('phone');
+function geo(){const L=lay();const W=S.o==='P'?370:824,H=S.o==='P'?824:370;const sc=Math.max(W/L.size[0],H/L.size[1]);const ox=(W-L.size[0]*sc)/2,oy=(H-L.size[1]*sc)/2;return{W,H,sc,ox,oy,L}}
+function P(g,x,y){return[g.ox+x*g.sc,g.oy+y*g.sc]}
+function stateGlyph(st){return st==='stopped'?ICON.stop:st==='full'?ICON.full:st==='off'?ICON.off:''}
+function stateText(b){return b.state==='stopped'?'Steht – Eingang fehlt: '+RES.find(r=>r.id===MT[b.type].inp)?.label:b.state==='full'?'Steht – Lager voll':b.state==='off'?'Abgeschaltet':'Läuft'}
+function render(){
+ const g=geo();const L=g.L;phone.classList.toggle('land',S.o==='L');scr.classList.toggle('gray',S.gray);scr.classList.toggle('reduced',S.motion==='on');
+ scr.style.setProperty('--ts',S.ts);
+ let h=`<div class="world" style="width:${L.size[0]*g.sc}px;height:${L.size[1]*g.sc}px;left:${g.ox}px;top:${g.oy}px;position:absolute"><img src="${IMG[S.o]}" alt="Fabrikhalle mit Maschinen, Lager im Hintergrund"></div>`;
+ L.slots.forEach(s=>{const c=s.cell;const[a,b]=P(g,c[0],c[1]);const[e,f]=P(g,c[2],c[3]);const m=S.m[s.slot];
+  const name=m?`${MT[m.type].label}, Lv ${m.level}, ${stateText(m)}`:(s.state==='build'?'Leerer Platz: hier bauen':'Gesperrt');
+  h+=`<button class="cell${S.sel===s.slot?' sel':''}" data-slot="${s.slot}" style="left:${a}px;top:${b}px;width:${e-a}px;height:${f-b}px" aria-label="${name}"></button>`;
+  if(m&&m.state!=='running'){const[x,y]=P(g,(c[0]+c[2])/2,c[1]+8);h+=`<div class="badge" style="left:${x}px;top:${y}px">${stateGlyph(m.state)}${m.state==='stopped'?'steht':'voll'}</div>`}
+  if(!m&&s.state==='build'){const[x,y]=P(g,(c[0]+c[2])/2,(c[1]+c[3])/2+10);h+=`<div class="badge" style="left:${x}px;top:${y}px;border-style:dashed">${ICON.build}bauen</div>`}});
+ {const d=L.depot_rect;const[a,b]=P(g,d[0],d[1]);const[e,f]=P(g,d[2],d[3]);h+=`<button class="cell${S.sel==='D'?' sel':''}" data-slot="D" style="left:${a}px;top:${b}px;width:${e-a}px;height:${f-b}px" aria-label="Lager öffnen"></button>`}
+ // gauge strip + goal
+ h+=`<div class="hud-top"><div class="gauges">${gaugesInner()}</div><div class="toprow"><button class="goal" id="goal">${goalHtml()}</button><button class="iconbtn" id="settings" aria-label="Einstellungen">${ICON.gearset}</button></div></div>`;
+ const stopped=Object.entries(S.m).filter(([k,b])=>b.state!=='running');
+ if(stopped.length)h+=`<button class="problem" id="problem" style="${S.o==='P'?'bottom:78px':'bottom:12px;left:86px'}" aria-label="${stopped.length} Maschinen stehen. Antippen springt zur nächsten.">${ICON.stop}<span><b>${stopped.length}</b> stehen</span></button>`;
+ const tabs=[['factory','factory','Fabrik'],['depot','depot','Lager'],['research','research','Forschung'],['industry','industry','Industrie']];
+ h+=`<nav class="nav" aria-label="Hauptbereiche" style="${S.o==='L'?'left:0;right:auto;top:0;bottom:0;flex-direction:column;width:76px;padding:8px 6px;background:linear-gradient(90deg,#0f1218f2 70%,#0f121800)':''}">`+tabs.map(([id,ic,l])=>`<button data-tab="${id}" ${((S.panel||'factory')===id)?'aria-current="page"':''}>${ICON[ic]}${l}${id==='research'&&canResearch()?'<span class="dot" aria-label="neu"></span>':''}</button>`).join('')+`</nav>`;
+ if(S.o==='L'){h=h.replace('class="hud-top"','class="hud-top" style="left:76px"')}
+ if(S.sel!==null&&!S.panel)h+=interaction(g);
+ if(S.panel)h+=drawer();
+ if(S.modal)h+=modal();
+ scr.innerHTML=h;
+ if(S.sel!==null&&S.k===1&&!S.panel)drawString(g);
+ legend();
+}
+function gaugesInner(){let h=`<div class="gauge cash" title="Geld">${ICON.cash}<div><div class="v">${fmt(S.cash)}</div><div class="r">+${fmt(income())}/s</div></div></div>`;
+ RES.forEach(r=>{const rt=rateOf(r.id);h+=`<div class="gauge" title="${r.label}">${ICON[r.id]}<div><div class="v">${fmt(S.stock[r.id])}</div><div class="r${rt<0?' neg':''}">${rt>=0?'+':''}${rt.toFixed(1)}/s</div></div></div>`});return h}
+function income(){return RES.reduce((a,r)=>a+Math.max(0,rateOf(r.id))*r.price*0.35,0)}
+function goalHtml(){const nx=S.fl<5?{l:S.fl+1,c:[0,480,3000,8500,48000][S.fl]}:null;
+ if(nx){const p=Math.min(1,S.cash/nx.c);return `<span style="flex:none">${ICON.factory.replace('currentColor','#ecd28a')}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Ziel: <b>Fabrikstufe ${nx.l}</b> · ${2*nx.l+2} Plätze</span><span class="bar" aria-hidden="true"><i style="width:${p*100}%"></i></span><span>${Math.round(p*100)} %</span>`}
+ return 'Ziel: Prestige vorbereiten'}
+function canResearch(){return RESEARCH.some(r=>rsOpen(r)&&(S.res[r.id]||0)<r.max&&rsCost(r)<=S.rp)}
+function rsOpen(r){return r.pre.every(([id,l])=>(S.res[id]||0)>=l)}
+function rsCost(r){return Math.ceil(r.base*Math.pow(1.5,(S.res[r.id]||0)))}
+function machineBody(dark){const s=S.sel;
+ if(s==='D')return depotBody();
+ const m=S.m[s];
+ if(!m)return buildBody();
+ const t=MT[m.type];const n=S.amt==='max'?maxN(m):S.amt;const c=costN(m,Math.max(1,n));const ok=n>0&&c<=S.cash;
+ const nl=m.level+Math.max(1,n);const ns=nextStage(m.level);const st=stageOf(m.level);const nst=stageOf(nl);
+ let h=`<h3>${t.label} <span class="sub">Lv ${m.level}</span></h3><div class="sub">${t.what}</div>`;
+ h+=`<div class="stagebar" aria-label="Bau-Stufe ${st} von 3">${[1,2,3].map(i=>`<i class="${st>=i?'on':''}"></i>`).join('')}</div>`;
+ h+=`<dl class="kv"><dt>Zustand</dt><dd>${m.state==='running'?'Läuft':stateGlyph(m.state).replace('<svg','<svg width="12" height="12"')+' '+stateText(m)}</dd><dt>Leistung</dt><dd>${(t.outA/t.cyc*(1+0.1*(m.level-1))*0.25).toFixed(2)} ${RES.find(r=>r.id===t.out).label}/s</dd><dt>Nächster Umbau</dt><dd>${ns?'Lv '+ns+' (noch '+(ns-m.level)+')':'voll ausgebaut'}</dd></dl>`;
+ h+=`<div class="amt" role="group" aria-label="Kaufmenge">${[1,10,25,'max'].map(a=>`<button data-amt="${a}" aria-pressed="${S.amt===a}">${a==='max'?'Max':'×'+a}</button>`).join('')}</div>`;
+ h+=`<button class="buy" id="buy" ${ok?'':'disabled'}>${n>0?`Ausbauen auf Lv ${nl}`:'Ausbauen'}<small>${fmt(c)} ${nst>st?'· Umbau auf Stufe '+nst:''}</small></button>`;
+ if(!ok)h+=`<div class="need">${ICON.full.replace('<svg','<svg width="14" height="14"')}Es fehlen ${fmt(c-S.cash)}</div>`;
+ return h}
+function buildBody(){return `<h3>Leerer Platz</h3><div class="sub">Hier eine Maschine bauen. Alle Maschinen liefern direkt ins Lager.</div><div class="picker">${Object.entries(MT).map(([k,t])=>`<button data-build="${k}"><b>${t.label}</b><br><span class="sub">${t.what}</span><br>${fmt(t.base*4)}</button>`).join('')}</div>`}
+function depotBody(){return `<h3>Lager</h3><div class="sub">Gemeinsamer Vorrat aller Maschinen</div><dl class="kv">${RES.map(r=>`<dt>${r.label}</dt><dd>${fmt(S.stock[r.id])} / 2 000 · ${r.price} je Stück</dd>`).join('')}</dl><button class="buy" id="sell">Alles verkaufen<small>${fmt(RES.reduce((a,r)=>a+S.stock[r.id]*r.price,0))}</small></button>`}
+function interaction(g){const L=g.L;let ax,ay;
+ if(S.sel==='D'){const d=L.depot_rect;[ax,ay]=P(g,(d[0]+d[2])/2,d[3])}else{const s=L.slots.find(x=>x.slot===S.sel);[ax,ay]=P(g,s.anchor[0],s.anchor[1])}
+ const W=g.W,H=g.H;
+ if(S.k===3){const mk=S.sel==='D'?L.depot_rect:L.slots.find(x=>x.slot===S.sel).cell;const[a,b]=P(g,mk[0],mk[1]);const[e,f]=P(g,mk[2],mk[3]);
+  const land=S.o==='L';const sty=land?'left:auto;right:8px;width:340px;bottom:8px;top:auto':'';
+  return `<div class="marker" style="left:${a-4}px;top:${b-4}px;width:${e-a+8}px;height:${f-b+8}px"></div><section class="sheet panel rivets" style="${sty}" aria-label="Maschine"><div class="grip"></div><button class="x" data-close aria-label="Schließen">×</button>${machineBody()}</section>`}
+ const w=S.k===1?212:224;let left=ax+18,side=1;if(left+w>W-6){left=ax-w-18;side=-1}left=Math.max(6,Math.min(W-w-6,left));
+ let top=Math.max(100,Math.min(H-(S.ts>1?470:360),ay-80));
+ if(S.k===1)return `<section class="tag" id="tag" style="left:${left}px;top:${top}px" aria-label="Maschinen-Anhänger"><button class="x" data-close aria-label="Schließen">×</button>${machineBody()}</section>`;
+ const px=side>0?left-6:left+w-4;
+ return `<div class="post" style="position:absolute;left:${px}px;top:${top+40}px;height:${Math.max(20,ay-top-30)}px;width:10px;background:linear-gradient(90deg,#2a303c,#56606e,#2a303c)"></div><section class="term" style="left:${left}px;top:${top}px" aria-label="Maschinen-Terminal"><button class="x" data-close aria-label="Schließen" style="color:#7fc4bc">×</button><div class="scr">${machineBody()}</div></section>`}
+function drawString(g){const tag=document.getElementById('tag');if(!tag)return;const L=g.L;let ax,ay;
+ if(S.sel==='D'){const d=L.depot_rect;[ax,ay]=P(g,(d[0]+d[2])/2,(d[1]+d[3])/2)}else{const s=L.slots.find(x=>x.slot===S.sel);[ax,ay]=P(g,s.anchor[0],s.anchor[1])}
+ const tx=tag.offsetLeft+tag.offsetWidth/2,ty=tag.offsetTop;const dx=ax-tx,dy=ay-ty;const el=document.createElement('div');el.className='string';el.style.left=tx+'px';el.style.top=ty+'px';el.style.width=Math.hypot(dx,dy)+'px';el.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;scr.insertBefore(el,tag)}
+function drawer(){const p=S.panel;let h=`<section class="drawer panel rivets" aria-label="${p}"><button class="x" data-close aria-label="Schließen">×</button>`;
+ if(p==='depot')h+=depotBody();
+ if(p==='research'){h+=`<h3>Forschung</h3><div class="sub">${S.rp} Forschungspunkte · aus Aufträgen</div><div class="lanes" style="margin-top:8px">${[0,1,2].map(l=>`<div style="display:flex;flex-direction:column;gap:6px">${RESEARCH.filter(r=>r.lane===l).map(r=>{const lv=S.res[r.id]||0,op=rsOpen(r);return `<button class="node ${lv>=r.max?'done':''} ${op?'':'lock'}" data-rs="${r.id}" ${op&&lv<r.max?'':'aria-disabled="true"'}><b>${r.label}</b><div class="pips">${Array.from({length:r.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>${lv<r.max?rsCost(r)+' FP':'fertig'}${op?'':' · 🔒'}</button>`}).join('')}</div>`).join('')}</div>`;
+  h+=`<h3 style="margin-top:12px">Aufträge</h3><div class="row"><div class="grow">Plattenauftrag 100 Stk<br><span class="sub">${fmt(S.stock.plate)}/100 · +6 FP</span></div><button class="mini sec" ${S.stock.plate>=100?'':'disabled'}>Liefern</button></div>`}
+ if(p==='industry'){h+=`<h3>Industrie & Prestige</h3><div class="sub">${S.ip} Industriepunkte · aktuelle Ära: <b>${ERAS[S.era]}</b></div>`+INDUSTRY.map(r=>{const lv=S.ind[r.id]||0;return `<div class="row"><div class="grow">${r.label}<br><span class="sub">Stufe ${lv}/${r.max}</span></div><button class="mini sec" data-ind="${r.id}" ${S.ip>=r.base&&lv<r.max?'':'disabled'}>${r.base} IP</button></div>`}).join('')+
+  `<div class="panel" style="margin-top:12px;padding:10px;border-color:var(--brass)"><h3>Neu gründen</h3><div class="sub">Die Fabrik beginnt wieder klein – aber in der <b>${ERAS[Math.min(3,S.era+1)]}</b>: neue Hallenbauweise, neue Maschinenteile, Fundamente aus besserem Material. Industriepunkte und Forschung bleiben.</div><button class="buy" id="prestige" style="margin-top:8px">Neu gründen<small>+${6} Industriepunkte</small></button></div>`}
+ return h+`</section>`}
+function modal(){const m=S.modal;
+ if(m==='settings')return `<div class="modal"><section class="panel rivets" aria-label="Einstellungen"><button class="x" data-closem aria-label="Schließen">×</button><h3>Einstellungen</h3>
+ <p class="sub" style="margin:8px 0 4px">Bewegung reduzieren</p><div class="seg" role="group">${[['system','wie System'],['on','An'],['off','Aus']].map(([v,l])=>`<button data-motion="${v}" aria-pressed="${S.motion===v}">${l}</button>`).join('')}</div><div class="sub">„An“ stoppt alle Maschinen- und Umgebungsbewegung. Jeder Zustand bleibt als Zeichen sichtbar.</div>
+ <p class="sub" style="margin:10px 0 4px">Ton</p><div class="seg"><button data-sound aria-pressed="${S.sound}">Effekte</button><button data-amb aria-pressed="${S.ambience}">Fabrik-Ambiente</button></div>
+ <p class="sub" style="margin:10px 0 4px">Vibration</p><div class="seg"><button data-hap aria-pressed="${S.haptic}">${S.haptic?'An':'Aus'}</button></div>
+ <p class="sub" style="margin:10px 0 4px">Kaufen</p><div class="seg"><button data-hold aria-pressed="${S.hold}">Gedrückt halten = mehr kaufen</button></div></section></div>`;
+ if(m==='goal')return `<div class="modal"><section class="panel rivets"><button class="x" data-closem aria-label="Schließen">×</button><h3>Nächste Ziele</h3><div class="row"><div class="grow"><b>Fabrikstufe ${S.fl+1}</b><br><span class="sub">2 neue Plätze und ein neues Hallenjoch</span></div>${fmt([0,480,3000,8500,48000][S.fl])}</div><div class="row"><div class="grow"><b>Forschung</b><br><span class="sub">Ofen-Feinabstimmung · 5 FP</span></div>${S.rp>=5?'bereit':'noch '+(5-S.rp)+' FP'}</div><div class="row"><div class="grow"><b>Auftrag</b><br><span class="sub">Plattenauftrag 100 Stk</span></div>${fmt(S.stock.plate)}/100</div></section></div>`;
+ if(m==='offline')return `<div class="modal"><section class="panel rivets"><button class="x" data-closem aria-label="Schließen">×</button><h3>Willkommen zurück</h3><div class="sub">Du warst 2 h 14 min weg. Deine Fabrik hat weitergearbeitet:</div><dl class="kv">${RES.map((r,i)=>`<dt>${r.label}</dt><dd>+${fmt([3120,1490,620,148][i])}</dd>`).join('')}<dt>Verkauft</dt><dd>+${fmt(18400)}</dd><dt>Stand still</dt><dd>2 Maschinen (Eingang fehlte)</dd></dl><button class="buy" data-closem>Weiter</button></section></div>`;
+ if(m==='prestige')return `<div class="modal"><section class="panel rivets" style="border-color:var(--brass)"><button class="x" data-closem aria-label="Schließen">×</button><h3>Neu gründen in der ${ERAS[Math.min(3,S.era+1)]}?</h3><div class="sub" style="margin:6px 0">Geht zurück: Maschinen, Ausbaustufen, Fabrikstufe, Geld, Lagerbestand.<br>Bleibt: Forschung, Industriepunkte, Gegenstände.<br>Neu: die ganze Anlage wird in der neuen Bauweise errichtet.</div><button class="buy" id="doPrestige">Neu gründen</button></section></div>`;
+ return ''}
+function legend(){document.getElementById('legend').innerHTML=[['stop','steht (Eingang fehlt)'],['full','steht (Lager voll)'],['off','abgeschaltet'],['build','hier bauen']].map(([i,l])=>`<span>${ICON[i]}${l}</span>`).join('')}
+// ---------- events ----------
+scr.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.slot!==undefined){const v=t.dataset.slot==='D'?'D':+t.dataset.slot;S.sel=S.sel===v?null:v;S.panel=null;S.amt=S.amt||1;render();return}
+ if(t.dataset.close!==undefined){S.sel=null;S.panel=null;render();return}
+ if(t.dataset.closem!==undefined){S.modal=null;render();return}
+ if(t.dataset.amt){S.amt=t.dataset.amt==='max'?'max':+t.dataset.amt;render();return}
+ if(t.dataset.tab){S.sel=null;S.panel=t.dataset.tab==='factory'?null:t.dataset.tab;render();return}
+ if(t.id==='buy'){const m=S.m[S.sel];const n=S.amt==='max'?maxN(m):S.amt;const c=costN(m,n);if(c>S.cash)return;const st=stageOf(m.level);S.cash-=c;m.level+=n;feedback(S.sel,n,stageOf(m.level)>st);render();return}
+ if(t.dataset.build){const k=t.dataset.build;const c=MT[k].base*4;if(c>S.cash){toast('Es fehlen '+fmt(c-S.cash));return}S.cash-=c;S.m[S.sel]={type:k,level:1,state:'running'};toast('Gebaut: '+MT[k].label);render();return}
+ if(t.id==='sell'){const v=RES.reduce((a,r)=>a+S.stock[r.id]*r.price,0);RES.forEach(r=>S.stock[r.id]=0);S.cash+=v;toast('Verkauft: +'+fmt(v));render();return}
+ if(t.id==='problem'){const st=Object.keys(S.m).filter(k=>S.m[k].state!=='running');const k=+st[S.probIdx%st.length];S.probIdx++;S.sel=k;S.panel=null;render();const c=scr.querySelector(`[data-slot="${k}"]`);c&&c.classList.add('find');return}
+ if(t.id==='goal'){S.modal='goal';render();return}
+ if(t.id==='settings'){S.modal='settings';render();return}
+ if(t.dataset.motion){S.motion=t.dataset.motion;render();return}
+ if(t.dataset.sound!==undefined){S.sound=!S.sound;render();return}
+ if(t.dataset.amb!==undefined){S.ambience=!S.ambience;render();return}
+ if(t.dataset.hap!==undefined){S.haptic=!S.haptic;render();return}
+ if(t.dataset.hold!==undefined){S.hold=!S.hold;render();return}
+ if(t.dataset.rs){const r=RESEARCH.find(x=>x.id===t.dataset.rs);if(!rsOpen(r)||(S.res[r.id]||0)>=r.max)return;const c=rsCost(r);if(c>S.rp){toast('Es fehlen '+(c-S.rp)+' FP');return}S.rp-=c;S.res[r.id]=(S.res[r.id]||0)+1;toast('Forschung abgeschlossen: '+r.label);render();return}
+ if(t.dataset.ind){const r=INDUSTRY.find(x=>x.id===t.dataset.ind);S.ip-=r.base;S.ind[r.id]=(S.ind[r.id]||0)+1;render();return}
+ if(t.id==='prestige'){S.modal='prestige';render();return}
+ if(t.id==='doPrestige'){S.modal=null;S.panel=null;S.era=Math.min(3,S.era+1);S.ip+=6;toast('Neue Ära: '+ERAS[S.era]+' (siehe Seite „Prestige“)');render();return}
+});
+function feedback(slot,n,stageUp){render();const c=scr.querySelector(`[data-slot="${slot}"]`);if(c&&S.motion!=='on'){c.classList.add('pulse')}
+ toast(stageUp?'Umbau! Neue Bau-Stufe':(n>1?`×${n} gekauft – ein Impuls`:'Ausgebaut'))}
+document.querySelector('.ctl').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.k){S.k=+t.dataset.k;mark('[data-k]',t)}
+ if(t.dataset.o){S.o=t.dataset.o;S.sel=null;initMachines(lay());mark('[data-o]',t)}
+ if(t.dataset.t){S.ts=+t.dataset.t;mark('[data-t]',t)}
+ if(t.id==='gray'){S.gray=!S.gray;t.setAttribute('aria-pressed',S.gray)}
+ if(t.id==='offline'){S.modal='offline'}
+ render()});
+function mark(sel,t){document.querySelectorAll('.ctl '+sel).forEach(b=>b.setAttribute('aria-pressed',b===t))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.sel=null;S.panel=null;S.modal=null;render()}});
+setInterval(()=>{RES.forEach(r=>{S.stock[r.id]=Math.max(0,S.stock[r.id]+rateOf(r.id))});S.cash+=income();const g=scr.querySelector('.gauges');if(g)g.innerHTML=gaugesInner();const gl=document.getElementById('goal');if(gl)gl.innerHTML=goalHtml()},1000);
+initMachines(lay());render();
+</script>
+</body>
+</html>

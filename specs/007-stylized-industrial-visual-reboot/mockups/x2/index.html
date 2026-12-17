@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F007-X2 Mockups zur Prüfung</title>
+<meta name="claude:search" content="Review page for the F007-X2 design round of an idle factory game: three factory hall layouts, five growth levels, four prestige eras, an interactive interface mockup and a feedback ladder. Dark industrial page with Blender concept renders and owner questions in German.">
+<style>
+:root{color-scheme:dark;--bg:#1e1b22;--band:#26222b;--ink:#efe8d8;--ink2:#c3bba9;--brass:#c9a44e;--brass2:#ecd28a;--teal:#5fd0c8;--warn:#ff8a5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Bahnschrift,'DIN Alternate','Roboto Condensed',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+header{background:linear-gradient(180deg,#3a2a22,#1e1b22);padding:28px 18px 18px}
+header .in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:600}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:44px 0 8px;font-weight:600}
+h3{font-size:19px;margin:18px 0 6px;font-weight:600}
+p,li{max-width:72ch}
+.lead{font-size:18px;color:var(--ink2)}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.status span{background:#2e2832;border:1px solid #4a4250;border-radius:6px;padding:3px 9px;font-size:14px}
+.status b{color:var(--brass2)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid #3a3440}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid #4a4250;border-radius:16px;padding:4px 12px;font-size:14px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--brass);outline:none}
+figure{margin:12px 0 6px}
+figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #3a3440;background:#111}
+figcaption{color:var(--ink2);font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--band);border:1px solid #3a3440;border-radius:12px;padding:14px}
+.card h3{margin-top:0}
+.pick{border-color:var(--brass)}
+.pick h3::after{content:"  Empfehlung";color:var(--brass2);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #3a3440;vertical-align:top}
+th{color:var(--ink2);font-weight:500}
+.scroll{overflow-x:auto}
+.cta{display:inline-block;margin:10px 0;background:linear-gradient(#ecd28a,#c9a44e);color:#1d1a12;font-weight:700;padding:12px 20px;border-radius:9px;text-decoration:none;border:1px solid #f4e2a8}
+.q{background:#2b2416;border:1px solid var(--brass);border-radius:12px;padding:14px 16px;margin:16px 0}
+.q b{color:var(--brass2)}
+.note{color:var(--ink2);font-size:14px}
+.bars div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:3px;background:linear-gradient(90deg,#8a6a24,#ecd28a)}
+.bars span{flex:0 0 190px}
+@media(max-width:600px){.bars span{flex-basis:120px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>F007-X2 · Mockups zur Prüfung</h1>
+<p class="lead">C3+ ist jetzt eine zusammenhängende Werkhalle mit dem Lager als Kopfbau: Die Fabrik wächst Joch für Joch nach vorne, und jede Prestige-Ära baut sie in einer besseren Bauweise neu. Dazu kommt U4, eine Oberfläche, die du hier durchklicken kannst.</p>
+<div class="status"><span><b>Nur Mockups</b> – kein Unity, kein Handy</span><span>Bilder: Blender-Konzept mit den echten D2-Maschinen</span><span>Licht B „Warm Industrial“</span><span>Stand 17.12.2026</span></div>
+</div></header>
+<main>
+<nav class="scroll" aria-label="Abschnitte"><a href="#varianten">Fabrik-Anordnung</a><a href="#wachstum">Wachstum</a><a href="#aeren">Prestige-Ären</a><a href="#u4">Oberfläche U4</a><a href="#feedback">Rückmeldung</a><a href="#fragen">Deine Fragen</a><a href="#grenzen">Was fehlt</a></nav>
+
+<h2 id="varianten">1 · Drei Anordnungen für C3+</h2>
+<p>Alle drei haben dieselben Maschinen, dasselbe Licht und dieselbe Fabrikstufe 5 (12 Plätze). Leitungen laufen nur in abgedeckten Kanälen zum Lager, nie von Maschine zu Maschine. Ein Platz ist frei (gestrichelt): Dort baust du als Nächstes.</p>
+<figure><img src="img/variants-portrait.jpg" alt="Drei Fabrik-Anordnungen nebeneinander im Hochformat" loading="lazy"><figcaption>Hochkant, Fabrikstufe 5, Ära 1.</figcaption></figure>
+<div class="grid">
+<div class="card"><h3>A · Hof-Campus</h3><p>Das Lager steht in der Mitte eines Hofs, ringsum sechs kleine Werkstätten. Liest sich als Gelände aus vielen Gebäuden.</p><p class="note">Maschinen im Hochformat am kleinsten. Quer am besten. Die Werkstattwände schneiden ins Bild.</p></div>
+<div class="card pick"><h3>B · Hallenschiff</h3><p>Eine lange Halle: zwei Maschinenreihen, in der Mitte der Versorgungskanal, am Kopfende das Lager mit Hallenkran und Hochregal. Jede Fabrikstufe setzt vorne ein neues Hallenjoch an.</p><p class="note">Größte Maschinen im Hochformat und am klarsten „eine Fabrik“. Quer muss man senkrecht scrollen (siehe unten).</p></div>
+<div class="card"><h3>C · Terrassenwerk</h3><p>Drei Maschinen je Reihe wie heute, die Reihen steigen auf Terrassen an. Das Lager ist das Torhaus vorne rechts.</p><p class="note">Am nächsten am heutigen Spiel. Wirkt am wenigsten wie eine Halle, Maschinen eher klein.</p></div>
+</div>
+<figure><img src="img/variants-landscape.jpg" alt="Die drei Anordnungen im Querformat" loading="lazy"><figcaption>Quer. A und C zeigen alles. B zeigt die hintere Hallenhälfte in derselben Maschinengröße wie hochkant; der Rest der Halle liegt darunter und wird gescrollt.</figcaption></figure>
+<div class="bars" aria-label="Maschinengröße im Hochformat, relativ">
+<p class="note" style="margin-bottom:2px">Maschinenbreite im Hochformat (gemessen im Bild, Stufe 5):</p>
+<div><span>A Hof-Campus</span><i style="width:42%"></i>≈ 100 px</div>
+<div><span>B Hallenschiff</span><i style="width:72%"></i>≈ 170 px</div>
+<div><span>C Terrassenwerk</span><i style="width:40%"></i>≈ 95 px</div>
+</div>
+<p class="note">Breite einer Maschine auf einem 1080 px breiten Bild. Grob gemessen; die genaue Messung mit HUD folgt in Unity.</p>
+
+<h2 id="wachstum">2 · Wachstum: von der Werkstatt zum Großwerk</h2>
+<p>Die Fabrikstufen 1–5 des Spiels (4, 6, 8, 10, 12 Plätze) bekommen je ein Gesicht. Es kommt keine neue Spielstufe dazu. Was du siehst, entsteht aus Bausteinen auf einer Grundfläche: Hallenjoche, Lagerhaus, Kran, Rohrbrücke, Schlot, Büro, Hochregalturm.</p>
+<figure><img src="img/growth.jpg" alt="Fünf Wachstumsstufen der Halle nebeneinander" loading="lazy"><figcaption>Variante B, Ära 1. Vorne liegt jeweils schon das Fundament für das nächste Joch.</figcaption></figure>
+<div class="scroll"><table>
+<thead><tr><th>Stufe</th><th>Bild</th><th>Was neu dazukommt</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Werkstatt</td><td>2 Joche, kleiner Lagerraum unter einem Pultdach, Tank</td></tr>
+<tr><td>2</td><td>Fabrikhof</td><td>3. Joch, Ladedach am Lager, Rohrbrücke, Lüfter</td></tr>
+<tr><td>3</td><td>Produktionswerk</td><td>4. Joch, Hochregal hinter dem Lager, Hallenkran, Treppenturm</td></tr>
+<tr><td>4</td><td>Industriekomplex</td><td>5. Joch, Büro/Leitstand, Schlot</td></tr>
+<tr><td>5</td><td>Großwerk</td><td>6. Joch, hoher Lagerturm mit Werkschild, zweiter Schlot, Kabeltrasse</td></tr>
+</tbody></table></div>
+
+<h2 id="aeren">3 · Prestige: jede Ära eine bessere Bauweise</h2>
+<p>Prestige setzt die Fabrik auf Stufe 1 zurück, wie im Spiel. Neu ist: Die junge Fabrik der nächsten Ära sieht sofort fortschrittlicher aus. Wände, Stützen, Boden, Lampen, Fundamente und das Lagerhaus wechseln die Bauweise. In der höchsten Ära bekommt jede Maschine ein eigenes, sichtbares Bauteil dazu.</p>
+<figure><img src="img/eras-level1.jpg" alt="Dieselbe kleine Fabrik in vier Prestige-Ären" loading="lazy"><figcaption>Fabrikstufe 1 in den Ären 0–3.</figcaption></figure>
+<div class="grid">
+<div class="card"><h3>Ära 0 · Werkstatt</h3><p>Ziegelwände, Holzstützen, nackte Glühbirnen, Betonboden.</p></div>
+<div class="card"><h3>Ära 1 · Stahlbau</h3><p>Lackierte Stahlstützen, Blechverkleidung, Industrieboden mit Gelblinien.</p></div>
+<div class="card"><h3>Ära 2 · Emaille</h3><p>Türkis emaillierte Wände, Messingkanten, warm leuchtende Fenster.</p></div>
+<div class="card"><h3>Ära 3 · Gießerei</h3><p>Dunkler Stahl, Steinfundamente, Messing, leuchtendes Oberlicht. Dazu je Maschine ein neues Teil: zweiter Förderturm, Zwillingsschlot am Ofen, Wechselportal an der Presse, dritter Roboterarm an der Montage.</p></div>
+</div>
+<h3>Der Neustart-Moment</h3>
+<figure><img src="img/reset.jpg" alt="Vorher: große Fabrik in Ära 1, nachher: kleine Fabrik in Ära 2" loading="lazy"><figcaption>Links das Großwerk vor dem Prestige, rechts die Neugründung danach: kleiner, aber in neuer Bauweise.</figcaption></figure>
+<p>Geplanter Ablauf (noch nicht animiert):</p>
+<ol>
+<li>Die Hallenlichter gehen nacheinander aus, und die Maschinen fahren herunter.</li>
+<li>Eine Messing-Welle läuft vom Lager aus über das Gelände, und die Joche bauen sich zurück.</li>
+<li>Die Grundsteinlegung der neuen Ära: zuerst das Lagerhaus, dann zwei Joche, das neue Material blitzt kurz auf.</li>
+<li>Eine Tafel zeigt, was bleibt (Forschung, Industriepunkte) und was neu aussieht.</li>
+</ol>
+<figure><img src="img/eras-level5.jpg" alt="Das Großwerk in Ära 1 und Ära 3" loading="lazy"><figcaption>Zum Vergleich das voll ausgebaute Werk in Ära 1 und Ära 3.</figcaption></figure>
+
+<h2 id="u4">4 · Oberfläche U4 „Industrial Command“</h2>
+<p>Die Fabrik bleibt das Bild; die Bedienelemente sehen aus wie Teile derselben Fabrik: gefräster Stahl, bernsteinfarbene Ziffern, Messingknopf für das Wichtigste. Die Konsole aus U3 ist nicht dabei.</p>
+<ul>
+<li><b>Oben</b> stehen Geld und die vier Rohstoffe mit ihren Raten, darunter eine schmale Zielzeile.</li>
+<li><b>Unten</b> sind die vier festen Bereiche: Fabrik, Lager, Forschung, Industrie.</li>
+<li><b>Links unten</b> erscheint ein Warnschild, wenn Maschinen stehen.</li>
+</ul>
+<p>Drei Arten, eine Maschine zu bedienen, kannst du im Mockup umschalten:</p>
+<div class="grid">
+<div class="card"><h3>K1 Werkstatt-Anhänger</h3><p>Ein Papier-Anhänger mit Messingöse hängt neben der Maschine. Charmant, aber bei großer Schrift wird er breit und verdeckt Nachbarn.</p></div>
+<div class="card"><h3>K2 Maschinen-Terminal</h3><p>Ein Bedienpult auf einem Pfosten neben der Maschine, mit grünem Schirm. Wirkt wie ein Teil der Welt; ähnliche Platzprobleme wie K1.</p></div>
+<div class="card pick"><h3>K3 Markierung + Leiste</h3><p>Die Maschine wird in der Welt markiert. Die Bedienung sitzt in einer kompakten Stahl-Leiste unten. Die Maschine bleibt frei sichtbar, auch bei 200 % Schrift und quer.</p></div>
+</div>
+<a class="cta" href="u4.html">Interaktives Mockup öffnen</a>
+<p class="note">Im Mockup gibt es: Kaufen ×1/×10/×25/Max, Bauen im leeren Feld, Lager und Verkaufen, Forschung, Industrie mit Neugründung, Ziele, Warnschild, Einstellungen (Bewegung, Ton, Vibration, Gedrückt-halten-Kauf), Offline-Rückkehr, Graustufen-Prüfung, Textgröße, quer. Produktion und Offline-Zahlen sind nur grob nachgerechnet.</p>
+
+<h2 id="feedback">5 · Rückmeldung: je seltener, desto größer</h2>
+<p>Häufiges bleibt kurz und leise, Seltenes darf feiern, und Prestige ist das größte Ereignis. Ton und Vibration sind getrennt schaltbar. Nichts Wichtiges ist nur hörbar oder nur fühlbar. Bei Sammelkäufen gibt es einen Impuls statt fünfundzwanzig.</p>
+<div class="scroll"><table>
+<thead><tr><th>Ereignis</th><th>Bild</th><th>Ton</th><th>Vibration</th><th>Stärke</th></tr></thead>
+<tbody>
+<tr><td>Maschine antippen</td><td>Markierung, Maschine leuchtet kurz</td><td>metallisches Klicken</td><td>ganz leicht</td><td><div class="bars"><div><i style="width:10%"></i></div></div></td></tr>
+<tr><td>Ausbauen (auch ×10/×25/Max)</td><td>ein Ring-Impuls an der Maschine, Zahl zählt hoch</td><td>Ratsche, bei Max einmal länger</td><td>leicht</td><td><div class="bars"><div><i style="width:18%"></i></div></div></td></tr>
+<tr><td>Overdrive, Gegenstand, Auftrag geliefert</td><td>Maschinen glühen heller, Stempel auf dem Auftrag</td><td>Dampfstoß, Stempel</td><td>mittel</td><td><div class="bars"><div><i style="width:32%"></i></div></div></td></tr>
+<tr><td>Umbau auf neue Bau-Stufe</td><td>Funken, die Maschine wird umgebaut</td><td>Schweißen, Hammer</td><td>doppelt</td><td><div class="bars"><div><i style="width:45%"></i></div></div></td></tr>
+<tr><td>Maschine gebaut, Platz frei</td><td>Gerüst, Kran setzt ab, Lichter an</td><td>Bauklang, Hupe</td><td>mittel</td><td><div class="bars"><div><i style="width:52%"></i></div></div></td></tr>
+<tr><td>Forschung fertig</td><td>Plakette am Leitstand, Lampe glüht</td><td>Glocke</td><td>mittel</td><td><div class="bars"><div><i style="width:58%"></i></div></div></td></tr>
+<tr><td>Neues Hallenjoch (Fabrikstufe)</td><td>das Joch wächst Stück für Stück</td><td>Bau-Abfolge</td><td>stark</td><td><div class="bars"><div><i style="width:72%"></i></div></div></td></tr>
+<tr><td>Prestige</td><td>Neugründung (siehe oben)</td><td>eigenes Thema, Werkssirene</td><td>stark, mehrfach</td><td><div class="bars"><div><i style="width:100%"></i></div></div></td></tr>
+<tr><td>Rückkehr nach Pause</td><td>Zusammenfassung, keine nachgespielte Animation</td><td>kurzer Gong</td><td>keine</td><td><div class="bars"><div><i style="width:14%"></i></div></div></td></tr>
+</tbody></table></div>
+<p class="note">Hintergrund: eine Fabrik-Atmosphäre in Schichten statt vieler Einzelschleifen. Sie wird mit der Fabrik voller und ruhiger, wenn Maschinen stehen. Töne gibt es in diesem Mockup noch nicht; erst echte Klänge, dann die Entscheidung über die Voreinstellung.</p>
+
+<h2 id="fragen">6 · Deine Fragen</h2>
+<div class="q"><b>1 · Anordnung:</b> Sollen wir mit <b>B „Hallenschiff“</b> weitermachen (Empfehlung), mit A oder mit C? Oder willst du etwas an B ändern, zum Beispiel das Lager vorne statt hinten?</div>
+<div class="q"><b>2 · Maschine bedienen:</b> <b>K3 Markierung + Leiste</b> (Empfehlung), K2 Terminal oder K1 Anhänger? Bitte im Mockup ausprobieren, auch mit „200 %“ und „Quer“.</div>
+<div class="q"><b>3 · Wachstum:</b> Passt die Abfolge Werkstatt → Fabrikhof → Produktionswerk → Industriekomplex → Großwerk? Fehlt dir ein Element, das du beim Wachsen sehen möchtest?</div>
+<div class="q"><b>4 · Prestige-Ären:</b> Gefallen dir die vier Bauweisen (Ziegel → Stahl → Emaille → dunkle Gießerei)? Welche ist dir zu schwach oder zu ähnlich?</div>
+<div class="q"><b>5 · Rückmeldung:</b> Stimmt die Abstufung von „leise beim Kaufen“ bis „Prestige als größtes Ereignis“?</div>
+
+<h2 id="grenzen">7 · Was diese Runde nicht zeigt</h2>
+<ul>
+<li>Nichts ist Unity und nichts lief auf dem Pixel. Leistung und echte Größe auf dem Handy kommen erst danach.</li>
+<li>Die Maschinen bewegen sich hier nicht. Die echten 3D-Animationen je Familie kommen in Phase 3, als Erstes die Förderanlage.</li>
+<li>Die Umgebung bewegt sich noch nicht (Kran, Lüfter, Dampf, Lichter); hier sind nur ihre Plätze gesetzt.</li>
+<li>Variante B quer zeigt einen Ausschnitt; das Scrollen ist noch nicht gebaut.</li>
+<li>Die Renderings sind Konzeptbilder: Kanten, Licht und Schatten werden in Unity anders aussehen.</li>
+</ul>
+<p class="note">Werkzeuge: <code>tools/x2_blender.py</code> (Blender 5.2, nutzt die D2-Bausteine), <code>tools/make_x2_pages.py</code>, <code>tools/u4.template.html</code>. Plan: <code>plan.md</code>.</p>
+</main>
+</body>
+</html>
