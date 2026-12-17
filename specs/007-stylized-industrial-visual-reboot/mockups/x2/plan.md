@@ -80,6 +80,10 @@ No new economic stages, automation, transport mechanics or balance changes. Bulk
 
 - `spec.md` / `tasks.md` stay owned by the R1.1 session (T690–T699 pending). X2 proposes new task IDs (T700+) and FR deltas to it in Phase 2; no parallel edits.
 - R1.1 tasks overlapping X2 (T692 visual hierarchy/upgrade cue, T693 composition and camera, T694 ground, T695 liveliness) are candidates to be superseded or re-scoped by X2; the R1.1 session and the owner decide, recorded in `reviews/owner-checkpoints.md`.
+- **Inputs X2 carries, not redoes** (R1.1 session, 2026-12-17):
+  - Gate A owner answers (`mockups/d2/gate-a.html`, 80cae06a): light A/B/C, warm local light, framing F0–F3/F1L. X2 brief §11 already prefers Warm Industrial (B), so there is no conflict. A framing answer is the starting camera for C3+; any C3+ deviation is shown to the owner as a change against it.
+  - The spec's agent-decided defaults tied to T693: the tap target is the whole bay cell; ROW 3.6; 65 % portrait coverage is exploratory, about 54 % is reachable without a layout change. X2 keeps the first. It re-checks the other two against the C3+ layout and proposes replacements only with measurements.
+  - The D2 animation proposal (A01–A08, branch `claude/f007-d2-animation-5f9202`, 059ab8a7) and its owner page `mockups/d2/animation/index.html`. Its architecture (JSON + validator, one clock, state→pose, material variants) is the base for Phase 3. X2 Phase 3 follows the owner's answer there.
 - Leases: Phase 1 uses `gpu` only for Blender renders; Phases 3–5 use `unity,emulator,gpu` per AGENTS.md.
 
 ## 7. Traceability
