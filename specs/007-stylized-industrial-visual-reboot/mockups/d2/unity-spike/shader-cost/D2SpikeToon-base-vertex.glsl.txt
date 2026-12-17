@@ -128,7 +128,7 @@ UNITY_BINDING(0) uniform UnityPerMaterial {
 #endif
 	UNITY_UNIFORM mediump vec4                _ShadeFloor;
 	UNITY_UNIFORM mediump vec4                _RimColor;
-	UNITY_UNIFORM mediump vec4                _EmissiveColor;
+	UNITY_UNIFORM mediump vec4 Xhlslcc_UnusedX_EmissiveColor;
 	UNITY_UNIFORM mediump vec4                _Thresholds;
 	UNITY_UNIFORM mediump vec4                _RimParams;
 	UNITY_UNIFORM mediump float                _EmissiveIntensity;
@@ -241,9 +241,10 @@ void main()
     u_xlat16_1.x = u_xlat16_3.w * u_xlat16_1.x;
     u_xlat0.x = u_xlat8 * u_xlat16_1.x;
     u_xlat16_1.xyz = _RimColor.xyz * u_xlat0.xxx + u_xlat16_2.xyz;
-    u_xlat16_0.x = texture(_EmissiveTex, vs_TEXCOORD2.xy, _GlobalMipBias.x).x;
-    u_xlat16_25 = u_xlat16_0.x * _EmissiveIntensity;
-    SV_Target0.xyz = _EmissiveColor.xyz * vec3(u_xlat16_25) + u_xlat16_1.xyz;
+    u_xlat16_0 = texture(_EmissiveTex, vs_TEXCOORD2.xy, _GlobalMipBias.x);
+    u_xlat16_2.xyz = (-u_xlat16_1.xyz) + u_xlat16_0.xyz;
+    u_xlat16_25 = u_xlat16_0.w * _EmissiveIntensity;
+    SV_Target0.xyz = vec3(u_xlat16_25) * u_xlat16_2.xyz + u_xlat16_1.xyz;
     SV_Target0.w = 1.0;
     return;
 }

@@ -33,7 +33,7 @@
     "aoDistance": 0.3,
     "aoFloor": 0.35,
     "aoRays": 24,
-    "atlas": "8x16 cells, R1 swatches 0-25, exact D2 pairs 26-119",
+    "atlas": "16x16 cells, R1 swatches 0-25, exact D2 pairs 26-119, emissive D2 pairs 120-137 (RGB colour + A mask, lerped)",
     "metalSheen": 1.5,
     "rampRows": [
       "steel",
@@ -160,11 +160,22 @@
     },
     "lamp": {
       "d2Hex": "#ffd9a0",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        217,
+        160,
+        255
+      ],
+      "index": 124,
+      "material": "d2-emissive:lamp",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        174,
+        132
+      ],
       "worn": false
     },
     "robot": {
@@ -183,11 +194,22 @@
     },
     "screen": {
       "d2Hex": "#5fd0c8",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        95,
+        208,
+        200,
+        242
+      ],
+      "index": 128,
+      "material": "d2-emissive:screen",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        75,
+        166,
+        165
+      ],
       "worn": false
     },
     "steel": {
@@ -316,6 +338,11 @@
     },
     "S0_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -329,14 +356,38 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S0_T1_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 322,
       "triangles": {
         "Carriage_S0_T1": 70,
-        "S0_T1": 252
+        "S0_T1": 252,
+        "Swing_S0_T1_0": 0
       }
     },
     "S1_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -350,14 +401,38 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S1_T1_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 494,
       "triangles": {
         "Carriage_S1_T1": 70,
-        "S1_T1": 424
+        "S1_T1": 424,
+        "Swing_S1_T1_0": 0
       }
     },
     "S2_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -371,15 +446,38 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S2_T1_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 898,
       "triangles": {
         "Carriage_S2_T1": 70,
         "S2_T1": 724,
-        "S2_T1_arm": 104
+        "Swing_S2_T1_0": 104
       }
     },
     "S3_T0": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -393,15 +491,55 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T0_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T0_1",
+          "degrees": 30.0,
+          "phase": 0.5,
+          "pivot": [
+            -0.3449999988079071,
+            0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 1338,
       "triangles": {
         "Carriage_S3_T0": 70,
         "S3_T0": 1060,
-        "S3_T0_arm": 208
+        "Swing_S3_T0_0": 104,
+        "Swing_S3_T0_1": 104
       }
     },
     "S3_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -415,15 +553,55 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T1_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T1_1",
+          "degrees": 30.0,
+          "phase": 0.5,
+          "pivot": [
+            -0.3449999988079071,
+            0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 1338,
       "triangles": {
         "Carriage_S3_T1": 70,
         "S3_T1": 1060,
-        "S3_T1_arm": 208
+        "Swing_S3_T1_0": 104,
+        "Swing_S3_T1_1": 104
       }
     },
     "S3_T2": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -437,15 +615,55 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T2_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T2_1",
+          "degrees": 30.0,
+          "phase": 0.5,
+          "pivot": [
+            -0.3449999988079071,
+            0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 1382,
       "triangles": {
         "Carriage_S3_T2": 70,
         "S3_T2": 1104,
-        "S3_T2_arm": 208
+        "Swing_S3_T2_0": 104,
+        "Swing_S3_T2_1": 104
       }
     },
     "S3_T3": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          0.0
+        ],
         "origin": [
           0.11500000208616257,
           0.17824998497962952,
@@ -459,11 +677,46 @@
         "seconds": 2.4
       },
       "movingParts": 3,
+      "swings": [
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T3_0",
+          "degrees": 30.0,
+          "phase": 0.0,
+          "pivot": [
+            0.3449999988079071,
+            -0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        },
+        {
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "child": "Swing_S3_T3_1",
+          "degrees": 30.0,
+          "phase": 0.5,
+          "pivot": [
+            -0.3449999988079071,
+            0.11500000208616257,
+            0.7129999995231628
+          ],
+          "seconds": 3.0
+        }
+      ],
       "total": 1498,
       "triangles": {
         "Carriage_S3_T3": 70,
         "S3_T3": 1220,
-        "S3_T3_arm": 208
+        "Swing_S3_T3_0": 104,
+        "Swing_S3_T3_1": 104
       }
     }
   }

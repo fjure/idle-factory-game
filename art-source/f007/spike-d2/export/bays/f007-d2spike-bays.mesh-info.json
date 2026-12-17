@@ -1,0 +1,61 @@
+{
+  "assetId": "f007-d2spike-bays",
+  "outputs": [
+    {
+      "path": "f007-d2spike-bays.glb",
+      "sha256": "2de942a43b07e2e4d740ea0f4e965baafe9971376a8516813e86403ab7a2976d"
+    },
+    {
+      "path": "f007-d2spike-bays.fbx",
+      "sha256": "88a43f40a9c41aeade9b2a7f56ddcfff4e6c6122038828f3480fd7a007731118"
+    },
+    {
+      "path": "f007-d2spike-bays.blob.png",
+      "sha256": "7f5f892f10fe4e0def50d5be27f77ef58aff591fe6ac1daea5fef1b079a65154"
+    },
+    {
+      "path": "f007-d2spike-bays.nodes.json",
+      "sha256": "1405618f88f4d3a07ced5c8d832ccc2f221a16e5857f15dd23ae74db688b21af"
+    },
+    {
+      "path": "d2spike-albedo.png",
+      "sha256": "b5f5cb64c9464ac31d23215c89709e352f03061a16918d99e1c636f6d45325bf"
+    },
+    {
+      "path": "d2spike-emissive.png",
+      "sha256": "7212f7962c343e0a281044488cce2339b545c1aeb25dc56873f7c701bc3f35f6"
+    },
+    {
+      "path": "d2spike-ramp-base.png",
+      "sha256": "878ca1b6949ff1fbb1768ed825fd6b3ed329603019311495e8ad0e3da43692e8"
+    },
+    {
+      "path": "d2spike-ramp-smelter.png",
+      "sha256": "60feba4732846e011cd52a78ab95bf37b4acc23c268a57479bc9b3694cbb5e54"
+    },
+    {
+      "path": "d2spike-ramp-assembler.png",
+      "sha256": "dfa3e7d4ffa5aaedbdd361986efffd6ebcb0c45c408ccbe4768db531622dece5"
+    }
+  ],
+  "parameters": {
+    "builder": {
+      "path": "art-source/f007/spike-d2/d2_spike_build.py",
+      "sha256": "df373519c14e38c44f6ff124c31855453dd0469007ae3e1373c09c74fd32952c"
+    },
+    "exportScript": "tools/art-pipeline/blender/export_mesh.py",
+    "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",
+    "rigFile": "rig-v3.blend",
+    "rigSha256": "c0eca9d42174519bfce0b3c3ccc646fa450268cbc49c183aafbeb3ee14e85162",
+    "rigVersion": "rig-v3",
+    "transformsApplied": true,
+    "yUp": true
+  },
+  "tools": {
+    "blender": {
+      "addons": [],
+      "hash": "9e2066aef7ef",
+      "version": "5.2.1 LTS"
+    }
+  }
+}

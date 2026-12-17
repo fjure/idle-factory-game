@@ -33,7 +33,7 @@
     "aoDistance": 0.3,
     "aoFloor": 0.35,
     "aoRays": 24,
-    "atlas": "8x16 cells, R1 swatches 0-25, exact D2 pairs 26-119",
+    "atlas": "16x16 cells, R1 swatches 0-25, exact D2 pairs 26-119, emissive D2 pairs 120-137 (RGB colour + A mask, lerped)",
     "metalSheen": 1.5,
     "rampRows": [
       "steel",
@@ -132,11 +132,22 @@
     },
     "ember": {
       "d2Hex": "#ff9a40",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        154,
+        64,
+        255
+      ],
+      "index": 136,
+      "material": "d2-emissive:ember",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        123,
+        53
+      ],
       "worn": false
     },
     "hazard": {
@@ -155,11 +166,22 @@
     },
     "lamp": {
       "d2Hex": "#ffd9a0",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        217,
+        160,
+        255
+      ],
+      "index": 124,
+      "material": "d2-emissive:lamp",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        174,
+        132
+      ],
       "worn": false
     },
     "ore": {
@@ -341,7 +363,13 @@
           0.0,
           0.0,
           0.6681499481201172
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 788,
       "triangles": {
@@ -362,7 +390,13 @@
           0.0,
           0.0,
           0.7820000052452087
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 1224,
       "triangles": {
@@ -383,7 +417,13 @@
           0.0,
           0.0,
           0.8768749237060547
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 1712,
       "triangles": {
@@ -404,7 +444,13 @@
           0.0,
           0.0,
           0.9401249885559082
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 2312,
       "triangles": {
@@ -425,7 +471,13 @@
           0.0,
           0.0,
           0.9401249885559082
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 2312,
       "triangles": {
@@ -446,7 +498,13 @@
           0.0,
           0.0,
           0.9401249885559082
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 2380,
       "triangles": {
@@ -467,7 +525,13 @@
           0.0,
           0.0,
           0.9401249885559082
-        ]
+        ],
+        "plunge": [
+          0.0,
+          0.0,
+          -0.28
+        ],
+        "plungeSeconds": 3.0
       },
       "total": 2496,
       "triangles": {

@@ -38,6 +38,18 @@ namespace IdleFactory.DevTools.SpikeD2
             public Quaternion restRotation;
             public Vector3 vector;
             public float period = 1f;
+
+            /// <summary>Carriage: the start of the rail relative to the rest pose (Press: down onto the blank). Spinner: the plunge travel (Miner head and kelly).</summary>
+            public Vector3 offset;
+
+            /// <summary>Spinner: the plunge cycle in seconds (0 = no plunge).</summary>
+            public float cycle;
+
+            /// <summary>Swing (Assembler robot): the amplitude in degrees about <see cref="vector"/>; 0 = not a swing.</summary>
+            public float swingDegrees;
+
+            /// <summary>Cycle phase offset, 0..1 (the second robot runs half a cycle behind the first).</summary>
+            public float phase;
         }
 
         public const string LogTag = "D2SPIKE";
@@ -335,15 +347,59 @@ namespace IdleFactory.DevTools.SpikeD2
                     continue;
                 }
 
-                if (m.spinner)
+                Pose(m, t);
+            }
+        }
+
+        private static void Pose(Mover m, float t)
+        {
+            if (m.swingDegrees > 0f)
+            {
+                var a = m.swingDegrees * Mathf.Sin(2f * Mathf.PI * (t / m.period + m.phase));
+                m.part.localRotation = Quaternion.AngleAxis(a, m.vector) * m.restRotation;
+            }
+            else if (m.spinner)
+            {
+                m.part.localRotation = Quaternion.AngleAxis(360f * t / m.period, m.vector) * m.restRotation;
+                if (m.cycle > 0f)
                 {
-                    m.part.localRotation = Quaternion.AngleAxis(360f * t / m.period, m.vector) * m.restRotation;
+                    m.part.localPosition = m.rest + m.offset * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (t / m.cycle + m.phase)));
                 }
-                else
+            }
+            else
+            {
+                var s = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * (t / m.period + m.phase));
+                m.part.localPosition = m.rest + m.offset + m.vector * s;
+            }
+        }
+
+        /// <summary>Editor captures: every mover at the same fraction of its own cycle (0 = rest or the bottom of the stroke, 0.5 = the far end).</summary>
+        public void PoseAtFraction(float fraction)
+        {
+            foreach (var m in movers)
+            {
+                if (m.part == null)
                 {
-                    var s = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * t / m.period);
-                    m.part.localPosition = m.rest + m.vector * s;
+                    continue;
                 }
+
+                var cycleOf = m.spinner && m.cycle > 0f ? m.cycle : m.period;
+                Pose(m, (fraction - m.phase) * cycleOf);
+            }
+        }
+
+        /// <summary>Editor captures: every mover back to its rest pose.</summary>
+        public void ResetPose()
+        {
+            foreach (var m in movers)
+            {
+                if (m.part == null)
+                {
+                    continue;
+                }
+
+                m.part.localPosition = m.rest;
+                m.part.localRotation = m.restRotation;
             }
         }
 
