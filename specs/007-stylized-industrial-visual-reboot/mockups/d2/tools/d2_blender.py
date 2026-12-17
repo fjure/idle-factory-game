@@ -28,6 +28,18 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Euler, Matrix, Vector
 
 ARGV = sys.argv[sys.argv.index("--") + 1:]
+# Gate A studies (owner 2026-12-17): lighting variant and camera framing are selectable so the pre-rendered plate
+# always matches the Unity key light and camera. D2_LIGHT = D (current dusk, default) | A daylight | B warm | C dusk2.
+# D2_CAM = "target_x,target_y,ortho" overrides the world-view framing (default 0.62,5.0,9.0).
+LIGHT = os.environ.get("D2_LIGHT", "D")
+LIGHTS = {
+    #       sun colour  sun energy  world colour  world strength  sky ramp (horizon .. zenith)
+    "D": ("#ffe2c0", 3.4, "#7a7ca8", 0.55, ("#ffc98a", "#f39a64", "#d8706a", "#9a5872", "#5c4670", "#3a3a5e", "#232842")),
+    "A": ("#fff6ea", 4.4, "#b9c3d4", 0.85, ("#f4f1ea", "#dfe6ee", "#c6d4e4", "#a8bed8", "#8eabd0", "#7a9cc8", "#6688bb")),
+    "B": ("#ffe4c4", 4.0, "#a8a6b4", 0.75, ("#ffe0b0", "#f6c08a", "#e9a27a", "#c98a7e", "#9a7a8a", "#6e6a86", "#4a4c6e")),
+    "C": ("#ffd8b4", 3.8, "#8a90b8", 0.72, ("#ffd29a", "#f6a870", "#e08a72", "#a87088", "#6e5a86", "#484a74", "#2c3256")),
+}[LIGHT]
+CAM = tuple(float(v) for v in os.environ.get("D2_CAM", "0.62,5.0,9.0").split(","))
 MODE, OUT = ARGV[0], ARGV[1]
 REPO = os.getcwd()
 os.makedirs(OUT, exist_ok=True)
@@ -760,12 +772,12 @@ def reset(res):
     w = bpy.data.worlds.new("w")
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = srgb("#7a7ca8")
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[0].default_value = srgb(LIGHTS[2])
+    bg.inputs[1].default_value = LIGHTS[3]
     sc.world = w
     sun = bpy.data.lights.new("key", "SUN")
-    sun.energy = 3.4
-    sun.color = srgb("#ffe2c0")[:3]
+    sun.energy = LIGHTS[1]
+    sun.color = srgb(LIGHTS[0])[:3]
     sun.angle = math.radians(2)
     so = bpy.data.objects.new("key", sun)
     so.rotation_euler = Euler((math.radians(52), 0, math.radians(-62)))
@@ -888,7 +900,7 @@ def render_old_tiles():
 
 
 # ------------------------------------------------------------------ factory site
-CELL, ROW = 2.0, 3.6
+CELL, ROW = 2.0, float(os.environ.get("D2_ROW", "3.6"))     # Gate A camera studies may vary the row pitch
 DENSE = {0: "smelter", 1: "press", 2: "miner", 3: "miner", 4: "press", 5: "assembler", 6: "assembler",
          7: "press", 8: "smelter", 9: "smelter", 10: "miner", 11: "assembler"}
 SCENES = {
@@ -927,9 +939,10 @@ def sky_backdrop(fy):
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     rp = nt.nodes.new("ShaderNodeValToRGB")
     e = rp.color_ramp.elements
-    e[0].position, e[0].color = 0.08, srgb("#ffc98a")
-    e[1].position, e[1].color = 0.86, srgb("#232842")
-    for pos, col in ((0.16, "#f39a64"), (0.27, "#d8706a"), (0.40, "#9a5872"), (0.56, "#5c4670"), (0.70, "#3a3a5e")):
+    skyc = LIGHTS[4]
+    e[0].position, e[0].color = 0.08, srgb(skyc[0])
+    e[1].position, e[1].color = 0.86, srgb(skyc[6])
+    for pos, col in zip((0.16, 0.27, 0.40, 0.56, 0.70), skyc[1:6]):
         x = e.new(pos)
         x.color = srgb(col)
     em = nt.nodes.new("ShaderNodeEmission")
@@ -1312,8 +1325,8 @@ def render_envplates():
         sc, sun = reset((1080, 2400))
         sc.render.film_transparent = False
         site(sc, dict(cfg, env_only=True))
-        camera(sc, (0.62, 5.0, 0.0), 9.0)
-        sc.render.filepath = os.path.join(OUT, f"env-{name}.png")
+        camera(sc, (CAM[0], CAM[1], 0.0), CAM[2])
+        sc.render.filepath = os.path.join(OUT, f"env-{name}{'' if LIGHT == 'D' else '-' + LIGHT}.png")
         bpy.ops.render.render(write_still=True)
 
 
@@ -1324,7 +1337,7 @@ def render_scenes():
             sc.render.film_transparent = False
             site(sc, cfg)
             if view == "world":
-                cam = camera(sc, (0.62, 5.0, 0.0), 9.0)
+                cam = camera(sc, (CAM[0], CAM[1], 0.0), CAM[2])
             else:
                 cam = camera(sc, (0.62, 2.0, 0.0), 9.0)
             sc.render.filepath = os.path.join(OUT, f"scene-{name}-{view}.png")
