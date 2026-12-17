@@ -146,7 +146,7 @@ The parent decided these expert questions with the recommended default (AGENTS.m
 | At 640 × 360 with 200 % text the default view keeps the whole loop and lets the location hit height fall to about 39 pt (computed 39.3 pt; 49.6 pt at 100 % text, 44.9 pt on phoneP-card); the player can zoom in to reach 44 pt, and the camera logs `presentation.scale.belowFloor` | Both cannot hold there (about 440 pt of width needed, 375 pt available). Decision condition 6 (whole loop) is the owner's explicit choice; the 44 pt floor holds on every other class and at 100 % text. The hit height is the 90 × 45 art-px hit diamond, not the 70 × 35 plate rect that the capture sidecars call `cell`; `ContinuousCameraEnginePlayTests` measures it on the real camera. |
 | On that one class the fixed 24 pt indicator plate may slightly exceed its 26 art px cue box | It follows from the row above; the plate keeps its fixed screen size, which is the owner's "small, calm" request. |
 
-The 640 × 360 / 200 % row above is no longer only an agent default: the owner approved it as an explicit exception at T665 (taste question 4, option A, below).
+The 640 × 360 / 200 % row above is no longer only an agent default: the owner approved it as an explicit exception at T665 (taste question 4, option A, below). **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** The 640 × 360 class is a landscape class and is removed; the two rows above about it no longer apply.
 
 ### Session 2026-12-16 (R1 verdict, T665)
 
@@ -154,7 +154,7 @@ The 640 × 360 / 200 % row above is no longer only an agent default: the owner a
 - Q1 (half build-out in portrait shows machines at 1.67× instead of 2.0×): → **B.** The half-built factory is shown larger; the machine-area factor ≥ 2.0 against F006 applies at half build-out too (FR-005, SC-004).
 - Q2 (the cable bundle reads as 4–5 lines): → **B.** 2–3 visible main runs, muted matte copper, never brighter than a problem plate (FR-024, FR-029).
 - Q3 (the beige 2×2 loading area above the depot): → **B.** Visually reduced and replaced by subtle industrial floor markings.
-- Q4 (640 × 360 with 200 % text: about 39 pt hit height, whole factory visible): → **A.** The whole factory stays visible in the default view; zoom still reaches ≥ 44 pt. **Explicit, owner-approved exception to the 44 pt default-view floor on this one class and text scale**, verified by a test (T693).
+- Q4 (640 × 360 with 200 % text: about 39 pt hit height, whole factory visible): **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** → **A.** The whole factory stays visible in the default view; zoom still reaches ≥ 44 pt. **Explicit, owner-approved exception to the 44 pt default-view floor on this one class and text scale**, verified by a test (T693).
 - **R1.1 acceptance bar** (owner, verbatim list in the checkpoint record): ≥ 4 of 5 in all eight SC-002 dimensions; SC-003 40/40 kept; SC-005 ≥ 8/10 materials; upgrade opportunities recognised in an independent blind test; warnings understood without explanation; deliberate composition at every build-out stage; every supported class and text scale; Pixel targets of 60 FPS, GPU ≤ 3.5 ms in the W007-D scenario, at most one relevant hitch (≥ 50 ms) in 10 minutes, no thermal throttling, no unnecessary memory increase, no usability regression; mechanics and saves stay compatible.
 - **Next owner step**: pick one of three R1.1 mockup variants (A refined R1, B living industrial world, C high-quality industrial miniature world) on `mockups/r1-1/index.html` (T690) before any R1.1 build. The owner's further ideas R1.2+ A–G are proposals only ("Future feature candidates" below).
 
@@ -174,9 +174,16 @@ The 640 × 360 / 200 % row above is no longer only an agent default: the owner a
 | Gate A (2026-12-17): the bay tap target is the whole bay cell (or plinth plus machine body), not the plinth alone | The plinth is only 39–46 pt high in every studied framing; the cell is at least 80 pt (`mockups/d2/unity-spike/gate-a/README.md` §3). Lands in T693. |
 | Gate A: keep ROW 3.6; ROW 3.2 is dropped | At ROW 3.2 coverage drops (49.8 % vs 53.8 %) and the S3 overlap into the row behind gets worse (Gate A §3). |
 | Gate A: the portrait coverage target of about 65 % is treated as exploratory; a width-fit framing reaches about 54 % | The factory is about square and the HUD-free portrait area is 1 : 1.81; going beyond about 55 % needs a crop or a layout change, which goes to the owner (`mockups/d2/gate-a.html`, question 3). |
+| Portrait only (2026-12-17): the screen orientation is locked to portrait; upside-down portrait is off | The owner made portrait binding. A single orientation removes rotation handling; upside-down adds a rotation path with no player benefit on phones. Lands in T700. |
+| Portrait only: the capture and test classes become emuP (1080 × 2400), tabP (tablet portrait, 1600 × 2560, the F006 tablet class rotated) and phoneP-card (720 × 1280, card open); the reduced minimum-size check (100 % and 200 % text) moves from 640 × 360 to phoneP-card | These are the remaining portrait classes from the F006 matrix. phoneP-card is the smallest portrait class and takes over the role of the minimum-size check. |
+| Portrait only: Art Bible v1 (`docs/art/F004-art-bible-v1.md`) stays unedited as a frozen version; its landscape rules are dropped in Art Bible v2 (T667) | The repository rule freezes a versioned Art Bible; a change needs a new version. |
 | B's goods wagon and C's lit skyline windows are excluded from any pick | World Bible v0.3 §4 (no vehicles or off-site routes) and §11 (unlit background); found by the Art Director review of the D round. |
 | Stage, tier, crate and depot-fill swaps toggle pre-built children; never `MeshMachineView.Configure`, runtime `Instantiate` or `new Material` | The depot rebuild on every fill change is the leading suspect for the R1 hitch (T696); D must not add more of it. |
 | The target values in `mockups/r1-1/reviews.md` (material HSV bands, cable S ≤ 0.45 / V ≤ 0.55, upgrade plate 24 pt with a light rim, contact shadow about 0.4, phase spread ≥ 0.25 cycle, camera ease about 350 ms on state changes only) are the starting values for T691–T695 | They come from the Art Director and UI/UX reviews; the implementers may tune them, but the re-evaluation (T698) measures the outcome, not the numbers. |
+
+### Session 2026-12-17 (owner, brief F007-X3 §2: portrait only)
+
+- Owner decision (brief "F007-X3 – Premium Industrial Art Direction & Portrait-Only Player Experience", §2 and §13, relayed by the X3 session; record in `reviews/owner-checkpoints.md`): **the game is portrait only, and this is binding.** Tablets stay supported as a wider portrait class. There is no landscape anywhere in the player experience. The Unity editor, desktop and the Windows test player may stay flexible. Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward, and the superseded requirements are listed explicitly (FR-011b and "Superseded requirements" below).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -390,10 +397,11 @@ The approved assets replace the current ones one family at a time. Every family 
 - **FR-010**: Direction C MUST be evaluated as a hybrid: 2D floor and environment, detailed pre-rendered or real-time 3D machinery, controlled depth and lighting, and the existing UI Toolkit interface. The evaluation MUST state which machinery is real-time 3D, if any, and what that costs.
 - **FR-011**: Comparison captures MUST cover these screen classes, each at equal framing and resolution across all four looks:
   - mobile portrait (emulator 1080 × 2400);
-  - mobile landscape (2400 × 1080);
-  - tablet (an established tablet class from the F006 capture matrix);
+  - ~~mobile landscape (2400 × 1080)~~ (superseded 2026-12-17, portrait only);
+  - tablet in portrait (the F006 tablet class rotated, 1600 × 2560);
   - a compact mobile layout with the machine card open (the 720 × 1280 class at `n_min` or its successor).
-- **FR-011a**: In addition, each direction MUST be checked on the 640 × 360 phone landscape class (the F006 minimum-height class): dense factory state, 100 % and 200 % text, proposed geometry only. This reduced check is reported in the M3 brief. The 640 × 360 class is a required class for M6 acceptance (plan review UX-5).
+- **FR-011a** **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** Replaced by FR-011b. Former text: In addition, each direction MUST be checked on the 640 × 360 phone landscape class (the F006 minimum-height class): dense factory state, 100 % and 200 % text, proposed geometry only. This reduced check is reported in the M3 brief. The 640 × 360 class is a required class for M6 acceptance (plan review UX-5).
+- **FR-011b**: The player experience MUST be portrait only on phones and tablets: the Android build locks the screen orientation to portrait, and no player-facing layout, camera, HUD or panel has a landscape branch. Tablets are a wider portrait class. The Unity editor, desktop and the Windows test player may keep a flexible aspect ratio for development and tests. The reduced minimum-size check (dense state, 100 % and 200 % text) runs on phoneP-card (720 × 1280).
 - **FR-012**: Comparison captures MUST show the same seeded game state per factory state. There are two factory states: a partially developed factory (fewer than half the locations occupied, an early development stage) and a dense established factory (all locations occupied, mixed states, the latest stage).
 - **FR-013**: Every comparison and acceptance capture MUST come from actual Unity rendering of a real build or Play Mode capture rig. Concept art MUST NOT substitute for in-engine evidence.
 - **FR-014**: The comparison MUST report, per direction, labelled as measured or estimated:
@@ -561,6 +569,19 @@ The approved assets replace the current ones one family at a time. Every family 
 - **A-11 Audio**: Sound is not in scope. Audio feedback stays a future candidate.
 - **A-12 Task IDs**: F007 reserves a task ID range that collides with no existing Issue title (checked with `gh issue list --label maqa --state all`) before task generation.
 - **A-13 Discovery lenses**: Product Owner, UI/UX and Art Director discovery perspectives are folded into this specification from the F006 final reviews and the owner brief. Independent discovery and plan reviews run at the clarify and plan phases before M1 tasks are dispatched.
+
+## Superseded requirements (portrait only, 2026-12-17)
+
+Removed by the owner's portrait-only decision (Session 2026-12-17). They are not carried forward; completed tasks that verified them stay as history.
+
+| Superseded | What it required | Replacement |
+|---|---|---|
+| FR-011, mobile landscape bullet | Comparison captures at 2400 × 1080 | none; the tablet bullet becomes tablet portrait |
+| FR-011a | The 640 × 360 landscape class as a required check and an M6 acceptance class | FR-011b (minimum-size check on phoneP-card) |
+| T665 Q4 and its two agent defaults | The 39 pt hit-height exception at 640 × 360 / 200 % text | none; the 44 pt default-view floor applies on every remaining class |
+| Landscape parts of FR-005, FR-022, FR-036 and SC-002 ("on every screen class") | Every screen class included landscape | They now mean the portrait classes emuP, tabP and phoneP-card |
+| Landscape reviews and findings | Landscape clipping, navigation and layout findings (X reviews B5 and M7 landscape parts, X2 B landscape crop), the Gate A landscape framing F1L | none; general responsive-layout and state findings stay |
+| Landscape tests and settings | Auto-rotation in `ProjectSettings` and landscape branches in the shell, HUD, panels, world layout, lattice and composition code and their tests | Removed in T700 |
 
 ## Future feature candidates (documented, not in scope)
 
