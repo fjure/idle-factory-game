@@ -98,7 +98,7 @@ Reading (all proven on the phone unless marked):
 - **Reduced motion:** `motion=0` freezes every mover in its rest pose (`clips/clip-static-rm.mp4`). The scene stays complete; the stage cues remain readable.
 - **Managed allocation:** 163.9 B per frame mean (max 2.5 KB) in every mode, plate-only included, so it is engine and dev-build overhead, not the spike's code (the driver's frame loop allocates nothing by inspection). R1 game scene: 5.2 KB per frame.
 - **Layout checks:** portrait on the phone (1080 x 2410, the D2 frame fits). Landscape and 640 x 360 come from the editor renders (section 2); the spike APK is portrait-locked like the game, and the spike scene has no text, so "200 % text" does not apply (the cues are sprites at their game size).
-- **Phone state after the run:** the phone settings were restored by the runner. The spike APK replaced the game package (`com.DefaultCompany.idlefactorygame`); the R1 dev APK was not on disk to reinstall.
+- **Phone state after the run:** the phone settings were restored by the runner. The spike APK had replaced the game package (`com.DefaultCompany.idlefactorygame`); the R1 dev APK (`w/904/Builds/apk/F007-r1-dev-gles3.apk`) was reinstalled afterwards.
 
 ## 5. Hitches (T696 / D-concept §4)
 
