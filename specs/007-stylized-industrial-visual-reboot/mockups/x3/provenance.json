@@ -1,0 +1,56 @@
+{
+ "generator": "ComfyUI 0.43.0 (Comfy Desktop), local",
+ "model": "Z-Image-Turbo bf16 (huggingface.co/Comfy-Org/z_image_turbo)",
+ "license": "Apache-2.0 (Tongyi-MAI/Z-Image-Turbo model card)",
+ "text_encoder": "qwen_3_4b",
+ "vae": "ae",
+ "workflow": "tools/zit_img2img.py (img2img: VAEEncode -> KSampler res_multistep 8 steps cfg 1 -> VAEDecode)",
+ "use": "art-direction target only; not game output, not production art",
+ "targets": [
+  {
+   "image": "img/target-KC-L5-E1.jpg",
+   "source_render": "x3_blender.py job KC-L5-E1 (D2_LIGHT=B), 720x1600",
+   "source_sha256": "41c7460ca50bfcf524cfb515a281f17942d6a3ffb50e7c0aba5edbcff7b4bb6f",
+   "seed": 41,
+   "denoise": 0.48,
+   "prompt": "Stylized 3D miniature diorama, cutaway industrial factory hall seen from above at an angle, warm evening light, premium mobile game art, handcrafted, soft ambient occlusion, rich material detail, readable machines on plinths, tilt-shift depth of field, electrified era: riveted steel columns, red brick side wall with tall lit windows, green tiled floor with yellow walkway lines, electric motors and cables on insulators, enamel pendant lamps, overhead crane, cobbled yard with steel coils and a forklift, canal quay with bollards, brick warehouses and a water tower behind, hazy chimneys at sunset",
+   "workflow_json": "tools/comfy/KC-L5-E1.json"
+  },
+  {
+   "image": "img/target-KC-L1-E0.jpg",
+   "source_render": "x3_blender.py job KC-L1-E0 (D2_LIGHT=B), 720x1600",
+   "source_sha256": "2308190e9465cb110cb3d41684cfe08d76beac710a04c62a9ef4f675938b1afe",
+   "seed": 42,
+   "denoise": 0.5,
+   "prompt": "Stylized 3D miniature diorama, cutaway industrial factory hall seen from above at an angle, warm evening light, premium mobile game art, handcrafted, soft ambient occlusion, rich material detail, readable machines on plinths, tilt-shift depth of field, small 19th century mechanical workshop: brick walls, wooden plank floor, timber roof trusses, line shafts with leather flat belts driving the machines, gas lamps, ore heap and hand cart in the cobbled yard, canal quay, brick warehouses behind, cosy and complete",
+   "workflow_json": "tools/comfy/KC-L1-E0.json"
+  },
+  {
+   "image": "img/target-KC-L5-E2.jpg",
+   "source_render": "x3_blender.py job KC-L5-E2 (D2_LIGHT=B), 720x1600",
+   "source_sha256": "dc38622b24815594bfd0d35fa5e808a83167130cd584a8bd180f5537326bf5d0",
+   "seed": 45,
+   "denoise": 0.48,
+   "prompt": "Stylized 3D miniature diorama, cutaway industrial factory hall seen from above at an angle, warm evening light, premium mobile game art, handcrafted, soft ambient occlusion, rich material detail, readable machines on plinths, tilt-shift depth of field, automated era: teal enamel steel, yellow safety fences, control cabinets with glowing screens, signal towers green and amber, cable trays, yellow brick wall with lit windows, green tiled floor, cobbled yard, canal, warehouses",
+   "workflow_json": "tools/comfy/KC-L5-E2.json"
+  },
+  {
+   "image": "img/target-KC-L5-E3.jpg",
+   "source_render": "x3_blender.py job KC-L5-E3 (D2_LIGHT=B), 720x1600",
+   "source_sha256": "81e4e96e09e9b6d7c91ee1e83f93804a08177bdbcf98c8e8955b1589fe6ecfdd",
+   "seed": 43,
+   "denoise": 0.48,
+   "prompt": "Stylized 3D miniature diorama, cutaway industrial factory hall seen from above at an angle, warm evening light, premium mobile game art, handcrafted, soft ambient occlusion, rich material detail, readable machines on plinths, tilt-shift depth of field, precision era: clean white panel walls, dark graphite steel frame, machines inside glass enclosures with thin LED light lines, dark polished floor, brass accents, calm high-tech yet industrial, cobbled yard, canal, old brick warehouses behind for contrast",
+   "workflow_json": "tools/comfy/KC-L5-E3.json"
+  },
+  {
+   "image": "img/target-KB-L5-E1.jpg",
+   "source_render": "x3_blender.py job KB-L5-E1 (D2_LIGHT=B), 720x1600",
+   "source_sha256": "921d759eb5fe4abc7611e0f7c1ceadd034cd64490a0d317685d394522d55fe26",
+   "seed": 44,
+   "denoise": 0.45,
+   "prompt": "Stylized 3D miniature diorama, cutaway industrial factory hall seen from above at an angle, warm evening light, premium mobile game art, handcrafted, soft ambient occlusion, rich material detail, readable machines on plinths, tilt-shift depth of field, close view, electrified era: riveted steel, red brick wall with lit windows, green tiled floor, electric motors, glowing furnace, robotic arms, copper pipes, overhead crane, warm lamp pools",
+   "workflow_json": "tools/comfy/KB-L5-E1.json"
+  }
+ ]
+}

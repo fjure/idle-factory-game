@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F007-X3 · U4 v2 Leitstand – spielbares Hochkant-Mockup</title>
+<meta name="claude:search" content="Playable portrait-only phone mockup of an industrial idle factory: cutaway factory hall that grows over five levels and four eras, a bottom control dock for machines, bulk and hold-to-buy, building, factory expansion, research, prestige reset, sounds, reduced motion and large text.">
+<style>
+:root{--amber:#ffb84a;--amber-dim:#a8772e;--brass:#c9a44e;--brass-hi:#ecd28a;--brass-dk:#8a6a24;--teal:#2f8a88;--teal-hi:#5fd0c8;
+ --hazard:#e0b84a;--ink:#f1ead8;--ink-2:#b9b2a2;--warn:#ff8a5a;--ts:1}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2730;color:#e8e2d4;font:15px/1.45 system-ui,Segoe UI,sans-serif}
+.page{max-width:1280px;margin:0 auto;padding:18px}
+h1{font:600 22px/1.2 Bahnschrift,'DIN Alternate','Roboto Condensed',system-ui;margin:0 0 4px;letter-spacing:.02em}
+.lede{color:#c9c2b2;margin:0 0 14px;max-width:920px}
+a{color:#ecd28a}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#1f1c24;border:1px solid #3c3644;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+.ctl fieldset{border:0;margin:0;padding:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctl legend{float:left;margin-right:6px;color:#b4aca0;font-size:13px}
+.ctl button{background:#2c2834;color:#eee;border:1px solid #4a4454;border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.ctl button[aria-pressed=true]{background:#c9a44e;color:#1d1a12;border-color:#ecd28a;font-weight:600}
+.stage{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.notes{flex:1;min-width:280px;max-width:560px;font-size:14px;color:#d6cfbf}
+.notes h2{font:600 16px Bahnschrift,system-ui;margin:14px 0 6px;color:#f1ead8}
+.notes ul{margin:4px 0 8px;padding-left:18px}
+.notes table{border-collapse:collapse;font-size:13px;width:100%}
+.notes td,.notes th{border-bottom:1px solid #3c3644;padding:4px 6px;text-align:left;vertical-align:top}
+.tag-sim{display:inline-block;background:#3a2f1c;border:1px solid #8a6a24;color:#ecd28a;border-radius:5px;padding:0 6px;font-size:12px}
+/* ---------- phone ---------- */
+.phone{position:relative;border-radius:38px;background:#000;padding:10px;box-shadow:0 20px 60px #0008,inset 0 0 0 2px #3a3a40;flex:none}
+.phone.tab{border-radius:26px;padding:14px}
+.screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#3b3540;font-family:Bahnschrift,'DIN Alternate','Roboto Condensed','Arial Narrow',system-ui;font-size:calc(13px*var(--ts))}
+.tab .screen{border-radius:14px}
+.screen.gray{filter:grayscale(1)}
+.cutout{position:absolute;left:50%;top:8px;width:84px;height:22px;margin-left:-42px;border-radius:12px;background:#000;z-index:9;pointer-events:none}
+.tab .cutout{display:none}
+/* world: scrollable, zoomable */
+.scroller{position:absolute;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:grab}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.drag{cursor:grabbing}
+.world{position:relative;transform-origin:0 0}
+.world img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;transition:opacity .6s}
+.world img.old{opacity:0}
+.cell{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;border-radius:10px}
+.cell:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.cell.sel{box-shadow:0 0 0 2px var(--amber),0 0 22px 6px #ffb84a55;border-radius:12px}
+.ring{position:absolute;pointer-events:none;border-radius:50%;border:3px solid var(--brass-hi);animation:ring .8s ease-out forwards}
+.floater{position:absolute;pointer-events:none;transform:translate(-50%,-100%);font-weight:700;color:var(--brass-hi);text-shadow:0 1px 0 #000,0 0 8px #000;white-space:nowrap;font-size:calc(14px*var(--ts));animation:float 1.3s ease-out forwards}
+.floater.big{font-size:calc(17px*var(--ts));color:#fff3c8}
+@keyframes ring{from{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(1.5)}}
+@keyframes float{0%{opacity:0;margin-top:6px}15%{opacity:1}80%{opacity:1}100%{opacity:0;margin-top:-26px}}
+.glow{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;pointer-events:none;background:radial-gradient(#ffd9a0cc,#ffb07000 70%);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35;transform:scale(1.4)}}
+.find{animation:find 1.1s ease-in-out 2}
+@keyframes find{50%{box-shadow:0 0 0 4px var(--warn),0 0 30px 10px #ff8a5a88}}
+.badge{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:3px;background:linear-gradient(#3b2a1c,#24180f);border:1.5px solid var(--hazard);color:var(--ink);border-radius:6px;padding:1px 5px 1px 3px;font-size:calc(11px*var(--ts));pointer-events:none;white-space:nowrap}
+.badge svg{width:14px;height:14px}
+.marker{position:absolute;pointer-events:none;border:2px solid var(--amber);border-radius:50%;box-shadow:0 0 16px #ffb84a88}
+.cable{position:absolute;inset:0;pointer-events:none;z-index:3;width:100%;height:100%}
+.reduced *,.reduced *::before,.reduced *::after{animation:none!important;transition:none!important}
+.reduced .ring,.reduced .glow{display:none}
+.reduced .floater{opacity:1}
+/* HUD */
+.hud-top{position:absolute;left:0;right:0;top:0;z-index:4;padding:34px 8px 6px;background:linear-gradient(180deg,#0f1218f0 0%,#141921de 78%,#14192100 100%);display:flex;flex-direction:column;gap:5px}
+.tab .hud-top{padding-top:10px}
+.gauges{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:4px}
+.ts15 .gauges,.ts2 .gauges{grid-template-columns:repeat(3,1fr)}
+.ts2 .gauges .r{display:none}
+.gauge{min-width:0;background:linear-gradient(#262d37,#1a2028);border:1px solid #47505d;border-radius:7px;padding:3px 5px;box-shadow:inset 0 1px 0 #5b6573,inset 0 -1px 0 #0b0e12;display:flex;gap:4px;align-items:center;overflow:hidden}
+.gauge svg{width:18px;height:18px;flex:none}
+.gauge>div{min-width:0}
+.gauge .v{font-variant-numeric:tabular-nums;color:var(--amber);font-weight:600;font-size:calc(14px*var(--ts));line-height:1.05;text-shadow:0 0 6px #ffb84a55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge .r{font-size:calc(10px*var(--ts));color:var(--ink-2);line-height:1.1;white-space:nowrap}
+.gauge .r.neg{color:var(--warn)}
+.gauge.cash{border-color:var(--brass-dk)}
+.toprow{display:flex;gap:6px;align-items:center}
+.goal{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:linear-gradient(#2e2a20,#1f1c16);border:1px solid var(--brass-dk);border-radius:6px;padding:3px 7px;min-height:32px;color:var(--ink);cursor:pointer;font:inherit;font-size:calc(11.5px*var(--ts));text-align:left}
+.goal .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ts2 .goal .bar{display:none}
+.ts2 .dock{max-height:46%}
+.ts15 .dock .nx,.ts2 .dock .nx,.ts2 .dock .row2 span+span{display:none}
+.ts2 .keys button{min-height:40px}.ts2 .buy{min-height:48px}
+.ts2 .dock .scr{padding:4px 8px}
+.goal b{color:var(--brass-hi);font-weight:600}
+.goal .bar{flex:0 0 48px;height:6px;border-radius:3px;background:#0d0f13;border:1px solid #4a4030;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-dk),var(--brass-hi))}
+.goal.ready{border-color:var(--brass-hi);box-shadow:0 0 10px #ecd28a66}
+.iconbtn{width:44px;height:36px;border-radius:7px;background:linear-gradient(#2e3540,#1c2129);border:1px solid #4a5463;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.iconbtn svg{width:18px;height:18px}
+.zoom{position:absolute;right:8px;z-index:4;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:44px;height:44px;border-radius:9px;background:linear-gradient(#2a313b,#1a1f27e8);border:1px solid #47505d;color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.problem{position:absolute;left:8px;z-index:4;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 6px;border-radius:8px;cursor:pointer;color:var(--ink);font:inherit;font-size:calc(12px*var(--ts));background:repeating-linear-gradient(135deg,#2a2016 0 8px,#33271a 8px 16px);border:1.5px solid var(--hazard)}
+.problem svg{width:20px;height:20px}
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;padding:6px 8px 14px;background:linear-gradient(0deg,#0f1218 70%,#0f121800)}
+.nav button{position:relative;flex:1;min-width:0;min-height:50px;background:linear-gradient(#2a313b,#1a1f27);border:1px solid #47505d;border-radius:9px;color:var(--ink-2);font:inherit;font-size:calc(11px*var(--ts));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;box-shadow:inset 0 1px 0 #5b6573;overflow:hidden}
+.ts2 .nav button span{font-size:calc(9px*var(--ts))}
+.nav button svg{width:20px;height:20px;flex:none}
+.nav button[aria-current=page]{color:#1d1a12;background:linear-gradient(var(--brass-hi),var(--brass));border-color:#f4e2a8}
+.nav .dot{position:absolute;right:8px;top:6px;width:8px;height:8px;border-radius:4px;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+/* steel panel language */
+.panel{background:linear-gradient(#232a34,#181d24);border:1px solid #4d5766;border-radius:12px;box-shadow:inset 0 1px 0 #66717f,0 10px 30px #000a;color:var(--ink)}
+.panel h3{margin:0;font-size:calc(15px*var(--ts));letter-spacing:.03em;font-weight:600}
+.sub{color:var(--ink-2);font-size:calc(11.5px*var(--ts))}
+.x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;color:var(--ink-2);font-size:22px;cursor:pointer;z-index:2}
+/* ---------- the Leitstand dock (K3 placement, K2 identity) ---------- */
+.dock{position:absolute;left:6px;right:6px;z-index:5;border-radius:14px;padding:8px 8px 8px;background:linear-gradient(#3a4350,#1e242c);border:2px solid #5a6472;box-shadow:inset 0 0 0 3px #11151b,0 -6px 24px #000c;display:flex;flex-direction:column;max-height:58%}
+.dock::before,.dock::after{content:"";position:absolute;top:7px;width:6px;height:6px;border-radius:3px;background:radial-gradient(#b0b8c4,#3a414c)}
+.dock::before{left:8px}.dock::after{right:8px}
+.dock .scr{position:relative;flex:1 1 auto;min-height:0;overflow:auto;background:radial-gradient(120% 90% at 50% 30%,#123e3b,#08201f);border:1px solid #2a5654;border-radius:8px;padding:6px 10px 6px;color:#c8f6f0;font-variant-numeric:tabular-nums;text-shadow:0 0 5px #5fd0c844}
+.dock .scr h3{color:#ecfffc;font-size:calc(15px*var(--ts));margin:0 34px 0 0}
+.dock .scr .sub{color:#86cbc3}
+.dock .x{color:#86cbc3;top:-2px;right:-4px}
+.dock .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:3px;font-size:calc(12px*var(--ts))}
+.dock .row2 span{white-space:nowrap}
+.dock .row2 b{color:#ecfffc;font-weight:600}
+.stagebar{display:flex;gap:2px;margin:5px 0 2px}
+.stagebar i{flex:1;height:5px;border-radius:2px;background:#061614;border:1px solid #2a5654}
+.stagebar i.on{background:var(--teal-hi);border-color:var(--teal-hi)}
+.stagebar i.next{background:repeating-linear-gradient(90deg,#5fd0c8 0 3px,#061614 3px 6px)}
+.keys{flex:none;display:flex;gap:4px;margin-top:6px}
+.keys button{flex:1;min-width:0;min-height:44px;border-radius:7px;background:linear-gradient(#3a4250,#232a33);border:1px solid #5a6472;border-bottom-width:3px;color:var(--ink-2);font:inherit;font-weight:600;font-size:calc(13px*var(--ts));cursor:pointer}
+.keys button[aria-pressed=true]{color:#1d1a12;background:linear-gradient(var(--brass-hi),var(--brass));border-color:#f4e2a8 #f4e2a8 var(--brass-dk)}
+.buy{flex:none;margin-top:6px;width:100%;min-height:52px;border-radius:9px;border:1px solid #f4e2a8;border-bottom:4px solid #6a5218;background:linear-gradient(#ecd28a,#c9a44e 55%,#a8842e);color:#1d1a12;font:inherit;font-weight:700;font-size:calc(15px*var(--ts));cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;user-select:none;touch-action:none}
+.buy small{font-weight:500;font-size:calc(11.5px*var(--ts))}
+.buy:disabled{background:linear-gradient(#3a3a3a,#2a2a2a);color:#9a9488;border-color:#555;cursor:not-allowed}
+.buy:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.buy.flash{animation:flash .5s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 6px #fff3c8aa}to{box-shadow:0 0 0 0 #fff3c800}}
+.hold{height:4px;margin-top:3px;border-radius:2px;background:#061614;overflow:hidden}.hold i{display:block;height:100%;width:0;background:var(--brass-hi)}
+.need{color:var(--warn);font-size:calc(11.5px*var(--ts));margin-top:4px}
+.picker{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.picker button{min-height:52px;border-radius:8px;background:linear-gradient(#1a3a38,#0f2826);border:1px solid #2a5654;color:#c8f6f0;font:inherit;font-size:calc(12.5px*var(--ts));cursor:pointer;text-align:left;padding:6px 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:calc(12px*var(--ts));margin:6px 0}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0;font-variant-numeric:tabular-nums}
+/* drawers / modals */
+.drawer{position:absolute;left:0;right:0;bottom:70px;z-index:5;padding:12px;overflow:auto;border-radius:16px 16px 0 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.row{display:flex;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid #2f3742}
+.row .grow{flex:1;min-width:0}
+.mini{min-height:44px;padding:0 12px;border-radius:7px;border:1px solid #f4e2a8;background:linear-gradient(#ecd28a,#c9a44e);color:#1d1a12;font:inherit;font-weight:700;cursor:pointer}
+.mini:disabled{background:#333;color:#888;border-color:#555}
+.mini.sec{background:linear-gradient(#2f3843,#1f252e);color:var(--ink);border-color:#56606e}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ts2 .lanes{grid-template-columns:1fr}
+.node{background:#1a2028;border:1px solid #3d4552;border-radius:8px;padding:6px;font-size:calc(11px*var(--ts));min-height:64px;cursor:pointer;color:var(--ink);font-family:inherit;text-align:left;width:100%}
+.node.done{border-color:var(--teal)}.node.lock{opacity:.5}
+.pips{display:flex;gap:2px;margin-top:3px}.pips i{width:8px;height:4px;background:#0d1014;border:1px solid #3d4552}.pips i.on{background:var(--teal-hi)}
+.modal{position:absolute;inset:0;z-index:8;background:#000b;display:grid;place-items:center;padding:16px}
+.modal .panel{position:relative;width:100%;max-width:380px;max-height:100%;overflow:auto;padding:16px}
+.modal .buy{margin-top:10px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1;min-height:44px;border-radius:7px;border:1px solid #4a5463;background:#1d2229;color:var(--ink-2);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(#ecd28a,#c9a44e);color:#1d1a12;border-color:#f4e2a8;font-weight:700}
+.eras{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+.eras div{border:1px solid #3d4552;border-radius:6px;padding:4px;font-size:calc(10.5px*var(--ts));text-align:center;color:var(--ink-2)}
+.eras div.now{border-color:var(--teal-hi);color:var(--ink)}.eras div.next{border-color:var(--brass-hi);color:var(--brass-hi)}
+.toast{position:absolute;left:50%;z-index:7;transform:translateX(-50%);background:linear-gradient(#3a3324,#231e14);border:1.5px solid var(--brass);color:var(--brass-hi);padding:6px 12px;border-radius:7px;font-size:calc(12.5px*var(--ts));max-width:90%;text-align:center;box-shadow:0 6px 16px #000a;animation:toast 2.4s ease forwards;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-6px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.reduced .toast{opacity:1}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:#cfc8b8;margin-top:8px}
+.legend span{display:flex;gap:4px;align-items:center}.legend svg{width:16px;height:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="page">
+<p style="margin:0 0 6px"><a href="index.html">← zurück zur Übersicht</a></p>
+<h1>U4 v2 „Leitstand“ – spielbares Hochkant-Mockup</h1>
+<p class="lede">Alles ist anklickbar, und die Fabrik reagiert: bauen, ausbauen, Fabrik vergrößern, forschen, neu gründen. Das Bild ist das Blender-Konzept „Werkhalle im Anschnitt“ (schräge Miniatur-Kamera). Es wechselt mit jeder Fabrikstufe und jeder Ära. Wirtschaftswerte stammen aus dem Spiel und sind im Browser vereinfacht. <span class="tag-sim">Simuliert</span>: Produktion, Offline-Rückkehr; Töne sind Platzhalter aus dem Browser-Synthesizer.</p>
+<div class="ctl" role="toolbar" aria-label="Mockup-Einstellungen">
+  <fieldset><legend>Gerät (immer hochkant)</legend>
+    <button data-dev="p20" aria-pressed="true">Telefon 20:9</button><button data-dev="p16" aria-pressed="false">Telefon 16:9</button><button data-dev="tab" aria-pressed="false">Tablet</button></fieldset>
+  <fieldset><legend>Text</legend><button data-t="1" aria-pressed="true">100 %</button><button data-t="1.5" aria-pressed="false">150 %</button><button data-t="2" aria-pressed="false">200 %</button></fieldset>
+  <fieldset><legend>Prüfen</legend><button id="gray" aria-pressed="false">Graustufen</button><button id="offline">Offline-Rückkehr</button><button id="money">+20 000 Geld (Test)</button></fieldset>
+</div>
+<div class="stage">
+  <div class="phone" id="phone"><div class="screen" id="screen">
+    <div class="scroller" id="scroller"><div class="world" id="world"></div></div>
+    <div id="hud"></div>
+    <div id="overlay"></div>
+    <div class="cutout" aria-hidden="true"></div>
+  </div></div>
+  <div class="notes">
+    <h2>Zum Ausprobieren</h2>
+    <ul>
+      <li><b>Maschine antippen</b>: Unten öffnet sich der Leitstand. Die Halle rollt so, dass die Maschine immer frei über dem Leitstand steht, auch in der untersten Reihe.</li>
+      <li><b>×1 / ×10 / ×25 / Max</b>, dann die Messingtaste. Ein Ring an der Maschine, „+Lv“ steigt auf, ein Klick-Ton. Ein Umbau auf eine neue Bau-Stufe klingt und vibriert stärker.</li>
+      <li><b>Gedrückt halten</b> (im Zahnrad einschalten): Halten zählt die Menge hoch, Loslassen kauft genau einmal.</li>
+      <li><b>Gestricheltes Feld</b>: Maschine bauen. Das Bild der Halle wechselt.</li>
+      <li><b>Zielzeile oben</b>: zeigt das nächste Ziel. Wenn es erreichbar ist, leuchtet sie; antippen und <b>Fabrik ausbauen</b>. Die Halle wächst sichtbar.</li>
+      <li><b>+ / −</b> rechts: näher heranzoomen, dann mit Ziehen oder Mausrad durch die Halle fahren.</li>
+      <li><b>Industrie</b> → Neu gründen: Die Fabrik beginnt wieder klein, in der nächsten Ära. Forschung wird zurückgesetzt.</li>
+    </ul>
+    <h2>Was gegenüber X2 behoben ist</h2>
+    <ul>
+      <li>Der Leitstand verdeckt keine Maschine mehr. Die Halle rollt die gewählte Maschine darüber.</li>
+      <li>Anzeigen bei 200 % Text brechen in zwei Zeilen um statt überzulaufen.</li>
+      <li>Ein Gerätewechsel behält den Spielstand.</li>
+      <li>Neu gründen setzt wirklich zurück (Fabrik, Geld, Lager, Forschung). Industriepunkte bleiben.</li>
+      <li>Kauf-Rückmeldung bleibt sichtbar. Die Sekundentakt-Anzeige zeichnet nur noch Zahlen neu.</li>
+      <li>Gedrückt-halten-Kauf funktioniert.</li>
+      <li>„Bewegung reduzieren: An“ stoppt alles: Ringe, Leuchten, Aufsteigen, Einblenden und das Rollen der Halle.</li>
+      <li>Bauen und Ausbauen ändern das Bild der Fabrik.</li>
+    </ul>
+    <h2>Rückmeldung je Aktion (Ton und Vibration als Beispiele)</h2>
+    <table><tr><th>Aktion</th><th>Bild</th><th>Ton</th><th>Vibration</th></tr>
+      <tr><td>×1 kaufen</td><td>Ring, „+1 Lv“</td><td>kurzes Metall-Klicken</td><td>kurz</td></tr>
+      <tr><td>×10 / Max</td><td>ein Ring, „+N Lv“</td><td>zwei Klicks und ein tiefer Schlag</td><td>kurz</td></tr>
+      <tr><td>Neue Bau-Stufe</td><td>großer Ring, „Umbau!“</td><td>Scheppern und aufsteigender Dreiklang</td><td>doppelt</td></tr>
+      <tr><td>Maschine gebaut</td><td>Halle wechselt</td><td>dumpfer Aufsetzer</td><td>mittel</td></tr>
+      <tr><td>Fabrik ausgebaut</td><td>Halle wächst</td><td>tiefes Werkshorn</td><td>lang</td></tr>
+      <tr><td>Neu gründen</td><td>neue Ära</td><td>Glocke</td><td>lang</td></tr>
+      <tr><td>Maschine steht</td><td>Schild an der Maschine</td><td>still</td><td>keine</td></tr></table>
+    <h2>Zustände ohne Farbe</h2>
+    <div class="legend" id="legend"></div>
+    <h2>Von Agenten entschieden (du kannst widersprechen)</h2>
+    <ul>
+      <li>Im Mockup ist die Maschinenart je Platz vorgegeben, weil das Bild vorgerendert ist. Im Spiel wählst du frei.</li>
+      <li>Die Fabrik lässt sich erst vergrößern, wenn der freie Platz bebaut ist. Das gilt nur im Mockup, wegen der vorgerenderten Bilder.</li>
+      <li>Nach dem Neu-Gründen stehen im Mockup drei Startmaschinen. Im Spiel gilt die F003-Startausstattung.</li>
+      <li>Das Fabrik-Ambiente (leises Brummen) ist anfangs aus und lässt sich im Zahnrad einschalten.</li>
+    </ul>
+  </div>
+</div>
+</div>
+<script>
+const LAYOUTS=/*LAYOUTS*/null;
+const ICON={
+ ore:'<svg viewBox="0 0 24 24"><path d="M4 15l4-8 6 1 5 6-3 5H8z" fill="#8a5a3c" stroke="#e0a070" stroke-width="1.4"/></svg>',
+ bar:'<svg viewBox="0 0 24 24"><path d="M3 15l4-5h14l-4 5z" fill="#8d98a8" stroke="#c3cad6" stroke-width="1.4"/><path d="M3 15h14v3H3z" fill="#5d6b74"/></svg>',
+ plate:'<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" fill="#6f8aa6" stroke="#c3cad6" stroke-width="1.4"/><circle cx="7" cy="9" r="1" fill="#c3cad6"/><circle cx="17" cy="15" r="1" fill="#c3cad6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M12 3l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.4 1.4 2.4-2.6 1.6-.6 3-3-.6L12 21l-1.6-2.6-3 .6-.6-3L4.2 14.4 5.6 12 4.2 9.6 6.8 8l.6-3 3 .6z" fill="#c27a4a" stroke="#e0a070" stroke-width="1.2"/><circle cx="12" cy="12" r="3" fill="#1a2028"/></svg>',
+ cash:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#c9a44e" stroke="#ecd28a" stroke-width="1.4"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.5-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6" stroke="#5a4614" stroke-width="1.4" fill="none"/></svg>',
+ factory:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20V10l5 3V10l5 3V6h3l1 4v10z"/><path d="M3 20h18"/></svg>',
+ depot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-5 9 5v11H3z"/><path d="M7 20v-7h10v7M7 16h10"/></svg>',
+ research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+ industry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg>',
+ gearset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ stop:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><rect x="8" y="7" width="3" height="10" fill="#f1ead8"/><rect x="13" y="7" width="3" height="10" fill="#f1ead8"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><path d="M12 9v6M12 17v1.5" stroke="#f1ead8" stroke-width="2.2"/></svg>',
+ off:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#24180f" stroke="#e0b84a" stroke-width="2"/><path d="M7 7l10 10" stroke="#f1ead8" stroke-width="2.2"/></svg>',
+ build:'<svg viewBox="0 0 24 24" fill="none" stroke="#f1ead8" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 2" stroke="#e0b84a"/><path d="M12 7v10M7 12h10"/></svg>',
+};
+const RES=[{id:'ore',label:'Eisenerz',price:1},{id:'bar',label:'Eisenbarren',price:3},{id:'plate',label:'Eisenplatte',price:8},{id:'gear',label:'Zahnrad',price:24}];
+const MT={miner:{label:'Förderanlage',inp:null,inA:0,out:'ore',outA:2,cyc:2.0,base:30,what:'Fördert Eisenerz'},
+ smelter:{label:'Schmelzofen',inp:'ore',inA:2,out:'bar',outA:1,cyc:0.8,base:9,what:'Schmilzt Erz zu Barren'},
+ press:{label:'Presse',inp:'bar',inA:2,out:'plate',outA:1,cyc:1.6,base:21,what:'Presst Barren zu Platten'},
+ assembler:{label:'Montage',inp:'plate',inA:2,out:'gear',outA:1,cyc:2.0,base:78,what:'Baut Zahnräder aus Platten'}};
+const FAMILY=["smelter","press","miner","assembler","press","miner","smelter","assembler","miner","press","assembler","smelter"];
+const SLOTS=[0,4,6,8,10,12], FL_COST=[0,0,480,3000,8500,48000];
+const STEP=1.18, STAGES=[10,25,50,100];
+const RESEARCH=[
+ {id:'miner-tuning',label:'Förder-Feinabstimmung',max:5,base:3,pre:[],lane:0},
+ {id:'smelter-tuning',label:'Ofen-Feinabstimmung',max:5,base:5,pre:[['miner-tuning',2]],lane:0},
+ {id:'press-tuning',label:'Pressen-Feinabstimmung',max:5,base:8,pre:[['smelter-tuning',2]],lane:0},
+ {id:'tool-discount',label:'Werkzeugrabatt',max:3,base:10,pre:[['miner-tuning',1]],lane:1},
+ {id:'warehouse-planning',label:'Ausbauplanung',max:3,base:25,pre:[['tool-discount',2]],lane:1},
+ {id:'deep-veins',label:'Tiefe Adern',max:1,base:40,pre:[['miner-tuning',3]],lane:1},
+ {id:'bargaining',label:'Verhandeln',max:5,base:4,pre:[],lane:2},
+ {id:'market-analysis',label:'Zahnrad-Marktanalyse',max:3,base:20,pre:[['bargaining',2]],lane:2}];
+const INDUSTRY=[{id:'calibration',label:'Maschinen-Kalibrierung',max:8,base:1},{id:'market-contacts',label:'Marktkontakte',max:5,base:2},{id:'seed-capital',label:'Startkapital',max:10,base:5},{id:'toolmaker',label:'Werkzeugmacher',max:3,base:3}];
+const ERAS=[['Mechanik','Riemen, Gaslicht, Holz'],['Elektrifizierung','Motoren, Kabel, Lampen'],['Automatisierung','Schaltschränke, Signale'],['Präzision','Glas, LED, Graphit']];
+const DEV={p20:{w:370,h:824},p16:{w:350,h:622},tab:{w:600,h:900}};
+const S={dev:'p20',ts:1,gray:false,zoom:1,sel:null,amt:1,panel:null,modal:null,
+ hold:false,motion:'system',sound:true,ambience:false,haptic:true,
+ cash:1840,stock:{ore:220,bar:96,plate:41,gear:12},rp:14,ip:3,era:1,fl:3,res:{'miner-tuning':2,'bargaining':1},ind:{},probIdx:0,m:{}};
+// ---------------- model ----------------
+function initMachines(fl,fresh){const n=SLOTS[fl];S.m={};for(let s=0;s<n-1;s++){const st=fresh?'running':(s===5?'full':s===10?'stopped':'running');
+ S.m[s]={type:FAMILY[s],level:fresh?1:(s%3===1?12+s:31+s*2),state:st}}}
+function stageOf(l){let st=0;STAGES.forEach((t,i)=>{if(l>=t)st=i+1});return Math.min(st,3)}
+function nextStage(l){return STAGES.find(t=>t>l)}
+function cost1(b,l){return Math.ceil(MT[b.type].base*(1-0.05*(S.ind.toolmaker||0)-0.05*(S.res['tool-discount']||0))*Math.pow(STEP,l-1))}
+function costN(b,n){let c=0;for(let k=0;k<n;k++)c+=cost1(b,b.level+k);return c}
+function maxN(b){let c=0,n=0;while(n<500){const d=cost1(b,b.level+n);if(c+d>S.cash)break;c+=d;n++}return n}
+function fmt(v){if(v>=1e6)return (v/1e6).toFixed(2)+' Mio';if(v>=1e4)return (v/1e3).toFixed(1)+' k';return Math.round(v).toLocaleString('de-DE')}
+function rateOf(id){let r=0;Object.values(S.m).forEach(b=>{if(b.state!=='running')return;const t=MT[b.type];const spd=(1+0.1*(b.level-1))*(1+0.05*(S.ind.calibration||0));if(t.out===id)r+=t.outA/t.cyc*spd*0.25;if(t.inp===id)r-=t.inA/t.cyc*spd*0.25});return r}
+function income(){return RES.reduce((a,r)=>a+Math.max(0,rateOf(r.id))*r.price*0.35*(1+0.05*(S.ind['market-contacts']||0)),0)}
+function full(){return !!S.m[SLOTS[S.fl]-1]}
+function imgSrc(){return `img/KC-L${S.fl}-E${S.era}${full()?'-F':''}.jpg`}
+function L(){return LAYOUTS['L'+S.fl]}
+function stateText(b){return b.state==='stopped'?'Steht – Eingang fehlt: '+RES.find(r=>r.id===MT[b.type].inp).label:b.state==='full'?'Steht – Lager voll':b.state==='off'?'Abgeschaltet':'Läuft'}
+function glyph(st){return st==='stopped'?ICON.stop:st==='full'?ICON.full:st==='off'?ICON.off:''}
+function rsOpen(r){return r.pre.every(([id,l])=>(S.res[id]||0)>=l)}
+function rsCost(r){return Math.ceil(r.base*Math.pow(1.5,(S.res[r.id]||0)))}
+function canResearch(){return RESEARCH.some(r=>rsOpen(r)&&(S.res[r.id]||0)<r.max&&rsCost(r)<=S.rp)}
+function ipGain(){return 2+S.fl+Math.floor(Object.values(S.m).reduce((a,b)=>a+b.level,0)/60)}
+function goal(){if(!full())return{kind:'build',text:`Baue die <b>${MT[FAMILY[SLOTS[S.fl]-1]].label}</b> am freien Platz`,cost:MT[FAMILY[SLOTS[S.fl]-1]].base*4};
+ if(S.fl<5)return{kind:'fl',text:`<b>Fabrikstufe ${S.fl+1}</b> · ${SLOTS[S.fl+1]} Plätze`,cost:FL_COST[S.fl+1]};
+ return{kind:'prestige',text:`<b>Neu gründen</b> in der ${ERAS[Math.min(3,S.era+1)][0]}`,cost:0}}
+const reduced=()=>S.motion==='on'||(S.motion==='system'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+// ---------------- audio + haptics (browser synth placeholders) ----------------
+let AC=null,amb=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function env(g,t,a,d,v){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
+function tone(type,f,t,a,d,v,f2){const c=ac();const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(g,t,a,d,v);o.connect(g).connect(c.destination);o.start(t);o.stop(t+a+d+.05)}
+function noise(t,d,v,ft,fq){const c=ac();const b=c.createBuffer(1,c.sampleRate*d,c.sampleRate);const x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+ const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type=ft;f.frequency.value=fq;const g=c.createGain();env(g,t,.004,d,v);s.connect(f).connect(g).connect(c.destination);s.start(t)}
+function sfx(k){if(!S.sound||!ac())return;const t=AC.currentTime+.01;
+ if(k==='click'){noise(t,.04,.35,'bandpass',3200);tone('sine',1300,t,.002,.05,.12,800)}
+ if(k==='bulk'){noise(t,.04,.3,'bandpass',3200);noise(t+.07,.04,.3,'bandpass',2600);tone('sine',140,t+.1,.005,.18,.35,70)}
+ if(k==='stage'){noise(t,.16,.5,'lowpass',500);[660,880,1320].forEach((f,i)=>tone('triangle',f,t+.12+i*.09,.01,.35,.18))}
+ if(k==='build'){tone('sine',95,t,.005,.3,.6,45);noise(t+.02,.12,.25,'lowpass',900)}
+ if(k==='horn'){tone('sawtooth',110,t,.08,.7,.12);tone('sawtooth',165,t,.08,.7,.08)}
+ if(k==='bell'){[523,1046*1.01,1569*.99,2093*1.02].forEach((f,i)=>tone('sine',f,t,.005,1.6-i*.25,.22/(i+1)))}
+ if(k==='deny'){tone('square',180,t,.005,.12,.05,150)}}
+function ambience(on){if(!ac())return;if(on&&!amb){const c=AC;const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const x=b.getChannelData(0);let l=0;for(let i=0;i<x.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;x[i]=l*3}
+ const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=c.createGain();g.gain.value=.05;s.connect(f).connect(g).connect(c.destination);s.start();amb=s}
+ if(!on&&amb){amb.stop();amb=null}}
+function buzz(p){if(S.haptic&&navigator.vibrate)navigator.vibrate(p)}
+// ---------------- elements ----------------
+const phone=document.getElementById('phone'),scr=document.getElementById('screen'),scroller=document.getElementById('scroller'),world=document.getElementById('world'),hud=document.getElementById('hud'),overlay=document.getElementById('overlay');
+let G={};   // geometry: world scale
+function toast(t){const el=document.createElement('div');el.className='toast';el.innerHTML=t;el.setAttribute('role','status');el.style.top=(hud.querySelector('.hud-top')?.offsetHeight||100)+6+'px';scr.appendChild(el);setTimeout(()=>el.remove(),2500)}
+// ---------------- render: device frame ----------------
+function renderFrame(){const d=DEV[S.dev];phone.style.width=d.w+(S.dev==='tab'?28:20)+'px';phone.style.height=d.h+(S.dev==='tab'?28:20)+'px';phone.classList.toggle('tab',S.dev==='tab');
+ scr.classList.toggle('gray',S.gray);scr.classList.toggle('reduced',reduced());scr.classList.toggle('ts15',S.ts===1.5);scr.classList.toggle('ts2',S.ts===2);scr.style.setProperty('--ts',S.ts)}
+// ---------------- render: world (structure only; never touched by the tick) ----------------
+function renderWorld(swap){const d=DEV[S.dev],l=L();const W=d.w*S.zoom;const sc=W/l.size[0];const H=l.size[1]*sc;G={sc,W,H};
+ const old=world.querySelector('img');world.style.width=W+'px';world.style.height=H+'px';
+ let h=`<img src="${imgSrc()}" alt="Fabrikhalle Stufe ${S.fl} in der Ära ${ERAS[S.era][0]}">`;
+ l.slots.forEach(s=>{if(s.slot>=SLOTS[S.fl])return;const c=s.cell.map(v=>v*sc);const m=S.m[s.slot];
+  const name=m?`${MT[m.type].label}, Lv ${m.level}, ${stateText(m)}`:`Freier Platz: ${MT[FAMILY[s.slot]].label} bauen`;
+  h+=`<button class="cell${S.sel===s.slot?' sel':''}" data-slot="${s.slot}" style="left:${c[0]}px;top:${c[1]}px;width:${c[2]-c[0]}px;height:${c[3]-c[1]}px" aria-label="${name}"></button>`;
+  const ax=s.anchor[0]*sc,ay=s.anchor[1]*sc;
+  if(m&&m.state==='running')h+=`<i class="glow" style="left:${ax-14*S.zoom}px;top:${ay+6}px"></i>`;
+  if(m&&m.state!=='running')h+=`<div class="badge" style="left:${(c[0]+c[2])/2}px;top:${c[1]+10}px">${glyph(m.state)}${m.state==='stopped'?'steht':'voll'}</div>`;
+  if(!m)h+=`<div class="badge" style="left:${(c[0]+c[2])/2}px;top:${(c[1]+c[3])/2+10}px;border-style:dashed">${ICON.build}bauen</div>`});
+ {const r=l.depot_rect.map(v=>v*sc);h+=`<button class="cell${S.sel==='D'?' sel':''}" data-slot="D" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]-r[0]}px;height:${r[3]-r[1]}px" aria-label="Lager öffnen"></button>`}
+ world.innerHTML=h;
+ if(swap&&old&&!reduced()){const o=old.cloneNode();world.prepend(o);requestAnimationFrame(()=>o.classList.add('old'));setTimeout(()=>o.remove(),700)}
+ padWorld()}
+// extra room so any machine can be scrolled clear of the HUD and the dock
+function padWorld(){const top=(hud.querySelector('.hud-top')?.offsetHeight||90),dk=overlay.querySelector('.dock'),bot=(dk?dk.offsetHeight+12:0)+70;
+ world.style.marginTop=top*0.6+'px';world.style.marginBottom=bot+'px'}
+// ---------------- render: HUD ----------------
+function renderHud(){const st=Object.keys(S.m).filter(k=>S.m[k].state!=='running');
+ const tabs=[['factory','Fabrik'],['depot','Lager'],['research','Forschung'],['industry','Industrie']];
+ hud.innerHTML=`<div class="hud-top"><div class="gauges" id="gauges">${gauges()}</div><div class="toprow"><button class="goal" id="goal" aria-label="Nächstes Ziel"></button><button class="iconbtn" id="settings" aria-label="Einstellungen">${ICON.gearset}</button></div></div>
+ <div class="zoom" style="top:${S.ts>1?180:120}px"><button data-zoom="1" aria-label="Näher heran">+</button><button data-zoom="-1" aria-label="Weiter weg">−</button></div>
+ ${st.length?`<button class="problem" id="problem" style="bottom:80px" aria-label="${st.length} Maschinen stehen. Antippen springt zur nächsten.">${ICON.stop}<span><b>${st.length}</b> stehen</span></button>`:''}
+ <nav class="nav" aria-label="Hauptbereiche">${tabs.map(([id,l])=>`<button data-tab="${id}" ${((S.panel||'factory')===id)?'aria-current="page"':''}>${ICON[id]}<span>${l}</span>${id==='research'&&canResearch()?'<i class="dot" aria-label="neu"></i>':''}</button>`).join('')}</nav>`;
+ updateGoal()}
+function gauges(){let h=`<div class="gauge cash" title="Geld">${ICON.cash}<div><div class="v" id="g-cash">${fmt(S.cash)}</div><div class="r" id="r-cash">+${fmt(income())}/s</div></div></div>`;
+ RES.forEach(r=>{const rt=rateOf(r.id);h+=`<div class="gauge" title="${r.label}">${ICON[r.id]}<div><div class="v" id="g-${r.id}">${fmt(S.stock[r.id])}</div><div class="r${rt<0?' neg':''}" id="r-${r.id}">${rt>=0?'+':''}${rt.toFixed(1)}/s</div></div></div>`});return h}
+function updateGauges(){const c=document.getElementById('g-cash');if(!c)return;c.textContent=fmt(S.cash);document.getElementById('r-cash').textContent='+'+fmt(income())+'/s';
+ RES.forEach(r=>{const rt=rateOf(r.id);document.getElementById('g-'+r.id).textContent=fmt(S.stock[r.id]);const e=document.getElementById('r-'+r.id);e.textContent=(rt>=0?'+':'')+rt.toFixed(1)+'/s';e.classList.toggle('neg',rt<0)})}
+function updateGoal(){const g=goal(),el=document.getElementById('goal');if(!el)return;const p=g.cost?Math.min(1,S.cash/g.cost):1;
+ el.classList.toggle('ready',p>=1);el.innerHTML=`<span style="flex:none;color:#ecd28a">${ICON.factory}</span><span class="t">${g.text}</span><span class="bar" aria-hidden="true"><i style="width:${p*100}%"></i></span><span>${p>=1?'bereit':Math.round(p*100)+' %'}</span>`}
+// ---------------- render: overlay (dock / drawer / modal) ----------------
+function renderOverlay(){let h='';
+ if(S.sel!==null&&!S.panel)h+=dock();
+ if(S.panel)h+=drawer();
+ if(S.modal)h+=modal();
+ overlay.innerHTML=h;
+ if(S.sel!==null&&!S.panel){const dk=overlay.querySelector('.dock');dk.style.bottom=(hud.querySelector('.nav').offsetHeight-4)+'px'}
+ padWorld();drawCable()}
+function dock(){return `<section class="dock" aria-label="Leitstand"><div class="scr" id="dockscr">${dockBody()}</div>${dockKeys()}</section>`}
+function dockBody(){const s=S.sel;
+ if(s==='D')return `<button class="x" data-close aria-label="Schließen">×</button><h3>Lager</h3><div class="sub">Gemeinsamer Vorrat aller Maschinen</div><dl class="kv">${RES.map(r=>`<dt>${r.label}</dt><dd>${fmt(S.stock[r.id])} · ${r.price} je Stück</dd>`).join('')}</dl>`;
+ const m=S.m[s];
+ if(!m){const k=FAMILY[s],t=MT[k];return `<button class="x" data-close aria-label="Schließen">×</button><h3>Freier Platz</h3><div class="sub">Alle Maschinen liefern direkt ins Lager.</div><div class="picker"><button data-build="${k}"><b>${t.label} bauen</b> · ${fmt(t.base*4)}<br><span class="sub">${t.what}</span></button></div>`}
+ const t=MT[m.type],st=stageOf(m.level),ns=nextStage(m.level);
+ return `<button class="x" data-close aria-label="Schließen">×</button><h3>${t.label} · Lv <span id="d-lv">${m.level}</span></h3>
+ <div class="row2"><span>${m.state==='running'?'Läuft':glyph(m.state).replace('<svg','<svg width="12" height="12"')+' '+stateText(m)}</span><span><b>${(t.outA/t.cyc*(1+0.1*(m.level-1))*0.25).toFixed(2)}</b> ${RES.find(r=>r.id===t.out).label}/s</span></div>
+ <div class="stagebar" aria-label="Bau-Stufe ${st} von 3">${[1,2,3].map(i=>`<i class="${st>=i?'on':(i===st+1?'next':'')}"></i>`).join('')}</div>
+ <div class="sub nx">${ns?'Nächster Umbau bei Lv '+ns+' (noch '+(ns-m.level)+')':'voll ausgebaut'}</div>`}
+function dockKeys(){const s=S.sel;if(s==='D')return `<button class="buy" id="sell">Alles verkaufen<small>${fmt(RES.reduce((a,r)=>a+S.stock[r.id]*r.price,0))}</small></button>`;
+ if(!S.m[s])return '';
+ return `<div class="keys" role="group" aria-label="Kaufmenge">${[1,10,25,'max'].map(a=>`<button data-amt="${a}" aria-pressed="${S.amt===a}">${a==='max'?'Max':'×'+a}</button>`).join('')}</div>
+ <button class="buy" id="buy"></button>${S.hold?'<div class="hold" aria-hidden="true"><i id="holdbar"></i></div>':''}<div class="sr" id="need" aria-live="polite"></div>`}
+function buyCount(){const m=S.m[S.sel];if(!m)return 0;return holdN?holdN:(S.amt==='max'?maxN(m):S.amt)}
+function updateDock(){const b=document.getElementById('buy');if(!b)return;const m=S.m[S.sel];const n=buyCount();const c=costN(m,Math.max(1,n));const ok=n>0&&c<=S.cash;
+ const nl=m.level+Math.max(1,n),st=stageOf(m.level),nst=stageOf(nl);
+ b.disabled=!ok&&!holdN;b.innerHTML=`${holdN?'Halten… ':''}${n>0?`Auf Lv ${nl} ausbauen`:'Ausbauen'}<small>${fmt(c)}${nst>st?' · Umbau auf Bau-Stufe '+nst:''}${ok||holdN?'':' · es fehlen '+fmt(c-S.cash)}</small>`;
+ document.getElementById('need').textContent=ok||holdN?'':`Es fehlen ${fmt(c-S.cash)}`}
+function drawCable(){overlay.querySelector('.cable')?.remove();overlay.querySelector('.marker')?.remove();
+ const dk=overlay.querySelector('.dock');if(!dk||S.sel===null)return;const p=anchorPt(S.sel);if(!p)return;
+ const r=scr.getBoundingClientRect(),dr=dk.getBoundingClientRect();const x=p.x-scroller.scrollLeft,y=p.y-scroller.scrollTop+parseFloat(world.style.marginTop||0);
+ const dx=Math.min(Math.max(x,dr.left-r.left+30),dr.right-r.left-30),dy=dr.top-r.top;
+ const svg=`<svg class="cable" aria-hidden="true"><path d="M${dx} ${dy} C ${dx} ${dy-40}, ${x} ${y+50}, ${x} ${y+14}" stroke="#11151b" stroke-width="5" fill="none"/><path d="M${dx} ${dy} C ${dx} ${dy-40}, ${x} ${y+50}, ${x} ${y+14}" stroke="#5a6472" stroke-width="2.5" fill="none"/><circle cx="${x}" cy="${y+12}" r="5" fill="#ecd28a" stroke="#11151b" stroke-width="2"/></svg>`;
+ overlay.insertAdjacentHTML('afterbegin',svg)}
+function anchorPt(sel){const l=L();if(sel==='D'){const d=l.depot_rect;return{x:(d[0]+d[2])/2*G.sc,y:d[3]*G.sc,c:d}}const s=l.slots.find(x=>x.slot===sel);return s?{x:s.anchor[0]*G.sc,y:s.anchor[1]*G.sc,c:s.cell}:null}
+// scroll so the selection sits in the free band between the HUD and the dock
+function reveal(sel){const p=anchorPt(sel);if(!p)return;const top=hud.querySelector('.hud-top').offsetHeight,dk=overlay.querySelector('.dock');const bot=scr.clientHeight-(dk?dk.offsetHeight+hud.querySelector('.nav').offsetHeight:70);
+ const c=p.c.map(v=>v*G.sc);const mt=parseFloat(world.style.marginTop||0);const cy=(c[1]+c[3])/2+mt,cx=(c[0]+c[2])/2;
+ const ty=cy-(top+bot)/2,tx=cx-scr.clientWidth/2;scroller.scrollTo({top:Math.max(0,ty),left:Math.max(0,tx),behavior:reduced()?'auto':'smooth'})}
+function drawer(){const p=S.panel;let h=`<section class="drawer panel" aria-label="${p}" style="top:${hud.querySelector('.hud-top').offsetHeight}px"><button class="x" data-close aria-label="Schließen">×</button>`;
+ if(p==='depot')h+=`<h3>Lager</h3><div class="sub">Gemeinsamer Vorrat aller Maschinen</div><dl class="kv">${RES.map(r=>`<dt>${r.label}</dt><dd>${fmt(S.stock[r.id])} · ${r.price} je Stück</dd>`).join('')}</dl><button class="buy" id="sell">Alles verkaufen<small>${fmt(RES.reduce((a,r)=>a+S.stock[r.id]*r.price,0))}</small></button>`;
+ if(p==='research'){h+=`<h3>Forschung</h3><div class="sub">${S.rp} Forschungspunkte · aus Aufträgen · <b>wird beim Neu-Gründen zurückgesetzt</b></div><div class="lanes" style="margin-top:8px">${[0,1,2].map(l=>`<div style="display:flex;flex-direction:column;gap:6px">${RESEARCH.filter(r=>r.lane===l).map(r=>{const lv=S.res[r.id]||0,op=rsOpen(r);return `<button class="node ${lv>=r.max?'done':''} ${op?'':'lock'}" data-rs="${r.id}" ${op&&lv<r.max?'':'aria-disabled="true"'}><b>${r.label}</b><div class="pips">${Array.from({length:r.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</div>${lv<r.max?rsCost(r)+' FP':'fertig'}${op?'':' · gesperrt'}</button>`}).join('')}</div>`).join('')}</div>
+  <h3 style="margin-top:12px">Aufträge</h3><div class="row"><div class="grow">Plattenauftrag 100 Stk<br><span class="sub">${fmt(S.stock.plate)}/100 · +6 FP</span></div><button class="mini sec" id="deliver" ${S.stock.plate>=100?'':'disabled'}>Liefern</button></div>`}
+ if(p==='industry'){h+=`<h3>Industrie</h3><div class="sub">${S.ip} Industriepunkte · bleiben beim Neu-Gründen</div>`+INDUSTRY.map(r=>{const lv=S.ind[r.id]||0;return `<div class="row"><div class="grow">${r.label}<br><span class="sub">Stufe ${lv}/${r.max}</span></div><button class="mini sec" data-ind="${r.id}" ${S.ip>=r.base&&lv<r.max?'':'disabled'}>${r.base} IP</button></div>`}).join('')+
+  `<div class="panel" style="margin-top:12px;padding:10px;border-color:var(--brass)"><h3>Neu gründen</h3><div class="eras">${ERAS.map((e,i)=>`<div class="${i===S.era?'now':i===S.era+1?'next':''}"><b>${e[0]}</b><br>${e[1]}</div>`).join('')}</div><div class="sub">Die Fabrik beginnt wieder klein, aber in der nächsten Technik-Ära. Bleibt: Industriepunkte, Industrie-Ausbauten, unbenutzte Gegenstände. Geht zurück: Maschinen, Fabrikstufe, Geld, Lager, Aufträge, Forschung und Forschungspunkte.</div><button class="buy" id="prestige" ${S.era>=3?'disabled':''}>${S.era>=3?'Letzte Ära erreicht':'Neu gründen'}<small>+${ipGain()} Industriepunkte</small></button></div>`}
+ return h+`</section>`}
+function modal(){const m=S.modal;
+ if(m==='settings')return `<div class="modal"><section class="panel" aria-label="Einstellungen" role="dialog"><button class="x" data-closem aria-label="Schließen">×</button><h3>Einstellungen</h3>
+ <p class="sub" style="margin:8px 0 4px">Bewegung reduzieren</p><div class="seg" role="group">${[['system','wie System'],['on','An'],['off','Aus']].map(([v,l])=>`<button data-motion="${v}" aria-pressed="${S.motion===v}">${l}</button>`).join('')}</div><div class="sub">„An“ stoppt alle Bewegung im Spiel. Jeder Zustand bleibt als Zeichen sichtbar.</div>
+ <p class="sub" style="margin:10px 0 4px">Ton</p><div class="seg"><button data-sound aria-pressed="${S.sound}">Effekte</button><button data-amb aria-pressed="${S.ambience}">Fabrik-Ambiente</button></div>
+ <p class="sub" style="margin:10px 0 4px">Vibration</p><div class="seg"><button data-hap aria-pressed="${S.haptic}">${S.haptic?'An':'Aus'}</button></div>
+ <p class="sub" style="margin:10px 0 4px">Kaufen</p><div class="seg"><button data-hold aria-pressed="${S.hold}">Gedrückt halten = mehr kaufen</button></div></section></div>`;
+ if(m==='goal'){const g=goal();const ok=g.cost<=S.cash;
+  return `<div class="modal"><section class="panel" role="dialog" aria-label="Nächstes Ziel"><button class="x" data-closem aria-label="Schließen">×</button><h3>Nächstes Ziel</h3><p>${g.text}</p>
+  ${g.kind==='fl'?`<div class="sub">Die Halle wächst um ein Joch: ${SLOTS[S.fl+1]-SLOTS[S.fl]} neue Plätze und neue Gebäudeteile.</div><button class="buy" id="expand" ${ok?'':'disabled'}>Fabrik ausbauen<small>${fmt(g.cost)}${ok?'':' · es fehlen '+fmt(g.cost-S.cash)}</small></button>`:''}
+  ${g.kind==='build'?`<button class="buy" data-goto="${SLOTS[S.fl]-1}">Zum freien Platz</button>`:''}
+  ${g.kind==='prestige'?`<button class="buy" data-tab="industry">Zur Industrie</button>`:''}
+  <div class="row" style="margin-top:8px"><div class="grow"><b>Forschung</b><br><span class="sub">${canResearch()?'Ein Projekt ist bezahlbar':'Mehr Forschungspunkte aus Aufträgen'}</span></div></div></section></div>`}
+ if(m==='offline')return `<div class="modal"><section class="panel" role="dialog"><button class="x" data-closem aria-label="Schließen">×</button><h3>Willkommen zurück</h3><div class="sub">Du warst 2 h 14 min weg. Deine Fabrik hat weitergearbeitet:</div><dl class="kv">${RES.map((r,i)=>`<dt>${r.label}</dt><dd>+${fmt([3120,1490,620,148][i])}</dd>`).join('')}<dt>Verkauft</dt><dd>+${fmt(18400)}</dd><dt>Stand still</dt><dd>2 Maschinen (Eingang fehlte)</dd></dl><button class="buy" data-closem>Weiter</button></section></div>`;
+ if(m==='prestige')return `<div class="modal"><section class="panel" role="dialog" style="border-color:var(--brass)"><button class="x" data-closem aria-label="Schließen">×</button><h3>In die ${ERAS[S.era+1][0]} wechseln?</h3><div class="sub" style="margin:6px 0">Geht zurück: Maschinen, Ausbaustufen, Fabrikstufe, Geld, Lagerbestand, Aufträge, Forschung und Forschungspunkte.<br>Bleibt: ${S.ip} + ${ipGain()} Industriepunkte, Industrie-Ausbauten, unbenutzte Gegenstände.<br>Neu: ${ERAS[S.era+1][1]}.</div><button class="buy" id="doPrestige">Neu gründen</button></section></div>`;
+ return ''}
+function legend(){document.getElementById('legend').innerHTML=[['stop','steht (Eingang fehlt)'],['full','steht (Lager voll)'],['off','abgeschaltet'],['build','hier bauen']].map(([i,l])=>`<span>${ICON[i]}${l}</span>`).join('')}
+function all(swap){renderFrame();renderHud();renderWorld(swap);renderOverlay();updateDock();legend()}
+// ---------------- feedback (lives in the world layer, survives ticks and dock updates) ----------------
+function feedback(slot,n,stageUp){const p=anchorPt(slot);if(!p)return;const c=p.c.map(v=>v*G.sc);const cx=(c[0]+c[2])/2,cy=(c[1]+c[3])/2;
+ if(!reduced()){const r=document.createElement('div');r.className='ring';const s=(c[2]-c[0])*(stageUp?1.3:1);Object.assign(r.style,{left:cx-s/2+'px',top:cy-s/2+'px',width:s+'px',height:s+'px'});world.appendChild(r);setTimeout(()=>r.remove(),900)}
+ const f=document.createElement('div');f.className='floater'+(stageUp?' big':'');f.textContent=stageUp?'Umbau!':'+'+n+' Lv';Object.assign(f.style,{left:cx+'px',top:c[1]+'px'});world.appendChild(f);setTimeout(()=>f.remove(),reduced()?1600:1350);
+ const b=document.getElementById('buy');if(b&&!reduced()){b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}
+ sfx(stageUp?'stage':n>1?'bulk':'click');buzz(stageUp?[20,40,30]:12)}
+function doBuy(n){const m=S.m[S.sel];if(!m||n<1)return;const c=costN(m,n);if(c>S.cash){sfx('deny');return}const st=stageOf(m.level);S.cash-=c;m.level+=n;
+ const up=stageOf(m.level)>st;document.getElementById('dockscr').innerHTML=dockBody();updateDock();updateGauges();updateGoal();
+ world.querySelector(`[data-slot="${S.sel}"]`)?.setAttribute('aria-label',`${MT[m.type].label}, Lv ${m.level}, ${stateText(m)}`);feedback(S.sel,n,up)}
+// hold-to-buy: count up while held, one purchase on release
+let holdN=0,holdT=null,holdStart=0;
+function holdTick(){const m=S.m[S.sel];const cap=maxN(m);const el=(performance.now()-holdStart)/1000;holdN=Math.max(1,Math.min(cap||1,Math.floor(1+el*el*6)));
+ const hb=document.getElementById('holdbar');if(hb)hb.style.width=Math.min(100,holdN/Math.max(1,cap)*100)+'%';updateDock();if(S.sound&&ac()&&holdN%5===0)tone('sine',900+holdN*4,AC.currentTime,.002,.03,.05)}
+scr.addEventListener('pointerdown',e=>{const b=e.target.closest('#buy');if(!b||!S.hold||b.disabled&&!S.m[S.sel])return;e.preventDefault();ac();holdStart=performance.now();holdN=1;holdT=setInterval(holdTick,80);updateDock()});
+function endHold(commit){if(!holdT)return;clearInterval(holdT);holdT=null;const n=holdN;holdN=0;const hb=document.getElementById('holdbar');if(hb)hb.style.width='0';if(commit)doBuy(n);updateDock()}
+scr.addEventListener('pointerup',e=>endHold(!!e.target.closest('#buy')));scr.addEventListener('pointercancel',()=>endHold(false));scr.addEventListener('pointerleave',()=>endHold(false));
+// ---------------- events ----------------
+scr.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;ac();
+ if(t.dataset.slot!==undefined){if(dragged)return;const v=t.dataset.slot==='D'?'D':+t.dataset.slot;S.sel=S.sel===v?null:v;S.panel=null;world.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));if(S.sel!==null)t.classList.add('sel');renderHud();renderOverlay();updateDock();if(S.sel!==null)reveal(S.sel);return}
+ if(t.dataset.close!==undefined){S.sel=null;S.panel=null;world.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));renderHud();renderOverlay();return}
+ if(t.dataset.closem!==undefined){S.modal=null;renderOverlay();updateDock();return}
+ if(t.dataset.amt){S.amt=t.dataset.amt==='max'?'max':+t.dataset.amt;overlay.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',b===t));updateDock();return}
+ if(t.dataset.tab){S.modal=null;S.sel=null;S.panel=t.dataset.tab==='factory'?null:t.dataset.tab;renderHud();renderWorld();renderOverlay();return}
+ if(t.dataset.zoom){S.zoom=Math.max(1,Math.min(1.8,S.zoom+(+t.dataset.zoom)*0.4));const keep=S.sel;renderWorld();renderOverlay();updateDock();if(keep!==null)reveal(keep);return}
+ if(t.id==='buy'){if(S.hold)return;doBuy(buyCount());return}
+ if(t.dataset.build){const k=t.dataset.build,c=MT[k].base*4;if(c>S.cash){sfx('deny');toast('Es fehlen '+fmt(c-S.cash));return}S.cash-=c;S.m[S.sel]={type:k,level:1,state:'running'};sfx('build');buzz(30);toast('Gebaut: '+MT[k].label);all(true);reveal(S.sel);return}
+ if(t.id==='sell'){const v=RES.reduce((a,r)=>a+S.stock[r.id]*r.price,0);RES.forEach(r=>S.stock[r.id]=0);S.cash+=v;sfx('bulk');toast('Verkauft: +'+fmt(v));renderOverlay();updateGauges();updateGoal();return}
+ if(t.id==='problem'){const st=Object.keys(S.m).filter(k=>S.m[k].state!=='running');const k=+st[S.probIdx%st.length];S.probIdx++;S.sel=k;S.panel=null;renderWorld();renderHud();renderOverlay();updateDock();reveal(k);const c=world.querySelector(`[data-slot="${k}"]`);c&&c.classList.add('find');return}
+ if(t.id==='goal'){S.modal='goal';renderOverlay();return}
+ if(t.dataset.goto){S.modal=null;S.sel=+t.dataset.goto;all();reveal(S.sel);return}
+ if(t.id==='expand'){const c=FL_COST[S.fl+1];if(c>S.cash)return;S.cash-=c;S.fl++;S.modal=null;S.sel=null;sfx('horn');buzz([60,40,120]);toast(`Fabrikstufe ${S.fl}: Die Halle ist gewachsen`);all(true);scroller.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});return}
+ if(t.id==='settings'){S.modal='settings';renderOverlay();return}
+ if(t.dataset.motion){S.motion=t.dataset.motion;renderFrame();renderOverlay();return}
+ if(t.dataset.sound!==undefined){S.sound=!S.sound;renderOverlay();return}
+ if(t.dataset.amb!==undefined){S.ambience=!S.ambience;ambience(S.ambience);renderOverlay();return}
+ if(t.dataset.hap!==undefined){S.haptic=!S.haptic;renderOverlay();return}
+ if(t.dataset.hold!==undefined){S.hold=!S.hold;renderOverlay();return}
+ if(t.dataset.rs){const r=RESEARCH.find(x=>x.id===t.dataset.rs);if(!rsOpen(r)||(S.res[r.id]||0)>=r.max)return;const c=rsCost(r);if(c>S.rp){sfx('deny');toast('Es fehlen '+(c-S.rp)+' FP');return}S.rp-=c;S.res[r.id]=(S.res[r.id]||0)+1;sfx('click');toast('Erforscht: '+r.label);renderOverlay();renderHud();return}
+ if(t.id==='deliver'){S.stock.plate-=100;S.rp+=6;S.cash+=900;sfx('bulk');toast('Auftrag geliefert: +6 FP, +900');renderOverlay();renderHud();return}
+ if(t.dataset.ind){const r=INDUSTRY.find(x=>x.id===t.dataset.ind);if(S.ip<r.base)return;S.ip-=r.base;S.ind[r.id]=(S.ind[r.id]||0)+1;sfx('click');renderOverlay();return}
+ if(t.id==='prestige'){S.modal='prestige';renderOverlay();return}
+ if(t.id==='doPrestige'){const gain=ipGain();S.ip+=gain;S.era=Math.min(3,S.era+1);S.fl=1;S.cash=100+200*(S.ind['seed-capital']||0);RES.forEach(r=>S.stock[r.id]=0);S.res={};S.rp=0;initMachines(1,true);
+  S.modal=null;S.panel=null;S.sel=null;sfx('bell');buzz([80,60,160]);toast(`Neue Ära: <b>${ERAS[S.era][0]}</b> · +${gain} Industriepunkte`);all(true);scroller.scrollTo({top:0});return}
+});
+// drag-to-pan for mouse (touch scrolls natively)
+let drag=null,dragged=false;
+scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,y:e.clientY,l:scroller.scrollLeft,t:scroller.scrollTop};dragged=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6){dragged=true;scroller.classList.add('drag')}if(dragged){scroller.scrollLeft=drag.l-dx;scroller.scrollTop=drag.t-dy}});
+addEventListener('pointerup',()=>{drag=null;scroller.classList.remove('drag');setTimeout(()=>dragged=false,0)});
+scroller.addEventListener('scroll',()=>drawCable(),{passive:true});
+document.querySelector('.ctl').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.dev){S.dev=t.dataset.dev;mark('[data-dev]',t)}
+ if(t.dataset.t){S.ts=+t.dataset.t;mark('[data-t]',t)}
+ if(t.id==='gray'){S.gray=!S.gray;t.setAttribute('aria-pressed',S.gray)}
+ if(t.id==='offline'){S.modal='offline'}
+ if(t.id==='money'){S.cash+=20000;updateGauges();updateGoal();updateDock();return}
+ const keep=S.sel;all();if(keep!==null)reveal(keep)});
+function mark(sel,t){document.querySelectorAll('.ctl '+sel).forEach(b=>b.setAttribute('aria-pressed',b===t))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.sel=null;S.panel=null;S.modal=null;all()}});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>renderFrame());
+// the tick only rewrites numbers: gauges, goal, dock affordability
+setInterval(()=>{RES.forEach(r=>{S.stock[r.id]=Math.max(0,S.stock[r.id]+rateOf(r.id))});S.cash+=income();updateGauges();updateGoal();if(!holdT)updateDock()},1000);
+initMachines(S.fl,false);all();
+</script>
+</body>
+</html>
