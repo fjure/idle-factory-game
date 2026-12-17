@@ -1,0 +1,143 @@
+{
+  "framings": [
+    {
+      "cam": [
+        0.62,
+        5.0,
+        9.0
+      ],
+      "label": "F0 current (ortho 9.0, target y 5.0, ROW 3.6)",
+      "landscape": false,
+      "name": "F0",
+      "row": 3.6
+    },
+    {
+      "cam": [
+        1.1,
+        5.4,
+        8.2
+      ],
+      "label": "F1 width fit (ortho 8.2, ROW 3.6) - proposed",
+      "landscape": false,
+      "name": "F1",
+      "row": 3.6
+    },
+    {
+      "cam": [
+        1.1,
+        4.87,
+        8.2
+      ],
+      "label": "F2 width fit, ROW 3.2 (ortho 8.2)",
+      "landscape": false,
+      "name": "F2",
+      "row": 3.2
+    },
+    {
+      "cam": [
+        0.85,
+        5.4,
+        7.6
+      ],
+      "label": "F3 bays first (ortho 7.6, ROW 3.6, depot edge cropped)",
+      "landscape": false,
+      "name": "F3",
+      "row": 3.6
+    },
+    {
+      "cam": [
+        2.2,
+        6.98,
+        19.0
+      ],
+      "label": "F1 landscape (ortho 19.0, ROW 3.6)",
+      "landscape": true,
+      "name": "F1L",
+      "row": 3.6
+    }
+  ],
+  "local": {
+    "colour": [
+      1.0,
+      0.6039215686274509,
+      0.3137254901960784
+    ],
+    "intensity": 1.1,
+    "range": 2.6
+  },
+  "proposed": "F1",
+  "variants": [
+    {
+      "current": true,
+      "keyColour": [],
+      "keyIntensity": 0.0,
+      "label": "D current dusk (reference)",
+      "name": "D",
+      "rimColour": [],
+      "shadeFloor": []
+    },
+    {
+      "current": false,
+      "keyColour": [
+        1.0,
+        0.9647058823529412,
+        0.9176470588235294
+      ],
+      "keyIntensity": 1.0,
+      "label": "A Industrial Daylight",
+      "name": "A",
+      "rimColour": [
+        0.72,
+        0.76,
+        0.84
+      ],
+      "shadeFloor": [
+        0.26,
+        0.27,
+        0.29
+      ]
+    },
+    {
+      "current": false,
+      "keyColour": [
+        1.0,
+        0.8941176470588236,
+        0.7686274509803922
+      ],
+      "keyIntensity": 1.0,
+      "label": "B Warm Industrial",
+      "name": "B",
+      "rimColour": [
+        0.92,
+        0.72,
+        0.52
+      ],
+      "shadeFloor": [
+        0.21,
+        0.18,
+        0.18
+      ]
+    },
+    {
+      "current": false,
+      "keyColour": [
+        1.0,
+        0.8470588235294118,
+        0.7058823529411765
+      ],
+      "keyIntensity": 1.0,
+      "label": "C Refined Dusk",
+      "name": "C",
+      "rimColour": [
+        0.5,
+        0.62,
+        1.0
+      ],
+      "shadeFloor": [
+        0.16,
+        0.17,
+        0.24
+      ]
+    }
+  ]
+}

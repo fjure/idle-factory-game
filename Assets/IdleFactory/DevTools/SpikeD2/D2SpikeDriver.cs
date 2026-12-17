@@ -52,6 +52,17 @@ namespace IdleFactory.DevTools.SpikeD2
             public float phase;
         }
 
+        /// <summary>Gate A lighting study: the plate, key light and toon materials (one per ramp set: base, smelter, assembler) of one variant.</summary>
+        [Serializable]
+        public sealed class LightVariant
+        {
+            public string name;
+            public Sprite plate;
+            public Color keyColour = Color.white;
+            public float keyIntensity = 1f;
+            public Material[] setMaterials = Array.Empty<Material>();
+        }
+
         public const string LogTag = "D2SPIKE";
 
         [SerializeField] private RenderPipelineAsset pipeline;
@@ -63,6 +74,17 @@ namespace IdleFactory.DevTools.SpikeD2
         [SerializeField] private GameObject[] machineRoots = Array.Empty<GameObject>();
         [SerializeField] private GameObject rebuildPrefab;
         [SerializeField] private Transform rebuildParent;
+
+        [Header("Gate A (lighting studies, local light)")]
+        [SerializeField] private LightVariant[] lightVariants = Array.Empty<LightVariant>();
+        [SerializeField] private MeshRenderer[] toonRenderers = Array.Empty<MeshRenderer>();
+        [SerializeField] private int[] toonSets = Array.Empty<int>();
+        [SerializeField] private SpriteRenderer plateRenderer;
+        [SerializeField] private Light keyLight;
+        [SerializeField] private GameObject[] localLamps = Array.Empty<GameObject>();
+        [SerializeField] private GameObject[] localPools = Array.Empty<GameObject>();
+        [SerializeField] private string lightName = "";
+        [SerializeField] private string localMode = "none";
 
         private RenderPipelineAsset previous;
         private string mode = "static";
@@ -112,6 +134,81 @@ namespace IdleFactory.DevTools.SpikeD2
             contentHeight = height;
         }
 
+        public void ConfigureGateA(LightVariant[] variants, MeshRenderer[] renderers, int[] sets, SpriteRenderer plate, Light key, GameObject[] lamps, GameObject[] pools, string initialLight)
+        {
+            lightVariants = variants;
+            toonRenderers = renderers;
+            toonSets = sets;
+            plateRenderer = plate;
+            keyLight = key;
+            localLamps = lamps;
+            localPools = pools;
+            lightName = initialLight;
+            localMode = "none";
+        }
+
+        public string LightName => lightName;
+
+        /// <summary>Gate A: switch the plate, the key light and the toon materials to a lighting variant (A, B, C, D). Allocates nothing.</summary>
+        public bool ApplyLight(string variantName)
+        {
+            foreach (var v in lightVariants)
+            {
+                if (v.name != variantName)
+                {
+                    continue;
+                }
+
+                if (plateRenderer != null && v.plate != null)
+                {
+                    plateRenderer.sprite = v.plate;
+                }
+
+                if (keyLight != null)
+                {
+                    keyLight.color = v.keyColour;
+                    keyLight.intensity = v.keyIntensity;
+                }
+
+                for (var i = 0; i < toonRenderers.Length; i++)
+                {
+                    if (toonRenderers[i] != null && toonSets[i] < v.setMaterials.Length)
+                    {
+                        toonRenderers[i].sharedMaterial = v.setMaterials[toonSets[i]];
+                    }
+                }
+
+                lightName = variantName;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Gate A V05: warm local light at the running hot machines. none | lights (up to 4 real point lights) | pools (decal sprites) | both.</summary>
+        public void ApplyLocal(string modeName)
+        {
+            var lamps = modeName == "lights" || modeName == "both";
+            var pools = modeName == "pools" || modeName == "both";
+            foreach (var l in localLamps)
+            {
+                if (l != null)
+                {
+                    l.SetActive(lamps);
+                }
+            }
+
+            foreach (var p in localPools)
+            {
+                if (p != null)
+                {
+                    p.SetActive(pools);
+                }
+            }
+
+            localMode = modeName;
+        }
+
         private void Awake()
         {
             if (pipeline != null)
@@ -122,6 +219,12 @@ namespace IdleFactory.DevTools.SpikeD2
 
             Application.targetFrameRate = 60;
             ReadCommand();
+            if (lightVariants.Length > 0)
+            {
+                ApplyLight(lightName);
+                ApplyLocal(localMode);
+            }
+
             if (!motion)
             {
                 Debug.Log(LogTag + " reduced motion: every moving part holds its rest pose");
@@ -142,7 +245,7 @@ namespace IdleFactory.DevTools.SpikeD2
             gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             startTime = Time.realtimeSinceStartup;
             FitCamera();
-            Debug.Log(LogTag + " start mode=" + mode + " motion=" + (motion ? 1 : 0) + " warmup=" + warmup + " sample=" + sample + " screen=" + Screen.width + "x" + Screen.height
+            Debug.Log(LogTag + " start mode=" + mode + " motion=" + (motion ? 1 : 0) + " light=" + lightName + " local=" + localMode + " warmup=" + warmup + " sample=" + sample + " screen=" + Screen.width + "x" + Screen.height
                 + " api=" + SystemInfo.graphicsDeviceType + " pipeline=" + (QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline.name : "none"));
         }
 
@@ -183,6 +286,8 @@ namespace IdleFactory.DevTools.SpikeD2
                 {
                     case "mode": mode = value; break;
                     case "motion": motion = value != "0"; break;
+                    case "light": lightName = value; break;
+                    case "local": localMode = value; break;
                     case "warmup": float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out warmup); break;
                     case "sample": float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out sample); break;
                 }
@@ -410,7 +515,7 @@ namespace IdleFactory.DevTools.SpikeD2
             var ci = System.Globalization.CultureInfo.InvariantCulture;
             Array.Sort(frameMs, 0, frames);
             var sb = new System.Text.StringBuilder();
-            sb.Append(LogTag).Append(" result mode=").Append(mode).Append(" motion=").Append(motion ? 1 : 0).Append(" frames=").Append(frames);
+            sb.Append(LogTag).Append(" result mode=").Append(mode).Append(" motion=").Append(motion ? 1 : 0).Append(" light=").Append(lightName).Append(" local=").Append(localMode).Append(" frames=").Append(frames);
             sb.Append(" frameMs p50=").Append(Pct(frameMs, frames, 0.50).ToString("F2", ci)).Append(" p95=").Append(Pct(frameMs, frames, 0.95).ToString("F2", ci))
               .Append(" p99=").Append(Pct(frameMs, frames, 0.99).ToString("F2", ci)).Append(" max=").Append((frames > 0 ? frameMs[frames - 1] : 0f).ToString("F2", ci));
             var over33 = 0;

@@ -278,3 +278,12 @@ The conditions, as summarised from the owner's brief:
 - Gate A runs next (lighting studies A/B/C, camera studies, the V04 channel redesign shown in them), on the D2 decision page.
 - The lighting and framing decisions are not locked before the owner approves them.
 - Gate B folds V01–V08 and the review conditions into the existing tasks (T691–T699, T667, T670–T679), with no redundant new tasks.
+
+## Owner decision: portrait only (2026-12-17, brief F007-X3 §2 and §13)
+
+Source: the owner brief "F007-X3 – Premium Industrial Art Direction & Portrait-Only Player Experience" (2026-12-17), relayed by the X3 session (`mockups/x3/plan.md` §1 on `claude/f007-x-holistic-exploration`, 412d1f07).
+
+- **The game is portrait only, and this is binding.** Tablets stay supported as a wider portrait class. There is no landscape anywhere in the player experience. The editor, desktop and the Windows test player may stay flexible.
+- Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward; the superseded requirements are documented explicitly.
+
+Consequence (workstream W3, this session): `spec.md` Session 2026-12-17, FR-011b and "Superseded requirements"; FR-011a, the mobile-landscape capture class, the 640 × 360 class and its T665 Q4 exception are superseded. In `tasks.md`, T693, T697, T682, T687 and T667 now use the portrait classes emuP, tabP and phoneP-card. The new story T700 (WU70) removes the auto-rotation setting, the landscape code branches and the landscape tests. In the Gate A page, the landscape framing F1L is withdrawn. Art Bible v1 stays frozen; v2 (T667) drops its landscape rules.

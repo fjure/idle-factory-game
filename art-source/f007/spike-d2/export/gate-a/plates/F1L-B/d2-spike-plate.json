@@ -1,0 +1,217 @@
+{
+  "bayMarkingsRemoved": {
+    "8": 29,
+    "9": 9,
+    "10": 9,
+    "11": 9
+  },
+  "bays": [
+    {
+      "ground": [
+        -2.0,
+        10.8
+      ],
+      "machine": "smelter",
+      "px": [
+        669.4737195968628,
+        298.7370800971985
+      ],
+      "slot": 0,
+      "stage": 3,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        0.0,
+        10.8
+      ],
+      "machine": "press",
+      "px": [
+        922.1052646636963,
+        298.7370800971985
+      ],
+      "slot": 1,
+      "stage": 3,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        2.0,
+        10.8
+      ],
+      "machine": "miner",
+      "px": [
+        1174.7368097305298,
+        298.7370800971985
+      ],
+      "slot": 2,
+      "stage": 3,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        -2.0,
+        7.2
+      ],
+      "machine": "assembler",
+      "px": [
+        669.4737195968628,
+        526.105535030365
+      ],
+      "slot": 3,
+      "stage": 3,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        0.0,
+        7.2
+      ],
+      "machine": "smelter",
+      "px": [
+        922.1052646636963,
+        526.105535030365
+      ],
+      "slot": 4,
+      "stage": 0,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        2.0,
+        7.2
+      ],
+      "machine": "press",
+      "px": [
+        1174.7368097305298,
+        526.105535030365
+      ],
+      "slot": 5,
+      "stage": 0,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        -2.0,
+        3.6
+      ],
+      "machine": "miner",
+      "px": [
+        669.4737195968628,
+        753.4739255905151
+      ],
+      "slot": 6,
+      "stage": 0,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        0.0,
+        3.6
+      ],
+      "machine": "assembler",
+      "px": [
+        922.1052646636963,
+        753.4739255905151
+      ],
+      "slot": 7,
+      "stage": 0,
+      "state": "occupied"
+    },
+    {
+      "ground": [
+        2.0,
+        3.6
+      ],
+      "machine": null,
+      "px": [
+        1174.7368097305298,
+        753.4739255905151
+      ],
+      "slot": 8,
+      "stage": null,
+      "state": "build"
+    },
+    {
+      "ground": [
+        -2.0,
+        0.0
+      ],
+      "machine": null,
+      "px": [
+        669.4737195968628,
+        980.8423081040382
+      ],
+      "slot": 9,
+      "stage": null,
+      "state": "locked"
+    },
+    {
+      "ground": [
+        0.0,
+        0.0
+      ],
+      "machine": null,
+      "px": [
+        922.1052646636963,
+        980.8423081040382
+      ],
+      "slot": 10,
+      "stage": null,
+      "state": "locked"
+    },
+    {
+      "ground": [
+        2.0,
+        0.0
+      ],
+      "machine": null,
+      "px": [
+        1174.7368097305298,
+        980.8423081040382
+      ],
+      "slot": 11,
+      "stage": null,
+      "state": "locked"
+    }
+  ],
+  "camera": {
+    "elevationDegrees": 30,
+    "orthoWidth": 19.0,
+    "pixelsPerMetre": 126.3157894736842,
+    "resolution": [
+      2400,
+      1080
+    ],
+    "target": [
+      2.2,
+      6.98,
+      0.0
+    ]
+  },
+  "d2SourceSha256": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1",
+  "depot": {
+    "ground": [
+      4.25,
+      4.0
+    ],
+    "px": [
+      1458.9473247528076,
+      728.2107353210449
+    ],
+    "yawDegrees": 0
+  },
+  "depotFill": "full",
+  "light": "B",
+  "lightSettings": [
+    "#ffe4c4",
+    4.0,
+    "#a8a6b4",
+    0.75
+  ],
+  "machineScale": 1.15,
+  "machineYawDegrees": 45,
+  "phase": 2,
+  "row": 3.6,
+  "tier": 1
+}

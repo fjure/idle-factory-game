@@ -1,0 +1,24 @@
+{
+  "_doc": "F007 D2 Gate A lighting studies (SPIKE ONLY). The one source of the Unity side of each variant; the Blender side is d2_blender.py LIGHTS[D2_LIGHT]. Swatches are generated from the D2 palette by gate_a_textures.py: albedo = saturate(PAL, saturation) x 0.74 x tint / (key colour x intensity x mean mid-light ramp multiplier), so a lit face shows the D2 colour under the variant's key; the shade band = mean mid-light multiplier x shadeRatio x shadeTint. D keeps the current spike materials and DuskKeyLight unchanged (reference). Colours are display values (the project is in Gamma colour space). Key direction: D2's sun, locked with machine yaw 135 (no variant changes it).",
+  "framings": {
+    "F0": {"label": "F0 current (ortho 9.0, target y 5.0, ROW 3.6)", "cam": [0.62, 5.0, 9.0], "row": 3.6},
+    "F1": {"label": "F1 width fit (ortho 8.2, ROW 3.6) - proposed", "cam": [1.10, 5.40, 8.2], "row": 3.6},
+    "F2": {"label": "F2 width fit, ROW 3.2 (ortho 8.2)", "cam": [1.10, 4.87, 8.2], "row": 3.2},
+    "F3": {"label": "F3 bays first (ortho 7.6, ROW 3.6, depot edge cropped)", "cam": [0.85, 5.40, 7.6], "row": 3.6},
+    "F1L": {"label": "F1 landscape (ortho 19.0, ROW 3.6)", "cam": [2.20, 6.98, 19.0], "row": 3.6, "landscape": true}
+  },
+  "proposed": "F1",
+  "variants": {
+    "D": {"label": "D current dusk (reference)", "current": true},
+    "A": {"label": "A Industrial Daylight", "keyColour": "#fff6ea", "keyIntensity": 1.0,
+          "tint": [1.10, 1.10, 1.10], "saturation": 0.96, "shadeRatio": 0.80, "shadeTint": [0.96, 0.98, 1.03],
+          "shadeFloor": [0.26, 0.27, 0.29], "rimColour": [0.72, 0.76, 0.84], "rimScale": 0.4, "metalSheen": 1.45},
+    "B": {"label": "B Warm Industrial", "keyColour": "#ffe4c4", "keyIntensity": 1.0,
+          "tint": [1.10, 1.00, 0.86], "saturation": 1.15, "shadeRatio": 0.64, "shadeTint": [0.94, 0.86, 0.86],
+          "shadeFloor": [0.21, 0.18, 0.18], "rimColour": [0.92, 0.72, 0.52], "rimScale": 0.7, "metalSheen": 1.75,
+          "localLight": {"colour": "#ff9a50", "intensity": 1.1, "range": 2.6, "pool": "#ffb070", "poolAlpha": 0.75}},
+    "C": {"label": "C Refined Dusk", "keyColour": "#ffd8b4", "keyIntensity": 1.0,
+          "tint": [0.95, 0.86, 0.84], "saturation": 1.22, "shadeRatio": 0.52, "shadeTint": [0.70, 0.72, 1.00],
+          "shadeFloor": [0.16, 0.17, 0.24], "rimColour": [0.50, 0.62, 1.00], "rimScale": 1.2, "metalSheen": 1.5}
+  }
+}
