@@ -2,6 +2,8 @@
 // the mesh carries a baked ambient-occlusion value per face corner in its vertex colour (red channel, ray-cast at export by art-source/f007/spike-d2/d2_spike_build.py),
 // and the lit colour (key and lamps, before the shade floor) is multiplied by lerp(1, ao, _AOStrength). Cost against CToon: one COLOR vertex attribute, one interpolator,
 // one lerp and one multiply per fragment; the same keyword (_ADDITIONAL_LIGHTS), so the same 2 variants. The spike's metal highlight band is a ramp row (data), not shader code.
+// Second change (review 2026-12-17): emissive by colour per texel. _EmissiveTex holds the D2 emissive colour (RGB) and a mask (A) per swatch cell; the final colour is
+// lerped toward that colour by mask x _EmissiveIntensity instead of adding _EmissiveColor, so molten metal stays orange, a gauge stays cyan or amber and nothing clips to cream.
 // Everything below this header is F007CToon unchanged except the lines marked "D2 spike".
 //
 // F007 T626, Direction C (brief C section 3): the C toon shader. One ramp (toon) shader for every C mesh, Forward, SRP Batcher compatible, no depth or opaque texture dependency.
@@ -24,7 +26,7 @@ Shader "IdleFactory/DevTools/D2SpikeToon"
     Properties
     {
         [NoScaleOffset] _AlbedoTex ("Swatch atlas (albedo)", 2D) = "white" {}
-        [NoScaleOffset] _EmissiveTex ("Emissive mask", 2D) = "black" {}
+        [NoScaleOffset] _EmissiveTex ("Emissive colour (RGB) and mask (A) per swatch (D2 spike)", 2D) = "black" {}
         [NoScaleOffset] _RampTex ("Shared ramp (rows = materials)", 2D) = "white" {}
         _ShadeFloor ("Shade floor (display space of the Gamma project: relative luminance 0.045, cool)", Color) = (0.2214, 0.2350, 0.2700, 1)
         _RimColor ("Rim colour (WB fill hue 218)", Color) = (0.55, 0.66, 0.90, 1)
@@ -123,7 +125,7 @@ Shader "IdleFactory/DevTools/D2SpikeToon"
             {
                 half3 normal = normalize(input.normalWS);
                 half3 albedo = SAMPLE_TEXTURE2D(_AlbedoTex, sampler_AlbedoTex, input.uvAlbedo).rgb;
-                half emissiveMask = SAMPLE_TEXTURE2D(_EmissiveTex, sampler_EmissiveTex, input.uvAlbedo).r;
+                half4 emissive = SAMPLE_TEXTURE2D(_EmissiveTex, sampler_EmissiveTex, input.uvAlbedo);   // D2 spike: colour + mask
 
                 half2 rampUv = half2(0.125h, input.rampRow);
                 half4 shadeStep = SAMPLE_TEXTURE2D_LOD(_RampTex, sampler_RampTex, rampUv, 0);
@@ -160,7 +162,7 @@ Shader "IdleFactory/DevTools/D2SpikeToon"
                 half fresnel = 1.0h - saturate(dot(normal, viewDir));
                 half rim = smoothstep(_RimParams.x, _RimParams.x + _RimParams.y, fresnel) * _RimParams.z * shadeStep.a * saturate(1.0h - ndl * _RimParams.w);
                 colour += _RimColor.rgb * rim;
-                colour += _EmissiveColor.rgb * (emissiveMask * _EmissiveIntensity);
+                colour = lerp(colour, emissive.rgb, emissive.a * _EmissiveIntensity);   // D2 spike: emissive colour per texel, lerped (never clips)
                 return half4(colour, 1.0h);
             }
             ENDHLSL

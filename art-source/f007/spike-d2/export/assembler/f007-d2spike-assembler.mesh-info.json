@@ -3,11 +3,11 @@
   "outputs": [
     {
       "path": "f007-d2spike-assembler.glb",
-      "sha256": "6159cb87a1988011399e538b927b2960336a16d95df9219ec075d195762eafd5"
+      "sha256": "cd42cfe7caa7d24aeebce996c28928218697269a40587193983da2e352ab3008"
     },
     {
       "path": "f007-d2spike-assembler.fbx",
-      "sha256": "c412c561cac6ea50fd00662def1978f838d66d9f027bebbf8e2c50f8c3e4b1fc"
+      "sha256": "a5817f922510401794125092e12e34fec19bca1778ae971f824ea9b6fc5b61c4"
     },
     {
       "path": "f007-d2spike-assembler.blob.png",
@@ -15,15 +15,15 @@
     },
     {
       "path": "f007-d2spike-assembler.nodes.json",
-      "sha256": "cb2c1fac215255eed98f38af01f93c7b814019b86f3c1f6449ca3b96194666d2"
+      "sha256": "62eecbde50c8e700baad4ceae1c1c4ffef8523ea4c93c67d4202643487a0b713"
     },
     {
       "path": "d2spike-albedo.png",
-      "sha256": "62bf1d3f8c2b23aa253f342db3d898ffb7797e48ab9783c18bb4b86458a69843"
+      "sha256": "b5f5cb64c9464ac31d23215c89709e352f03061a16918d99e1c636f6d45325bf"
     },
     {
       "path": "d2spike-emissive.png",
-      "sha256": "81942e87d893e32f6a8899c523c105464b81b5abdac360f0ac1140738270f49f"
+      "sha256": "7212f7962c343e0a281044488cce2339b545c1aeb25dc56873f7c701bc3f35f6"
     },
     {
       "path": "d2spike-ramp-base.png",
@@ -41,7 +41,7 @@
   "parameters": {
     "builder": {
       "path": "art-source/f007/spike-d2/d2_spike_build.py",
-      "sha256": "3339a801fcc95ea80ea5d514a80cf386bd0975f3ea201d9b3aa7e1a3a920f7d8"
+      "sha256": "df373519c14e38c44f6ff124c31855453dd0469007ae3e1373c09c74fd32952c"
     },
     "exportScript": "tools/art-pipeline/blender/export_mesh.py",
     "exportScriptSha256": "923131884b4a856115b851a501f1fba1cb9bdf39a96265b3441215925b012afe",

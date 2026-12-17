@@ -1,0 +1,127 @@
+{
+  "aoMean": {
+    "Bay_Free": 1.0,
+    "Bay_Locked": 1.0
+  },
+  "blobPx": [
+    106,
+    52
+  ],
+  "boundsMax": [
+    0.9199999570846558,
+    0.9199999570846558,
+    0.1599999964237213
+  ],
+  "boundsMin": [
+    -0.8700000047683716,
+    -0.8549999594688416,
+    0.0
+  ],
+  "d2SourceSha256": "bf8a14662f56a670d8ee034563a234adf892a99317712609ba504d71723f5f3e",
+  "machine": "bays",
+  "rampSet": "base",
+  "spikeMaterial": {
+    "aoDistance": 0.3,
+    "aoFloor": 0.35,
+    "aoRays": 24,
+    "atlas": "16x16 cells, R1 swatches 0-25, exact D2 pairs 26-119, emissive D2 pairs 120-137 (RGB colour + A mask, lerped)",
+    "metalSheen": 1.5,
+    "rampRows": [
+      "steel",
+      "copper",
+      "concrete",
+      "castiron",
+      "glass",
+      "metal",
+      "stone"
+    ]
+  },
+  "swatchMap": {
+    "steel_dk": {
+      "d2Hex": "#3e4656",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 40,
+      "material": "d2-exact:steel_dk",
+      "rampRow": "metal",
+      "swatchRgb8": [
+        56,
+        62,
+        73
+      ],
+      "worn": false
+    },
+    "tarp": {
+      "d2Hex": "#5a6e80",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 90,
+      "material": "d2-exact:tarp",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        71,
+        88,
+        106
+      ],
+      "worn": false
+    },
+    "tarp_hi": {
+      "d2Hex": "#7489a0",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 92,
+      "material": "d2-exact:tarp_hi",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        92,
+        110,
+        132
+      ],
+      "worn": false
+    },
+    "white_line": {
+      "d2Hex": "#d6d0c4",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 80,
+      "material": "d2-exact:white_line",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        170,
+        166,
+        162
+      ],
+      "worn": false
+    },
+    "wood": {
+      "d2Hex": "#9a7454",
+      "deltaE": 0.0,
+      "emissive": false,
+      "index": 72,
+      "material": "d2-exact:wood",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        122,
+        93,
+        69
+      ],
+      "worn": false
+    }
+  },
+  "variants": {
+    "Bay_Free": {
+      "movingParts": 0,
+      "total": 368,
+      "triangles": {
+        "Bay_Free": 368
+      }
+    },
+    "Bay_Locked": {
+      "movingParts": 0,
+      "total": 396,
+      "triangles": {
+        "Bay_Locked": 396
+      }
+    }
+  }
+}

@@ -4,7 +4,8 @@
 
 Runs D2's `site()` (loaded unchanged by `d2_loader.py`) with the spike's bay layout `SPIKE_LAYOUT` and writes, with D2's world camera (orthographic, 30 degrees
 elevation, 9 m wide, centred on (0.62, 5.0, 0), 1080 x 2400):
-  * `d2-spike-plate.png`: the site WITHOUT machines, plinths, depot and blob decals (those are real-time in Unity); baked shadows, lamp pools and AO stay;
+  * `d2-spike-plate.png`: the site WITHOUT machines, plinths, depot, blob decals and the free/locked bay markings (those are real-time in Unity: the
+    markings are the `bays` overlay meshes); baked shadows, lamp pools and AO stay;
   * `d2-spike-blender-reference.png`: the same frame WITH the D2 machines, for the side-by-side with the Unity render;
   * `d2-spike-plate.json`: the camera, the pixels per metre and the bay centres, which the Unity spike scene uses.
 This plate proves the route only; the final D2 plates come from the refined `d2_blender.py`.
@@ -30,6 +31,34 @@ CFG = dict(unlocked=9, occ={s: (st, True) for s, (_m, st) in SPIKE_LAYOUT.items(
 TARGET, ORTHO, RES = (0.62, 5.0, 0.0), 9.0, (1080, 2400)
 
 
+MARKING_MATS = {"concrete_pit", "white_line", "steel_dk", "tarp", "tarp_hi", "wood"}
+MARKINGS = {}
+
+
+def strip_bay_markings(ns):
+    """Delete the free / locked bay markings (pit, dashes, cones; tarp, battens, sandbags) of every bay without a machine: Unity draws them as overlays."""
+    bpy.context.view_layer.update()
+    for slot in range(12):
+        if slot in SPIKE_LAYOUT:
+            continue
+        x, y = ns["slot_xy"](slot)
+        gone = 0
+        for ob in list(bpy.data.objects):
+            if ob.type != "MESH" or not ob.data.materials or ob.data.materials[0] is None:
+                continue
+            if ob.data.materials[0].name.split(".")[0] not in MARKING_MATS:
+                continue
+            # a marking lies inside the bay (<= 1.7 m); the raw-pour slab and formwork of a locked row are centred on a bay too, but span the row
+            if ob.parent is None or not ob.parent.name.startswith("site"):     # parts of the site kit only (other kits carry parent-local locations)
+                continue
+            w = ob.matrix_world.translation
+            if abs(w.x - x) <= 0.9 and abs(w.y - y) <= 0.9 and w.z < 0.2 and max(ob.dimensions.x, ob.dimensions.y) <= 1.7:
+                bpy.data.objects.remove(ob, do_unlink=True)
+                gone += 1
+        MARKINGS[slot] = gone
+    print("bay markings removed", MARKINGS)
+
+
 def render(ns, name, machines):
     sc, _sun = ns["reset"](RES)
     sc.render.film_transparent = False
@@ -40,6 +69,8 @@ def render(ns, name, machines):
         ns["depot"] = noop
         ns["Kit"].blob = lambda self, rx, ry, alpha=1.0: None
     ns["site"](sc, CFG)
+    if not machines:
+        strip_bay_markings(ns)
     cam = ns["camera"](sc, TARGET, ORTHO)
     sc.render.filepath = os.path.join(OUT, name + ".png")
     bpy.ops.render.render(write_still=True)
@@ -65,7 +96,7 @@ for slot in range(12):
 doc = {"camera": {"target": list(TARGET), "orthoWidth": ORTHO, "elevationDegrees": 30, "resolution": list(RES), "pixelsPerMetre": RES[0] / ORTHO},
        "machineScale": ns["MSCALE"], "machineYawDegrees": 45, "tier": CFG["tier"], "phase": CFG["phase"], "depotFill": CFG["fill"],
        "depot": {"ground": [3.1 + 1.15, ns["ROW"] + 0.4], "yawDegrees": 0, "px": list(ns["project"](sc, cam, (3.1 + 1.15, ns["ROW"] + 0.4, 0)))},
-       "bays": bays, "d2SourceSha256": d2_loader.source_sha256()}
+       "bays": bays, "bayMarkingsRemoved": MARKINGS, "d2SourceSha256": d2_loader.source_sha256()}
 with open(os.path.join(OUT, "d2-spike-plate.json"), "w", encoding="utf-8", newline="\n") as f:
     json.dump(doc, f, indent=2, sort_keys=True)
     f.write("\n")

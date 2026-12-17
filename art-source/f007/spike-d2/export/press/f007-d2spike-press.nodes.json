@@ -33,7 +33,7 @@
     "aoDistance": 0.3,
     "aoFloor": 0.35,
     "aoRays": 24,
-    "atlas": "8x16 cells, R1 swatches 0-25, exact D2 pairs 26-119",
+    "atlas": "16x16 cells, R1 swatches 0-25, exact D2 pairs 26-119, emissive D2 pairs 120-137 (RGB colour + A mask, lerped)",
     "metalSheen": 1.5,
     "rampRows": [
       "steel",
@@ -132,11 +132,22 @@
     },
     "ember": {
       "d2Hex": "#ff9a40",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        154,
+        64,
+        255
+      ],
+      "index": 136,
+      "material": "d2-emissive:ember",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        123,
+        53
+      ],
       "worn": false
     },
     "hazard": {
@@ -155,11 +166,22 @@
     },
     "lamp": {
       "d2Hex": "#ffd9a0",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        217,
+        160,
+        255
+      ],
+      "index": 124,
+      "material": "d2-emissive:lamp",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        174,
+        132
+      ],
       "worn": false
     },
     "press_blue": {
@@ -302,6 +324,11 @@
     },
     "S0_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.16274993658065795
+        ],
         "origin": [
           0.0,
           -0.022999994456768036,
@@ -310,7 +337,7 @@
         "rail": [
           0.0,
           0.0,
-          0.09775006771087646
+          0.36
         ],
         "seconds": 1.2
       },
@@ -323,6 +350,11 @@
     },
     "S1_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.18344997406005858
+        ],
         "origin": [
           0.0,
           -0.022999994456768036,
@@ -331,7 +363,7 @@
         "rail": [
           0.0,
           0.0,
-          0.10557001829147339
+          0.36
         ],
         "seconds": 1.2
       },
@@ -344,6 +376,11 @@
     },
     "S2_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.20414995193481444
+        ],
         "origin": [
           0.0,
           -0.022999994456768036,
@@ -352,7 +389,7 @@
         "rail": [
           0.0,
           0.0,
-          0.11339002847671509
+          0.36
         ],
         "seconds": 1.2
       },
@@ -365,86 +402,106 @@
     },
     "S3_T0": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.22484998941421508
+        ],
         "origin": [
-          0.15812499821186066,
-          -0.26737499237060547,
-          0.11500000208616257
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
         ],
         "rail": [
           0.0,
           0.0,
-          0.12121003866195679
+          0.36
         ],
         "seconds": 1.2
       },
-      "movingParts": 3,
+      "movingParts": 2,
       "total": 1872,
       "triangles": {
-        "Carriage_S3_T0": 84,
-        "S3_T0": 1788
+        "Carriage_S3_T0": 72,
+        "S3_T0": 1800
       }
     },
     "S3_T1": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.22484998941421508
+        ],
         "origin": [
-          0.15812499821186066,
-          -0.26737499237060547,
-          0.11500000208616257
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
         ],
         "rail": [
           0.0,
           0.0,
-          0.12121003866195679
+          0.36
         ],
         "seconds": 1.2
       },
-      "movingParts": 3,
+      "movingParts": 2,
       "total": 1872,
       "triangles": {
-        "Carriage_S3_T1": 84,
-        "S3_T1": 1788
+        "Carriage_S3_T1": 72,
+        "S3_T1": 1800
       }
     },
     "S3_T2": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.22484998941421508
+        ],
         "origin": [
-          0.15812499821186066,
-          -0.26737499237060547,
-          0.11500000208616257
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
         ],
         "rail": [
           0.0,
           0.0,
-          0.12121003866195679
+          0.36
         ],
         "seconds": 1.2
       },
-      "movingParts": 3,
+      "movingParts": 2,
       "total": 1940,
       "triangles": {
-        "Carriage_S3_T2": 84,
-        "S3_T2": 1856
+        "Carriage_S3_T2": 72,
+        "S3_T2": 1868
       }
     },
     "S3_T3": {
       "carriage": {
+        "offset": [
+          0.0,
+          0.0,
+          -0.22484998941421508
+        ],
         "origin": [
-          0.15812499821186066,
-          -0.26737499237060547,
-          0.11500000208616257
+          0.0,
+          -0.022999994456768036,
+          0.7348499894142151
         ],
         "rail": [
           0.0,
           0.0,
-          0.12121003866195679
+          0.36
         ],
         "seconds": 1.2
       },
-      "movingParts": 3,
+      "movingParts": 2,
       "total": 2056,
       "triangles": {
-        "Carriage_S3_T3": 84,
-        "S3_T3": 1972
+        "Carriage_S3_T3": 72,
+        "S3_T3": 1984
       }
     }
   }

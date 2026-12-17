@@ -4,7 +4,8 @@ Usage: python compose_side_by_side.py
 Reads  specs/.../mockups/d2/render/tiles/*.png (Blender concept, D2 tile frame)
        specs/.../mockups/d2/unity-spike/tiles/*.png (Unity editor render, same frame)
        art-source/f007/spike-d2/export/plate/d2-spike-blender-reference.png and the Unity portrait render
-Writes specs/.../mockups/d2/unity-spike/side-by-side-*.png
+Writes specs/.../mockups/d2/unity-spike/side-by-side-*.png, and from unity-spike/phone-size/ the Unity-only sheets unity-depot-fill-phone.png,
+       unity-motion-phases.png and unity-grid-states.png
 """
 import os
 
@@ -79,7 +80,68 @@ def scene_pair(out):
     print("wrote", out)
 
 
+def strip(paths, labels, out, title, cell_w):
+    """A row of Unity captures at phone density (no resampling unless wider than cell_w), each with its label."""
+    f, fs = font(22), font(18)
+    ims = [Image.open(p).convert("RGB") for p in paths]
+    scale = min(1.0, cell_w / ims[0].width)
+    ims = [im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS) if scale < 1 else im for im in ims]
+    w = sum(im.width for im in ims) + 10 * (len(ims) + 1)
+    h = 40 + ims[0].height + 34
+    sheet = Image.new("RGB", (w, h), (32, 30, 36))
+    d = ImageDraw.Draw(sheet)
+    d.text((10, 8), title, font=f, fill=INK)
+    x = 10
+    for im, lab in zip(ims, labels):
+        sheet.paste(im, (x, 40))
+        d.text((x, 40 + im.height + 6), lab, font=fs, fill=INK)
+        x += im.width + 10
+    sheet.save(out)
+    print("wrote", out)
+
+
+def grid(rows, out, title):
+    """Rows of strips stacked: rows = [(row label, [paths], [labels])]."""
+    parts = []
+    for lab, paths, labels in rows:
+        tmp = out + "." + lab + ".tmp.png"
+        strip(paths, labels, tmp, lab, 400)
+        parts.append(Image.open(tmp).convert("RGB"))
+        os.remove(tmp)
+    f = font(24)
+    w = max(p.width for p in parts)
+    sheet = Image.new("RGB", (w, 44 + sum(p.height for p in parts)), (32, 30, 36))
+    ImageDraw.Draw(sheet).text((10, 8), title, font=f, fill=INK)
+    y = 44
+    for p in parts:
+        sheet.paste(p, (0, y))
+        y += p.height
+    sheet.save(out)
+    print("wrote", out)
+
+
+def grid_states(out):
+    """The front of the hall from the Unity portrait at phone pixels: occupied, free (dashed) and locked bays (tarp + padlock cue), all runtime overlays."""
+    u = Image.open(os.path.join(SPIKE, "unity-scene-portrait-1080x2400.png")).convert("RGB").crop((60, 1060, 900, 1640))
+    f, fs = font(24), font(18)
+    sheet = Image.new("RGB", (u.width + 20, u.height + 84), (32, 30, 36))
+    sheet.paste(u, (10, 44))
+    d = ImageDraw.Draw(sheet)
+    d.text((10, 8), RIGHT + ": Bay-Zustände als Laufzeit-Overlays", font=f, fill=INK)
+    d.text((10, 44 + u.height + 8), "belegt (Maschine + Sockel)  |  frei (Grube, gestrichelt)  |  gesperrt (Plane + Vorhängeschloss)", font=fs, fill=INK)
+    sheet.save(out)
+    print("wrote", out)
+
+
 if __name__ == "__main__":
+    phone = os.path.join(SPIKE, "phone-size")
+    if os.path.isdir(phone):
+        fills = ("empty", "low", "high", "full")
+        strip([os.path.join(phone, "depot-%s.png" % f) for f in fills], ["EMPTY", "LOW", "HIGH", "FULL"],
+              os.path.join(SPIKE, "unity-depot-fill-phone.png"), RIGHT + ": Depot-Füllstand (Handy-Pixel)", 360)
+        grid([(k, [os.path.join(phone, "motion-%s-s3-f%d.png" % (k, f)) for f in (0, 33, 67)], ["Phase 0", "Phase 1/3", "Phase 2/3"])
+              for k in ("press", "assembler", "miner")], os.path.join(SPIKE, "unity-motion-phases.png"), RIGHT + ": Bewegung in drei Phasen (Handy-Pixel)")
+        grid_states(os.path.join(SPIKE, "unity-grid-states.png"))
     stages = [f"{m}-{s}-t1-run" for m in ("miner", "smelter", "press", "assembler") for s in ("s0", "s3")]
     tile_sheet(stages[:4], os.path.join(SPIKE, "side-by-side-miner-smelter.png"))
     tile_sheet(stages[4:], os.path.join(SPIKE, "side-by-side-press-assembler.png"))

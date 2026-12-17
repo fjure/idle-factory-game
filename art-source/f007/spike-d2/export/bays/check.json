@@ -1,0 +1,11 @@
+{
+  "glbTriangles": 764,
+  "materials": 1,
+  "oneMaterial": true,
+  "pass": true,
+  "variantTriangles": {
+    "Bay_Free": 368,
+    "Bay_Locked": 396
+  },
+  "variantsOverBudget": {}
+}

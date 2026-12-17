@@ -39,19 +39,20 @@ import miner_mesh_build as mb  # noqa: E402
 
 R1_RAMPS = os.path.join(REPO, "art-source", "f007", "prototype", "C", "r1", "export", "r1-ramps.json")
 MAX_TRIANGLES = 3000
-RAMP_SET = {"miner": "assembler", "smelter": "smelter", "press": "base", "assembler": "base", "depot": "base"}
+RAMP_SET = {"miner": "assembler", "smelter": "smelter", "press": "base", "assembler": "base", "depot": "base", "bays": "base"}
 D2_LIT_BANDS = 0.74           # d2_blender.toon(): mean of the mid (0.62) and light (0.86) bands, the bands most lit faces show
 LIGHTNESS_WEIGHT = 0.5        # delta E with lightness at half weight (kL = 2): the hue of a part matters more than its exact value
 MATERIAL_NAME = "d2-spike-toon"
 
 # Spike material read (T690 interim 2, owner asked for "Materialdarstellung"): a spike-only atlas and ramp, never the Prototype/C textures.
 # Atlas 8 x 16 cells of 16 px: cells 0-25 are the R1 swatches (same colours), then a base/worn pair of an exact swatch for every D2 palette key.
-SPIKE_COLS, SPIKE_ROWS = 8, 16
+SPIKE_COLS, SPIKE_ROWS = 16, 16                              # 256 cells: R1 26, exact D2 pairs 94, emissive D2 pairs 18
 SPIKE_RAMP_ROWS = tuple(mb.RAMP_ROWS) + ("metal", "stone")   # metal: the highlight band; stone: neutral concrete. Both from the base set in every ramp set,
                                                                  # so an exact D2 swatch keeps its colour on every machine (the R1 sets tint steel teal, concrete brick)
 R1_SWATCHES = 2 * len(mb.SWATCH_ORDER)
 EXACT = []                    # (D2 palette key, ramp row), PAL order; filled by init_exact() once d2_blender.py is loaded
 EXACT_KEYS = []
+EMIT_KEYS = []                # D2 emissive keys, EMIT order: each gets its own pair (albedo + emissive colour), after the exact pairs
 
 
 def init_exact():
@@ -59,7 +60,8 @@ def init_exact():
     (highlight band), everything else the neutral stone row."""
     EXACT[:] = [(k, "metal" if k.startswith(D2["METAL"]) else "stone") for k in D2["PAL"]]
     EXACT_KEYS[:] = [k for k, _r in EXACT]
-    if R1_SWATCHES + 2 * len(EXACT) > SPIKE_COLS * SPIKE_ROWS:
+    EMIT_KEYS[:] = list(D2["EMIT"])
+    if R1_SWATCHES + 2 * len(EXACT) + 2 * len(EMIT_KEYS) > SPIKE_COLS * SPIKE_ROWS:
         raise SystemExit("d2_spike_build.py: %d exact swatches do not fit the spike atlas" % len(EXACT))
 WORN_LIFT = 1.15              # worn-edge (bevel highlight) swatch of an exact pair: base x 1.15
 METAL_SHEEN = 1.5             # metal row: the steel row with a brighter sheen window (steel 1.39 -> 1.5 x light, multiplier incl. gain); 1.75 washed whole faces out
@@ -67,6 +69,17 @@ METAL_RIM = 0.7
 AO_RAYS = 24
 AO_DISTANCE = 0.30            # m (world, after MSCALE): contact range
 AO_FLOOR = 0.35               # fully occluded corner keeps 35 % (the shader then applies its own strength)
+
+# Emissive (review 2026-12-17: the additive R1 emissive clipped every hue to cream): each D2 emissive key keeps its own colour per texel; the shader
+# lerps the lit albedo toward it by the mask in alpha, so the hue never clips. Mask = how much of the lit colour is replaced (D2 strength 0.8 -> 0.75 ... >= 1.8 -> 1).
+EMIT_MASK_BASE, EMIT_MASK_SLOPE = 0.55, 0.25
+# Motion (review 2026-12-17: the D2 pose difference is 0.10-0.12 m, invisible at fit)
+PRESS_STROKE = 0.36           # m world: the ram strikes the blank, then rises 0.36 m (into the crown)
+MINER_PLUNGE = 0.28           # m world: the rotary head and kelly plunge down the drill string
+MINER_PLUNGE_SECONDS = 3.0
+ROBOT_SWING_DEGREES = 30.0    # Assembler robots swing about their base, +-30 degrees, half a cycle apart
+ROBOT_SWING_SECONDS = 3.0
+ROBOT_BASES = ((0.30, -0.10), (-0.30, 0.10))   # d2_blender.assembler(): robot_arm(k, 0.30, -0.10, ...), robot_arm(k, -0.30, 0.10, ...)
 
 D2 = None
 
@@ -124,8 +137,30 @@ def ramp_rim(doc, ramp_set, row):
     return doc["sets"][ramp_set][row]["rim"]
 
 
+def emit_base():
+    return R1_SWATCHES + 2 * len(EXACT)
+
+
+def emit_key_of(index):
+    return EMIT_KEYS[(index - emit_base()) // 2] if index >= emit_base() else None
+
+
+def emit_rgba8(key):
+    h, strength = D2["EMIT"][key]
+    h = h.lstrip("#")
+    mask = min(1.0, EMIT_MASK_BASE + EMIT_MASK_SLOPE * strength)
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (int(round(255 * mask)),)
+
+
 def exact_rgb8(index, doc):
-    """Exact D2 swatch: the D2 lit colour (PAL x 0.74) divided by the mean mid/light multiplier of its row (base ramp set), worn = base x 1.15."""
+    """Exact D2 swatch: the D2 lit colour (PAL x 0.74) divided by the mean mid/light multiplier of its row (base ramp set), worn = base x 1.15.
+    Emissive pairs: the D2 emissive colour the same way (stone row), no worn lift (the unmasked rest of an emissive part shows it)."""
+    ek = emit_key_of(index)
+    if ek is not None:
+        h = D2["EMIT"][ek][0].lstrip("#")
+        m = ramp_multipliers(doc, "base", "stone")
+        mean = [(a + b) / 2 for a, b in zip(m[1], m[2])]
+        return tuple(int(max(0, min(255, round(int(h[i * 2:i * 2 + 2], 16) * D2_LIT_BANDS / mean[i])))) for i in range(3))
     key, row = EXACT[(index - R1_SWATCHES) // 2]
     h = D2["PAL"][key].lstrip("#")
     m = ramp_multipliers(doc, "base", row)
@@ -135,6 +170,8 @@ def exact_rgb8(index, doc):
 
 
 def spike_row_of(index):
+    if index >= emit_base():
+        return "stone"
     if index >= R1_SWATCHES:
         return EXACT[(index - R1_SWATCHES) // 2][1]
     return mb.MATERIALS[mb.SWATCH_ORDER[index // 2]][0]
@@ -145,7 +182,7 @@ def write_spike_textures(out_dir):
     doc = ramp_doc()
     gain = doc["gain"]
     lens = mb.SWATCH_ORDER.index("lens")
-    n = R1_SWATCHES + 2 * len(EXACT)
+    n = emit_base() + 2 * len(EMIT_KEYS)
 
     def cells(colour_of):
         rows = []
@@ -165,7 +202,11 @@ def write_spike_textures(out_dir):
         return (0, 0, 0, 255)
 
     def emissive(i):
-        return (255, 255, 255, 255) if i < R1_SWATCHES and i // 2 == lens else (0, 0, 0, 255)
+        # RGB = the emissive colour, A = the mask; the R1 lens pair stays a white full mask (unused by the D2 meshes, kept for the R1 layout)
+        if i < R1_SWATCHES:
+            return (255, 255, 255, 255) if i // 2 == lens else (0, 0, 0, 0)
+        ek = emit_key_of(i) if i < n else None
+        return emit_rgba8(ek) if ek else (0, 0, 0, 0)
 
     paths = []
     for name, fn in (("d2spike-albedo.png", albedo), ("d2spike-emissive.png", emissive)):
@@ -214,8 +255,10 @@ class SwatchMap:
                               "d2Hex": D2["PAL"][key], "emissive": False, "swatchRgb8": list(exact_rgb8(idx, self.doc))}
             return idx
         if key in D2["EMIT"]:
-            idx = 2 * mb.SWATCH_ORDER.index("lens")
-            err = None
+            idx = emit_base() + 2 * EMIT_KEYS.index(key)
+            self.used[key] = {"index": idx, "material": "d2-emissive:" + key, "worn": False, "rampRow": "stone", "deltaE": 0.0, "d2Hex": D2["EMIT"][key][0],
+                              "emissive": True, "emissiveRgba8": list(emit_rgba8(key)), "swatchRgb8": list(exact_rgb8(idx, self.doc))}
+            return idx
         else:
             h = D2["PAL"][key].lstrip("#")
             target = tuple(int(h[i:i + 2], 16) * D2_LIT_BANDS for i in (0, 2, 4))
@@ -249,11 +292,34 @@ def _build_kit(kind, stage, tier, running, fill=None):
     k = D2["Kit"](kind, cast_shadow=False)
     if kind == "depot":
         D2["depot"](k, fill, tier, w=1.7, d=3.6)
+    elif kind == "bays":
+        bay_state(k, fill)
     else:
         D2["BUILD"][kind](k, stage, tier, running=running)
         k.root.scale = (D2["MSCALE"],) * 3
     bpy.context.view_layer.update()
     return k
+
+
+def bay_state(k, state):
+    """The free and locked bay markings of d2_blender.site() (copied line for line, slot centre at the origin), as runtime overlays instead of plate pixels:
+    free = open pit, dashed outline, four corner cones; locked = tarp cover with battens and sandbags."""
+    x = y = 0.0
+    if state == "free":
+        # (site() also lays a 1.66 m "concrete_pit" slab at z -0.005: it lies under the finished floor and never shows in D2, so the overlay leaves it out)
+        for a_ in range(6):
+            f = -0.75 + a_ * 0.30
+            for (bx, by, w_, d_) in ((x + f + 0.09, y - 0.83, 0.16, 0.05), (x + f + 0.09, y + 0.83, 0.16, 0.05),
+                                     (x - 0.83, y + f + 0.09, 0.05, 0.16), (x + 0.83, y + f + 0.09, 0.05, 0.16)):
+                k.box(w_, d_, 0.02, bx, by, 0.01, "white_line", bevel=0)
+        for sx, sy in ((-0.55, -0.55), (0.55, -0.55), (-0.55, 0.55), (0.55, 0.55)):
+            k.cyl(0.03, 0.05, x + sx, y + sy, 0.0, "steel_dk", seg=6)
+    else:
+        k.box(1.62, 1.62, 0.10, x, y, 0.0, "tarp", bevel=0.05)
+        for i in range(4):
+            k.box(1.58, 0.06, 0.03, x, y - 0.60 + i * 0.40, 0.09, "tarp_hi", bevel=0.01)
+        for sx, sy in ((-0.76, -0.76), (0.76, -0.76), (-0.76, 0.76), (0.76, 0.76)):
+            k.box(0.22, 0.14, 0.10, x + sx, y + sy, 0.06, "wood", bevel=0.04)
 
 
 def _remove_kit(k):
@@ -319,7 +385,7 @@ def _joined(name, parts, smap, origin, tris_acc):
 
 def _variant(kind, name, stage, tier, smap, info, fill=None):
     run = _build_kit(kind, stage, tier, True, fill)
-    stop = _build_kit(kind, stage, tier, False, fill) if kind != "depot" else None
+    stop = _build_kit(kind, stage, tier, False, fill) if kind not in ("depot", "bays") else None
     moving = set()
     pair = {}                                     # running part index -> stopped part index, for parts present in both poses
     if stop is not None:
@@ -331,8 +397,12 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
         for blk in sm.get_matching_blocks():
             for j in range(blk.size):
                 pair[blk.a + j] = blk.b + j
+        # a part moves only if no stopped part has its geometry: parts that look alike (a lamp post and its strip, both 8-vertex boxes of one material
+        # in the stopped pose) can be paired off by one, which alone would mark static parts as moving
+        stop_sigs = {tuple(_signature(o)) for o in stop.parts}
         for i, j in pair.items():
-            if _signature(run.parts[i]) != _signature(stop.parts[j]):
+            sig = _signature(run.parts[i])
+            if sig != _signature(stop.parts[j]) and tuple(sig) not in stop_sigs:
                 moving.add(i)
         rec_only = len(run.parts) - len(pair)
         if rec_only:
@@ -348,7 +418,7 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
             # the rotary head (and only it) moves between the poses; it turns about the drill axis (x = y = 0 of the machine)
             pivot = Vector((0.0, 0.0, (lo.z + hi.z) / 2))
             child = _joined("Spinner_" + name, mov, smap, pivot, rec["triangles"])
-            rec["spinner"] = {"pivot": list(pivot), "axis": [0, 0, 1], "degreesPerSecond": 360.0}
+            rec["spinner"] = {"pivot": list(pivot), "axis": [0, 0, 1], "degreesPerSecond": 360.0, "plunge": [0.0, 0.0, -MINER_PLUNGE], "plungeSeconds": MINER_PLUNGE_SECONDS}
         else:
             # rail from the running pose to the stopped pose of the first moving part (Press: the ram travels up; Assembler: the carriage travels along x)
             si = sorted(moving)[0]
@@ -359,15 +429,32 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
                 ride = [run.parts[i] for i in sorted(moving) if abs((stop.parts[pair[i]].matrix_world.translation - run.parts[i].matrix_world.translation).y) < 1e-4
                         and abs((stop.parts[pair[i]].matrix_world.translation - run.parts[i].matrix_world.translation).z) < 1e-4]
                 rest = [p for p in mov if p not in ride]
-                if rest:
-                    extra = _joined(name + "_arm", rest, smap, Vector((0, 0, 0)), rec["triangles"])
-                    extra.parent = parent
+                # the robot arms: one swinging child per robot, half a cycle apart. d2_blender.assembler() builds robot 0 at stage 2 and robot 1 at stage 3,
+                # each with the same number of moving parts, in creation order (a reach is longer than the base spacing, so position does not tell them apart)
+                ms = D2["MSCALE"]
+                robots = 2 if stage >= 3 else 1
+                if len(rest) % robots:
+                    raise SystemExit("d2_spike_build.py: %s: %d robot parts do not split into %d robots" % (name, len(rest), robots))
+                per = len(rest) // robots
+                groups = {i: rest[i * per:(i + 1) * per] for i in range(robots)}
+                rec["swings"] = []
+                for i, parts in sorted(groups.items()):
+                    pivot = Vector((ROBOT_BASES[i][0] * ms, ROBOT_BASES[i][1] * ms, 0.62 * ms))
+                    arm = _joined("Swing_%s_%d" % (name, i), parts, smap, pivot, rec["triangles"])
+                    arm.parent = parent
+                    rec["swings"].append({"child": arm.name, "pivot": list(pivot), "axis": [0, 0, 1], "degrees": ROBOT_SWING_DEGREES,
+                                          "seconds": ROBOT_SWING_SECONDS, "phase": 0.5 * i})
                 mov = ride
                 lo = Vector([min((p.matrix_world @ v.co)[ax] for p in mov for v in p.data.vertices) for ax in range(3)])
                 hi = Vector([max((p.matrix_world @ v.co)[ax] for p in mov for v in p.data.vertices) for ax in range(3)])
             origin = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
             child = _joined("Carriage_" + name, mov, smap, origin, rec["triangles"])
-            rec["carriage"] = {"origin": list(origin), "rail": list(b - a), "seconds": 1.2 if kind == "press" else 2.4}
+            rail, offset = list(b - a), [0.0, 0.0, 0.0]
+            if kind == "press":
+                # the ram strikes the blank (d2_blender.press(): blank top z = 0.41 + 0.03, x MSCALE), then rises PRESS_STROKE; the rod rides inside the crown
+                offset = [0.0, 0.0, (0.44 * D2["MSCALE"] + 0.004) - lo.z]
+                rail = [0.0, 0.0, PRESS_STROKE]
+            rec["carriage"] = {"origin": list(origin), "rail": rail, "offset": offset, "seconds": 1.2 if kind == "press" else 2.4}
         child.parent = parent
     rec["movingParts"] = len(mov)
     rec["total"] = sum(rec["triangles"].values())
@@ -380,7 +467,7 @@ def _variant(kind, name, stage, tier, smap, info, fill=None):
     return parent
 
 
-def _bake_ao(root):
+def _bake_ao(root, enabled=True):
     """Contact shading: ambient occlusion per face corner by ray casting against the variant itself (its moving children included) and a ground quad at its base,
     written to a linear float colour attribute "ao" (grey). No render, no GPU: BVH ray casts in Blender's Python."""
     from mathutils.bvhtree import BVHTree
@@ -418,7 +505,7 @@ def _bake_ao(root):
                 v = mw @ me.vertices[me.loops[li].vertex_index].co
                 o = v * 0.6 + c * 0.4 + n * 0.004       # 40 % toward the face centre: a big quad is not darkened by a bolt at its corner
                 hit = 0
-                for dx, dy, dz in dirs:
+                for dx, dy, dz in (dirs if enabled else ()):
                     d = t * dx + bt * dy + n * dz
                     if tree.ray_cast(o, d, AO_DISTANCE)[0] is not None:
                         hit += 1
@@ -445,6 +532,9 @@ def build(scene, params):
     if kind == "depot":
         for fill in ("empty", "low", "high", "full"):
             objects.append(_variant(kind, "Fill_" + fill.capitalize(), None, 1, smap, info, fill=fill))
+    elif kind == "bays":
+        for state in ("free", "locked"):
+            objects.append(_variant(kind, "Bay_" + state.capitalize(), None, 1, smap, info, fill=state))
     else:
         for s in range(4):
             objects.append(_variant(kind, "S%d_T1" % s, s, 1, smap, info))
@@ -461,8 +551,9 @@ def build(scene, params):
     bpy.context.view_layer.update()
     info["aoMean"] = {}
     for ob in objects:
-        info["aoMean"][ob.name] = round(_bake_ao(ob), 3)
-    info["spikeMaterial"] = {"atlas": "%dx%d cells, R1 swatches 0-%d, exact D2 pairs %d-%d" % (SPIKE_COLS, SPIKE_ROWS, R1_SWATCHES - 1, R1_SWATCHES, R1_SWATCHES + 2 * len(EXACT) - 1),
+        info["aoMean"][ob.name] = round(_bake_ao(ob, enabled=kind != "bays"), 3)   # bay markings lie flat on the plate: no contact shading
+    info["spikeMaterial"] = {"atlas": "%dx%d cells, R1 swatches 0-%d, exact D2 pairs %d-%d, emissive D2 pairs %d-%d (RGB colour + A mask, lerped)" % (
+                                 SPIKE_COLS, SPIKE_ROWS, R1_SWATCHES - 1, R1_SWATCHES, emit_base() - 1, emit_base(), emit_base() + 2 * len(EMIT_KEYS) - 1),
                              "rampRows": list(SPIKE_RAMP_ROWS), "metalSheen": METAL_SHEEN, "aoRays": AO_RAYS, "aoDistance": AO_DISTANCE, "aoFloor": AO_FLOOR}
     subject = []
     for ob in objects:
@@ -485,7 +576,7 @@ def post_export(params, out_dir, subject):
     textures = write_spike_textures(out_dir)
     lo, hi = info["boundsMin"], info["boundsMax"]
     blob = os.path.join(out_dir, params["assetId"] + ".blob.png")
-    half_x = 0.95 if params["machine"] != "depot" else 1.0
+    half_x = 0.95 if params["machine"] != "depot" else 1.0       # (bays: the blob is written but not placed)
     half_y = 0.95 if params["machine"] != "depot" else 1.8
     size = mb.write_blob(blob, half_x + 0.15, (half_y + 0.15) * 0.5)
     info["blobPx"] = list(size)

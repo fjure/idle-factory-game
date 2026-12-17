@@ -37,6 +37,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private const string SpriteMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat";
         private const string OverdrawShaderPath = "Assets/IdleFactory/Tests/DevTools/T632OverdrawCount.shader";
         private const string IndicatorDir = "Assets/IdleFactory/Art/F007/Prototype/Indicators/";
+        // spike-only cue sprites (art-source/f007/spike-d2/make_spike_cues.py): the padlock badge for locked bays, the upgrade badge with a light outline
+        private const string LockedCuePath = Root + "/Environment/d2spike-cue-locked.png";
+        private const string UpgradeCuePath = Root + "/Environment/d2spike-cue-upgrade.png";
         private const float PlatePixelsPerMetre = 120f;          // 1080 px over D2's 9 m orthographic width
         private const float Cos30 = 0.8660254f;
         private static readonly Vector2 CameraTarget = new Vector2(0.62f, 2.5f);  // D2 world camera target (0.62, 5.0, 0) on the ground: screen y = 0.5 x ground y
@@ -51,6 +54,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             { "press", "base" },
             { "assembler", "base" },
             { "depot", "base" },
+            { "bays", "base" },           // free / locked bay markings (runtime overlays)
         };
 
         private const string R1Rendering = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/";
@@ -85,6 +89,24 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         {
             CopyTextureImport(R1Mesh + "f007-c-miner.albedo.png", SpikeMaterials + "d2spike-albedo.png");
             CopyTextureImport(R1Mesh + "f007-c-miner.emissive.png", SpikeMaterials + "d2spike-emissive.png");
+            // the spike emissive texture is colour (RGB) + mask (A), not the R1 single-channel mask: keep all four channels, uncompressed, no filtering across cells
+            var emi = (TextureImporter)AssetImporter.GetAtPath(SpikeMaterials + "d2spike-emissive.png");
+            emi.alphaSource = TextureImporterAlphaSource.FromInput;
+            emi.alphaIsTransparency = false;
+            emi.sRGBTexture = true;
+            foreach (var platform in new[] { "Android", "Standalone" })
+            {
+                var ps = emi.GetPlatformTextureSettings(platform);
+                ps.overridden = true;
+                ps.format = TextureImporterFormat.RGBA32;
+                emi.SetPlatformTextureSettings(ps);
+            }
+
+            var def = emi.GetDefaultPlatformTextureSettings();
+            def.textureCompression = TextureImporterCompression.Uncompressed;
+            def.format = TextureImporterFormat.RGBA32;
+            emi.SetPlatformTextureSettings(def);
+            emi.SaveAndReimport();
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(SpikeShaderPath) ?? throw new InvalidOperationException("missing " + SpikeShaderPath);
             foreach (var set in new[] { "base", "smelter", "assembler" })
             {
@@ -179,6 +201,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             public float[] origin;
             public float[] vector;
             public float period;
+            public float[] offset;
+            public float cycle;
+            public float degrees;
+            public float phase;
         }
 
         [Serializable]
@@ -284,6 +310,11 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
 
             ImportSprite(PlatePath, PlatePixelsPerMetre, 4096);
+            foreach (var cue in new[] { LockedCuePath, UpgradeCuePath })
+            {
+                CopyTextureImport(IndicatorDir + "f007-ind-upgrade_00.png", cue);
+            }
+
             BuildSpikeMaterials();
         }
 
@@ -406,17 +437,37 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             bays.Add(depot);
             Blob("depot", depotPos, machinesRoot.transform, blobMat);
 
-            // the existing F007 indicator cue sprites (the real IndicatorView needs the game's world and profile: not wired in a spike)
+            // grid states as runtime overlays (not plate pixels): slot 8 free (pit, dashed outline, cones), slots 9-11 locked (tarp, sandbags) with the padlock cue
+            var overlays = new GameObject(OverlayRootName);
+            var lockedCue = AssetDatabase.LoadAssetAtPath<Sprite>(LockedCuePath);
             var cues = new GameObject("Cues (F007 indicator sprites)");
-            Cue("f007-ind-upgrade_00.png", BayPosition(Ground(2).x, Ground(2).y) + new Vector3(0.55f, 2.25f, -4f), cues.transform, spriteMat);
-            Cue("f007-ind-missing-input_00.png", BayPosition(Ground(4).x, Ground(4).y) + new Vector3(0.55f, 1.35f, -4f), cues.transform, spriteMat);
-            Cue("f007-ind-storage-full_00.png", depotPos + new Vector3(0.0f, 2.3f, -4f), cues.transform, spriteMat);
+            foreach (var slot in new[] { 8, 9, 10, 11 })
+            {
+                var g = Ground(slot);
+                var state = slot == 8 ? "Bay_Free" : "Bay_Locked";
+                var ov = Place("bays", "Bay" + slot + " " + (slot == 8 ? "free" : "locked"), BayPosition(g.x, g.y), axisRot, overlays.transform, movers);
+                foreach (Transform child in ov.root)
+                {
+                    child.gameObject.SetActive(child.name == state);
+                }
+
+                if (slot != 8)
+                {
+                    Cue(lockedCue, "Cue locked bay " + slot, CueAnchor(BayPosition(g.x, g.y)), cues.transform, spriteMat);
+                }
+            }
+
+            // the F007 indicator cue sprites (the real IndicatorView needs the game's world and profile: not wired in a spike), one anchor rule for every bay:
+            // the front-right corner of the bay, so a cue never covers the neighbouring bay; the upgrade badge with a light outline (spike copy)
+            Cue(AssetDatabase.LoadAssetAtPath<Sprite>(UpgradeCuePath), "Cue upgrade", CueAnchor(BayPosition(Ground(2).x, Ground(2).y)), cues.transform, spriteMat);
+            Cue(AssetDatabase.LoadAssetAtPath<Sprite>(IndicatorDir + "f007-ind-missing-input_00.png"), "Cue missing input", CueAnchor(BayPosition(Ground(4).x, Ground(4).y)), cues.transform, spriteMat);
+            Cue(AssetDatabase.LoadAssetAtPath<Sprite>(IndicatorDir + "f007-ind-storage-full_00.png"), StorageFullCueName, depotPos + new Vector3(-0.10f, -0.55f, -4f), cues.transform, spriteMat);   // the depot's front edge (its right corner is at the screen edge)
 
             var driverGo = new GameObject("D2 Spike Driver");
             var rebuildHost = new GameObject("Rebuild test host (Configure pattern)");
             rebuildHost.transform.SetPositionAndRotation(depotPos + new Vector3(100f, 0f, 0f), depotRot);   // active, but off-screen: the instance registers its renderers as in the game, without overdrawing the real depot
             var driver = driverGo.AddComponent<D2SpikeDriver>();
-            driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues }, 9f, 11f,
+            driver.Configure(pipeline, cam, bays.ToArray(), movers.ToArray(), new[] { machinesRoot, cues, overlays }, 9f, 11f,
                 AssetDatabase.LoadAssetAtPath<GameObject>(MeshDir + "/f007-d2spike-depot.fbx"), rebuildHost.transform);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -476,14 +527,19 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 var part = Find(go.transform, item.child);
                 var map = AxisMap(part, item);
                 var v = new Vector3(map.x * item.vector[0], item.vector[2], map.y * item.vector[1]);
+                var o = item.offset != null && item.offset.Length == 3 ? new Vector3(map.x * item.offset[0], item.offset[2], map.y * item.offset[1]) : Vector3.zero;
                 movers.Add(new D2SpikeDriver.Mover
                 {
                     part = part,
                     spinner = item.kind == "spinner",
                     rest = part.localPosition,
                     restRotation = part.localRotation,
-                    vector = item.kind == "spinner" ? v.normalized : v,
+                    vector = item.kind == "carriage" ? v : v.normalized,
                     period = item.period,
+                    offset = o,
+                    cycle = item.cycle,
+                    swingDegrees = item.kind == "swing" ? item.degrees : 0f,
+                    phase = item.phase,
                 });
             }
 
@@ -517,13 +573,19 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
         }
 
-        private static void Cue(string file, Vector3 position, Transform parent, Material mat)
+        private const string OverlayRootName = "Bay overlays (grid states, runtime)";
+        private const string StorageFullCueName = "Cue storage full";
+
+        /// <summary>The one cue anchor of a bay: its front-right plinth corner (ground +0.80, -0.55), slightly raised, in front of the machine.</summary>
+        private static Vector3 CueAnchor(Vector3 bay) => bay + new Vector3(0.80f, -0.55f * 0.5f + 0.12f, -4f);
+
+        private static void Cue(Sprite sprite, string name, Vector3 position, Transform parent, Material mat)
         {
-            var go = new GameObject("Cue " + file);
+            var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.position = position;
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(IndicatorDir + file);
+            sr.sprite = sprite;
             sr.sharedMaterial = mat;
             sr.sortingOrder = 100;
             if (sr.sprite != null)
@@ -558,6 +620,34 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 Render(cam, 2400, 1080, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-2400x1080.png"), false);
                 Render(cam, 640, 360, 5.5f, CameraTarget, Path.Combine(OutDir, "unity-scene-landscape-640x360.png"), false);
 
+                // phone-density captures (120 px per metre, the 1080 px portrait): depot fill states, and three phases of the moving parts
+                var phoneDir = Path.Combine(OutDir, "phone-size");
+                Directory.CreateDirectory(phoneDir);
+                var depotBay = bays.First(b => b.kind == "depot");
+                var storageCue = GameObject.Find(StorageFullCueName);
+                var keepFill = depotBay.active;
+                for (var f = 0; f < depotBay.variants.Length; f++)
+                {
+                    D2SpikeDriver.Show(depotBay, f);
+                    storageCue.SetActive(f == depotBay.variants.Length - 1);   // the storage-full cue belongs to FULL only
+                    var dp = depotBay.root.position;
+                    Render(cam, 360, 600, 600f / 240f, new Vector2(dp.x, dp.y + 0.75f), Path.Combine(phoneDir, "depot-" + DepotFills[f].Substring(5).ToLowerInvariant() + ".png"), false);
+                }
+
+                D2SpikeDriver.Show(depotBay, keepFill);
+                storageCue.SetActive(true);
+                foreach (var (kindName, slotIndex) in new[] { ("press", 1), ("assembler", 3), ("miner", 2) })
+                {
+                    var bp = BayPosition(Ground(slotIndex).x, Ground(slotIndex).y);
+                    foreach (var fraction in new[] { 0f, 1f / 3f, 2f / 3f })
+                    {
+                        driver.PoseAtFraction(fraction);
+                        Render(cam, 360, 420, 420f / 240f, new Vector2(bp.x, bp.y + 0.8f), Path.Combine(phoneDir, "motion-" + kindName + "-s3-f" + Mathf.RoundToInt(fraction * 100f) + ".png"), false);
+                    }
+                }
+
+                driver.ResetPose();
+
                 // tiles: one bay at a time, the D2 tile frame (3.1 m wide, target 0.75 m above the bay; depot 4.6 m, 0.95 m)
                 var plate = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(s => s.name.StartsWith("Environment plate"));
                 var tileDir = Path.Combine(OutDir, "tiles");
@@ -565,8 +655,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 var roots = bays.Select(b => b.root.gameObject).ToArray();
                 var cues = GameObject.Find("Cues (F007 indicator sprites)");
                 var blobs = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(s => s.name.StartsWith("Blob")).ToArray();
+                var overlayRoot = GameObject.Find(OverlayRootName);
                 plate.gameObject.SetActive(false);
                 cues.SetActive(false);
+                overlayRoot.SetActive(false);
                 var done = new HashSet<string>();
                 json.Append("  \"variants\": [\n");
                 var firstRow = true;
@@ -631,6 +723,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
 
                 plate.gameObject.SetActive(true);
                 cues.SetActive(true);
+                overlayRoot.SetActive(true);
 
                 // scene totals at the D2 world frame
                 var active = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(r => r.enabled).ToArray();
@@ -653,7 +746,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 }
 
                 cues.SetActive(false);
+                overlayRoot.SetActive(false);
                 json.Append(Overdraw(cam, 1080, 2400, 10f, "overdraw-portrait-plate-only")).Append("],\n");
+                overlayRoot.SetActive(true);
                 foreach (var r in roots)
                 {
                     r.SetActive(true);

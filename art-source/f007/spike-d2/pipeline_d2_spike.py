@@ -25,7 +25,7 @@ RIG = REPO / "tools" / "art-pipeline" / "blender" / "rig-v3.blend"
 EXPORT = REPO / "tools" / "art-pipeline" / "blender" / "export_mesh.py"
 UNITY_MESH = REPO / "Assets" / "IdleFactory" / "DevTools" / "SpikeD2" / "Mesh"
 UNITY_MATS = REPO / "Assets" / "IdleFactory" / "DevTools" / "SpikeD2" / "Materials"
-MACHINES = ("miner", "smelter", "press", "assembler", "depot")
+MACHINES = ("miner", "smelter", "press", "assembler", "depot", "bays")
 SOURCES = ["art-source/f007/spike-d2/d2_spike_build.py", "art-source/f007/spike-d2/d2_loader.py", "art-source/f007/spike-d2/pipeline_d2_spike.py",
            "specs/007-stylized-industrial-visual-reboot/mockups/d2/tools/d2_blender.py", "art-source/f007/prototype/C/miner/miner_mesh_build.py",
            "art-source/f007/prototype/C/r1/export/r1-ramps.json", "tools/art-pipeline/blender/export_mesh.py", "tools/art-pipeline/palette/palette-v1.json"]
@@ -62,9 +62,10 @@ def run(machine, copy):
             "sharedTextures": {p: sha(REPO / p) for p in ("Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.albedo.png",
                                                             "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.emissive.png")},
             "outputs": {f.name: sha(f) for f in sorted(out.iterdir()) if f.suffix in (".fbx", ".glb", ".png") or f.name.endswith(".nodes.json")},
-            "transformations": ["D2 builders run unchanged (d2_loader)", "palette keys -> exact D2 swatch in the spike atlas (12 keys) or nearest R1 swatch (Lab dE), bevel strips -> worn swatch",
+            "transformations": ["D2 builders run unchanged (d2_loader)", "palette keys -> exact D2 swatch in the spike atlas (every PAL key), emissive keys -> own colour pair (RGB + mask, lerped in the shader), bevel strips -> worn swatch",
                                 "spike ramp: the R1 rows plus a metal row (brighter sheen band)", "vertex AO (ray-cast contact shading) in the colour attribute 'ao'",
-                                "variants joined to one mesh each, moving parts split into Spinner_/Carriage_ children", "FBX export with the C machine settings"]}
+                                "variants joined to one mesh each, moving parts split into Spinner_/Carriage_/Swing_ children (press stroke 0.36 m, miner plunge 0.28 m, robot swing +-30 deg)",
+                                "bays: free and locked bay markings of d2_blender.site() as runtime overlays", "FBX export with the C machine settings"]}
     (out / "provenance.json").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     if copy:
         UNITY_MESH.mkdir(parents=True, exist_ok=True)
@@ -78,9 +79,13 @@ def run(machine, copy):
         items = []
         for name, v in sorted(nodes["variants"].items()):
             if "carriage" in v:
-                items.append({"child": "Carriage_" + name, "kind": "carriage", "origin": v["carriage"]["origin"], "vector": v["carriage"]["rail"], "period": v["carriage"]["seconds"]})
+                items.append({"child": "Carriage_" + name, "kind": "carriage", "origin": v["carriage"]["origin"], "vector": v["carriage"]["rail"], "period": v["carriage"]["seconds"],
+                              "offset": v["carriage"].get("offset", [0, 0, 0])})
             if "spinner" in v:
-                items.append({"child": "Spinner_" + name, "kind": "spinner", "origin": v["spinner"]["pivot"], "vector": v["spinner"]["axis"], "period": 360.0 / v["spinner"]["degreesPerSecond"]})
+                items.append({"child": "Spinner_" + name, "kind": "spinner", "origin": v["spinner"]["pivot"], "vector": v["spinner"]["axis"], "period": 360.0 / v["spinner"]["degreesPerSecond"],
+                              "offset": v["spinner"].get("plunge", [0, 0, 0]), "cycle": v["spinner"].get("plungeSeconds", 0.0)})
+            for sw in v.get("swings", []):
+                items.append({"child": sw["child"], "kind": "swing", "origin": sw["pivot"], "vector": sw["axis"], "period": sw["seconds"], "degrees": sw["degrees"], "phase": sw["phase"]})
         (UNITY_MESH / (asset + ".motion.json")).write_text(json.dumps({"items": items}, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(machine, "materials", summary["materials"], "variants", check["variantTriangles"], "PASS" if check["pass"] else "FAIL")
     return check["pass"]

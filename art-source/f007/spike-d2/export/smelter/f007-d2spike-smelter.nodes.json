@@ -33,7 +33,7 @@
     "aoDistance": 0.3,
     "aoFloor": 0.35,
     "aoRays": 24,
-    "atlas": "8x16 cells, R1 swatches 0-25, exact D2 pairs 26-119",
+    "atlas": "16x16 cells, R1 swatches 0-25, exact D2 pairs 26-119, emissive D2 pairs 120-137 (RGB colour + A mask, lerped)",
     "metalSheen": 1.5,
     "rampRows": [
       "steel",
@@ -160,11 +160,22 @@
     },
     "glow": {
       "d2Hex": "#ff8a3c",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        138,
+        60,
+        236
+      ],
+      "index": 122,
+      "material": "d2-emissive:glow",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        110,
+        50
+      ],
       "worn": false
     },
     "hazard": {
@@ -183,11 +194,22 @@
     },
     "heat": {
       "d2Hex": "#ff6a24",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        106,
+        36,
+        191
+      ],
+      "index": 134,
+      "material": "d2-emissive:heat",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        85,
+        30
+      ],
       "worn": false
     },
     "iron": {
@@ -220,11 +242,22 @@
     },
     "lamp": {
       "d2Hex": "#ffd9a0",
-      "deltaE": null,
+      "deltaE": 0.0,
       "emissive": true,
-      "index": 24,
-      "material": "lens",
-      "rampRow": "glass",
+      "emissiveRgba8": [
+        255,
+        217,
+        160,
+        255
+      ],
+      "index": 124,
+      "material": "d2-emissive:lamp",
+      "rampRow": "stone",
+      "swatchRgb8": [
+        203,
+        174,
+        132
+      ],
       "worn": false
     },
     "refractory": {
