@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2 Gate A – Licht und Bildausschnitt wählen</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f6f4ef;color:#222;margin:0;line-height:1.5;font-size:17px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.7em;margin:.3em 0}
+h2{font-size:1.35em;border-bottom:3px solid #d9822b;padding-bottom:4px;margin-top:2.2em}
+img{max-width:100%;height:auto;display:block;border:1px solid #bbb;border-radius:6px;background:#fff;margin:8px 0}
+.box{background:#fff8e6;border-left:6px solid #d9822b;padding:10px 14px;margin:14px 0}
+.frage{background:#eef4ff;border-left:6px solid #3a6fd8;padding:10px 14px;margin:14px 0}
+.note{background:#f0f0f0;border-left:6px solid #999;padding:8px 12px;margin:12px 0;color:#444}
+table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}
+th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+ul{margin:.3em 0 .6em 1.1em;padding:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.8em;font-weight:600;background:#123826;color:#7fe0a0;margin-left:6px}
+.tag.p{background:#1d2f4a;color:#9cc3ff}
+.empf{color:#1f7a3a;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+
+<h1>D2 Gate A: Licht und Bildausschnitt wählen</h1>
+
+<div class="box">
+<b>Worum es geht:</b> Du hast D2 mit Auflagen freigegeben. Bevor wir Licht und Bildausschnitt festschreiben, sollst du selbst wählen.
+<ul>
+<li><b>Alles echt:</b> Jedes Bild hier kommt aus dem echten Spiel-Renderer (Unity) oder ist ein Screenshot von deinem Pixel 11 Pro.</li>
+<li><b>Gleiche Bedingungen:</b> In jedem Vergleich sind Fabrik, Maschinen und Ausbaustufen gleich. Es ändert sich nur, was verglichen wird.</li>
+<li><b>Neu: geschlossene Versorgungskanäle (V04).</b> Die Kanäle zwischen den Maschinenreihen sind jetzt abgedeckt: Riffelblech, Wartungsklappen, Gitterrost. Nichts sieht mehr nach Förderband aus.</li>
+<li><b>Nichts ist fest:</b> Licht und Bildausschnitt werden erst nach deiner Antwort festgelegt und eingebaut.</li>
+</ul>
+Zurück zur <a href="entscheidung.html">D2-Entscheidungsseite</a>.
+</div>
+
+<h2>1. Licht: drei Stimmungen und der heutige Stand <span class="tag">Unity-Rendering</span></h2>
+<img src="unity-spike/gate-a/sheet-light-ABCD.png" alt="Licht A, B, C und D im Vergleich">
+<table>
+<tr><th>Variante</th><th>Wirkung</th></tr>
+<tr><td><b>A Industrial Daylight</b></td><td>Hell und neutral, wie bei Tageslicht. Materialien sind gut zu erkennen, die Stimmung ist eher sachlich und flach.</td></tr>
+<tr><td><b>B Warm Industrial</b></td><td>Warm, aber nicht dunkel: Metall und Sockel leuchten goldig, die Schatten bleiben neutral. Die Farben sind kräftig, die Maschinenfamilien gut zu unterscheiden.</td></tr>
+<tr><td><b>C Refined Dusk</b></td><td>Abendstimmung mit blauen Schatten, aber mit kräftigen Farben statt Grau.</td></tr>
+<tr><td>D heute (zum Vergleich)</td><td>Der Stand aus dem Prototyp.</td></tr>
+</table>
+<p>So sehen die vier auf deinem Pixel aus:</p>
+<img src="unity-spike/gate-a/sheet-pixel-ABCD.png" alt="Licht A, B, C und D auf dem Pixel 11 Pro">
+<p class="note">Die Leiste „×1 ×10 ×60 ×600 Max“ in den Pixel-Bildern ist ein Entwickler-Werkzeug und gehört nicht zum Spiel.</p>
+<p><b>Kosten:</b> A, B und C kosten das Handy gleich viel, 2,4–2,5 ms Grafikzeit. Die Grenze liegt bei 3,5 ms. Die Wahl ist also reine Geschmackssache.</p>
+
+<div class="frage"><b>Frage 1: Welches Licht soll D2 bekommen?</b>
+<ul>
+<li>A Industrial Daylight</li>
+<li>B Warm Industrial <span class="empf">(meine Empfehlung: warm und hochwertig, ohne die Farben zu verlieren)</span></li>
+<li>C Refined Dusk</li>
+</ul></div>
+
+<h2>2. Warmes Licht an heißen Maschinen <span class="tag">Unity-Rendering</span> <span class="tag p">Pixel 11 Pro</span></h2>
+<p>Laufende Schmelzen und Pressen können warmes Licht auf ihre Umgebung werfen. Dafür gibt es zwei Wege, hier mit Licht B:</p>
+<img src="unity-spike/gate-a/sheet-pixel-local-light.png" alt="Lokallicht auf dem Pixel: ohne, 4 Lampen, Lichtflecken, beides">
+<table>
+<tr><th>Weg</th><th>Was du siehst</th><th>Zusätzliche Grafikzeit</th></tr>
+<tr><td>Ohne</td><td>Kein zusätzliches Licht.</td><td>–</td></tr>
+<tr><td><b>Warme Lichtflecken am Boden</b></td><td>Ein orangefarbener Schein liegt auf dem Boden vor der Maschine.</td><td>+0,10 ms</td></tr>
+<tr><td>4 echte Lampen</td><td>Die Maschine selbst wird angestrahlt. Die Presse wirkt dabei überbelichtet (vorne fast weiß). Das müssten wir noch abmildern.</td><td>+0,15 ms</td></tr>
+<tr><td>Beides</td><td>Boden und Maschine leuchten warm.</td><td>+0,20 ms</td></tr>
+</table>
+<p>Alle vier Wege laufen auf dem Pixel flüssig mit 60 Bildern pro Sekunde.</p>
+<div class="frage"><b>Frage 2: Wie stark sollen heiße Maschinen ihre Umgebung anstrahlen?</b>
+<ul>
+<li>Gar nicht</li>
+<li>Warme Lichtflecken am Boden <span class="empf">(meine Empfehlung: am günstigsten und wirkt ruhig)</span></li>
+<li>Echte Lampen an der Maschine (wir mildern die Überbelichtung ab)</li>
+<li>Beides</li>
+</ul></div>
+
+<h2>3. Bildausschnitt hochkant <span class="tag">Unity-Rendering</span></h2>
+<p>Du wolltest, dass die Fabrik das Bild beherrscht (Ziel etwa 65 %) und weniger Vordergrund zu sehen ist. Hier sind der heutige Ausschnitt und drei Vorschläge, mit der echten Spieloberfläche darübergelegt. Der orange Rahmen markiert die Fabrik.</p>
+<img src="unity-spike/gate-a/sheet-framings-portrait.png" alt="Bildausschnitte F0 bis F3 hochkant">
+<table>
+<tr><th>Ausschnitt</th><th>Anteil der Fabrik am freien Bildbereich</th><th>Maschinen</th><th>Ganze Fabrik sichtbar?</th></tr>
+<tr><td>F0 heute</td><td>44 %</td><td>Größe wie heute</td><td>Nein, das Lager stößt rechts an den Rand.</td></tr>
+<tr><td><b>F1 an die Breite angepasst</b></td><td><b>54 %</b></td><td>10 % größer</td><td>Ja</td></tr>
+<tr><td>F2 wie F1, Reihen enger</td><td>50 %</td><td>10 % größer</td><td>Ja, aber hohe Maschinen verdecken die Reihe dahinter stärker.</td></tr>
+<tr><td>F3 Maschinen zuerst</td><td>58 %</td><td>18 % größer</td><td>Nein, das Lager ist rechts abgeschnitten.</td></tr>
+</table>
+<div class="note"><b>Warum nicht 65 %?</b> Die Fabrik ist ungefähr so breit wie hoch, der Bildschirm hochkant fast doppelt so hoch wie breit. Wenn die Fabrik in die Breite passen soll, bleibt oben und unten Platz übrig. Mehr als etwa 55 % geht nur auf zwei Wegen:
+<ul>
+<li>Wir schneiden etwas ab, wie in F3 (Lager oder äußere Spalte).</li>
+<li>Die Fabrik wird anders angeordnet, zum Beispiel mit dem Lager unter oder über den Maschinenreihen statt daneben. Das ist eine Spieldesign-Frage, die wir getrennt besprechen würden.</li>
+</ul></div>
+<p>Antippen bleibt in jedem Ausschnitt bequem: Jedes Feld ist mindestens 80 pt groß, also deutlich größer als ein Finger.</p>
+
+<h2>4. Bildausschnitt quer <span class="tag">Unity-Rendering</span></h2>
+<p>Quer zeigt ein breiteres Umgebungsbild die Gegend rund um die Fabrik, statt leerer Ränder. Die Fabrik füllt 56 % des freien Bildbereichs.</p>
+<img src="unity-spike/gate-a/sheet-landscape.png" alt="Bildausschnitt quer">
+
+<div class="frage"><b>Frage 3: Welcher Bildausschnitt?</b>
+<ul>
+<li>F1: ganze Fabrik sichtbar, 10 % größere Maschinen, etwa 54 % Fabrik; quer wie im Bild oben <span class="empf">(meine Empfehlung)</span></li>
+<li>F3: größere Maschinen, dafür ist der Rand mit dem Lager angeschnitten</li>
+<li>F1 jetzt, und zusätzlich möchte ich eine andere Anordnung der Fabrik (Lager unter oder über den Reihen) als eigenes Thema sehen, um näher an 65 % zu kommen</li>
+</ul></div>
+
+<h2>Was danach passiert</h2>
+<ul>
+<li><b>Nach deiner Wahl:</b> Licht und Ausschnitt werden festgeschrieben. Danach bauen wir D2 Schritt für Schritt ins Spiel ein (Gate B).</li>
+<li><b>Prüfungen:</b> Danach kommen unabhängige Prüfungen (Gate C) und die Abschlussmessungen auf dem Pixel (Gate D).</li>
+<li><b>Messung D:</b> Der heutige Look (D) hat in einem einzelnen Lauf 2,90 ms gemessen, frühere Läufe lagen bei 2,4–2,5 ms. Wir wiederholen diese Messung; für deine Wahl spielt sie keine Rolle.</li>
+</ul>
+
+</main>
+</body>
+</html>
