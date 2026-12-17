@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F007 X - Independent reviews</title><style>body{margin:0;background:#17141a;color:#efe6da;font:16px/1.55 "Bahnschrift","Roboto Condensed",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px}a{color:#f2a541}h1{font-size:28px}h2{color:#f2a541;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid #3a3437;padding:6px 8px;text-align:left;vertical-align:top}th{color:#f2a541}code{background:#2a2529;padding:1px 5px;border-radius:4px}nav{margin-bottom:10px}</style></head><body><main><nav><a href="index.html">&larr; F007 X overview</a></nav><h1>F007 X — independent reviews (2026-12-17)</h1>
+<p>Four read-only reviewers looked at commit <code>eec19c1c</code>. None of them wrote any of the work, and each was asked to challenge the designs rather than confirm them. Nine lenses were covered in four reviews; compatible lenses shared a review, as AGENTS.md allows. Game Design and Architecture stayed in separate reviews.</p>
+<table>
+<thead>
+<tr>
+<th>Review</th>
+<th>Lenses</th>
+<th>Tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-A</td>
+<td>Art Direction, Technical Art</td>
+<td>High</td>
+</tr>
+<tr>
+<td>R-G</td>
+<td>Game Design / Product, Animation &amp; Game Feel</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>R-U</td>
+<td>Mobile UX, UI Design, Accessibility</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>R-P</td>
+<td>Software Architecture, Performance</td>
+<td>Medium</td>
+</tr>
+</tbody>
+</table>
+<p>Below: verdicts, the findings ranked by severity, and what the parent did about each (<strong>fixed</strong> in the follow-up commit, <strong>brief</strong> = taken into <code>decision-brief.md</code> as a condition or owner question, <strong>next</strong> = carried into the next prototype round).</p>
+<h2>Verdicts</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>R-A</th>
+<th>R-G</th>
+<th>R-U</th>
+<th>R-P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>composition.html</td>
+<td>promising with changes: layout studies, not yet art direction</td>
+<td>C3 a sound lead, C1 fallback</td>
+<td>tap-cell units inconsistent</td>
+<td>C3 best balance, C1 cheapest</td>
+</tr>
+<tr>
+<td>ui-lab.html</td>
+<td>promising: U2 the right instinct, under-rendered</td>
+<td>mixed: U2 most charming, U1 safest, U3 weakest</td>
+<td>U1 4/5 usability but broke at 200 % and landscape; U3 colour-only lamps</td>
+<td>U1 safest; U2 a performance and semantics hazard until measured</td>
+</tr>
+<tr>
+<td>motion.html</td>
+<td>strong principles, weak evidence (2D schematics)</td>
+<td>strong cycle language; ladder under-tiered and inverted</td>
+<td>flash limit unproven across 12 machines</td>
+<td>blocker: Reduced contract conflicts with FR-030</td>
+</tr>
+<tr>
+<td>index / traceability</td>
+<td>weak: cited missing files</td>
+<td>—</td>
+<td>A03 claim false for U3</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The reviewers agree on:</strong>
+- Composition: C3 Modular Complex as the lead and C1 as the fallback. Every review chose this.
+- Interface: a hybrid of U2's world actions and U1's meta screens, with U3's material language and without the U3 console. R-P adds a condition: adopt U2's focus camera and tag only after measuring them.
+- Motion: the proposal's architecture (JSON + validator, one clock, state→pose) stays.</p>
+<h2>Findings and dispositions</h2>
+<h3>Blockers</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>From</th>
+<th>Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td><strong>Reduced-motion contract.</strong> motion.html keeps cycles running at 0.6× in "Reduced"; FR-030 and <code>EffectPool</code> say Reduced stops all machine and decorative motion. The earlier animation proposal resolved this as a player setting System/On/Off (On = Off) with Reduced only as an automatic battery/thermal tier.</td>
+<td>R-P, R-U</td>
+<td><strong>brief</strong>: the earlier resolution is restored as the recommendation; it is an owner question only if the owner wants a visible "reduced" choice.</td>
+</tr>
+<tr>
+<td>B2</td>
+<td><strong>Visual cycle tied to the real speed.</strong> Machine speed reaches ×8 from milestones, plus research, Industry and Overdrive, and the minimum cycle is 0.1 s. A pop per production cycle would strobe.</td>
+<td>R-G</td>
+<td><strong>brief</strong>: the visual cycle is decoupled from the simulation cycle and capped (≥ 1.5 s per pop per machine). The pop is decoration of the Running state, never a count of output (also R-P #3, FR-031).</td>
+</tr>
+<tr>
+<td>B3</td>
+<td><strong>Performance claims without measurement.</strong> Gate A is 2.42 ms mean / 3.69 ms p99 for a static scene with no UI or animation. Halos, roofs, per-level plates, the world-anchored tag and camera zoom are all unmeasured.</td>
+<td>R-P, R-A</td>
+<td><strong>next</strong>: measurement plan in the brief §6. No alternative may claim fitting the budget before it is measured on the Pixel.</td>
+</tr>
+<tr>
+<td>B4</td>
+<td><strong>U3 state lamps were colour-only</strong> (FR-027b/028).</td>
+<td>R-U</td>
+<td><strong>fixed</strong>: glyph badges on the keys, accessible names, and a legend without colour words.</td>
+</tr>
+<tr>
+<td>B5</td>
+<td><strong>U1 at 200 % text and in landscape</strong>: the sheet grew to 57 % and covered the factory, the ribbon clipped, and the buy button was off-screen in landscape.</td>
+<td>R-U</td>
+<td><strong>fixed</strong>: sheet capped at 46 % with a sticky buy footer, ribbon wraps at 200 %, HUD height adjusted. Verified: the buy button is visible at 100 % and 200 % in portrait and landscape.</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>The owner page cited <code>decision-brief.md</code> and <code>reviews.md</code>, which did not exist yet.</td>
+<td>R-A</td>
+<td><strong>fixed</strong>: both files are now present.</td>
+</tr>
+</tbody>
+</table>
+<h3>Major</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>From</th>
+<th>Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td><strong>Coverage numbers are not comparable.</strong> Composition bbox figures (89–91 %) are not the F1 machine-only measure (54 %), and "incl. architecture" counts floors. Traceability V02 claimed C4 is the route past 55 %, but C4 measured lowest. C3 machines are 89 px, not "as large as C1" (97 px).</td>
+<td>R-A, R-G, R-U</td>
+<td><strong>fixed</strong> in traceability; <strong>brief</strong>: figures are relative only, and coverage is re-measured in Unity on one basis (machine silhouette pixels / HUD-free area, HUD of the chosen UI included).</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><strong>No art direction yet.</strong> There is no light composition, focal point, foreground framing or depth. C3's radial ducts read as belts at phone size. C2's frontal wall clashes with the 3/4 machines.</td>
+<td>R-A</td>
+<td><strong>brief</strong>: a lit composition pass is a condition of the C3 prototype; ducts become covered trenches; borrow C2's hall warmth and gantry.</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><strong>Prestige has no composition story.</strong> Prestige resets factory size (F003 FR-022), so a C3 campus shrinks from 6 modules to 2.</td>
+<td>R-G</td>
+<td><strong>brief</strong>: the prestige moment (campus re-forged, site-level finish) becomes a required part of the C3 prototype.</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><strong>The feedback ladder was inverted and invented.</strong> The milestone ("100 machines built") does not exist in the game and was longer than prestige. Overdrive, contracts, items and offline return were missing.</td>
+<td>R-G</td>
+<td><strong>fixed</strong>: milestone = first machine to reach a new stage (≤ 1.6 s), prestige labelled the largest event (≈ 3 s overall). <strong>brief</strong>: add Overdrive, contract completion and item use; offline return shows a summary, no catch-up animation (FR-031).</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><strong>U2 hid rates and the next goal at rest.</strong></td>
+<td>R-G, R-U</td>
+<td><strong>fixed</strong>: a compact four-resource strip (stock and net rate) is always visible in U2. <strong>brief</strong>: add a slim goal hint (next research, contract, or prestige progress).</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><strong>Hold-to-buy as separate commands</strong> risks command churn, frame-rate-dependent outcomes and effect floods.</td>
+<td>R-P</td>
+<td><strong>brief</strong>: the hold ramps a displayed N and issues one ×N purchase, with an Edit Mode test that hold-N equals ×N. The explicit +10/Max buttons stay.</td>
+</tr>
+<tr>
+<td>M7</td>
+<td><strong>U2 camera zoom</strong> samples the baked plate at a different mip level, changes tap sizes at runtime, and needs per-frame repositioning of the tag.</td>
+<td>R-P, R-A</td>
+<td><strong>next</strong>: measure; the tag is placed beside the machine, never over it (landscape <strong>fixed</strong>).</td>
+</tr>
+<tr>
+<td>M8</td>
+<td><strong>The motion evidence does not transfer to D2.</strong> The 2D side-view schematics differ from the D2 3/4 models; the "before" comparison was biased in their favour.</td>
+<td>R-A</td>
+<td><strong>brief</strong>: motion principles accepted; readability judged only from a Blender/Unity loop per family at the chosen composition's machine size.</td>
+</tr>
+<tr>
+<td>M9</td>
+<td><strong>Plate count multiplies.</strong> Per-level plates × orientations × prestige variants could reach 40 plates.</td>
+<td>R-A, R-P</td>
+<td><strong>brief</strong>: one plate per orientation plus additive module/prestige layers; budget the resident memory (portrait + landscape + crossfade).</td>
+</tr>
+<tr>
+<td>M10</td>
+<td><strong>Effect budget.</strong> <code>EffectPool</code> has 8 renderers and 3 active at a time; per-cycle pops and halos would exceed it.</td>
+<td>R-P</td>
+<td><strong>brief</strong>: pops and halos are animation-definition channels on the machine nodes; the pool stays for events.</td>
+</tr>
+<tr>
+<td>M11</td>
+<td><strong>U1 sheet blocks the lower bays.</strong> You cannot switch machines without closing the sheet.</td>
+<td>R-U</td>
+<td><strong>fixed</strong> partially: the camera keeps the selected machine above the sheet. <strong>next</strong>: tapping a covered bay should go through a sheet "next machine" control.</td>
+</tr>
+<tr>
+<td>M12</td>
+<td><strong>Keyboard and screen reader</strong>: there were no focusable bays, no aria-live and few labels.</td>
+<td>R-U</td>
+<td><strong>fixed</strong>: bays and the depot are focusable buttons (Enter/Space), Escape closes, toasts are announced, and key labels are added.</td>
+</tr>
+<tr>
+<td>M13</td>
+<td><strong>Errors were only transient toasts.</strong></td>
+<td>R-U</td>
+<td><strong>fixed</strong>: a persistent "Need $X more" line on the disabled upgrade button (U1, U2).</td>
+</tr>
+</tbody>
+</table>
+<h3>Minor (selection)</h3>
+<ul>
+<li>The U2 hint and state text were 9.6–11 px (<strong>fixed</strong>: larger). U3 small labels were also raised.</li>
+<li>The <code>#u2</code> / <code>#u3</code> deep links did not switch direction (<strong>fixed</strong>).</li>
+<li>Tap-cell units in composition mixed px and pt (<strong>brief</strong>: re-measured in Unity).</li>
+<li>Heat ramps as stepped material variants clash with continuous pulses → use global shader time plus a per-instance phase in vertex colour or UV2, which is SRP-Batcher-friendly (R-A). <strong>brief</strong>, decision for T672.</li>
+<li><code>feedback</code> (sound/haptic ids) in the animation JSON has no consumer yet → defer until the owner approves sound and haptics (R-P).</li>
+<li>Possible scope additions against FR-001, flagged by R-G: bulk buying (×10/×25/Max) and the "need you" problem pill are <strong>new application features</strong>. The game has no bulk-buy command today. The lab's prestige preview uses lifetime earnings, while the spec uses Factory Value (illustrative only). → <strong>brief</strong> §7, separate owner proposal.</li>
+<li>The Buy Max label overstated coalescing ("1 pulse"): coalescing works per location (<strong>fixed</strong>: label).</li>
+</ul>
+<h2>Claims the reviewers found unsupported (and status)</h2>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Independent reviews exist" (before this file)</td>
+<td>resolved</td>
+</tr>
+<tr>
+<td>Coverage 89–91 % comparable with the 54 % baseline</td>
+<td>withdrawn: relative only</td>
+</tr>
+<tr>
+<td>"C3 machines as large as C1"</td>
+<td>withdrawn: 89 vs 97 px</td>
+</tr>
+<tr>
+<td>U1 accessibility ●●●●●</td>
+<td>lowered to ●●●●○ after the fixes</td>
+</tr>
+<tr>
+<td>Traceability A03: "lamps carry state without colour" for U3</td>
+<td>fixed in the page and the matrix</td>
+</tr>
+<tr>
+<td>Motion readability at phone size</td>
+<td>unproven: the schematics are a concept</td>
+</tr>
+<tr>
+<td>CPU 0.25 ms p99, GPU +0.03 ms for the new motion</td>
+<td>unmeasured for the new proposal; the earlier study numbers apply only to the study</td>
+</tr>
+</tbody>
+</table></main></body></html>

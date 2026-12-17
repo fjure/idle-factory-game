@@ -99,6 +99,7 @@ section.cmp th{color:var(--amber);font-weight:600}
 .toast{background:#1d1a1cf0;color:var(--ink);border:1px solid #5a4a2a;border-radius:20px;padding:7px 14px;font-size:calc(13px*var(--ts));box-shadow:0 6px 16px #0007;animation:tin .25s ease-out}
 .toast.big{border-color:var(--amber);font-size:calc(15px*var(--ts));padding:10px 18px;background:#2b2015f2}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#world .hit:focus-visible,.ui button:focus-visible{outline:3px solid #4be0ff;outline-offset:2px}
 .hl{animation:hl 1s ease-in-out infinite;outline:3px solid #4be0ff!important;outline-offset:2px}
 @keyframes hl{50%{outline-color:#4be0ff22}}
 button{font-family:inherit}
@@ -109,7 +110,7 @@ button{font-family:inherit}
 .empty{color:var(--mute);text-align:center;padding:18px 10px;font-size:.95em}
 
 /* ===== U1 Control Deck ===== */
-.u1 .top{position:absolute;left:0;right:0;top:0;height:calc(98px + 22px*(var(--ts) - 1));padding:30px 10px 0;background:linear-gradient(#1d1a1cf5,#25201ff0);border-bottom:1px solid #000;box-shadow:0 2px 0 #3a3330}
+.u1 .top{position:absolute;left:0;right:0;top:0;height:calc(112px + 56px*(var(--ts) - 1));padding:28px 10px 0;background:linear-gradient(#1d1a1cf5,#25201ff0);border-bottom:1px solid #000;box-shadow:0 2px 0 #3a3330}
 .u1 .row1{display:flex;align-items:center;gap:8px}
 .u1 .cash{font-size:1.55em;font-weight:700;letter-spacing:.01em}
 .u1 .cash small{font-size:.55em;color:var(--ok);font-weight:400;margin-left:4px}
@@ -117,7 +118,7 @@ button{font-family:inherit}
 .u1 .sp{flex:1}
 .u1 .cog{width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;margin-right:-6px}
 .u1 .row2{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
-.u1 .res{flex:1;display:flex;align-items:center;gap:4px;min-width:0;background:#141214;border-radius:6px;padding:2px 6px;font-size:.86em;min-height:30px;border:0;color:var(--ink);text-align:left}
+.u1 .res{flex:1 1 20%;display:flex;align-items:center;gap:4px;min-width:0;background:#141214;border-radius:6px;padding:2px 6px;font-size:.86em;min-height:44px;border:0;color:var(--ink);text-align:left}
 .u1 .res b{font-weight:600}
 .u1 .res i{font-style:normal;color:var(--ok);font-size:.82em;margin-left:auto}
 .u1 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(76px + 14px*(var(--ts) - 1));display:flex;background:linear-gradient(#262120,#1a1718);border-top:1px solid #000;box-shadow:0 -2px 0 #3a3330;padding-bottom:12px}
@@ -128,7 +129,13 @@ button{font-family:inherit}
 .u1 .nav .dot{position:absolute;top:8px;right:28%;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
 .u1 .od{position:absolute;right:12px;bottom:calc(90px + 14px*(var(--ts) - 1));width:56px;height:56px;border-radius:50%;border:2px solid #000;background:radial-gradient(circle at 40% 35%,#ffcf7a,#d27a1c);color:#2a1606;font-weight:800;font-size:.75em;box-shadow:0 4px 0 #6b3a0d,0 8px 14px #0007}
 .u1 .od.cool{background:#3b3532;color:var(--mute);box-shadow:0 4px 0 #1b1817}
-.u1 .sheet{position:absolute;left:0;right:0;bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#2c2725,#221e1d);border-top:2px solid #4a3f37;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0008;padding:6px 14px 14px;max-height:64%;overflow:auto;animation:sup .22s ease-out}
+.u1 .sheet{position:absolute;left:0;right:0;bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#2c2725,#221e1d);border-top:2px solid #4a3f37;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0008;padding:6px 14px 14px;max-height:46%;overflow:auto;animation:sup .22s ease-out;display:flex;flex-direction:column}
+.u1 .sheet .scroll{overflow:auto;flex:1;min-height:0}
+.u1 .sheet .foot{position:sticky;bottom:0;background:#221e1d;padding-top:2px}
+.screen[style*="--ts: 2"] .u1 .res i,.screen[style*="--ts:2"] .u1 .res i{display:none}
+.screen[style*="--ts: 2"] .u1 .res,.screen[style*="--ts:2"] .u1 .res{flex-basis:40%}
+.u1 .nav button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.short{display:block;font-size:.72em;font-weight:600;opacity:.9}
 .rm .sheet,.rm .drawer,.rm .tag{animation:none!important}
 @keyframes sup{from{transform:translateY(40px);opacity:0}}
 .u1 .grab{width:44px;height:5px;border-radius:3px;background:#5a4f48;margin:2px auto 8px}
@@ -140,14 +147,14 @@ button{font-family:inherit}
 .u1 .stat{background:#1a1718;border-radius:8px;padding:6px 8px}
 .u1 .stat small{display:block;color:var(--mute);font-size:.75em;letter-spacing:.08em;text-transform:uppercase}
 .u1 .seg{display:flex;background:#151214;border-radius:9px;padding:3px;gap:3px}
-.u1 .seg button{flex:1;min-height:40px;border:0;border-radius:7px;background:none;color:var(--mute);font-weight:600;font-size:.95em}
+.u1 .seg button{flex:1;min-height:44px;border:0;border-radius:7px;background:none;color:var(--mute);font-weight:600;font-size:.95em}
 .u1 .seg button.on{background:#463a2c;color:var(--amber)}
 .u1 .buy{display:flex;width:100%;align-items:center;justify-content:space-between;margin-top:8px;min-height:56px;border-radius:12px;border:0;background:linear-gradient(#f6b552,#d9862a);color:#2a1606;font-weight:800;font-size:1.1em;padding:0 16px;box-shadow:0 4px 0 #7a4512}
 .u1 .buy.no{background:#3a3330;color:var(--mute);box-shadow:0 4px 0 #1b1817}
 .u1 .sec{display:flex;gap:8px;margin-top:10px}
 .u1 .sec button{flex:1;min-height:44px;border-radius:10px;border:1px solid #4a3f37;background:#2a2523;color:var(--ink)}
 .u1 .ms{font-size:.85em;color:#e9c98f;margin-top:6px}
-.u1 .full{position:absolute;left:0;right:0;top:calc(98px + 22px*(var(--ts) - 1));bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#231f1ef8,#1b1819fa);overflow:auto;padding:12px 14px;animation:sup .2s ease-out}
+.u1 .full{position:absolute;left:0;right:0;top:calc(112px + 56px*(var(--ts) - 1));bottom:calc(76px + 14px*(var(--ts) - 1));background:linear-gradient(#231f1ef8,#1b1819fa);overflow:auto;padding:12px 14px;animation:sup .2s ease-out}
 .u1 .full h2{margin:0 0 4px;font-size:1.3em;letter-spacing:.04em}
 .u1 .tabs{display:flex;gap:6px;margin:8px 0}
 .u1 .tabs button{flex:1;min-height:40px;border-radius:8px;border:1px solid #463c36;background:#262120;color:var(--mute)}
@@ -193,14 +200,15 @@ button{font-family:inherit}
 .u2 .tag .t1{display:flex;align-items:baseline;gap:6px}
 .u2 .tag h2{margin:0;font-size:1.2em}
 .u2 .tag .lvl{margin-left:auto;font-weight:700}
-.u2 .tag .meta{font-size:.85em;color:#5d4f40;margin:3px 0 8px}
+.u2 .res2{position:absolute;left:10px;right:10px;top:92px;display:flex;gap:4px}.u2 .res2 button{flex:1;min-height:44px;border:1px solid #ffffff14;border-radius:10px;background:#1b1819c8;color:var(--ink);display:flex;align-items:center;gap:3px;padding:0 5px;font-size:.8em}.u2 .res2 i{font-style:normal;color:var(--ok);font-size:.8em;margin-left:auto}
+.u2 .tag .meta{font-size:.92em;color:#5d4f40;margin:3px 0 8px}
 .u2 .tag .pip{background:#cdbb97}.u2 .tag .pip.on{background:#b36a12}
 .u2 .tag .up{position:relative;width:100%;min-height:54px;border-radius:12px;border:0;background:linear-gradient(#3a3330,#221d1b);color:#ffd27d;font-weight:800;font-size:1.05em;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 3px 0 #000}
 .u2 .tag .up.no{color:#9a8f86}
 .u2 .tag .up .cnt{position:absolute;right:-6px;top:-10px;background:var(--amber);color:#2a1606;border-radius:10px;padding:0 7px;font-size:.85em}
 .u2 .tag .tiny{display:flex;gap:6px;margin-top:8px}
 .u2 .tag .tiny button{flex:1;min-height:44px;border-radius:10px;border:1px solid #b9a27a;background:#efe2c4;color:#2a2118;font-weight:600}
-.u2 .tag .hint{font-size:.72em;color:#6d5d4a;text-align:center;margin-top:5px}
+.u2 .tag .hint{font-size:.85em;color:#6d5d4a;text-align:center;margin-top:5px}
 .u2 .tagline{position:absolute;width:2px;background:#c9a24a;transform-origin:top}
 .u2 .radial{position:absolute;width:0;height:0}
 .u2 .radial button{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid #c9a24a;background:radial-gradient(#3a3330,#1d1a1b);color:var(--ink);padding:0;font-size:.72em;animation:rin .3s cubic-bezier(.2,1.4,.4,1) backwards;box-shadow:0 6px 14px #0009}
@@ -245,12 +253,12 @@ button{font-family:inherit}
 .u3 .knob{width:76px;height:76px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#6d655d,#2b2724 70%);box-shadow:0 4px 0 #161412,inset 0 0 0 4px #1f1c1a;position:relative;color:#fff}
 .u3 .knob:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:20px;margin-left:-2px;background:var(--amber);border-radius:2px;transform-origin:2px 32px;transform:rotate(var(--rot,-60deg));transition:transform .2s}
 .u3 .knob b{position:absolute;inset:0;display:grid;place-items:center;font-size:.95em}
-.u3 .dial small{font-size:.7em;color:var(--mute);letter-spacing:.1em}
+.u3 .dial small{font-size:.8em;color:var(--mute);letter-spacing:.1em}
 .u3 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;align-content:start}
 .u3 .key{position:relative;min-height:44px;border-radius:7px;border:0;background:linear-gradient(#2e2a27,#1f1c1a);color:var(--ink);box-shadow:0 3px 0 #0d0c0b,inset 0 1px 0 #48413b;font-size:.78em;display:flex;align-items:center;gap:3px;padding:0 5px}
 .u3 .key img{width:30px;height:30px;object-fit:contain;margin:-4px -2px}
 .u3 .key.sel{background:linear-gradient(#5a4428,#3a2c1a);box-shadow:0 1px 0 #0d0c0b,inset 0 0 0 2px var(--amber);transform:translateY(2px)}
-.u3 .key .lamp{position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#2f5;box-shadow:0 0 6px #2f5}
+.u3 .key .lamp{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:4px;background:#2f5;box-shadow:0 0 6px #2f5;display:grid;place-items:center}.u3 .key .lamp svg{width:12px;height:12px}.u3 .key .lamp.run{width:8px;height:8px;border-radius:50%;right:5px;top:5px}
 .u3 .key .lamp.missing{background:var(--bad);box-shadow:0 0 6px var(--bad)}
 .u3 .key .lamp.full{background:var(--full);box-shadow:0 0 6px var(--full)}
 .u3 .key .lamp.paused{background:#8899aa;box-shadow:none}
@@ -310,7 +318,7 @@ button{font-family:inherit}
   <div class="stagewrap"><div class="phone" id="phone"><div class="screen u1" id="screen">
     <div class="world" id="world"></div>
     <div class="ui" id="ui"></div>
-    <div class="toasts" id="toasts"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
   </div></div></div>
   <aside class="notes" id="notes"></aside>
 </div>
@@ -319,7 +327,7 @@ button{font-family:inherit}
   <table>
     <tr><th></th><th>U1 Control Deck</th><th>U2 Foreman's Tag</th><th>U3 Control Room</th></tr>
     <tr><td>Core idea</td><td>Familiar mobile structure, done with premium industrial craft: resource ribbon, bottom tabs, machine bottom sheet with multiplier.</td><td>World first. No tab bar; the factory is the menu. A hanging tag on the machine, a build ring on the bay, one ledger for everything else.</td><td>The phone becomes the plant's control desk: a physical console with bay keys, rotary multiplier and a brass buy button under a smaller factory view.</td></tr>
-    <tr><td>Factory visible (portrait, nothing open)</td><td>≈ 79 % of the screen is world (HUD 98 + nav 76 pt)</td><td>≈ 100 % world; only floating controls</td><td>≈ 56 % world; console 374 pt</td></tr>
+    <tr><td>Factory visible (portrait, nothing open)</td><td>≈ 78 % of the screen is world (HUD 112 + nav 76 pt)</td><td>≈ 100 % world behind floating controls (cash, 4-resource strip, ledger)</td><td>≈ 56 % world; console 374 pt</td></tr>
     <tr><td>Taps: upgrade a machine ×10</td><td>3 (machine, ×10, buy)</td><td>2 + hold (machine, hold ≈ 1.6 s) or ⋯ ×10</td><td>2 (key or machine, buy) with dial pre-set</td></tr>
     <tr><td>Taps: build a machine</td><td>2 (empty bay, card)</td><td>2 (bay, ring)</td><td>3 (key, choose, buy)</td></tr>
     <tr><td>Information density</td><td>Medium; all 4 rates always visible</td><td>Low at rest, rich on demand</td><td>High; every bay's state always on the keys</td></tr>
@@ -455,8 +463,8 @@ function buildWorld(){
   h+=`<div class="glyph" id="g${i}" style="left:${p.x+62}px;top:${p.y-30}px;display:none"></div>`;
  }
  h+=`<div class="ring" id="ringD" style="left:${DEPOT.x}px;top:${DEPOT.y+4}px"></div><div class="mach depot" id="mD" style="left:${DEPOT.x}px;top:${DEPOT.y}px"><img alt="Depot" src="${depotPath()}"></div>`;
- for(let i=0;i<12;i++){const p=bayXY(i);h+=`<div class="hit" data-act="bay" data-i="${i}" style="left:${p.x}px;top:${p.y}px" title="Bay ${i+1}"></div>`}
- h+=`<div class="hit depot" data-act="depot" style="left:${DEPOT.x}px;top:${DEPOT.y}px" title="Depot"></div>`;
+ for(let i=0;i<12;i++){const p=bayXY(i);const bb=S.bays[i];h+=`<div class="hit" role="button" tabindex="0" data-act="bay" data-i="${i}" style="left:${p.x}px;top:${p.y}px" aria-label="${bb?MT[bb.type].label+', bay '+(i+1)+', level '+bb.level:i<slots()?'Empty bay '+(i+1):'Locked bay '+(i+1)}"></div>`}
+ h+=`<div class="hit depot" role="button" tabindex="0" aria-label="Depot" data-act="depot" style="left:${DEPOT.x}px;top:${DEPOT.y}px" title="Depot"></div>`;
  world.innerHTML=h;updWorld();
 }
 let lastD='';
@@ -471,7 +479,7 @@ function updWorld(){
 }
 function vp(){ // HUD-free viewport per direction, in screen px
  const L=phone.classList.contains('land'),W=L?844:390,H=L?390:844,ts=S._ts||1;
- if(DIR==='u1')return L?{x:84,y:64,w:W-84-(S.sel!==null&&!S.panel?340:0),h:H-64}:{x:0,y:98+22*(ts-1),w:W,h:H-98-76-36*(ts-1)};
+ if(DIR==='u1')return L?{x:84,y:64,w:W-84-(S.sel!==null&&!S.panel?340:0),h:H-64}:{x:0,y:112+56*(ts-1),w:W,h:H-112-76-70*(ts-1)};
  if(DIR==='u2')return L?{x:0,y:0,w:W,h:H}:{x:0,y:40,w:W,h:H-40-60};
  return L?{x:0,y:60,w:W-360,h:H-60}:{x:0,y:70,w:W,h:H-70-374};
 }
@@ -484,7 +492,7 @@ function camera(){
   const cx=L?260:195,cy=L?210:300;setTf({s,x:cx-p.x*s,y:cy-(p.y-60)*s});return}
  const t=fit(FRECT,v);
  if(DIR==='u1'&&S.sel!==null&&!S.panel&&!phone.classList.contains('land')){ // FR-025: keep the selected machine above the sheet
-  const p=S.sel==='D'?DEPOT:bayXY(S.sel);const sy=t.y+(p.y+30)*t.s;const lim=844-76-360;if(sy>lim)t.y-=sy-lim}
+  const p=S.sel==='D'?DEPOT:bayXY(S.sel);const sy=t.y+(p.y+30)*t.s;const lim=844-76-Math.min(390,844*0.46)-10;if(sy>lim)t.y-=sy-lim}
  setTf(t);
 }
 const w2s=(x,y)=>({x:tf.x+x*tf.s,y:tf.y+y*tf.s});
@@ -534,10 +542,11 @@ function bind(){ui.querySelectorAll('[data-b]').forEach(e=>{const k=e.dataset.b,
   case'rate':{const b=S.bays[S.sel];if(b)v=fmtR(outRate(b))+'/s';break}
   case'state':{const b=S.bays[S.sel];if(b)v=stTxt[b.state];break}
   case'upc':{const b=S.bays[S.sel];if(b){const n=nFor(b);v='$'+fmt(upCost(b,n));e.closest('button').classList.toggle(DIR==='u3'?'no':'no',upCost(b,n)>S.cash)}break}
+  case'short':{const b=S.bays[S.sel];if(b){const c=upCost(b,nFor(b));v=c>S.cash?'Need $'+fmt(c-S.cash)+' more':''}break}
   case'upn':{const b=S.bays[S.sel];if(b)v=(S.mult==='max'?'Max (+'+nFor(b)+')':'×'+S.mult);break}
   case'lvl':{const b=S.bays[S.sel];if(b)v='Lv '+b.level;break}
  }e.textContent=v});
- if(DIR==='u3')ui.querySelectorAll('.key[data-i]').forEach(k=>{const b=S.bays[+k.dataset.i];const l=k.querySelector('.lamp');if(b&&l)l.className='lamp '+b.state});
+ if(DIR==='u3')ui.querySelectorAll('.key[data-i]').forEach(k=>{const b=S.bays[+k.dataset.i];const l=k.querySelector('.lamp');if(b&&l&&!l.classList.contains(b.state)){l.className='lamp '+b.state;l.innerHTML=b.state!=='run'?`<svg><use href="#g-${b.state}"/></svg>`:''}if(b)k.setAttribute('aria-label',`${MT[b.type].label}, bay ${+k.dataset.i+1}, level ${b.level}, ${stTxt[b.state]}`)});
 }
 // ---------- U1 Control Deck ----------
 function u1(){
@@ -562,8 +571,8 @@ function u1Sheet(){
  const {m}=machineInfo(b);
  return `<div class="sheet"><div class="grab"></div><div class="sh-h"><img src="${tilePath(b)}" alt=""><div><h2>${m.label} <span style="color:var(--mute);font-weight:400" data-b="lvl"></span></h2><div>${pips(b.level)} <span class="ms">${nextMs(b.level)}</span></div></div><button class="x" data-act="close" aria-label="Close">✕</button></div>
  <div class="stats"><div class="stat"><small>Output</small>${ico('i-'+m.out)} <span data-b="rate"></span></div><div class="stat"><small>Input</small>${m.inp?ico('i-'+m.inp)+' '+fmtR(machineInfo(b).inRate)+'/s':'—'}</div><div class="stat"><small>State</small><span data-b="state"></span></div></div>
- <div class="seg">${[1,10,25,'max'].map(n=>`<button data-act="mult" data-n="${n}" class="${S.mult===n?'on':''}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
- <button class="buy" data-act="up"><span>Upgrade <span data-b="upn"></span></span><span data-b="upc"></span></button>
+ <div class="foot"><div class="seg">${[1,10,25,'max'].map(n=>`<button data-act="mult" data-n="${n}" class="${S.mult===n?'on':''}">${n==='max'?'Max':'×'+n}</button>`).join('')}</div>
+ <button class="buy" data-act="up"><span>Upgrade <span data-b="upn"></span><span class="short" data-b="short"></span></span><span data-b="upc"></span></button></div>
  <div class="sec"><button data-act="pause">${b.paused?'Resume':'Pause'}</button><button data-act="tab" data-t="depot" data-pt="items">Use item</button></div></div>`;
 }
 function u1Depot(){const t=S.ptab||'stock';
@@ -590,6 +599,7 @@ function u2(){
  let h=`<div class="top"><div class="cashp"><b data-b="cash"></b><small data-b="inc"></small></div>
  <button class="alert" data-act="nextprob" style="display:none" data-b2="probs">${ico('g-missing')}<span data-b="probs"></span> need you</button>
  <button class="crate" data-act="ledger" data-t="depot" aria-label="Depot">${ico('i-depot')}<svg class="r" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" stroke="#ffffff22" stroke-width="4" fill="none"/><circle id="fillring" cx="22" cy="22" r="19" stroke="#8fa3b3" stroke-width="4" fill="none" stroke-dasharray="0 120" transform="rotate(-90 22 22)"/></svg></button></div>`;
+ if(!S.panel&&S.sel===null)h+=`<div class="res2">${RES.map(r=>`<button data-act="ledger" data-t="depot" aria-label="${r.label} stock">${ico('i-'+r.id)}<b data-b="inv" data-a="${r.id}"></b><i data-b="net" data-a="${r.id}"></i></button>`).join('')}</div>`;
  if(S.panel){const t=S.panel;h+=`<div class="drawer"><button class="dclose" data-act="close" aria-label="Close">✕</button><div class="dtabs">${[['depot','Depot'],['research','Research'],['industry','Industry']].map(([k,l])=>`<button data-act="ledger" data-t="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><div class="dbody">${t==='depot'?u2Depot():t==='research'?u2Research():u1Industry().replace(/class="card"/g,'class="row"').replace('<h2>Industry</h2>','')}</div></div>`;return h}
  h+=`<div class="ledger">${[['depot','i-depot','Depot'],['research','i-research','Research'],['industry','i-industry','Industry']].map(([k,i,l])=>`<button data-act="ledger" data-t="${k}">${ico(i)}${l}</button>`).join('')}</div>`;
  h+=`<button class="od" data-act="od" data-b="od" aria-label="Overdrive"></button>`;
@@ -599,7 +609,7 @@ function u2(){
 }
 function u2Tag(){
  const L=phone.classList.contains('land');const i=S.sel;const p=i==='D'?DEPOT:bayXY(i);const sp=w2s(p.x,p.y+40);
- const left=Math.max(8,Math.min((L?844:390)-244,sp.x-118)),top=Math.min(sp.y+14,(L?390:844)-260);
+ const left=L?Math.min(844-250,sp.x+90):Math.max(8,Math.min(390-244,sp.x-118)),top=L?Math.max(8,Math.min(390-280,sp.y-200)):Math.min(sp.y+14,844-260);
  if(i==='D')return `<div class="tag" style="left:${left}px;top:${top}px"><div class="t1"><h2>Depot</h2></div><div class="meta">Stores everything the factory makes · cap <span data-b="cap"></span></div><button class="up" data-act="ledger" data-t="depot"><span>Open the depot</span><span>›</span></button></div>`;
  const b=S.bays[i];
  if(!b){if(i>=slots()){const nx=FL[S.flvl];return `<div class="tag" style="left:${left}px;top:${top}px"><div class="t1"><h2>Locked bay</h2></div><div class="meta">Expanding opens ${nx?nx.s-slots():0} bays at once</div>${nx?`<button class="up ${nx.c>S.cash?'no':''}" data-act="expand"><span>Expand factory</span><span>$${fmt(nx.c)}</span></button>`:''}</div>`}
@@ -610,7 +620,7 @@ function u2Tag(){
  return `<div class="tagline" style="left:${sp.x}px;top:${sp.y-30}px;height:44px"></div><div class="tag" style="left:${left}px;top:${top}px">
  <div class="t1"><h2>${m.label}</h2><span class="lvl" data-b="lvl"></span></div>
  <div class="meta">${pips(b.level)} ${nextMs(b.level)}<br>${ico('i-'+m.out)} <span data-b="rate"></span> · <span data-b="state"></span></div>
- <button class="up" data-hold="1"><span>Upgrade</span><span data-b="upc"></span><span class="cnt" id="cnt" style="display:none"></span></button>
+ <button class="up" data-hold="1" aria-label="Upgrade one level; hold to keep buying"><span>Upgrade<span class="short" data-b="short"></span></span><span data-b="upc"></span><span class="cnt" id="cnt" style="display:none"></span></button>
  <div class="hint">Tap = +1 · hold to keep buying</div>
  <div class="tiny"><button data-act="u2bulk" data-n="10">+10</button><button data-act="u2bulk" data-n="max">Max</button><button data-act="pause">${b.paused?'Resume':'Pause'}</button></div></div>`;
 }
@@ -627,8 +637,8 @@ function u3(){
  const rot={1:-60,10:-20,100:20,max:60}[S.mult]??-60;
  h+=`<div class="console"><div class="lcd" id="lcd">${u3Lcd()}</div>
  <div class="dial"><button class="knob" data-act="knob" style="--rot:${rot}deg" aria-label="Buy amount"><b>${S.mult==='max'?'MAX':'×'+S.mult}</b></button><small>AMOUNT</small><button class="key" data-act="od" data-b="od" style="justify-content:center;width:76px"></button></div>
- <div class="keys">${S.bays.map((b,i)=>{if(b)return `<button class="key ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}"><img src="${tthumb(b.type)}" alt="">${b.level}<span class="lamp ${b.state}"></span></button>`;
-   return i<slots()?`<button class="key empty ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}">＋</button>`:`<button class="key locked ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}"><svg class="ico"><use href="#g-lock"/></svg></button>`}).join('')}</div>
+ <div class="keys">${S.bays.map((b,i)=>{if(b)return `<button class="key ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}"><img src="${tthumb(b.type)}" alt="">${b.level}<span class="lamp ${b.state}">${b.state!=='run'?`<svg><use href="#g-${b.state}"/></svg>`:''}</span></button>`;
+   return i<slots()?`<button class="key empty ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}" aria-label="Empty bay ${i+1}, build">＋</button>`:`<button class="key locked ${S.sel===i?'sel':''}" data-act="bay" data-i="${i}" aria-label="Locked bay ${i+1}"><svg class="ico"><use href="#g-lock"/></svg></button>`}).join('')}</div>
  ${u3Buy()}
  <div class="switches">${[['bay','FACTORY'],['depot','DEPOT'],['research','RESEARCH'],['industry','INDUSTRY']].map(([k,l])=>`<button class="sw ${S.c3===k?'on':''}" data-act="c3" data-t="${k}"><i></i>${l}</button>`).join('')}</div></div>`;
  return h;
@@ -644,7 +654,7 @@ function u3Lcd(){
  if(c==='depot')return RES.map(r=>`<div class="lrow"><span>${r.label.toUpperCase().padEnd(10,'.')} <span data-b="inv" data-a="${r.id}"></span>/<span data-b="cap"></span> <span class="dim" data-b="net" data-a="${r.id}"></span></span><button data-act="sell" data-r="${r.id}" data-n="all">SELL</button></div>`).join('')+CONTRACTS.map(o=>`<div class="lrow"><span>ORDER ${o.res.toUpperCase()} ${o.qty} ×${o.mult}</span><button class="${S.inv[o.res]<o.qty?'no':''}" data-act="deliver" data-c="${o.id}">SHIP</button></div>`).join('');
  if(c==='research')return `<div class="dim">RP <span data-b="rp"></span> · ▸ = available</div>`+RESEARCH.map(r=>{const lv=S.res[r.id]||0,op=rsOpen(r);return `<div class="lrow"><span>${op&&lv<r.max?'▸':' '} ${r.label.toUpperCase()} ${lv}/${r.max}</span>${lv>=r.max?'<span class="dim">DONE</span>':op?`<button class="${rsCost(r)>S.rp?'no':''}" data-act="research" data-x="${r.id}">${rsCost(r)} RP</button>`:'<span class="dim">LOCKED</span>'}</div>`}).join('');
  if(c==='industry'){const g=ipGain();return `<div class="lrow"><span>NEW FACTORY: +${g} IP · LIFETIME $${fmt(S.life)}</span><button class="${g<1?'no':''}" data-act="pconfirm">FOUND</button></div>`+INDUSTRY.map(r=>{const lv=S.ind[r.id]||0;return `<div class="lrow"><span>${r.label.toUpperCase()} ${lv}/${r.max}</span><button class="${inCost(r)>S.ip||lv>=r.max?'no':''}" data-act="industry" data-x="${r.id}">${inCost(r)} IP</button></div>`}).join('')}
- const i=S.sel;if(i===null)return `<div class="dim">FACTORY LEVEL ${S.flvl} · ${S.bays.filter(Boolean).length}/${slots()} BAYS IN USE</div><div>TAP A MACHINE OR A KEY.</div><div class="dim">LAMPS: GREEN RUN · RED INPUT · AMBER DEPOT FULL · GREY PAUSED</div>`;
+ const i=S.sel;if(i===null)return `<div class="dim">FACTORY LEVEL ${S.flvl} · ${S.bays.filter(Boolean).length}/${slots()} BAYS IN USE</div><div>TAP A MACHINE OR A KEY.</div><div class="dim">KEY BADGES: ▮▮ PAUSED · ↓ INPUT MISSING · ▭ DEPOT FULL · DOT = RUNNING</div>`;
  if(i==='D')return `<div>DEPOT · CAP <span data-b="cap"></span> EACH</div><div class="dim">SWITCH TO DEPOT FOR STOCK AND ORDERS ▾</div>`;
  const b=S.bays[i];
  if(!b){if(i>=slots()){const nx=FL[S.flvl];return `<div>BAY ${i+1} LOCKED</div><div class="dim">${nx?`FACTORY LV ${nx.l}: +${nx.s-slots()} BAYS · $${fmt(nx.c)}`:'MAX SIZE'}</div>`}
@@ -695,6 +705,8 @@ screen.addEventListener('click',e=>{
   case'nextprob':{const idx=S.bays.findIndex((b,i)=>b&&b.state!=='run'&&i!==S.sel);const j=idx>=0?idx:S.bays.findIndex(b=>b&&b.state!=='run');if(j>=0){S.sel=j;S.panel=null;updWorld();render()}break}
  }
 });
+screen.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hit')){e.preventDefault();e.target.click()}if(e.key==='Escape'){S.sel=null;S.panel=null;S.modal=null;updWorld();render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['u1','u2','u3'].includes(h)&&h!==DIR)setDir(h)});
 // hold-to-buy (U2)
 let holdT=null,holdN=0;
 screen.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-hold]');if(!t)return;e.preventDefault();holdN=0;
@@ -759,7 +771,7 @@ const NOTES={
  <h4>Expected player experience</h4><p>Instantly understood; efficient for bulk play. Less "wow": the factory becomes a backdrop behind the chrome.</p>
  <h4>Technical implications</h4><ul><li>Maps directly onto the existing UI Toolkit card, detail view and hub (F006).</li><li>Camera F1 width-fit unchanged; the sheet only needs the existing FR-025 focus rule.</li><li>Landscape: tabs become a left rail, the sheet a right panel.</li></ul>
  <h4>Performance</h4><p>Static UI, no world-anchored elements; cheapest option.</p>
- <div class="score"><span>Visual quality</span><span>●●●○○</span><span>Usability</span><span>●●●●●</span><span>Information density</span><span>●●●●○</span><span>Feasibility</span><span>●●●●●</span><span>Accessibility</span><span>●●●●●</span><span>Factory visibility</span><span>●●●○○</span></div>
+ <div class="score"><span>Visual quality</span><span>●●●○○</span><span>Usability</span><span>●●●●●</span><span>Information density</span><span>●●●●○</span><span>Feasibility</span><span>●●●●●</span><span>Accessibility</span><span>●●●●○</span><span>Factory visibility</span><span>●●●○○</span></div>
  <h4>Advantages / disadvantages</h4><ul><li>+ Predictable, scalable, easy to test.</li><li>+ All rates always on screen.</li><li>− Genre-default; the "dashboard" risk the brief warns about.</li><li>− Two bars take ≈ 21 % of the portrait screen.</li></ul>`,
  u2:`<h3>U2 · Foreman's Tag</h3><p><b>Rationale.</b> The owner wants the factory to dominate and the UI to feel like part of the world. Here the factory <i>is</i> the interface: you touch machines, not menus. Controls hang from the machines as manila work tags, the build choice opens as a ring on the bay itself, and everything that is not on the factory floor lives in one ledger.</p>
  <h4>Interaction concept</h4><ul><li>Tap a machine → the camera eases in (≈ 0.45 s) and a tag hangs from it; tap ground to zoom out.</li><li>Upgrade: tap = +1, press-and-hold keeps buying with acceleration and a counter; +10 and Max as explicit taps (accessibility alternative to holding).</li><li>Problems: a red "need you" pill cycles the camera between stopped machines; at larger factories, edge pins point off-screen.</li><li>Ledger: Depot · Research · Industry as tabs in one drawer (portrait bottom, landscape right).</li></ul>

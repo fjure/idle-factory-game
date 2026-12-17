@@ -957,10 +957,10 @@ Factory.prototype.prestige=function(){
 };
 Factory.prototype.milestone=function(){
   snd('big');hap('milestone');
-  this.toast('MILESTONE  -  100 machines built',true);
+  this.toast('MILESTONE  -  first machine at Stage 3 (Lv 50)',true);
   if(!active()){return;}
   let burst=0;
-  this.addFx('milestone',2.4,(c,p,dt)=>{
+  this.addFx('milestone',1.6,(c,p,dt)=>{
     c.save();c.globalCompositeOperation='lighter';const a=Math.sin(Math.PI*Math.min(1,p*1.2))*.35;const g=c.createRadialGradient(this.W/2,this.H*.55,10,this.W/2,this.H*.55,Math.max(this.W,this.H)*.7);g.addColorStop(0,`rgba(255,210,122,${a})`);g.addColorStop(1,'rgba(201,162,74,0)');c.fillStyle=g;c.fillRect(0,0,this.W,this.H);c.restore();
     if(p<.5&&Math.random()<dt*70)this.spawn({kind:'conf',i:(Math.random()*4)|0,x:this.W*(.2+Math.random()*.6),y:this.H*.95,vx:(Math.random()-.5)*160,vy:-220-Math.random()*180,max:1.4});
     this.bays.forEach(b=>{if(b.empty||b.locked)return;const T=(b.i%4)*.06+Math.floor(b.i/4)*.04;if(!b['_m'+burst]&&p>T){}});
@@ -972,14 +972,14 @@ Factory.prototype.reset=function(){this.layout=L3.map(d=>({...d}));this.build();
 /* ladder buttons */
 const LADDER=[
  ['pulse','Buy x1','upgrade pulse','<=0.5 s'],
- ['buy10','Buy x10','10 purchases, one location','coalesced to 1 pulse'],
+ ['buy10','Buy x10','10 purchases, one location','1 pulse per location per 250 ms window'],
  ['buymax','Buy Max','~40 purchases across bays','coalescing + stage replace'],
  ['stage','Stage up','s0 to s1 to s2 to s3 rebuild','<=1.2 s'],
  ['build','Build machine','construction on an empty bay','<=1.8 s'],
  ['unlock','Unlock bay','lock opens, floor lights up','<=1.8 s'],
  ['research','Research complete','toast plus smelter glint','<=0.9 s + toast'],
- ['prestige','Prestige','staggered brass wave, tier swap','<=2 s per location'],
- ['milestone','Milestone','rare, bigger celebration','<=2.4 s, rare']
+ ['prestige','Prestige','the largest event: staggered brass wave, tier swap','<=2 s per location, ~3 s overall'],
+ ['milestone','Milestone','first machine to reach a new stage (Lv 10/25/50/100)','<=1.6 s, rare']
 ];
 const lad=$('#ladder');
 LADDER.forEach(([id,t,s,d])=>{const b=document.createElement('button');b.dataset.ev=id;b.innerHTML=`<b>${t}</b><small>${s}</small><span class="dur">${d}</span><span class="dur last"></span>`;b.onclick=()=>runEv(id);lad.appendChild(b);});

@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F007 X - Decision brief</title><style>body{margin:0;background:#17141a;color:#efe6da;font:16px/1.55 "Bahnschrift","Roboto Condensed",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px}a{color:#f2a541}h1{font-size:28px}h2{color:#f2a541;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid #3a3437;padding:6px 8px;text-align:left;vertical-align:top}th{color:#f2a541}code{background:#2a2529;padding:1px 5px;border-radius:4px}nav{margin-bottom:10px}</style></head><body><main><nav><a href="index.html">&larr; F007 X overview</a></nav><h1>F007 X — decision brief (2026-12-17)</h1>
+<p><strong>What this is.</strong> This round explores the four topics you opened:
+1. the living factory and world composition (V03);
+2. the interface (V08);
+3. purposeful machine motion;
+4. progression feedback.</p>
+<p><strong>Starting point.</strong> D2's machines, Warm Industrial light B and the D2 material language are the shared base. Everything else was open.</p>
+<p><strong>Evidence status.</strong> Every alternative is a browser concept made from real D2 renders. Nothing here is Unity or device evidence. Four independent reviews challenged the work (<code>reviews.md</code>), and their blockers are either fixed or turned into conditions below.</p>
+<p><strong>Pages.</strong>
+- <code>index.html</code> — start here;
+- <code>composition.html</code> — the factory layouts;
+- <code>ui-lab.html</code> — the interface directions, all playable;
+- <code>motion.html</code> — machine motion and feedback;
+- <code>traceability.md</code> — the V01–V08 and A01–A08 status.</p>
+<h2>1. Context and constraints</h2>
+<ul>
+<li><strong>Gameplay stays as it is</strong> (FR-001): no change to production, costs, research, prestige rules or the save. Where an interface idea would add a feature, it is listed separately in §7.</li>
+<li><strong>Machines connect only to the depot</strong>, and nothing may read as a conveyor between machines (FR-024).</li>
+<li><strong>State is never shown by colour alone.</strong> Reduced motion keeps every piece of information. Effects never block or lead the simulation.</li>
+<li><strong>Budget:</strong> GPU 3.5 ms mean and a steady 60 FPS, measured in the complete production scene on the Pixel.</li>
+<li><strong>What the evidence covers so far:</strong> the Gate A static scene measured 2.42 ms mean and 3.69 ms p99, with no UI and no animation. Animation, UI, halos, roofs and zoom have not been measured yet.</li>
+</ul>
+<h2>2. Factory composition (V03, with V02 and V06)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>C1 Refined Diorama</th>
+<th>C2 Living Production Hall</th>
+<th><strong>C3 Modular Factory Complex</strong></th>
+<th>C4 Portrait Vertical Factory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idea</td>
+<td>Today's grid, tightened; depot below so the factory is taller than wide</td>
+<td>Machines inside a cut-away hall with roof trusses and a gantry crane</td>
+<td>Two-bay workshop pads around a central depot hub; each factory level adds a building</td>
+<td>2 columns × up to 6 stepped terraces; freight lift; depot at the bottom</td>
+</tr>
+<tr>
+<td>Player experience</td>
+<td>Familiar, calm, readable</td>
+<td>Most atmospheric, a real sense of place</td>
+<td>Growth is visible as architecture; a campus you build up</td>
+<td>Striking silhouette, a tower you climb</td>
+</tr>
+<tr>
+<td>Machine size (relative, portrait)</td>
+<td>largest (97 px)</td>
+<td>smaller (82 px)</td>
+<td>close (89 px)</td>
+<td>smallest (71 px)</td>
+</tr>
+<tr>
+<td>Occlusion at Stage 3</td>
+<td>none in the study</td>
+<td>none</td>
+<td>none</td>
+<td>2 plinths covered</td>
+</tr>
+<tr>
+<td>Landscape</td>
+<td>reflows well</td>
+<td>good</td>
+<td>reflows well</td>
+<td>poor without panning</td>
+</tr>
+<tr>
+<td>Expansion beyond 12 bays</td>
+<td>add rows</td>
+<td>extend the hall</td>
+<td>add modules</td>
+<td>add terraces (pan)</td>
+</tr>
+<tr>
+<td>Technical</td>
+<td>reuses the grid, smallest change</td>
+<td>roof and crane overdraw, plates per growth state</td>
+<td>module table (data), hub ducts, canopy sightlines</td>
+<td>camera rig, tier-over-tier sorting, pan</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>S</td>
+<td>M–L</td>
+<td>M</td>
+<td>L</td>
+</tr>
+</tbody>
+</table>
+<p>The coverage figures on the page are relative only: they use tile bounding boxes, not the 54 % machine-only basis (reviews M1).</p>
+<p><strong>Recommendation: C3 as the prototype, with C1 as the fallback.</strong> All four reviewers agree. Conditions from the reviews:
+- a lit composition pass: light pools on hot machines, a focal light on the depot hub, darker periphery, foreground framing;
+- the hub ducts become covered trenches, so they never read as belts;
+- borrow C2's hall warmth and one gantry crane as the hero life element;
+- a designed <strong>prestige moment</strong>: prestige shrinks the campus back to its first modules (F003), so that moment must feel like a re-founding, with a new finish on the site — not like a loss;
+- coverage and tap cells re-measured in Unity on one basis.</p>
+<h2>3. Interface (V08)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>U1 Control Deck</th>
+<th>U2 Foreman's Tag</th>
+<th>U3 Control Room</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idea</td>
+<td>Resource ribbon, bottom tabs, machine bottom sheet with ×1/×10/×25/Max</td>
+<td>World first: tap a machine and a work tag hangs from it; build ring on the bay; one ledger for Depot / Research / Industry</td>
+<td>The phone is the plant desk: bay keys with state badges, rotary amount dial, brass buy button</td>
+</tr>
+<tr>
+<td>Factory on screen (portrait, idle)</td>
+<td>≈ 78 %</td>
+<td>≈ 100 % behind floating controls</td>
+<td>≈ 56 %</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>Safest, all rates visible, maps to today's UI</td>
+<td>Most charming; the factory is the hero; build in place</td>
+<td>Strongest identity; every bay's state at a glance</td>
+</tr>
+<tr>
+<td>Weakness</td>
+<td>Genre default; chrome takes about 22 % of the screen</td>
+<td>Meta screens one step away; camera zoom and anchored tag must be measured</td>
+<td>Console takes 44 %; tied to 12 bays; cockpit density</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>S–M</td>
+<td>M–L</td>
+<td>M–L</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation: a hybrid.</strong>
+- <strong>Factory:</strong> U2 for everything that happens on the factory — tap a machine for its tag, build in place, problem pill.
+- <strong>Meta screens:</strong> U1's predictable full screens for Depot, Research and Industry, inside the ledger.
+- <strong>Visual system:</strong> U3's material language for all of it — machined metal, amber numerals, a brass primary button.
+- <strong>Always visible:</strong> a slim strip with the four resources and their rates, plus one next-goal hint (next research, a contract, or prestige progress).
+- <strong>Not built:</strong> the U3 console.</p>
+<p>Conditions:
+- the tag is redrawn as a physical object (card stock, brass eyelet) and placed beside the machine, never over it;
+- hold-to-buy issues one ×N purchase (not many single purchases), and the +10/Max buttons stay;
+- the camera zoom and the tag's per-frame placement are measured on the Pixel before they are kept.</p>
+<h2>4. Machine motion (A01–A03, A05–A07)</h2>
+<ul>
+<li><strong>Accepted (reviews: strong):</strong> light and material as first-class motion channels; anticipation and overshoot on the key stroke; one visible material change per cycle; an output "pop" that stays at the machine; a stopped machine shows a stopped pose plus a glyph, not just a frozen frame.</li>
+<li><strong>Changed after review:</strong></li>
+<li>The visual cycle is <strong>decoupled from the real production speed</strong>. Machines reach ×8 and more, and a pop per production cycle would strobe. Pops are capped at about one per 1.5 s per machine and decorate the Running state; they never count output.</li>
+<li>Pops and glows are animation channels on the machine, not pooled effects.</li>
+<li>The maintenance cart is dropped (it reads as transport between machines).</li>
+<li><strong>Still to prove:</strong> the page shows 2D schematics. Readability at phone size is judged only from a Blender or Unity loop of each real D2 machine at the C3 machine size.</li>
+<li><strong>Motion setting:</strong> keep the existing single switch, System / On / Off, where "On" stops all motion and keeps every state visible. A gentler "reduced" tier stays automatic (battery saver, heat), as the earlier animation proposal already decided.</li>
+</ul>
+<h2>5. Progression feedback (A04)</h2>
+<p>Effects get bigger as the event gets rarer:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Event</th>
+<th>Feel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>single or held upgrade</td>
+<td>a short pulse; bulk buys play one pulse per machine</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Overdrive on, item used, contract delivered</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>stage rebuild at Lv 10/25/50/100</td>
+<td>stage rebuild</td>
+</tr>
+<tr>
+<td>4</td>
+<td>new machine built, bay unlocked</td>
+<td>construction</td>
+</tr>
+<tr>
+<td>5</td>
+<td>research complete</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>first machine to reach a new stage (milestone)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>prestige, the largest event</td>
+<td>staggered brass wave over the whole site, new finish tier</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Offline return shows a summary, never a catch-up animation.</li>
+<li>Sound and vibration: built so they can be switched on, <strong>off by default</strong> until you decide (question 4).</li>
+</ul>
+<h2>6. What the next round proves (on the Pixel, sustained)</h2>
+<ol>
+<li><strong>Build in Unity:</strong> C3 with the hybrid UI, light B with decal pools, and one machine family with the full motion sequence, built from the real D2 parts.</li>
+<li><strong>Measure each addition one at a time against the Gate A baseline:</strong></li>
+<li>UI HUD (portrait and landscape);</li>
+<li>the tag;</li>
+<li>camera zoom;</li>
+<li>halos ×12;</li>
+<li>canopy/hub overlays;</li>
+<li>heat ramps;</li>
+<li>the effect pool at full load.</li>
+<li><strong>Measure the combined worst case:</strong> 12 machines at Stage 3 / top tier, every light, every animation, a Buy-Max burst plus a prestige wave, in portrait and landscape, early / mid / full, for 10 minutes.</li>
+<li>Record GPU mean, p95 and p99, CPU, GC, SetPass, memory per plate set, and heat.</li>
+<li><strong>Edit Mode tests:</strong></li>
+<li>hold-N equals ×N;</li>
+<li>the animation reads presented state only;</li>
+<li>zero allocations;</li>
+<li>the motion-mode semantics.</li>
+<li><strong>Early look:</strong> a screenshot and a short clip from the phone go to you after the first playable slice, before the rest is built.</li>
+</ol>
+<h2>7. Separate proposals (new features, not part of F007's "no gameplay change")</h2>
+<ul>
+<li><strong>Bulk buying ×10 / ×25 / Max.</strong> The game has no bulk purchase today. It adds no economic change (same costs, summed), but it is a new player feature with its own command and tests. Every interface direction assumes it.</li>
+<li><strong>"Need you" problem pill</strong> that jumps the camera between stopped machines.</li>
+<li><strong>Persistent next-goal hint.</strong></li>
+</ul>
+<p>These would be specified as their own small feature, or explicitly folded into F007 with your approval.</p>
+<h2>8. Decided by agents (you may veto)</h2>
+<table>
+<thead>
+<tr>
+<th>Default</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sheet height ≤ 46 % with a sticky buy button</td>
+<td>Keeps the selected machine visible (FR-025) at 200 % text and in landscape</td>
+</tr>
+<tr>
+<td>Glyph badges on every state indicator, including the U3 keys</td>
+<td>The colour-free rule (FR-028)</td>
+</tr>
+<tr>
+<td>Light pools under hot machines, at most 2 real lights</td>
+<td>Measured cheapest (+0.10 ms) and the only way to warm the floor</td>
+</tr>
+<tr>
+<td>Fix the overexposed machine tops with a softer highlight in the toon ramp, not a weaker key light</td>
+<td>Keeps the warmth of light B</td>
+</tr>
+<tr>
+<td>Pulses via shader time plus a per-machine phase, not material swaps</td>
+<td>Keeps batching (the study's SetPass 5 → 41 regression)</td>
+</tr>
+</tbody>
+</table>
+<h2>9. Questions for you</h2>
+<ol>
+<li><strong>Factory composition:</strong> prototype <strong>C3</strong> (recommended, C1 fallback), or compare two on the phone?</li>
+<li><strong>Interface:</strong> go with the <strong>hybrid</strong> (U2 on the factory, U1 screens in the ledger, U3's look), or one of the three as it is?</li>
+<li><strong>Machine motion:</strong> is the stronger, more theatrical production cycle the right energy for the game, or too busy for an idle game you leave running?</li>
+<li><strong>Sound and vibration:</strong> part of the game's feel from the start (switchable), or later?</li>
+<li><strong>Bulk buying (×10 / Max):</strong> fold it into F007, or a separate small feature?</li>
+</ol></main></body></html>

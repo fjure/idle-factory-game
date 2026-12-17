@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>F007 X - Traceability V01-V08, A01-A08</title><style>body{margin:0;background:#17141a;color:#efe6da;font:16px/1.55 "Bahnschrift","Roboto Condensed",system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px}a{color:#f2a541}h1{font-size:28px}h2{color:#f2a541;margin-top:30px}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border-bottom:1px solid #3a3437;padding:6px 8px;text-align:left;vertical-align:top}th{color:#f2a541}code{background:#2a2529;padding:1px 5px;border-radius:4px}nav{margin-bottom:10px}</style></head><body><main><nav><a href="index.html">&larr; F007 X overview</a></nav><h1>F007 X — traceability matrix V01–V08, A01–A08 (2026-12-17)</h1>
+<p>Source briefs, both binding for traceability, neither binding for implementation details (owner brief "Holistic Visual Redesign", 2026-12-17, §2):</p>
+<ul>
+<li><strong>V-brief</strong> — "D2 Conditional Approval and Visual Quality Refinement", recorded in <code>reviews/owner-checkpoints.md</code> § "T690 decision" (branch <code>claude/f007-r1-1-mockups-cc17d3</code>).</li>
+<li><strong>A-brief</strong> — "Animation, Industrial Life &amp; Game Feel", recorded in <code>d2-animation-proposal.md</code> (branch <code>claude/f007-d2-animation-5f9202</code>, not merged).</li>
+<li><strong>X-brief</strong> — this round: fundamental redesigns of V03 and V08 are explicitly allowed; D2 is a starting point, not immutable.</li>
+</ul>
+<p><strong>Note on a changed owner instruction.</strong> The T690 decision said "Do not restart the visual redesign or introduce an unrelated D3 direction". The X-brief (2026-12-17, later) relaxes this: "Fundamental redesigns of individual visual and UX components are explicitly permitted and encouraged". This round therefore explores alternatives <strong>per component</strong> (composition, UI, animation, feedback) and keeps D2's machine geometry, light B and the D2 material language as the shared base. It proposes no new overall art direction ("D3").</p>
+<h2>1. Classification key</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+<th>Who may change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PV</strong></td>
+<td>Product vision</td>
+<td>owner only</td>
+</tr>
+<tr>
+<td><strong>FR</strong></td>
+<td>Functional requirement (what the player must be able to see or do)</td>
+<td>owner approves; agents propose</td>
+</tr>
+<tr>
+<td><strong>TC</strong></td>
+<td>Technical constraint (budgets, architecture, semantics, constitution)</td>
+<td>changes need a recorded decision</td>
+</tr>
+<tr>
+<td><strong>PD</strong></td>
+<td>Preferred design direction (owner taste, current favourite)</td>
+<td>owner; open to a better alternative</td>
+</tr>
+<tr>
+<td><strong>EX</strong></td>
+<td>Exploratory concept (no commitment)</td>
+<td>free to replace</td>
+</tr>
+<tr>
+<td><strong>EI</strong></td>
+<td>Existing implementation decision (spike, D2 builder, R1 code)</td>
+<td>replaceable on merit; effort spent is not an argument</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Matrix</h2>
+<p>Status: ✅ evidenced · 🟡 partial / study only · ⛔ open · 🔄 reopened by the X-brief.
+Evidence paths are relative to <code>specs/007-stylized-industrial-visual-reboot/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement (short)</th>
+<th>Class</th>
+<th>Status</th>
+<th>Evidence so far</th>
+<th>Remaining work</th>
+<th>Challenge / proposed improvement (this round)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>V01</strong></td>
+<td>Lighting, colour, material presentation; Warm Industrial preferred</td>
+<td>PD + TC (no photorealism, no bloom, mobile budget)</td>
+<td>🟡 Gate A done; owner prefers <strong>B Warm Industrial</strong></td>
+<td><code>mockups/d2/unity-spike/gate-a/</code> sheets A/B/C/D, Pixel runs: B 2.42 ms GPU mean</td>
+<td>Fix the observed <strong>overexposure of machine surfaces</strong>; colour fidelity vs Blender reference; contact shading under machines; lock B in Art Bible v2 (T667)</td>
+<td>The overexposure comes from the stepped <code>Lift()</code> toon ramp plus swatch recalibration (README §2: "steps quantise"). Propose a <strong>soft-shoulder ramp</strong> (highlight band compressed above 0.85) and per-family albedo caps instead of lowering the key — keeps warmth, restores fidelity. Needs a Unity study, not a mockup.</td>
+</tr>
+<tr>
+<td><strong>V02</strong></td>
+<td>Camera composition, factory dominant, ~65 % coverage target</td>
+<td>FR + EX (65 % is exploratory)</td>
+<td>🟡 F1 / F1L proposed: 53.8 % / 56.2 %</td>
+<td><code>gate-a/README.md</code> §3, <code>metrics-editor.json</code></td>
+<td>65 % unreachable with the square 3×4 layout; full-factory S3 validation; occlusion at S3 (0.85 m into the row behind)</td>
+<td><strong>Reopened with V03</strong>: coverage is a layout problem, not a camera problem. <code>composition.html</code> compares four layouts on a tile-bounding-box basis. Those figures are <strong>relative only</strong>; they are not comparable with the 54 % machine-only F1 figure (reviews M1). A taller-than-wide arrangement (C1 with the depot below, C3 stacked pads) is the most promising route; C4 measured lowest. Coverage is re-measured in Unity on one basis: machine silhouette pixels / HUD-free area, with the chosen UI's HUD. Bay-based selection alone is not accepted as the occlusion answer (X-brief §10) → stagger rows or increase pitch for S3.</td>
+</tr>
+<tr>
+<td><strong>V03</strong></td>
+<td>Living factory, production readable at default zoom, states distinguishable, no fake logistics, reduced motion</td>
+<td>FR + TC (FR-024, FR-031) + 🔄 now a <strong>major design workstream</strong></td>
+<td>🔄 animation studies exist (A01–A08); composition never explored</td>
+<td>Animation branch: device clips <code>mockups/d2/animation/device/*.mp4</code>; owner: "at phone size the operating and reduced-motion factory look almost the same"</td>
+<td>Choose a composition (layout, scale, depot, rows, architecture, growth); prove motion readability at default zoom (SC-015 proposed)</td>
+<td><code>composition.html</code>: four compositions (Refined Diorama, Living Production Hall, Modular Complex, Portrait Vertical Factory) with measured coverage, machine size, occlusion. <code>motion.html</code>: stronger purposeful cycles with visible material change and a phone-size honesty check.</td>
+</tr>
+<tr>
+<td><strong>V04</strong></td>
+<td>Utility infrastructure must not read as conveyors</td>
+<td>TC (FR-024, global inventory)</td>
+<td>✅ in D2 builders (covered trenches)</td>
+<td>merge <code>61e7c454</code> "V04 utility trenches"</td>
+<td>Keep the rule in every new composition</td>
+<td>All four compositions route utilities <strong>only to the depot</strong> (or hub); none links machine to machine. C3's radial ducts make the "everything feeds the depot" idea explicit, which also explains the global inventory visually.</td>
+</tr>
+<tr>
+<td><strong>V05</strong></td>
+<td>Warm local light at running machines, ≤ 4 lights or cheaper</td>
+<td>PD + TC</td>
+<td>🟡 measured: pools +0.10 ms, lights +0.15 ms, both +0.20 ms</td>
+<td><code>gate-a/sheet-local-light.png</code>, <code>gate-a/pixel/runs.txt</code></td>
+<td>Decide lights vs pools vs both; lamp intensity vs toon steps</td>
+<td>Recommend <strong>pools for every running hot machine + max 2 real lights on the selected/most important machines</strong>; pools are the only option that warms the floor; a real light on the selected machine doubles as selection feedback. Pools pulse with the production cycle (motion page).</td>
+</tr>
+<tr>
+<td><strong>V06</strong></td>
+<td>Environment refinement (platforms, vents, pipes, railings, markings, storage, structure, foreground)</td>
+<td>PD + TC (baked where possible)</td>
+<td>🟡 D2 plates contain much of it; not reviewed against a new composition</td>
+<td>D2 plates <code>mockups/d2/render/env-*.png</code></td>
+<td>Re-author per chosen composition; foreground layering</td>
+<td>Environment should <strong>grow with factory level</strong> (plate variants per level 1–5 instead of one plate with locked pads) — growth becomes visible architecture (X-brief §3 "growing industrial architecture"). Cost: 5 plates × 1.24 MB ETC → stream one at a time.</td>
+</tr>
+<tr>
+<td><strong>V07</strong></td>
+<td>Prestige identity: family-specific geometric progression, T2→T3 especially, distinct from stages</td>
+<td>FR + PD</td>
+<td>🟡 tiles t0–t3 for S3 exist</td>
+<td><code>mockups/d2/render/tiles/*-s3-t[0-3]-run.png</code></td>
+<td>T2→T3 difference still reads as trim at phone size; s0–s2 have only t1 renders; site-level prestige marks</td>
+<td>Prestige should change the <strong>site</strong>, not only machines: depot finish, hall roof, lighting temperature step, a brass "foundry plaque" plinth trim. Machine T3 needs one <strong>silhouette-level</strong> addition per family (e.g. Smelter twin stack, Press gantry crane, Miner second wheel, Assembler third arm).</td>
+</tr>
+<tr>
+<td><strong>V08</strong></td>
+<td>UI consistency: cues, icons, colour semantics, anchoring, touch targets, contrast, HUD/world composition</td>
+<td>FR + 🔄 now a <strong>holistic redesign workstream</strong></td>
+<td>🔄 R1 HUD is functional only</td>
+<td>R1 HUD strips in <code>gate-a/sheet-framings-portrait.png</code></td>
+<td>Choose an interaction model and visual system; icon family; type scale; motion/feedback language</td>
+<td><code>ui-lab.html</code>: three directions (U1 Control Deck, U2 Foreman's Tag, U3 Control Room), each running all seven player flows on the real content.</td>
+</tr>
+<tr>
+<td><strong>A01</strong></td>
+<td>Purposeful machine animations</td>
+<td>FR</td>
+<td>🟡 studies show sequences; owner: still too subtle</td>
+<td>animation branch <code>d2-animation-proposal.md</code> §1–2, device clips</td>
+<td>Readability at phone size; material change; stopped variants</td>
+<td><code>motion.html</code> raises amplitude, adds anticipation/overshoot, a visible "product pop" at output, and light as carrier (glow follows the cycle).</td>
+</tr>
+<tr>
+<td><strong>A02</strong></td>
+<td>Mobile readability of motion</td>
+<td>FR</td>
+<td>⛔ not yet met per owner</td>
+<td>—</td>
+<td>SC-015 proposal (binding check at default zoom)</td>
+<td>Keep SC-015; add a <strong>silhouette-mask test</strong> at the chosen composition's real machine size (composition page shows the size).</td>
+</tr>
+<tr>
+<td><strong>A03</strong></td>
+<td>Operating states readable</td>
+<td>FR + TC (one precedence, <code>MachineVisualState</code>)</td>
+<td>🟡 mapping table proposed</td>
+<td>proposal §2.3</td>
+<td>Device evidence per state; colour-free check</td>
+<td>UI lab glyphs carry state without colour (grayscale check toggle). U3's console mirrors every bay's state as a glyph badge on its key (the first version used colour-only lamps; fixed after review B4).</td>
+</tr>
+<tr>
+<td><strong>A04</strong></td>
+<td>Upgrade and prestige feel</td>
+<td>FR</td>
+<td>🟡 event tiers proposed (0.5/1.2/2/1.8/1.8 s)</td>
+<td>proposal §2.2</td>
+<td>Sound, haptics, milestone tier, research completion, expansion</td>
+<td><code>motion.html</code> ladder adds research-complete and milestone tiers, coalescing proof (naive vs played count), optional sound and haptics (off by default).</td>
+</tr>
+<tr>
+<td><strong>A05</strong></td>
+<td>Environmental animation</td>
+<td>PD + TC</td>
+<td>🟡 movers on baked plate proposed</td>
+<td>proposal §1 (T679)</td>
+<td>Pick the set; distraction budget</td>
+<td><code>motion.html</code> §4 rates 6–8 vignettes for atmosphere vs distraction vs cost.</td>
+</tr>
+<tr>
+<td><strong>A06</strong></td>
+<td>Animation architecture, data-driven</td>
+<td>TC</td>
+<td>🟡 JSON definition + validator designed and prototyped</td>
+<td>proposal §3, <code>D2AnimDefinition.cs</code> (spike)</td>
+<td>Production loader/validator, mover-node export</td>
+<td>Keep: JSON + validator in the gameplay-content style is the right fit for "agents edit validated config" (X-brief §11). Add <code>pop</code>, <code>stillFrame</code> and <code>material.ramp</code>; defer <code>feedback</code> (sound/haptic ids) until the owner approves sound and haptics (reviews, R-P).</td>
+</tr>
+<tr>
+<td><strong>A07</strong></td>
+<td>Accessibility and performance of motion</td>
+<td>TC</td>
+<td>🟡 Full/Reduced/Off measured on Pixel; GPU ≈ +0.03 ms; CPU 0.17 ms p50</td>
+<td>proposal §6</td>
+<td>0 B GC; SetPass 5 → 41 regression (MPB)</td>
+<td>Material variants instead of <code>MaterialPropertyBlock</code> (proposal §3.5) — agree. All three UI directions keep information available with motion, sound and haptics off.</td>
+</tr>
+<tr>
+<td><strong>A08</strong></td>
+<td>Visual evidence</td>
+<td>TC</td>
+<td>🟡 editor + device clips for the study</td>
+<td>proposal §5</td>
+<td>Repeat on the chosen composition and final assets</td>
+<td>Evidence plan per alternative in <code>decision-brief.md</code> §6.</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Cross-cutting constraints that every alternative keeps (TC)</h2>
+<ul>
+<li>FR-001: no change to production, economy, balancing, research, prestige rules, save format. UI redesign changes presentation and interaction only.</li>
+<li>FR-024 / World Bible OD-2: machines link only to the depot; nothing reads as machine-to-machine transport.</li>
+<li>FR-025 / FR-026: selected machine stays fully visible with panels open; overhang never changes which machine a tap selects.</li>
+<li>FR-027b / FR-028: state carried by a glyph (normative), never colour alone.</li>
+<li>FR-030 / FR-031: reduced motion keeps all information; effects never block or lead the simulation; no catch-up animation after offline progress.</li>
+<li>FR-036: 44 pt targets, 100–200 % text, keyboard/pointer, 640 × 360 landscape class.</li>
+<li>Budgets: GPU ≤ 3.5 ms mean, 60 FPS sustained, measured in the complete scene (X-brief §12).</li>
+</ul>
+<h2>4. What this round deliberately does not decide</h2>
+<ul>
+<li>No Unity production work; no change to <code>spec.md</code> / <code>tasks.md</code> (owned by the R1.1 session) until the owner picks.</li>
+<li>No gameplay changes. Where a UI direction would want one (e.g. auto-sell, contracts in the HUD), it is listed as a separate proposal in <code>decision-brief.md</code> §7, not built in.</li>
+</ul></main></body></html>
