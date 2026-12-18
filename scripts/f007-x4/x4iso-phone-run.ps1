@@ -38,9 +38,10 @@ param(
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'),
     [string] $PythonPath = 'python',
-    [string] $GpuDecoder = (Join-Path $PSScriptRoot '..\f007-t604\pftrace-gpu.py')
+    [string] $GpuDecoder = ''
 )
 $ErrorActionPreference = 'Continue'
+if (-not $GpuDecoder) { $GpuDecoder = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\f007-t604\pftrace-gpu.py' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $ci = [Globalization.CultureInfo]::InvariantCulture
 $filesRoot = "/sdcard/Android/data/$Package/files"

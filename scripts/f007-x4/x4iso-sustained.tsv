@@ -1,0 +1,6 @@
+# F007-X5 sustained runs (addendum 6, at least ten minutes): candidate cheap configuration at 2 / 6 / 12 machines. Run once each with -Repeats 1 -CooldownSeconds 120.
+# 600 s at 60 Hz = 36000 frames (driver buffer 40000). Replace the keys with the winning configuration after the isolation matrix if it differs.
+name	keys	capture	warmup	note
+C-m2-600	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1	600	30	sustained 600 s, candidate, 2 machines
+C-m6-600	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=6	600	30	sustained, 6 machines
+C-m12-600	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12	600	30	sustained, 12 machines
