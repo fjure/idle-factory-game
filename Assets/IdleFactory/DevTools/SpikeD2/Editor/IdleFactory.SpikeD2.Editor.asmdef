@@ -3,6 +3,7 @@
     "rootNamespace": "IdleFactory.DevTools.SpikeD2.Editor",
     "references": [
         "IdleFactory.DevTools",
+        "IdleFactory.Core",
         "IdleFactory.Unity",
         "IdleFactory.Editor",
         "Unity.RenderPipelines.Core.Runtime",

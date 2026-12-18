@@ -497,8 +497,8 @@ if ($PSBoundParameters.ContainsKey("Category")) {
     if ([string]::IsNullOrEmpty($Category) -or $Category -cnotmatch "\A$categoryName(;$categoryName)*\z") {
         throw "Invalid -Category '$Category': use names of letters, digits, '_', '-', '.', optionally prefixed with '!', separated by ';'. No quotes or spaces."
     }
-    if (-not $Suite -and -not $TestFile) {
-        throw "-Category requires -Suite EditMode|PlayMode or -TestFile."
+    if (-not $Suite -and -not $TestFile -and -not $DevTools) {
+        throw "-Category requires -Suite EditMode|PlayMode, -TestFile or -DevTools."
     }
 }
 if ($DevTools) {
