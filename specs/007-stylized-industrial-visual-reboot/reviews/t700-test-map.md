@@ -72,3 +72,8 @@ One line per changed test file under Assets/IdleFactory/Tests. kept = intent unc
 - PlayMode/StateCueOverlayTests.cs: changed: landscape screen, layout or orientation parameter removed (portrait intent kept) (+3/-3)
 - PlayMode/UiIconIntegrationTests.cs: changed: landscape screen, layout or orientation parameter removed (portrait intent kept) (+1/-5)
 - PlayMode/UiReviewFixesTests.cs: changed: landscape screen, layout or orientation parameter removed (portrait intent kept) (+0/-1)
+
+## Re-baselined F004-B2 frames (T700)
+
+Wide desktop windows no longer render the 4-column landscape lattice, so these 10 committed post-switch (B2) frames were regenerated with `IDLEFACTORY_RENDER_BASELINE_WRITE=1`: `w003s-640x480-shell/world`, `w004v-nmin-640x480-world`, `w004v-fitall-640x480-world`, and `w003s-world`, `w004v-nmin-world`, `w004v-fitall-world` for 1280x720 and 1920x1080. B1 (pre-switch) frames are untouched, and the other B2 frames (phones, tablet, the 1280x720 and 1920x1080 shells) keep their old bytes. Reviewed old against new: the same machines and overlays now sit in 3 columns by 4 rows, nothing is clipped, and the world is not empty. The 640x480 shell now uses the compact portrait strip and bottom action row (a 640x480 window is a compact portrait class).
+- UiIconIntegrationTests: the Store glyph is not expected in a compact portrait strip (hidden by design, T433); the 640x480 scene window is that class now.
