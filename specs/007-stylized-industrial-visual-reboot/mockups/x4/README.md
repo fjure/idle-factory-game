@@ -112,7 +112,45 @@ Every single frame is also there as its own `.webp` (`phone-*`, `close-*`, `slic
 
 ## 6. Unity URP results (stage B)
 
-See the section appended after the Unity run.
+Branch `claude/f007-x4-art` (worktree `w/slice`), commit `0ccd63de`. The DevTools scene `Assets/IdleFactory/DevTools/SpikeX4/F007X4Slice.unity` is built
+by `D2SpikeBuilder.BuildX4Slice` (`scripts/f007-x4/x4slice-unity.ps1`); no scene YAML was edited by hand. It contains:
+
+* The baked exports above. Camera, light and geometry are identical in every style; only the material swaps.
+* Styles switch at runtime (keys 1, 2, 3): refined toon `X4Toon.shader`, soft stylized `X4Soft.shader` and stylized PBR `X4Pbr.shader`
+  (URP BRDF), all custom HLSL with shadow caster and depth passes.
+* Light: a warm directional sun with soft shadows, trilight ambient and three pendant point lights. A shadowed copy of the dev URP asset is
+  assigned only at runtime through `QualitySettings.renderPipeline`. The game's pipeline asset and ProjectSettings are unchanged.
+* X3 machines can stand in the X4 machines' place or next to them on the free bays (key X).
+* Moving parts are animated: wheel, drill, door, crucible and bellows. LOD1 groups are set up.
+* Both cameras use the X3.1 camera language: the phone view and the close-up.
+
+Play Mode tests (`-DevTools -Category "X4Slice;X4Capture"`) pass 6/6: the scene loads with the shadowed pipeline, every renderer swaps
+style while the meshes stay the same, compare modes work, all 5 movers animate, and the evidence capture runs. The slice has about 82k
+LOD0 triangles across 134 renderers. The settings-noise check is OK. Reimport noise in unrelated F007 `.meta` files and in
+ProjectSettings was reverted.
+
+| What | File |
+|---|---|
+| Phone 1080x2400, X3 vs X4 in 3 styles | `unity/unity-phone-styles.webp` |
+| Close-up 1080x1350, X3 vs X4 in 3 styles | `unity/unity-close-styles.webp` |
+| X3 and X4 side by side | `unity/unity-side-by-side.webp` |
+| 6 s clips per style (540x1200) | `unity/clip-x4-toon.mp4`, `clip-x4-soft.mp4`, `clip-x4-pbr.mp4` |
+
+Two bake bugs were found and fixed in Unity, and the X4 assets were re-exported:
+* A Cycles DIFFUSE bake returns black for metals. Albedo is now baked as an emission swap of Base Color.
+* An AO of 0 with full roughness packs to the project's reserved chroma key (0, 255, 0). The AO floor is now 2/255.
+The stage A Blender renders use live materials, so these bugs do not affect them.
+
+Unity verdict:
+* **Soft stylized** reads best: warm, soft and grounded, closest to the Blender target.
+* **Stylized PBR** is a close second: slightly darker, with more metal read.
+* **Refined toon** comes out too bright and yellow under this light (the band tuning needs another pass).
+* In the same hall and light, the X3 machines still read as boxy kits, which confirms the diagnosis in the engine.
+
+**Pixel 11 Pro measurement: BLOCKED.** The phone was not available (coordinator, 2026-12-18), so no APK was built. A ready run script is
+`scripts/f007-x4/x4slice-phone-run.ps1` (runs `style:compare:camera`, marker `X4SLICE result` with frame p50/p95/p99, FTM GPU ms, SetPass, draw calls,
+tris and GC). Compare it with the X3 baseline: GPU 2.60 ms, SetPass 5, GC about 64 B/frame, 60 FPS. Expected extra cost over X3: a
+2048 shadow map pass, 3 per-pixel point lights and normal/ORM sampling. This is not measured yet.
 
 ## Provenance
 

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F007-X4: Weicher, natürlicher Industrie-Look</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #211c1c; color: #efe6dc; margin: 0; padding: 24px; line-height: 1.5; }
+  main { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  h2 { font-size: 21px; margin-top: 40px; border-bottom: 1px solid #4a3f3a; padding-bottom: 6px; }
+  img, video { width: 100%; border-radius: 6px; display: block; margin: 10px 0; }
+  .box { background: #2e2725; border-radius: 8px; padding: 14px 18px; }
+  .rec { background: #33402f; }
+  .blocked { background: #4a2f2a; }
+  .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  small { color: #b8aca2; }
+</style>
+</head>
+<body>
+<main>
+<h1>Warum X3 künstlich wirkt – und wie X4 es behebt</h1>
+<p><small>F007-X4 Kunst-Test (nur Prototyp). Alle Bilder sind echte Renderings aus Blender und Unity, keine KI-Bilder.</small></p>
+
+<div class="box">
+  <p><b>Kurz gesagt:</b> Der künstliche Eindruck kommt vor allem von den <b>Formen</b>. X3 ist aus kantigen Grundkörpern
+  (Kisten, Zylinder mit wenigen Ecken) zusammengesteckt. Nichts hat runde Kanten, nichts ist sichtbar zusammengebaut.
+  An zweiter Stelle steht das <b>Licht</b>: Die X3-Maschinen werfen keinen Schatten und wirken dadurch, als würden sie schweben.
+  Der Zeichenstil (Comic, weich oder realistisch) macht am wenigsten aus.</p>
+  <p>X4 baut Erzförderer und Schmelzofen neu: abgerundete Kanten, gedrechselte runde Teile, gebogene Rohre, leicht schiefe
+  und ungleichmäßige Proportionen, Ziegel, Abnutzung an den Kanten. Dazu kommen eine Hallenecke aus Backstein, ein Plattenboden
+  und warmes Licht mit echten Schatten.</p>
+</div>
+
+<h2>1. Auf dem Handy (normale Spielansicht)</h2>
+<p>Gleiche Kamera wie in X3.1, gleiche Maschinengröße. Links X3, danach X4 in drei Zeichenstilen (Unity, echte Spiel-Engine):</p>
+<img src="unity/unity-phone-styles.webp" alt="Handy-Ansicht: X3 und X4 in drei Stilen">
+<p>Dieselbe Szene als Blender-Vorlage:</p>
+<img src="renders/phone-styles.webp" alt="Handy-Ansicht Blender">
+
+<h2>2. Nahaufnahme</h2>
+<img src="unity/unity-close-styles.webp" alt="Nahaufnahme: X3 und X4 in drei Stilen">
+<img src="renders/close-smelter-styles.webp" alt="Schmelzofen nah">
+<img src="renders/close-miner-styles.webp" alt="Erzförderer nah">
+<p>X3 und X4 direkt nebeneinander in derselben Halle:</p>
+<img src="unity/unity-side-by-side.webp" alt="X3 und X4 nebeneinander">
+
+<h2>3. Der Beweis: Was macht den Unterschied?</h2>
+<p>Wir haben immer nur <b>eine</b> Sache geändert. Obere Reihe: zuerst Licht, dann Stil, zuletzt Formen. Untere Reihe: zuerst Formen.
+Der große Sprung kommt jedes Mal mit den neuen Formen.</p>
+<img src="renders/ladder.webp" alt="Ein Schritt nach dem anderen">
+<p>Gegenprobe auf dem Handy: Neue Formen im alten Licht sehen schon besser aus als alte Formen im neuen Licht.</p>
+<img src="renders/phone-crosscheck.webp" alt="Gegenprobe">
+
+<h2>4. Bewegung</h2>
+<p>Rad, Bohrer, Ofentür, Gießtiegel und Blasebalg bewegen sich (je 6 Sekunden, Unity):</p>
+<div class="clips">
+  <div><small>Comic (Toon)</small><video src="unity/clip-x4-toon.mp4" controls muted loop></video></div>
+  <div><small>Weich (Soft)</small><video src="unity/clip-x4-soft.mp4" controls muted loop></video></div>
+  <div><small>Realistisch (PBR)</small><video src="unity/clip-x4-pbr.mp4" controls muted loop></video></div>
+</div>
+
+<h2>5. Empfehlung</h2>
+<div class="box rec">
+  <p><b>Formen wie X4 mit dem Stil „Weich“ (Soft).</b> Er wirkt warm, ruhig und hochwertig und ist der Blender-Vorlage am nächsten.
+  Knapp dahinter liegt „Realistisch“: etwas dunkler, Metall wirkt mehr nach Metall. „Comic“ ist im jetzigen Licht zu grell und zu gelb.</p>
+  <p>Wichtig: Wer nur Licht oder Stil ändert, behält den künstlichen Eindruck. Die Maschinen müssen neu gebaut werden.</p>
+</div>
+
+<h2>6. Was noch fehlt</h2>
+<div class="box blocked">
+  <ul>
+    <li><b>Messung auf dem Pixel-Handy fehlt noch</b> (das Handy war nicht verfügbar). Das Messprogramm ist fertig. Ob X4 mit Schatten und Lampen
+      die 60 Bilder pro Sekunde hält, ist noch <b>nicht</b> belegt.</li>
+    <li>Bisher gibt es nur 2 Maschinen. Presse und Montage fehlen noch. Auch die Stufen und Epochen-Varianten fehlen.</li>
+    <li>Der Stil „Comic“ braucht noch eine Feinabstimmung der Helligkeit.</li>
+    <li>Die Arbeit pro Maschine ist deutlich größer als bei X3, weil jede Maschine von Hand geformt wird.</li>
+  </ul>
+</div>
+<p><small>Technische Details, Dreieckszahlen und Herkunft der Dateien stehen in README.md.</small></p>
+</main>
+</body>
+</html>

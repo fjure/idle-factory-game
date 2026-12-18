@@ -6,7 +6,7 @@
  "license": "project-owned, procedural; no third-party content",
  "hash_rule": "sha256 of the file bytes with CRLF normalised to LF",
  "sources": {
-  "x4/tools/x4_blender.py": "cf56a551fb2e9eb873a6e64acf5349be98e490e3061016d2cd6ca9bafb418649",
+  "x4/tools/x4_blender.py": "7dc32c6e7769e00a302d769fab17a306250b127fc7458026122691820b25ef0c",
   "x4/tools/make_x4_sheets.py": "e179758f21ea5e039adcb32d427deb20794b02e3718b2baefcfe6f7c9e866045",
   "x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
   "x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",

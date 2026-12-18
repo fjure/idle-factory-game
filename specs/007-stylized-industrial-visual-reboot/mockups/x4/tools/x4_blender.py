@@ -1339,14 +1339,17 @@ def _bake(obs, img, kind, samples=1, pass_filter=None, swap_metal=False):
             n.name = "x4bake"
             n.image = img
             nt.nodes.active = n
-            if swap_metal:                        # metallic -> emission for an EMIT bake
+            if swap_metal:                        # a Principled input -> emission for an EMIT bake (metallic, or base colour:
+                sock = swap_metal if isinstance(swap_metal, str) else "Metallic"   # a DIFFUSE bake returns black for metals)
                 p = next((x for x in nt.nodes if x.bl_idname == "ShaderNodeBsdfPrincipled"), None)
                 out = next(x for x in nt.nodes if x.bl_idname == "ShaderNodeOutputMaterial")
                 em = nt.nodes.new("ShaderNodeEmission")
-                if p is not None and p.inputs["Metallic"].is_linked:
-                    nt.links.new(p.inputs["Metallic"].links[0].from_socket, em.inputs[0])
+                if p is not None and p.inputs[sock].is_linked:
+                    nt.links.new(p.inputs[sock].links[0].from_socket, em.inputs[0])
+                elif sock == "Base Color":
+                    em.inputs[0].default_value = tuple(p.inputs[sock].default_value) if p is not None else (0, 0, 0, 1)
                 else:
-                    v = p.inputs["Metallic"].default_value if p is not None else 0.0
+                    v = p.inputs[sock].default_value if p is not None else 0.0
                     em.inputs[0].default_value = (v, v, v, 1)
                 old = out.inputs[0].links[0].from_socket if out.inputs[0].is_linked else None
                 nt.links.new(em.outputs[0], out.inputs[0])
@@ -1392,7 +1395,7 @@ def export_asset(name, builder, size, movers, tris):
     bpy.ops.object.mode_set(mode="OBJECT")
     imgs = {}
     alb = _new_img(f"{name}_albedo", size)
-    _bake(meshes, alb, "DIFFUSE", 1, {"COLOR"})
+    _bake(meshes, alb, "EMIT", 1, swap_metal="Base Color")
     imgs["albedo"] = alb
     nrm = _new_img(f"{name}_normal", size, data=True)
     _bake(meshes, nrm, "NORMAL", 1)
@@ -1415,7 +1418,8 @@ def export_asset(name, builder, size, movers, tris):
         buf[k] = a.reshape(-1, 4)
     orm = _new_img(f"{name}_orm", size, data=True)
     o4 = np.ones((size * size, 4), dtype=np.float32)
-    o4[:, 0], o4[:, 1], o4[:, 2] = buf["ao"][:, 0], buf["rough"][:, 0], buf["metal"][:, 0]
+    # AO floor 2/255: a fully occluded, fully rough dielectric texel would be pure (0, 255, 0), the project's reserved chroma key
+    o4[:, 0], o4[:, 1], o4[:, 2] = np.maximum(buf["ao"][:, 0], 2.0 / 255.0), buf["rough"][:, 0], buf["metal"][:, 0]
     orm.pixels.foreach_set(o4.ravel())
     imgs["orm"] = orm
     e4 = np.empty(n, dtype=np.float32)
