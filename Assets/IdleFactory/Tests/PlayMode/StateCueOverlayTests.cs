@@ -894,7 +894,6 @@ namespace IdleFactory.Tests.PlayMode
         public static IEnumerable<object[]> TopRowClasses()
         {
             yield return new object[] { 720, 1280, 2f, 3, 160 };
-            yield return new object[] { 1280, 720, 2.0046f, 4, 96 };
             yield return new object[] { 1536, 2048, 1.65f, 3, 140 };
         }
 

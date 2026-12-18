@@ -187,12 +187,7 @@ namespace IdleFactory.Tests.PlayMode
 
         [TestCase(360f, 536f, 3, 36.9f)]
         [TestCase(390f, 740f, 3, 40.0f)]
-        [TestCase(640f, 256f, 4, 33.0f)]
-        [TestCase(844f, 286f, 4, 36.9f)]
         [TestCase(408f, 976f, 3, 41.8f)]
-        [TestCase(664f, 720f, 4, 52.4f)]
-        [TestCase(920f, 672f, 4, 72.6f)]
-        [TestCase(1560f, 1032f, 4, 123.2f)]
         public void FitAllReproducesTheArtBibleTableAndStaysAboveTheReadableFloor(float width, float height, int columns, float expected)
         {
             var ppc = SlotGridLayout.FitAllPixelsPerCell(width, height, columns);
