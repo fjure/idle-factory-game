@@ -73,7 +73,7 @@ Also fixed: the slice no longer depends on Unity's generated default runtime the
 
 ### Pixel 11 Pro
 
-**Pending: the phone was not reachable** on 2026-12-18 (05:20–05:45Z). `adb mdns services` listed no service and `adb devices` was empty. The connect port is never guessed, so the owner has to enable Wireless debugging first. The APK is built from the final code: `Builds/apk/F007-x3slice-dev-gles3.apk` (GLES3, IL2CPP ARM64, development build, profiler autoconnect off; sha256 prefix `177222c0dd364fa9`).
+**Pending: the phone was not reachable** on 2026-12-18 (checked 04:5x and 05:05–05:27Z). `adb mdns services` listed no service and `adb devices` was empty. The connect port is never guessed, so the owner has to enable Wireless debugging first. The APK is built from the final code: `Builds/apk/F007-x3slice-dev-gles3.apk` (GLES3, IL2CPP ARM64, development build, profiler autoconnect off; sha256 prefix `177222c0dd364fa9`).
 
 Planned run, same protocol as the D2 study (PERF-7) so the numbers compare: lease `unity,emulator,gpu`, then
 `scripts/f007-x3slice/x3slice-phone-run.ps1 -Serial 192.168.2.181:<port> -Clips`. The runs are dense Full/Off ×2, dense Reduced, and small Full (dense in era 2). Each run has a 20 s warm-up and a 60 s capture and records:
