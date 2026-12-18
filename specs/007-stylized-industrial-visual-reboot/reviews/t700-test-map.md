@@ -104,3 +104,4 @@ Wide desktop windows no longer render the 4-column landscape lattice, so these 1
 ## Test id mapping and a restored test
 
 `rebaseline-map.md` now carries one exact-id row for each of the 41 missing ids: 8 `moved` (to the renamed portrait tests) and 33 `removed` (landscape only). `SettingsSheetTests.TheSelectedChoiceStaysNonColourWhenTheSuffixIsHidden` was restored as a portrait test (360 and 390 pt phones at 200 %, same id, unverified until the Play Mode run), because the selected-state rule is not landscape specific. `RunDeviceProfileTests.TheProfileHoldsTheScreenDpiAndOrientation...` kept its dpi and physical-size assertions and is mapped as `moved` to the renamed test.
+- RunHudLayoutTests: new `APortraitSizeChangeRelayoutsAnOpenSheetAndCancelsAnOpenDialogWithoutOverlap` (390x844 to 412x915 to 360x640 with a sheet and a dialog open; brief 15, state survives a configuration change). Unverified until the parent run.
