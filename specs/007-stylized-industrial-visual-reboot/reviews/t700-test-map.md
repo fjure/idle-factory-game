@@ -84,3 +84,19 @@ Wide desktop windows no longer render the 4-column landscape lattice, so these 1
 1. UiIcon portrait-strip coverage: after moving the surface test to the desktop 1280 window, no test covered the compact portrait strip. `UiIconIntegrationTests.ACompactPortraitStripShowsItsRestyledIconsWithoutTheStoreGlyph` now asserts the compact portrait class, a visible strip, no placeholder icons, and the cash, settings and hub-entry keys (no Store glyph expectation) at 360x640 and 640x480, 100 and 200 percent. Written without a Unity run: unverified until the parent's run.
 2. Landscape remnants under `tools/`: all are closed F006/F007 evidence tooling (recorded captures were landscape) or the frozen F006 snapshot `tools/art-pipeline/f006/lattice-geometry.json`, and were kept unchanged. The T700 export test no longer overwrites that snapshot (it asserts the file stays in place), so nothing needs regenerating; the compositor and the A03 tooling still read its landscape rows.
 3. Static T700 checks: `ProjectSettings.asset` has `defaultScreenOrientation: 0` (Portrait) and all four autorotate flags 0 (guarded by `AndroidRuntimeRotationTests`); `IdleFactoryGameActivity` forces `SCREEN_ORIENTATION_PORTRAIT`; the custom manifest leaves `screenOrientation` and `configChanges` to Unity's Player Settings merge (not asserted by a test, so check the merged manifest of the next Android build); no production class under `Assets/IdleFactory/Unity/` branches on landscape (only comments, and `Screen.orientation` observers in the bootstrap and navigation adapter, which are lifecycle notifications).
+
+## Remaining 640x360 and landscape-named test cases (T700 follow-up)
+
+`FactoryHudDocument.Classify` has no landscape class: any window under 1100 pt wide is compact portrait (or tablet portrait), so 640x360 is only a small window. Search: `git grep -nE "640, ?360|640x360|phoneL|tabL|Landscape" -- Assets/IdleFactory/Tests`. Changes are unverified until the parent's run (no Unity run here).
+
+| Hit | Class | Outcome |
+|---|---|---|
+| PlayMode/TextScaleLayoutTests.cs (doc, 640x360 200 % capture branch) | (b) dead branch: `Phones()` has no 640x360 | now 360x640, capture `contracts-360x640-200` |
+| EditMode/F006/DeckCompositeProofTests.cs:274 (depot visibility log, no assertion) | (b) | smallest class is 360x640 (same chrome heights); comment updated |
+| PlayMode/F007/IndicatorAnchorTests.cs:493 `phoneL640x360` 1 px/pt, 360 px high | (b) | `phoneP360x640`, 640 px high (density row, same ppp) |
+| EditMode/F007/IndicatorGlyphSizeTests.cs and tools/art-pipeline/tests/test_f007_indicators.py `phoneL 640x360` | (b) | renamed `phoneP 360x640` (ppp unchanged, name only) |
+| PlayMode/MachineCardTests.cs:19 (doc: including 640x360) | (b) | doc says 360x640 |
+| PlayMode/PrioritiesPanelTests.cs:67 `Pointer(640, 360, 0)` | (a) pointer window profile for a small desktop window, which is still supported (it classifies compact portrait like any narrow window); the tests check input handling, not orientation | kept |
+| `emuL`/`tabL` rows (IndicatorAnchorTests, IndicatorGlyphSizeTests, python mirror) | (a) density rows only (2.625 and 2 px/pt, the same ppp as emuP and phoneP-card); the 2560x1600 tablet window is a Desktop class | kept |
+| DevTools/ContinuousCameraEnginePlayTests.cs:52-53 `phoneL640` (160 dpi), 57 `tabL` | (c) unclear: dev-only harness (T659Engine) for closed T659 evidence; its `knownConflict` flag at 200 % encodes the 640x360 result (loop vs 44 pt floor), and a 360x640 equivalent needs a measured run to pick that flag | kept; the parent decides after a Unity run |
+| PlayMode/F006/F006TrialCapturePlayerTests.cs:22, W006VWorldPlayerTests.cs:52 (method name `...PortraitAndLandscapeLayouts`, loops over columns {3} only), ContinuousCameraTests.cs:20 (doc), AndroidRuntimeRotationTests (asserts landscape is off) | (a) names, docs and guards; no landscape case runs | kept |

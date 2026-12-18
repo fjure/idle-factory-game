@@ -490,7 +490,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         // (name, pixels per point, pixel height): the classes of research R09 at the integer fit scale n_min.
         private static readonly (string Name, float PixelsPerPoint, int PixelHeight)[] ScreenClasses =
         {
-            ("emuP", 2.625f, 2400), ("tabL", 2f, 1200), ("phoneL640x360", 1f, 360), ("phone2.0046", 2.0046f, 1920),
+            ("emuP", 2.625f, 2400), ("tabL", 2f, 1200), ("phoneP360x640", 1f, 640), ("phone2.0046", 2.0046f, 1920),
         };
 
         public static IEnumerable<TestCaseData> ScreenClassCases()

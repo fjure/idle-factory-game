@@ -14,7 +14,7 @@ namespace IdleFactory.Tests.PlayMode
 {
     /// <summary>
     /// T459 (N-6, polish-review): on every phone class at 100 % and 200 % text the sheet title breaks only between words, also at
-    /// phone landscape 640x360 where the Close control shares the one-row phone header. Close keeps its touch size and a name.
+    /// the smallest phone class (360x640) where the Close control shares the one-row phone header. Close keeps its touch size and a name.
     /// </summary>
     public sealed class TextScaleLayoutTests
     {
@@ -51,9 +51,9 @@ namespace IdleFactory.Tests.PlayMode
                 shell.SelectTab(tab);
                 yield return ShellRig.Settle();
                 PanelTitleWrapTests.AssertNoMidWordBreak(title, $"{screen} @{percent}% tab {tab}");
-                if (percent == 200 && tab == ShellTab.Contracts && screen.Width == 640 && screen.Height == 360)
+                if (percent == 200 && tab == ShellTab.Contracts && screen.Width == 360 && screen.Height == 640)
                 {
-                    yield return Capture(rig, "contracts-640x360-200");
+                    yield return Capture(rig, "contracts-360x640-200");
                 }
 
                 AssertCloseUsable(shell, $"{screen} @{percent}% tab {tab}");

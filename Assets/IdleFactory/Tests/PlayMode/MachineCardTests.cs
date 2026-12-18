@@ -16,7 +16,7 @@ namespace IdleFactory.Tests.PlayMode
 {
     /// <summary>
     /// T534 (FR-016, FR-019, FR-034, SC-002, research R10, OD-9b UI/UX C2, C4, C5): the docked machine card. First view and Upgrade without scrolling at 200 %
-    /// with worst-case copy on every screen class (including 640x360), the docked layouts, in-place upgrade with focus kept, the world effect or the static
+    /// with worst-case copy on every screen class (including 360x640), the docked layouts, in-place upgrade with focus kept, the world effect or the static
     /// one-second highlight (FR-034), the stale-action line, the removed-machine close, the models (P2-F10, P2-F12, P2-F13) and the 48 pt targets.
     /// </summary>
     public sealed class MachineCardTests

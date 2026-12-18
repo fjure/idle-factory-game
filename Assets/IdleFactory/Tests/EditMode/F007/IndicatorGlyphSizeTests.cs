@@ -20,14 +20,14 @@ namespace IdleFactory.Tests.EditMode.F007
     /// </summary>
     public sealed class IndicatorGlyphSizeTests
     {
-        /// <summary>The screen classes of research R09 (FR-011): name and pixels per point. 720 x 1280 is the portrait phone with the card open; 640 x 360 is the smallest.</summary>
+        /// <summary>The screen classes of research R09 (FR-011): name and pixels per point. 720 x 1280 is the portrait phone with the card open; 360 x 640 is the smallest (portrait only, T700).</summary>
         public static readonly (string Name, float PixelsPerPoint)[] Classes =
         {
             ("emuP", 2.625f),
             ("emuL", 2.625f),
             ("tabL", 2f),
             ("phoneP-card 720x1280", 2f),
-            ("phoneL 640x360", 1f),
+            ("phoneP 360x640", 1f),
             ("phone 2.0046 px/pt", 2.0046f),
         };
 
