@@ -277,7 +277,7 @@ namespace IdleFactory.Tests.EditMode.F007
         public void ATabletWhereTheLoopFitsAtOrAboveTheMaximumIsASingleLevelByDesignAndOneWhereItFitsBelowIsNot()
         {
             // Item 4 of the T659 remediation: when the fit reaches the cap the camera has one level and the zoom buttons hide (there is nothing to zoom to; the loop already sits as large as the cap allows).
-            var tablet = Classes.First(c => c.Name == "tabL");
+            var tablet = Classes.First(c => c.Name == "tabP");
             var model = Fitted(tablet, out _, out _);
             Assert.That(model.IsSingleLevel, Is.EqualTo(model.FitZoom >= model.MaxZoom - 1e-3f), "single level exactly when the fit reaches the cap");
             Assert.That(model.ZoomInState == ZoomButtonState.Hidden, Is.EqualTo(model.IsSingleLevel));
