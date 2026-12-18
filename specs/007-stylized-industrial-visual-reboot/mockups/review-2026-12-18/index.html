@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F007 Gesamtstand 18.12.</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:24px;color:#2a241f;background:#faf6f0}
+h1{font-size:28px;margin:0 0 4px}h2{margin-top:40px;border-top:2px solid #e2d6c6;padding-top:18px}
+.sub{color:#6b5d50}.grid{display:flex;gap:12px;flex-wrap:wrap}.grid img{border-radius:8px;max-width:100%}
+.box{background:#fff;border:1px solid #e2d6c6;border-radius:10px;padding:14px 18px;margin:14px 0}
+.ask{background:#fff6e0;border-color:#e8c46a}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #e2d6c6;padding:6px 8px;text-align:left;vertical-align:top}
+.ok{color:#2f7a3a;font-weight:600}.open{color:#a8641a;font-weight:600}img.full{width:100%}
+</style></head><body>
+<h1>F007 Gesamtstand</h1>
+<p class="sub">Stand 18. Dezember 2026. Diese Seite fasst alle Arbeitsstände der neuen Bildsprache an einem Ort zusammen. Noch ist nichts endgültig freigegeben und nichts gepusht.</p>
+
+<div class="box ask"><b>Was ich von dir brauche</b>
+<ol>
+<li><b>Darstellungsstil wählen</b> (Abschnitt 4): verfeinerter Toon-Stil, weich stilisiert oder stilisiert mit echten Materialien (PBR). Mit der neuen Maschinenform sehen alle drei gut aus.</li>
+<li><b>Kleine Fabrik</b> (Abschnitt 2): Auf langen Telefonen ist unter der Fabrik viel leerer Boden. Soll die Kamera die kleine Fabrik enger einrahmen?</li>
+<li><b>Pixel-Messung der neuen Grafik</b>: später, wenn das Telefon verfügbar ist. Ich brauche dann den Port für das kabellose Debugging.</li>
+<li><b>Pushen</b>: Die drei neuen Zweige und vier neue Commits auf dem X-Zweig liegen nur auf diesem Rechner. Soll ich sie auf GitHub sichern?</li>
+</ol>
+Die Bildsprache gilt erst als freigegeben, wenn du den Unity-Ausschnitt mit der neuen Grafik abnimmst. Bis dahin beginnt keine volle Grafikproduktion.</div>
+
+<h2>1. Bildsprache X3.1 „Produktion zuerst“ (Entwürfe)</h2>
+<p>Größere, gut lesbare Maschinen, weniger leere Umgebung. Nur Hochformat. Die Kamera zoomt und scrollt, statt immer alle Maschinen auf einmal zu zeigen. Die Fabrikgröße, die Ausbaustufe jeder Maschine und das Zeitalter nach dem Neustart (Prestige) sind jeweils für sich erkennbar. Prestige geht unbegrenzt weiter. Alle neun Befunde X3-01 bis X3-09 sind im klickbaren Entwurf behoben, und der eingebaute Selbsttest besteht auf zwei Telefonen und einem Tablet bei 100, 150 und 200 % Text.</p>
+<img class="full" src="img/strip-before-after.jpg" alt="Vorher X3, nachher X3.1">
+<p class="sub">Ausführlich mit klickbarem Entwurf: Artefakt „F007-X3.1 Produktion zuerst“.</p>
+
+<h2>2. Unity-Ausschnitt X3.1 (echtes Spiel, auf dem Pixel gemessen)</h2>
+<div class="grid"><img src="img/slice-phone.webp" alt="Dichte Fabrik auf dem Pixel" style="width:300px">
+<div style="flex:1;min-width:260px">
+<p>Die kleine und die dichte Fabrik laufen mit der Spiellogik und beweglichen Maschinenteilen. Es gibt drei Bewegungsstufen: voll, reduziert und aus.</p>
+<table><tr><th>Pixel 11 Pro</th><th>Vorher (D2)</th><th>Ausschnitt</th></tr>
+<tr><td>Bilder pro Sekunde</td><td>60</td><td class="ok">60 in allen 6 Läufen</td></tr>
+<tr><td>Grafikkarte je Bild (erlaubt 3,5 ms)</td><td>2,49 ms</td><td>2,60 ms</td></tr>
+<tr><td>Grafikwechsel je Bild</td><td>41</td><td class="ok">5</td></tr>
+<tr><td>Speichermüll je Bild</td><td>417 Byte</td><td class="ok">64 Byte</td></tr></table>
+<p>41 automatische Tests bestanden, auf vier Telefongrößen bei 100 und 200 % Text.</p>
+<p class="open">Offen: Hallenstufen 2 bis 4 nutzen noch das Bild von Stufe 5. Es gibt noch keinen Forschungsbildschirm. Die kleine Fabrik hat auf langen Telefonen viel leeren Boden darunter.</p></div></div>
+
+<h2>3. Nur Hochformat im Spiel (T700)</h2>
+<p>Das Spiel ist auf Hochformat festgelegt, und das Querformat-Layout ist entfernt. Der Windows-Testspieler besteht alle 113 Tests. Ein Vergleich mit dem Stand vor T700 hat gezeigt:</p>
+<ul>
+<li><span class="ok">27 Fehler waren schon vorher da</span>, unter anderem App-Lebenszyklus und Offline-Zusammenfassung. Sie kommen nicht von T700.</li>
+<li><span class="open">20 Tests hat T700 gebrochen.</span> 16 davon erwarten noch ein Lager-Symbol, das im schmalen Hochformat absichtlich ausgeblendet ist. Bei 3 zeigen die Referenzbilder noch das alte Raster mit 4 Spalten. Die Korrekturen sind fertig, der erneute Testlauf wartet auf Unity.</li>
+<li><span class="open">Noch zu prüfen:</span> ein Sitzungsprotokoll-Test bei 200 % Text und ein Geschwindigkeitstest, der vermutlich nur unter Last fehlschlug.</li>
+</ul>
+
+<h2>4. Neue Grafikqualität X4 „weich und hochwertig“</h2>
+<p>Dein Befund war, dass alles kantig und künstlich wirkt. Wir haben Schritt für Schritt geprüft, woher das kommt, und jeweils nur eine Sache geändert. Ergebnis: <b>Vor allem die Form der Maschinen macht den künstlichen Eindruck.</b> Licht und Darstellungsstil allein retten die X3-Maschinen nicht. An zweiter Stelle steht das Licht: Ohne Schatten scheinen die Maschinen zu schweben. Der Darstellungsstil spielt die kleinste Rolle.</p>
+<img class="full" src="img/ladder.webp" alt="Schrittweiser Vergleich">
+<p>Neu gebaut wurden Förderturm (Miner), Schmelzofen, ein Hallenabschnitt, Boden und Fundamente sowie gebogene Rohre. Sie haben weiche Kanten, zusammenhängende Körper, leichte Abnutzung und warmes Licht. Alles ist selbst gebaut, ohne gekaufte Modelle und ohne KI-Bilder.</p>
+<img class="full" src="img/close-smelter-styles.webp" alt="Schmelzofen: X3 und X4 in drei Stilen">
+<img class="full" src="img/close-miner-styles.webp" alt="Förderturm: X3 und X4 in drei Stilen">
+<p><b>In echter Telefongröße:</b></p>
+<img class="full" src="img/phone-styles.webp" alt="Drei Stile in Telefongröße">
+<p class="open">Stand: Die Blender-Bilder sind fertig. Die Unity-Fassung mit allen drei Stilen läuft gerade, ihre ersten Tests bestehen. Die Pixel-Messung folgt, sobald das Telefon verfügbar ist. Die neuen Maschinen sind etwa 13-mal feiner (rund 15.000 statt 1.200 Dreiecke). Ob das Telefon das flüssig schafft, wird gemessen und nicht geschätzt.</p>
+
+<h2>5. Wo alles liegt</h2>
+<table>
+<tr><th>Zweig</th><th>Inhalt</th><th>Stand</th></tr>
+<tr><td>claude/f007-x-holistic-exploration</td><td>Entwürfe X2 bis X4, Pläne, diese Seite</td><td>4 Commits nicht gepusht (bis 2851a6aa)</td></tr>
+<tr><td>claude/f007-x3-slice</td><td>Unity-Ausschnitt X3.1 mit Pixel-Messung</td><td>fc9770af, nicht gepusht</td></tr>
+<tr><td>claude/f007-t700-portrait</td><td>Nur Hochformat im Spiel</td><td>läuft noch, nicht gepusht</td></tr>
+<tr><td>claude/f007-x4-art</td><td>Unity-Ausschnitt der neuen Grafik</td><td>läuft noch, nicht gepusht</td></tr>
+</table>
+</body></html>
