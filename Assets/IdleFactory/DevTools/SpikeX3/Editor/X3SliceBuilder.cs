@@ -371,6 +371,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             panel.match = 0f;
             panel.clearColor = false;
+            // no theme, like the game's CoreGameFoundationPanelSettings: CreateInstance attaches Unity's generated default runtime
+            // theme (Assets/UI Toolkit/UnityDefaultRuntimeTheme.tss), which is run noise and never committed; the UI styles itself
+            panel.themeStyleSheet = null;
             EditorUtility.SetDirty(panel);
             var uiGo = new GameObject("UI (UI Toolkit dock)");
             var document = uiGo.AddComponent<UIDocument>();

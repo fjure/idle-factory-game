@@ -16,7 +16,7 @@ Run under the unity,emulator,gpu leases (owner x3-slice); the lease is not touch
 param(
     [Parameter(Mandatory)] [string] $Serial,
     [Parameter(Mandatory)] [string] $OutDir,
-    [string[]] $Runs = @('dense:full:1:0', 'dense:off:1:0', 'dense:full:1:0', 'dense:off:1:0', 'dense:reduced:1:0', 'small:full:1:0'),
+    [string[]] $Runs = @('dense:full:1:2', 'dense:off:1:2', 'dense:full:1:2', 'dense:off:1:2', 'dense:reduced:1:2', 'small:full:1:0'),
     [int] $WarmupSeconds = 20,
     [int] $CaptureSeconds = 60,
     [int] $CooldownSeconds = 60,

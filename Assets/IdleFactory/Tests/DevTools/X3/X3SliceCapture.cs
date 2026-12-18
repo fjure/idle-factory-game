@@ -154,7 +154,7 @@ namespace IdleFactory.Tests.DevTools.X3
                                 continue;
                             }
 
-                            driver.LoadPreset(preset, 0, true);
+                            driver.LoadPreset(preset, X3SliceDriver.DefaultPrestige(preset), true);
                             driver.SetMotion(motion);
                             driver.SetTextScale(text);
                             yield return Run(1.2f);
@@ -227,7 +227,7 @@ namespace IdleFactory.Tests.DevTools.X3
                         continue;
                     }
 
-                    driver.LoadPreset(preset, 0, true);
+                    driver.LoadPreset(preset, X3SliceDriver.DefaultPrestige(preset), true);
                     driver.SetMotion(motion);
                     driver.SetTextScale(1f);
                     yield return Run(0.5f);

@@ -49,7 +49,7 @@ namespace IdleFactory.DevTools.SpikeX3
         private X3BuyStep step = X3BuyStep.One;
         private X3Motion motion = X3Motion.Full;
         private X3FactoryPreset preset = X3FactoryPreset.Dense;
-        private long prestige;
+        private long prestige = -1;   // -1 = the preset's own era (DefaultPrestige) unless the cmd file names one
         private float textScale = 1f;
         private int selected = -1;
         private X3DockSide dockSide = X3DockSide.Bottom;
@@ -157,7 +157,7 @@ namespace IdleFactory.DevTools.SpikeX3
                 BuildUi();
             }
 
-            LoadPreset(preset, prestige, true);
+            LoadPreset(preset, prestige < 0 ? DefaultPrestige(preset) : prestige, true);
             animator.SetMotion(motion);
             SetTextScale(textScale);
             if (pendingSelect >= 0)
@@ -216,6 +216,13 @@ namespace IdleFactory.DevTools.SpikeX3
         public void UseManualTime(bool manual) => manualTime = manual;
 
         // ------------------------------------------------------------------ public intents (UI, tests, captures)
+
+        /// <summary>
+        /// The era each preset shows by default (coordinator, 2026-12-18): small stays in era 0 (Mechanisch, brick floor),
+        /// dense shows era 2 (Automatisiert, tiled concrete floor), so the two states also show two looks of the era axis (brief §3).
+        /// Prestige is the visual era axis only; the Core economy is the same in both.
+        /// </summary>
+        public static long DefaultPrestige(X3FactoryPreset p) => p == X3FactoryPreset.Dense ? 2 : 0;
 
         public void LoadPreset(X3FactoryPreset p, long prestigeCount, bool reframe)
         {
@@ -596,7 +603,7 @@ namespace IdleFactory.DevTools.SpikeX3
             var safeTop = (Screen.height - safe.yMax) * k;
             var safeBottom = safe.yMin * k;
             dockSide = X3DockPlacement.SideFor(sel, root.height, safeTop + TopBarHeight, safeBottom);
-            var dockH = Mathf.Min(DockHeight(), root.height * 0.48f);
+            var dockH = Mathf.Min(DockHeight(), root.height * DockMaxShare);
             ApplyDockSide(dockH, safeTop, safeBottom);
             var dy = X3DockPlacement.ScrollToClear(sel, dockSide, root.height, dockH, safeTop, safeBottom, TopBarHeight);
             if (Mathf.Abs(dy) > 0.5f)
@@ -605,21 +612,53 @@ namespace IdleFactory.DevTools.SpikeX3
                 rig.PanPixels(new Vector2(0f, -dy / k));
             }
 
+            // where the camera has no pan room left (the whole hall already fits, or the plate edge is reached), the dock gives way:
+            // it shrinks to the space beside the selection and its content scrolls (X3-04 before X3-06; never below MinDockHeight)
+            sel = SlotPanelRect(selected);
+            var room = dockSide == X3DockSide.Bottom
+                ? root.height - safeBottom - sel.yMax - X3DockPlacement.Margin
+                : sel.yMin - X3DockPlacement.Margin - safeTop - TopBarHeight;
+            if (room < dockH && room >= MinDockHeight)
+            {
+                dockH = Mathf.Floor(room);
+                ApplyDockSide(dockH, safeTop, safeBottom);
+            }
+
             UpdateSelectionFrame();
         }
 
         private float TopBarHeight => ui != null ? ui.TopBar.layout.height + (ui.DevSheet.style.visibility == Visibility.Visible ? ui.DevSheet.layout.height : 0f) : 0f;
 
+        /// <summary>The dock may take at most this share of the panel height; beyond it the dock content scrolls (X3-06 at 200 % text).</summary>
+        public const float DockMaxShare = 0.5f;
+
+        /// <summary>The dock never shrinks below this (points): the header plus one row of 44 pt controls.</summary>
+        public const float MinDockHeight = 140f;
+
         private float DockHeight()
         {
-            var h = ui.Dock.layout.height;
-            return float.IsNaN(h) || h <= 1f ? 260f * Mathf.Max(1f, textScale * 0.8f) : h;
+            // the content's own height, never the dock's laid-out height: that one is already clamped by the previous maxHeight,
+            // so reading it back would freeze the first guess and cut the last control off (coordinator early-look note 1)
+            var content = ui.DockContent.layout.height;
+            if (float.IsNaN(content) || content <= 1f)
+            {
+                return 260f * Mathf.Max(1f, textScale * 0.8f);
+            }
+
+            var box = ui.Dock.resolvedStyle;
+            return Mathf.Ceil(content + box.paddingTop + box.paddingBottom + box.borderTopWidth + box.borderBottomWidth);
         }
+
+        /// <summary>True when the whole dock content fits without scrolling.</summary>
+        public bool DockFitsWithoutScroll => ui != null && ui.DockContent.layout.height <= ui.DockScroll.contentViewport.layout.height + 0.5f;
 
         private void ApplyDockSide(float maxHeight, float safeTop, float safeBottom)
         {
             var d = ui.Dock.style;
-            d.maxHeight = maxHeight;
+            if (d.maxHeight.keyword != StyleKeyword.Undefined || Mathf.Abs(d.maxHeight.value.value - maxHeight) > 0.5f)
+            {
+                d.maxHeight = maxHeight;   // written only on a real change, so the GeometryChanged re-placement settles in one pass
+            }
             if (dockSide == X3DockSide.Bottom)
             {
                 d.top = StyleKeyword.Auto;
@@ -677,8 +716,8 @@ namespace IdleFactory.DevTools.SpikeX3
                 ui.DevSheet.pickingMode = show ? PickingMode.Position : PickingMode.Ignore;
             };
             ui.DevSheet.pickingMode = PickingMode.Ignore;
-            ui.PresetButtons[0].clicked += () => LoadPreset(X3FactoryPreset.Small, prestige, true);
-            ui.PresetButtons[1].clicked += () => LoadPreset(X3FactoryPreset.Dense, prestige, true);
+            ui.PresetButtons[0].clicked += () => LoadPreset(X3FactoryPreset.Small, DefaultPrestige(X3FactoryPreset.Small), true);
+            ui.PresetButtons[1].clicked += () => LoadPreset(X3FactoryPreset.Dense, DefaultPrestige(X3FactoryPreset.Dense), true);
             ui.MotionButtons[0].clicked += () => SetMotion(X3Motion.Full);
             ui.MotionButtons[1].clicked += () => SetMotion(X3Motion.Reduced);
             ui.MotionButtons[2].clicked += () => SetMotion(X3Motion.Off);

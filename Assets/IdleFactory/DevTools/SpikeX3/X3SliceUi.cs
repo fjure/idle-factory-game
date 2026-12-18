@@ -30,6 +30,9 @@ namespace IdleFactory.DevTools.SpikeX3
         public VisualElement DevSheet { get; }
         public VisualElement Dock { get; }
         public ScrollView DockScroll { get; }
+
+        /// <summary>The dock's own content column (natural height; the scroll view's container may stretch to the viewport).</summary>
+        public VisualElement DockContent { get; }
         public VisualElement Selection { get; }
         public Label Cash { get; }
         public Label Stock { get; }
@@ -164,9 +167,27 @@ namespace IdleFactory.DevTools.SpikeX3
             DockScroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             DockScroll.contentViewport.style.overflow = Overflow.Hidden;
             DockScroll.contentViewport.style.flexShrink = 1;
+            // no theme: the game's FactoryRun.uss .run-scroll rules, inline (the scroll view absorbs a shortage, never the text)
+            DockScroll.style.minHeight = 44;
+            var inner = DockScroll.Q(className: "unity-scroll-view__content-and-vertical-scroll-container");
+            if (inner != null)
+            {
+                inner.style.flexDirection = FlexDirection.Row;
+                inner.style.flexGrow = 1;
+                inner.style.flexShrink = 1;
+                inner.style.minHeight = 0;
+            }
+
+            DockScroll.contentViewport.style.flexGrow = 1;
+            DockScroll.contentViewport.style.minWidth = 0;
+            DockScroll.contentViewport.style.minHeight = 0;
+            DockScroll.contentContainer.style.flexShrink = 0;
+            DockScroll.contentContainer.style.flexDirection = FlexDirection.Column;
+            DockScroll.contentContainer.style.minWidth = new Length(100, LengthUnit.Percent);
             Dock.Add(DockScroll);
             var content = new VisualElement { name = "dock-content" };
             DockScroll.Add(content);
+            DockContent = content;
 
             var header = new VisualElement();
             header.style.flexDirection = FlexDirection.Row;
@@ -178,6 +199,7 @@ namespace IdleFactory.DevTools.SpikeX3
             DockState = Text("dock-state", 14, Ink);
             DockState.style.paddingLeft = DockState.style.paddingRight = 8;
             DockState.style.paddingTop = DockState.style.paddingBottom = 3;
+            DockState.style.unityTextAlign = TextAnchor.MiddleCenter;
             DockState.style.borderTopLeftRadius = DockState.style.borderTopRightRadius = DockState.style.borderBottomLeftRadius = DockState.style.borderBottomRightRadius = 8;
             var grow = new VisualElement { pickingMode = PickingMode.Ignore };
             grow.style.flexGrow = 1;
@@ -238,6 +260,14 @@ namespace IdleFactory.DevTools.SpikeX3
             Details.Add(DetailsText);
             Details.style.visibility = Visibility.Visible;
             content.Add(Details);
+            // the content column and its rows keep their natural height (UI Toolkit's default flex-shrink is 1, which squeezed the
+            // wrapped header to zero at 200 % text); the scroll view scrolls instead (X3-06)
+            content.style.flexShrink = 0;
+            foreach (var child in content.Children())
+            {
+                child.style.flexShrink = 0;
+            }
+
             root.Add(Dock);
         }
 
@@ -335,6 +365,8 @@ namespace IdleFactory.DevTools.SpikeX3
             b.style.flexShrink = 0;                                   // like labels: the row wraps, a button never squeezes its text
             b.style.maxWidth = new Length(96, LengthUnit.Percent);
             b.style.paddingLeft = b.style.paddingRight = 10;
+            b.style.paddingTop = b.style.paddingBottom = 4;
+            b.style.unityTextAlign = TextAnchor.MiddleCenter;   // the panel has no theme, so nothing else centres a button's text
             b.style.marginLeft = b.style.marginRight = 2;
             b.style.marginTop = b.style.marginBottom = 2;
             b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0;

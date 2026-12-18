@@ -177,8 +177,8 @@ namespace IdleFactory.DevTools.SpikeX3
         }
 
         /// <summary>The dock rectangle for a side (full width).</summary>
-        public static Rect DockRect(X3DockSide side, float screenWidth, float screenHeight, float dockHeight, float safeTop, float safeBottom)
-            => side == X3DockSide.Bottom ? new Rect(0f, screenHeight - safeBottom - dockHeight, screenWidth, dockHeight) : new Rect(0f, safeTop, screenWidth, dockHeight);
+        public static Rect DockRect(X3DockSide side, float screenWidth, float screenHeight, float dockHeight, float safeTop, float safeBottom, float topBar = 0f)
+            => side == X3DockSide.Bottom ? new Rect(0f, screenHeight - safeBottom - dockHeight, screenWidth, dockHeight) : new Rect(0f, safeTop + topBar, screenWidth, dockHeight);
 
         /// <summary>
         /// The vertical screen shift (points, positive = move the world down on screen) that keeps the selection inside the free area between the dock and the
@@ -186,7 +186,8 @@ namespace IdleFactory.DevTools.SpikeX3
         /// </summary>
         public static float ScrollToClear(Rect selection, X3DockSide side, float screenHeight, float dockHeight, float safeTop, float safeBottom, float topBar)
         {
-            var freeTop = side == X3DockSide.Top ? safeTop + Mathf.Max(dockHeight, topBar) : safeTop + topBar;
+            // a top dock sits below the HUD strip (the driver places it at safeTop + topBar), so the two stack; at 200 % text the strip is tall
+            var freeTop = side == X3DockSide.Top ? safeTop + topBar + dockHeight : safeTop + topBar;
             var freeBottom = side == X3DockSide.Bottom ? screenHeight - safeBottom - dockHeight : screenHeight - safeBottom;
             freeTop += Margin;
             freeBottom -= Margin;

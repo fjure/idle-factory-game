@@ -73,6 +73,14 @@ namespace IdleFactory.Tests.DevTools.X3
             Assert.That(dy, Is.LessThan(0f), "moves the world up");
             Assert.That(moved.Overlaps(dockRect), Is.False, "after the scroll the dock does not cover the selection");
             Assert.That(moved.yMin, Is.GreaterThanOrEqualTo(bar), "nor does the top bar");
+
+            // 200 % text: a tall top bar and a top dock stack, so the free area starts below both
+            const float tallBar = 207f, small = 694f, topDock = 347f;
+            var front = new Rect(0f, 516f, 98f, 111f);
+            var dyTop = X3DockPlacement.ScrollToClear(front, X3DockSide.Top, small, topDock, top, bottom, tallBar);
+            var shifted = new Rect(front.x, front.y + dyTop, front.width, front.height);
+            Assert.That(shifted.Overlaps(X3DockPlacement.DockRect(X3DockSide.Top, 390f, small, topDock, top, bottom, tallBar)), Is.False, "a top dock below a tall top bar does not cover the selection");
+            Assert.That(shifted.yMax, Is.LessThanOrEqualTo(small), "and the selection stays on screen");
         }
 
         // ------------------------------------------------------------------ X3-05 purchase model
@@ -118,6 +126,13 @@ namespace IdleFactory.Tests.DevTools.X3
         }
 
         // ------------------------------------------------------------------ X3-01, X3-02, X3-07 progression axes
+
+        [Test]
+        public void Era_PresetsShowTwoEras()
+        {
+            Assert.That(X3Era.Of(X3SliceDriver.DefaultPrestige(X3FactoryPreset.Small)), Is.EqualTo(0), "small: Mechanisch (brick floor)");
+            Assert.That(X3Era.Of(X3SliceDriver.DefaultPrestige(X3FactoryPreset.Dense)), Is.EqualTo(2), "dense: Automatisiert (concrete floor)");
+        }
 
         [TestCase(0, 0)]
         [TestCase(1, 1)]
@@ -533,6 +548,34 @@ namespace IdleFactory.Tests.DevTools.X3
 
                         var dock = d.Ui.Dock.worldBound;
                         var root = d.Ui.Root.worldBound;
+                        var view = d.Ui.DockScroll.contentViewport.worldBound;
+                        if (scale <= 1f)
+                        {
+                            Assert.That(d.DockFitsWithoutScroll, Is.True, "at 100 % text the whole dock fits without scrolling, " + where);
+                        }
+
+                        // every dock control is fully visible: at 100 % in place, at 200 % after scrolling inside the dock to it
+                        foreach (var t in d.Ui.Targets)
+                        {
+                            if (!IsInside(t, d.Ui.Dock) || t.resolvedStyle.display == DisplayStyle.None || !IsShown(t))
+                            {
+                                continue;
+                            }
+
+                            if (scale > 1f)
+                            {
+                                d.Ui.DockScroll.ScrollTo(t);
+                                yield return null;
+                                yield return null;
+                            }
+
+                            var b = t.worldBound;
+                            Assert.That(b.yMin >= view.yMin - 0.5f && b.yMax <= view.yMax + 0.5f && b.yMax <= root.yMax + 0.5f, Is.True,
+                                t.name + " is fully visible in the dock, " + where + " button=" + b + " view=" + view);
+                        }
+
+                        d.Ui.DockScroll.scrollOffset = Vector2.zero;
+                        yield return null;
                         Assert.That(dock.yMin, Is.GreaterThanOrEqualTo(root.yMin - 0.5f), "the dock stays on screen, " + where);
                         Assert.That(dock.yMax, Is.LessThanOrEqualTo(root.yMax + 0.5f), "the dock stays on screen, " + where);
                         var sel = d.SlotPanelRect(slot);
