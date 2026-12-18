@@ -8,7 +8,7 @@ namespace IdleFactory.Unity.Presentation
 {
     /// <summary>
     /// The fixed 12-slot isometric lattice (T456, Art Bible v1.0 sections 3.2a and 3.5, owner decisions S1 and S2): 3 columns by 4 rows
-    /// on a portrait screen and 4 by 3 on a landscape one. Plates are 2:1 diamonds (70 x 35 art px at D = 24) placed on a lattice with a
+    /// (portrait only). Plates are 2:1 diamonds (70 x 35 art px at D = 24) placed on a lattice with a
     /// pitch of 70 x 54 art px (2.9167 x 2.25 cells). Pitch 70 is the plate width: neighbouring plates touch at their side apexes and never
     /// overlap, and it is the widest pitch at which fit-all still holds on the 1536 x 2048 tablet (FR-011; 72 misses n_min by 1.6 %). The
     /// badge band (24 px above the footprint) stays clear of every other slot's overlay and frame ring; 54 is the smallest row pitch that
@@ -50,8 +50,11 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The plate centre above the slot pivot (half an art pixel is accepted for the hit shape only, Art Bible 3.2a).</summary>
         public const float PlateCentreAbovePivot = 2.5f / Density;
 
-        /// <summary>The column count for a screen: 3 on a portrait screen, 4 on a landscape one.</summary>
-        public static int ColumnsFor(float screenWidth, float screenHeight) => screenWidth > screenHeight ? 4 : 3;
+        /// <summary>The lattice columns (the game is portrait only, F007 FR-011b).</summary>
+        public const int PortraitColumns = 3;
+
+        /// <summary>The column count for a screen: always 3; there is no landscape lattice (a wide editor or desktop window keeps it).</summary>
+        public static int ColumnsFor(float screenWidth, float screenHeight) => PortraitColumns;
 
         public static int RowsFor(int columns) => (SlotCount + columns - 1) / columns;
 

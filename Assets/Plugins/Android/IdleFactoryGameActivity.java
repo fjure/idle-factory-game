@@ -5,24 +5,18 @@ import android.content.pm.ActivityInfo;
 import com.unity3d.player.UnityPlayerGameActivity;
 
 /**
- * Android entry activity that leaves runtime rotation to the operating system (T058).
+ * Android entry activity that keeps the game in portrait (F007 FR-011b, T700; it replaced the T058 activity that followed device rotation).
  *
- * <p>With the Input System as the only active input backend, the Unity player's own auto-rotation never receives
- * accelerometer data. It requests the orientation it sees at launch as a concrete value and then never changes it,
- * so the player stops following device rotation and the rotation lock. This activity replaces every orientation
- * request with {@code fullUser}, the manifest orientation Unity derives from Auto Rotation with all four orientations
- * allowed. Android then rotates the window from its own sensor pipeline, respects the user's rotation lock and applies
- * platform rules (for example large-screen orientation overrides). Unity still receives the resulting configuration
- * change and resizes its surface, so safe area and layout follow the new orientation.
- *
- * <p>Consequence: a script-set concrete {@code Screen.orientation} has no effect on Android. The project keeps
- * Auto Rotation with all four orientations allowed (guarded by an Edit Mode test).
+ * <p>The game is portrait only on phones and tablets. This activity replaces every orientation request, including the one the Unity player makes at
+ * launch and any script-set {@code Screen.orientation}, with {@code portrait}, so a rotated device or a script never turns the window. Unity still
+ * receives configuration changes (for example a tablet that is resized), so the safe area and layout follow. The player settings lock portrait too
+ * (guarded by an Edit Mode test); this override is the second line for the GameActivity entry.
  */
 public class IdleFactoryGameActivity extends UnityPlayerGameActivity
 {
     @Override
     public void setRequestedOrientation(int requestedOrientation)
     {
-        super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+        super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
     }
 }

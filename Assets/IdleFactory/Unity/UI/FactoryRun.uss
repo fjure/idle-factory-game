@@ -205,7 +205,7 @@
 
 /* Hub entry (FR-020, OD-9b H-02; T537 final placement): the icon and the visible word "Office" side by side, never the icon alone, 48 dp high, with the
    system-attention dot as an overlay in the corner (a bullet glyph, so the dot is a shape and not colour alone). The word is one short word and
-   never truncates at 200 % text. It lives in the action bar of a phone (bottom row in portrait, right column in landscape) and in the strip before the
+   never truncates at 200 % text. It lives in the action bar of a phone (bottom row) and in the strip before the
    gear on the side-panel classes; none of these places is inside the world column, so the entry never covers the framed world. */
 .run-control.run-hub-entry {
     flex-direction: row;
@@ -723,32 +723,13 @@
     display: none;
 }
 
-/* Phone landscape (about 360 pt tall): the sheet becomes a side sheet of at most 50 percent of the width. */
-.factory-hud--compact-landscape .run-main {
-    flex-direction: row;
-}
-
-.factory-hud--compact-landscape .run-panel {
-    width: 50%;
-    max-width: 50%;
-    border-top-width: 0;
-    border-left-width: 1px;
-    border-left-color: var(--border);
-}
-
-.factory-hud--compact-landscape .run-panel__header-slot {
-    display: none;
-}
-
 /* Tablet and desktop: a side panel that is always shown, with the Overdrive control in its header (the hub entry sits in the strip). */
 .factory-hud--tablet-portrait .run-main,
-.factory-hud--tablet-landscape .run-main,
 .factory-hud--desktop .run-main {
     flex-direction: row;
 }
 
 .factory-hud--tablet-portrait .run-panel,
-.factory-hud--tablet-landscape .run-panel,
 .factory-hud--desktop .run-panel {
     display: flex;
     width: 360px;
@@ -761,26 +742,22 @@
 /* T458 (N-1): on the side-panel classes the title keeps its own width (never shrunk below its longest word by the Overdrive control);
    when title and control do not fit in one row, the control wraps to the next row. Phones keep the single-row header. */
 .factory-hud--tablet-portrait .run-panel__header,
-.factory-hud--tablet-landscape .run-panel__header,
 .factory-hud--desktop .run-panel__header {
     flex-wrap: wrap;
 }
 
 .factory-hud--tablet-portrait .run-panel__title,
-.factory-hud--tablet-landscape .run-panel__title,
 .factory-hud--desktop .run-panel__title {
     flex-shrink: 0;
     max-width: 100%;
 }
 
 .factory-hud--tablet-portrait .run-panel__close,
-.factory-hud--tablet-landscape .run-panel__close,
 .factory-hud--desktop .run-panel__close {
     display: none;
 }
 
 .factory-hud--tablet-portrait .run-panel .run-scroll,
-.factory-hud--tablet-landscape .run-panel .run-scroll,
 .factory-hud--desktop .run-panel .run-scroll {
     flex-grow: 1;
 }
@@ -831,10 +808,6 @@
     margin-top: 8px;
     flex-shrink: 1;
     max-height: 240px;
-}
-
-.factory-hud--compact-landscape .run-dialog__scroll {
-    max-height: 120px;
 }
 
 .run-dialog__message-box {
@@ -1069,7 +1042,7 @@
     align-items: stretch;
 }
 
-/* From 120 percent the zoom buttons sit side by side so the zoom control stays short (a phone in landscape is 360 pt tall). */
+/* From 120 percent the zoom buttons sit side by side so the zoom control stays short. */
 .run-text-scale--120 .run-zoom,
 .run-text-scale--130 .run-zoom,
 .run-text-scale--140 .run-zoom,
@@ -1092,79 +1065,6 @@
 .run-text-scale--190 .run-zoom__button,
 .run-text-scale--200 .run-zoom__button {
     margin: 2px 2px 0 0;
-}
-
-/* Phone landscape at 150 percent and more: the side sheet narrows to 40 percent (the contract allows at most 50) so the
-   world column keeps room for the detail line, the notice and the zoom buttons at the larger text. */
-.run-text-scale--150.factory-hud--compact-landscape .run-panel,
-.run-text-scale--160.factory-hud--compact-landscape .run-panel,
-.run-text-scale--170.factory-hud--compact-landscape .run-panel,
-.run-text-scale--180.factory-hud--compact-landscape .run-panel,
-.run-text-scale--190.factory-hud--compact-landscape .run-panel,
-.run-text-scale--200.factory-hud--compact-landscape .run-panel {
-    width: 40%;
-    max-width: 40%;
-}
-
-/* T459 (N-5, N-6; owner decisions 2026-10-29), phone landscape at 150 percent and more. The side sheet is 40 percent wide and
-   about 130 pt of it shows below the header, so:
-   N-6: Close shows its icon only (still a 44 x 44 pt control with the tooltip "Close" as its accessible name), which gives the title
-   the width of its longest word ("Contracts") instead of breaking inside it;
-   N-5: the machine name takes the body size and tighter spacing, so the status row with the paused reason starts earlier. The
-   blockers and fix controls stay below the actions (T249), nothing about the actions moves. */
-.run-text-scale--150.factory-hud--compact-landscape .run-panel__close .run-caption,
-.run-text-scale--160.factory-hud--compact-landscape .run-panel__close .run-caption,
-.run-text-scale--170.factory-hud--compact-landscape .run-panel__close .run-caption,
-.run-text-scale--180.factory-hud--compact-landscape .run-panel__close .run-caption,
-.run-text-scale--190.factory-hud--compact-landscape .run-panel__close .run-caption,
-.run-text-scale--200.factory-hud--compact-landscape .run-panel__close .run-caption {
-    display: none;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .run-panel__close,
-.run-text-scale--160.factory-hud--compact-landscape .run-panel__close,
-.run-text-scale--170.factory-hud--compact-landscape .run-panel__close,
-.run-text-scale--180.factory-hud--compact-landscape .run-panel__close,
-.run-text-scale--190.factory-hud--compact-landscape .run-panel__close,
-.run-text-scale--200.factory-hud--compact-landscape .run-panel__close {
-    margin-left: 0;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .run-panel__header,
-.run-text-scale--160.factory-hud--compact-landscape .run-panel__header,
-.run-text-scale--170.factory-hud--compact-landscape .run-panel__header,
-.run-text-scale--180.factory-hud--compact-landscape .run-panel__header,
-.run-text-scale--190.factory-hud--compact-landscape .run-panel__header,
-.run-text-scale--200.factory-hud--compact-landscape .run-panel__header {
-    padding: 0 2px 0 8px;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .run-panel__content,
-.run-text-scale--160.factory-hud--compact-landscape .run-panel__content,
-.run-text-scale--170.factory-hud--compact-landscape .run-panel__content,
-.run-text-scale--180.factory-hud--compact-landscape .run-panel__content,
-.run-text-scale--190.factory-hud--compact-landscape .run-panel__content,
-.run-text-scale--200.factory-hud--compact-landscape .run-panel__content {
-    padding: 0 8px 4px 8px;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .mpanel__name,
-.run-text-scale--160.factory-hud--compact-landscape .mpanel__name,
-.run-text-scale--170.factory-hud--compact-landscape .mpanel__name,
-.run-text-scale--180.factory-hud--compact-landscape .mpanel__name,
-.run-text-scale--190.factory-hud--compact-landscape .mpanel__name,
-.run-text-scale--200.factory-hud--compact-landscape .mpanel__name {
-    font-size: var(--run-fs-body);
-    margin-bottom: 0;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .mpanel__text,
-.run-text-scale--160.factory-hud--compact-landscape .mpanel__text,
-.run-text-scale--170.factory-hud--compact-landscape .mpanel__text,
-.run-text-scale--180.factory-hud--compact-landscape .mpanel__text,
-.run-text-scale--190.factory-hud--compact-landscape .mpanel__text,
-.run-text-scale--200.factory-hud--compact-landscape .mpanel__text {
-    margin-bottom: 0;
 }
 
 /* The detail line and the notice are tighter in the larger text steps, so they take less of the world column. */
@@ -1307,8 +1207,7 @@
 
 /* ---------- Persistent layer (T537, FR-007 to FR-010, contracts/ui-surfaces-f006.md section 1) ----------
    Phone portrait: the top strip (Cash, Store, production attention, gear) and a bottom row (hub entry and Overdrive); the ore vein overlay sits in the
-   world right above the bottom row. Phone landscape: no top bar. The strip becomes the left column and the action bar the right column of a row, and
-   while a sheet or the machine card is open the columns step aside (the sheet or card takes the screen, and has its own Close). Tablet and desktop keep
+   world right above the bottom row. Tablet and desktop keep
    the strip above the world, the hub entry in it and Overdrive in the side panel header. The six-tab bar and the RP caption are gone. */
 
 .run-actions {
@@ -1391,119 +1290,7 @@
 
 /* The action bar belongs to the phone classes only; on tablet and desktop the entry and Overdrive sit in the strip and the side panel header. */
 .factory-hud--tablet-portrait .run-actions,
-.factory-hud--tablet-landscape .run-actions,
 .factory-hud--desktop .run-actions {
-    display: none;
-}
-
-/* Phone landscape: left column (strip) and right column (action bar). Declared last so they win over the text-scale rules of the same specificity. */
-.run-shell.factory-hud--compact-landscape .run-body {
-    flex-direction: row;
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    flex-shrink: 0;
-    min-height: 0;
-    padding: 2px;
-    border-bottom-width: 0;
-    border-right-width: 1px;
-    border-right-color: var(--border);
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    min-height: 0;
-    padding: 2px;
-    border-top-width: 0;
-    border-left-width: 1px;
-    border-left-color: var(--border);
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat,
-.run-shell.factory-hud--compact-landscape .run-strip .run-attention {
-    flex-grow: 0;
-    flex-shrink: 0;
-    margin: 0 0 2px 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat__body,
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat__body--store {
-    flex-direction: column;
-    align-items: stretch;
-    flex-grow: 1;
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip .run-gear,
-.run-shell.factory-hud--compact-landscape .run-actions .run-gear {
-    align-self: flex-end;
-    margin: 2px 0 0 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions .run-hub-entry {
-    flex-grow: 0;
-    justify-content: flex-start;
-    margin: 0 0 2px 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions .run-overdrive {
-    flex-direction: column;
-    flex-grow: 0;
-    padding: 2px 4px;
-    margin: 0 0 2px 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions .run-overdrive__body {
-    flex-direction: column;
-    align-items: center;
-}
-
-/* Phone landscape (OD-9b C1): the Store cell stacks its icon, name and bar over its value, so the left column stays narrow enough that the world band holds the
-   whole lattice at 200 % text. */
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat--store {
-    flex-direction: column;
-    align-items: stretch;
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat--store > .run-icon {
-    align-self: flex-start;
-}
-
-.run-shell.factory-hud--compact-landscape .run-strip .run-stat--store > .run-stat__value {
-    align-self: flex-start;
-    margin: 0;
-}
-
-/* Phone landscape: the zoom column lives in the right column, two buttons side by side; its limit hint opens to the left, over the world. */
-.run-shell.factory-hud--compact-landscape .run-actions .run-zoom {
-    flex-direction: row;
-    align-self: flex-start;
-    margin: 0 0 2px 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions .run-zoom__button {
-    margin: 0 2px 0 0;
-}
-
-.run-shell.factory-hud--compact-landscape .run-actions .run-zoom__hint {
-    left: auto;
-    right: 100%;
-    margin: 0 6px 0 0;
-}
-
-/* A sheet or the machine card takes the screen on a phone in landscape: the action column (Office, zoom, gear) steps aside while it is open (the sheet has its
-   own Close and Back). T555 (owner decision 2026-11-17, "keep Cash and Overdrive visible"): Cash, the store fill and Overdrive stay. The strip leaves its
-   column and becomes a one-row band at the top of the world column (PersistentLayer moves it and the Overdrive control there, and the shell sets
-   run-shell--status-band); the camera rectangle starts below the band, as on tablet, so nothing covers the framed world (OD-9b C1). The attention
-   indicator and the gear step aside with the column. */
-.run-shell.factory-hud--compact-landscape.run-shell--sheet-open .run-actions,
-.run-shell.factory-hud--compact-landscape.run-shell--card-open .run-actions {
     display: none;
 }
 

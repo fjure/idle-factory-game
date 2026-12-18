@@ -61,7 +61,7 @@ namespace IdleFactory.Unity.UI.Panels
                 root.styleSheets.Add(styles);
             }
 
-            // The goal sentence is a wrapping Label: a long sentence in a 44 pt Button is taller than a short landscape side panel at 200 %
+            // The goal sentence is a wrapping Label: a long sentence in a 44 pt Button is taller than a short side panel at 200 %
             // text and cannot be scrolled fully into view. The focusable control is the compact exact-value button below it.
             next = MarketPanelParts.NewLabel(NextName, "goals-next");
             WrappedLabelFit.Attach(next);

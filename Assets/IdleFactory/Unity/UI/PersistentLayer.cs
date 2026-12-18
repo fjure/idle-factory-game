@@ -11,14 +11,11 @@ namespace IdleFactory.Unity.UI
     /// what it shows.
     /// <list type="bullet">
     /// <item>Phone portrait: the top strip (Cash, Store, production attention, gear) and a bottom action row (hub entry, Overdrive).</item>
-    /// <item>Phone landscape: no top bar. The strip is the left column; the action bar, with the gear, is the right column.</item>
     /// <item>Tablet and desktop: the strip above the world with the hub entry before the gear; Overdrive in the side panel header.</item>
     /// </list>
     /// None of these places is inside the world column on a phone, so the persistent layer never covers the framed world; on tablet and desktop the
     /// camera rectangle starts below the strip.
-    /// T555 (owner decision 2026-11-17, "keep Cash and Overdrive visible"): while the machine card, Details or a sheet is open on a phone in landscape the
-    /// action column steps aside, but Cash, the store fill and Overdrive stay: the strip turns into a one-row band at the top of the world column (the
-    /// camera rectangle starts below it, as on tablet) and Overdrive joins it. See <see cref="SetSheetOpen"/>.
+    /// The game is portrait only (F007 FR-011b, T700): there is no landscape column layout and no landscape status band.
     /// </summary>
     internal sealed class PersistentLayer
     {
@@ -34,7 +31,6 @@ namespace IdleFactory.Unity.UI
         private readonly Label attentionCount;
         private readonly Label attentionMore;
         private int attentionSlot = -1;
-        private bool sheetOpen;
 
         public PersistentLayer(VisualElement root)
         {
@@ -50,15 +46,6 @@ namespace IdleFactory.Unity.UI
             attentionCount = root.Q<Label>("attention-count");
             attentionMore = root.Q<Label>("attention-more");
         }
-
-        /// <summary>
-        /// Tells the layer whether the machine card, Details or a sheet (including the hub) is open. It changes where the strip and Overdrive live on a phone
-        /// in landscape (<see cref="IsStatusBand"/>); call <see cref="Place"/> afterwards.
-        /// </summary>
-        public void SetSheetOpen(bool open) => sheetOpen = open;
-
-        /// <summary>True when Cash, the store fill and Overdrive form the one-row band above the world on a phone in landscape (a card or sheet is open).</summary>
-        public bool IsStatusBand(FactoryHudLayout layout) => layout == FactoryHudLayout.CompactLandscape && sheetOpen;
 
         /// <summary>True when every element the layer needs was found in the UXML.</summary>
         public bool IsComplete => strip != null && actionBar != null && hubEntry != null && overdrive != null && gear != null && attention != null &&
@@ -84,17 +71,15 @@ namespace IdleFactory.Unity.UI
         public void Place(FactoryHudLayout layout, VisualElement body, VisualElement worldColumn, VisualElement panelHeaderSlot)
         {
             var side = FactoryHudDocument.HasSidePanel(layout);
-            var band = IsStatusBand(layout);
-            var stripParent = side || band ? worldColumn : body;
+            var stripParent = side ? worldColumn : body;
             if (strip.parent != stripParent)
             {
                 stripParent.Insert(0, strip);
             }
 
-            var gearParent = layout == FactoryHudLayout.CompactLandscape ? actionBar : strip;
-            if (gear.parent != gearParent)
+            if (gear.parent != strip)
             {
-                gearParent.Add(gear);
+                strip.Add(gear);
             }
 
             if (side)
@@ -109,21 +94,13 @@ namespace IdleFactory.Unity.UI
                 actionBar.Insert(0, hubEntry);
             }
 
-            // T537 fix round (OD-9b C1): on a phone in landscape the zoom column folds into the right column (it would otherwise cut the world band beside the
-            // strip column); everywhere else it is the bottom-left control of the world column.
-            if (layout == FactoryHudLayout.CompactLandscape)
-            {
-                if (zoomColumn.parent != actionBar)
-                {
-                    actionBar.Insert(actionBar.IndexOf(gear), zoomColumn);
-                }
-            }
-            else if (zoomColumn.parent != worldColumn)
+            // The zoom column is the bottom-left control of the world column.
+            if (zoomColumn.parent != worldColumn)
             {
                 worldColumn.Insert(oreVeinRoot != null && oreVeinRoot.parent == worldColumn ? worldColumn.IndexOf(oreVeinRoot) : worldColumn.childCount, zoomColumn);
             }
 
-            var overdriveParent = side ? panelHeaderSlot : band ? strip : actionBar;
+            var overdriveParent = side ? panelHeaderSlot : actionBar;
             if (overdrive.parent != overdriveParent)
             {
                 // Reparenting drops focus; Overdrive keeps it when it had it (a keyboard user opening a sheet must not lose their place).
