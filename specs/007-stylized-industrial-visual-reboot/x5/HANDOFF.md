@@ -53,3 +53,28 @@ Owner remarks from 2026-12-18:
 - Leases (unity/emulator/gpu) through `scripts/resource-lease.ps1`. The Pixel shares the emulator lease. Its wireless-debugging port changes, so ask the owner for it.
 - Subagents always get an explicit model tier. Reviewers are independent.
 - Push only with the owner's OK. For this branch family the owner gave it on 2026-12-18; ask again for new PRs and merges into main.
+
+## Update 2026-12-18 (X5 Gate A session)
+
+- **Strategy:** `x5/integration-strategy.md` (08f8dbd7) sets out the branch facts, production vs DevTools, conflicts, and work packages G-A1..WP-V.
+- **Raw data checked (addendum §1):**
+  - `mockups/x4/unity/device/` holds `perf-summary.tsv`, `protocol.txt`, Perfetto configs, timestats and meminfo, plus 3 traces.
+  - The APK sha256 for those runs was aaa980ca….
+  - The X3.1 and X4 URP assets match in MSAA (off), HDR (off), render scale (1), depth and opaque textures (off), and SRP Batcher (on).
+  - X4 alone adds main-light shadows (2048, soft, 56 m), 3 per-pixel point lights and the normal/ORM/emission shaders on 3D meshes. X3.1 is mostly sprites.
+  - These are the only differences, so the isolation matrix needs no MSAA, HDR or render-scale axis to explain the gap.
+  - Shadow casters sit 33–52 m from the camera (near plane 20 m). Shadow distance can only be lowered by a closer camera, not freely.
+- **Measurement build:** `claude/f007-x4-art` 8e06e997 (driver knobs, 126 material variants, 9/9 X4 DevTools tests pass, APK sha256 71E1D4BD…).
+  - Matrix: `scripts/f007-x4/x4iso-matrix.tsv`, 41 configs, ABAB, about 164 min.
+  - Sustained runs: `x4iso-sustained.tsv`, 3 × 600 s.
+- **Device status:** still connected at 192.168.2.181:42699, but battery is 25 %, the phone is locked and not charging. The owner has been asked to plug it in and unlock it.
+- **T700:**
+  - Gaps closed, tests not yet run:
+    - UiIcon portrait strip;
+    - 640×360 leftovers;
+    - 41 test ids mapped in `rebaseline-map.md`;
+    - one restored test;
+    - a new portrait size-change test.
+  - Full final regression started on 34785680.
+- **Design streams (without Unity):** `x5/mockups/v08/` (3 UI variants), `x5/animation/` (architecture and storyboards), `x5/camera/` (concept and 3 framing variants).
+- **Animation budget:** X3.1 dense Full animation CPU p99 was 0.39–0.41 ms, but Off already measured a 0.37 ms p99. The p99 metric therefore contains about 0.37 ms of non-animation noise (stopwatch around `animator.Step`). See `x5/animation/architecture.md` §4.2.
