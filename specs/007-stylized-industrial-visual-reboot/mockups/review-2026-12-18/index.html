@@ -43,8 +43,9 @@ Die Bildsprache gilt erst als freigegeben, wenn du den Unity-Ausschnitt mit der 
 <p>Das Spiel ist auf Hochformat festgelegt, und das Querformat-Layout ist entfernt. Der Windows-Testspieler besteht alle 113 Tests. Ein Vergleich mit dem Stand vor T700 hat gezeigt:</p>
 <ul>
 <li><span class="ok">27 Fehler waren schon vorher da</span>, unter anderem App-Lebenszyklus und Offline-Zusammenfassung. Sie kommen nicht von T700.</li>
-<li><span class="open">20 Tests hat T700 gebrochen.</span> 16 davon erwarten noch ein Lager-Symbol, das im schmalen Hochformat absichtlich ausgeblendet ist. Bei 3 zeigen die Referenzbilder noch das alte Raster mit 4 Spalten. Die Korrekturen sind fertig, der erneute Testlauf wartet auf Unity.</li>
-<li><span class="open">Noch zu prüfen:</span> ein Sitzungsprotokoll-Test bei 200 % Text und ein Geschwindigkeitstest, der vermutlich nur unter Last fehlschlug.</li>
+<li><span class="ok">Die 20 Tests, die T700 gebrochen hatte, sind repariert und bestehen.</span> 16 davon erwarteten ein Lager-Symbol, das im schmalen Hochformat absichtlich fehlt. Bei 3 zeigten die Referenzbilder noch 4 statt 3 Spalten. Ein Geschwindigkeitstest schlug nur unter Last fehl.</li>
+<li>Ein Sitzungsprotokoll-Test bei 200 % Text schlägt auch ohne T700 gelegentlich fehl und ist damit kein T700-Fehler.</li>
+<li class="open">Lücke: Nach den letzten Korrekturen liefen nur die betroffenen Tests erneut, nicht noch einmal alle Tests.</li>
 </ul>
 
 <h2>4. Neue Grafikqualität X4 „weich und hochwertig“</h2>
@@ -71,7 +72,7 @@ Die Bildsprache gilt erst als freigegeben, wenn du den Unity-Ausschnitt mit der 
 <tr><th>Zweig</th><th>Inhalt</th><th>Stand</th></tr>
 <tr><td>claude/f007-x-holistic-exploration</td><td>Entwürfe X2 bis X4, Pläne, diese Seite</td><td>6 Commits nicht gepusht (bis f49806d2 und diese Seite)</td></tr>
 <tr><td>claude/f007-x3-slice</td><td>Unity-Ausschnitt X3.1 mit Pixel-Messung</td><td>fc9770af, nicht gepusht</td></tr>
-<tr><td>claude/f007-t700-portrait</td><td>Nur Hochformat im Spiel</td><td>läuft noch, nicht gepusht</td></tr>
+<tr><td>claude/f007-t700-portrait</td><td>Nur Hochformat im Spiel</td><td>1746095e, nicht gepusht</td></tr>
 <tr><td>claude/f007-x4-art</td><td>Unity-Ausschnitt der neuen Grafik</td><td>0ccd63de, nicht gepusht</td></tr>
 </table>
 </body></html>

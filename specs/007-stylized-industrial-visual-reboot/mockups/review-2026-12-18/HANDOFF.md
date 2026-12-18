@@ -2,7 +2,10 @@
 
 The owner's review page is `index.html` in this folder (artifact "F007 Gesamtstand 18.12.", slug 9569c1ea-504b-4f22-9886-b842111d4512).
 
-## Running at hand-off
+## T700 done: 1746095e
+All T700 regressions are fixed. The remaining failures also fail on base (lifecycle isMobilePlatform group, plus the flaky SessionLog 200 %). Gap: the full suites last ran on 282efcb2. The UiIcon test now runs in the desktop 1280 window.
+
+## Running at hand-off (older notes)
 - **T700** (`claude/f007-t700-portrait`, w/t700):
   - The baseline run is done.
   - **Pre-existing failures:** 23 Play Mode and 3 Edit Mode, all failing on base too.
