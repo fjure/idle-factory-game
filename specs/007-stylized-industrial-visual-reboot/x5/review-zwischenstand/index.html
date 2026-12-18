@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F007-X5 Zwischenstand</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:24px;color:#2a241f;background:#faf6f0}
+h1{margin:0 0 4px}h2{margin-top:34px;border-top:2px solid #e2d6c6;padding-top:16px}.sub{color:#6b5d50}
+.box{background:#fff;border:1px solid #e2d6c6;border-radius:10px;padding:14px 18px;margin:14px 0}.ask{background:#fff6e0;border-color:#e8c46a}
+a.btn{display:inline-block;background:#3b2f25;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;margin:4px 8px 4px 0}
+img{max-width:100%;border-radius:8px}</style></head><body>
+<h1>F007-X5 Zwischenstand</h1>
+<p class="sub">Stand 18./19. Dezember 2026. Die ersten Ergebnisse der X5-Sitzung. Noch ist nichts endgültig, und noch ist nichts gebaut.</p>
+
+<div class="box ask"><b>Was ich von dir brauche</b><ol>
+<li><b>Bedienoberfläche:</b> Welcher der drei Entwürfe gefällt dir? Lieber Werkstatt (A, B) oder Spielzeug (C)? Lieber dunkel (A, B) oder hell (C)?</li>
+<li><b>Kamera:</b> Passt die Empfehlung „nah, mit Übersichts-Taste“?</li>
+<li><b>Pixel-Messungen:</b> Die X5-Sitzung fragt vorher nach deinem OK. Das Telefon bitte am Ladegerät und entsperrt lassen.</li></ol></div>
+
+<h2>1. Bedienoberfläche: drei Entwürfe</h2>
+<ul>
+<li><b>A „Armatur“ (Empfehlung):</b> dunkles Nussholz, Messing, cremefarbene Zifferblätter, runde Formen, ein Schiebeschalter für ×1, ×10 und Max.</li>
+<li><b>B „Stahlblech“:</b> dunkler Stahl, bernsteinfarbene Linien, abgeschrägte Ecken, Warnstreifen.</li>
+<li><b>C „Ton“:</b> hell und weich, schwebende Kapseln, Navigation als Insel, große Kaufen-Taste.</li></ul>
+<p>Alle drei Entwürfe sind mindestens 44 pt groß antippbar, haben guten Kontrast und funktionieren auch bei 200 % Text.</p>
+<a class="btn" href="oberflaeche/index.html">Alle drei nebeneinander</a><a class="btn" href="oberflaeche/variant-a.html">A groß</a><a class="btn" href="oberflaeche/variant-b.html">B groß</a><a class="btn" href="oberflaeche/variant-c.html">C groß</a>
+
+<h2>2. Kamera</h2>
+<p>Die Kamera richtet sich nach den gebauten Maschinen, nicht nach dem ganzen Gelände. Eine kleine Fabrik ist nah und füllt den Bildschirm, damit gibt es keinen leeren Boden mehr. Eine große Fabrik scrollst du. Eine Taste zeigt die ganze Fabrik auf einen Blick.</p>
+<a class="btn" href="kamera/index.html">Drei Kamera-Varianten ansehen</a>
+
+<h2>3. Animationen</h2>
+<p>Ein einziges Animationssystem bewegt alle Maschinen. Die Bewegung folgt dem echten Zustand der Maschine: läuft, wartet oder Lager voll. Das Tempo bleibt gleich, auch wenn die Produktion stark steigt. Der Ablauf jeder Maschine steht in einer Datei, die Menschen und Agenten bearbeiten können.</p>
+<p>Ein Befund: Schon X3.1 liegt bei den Animationen über dem Zeitbudget, etwa 0,4 statt 0,25 ms an der langsamsten Stelle. Der größte Teil davon ist aber Messrauschen, denn auch ohne Bewegung misst das Verfahren schon 0,37 ms. Es wird genauer gemessen.</p>
+<a class="btn" href="animation/storyboards.html">Ablauf-Skizzen pro Maschine</a>
+
+<h2>4. Zusammenführen der Zweige</h2>
+<ul>
+<li>T700 (nur Hochformat) überschneidet sich mit keiner Datei der Grafik-Versuche. Es kann deshalb nach dem vollständigen Testlauf als eigener Pull Request nach main.</li>
+<li>Die Unity-Versuche X3.1 und X4 werden nicht direkt übernommen. Kamera, Animation, Bedienfeld und Darstellung werden als sauberer Spielcode neu gebaut. Die Versuche bleiben als Vorlage und als Messbasis erhalten.</li>
+<li>Nebenbei gefunden: Dein Haupt-Projektordner hat vier Dokument-Commits, die noch nicht auf GitHub sind, und ihm fehlt der Pull Request #912.</li></ul>
+
+<h2>5. Messungen auf dem Pixel (laufen noch)</h2>
+<ul>
+<li>Die Rohdaten der bisherigen X4-Messung sind geprüft und vollständig.</li>
+<li>Ein neuer Mess-Build mit 41 Einstellungen ist fertig. Er misst einzeln, was Schatten, Lampen, Oberflächen und Detailstufen kosten. Dazu kommen drei Dauerläufe von je 10 Minuten.</li>
+<li>Gerade läuft der vollständige Testlauf für T700. Danach ist Unity frei für die Messungen.</li></ul>
+</body></html>
