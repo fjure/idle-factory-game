@@ -110,6 +110,28 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ACompactPortraitStripShowsItsRestyledIconsWithoutTheStoreGlyph([Values("phone-portrait 360", "scene 640x480")] string screenName, [ValueSource(nameof(Percents))] int percent)
+        {
+            // Portrait only (T700): the compact portrait classes keep the strip, which names the Store cell in text, so FactoryRun.uss hides its glyph by design (T433).
+            // Unverified until the parent's Play Mode run.
+            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith(screenName, StringComparison.Ordinal));
+            var rig = NewRig(screen, percent);
+            yield return rig.Rig.Layout();
+            yield return rig.Show(UiIconSurface.Hud);
+
+            var context = screenName + " @" + percent + "%";
+            Assert.That(rig.Rig.Shell.Layout, Is.EqualTo(IdleFactory.Unity.Presentation.FactoryHudLayout.CompactPortrait), context + ": a compact portrait class");
+            Assert.That(rig.Rig.Shell.TopStrip.resolvedStyle.display, Is.Not.EqualTo(UnityEngine.UIElements.DisplayStyle.None), context + ": the strip shows");
+            var hits = UiIconScan.Scan(rig.Rig.Root, includePlaceholders: true);
+            Assert.That(hits.Where(hit => hit.Key.StartsWith("PLACEHOLDER", StringComparison.Ordinal)).Select(hit => hit.Describe()), Is.Empty, context + ": no placeholder beside a restyled icon");
+            var keys = new HashSet<string>(hits.Select(hit => hit.Key));
+            foreach (var expected in new[] { "F003-UI-ICON-CASH", "F004-UI-ICON-SETTINGS", IdleFactory.Unity.UI.Panels.HubCards.EntryIconKey })
+            {
+                Assert.That(keys, Does.Contain(expected), context + ": the strip and the hub entry carry " + expected);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator ResearchEffectLinesCarryTheEffectIconOfTheirKind()
         {
             var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith("scene 640x480", StringComparison.Ordinal));
