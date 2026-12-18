@@ -82,6 +82,8 @@ namespace IdleFactory.DevTools.SpikeX3
         private readonly FrameTiming[] timing = new FrameTiming[1];
         private readonly System.Diagnostics.Stopwatch evalWatch = new System.Diagnostics.Stopwatch();
         private int frames;
+        private int probeLevel, probeControls, probeFixSmall = 4000, probeFixLarge = 80000;   // X5 animation CPU probe (cmd: probe, probectl, probefixsmall, probefixlarge)
+        private AnimCpuProbe probe;
         private ProfilerRecorder gcRec, setPassRec, drawRec;
         private RenderPipelineAsset previousPipeline;
         private bool pipelineSwapped;
@@ -140,6 +142,12 @@ namespace IdleFactory.DevTools.SpikeX3
             rig = new X3SliceCamera(worldCamera);
             var doc = JsonUtility.FromJson<AnimDocument>(animDefinition.text);
             animator = new X3SliceAnimator(doc, materialBank, materialSets, slotRigs, envRigs, cueSprites, cueKeys, puffs, worldCamera.transform.rotation);
+            if (probeLevel > 0)
+            {
+                probe = new AnimCpuProbe(probeLevel, probeControls, probeFixSmall, probeFixLarge, "state+event+advance", "pose-eval", "transform-writes", "material-swaps(subset)");
+                animator.Probe = probe;
+            }
+
             gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
@@ -208,6 +216,10 @@ namespace IdleFactory.DevTools.SpikeX3
                     case "select": int.TryParse(value, NumberStyles.Integer, ci, out pendingSelect); break;
                     case "warmup": float.TryParse(value, NumberStyles.Float, ci, out warmup); break;
                     case "sample": float.TryParse(value, NumberStyles.Float, ci, out sample); break;
+                    case "probe": int.TryParse(value, NumberStyles.Integer, ci, out probeLevel); break;
+                    case "probectl": int.TryParse(value, NumberStyles.Integer, ci, out probeControls); break;
+                    case "probefixsmall": int.TryParse(value, NumberStyles.Integer, ci, out probeFixSmall); break;
+                    case "probefixlarge": int.TryParse(value, NumberStyles.Integer, ci, out probeFixLarge); break;
                 }
             }
         }
@@ -373,9 +385,23 @@ namespace IdleFactory.DevTools.SpikeX3
             now += dt;
             game.Tick(dt);
             PresentAll(false);
-            evalWatch.Restart();
-            animator.Step(dt);
-            evalWatch.Stop();
+            if (probe != null)
+            {
+                probe.PreControls();
+                evalWatch.Restart();
+                probe.BeginStep();
+                animator.Step(dt);
+                probe.EndStep(animator.LastPosedSlots, animator.LastEventSlots, animator.LastPoseWrites, animator.LastMaterialSwaps);
+                evalWatch.Stop();
+                probe.PostControls();
+            }
+            else
+            {
+                evalWatch.Restart();
+                animator.Step(dt);
+                evalWatch.Stop();
+            }
+
             var steps = hold.Update(now);
             for (var i = 0; i < steps; i++)
             {
@@ -1110,6 +1136,7 @@ namespace IdleFactory.DevTools.SpikeX3
                 drawCalls[frames] = drawRec.LastValue;
                 evalUs[frames] = evalWatch.Elapsed.TotalMilliseconds * 1000.0;
                 evalBytes[frames] = evalAlloc;
+                probe?.Commit(Time.realtimeSinceStartup, Time.frameCount, frameMs[frames]);
                 FrameTimingManager.CaptureFrameTimings();
                 if (FrameTimingManager.GetLatestTimings(1, timing) > 0)
                 {
@@ -1152,6 +1179,7 @@ namespace IdleFactory.DevTools.SpikeX3
                 + " animEvalUs p50=" + evalUs[n / 2].ToString("F1", ci) + " p99=" + evalUs[Math.Min(frames - 1, (int)(0.99 * frames))].ToString("F1", ci)
                 + " gcPerFrame mean=" + (gc / n).ToString("F1", ci) + " max=" + gcMax + " sliceUpdateBytes mean=" + (eb / n).ToString("F1", ci) + " max=" + ebMax
                 + " setPass mean=" + (sp / n).ToString("F2", ci) + " drawCalls mean=" + (dc / n).ToString("F1", ci) + " ftmCpu mean=" + (cpu / n).ToString("F3", ci));
+            probe?.Report(LogTag);
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using IdleFactory.DevTools.SpikeX3;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -121,6 +122,8 @@ namespace IdleFactory.DevTools.SpikeX4
         private float sampleStart;
         private readonly FrameTiming[] timing = new FrameTiming[1];
         private ProfilerRecorder gcRec, setPassRec, drawRec, triRec, batchRec, casterRec;
+        private AnimCpuProbe probe;      // X5 animation CPU probe (cmd: probe, probectl); null in normal runs
+        private int lastMoved;
 
         public int Style => style;
         public Compare CompareMode => compare;
@@ -183,6 +186,11 @@ namespace IdleFactory.DevTools.SpikeX4
 
             Screen.orientation = ScreenOrientation.Portrait;
             Application.targetFrameRate = 60;
+            if (cfg.probe > 0)
+            {
+                probe = new AnimCpuProbe(cfg.probe, cfg.probectl, cfg.probefixsmall, cfg.probefixlarge, "spin", "swing", "pump", "-");
+            }
+
             gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
@@ -431,7 +439,27 @@ namespace IdleFactory.DevTools.SpikeX4
                 if (kb.cKey.wasPressedThisFrame) SetCloseUp(!closeUp);
             }
 
-            if (!manualClock && cfg.anim != X4IsoConfig.AnimMode.Off)
+            if (!manualClock && probe != null)
+            {
+                // probe run: the same region is timed in every mode; in Off nothing runs inside it, so it is the empty-region control of the real frame position
+                var animating = cfg.anim != X4IsoConfig.AnimMode.Off;
+                if (animating)
+                {
+                    clock += Time.deltaTime;
+                }
+
+                lastMoved = 0;
+                probe.PreControls();
+                probe.BeginStep();
+                if (animating)
+                {
+                    Animate(clock);
+                }
+
+                probe.EndStep(lastMoved, 0, lastMoved, 0);
+                probe.PostControls();
+            }
+            else if (!manualClock && cfg.anim != X4IsoConfig.AnimMode.Off)
             {
                 clock += Time.deltaTime;
                 Animate(clock);
@@ -453,6 +481,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 t *= 0.5f;
             }
 
+            var fine = probe != null && probe.Level >= 2;
             for (var i = 0; i < movers.Length; i++)
             {
                 ref var m = ref movers[i];
@@ -461,6 +490,8 @@ namespace IdleFactory.DevTools.SpikeX4
                     continue;
                 }
 
+                lastMoved++;
+                var m0 = fine ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
                 switch (m.kind)
                 {
                     case MoverKind.Spin:
@@ -475,6 +506,23 @@ namespace IdleFactory.DevTools.SpikeX4
                         var s = m.restScale;
                         m.part.localScale = new Vector3(s.x * (m.localAxis.x != 0f ? k : 1f), s.y * (m.localAxis.y != 0f ? k : 1f), s.z * (m.localAxis.z != 0f ? k : 1f));
                         break;
+                }
+
+                if (fine)
+                {
+                    var d = System.Diagnostics.Stopwatch.GetTimestamp() - m0;
+                    if (m.kind == MoverKind.Spin)
+                    {
+                        probe.Acc1 += d;
+                    }
+                    else if (m.kind == MoverKind.Swing)
+                    {
+                        probe.Acc2 += d;
+                    }
+                    else
+                    {
+                        probe.Acc3 += d;
+                    }
                 }
             }
         }
@@ -645,6 +693,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 casterCount[frames] = casterRec.LastValue;
                 FrameTimingManager.CaptureFrameTimings();
                 gpuMs[frames] = FrameTimingManager.GetLatestTimings(1, timing) > 0 ? (float)timing[0].gpuFrameTime : 0f;
+                probe?.Commit(now, Time.frameCount, ms);
                 if (ms > 25f)
                 {
                     over25++;
@@ -719,6 +768,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 + " frameMsMean=" + (sum / n).ToString("F3", ci) + " over25=" + over25 + " over33=" + over33 + " over50=" + over50
                 + " name=" + (cfg.name.Length == 0 ? "-" : cfg.name));
             Debug.Log(LogTag + " cfg " + Describe());
+            probe?.Report(LogTag);
 
             var sb = new StringBuilder(2048);
             sb.Append(LogTag).Append(" windows30s (mean/max ms)");

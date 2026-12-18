@@ -38,6 +38,10 @@ namespace IdleFactory.DevTools.SpikeX4
         public int msaa = 1;
         public bool hdr;
         public float renderScale = 1f;
+        public int probe;                    // X5 animation CPU probe: 0 off, 1 total + phases, 2 per-mover-kind phases (see SpikeX3.AnimCpuProbe)
+        public int probectl;                 // 0 none, 1 empty-stopwatch control, 2 + fixed loops before, 3 + fixed loops after the timed animation
+        public int probefixsmall = 4000;
+        public int probefixlarge = 80000;
 
         /// <summary>Unknown keys and unparsable values of the last <see cref="Parse"/> calls, one per line (empty when clean).</summary>
         public string errors = "";
@@ -78,6 +82,10 @@ namespace IdleFactory.DevTools.SpikeX4
                 case "anim": ok = value == "full" || value == "reduced" || value == "off"; anim = value == "reduced" ? AnimMode.Reduced : value == "off" ? AnimMode.Off : AnimMode.Full; break;
                 case "msaa": ok = Float(value, out f) && (f == 1f || f == 2f || f == 4f || f == 8f); if (ok) msaa = (int)f; break;
                 case "hdr": ok = OnOff(value, out b); hdr = b; break;
+                case "probe": ok = Float(value, out f) && f >= 0f && f <= 2f; if (ok) probe = (int)f; break;
+                case "probectl": ok = Float(value, out f) && f >= 0f && f <= 3f; if (ok) probectl = (int)f; break;
+                case "probefixsmall": ok = Float(value, out f) && f >= 1f; if (ok) probefixsmall = (int)f; break;
+                case "probefixlarge": ok = Float(value, out f) && f >= 1f; if (ok) probefixlarge = (int)f; break;
                 case "renderscale": ok = Float(value, out f) && f >= 0.1f && f <= 2f; if (ok) renderScale = f; break;
                 default:
                     errors += "unknown key '" + key + "'; ";
@@ -109,6 +117,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 .Append(" machines=").Append(machines)
                 .Append(" anim=").Append(anim.ToString().ToLowerInvariant())
                 .Append(" msaa=").Append(msaa).Append(" hdr=").Append(hdr ? "on" : "off").Append(" renderscale=").Append(renderScale.ToString("0.##", ci))
+                .Append(" probe=").Append(probe).Append(" probectl=").Append(probectl)
                 .Append(" warmup=").Append(warmup.ToString("0.#", ci)).Append(" sample=").Append(sample.ToString("0.#", ci));
             return sb.ToString();
         }

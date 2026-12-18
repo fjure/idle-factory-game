@@ -34,6 +34,7 @@ param(
     [int] $FromRun = 1,
     [string] $Only = '',
     [switch] $DryRun,
+    [switch] $SchedTrace,
     [string] $Package = 'com.DefaultCompany.idlefactorygame',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'),
@@ -107,6 +108,12 @@ if ($DryRun) {
 }
 
 # ------------------------------------------------------------------ adb helpers
+$perfCfgSched = @'
+buffers { size_kb: 196608 fill_policy: DISCARD }
+data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "power/gpu_frequency" ftrace_events: "power/gpu_work_period" ftrace_events: "gpu_mem/gpu_mem_total" ftrace_events: "sched/sched_switch" ftrace_events: "sched/sched_waking" ftrace_events: "task/task_newtask" ftrace_events: "task/task_rename" ftrace_events: "power/cpu_frequency" ftrace_events: "power/cpu_idle" } } }
+data_sources { config { name: "linux.process_stats" process_stats_config { scan_all_processes_on_start: true record_thread_names: true } } }
+duration_ms: __MS__
+'@
 function Adb { & $AdbPath -s $Serial @args }
 function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 function Log([string] $Line) { Add-Content -Encoding utf8 (Join-Path $OutDir 'protocol.txt') $Line; Write-Host $Line }
@@ -140,7 +147,8 @@ function Wait-Marker([string] $Pattern, [int] $Seconds) {
 }
 function Start-Perfetto([string] $Name, [int] $Seconds) {
     $cfgPath = Join-Path $OutDir "$Name-perfetto.cfg"
-    $perfCfg.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
+    $cfgText = if ($SchedTrace) { $perfCfgSched } else { $perfCfg }
+    $cfgText.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
     $devPath = "/data/misc/perfetto-traces/$Name.pftrace"
     $p = Start-Process -FilePath $AdbPath -ArgumentList @('-s', $Serial, 'shell', "perfetto -c - --txt -o $devPath") -RedirectStandardInput $cfgPath -RedirectStandardOutput (Join-Path $OutDir "$Name-perfetto.out") -RedirectStandardError (Join-Path $OutDir "$Name-perfetto.err") -PassThru -WindowStyle Hidden
     [pscustomobject]@{ Proc = $p; Dev = $devPath; Name = $Name }

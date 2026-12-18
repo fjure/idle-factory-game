@@ -20,6 +20,10 @@ param(
     [int] $WarmupSeconds = 20,
     [int] $CaptureSeconds = 60,
     [int] $CooldownSeconds = 60,
+    [string] $Matrix = '',
+    [int] $Repeats = 1,
+    [string] $ExtraKeys = '',
+    [switch] $SchedTrace,
     [switch] $Clips,
     [int] $ClipSeconds = 12,
     [int] $ClipBitRate = 8000000,
@@ -31,6 +35,21 @@ param(
 $ErrorActionPreference = 'Continue'
 # powershell -File passes "a,b,c" as one string; accept both forms.
 $Runs = @($Runs | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+# -Matrix <tsv>: columns name, run (preset:motion:text:prestige[:select]), keys ("key=value;key=value", the extra x3slice-cmd.txt keys such as probe=2;probectl=3), optional capture.
+# Rows run cycle by cycle (A B C A B C, -Repeats times); -ExtraKeys is appended to every run. -SchedTrace adds sched/cpu_frequency/cpu_idle to the Perfetto trace.
+$RunKeys = @()
+if ($Matrix) {
+    $rows = @(Get-Content $Matrix | Where-Object { $_.Trim() -ne '' -and -not $_.TrimStart().StartsWith('#') })
+    $head = $rows[0].Split("`t")
+    $Runs = @(); $RunKeys = @()
+    for ($rep = 1; $rep -le $Repeats; $rep++) {
+        foreach ($l in $rows | Select-Object -Skip 1) {
+            $c = $l.Split("`t"); $o = @{}
+            for ($i = 0; $i -lt $head.Count; $i++) { $o[$head[$i].Trim()] = if ($i -lt $c.Count) { $c[$i].Trim() } else { '' } }
+            $Runs += $o['run']; $RunKeys += $o['keys']
+        }
+    }
+}
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $filesRoot = "/sdcard/Android/data/$Package/files"
 $perfCfg = @'
@@ -39,6 +58,12 @@ data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "pow
 duration_ms: __MS__
 '@
 
+$perfCfgSched = @'
+buffers { size_kb: 196608 fill_policy: DISCARD }
+data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "power/gpu_frequency" ftrace_events: "power/gpu_work_period" ftrace_events: "gpu_mem/gpu_mem_total" ftrace_events: "sched/sched_switch" ftrace_events: "sched/sched_waking" ftrace_events: "task/task_newtask" ftrace_events: "task/task_rename" ftrace_events: "power/cpu_frequency" ftrace_events: "power/cpu_idle" } } }
+data_sources { config { name: "linux.process_stats" process_stats_config { scan_all_processes_on_start: true record_thread_names: true } } }
+duration_ms: __MS__
+'@
 function Adb { & $AdbPath -s $Serial @args }
 function AdbText { (& $AdbPath -s $Serial @args 2>&1 | Out-String) }
 function Log([string] $Line) { Add-Content -Encoding utf8 (Join-Path $OutDir 'protocol.txt') $Line; Write-Host $Line }
@@ -56,10 +81,11 @@ function Get-StateLine {
     $soc = if ($m.Success) { [math]::Round([double]$m.Groups[1].Value, 1) } else { '?' }
     "epoch=$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) battery=$lvl% ac=$ac wake=$wake render_hz=$rr thermal_status=$ts soc=$soc"
 }
-function Push-Command([string] $Run) {
+function Push-Command([string] $Run, [string] $Keys = '') {
     $p = $Run.Split(':')
     $text = "preset=$($p[0])`nmotion=$($p[1])`ntext=$($p[2])`nprestige=$($p[3])`nwarmup=$WarmupSeconds`nsample=$CaptureSeconds`n"
     if ($p.Length -gt 4 -and $p[4]) { $text += "select=$($p[4])`n" }
+    foreach ($k in @(($Keys + ';' + $ExtraKeys) -split '[;\s]+' | Where-Object { $_ -match '=' })) { $text += "$k`n" }
     $tmp = Join-Path $OutDir 'x3slice-cmd.txt'
     [IO.File]::WriteAllText($tmp, $text)
     Adb push $tmp "$filesRoot/x3slice-cmd.txt" | Out-Null
@@ -76,7 +102,8 @@ function Wait-Marker([string] $Pattern, [int] $Seconds) {
 }
 function Start-Perfetto([string] $Name, [int] $Seconds) {
     $cfgPath = Join-Path $OutDir "$Name-perfetto.cfg"
-    $perfCfg.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
+    $cfgText = if ($SchedTrace) { $perfCfgSched } else { $perfCfg }
+    $cfgText.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
     $devPath = "/data/misc/perfetto-traces/$Name.pftrace"
     $p = Start-Process -FilePath $AdbPath -ArgumentList @('-s', $Serial, 'shell', "perfetto -c - --txt -o $devPath") -RedirectStandardInput $cfgPath -RedirectStandardOutput (Join-Path $OutDir "$Name-perfetto.out") -RedirectStandardError (Join-Path $OutDir "$Name-perfetto.err") -PassThru -WindowStyle Hidden
     [pscustomobject]@{ Proc = $p; Dev = $devPath; Name = $Name }
@@ -127,7 +154,8 @@ try {
         Adb shell am force-stop $Package | Out-Null
         Start-Sleep -Seconds $CooldownSeconds
         Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
-        Push-Command $Run
+        Push-Command $Run $(if ($RunKeys.Count -ge $n) { $RunKeys[$n - 1] } else { '' })
+        Copy-Item (Join-Path $OutDir 'x3slice-cmd.txt') (Join-Path $OutDir "$name-cmd.txt") -Force
         Log "$name start: $(Get-StateLine)"
         Start-App
         if (-not (Wait-Marker 'X3SLICE warmup-done' ($WarmupSeconds + 60))) { Log "$name warm-up marker NOT seen"; continue }

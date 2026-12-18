@@ -1,0 +1,12 @@
+# F007-X5 animation CPU investigation, X4 slice (30 movers at machines=12). Run: powershell -NoProfile -File scripts/f007-x4/x4iso-phone-run.ps1 -Serial <serial> -OutDir test-results/x5-animcpu/x4 -Matrix scripts/f007-x4/x4iso-animcpu.tsv -Repeats 2 -CooldownSeconds 30 -SchedTrace
+# Cheap candidate render configuration (hard shadows 1024, machine casters, one pendant) so the render thread does not dominate; the probe lines are X4SLICE probe ... in the driver log.
+name	keys	capture	warmup	note
+AC-m2-off	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=2;anim=off;probe=2;probectl=1	60	20	X4 movers, 2 machines, anim off, empty-stopwatch control
+AC-m2-full	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=2;anim=full;probe=2;probectl=1	60	20	X4 movers, 2 machines, anim full, empty-stopwatch control
+AC-m2-reduced	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=2;anim=reduced;probe=2;probectl=1	60	20	X4 movers, 2 machines, anim reduced, empty-stopwatch control
+AC-m12-off	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=off;probe=2;probectl=1	60	20	X4 movers, 12 machines, anim off, empty-stopwatch control
+AC-m12-full	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=full;probe=2;probectl=1	60	20	X4 movers, 12 machines, anim full, empty-stopwatch control
+AC-m12-reduced	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=reduced;probe=2;probectl=1	60	20	X4 movers, 12 machines, anim reduced, empty-stopwatch control
+AC-m12-off-c3	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=off;probe=2;probectl=3	60	20	12 machines Off, fixed-work controls after the timed region
+AC-m12-full-c3	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=full;probe=2;probectl=3	60	20	12 machines Full, fixed-work controls after the timed region
+AC-m12-full-legacy	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;anim=full	60	20	no probe: render-side reference for the probe overhead (frame times only)

@@ -88,6 +88,15 @@ namespace IdleFactory.DevTools.SpikeX3
         /// <summary>Counts pose writes in the last <see cref="Step"/> (Off must stay at 0 in steady state).</summary>
         public int LastPoseWrites { get; private set; }
 
+        /// <summary>Slots posed / slots with a running event / sharedMaterial assignments in the last <see cref="Step"/> (X5 probe correlation; always maintained, int increments only).</summary>
+        public int LastPosedSlots { get; private set; }
+        public int LastEventSlots { get; private set; }
+        public int LastMaterialSwaps { get; private set; }
+
+        /// <summary>X5 animation CPU probe (null in normal runs). Level 1 stamps phases per slot, level 2 also splits the pose writes and the material swaps.</summary>
+        public AnimCpuProbe Probe { get; set; }
+        private AnimCpuProbe fineProbe;
+
         public X3SliceAnimator(AnimDocument document, Material[] materialBank, int materialSets, X3SlotRig[] slotRigs, X3EnvRig[] env, Sprite[] cues, string[] keys,
             SpriteRenderer[] puffPool, Quaternion billboard)
         {
@@ -698,26 +707,43 @@ namespace IdleFactory.DevTools.SpikeX3
         /// <summary>Advances by dt seconds and writes the poses. Allocation-free; in Off only dirty slots are posed (once).</summary>
         public void Step(float dt)
         {
+            var pr = Probe;
+            fineProbe = pr != null && pr.Level >= 2 ? pr : null;
             time += dt;
             LastPoseWrites = 0;
+            LastPosedSlots = 0;
+            LastEventSlots = 0;
+            LastMaterialSwaps = 0;
             var still = !mode.machineMotion && !mode.machineGlowPulse && !mode.stateBlend;
             for (var i = 0; i < slots.Length; i++)
             {
                 var rt = slots[i];
+                var s0 = pr != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+                if (rt.evKind >= 0)
+                {
+                    LastEventSlots++;
+                }
+
                 Event(rt);
-                if (rt.type < 0 || rt.variant < 0)
+                var pose = rt.type >= 0 && rt.variant >= 0 && !(still && !rt.dirty && rt.evKind < 0);
+                if (pose)
                 {
-                    continue;
+                    Advance(rt, dt);
                 }
 
-                if (still && !rt.dirty && rt.evKind < 0)
+                var s1 = pr != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+                if (pose)
                 {
-                    continue;
+                    Pose(rt, rt.channels[rt.type][rt.variant]);
+                    rt.dirty = false;
+                    LastPosedSlots++;
                 }
 
-                Advance(rt, dt);
-                Pose(rt, rt.channels[rt.type][rt.variant]);
-                rt.dirty = false;
+                if (pr != null)
+                {
+                    pr.Acc1 += s1 - s0;
+                    pr.Acc2 += System.Diagnostics.Stopwatch.GetTimestamp() - s1;
+                }
             }
 
             for (var i = 0; i < envs.Count; i++)
@@ -728,12 +754,21 @@ namespace IdleFactory.DevTools.SpikeX3
                     continue;
                 }
 
+                var e0 = pr != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
                 rt.u = mode.environment ? Mathf.Repeat(time / rt.cycle, 1f) : 0f;
                 Pose(rt, rt.channels[0][0]);
                 rt.dirty = false;
+                if (pr != null)
+                {
+                    pr.Acc2 += System.Diagnostics.Stopwatch.GetTimestamp() - e0;
+                }
             }
 
             Puffs(dt);
+            if (pr != null)
+            {
+                pr.Acc2 -= pr.Acc3;   // Acc2 collected whole Pose calls; the transform writes (level 2) are reported apart
+            }
         }
 
         private void Advance(SlotRt rt, float dt)
@@ -812,12 +847,30 @@ namespace IdleFactory.DevTools.SpikeX3
                     continue;
                 }
 
-                Apply(ch, w);
+                if (fineProbe != null)
+                {
+                    var w0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                    Apply(ch, w);
+                    fineProbe.Acc3 += System.Diagnostics.Stopwatch.GetTimestamp() - w0;
+                }
+                else
+                {
+                    Apply(ch, w);
+                }
             }
 
             if (rt.type >= 0)
             {
-                Body(rt, (bodyLevel < 0f ? 1f : bodyLevel) * rt.lamp);
+                if (fineProbe != null)
+                {
+                    var b0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                    Body(rt, (bodyLevel < 0f ? 1f : bodyLevel) * rt.lamp);
+                    fineProbe.Acc4 += System.Diagnostics.Stopwatch.GetTimestamp() - b0;
+                }
+                else
+                {
+                    Body(rt, (bodyLevel < 0f ? 1f : bodyLevel) * rt.lamp);
+                }
             }
         }
 
@@ -883,10 +936,17 @@ namespace IdleFactory.DevTools.SpikeX3
             }
 
             ch.lastStep = step;
+            LastMaterialSwaps++;
+            var m0 = fineProbe != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
             var mat = MaterialFor(0, era, step);
             for (var i = 0; i < p.renderers.Length; i++)
             {
                 p.renderers[i].sharedMaterial = mat;
+            }
+
+            if (fineProbe != null)
+            {
+                fineProbe.Acc4 += System.Diagnostics.Stopwatch.GetTimestamp() - m0;
             }
         }
 
@@ -900,6 +960,7 @@ namespace IdleFactory.DevTools.SpikeX3
 
             rt.bodyStep = step;
             rt.bodyEra = era;
+            LastMaterialSwaps++;
             var m = rt.rig.machines[rt.type];
             var mat = MaterialFor(m.set, era, step);
             var bodies = m.variants[rt.variant].bodies;

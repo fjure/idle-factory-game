@@ -1,0 +1,12 @@
+# F007-X5 animation CPU investigation, X3.1 slice. Run (ABAB, cycle by cycle): powershell -NoProfile -File scripts/f007-x3slice/x3slice-phone-run.ps1 -Serial <serial> -OutDir test-results/x5-animcpu/x3 -Matrix scripts/f007-x3slice/animcpu-matrix.tsv -Repeats 2 -CaptureSeconds 60 -CooldownSeconds 30 -SchedTrace
+# small = 3 machines, dense = 11 machines (X3SliceGame.Script). keys = extra x3slice-cmd.txt keys: probe 0|1|2, probectl 0|1|2|3, probefixsmall, probefixlarge.
+name	run	keys	note
+dense-off-c1	dense:off:1:2	probe=2;probectl=1	11 machines, Off, empty-stopwatch control
+dense-full-c1	dense:full:1:2	probe=2;probectl=1	11 machines, Full
+dense-red-c1	dense:reduced:1:2	probe=2;probectl=1	11 machines, Reduced
+small-off-c1	small:off:1:0	probe=2;probectl=1	3 machines, Off
+small-full-c1	small:full:1:0	probe=2;probectl=1	3 machines, Full
+small-red-c1	small:reduced:1:0	probe=2;probectl=1	3 machines, Reduced
+dense-off-c3	dense:off:1:2	probe=2;probectl=3	Off with fixed-work controls after the Step (no warm-up effect on the Step)
+dense-full-c3	dense:full:1:2	probe=2;probectl=3	Full with fixed-work controls after the Step
+dense-full-legacy	dense:full:1:2		no probe object: the legacy measurement, shows the probe overhead against dense-full-c1
