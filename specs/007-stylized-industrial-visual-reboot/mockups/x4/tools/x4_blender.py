@@ -20,11 +20,17 @@ Run headless from the repository root (Blender 5.2.1):
         close    1080x1350 close-ups per machine (X3 vs X4, X4 in three styles)
         phone    1080x2400 slice at the X3.1 camera language (before X3 slice, after X4 slice in three styles)
         export   FBX + baked textures (albedo, normal, ORM) + LOD1 for Unity, plus tris.json
+        bake_r1  R1 baked albedo and packed masks, plus r1_bake.json
+        bake_pools  analytic R2 light pools and R3 contact blob, plus pools.json
 """
+import hashlib
 import json
 import math
 import os
+from pathlib import Path
+import struct
 import sys
+import zlib
 
 HERE4 = os.path.dirname(os.path.abspath(__file__))
 X3SRC = os.path.normpath(os.path.join(HERE4, "..", "..", "x3", "tools", "x3_blender.py"))
@@ -34,6 +40,7 @@ exec(compile(_s, X3SRC, "exec"), globals())          # noqa: S102 - committed pr
 
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 from mathutils import Euler, Matrix, Vector  # noqa: E402
 
 X4MODE, X4OUT = ARGV[0], os.path.abspath(ARGV[1])      # absolute: Blender resolves relative render paths elsewhere
@@ -1501,4 +1508,212 @@ def export_all():
     json.dump(old, open(path, "w", newline="\n"), indent=1, sort_keys=True)
 
 
-{"matrix": matrix, "close": closeups, "phone": phone, "export": export_all}.get(X4MODE, lambda: None)()
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def png_first_rgb(path):
+    # The first PNG pixel has zero predictors under every filter. Decode it
+    # directly to check Blender's row orientation and raw input color values.
+    data = path.read_bytes()
+    if data[:8] != PNG_SIGNATURE:
+        raise ValueError(f"{path}: expected a PNG")
+    offset = 8
+    compressed = []
+    while offset < len(data):
+        size, kind = struct.unpack_from(">I4s", data, offset)
+        chunk = data[offset + 8:offset + 8 + size]
+        if kind == b"IHDR":
+            _, _, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", chunk)
+            if depth != 8 or color not in (2, 6) or interlace != 0:
+                raise ValueError(f"{path}: expected 8-bit noninterlaced RGB or RGBA")
+        elif kind == b"IDAT":
+            compressed.append(chunk)
+        offset += size + 12
+    first = zlib.decompressobj().decompress(b"".join(compressed), 4)
+    if len(first) != 4 or first[0] > 4:
+        raise ValueError(f"{path}: invalid PNG scanline")
+    return tuple(first[1:])
+
+
+def load_bake_rgb(path):
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        image.colorspace_settings.name = "Non-Color"
+        image.alpha_mode = "CHANNEL_PACKED"
+        width, height = image.size
+        pixels = np.empty(width * height * 4, dtype=np.float32)
+        image.pixels.foreach_get(pixels)
+        rgb = pixels.reshape(height, width, 4)[::-1, :, :3]
+        first_rgb = tuple(np.rint(rgb[0, 0] * 255).astype(np.uint8))
+        if first_rgb != png_first_rgb(path):
+            raise ValueError(f"{path}: Blender pixel {first_rgb} differs from raw PNG")
+        return rgb
+    finally:
+        bpy.data.images.remove(image)
+
+
+def png_chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+
+def write_bake_png(path, values, *, srgb=False):
+    height, width, channels = values.shape
+    samples = np.rint(np.clip(values, 0.0, 1.0) * 255).astype(np.uint8)
+    rows = samples.reshape(height, width * channels)
+    filtered = np.empty((height, 1 + width * channels), dtype=np.uint8)
+    filtered[:, 0] = 1  # PNG Sub filter: differences from the previous pixel.
+    filtered[:, 1:1 + channels] = rows[:, :channels]
+    filtered[:, 1 + channels:] = rows[:, channels:] - rows[:, :-channels]
+    header = struct.pack(">IIBBBBB", width, height, 8, {3: 2, 4: 6}[channels], 0, 0, 0)
+    encoded = PNG_SIGNATURE + png_chunk(b"IHDR", header)
+    if srgb:
+        encoded += png_chunk(b"sRGB", b"\x00")
+    encoded += png_chunk(b"IDAT", zlib.compress(filtered.tobytes(), level=9))
+    path.write_bytes(encoded + png_chunk(b"IEND", b""))
+
+
+def write_bake_json(path, data):
+    path.write_bytes((json.dumps(data, indent=2, allow_nan=False) + "\n").encode("utf-8"))
+
+
+def bake_hashes(paths):
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+
+
+def bake_r1(art_dir):
+    records = []
+    for albedo_path in sorted(art_dir.glob("*/x4_*_albedo.png")):
+        name = albedo_path.parent.name
+        prefix = f"x4_{name}"
+        input_paths = [
+            albedo_path.with_name(f"{prefix}_{channel}.png")
+            for channel in ("albedo", "normal", "orm")
+        ]
+        albedo, normal, orm = (load_bake_rgb(path) for path in input_paths)
+        emission_path = albedo_path.with_name(f"{prefix}_emission.png")
+        # The X4 exporter omits emission maps for non-emissive assets.
+        if emission_path.is_file():
+            emission = load_bake_rgb(emission_path)
+            input_paths.append(emission_path)
+        else:
+            emission = np.zeros_like(albedo)
+        if len({image.shape for image in (albedo, normal, orm, emission)}) != 1:
+            raise ValueError(f"{name}: baked input maps must share dimensions")
+        ao, roughness, metal = np.moveaxis(orm, -1, 0)
+        nx, ny = np.moveaxis(normal[:, :, :2] * 2 - 1, -1, 0)
+        direction = (-0.5547, 0.8321)
+        directional_strength = 0.0 if name in ("floortile", "foundation") else 0.30
+        relief = 1 + directional_strength * (nx * direction[0] + ny * direction[1]) - 0.18 * np.hypot(nx, ny)
+        baked = albedo * ((1 - 0.55 * (1 - ao)) * relief)[:, :, None]
+        gloss = 1 - roughness
+        emission_strength = emission.max(axis=2)
+        mask = np.stack(
+            ((0.05 + 0.95 * metal) * (0.30 + 0.70 * gloss),
+             gloss, emission_strength, np.maximum(ao, 2 / 255)),
+            axis=2,
+        )
+        if name == "building":
+            if mask.shape != (2048, 2048, 4):
+                raise ValueError("building: expected 2048x2048 inputs for a 1024x1024 mask")
+            mask = mask.reshape(1024, 2, 1024, 2, 4).mean(axis=(1, 3))
+
+        luminous = emission_strength > 0.1
+        has_emission = bool(luminous.any())
+        emission_tint = [0.0, 0.0, 0.0]
+        if has_emission:
+            mean = emission[luminous].mean(axis=0, dtype=np.float64)
+            emission_tint = (mean / mean.max()).tolist()
+
+        baked_path = albedo_path.with_name(f"{prefix}_baked.png")
+        mask_path = albedo_path.with_name(f"{prefix}_mask.png")
+        write_bake_png(baked_path, baked, srgb=True)
+        write_bake_png(mask_path, mask)
+        records.append({
+            "name": name,
+            "emissionTint": emission_tint,
+            "hasEmission": has_emission,
+            "sha256": bake_hashes([*input_paths, baked_path, mask_path]),
+            "params": {
+                "aoStrength": 0.55,
+                "directionalStrength": directional_strength,
+                "reliefDirection": direction,
+                "slopeStrength": 0.18,
+                "emissionThreshold": 0.1,
+                "maskChannels": ["specIntensity", "gloss", "emissionStrength", "ambientOcclusion"],
+                "maskSize": [mask.shape[1], mask.shape[0]],
+            },
+            "blenderVersion": bpy.app.version_string,
+            "provenance": {
+                "source": "Existing F007 X4 export maps, with source hashes above.",
+                "license": "Same as the project-owned F007 X4 source maps.",
+                "brief": "x5/perf/r-variants.md",
+                "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs.",
+            },
+        })
+        print(f"R1 baked {name} ({albedo.shape[1]}x{albedo.shape[0]})", flush=True)
+    if not records:
+        raise ValueError(f"No X4 albedo maps in {art_dir}")
+    write_bake_json(art_dir / "r1_bake.json", records)
+
+
+def bake_pools(pool_dir):
+    pool_dir.mkdir(parents=True, exist_ok=True)
+    lamp_range = 6.0
+
+    def pool(file, plane_distance):
+        size = 256
+        half = math.sqrt(lamp_range ** 2 - plane_distance ** 2)
+        axis = ((np.arange(size, dtype=np.float64) + 0.5) / size * 2 - 1) * half
+        dist2 = plane_distance ** 2 + axis[:, None] ** 2 + axis[None, :] ** 2
+        attenuation = np.maximum(1 - (dist2 / lamp_range ** 2) ** 2, 0) ** 2 / dist2
+        ndotl = plane_distance / np.sqrt(dist2)
+        wrap = ((ndotl + 0.45) / 1.45) ** 2
+        peak = (1 - (plane_distance ** 2 / lamp_range ** 2) ** 2) ** 2 / plane_distance ** 2
+        rgb = np.repeat((attenuation * wrap / peak)[:, :, None], 3, axis=2)
+        write_bake_png(pool_dir / file, rgb)
+        return {"file": file, "half": half, "peak": peak}
+
+    floor = pool("x4_pool_floor.png", 3.67)
+    walls = [
+        {"dy": dy, **pool(file, dy)}
+        for dy, file in [
+            (1.6, "x4_pool_wall_16.png"),
+            (3.9, "x4_pool_wall_39.png"),
+            (4.8, "x4_pool_wall_48.png"),
+        ]
+    ]
+    size = 128
+    half_size = 0.3125
+    corner_radius = 0.0625
+    axis = np.abs((np.arange(size, dtype=np.float64) + 0.5) / size - 0.5)
+    delta = axis - (half_size - corner_radius)
+    rounded_box = np.hypot(np.maximum(delta[:, None], 0), np.maximum(delta[None, :], 0))
+    distance = rounded_box + np.minimum(np.maximum(delta[:, None], delta[None, :]), 0) - corner_radius
+    t = np.clip(distance / (0.5 - half_size), 0, 1)
+    smoothstep = t * t * (3 - 2 * t)
+    rgb = np.repeat(((1 - smoothstep) ** 1.6)[:, :, None], 3, axis=2)
+    blob = {"file": "x4_blob.png", "halfSizeFraction": half_size, "cornerRadius": corner_radius}
+    write_bake_png(pool_dir / blob["file"], rgb)
+    write_bake_json(pool_dir / "pools.json", {
+        "range": lamp_range,
+        "floor": floor,
+        "walls": walls,
+        "blob": blob,
+        "blenderVersion": bpy.app.version_string,
+        "provenance": {
+            "source": "F007 X4 lamp attenuation, diffuse wrap, and plinth dimensions.",
+            "license": "Project-authored analytic textures.",
+            "brief": "x5/perf/r-variants.md",
+            "transformation": "bake_pools analytic NumPy bake in Blender Python, without Cycles.",
+        },
+        "sha256": bake_hashes([pool_dir / record["file"] for record in [floor, *walls, blob]]),
+    })
+    print("R2 baked floor, 3 walls and contact blob", flush=True)
+
+
+if X4MODE == "bake_r1":
+    bake_r1(Path(X4OUT))
+elif X4MODE == "bake_pools":
+    bake_pools(Path(X4OUT))
+else:
+    {"matrix": matrix, "close": closeups, "phone": phone, "export": export_all}.get(X4MODE, lambda: None)()
