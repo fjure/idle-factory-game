@@ -1,6 +1,6 @@
 # F007-X5 A01-A08: production animation architecture
 
-Status: design proposal for the X5 plan, 2026-12-18. Nothing here is implemented or approved. Author lens: Software Architect with Animation lens, read-only on code.
+Status: design proposal for the X5 plan, 2026-12-18, revision 2 (owner decision of 2026-12-18 applied, see `decision.md`). Nothing here is implemented. Author lens: Software Architect with Animation lens, read-only on code.
 Binding input: `x5/brief-x5-integrated-production-experience.md` section 9 (A01-A08), 5, 8, 12, 13-14, 3. Companion files: `storyboards.html` (owner, German), `traceability-a.md`.
 
 Paths: `slice/` = `w/slice` (branch x4-art, DevTools spikes), `t700/` = `w/t700` (production presentation on the T700 branch). `file:line` cites are against those worktrees on 2026-12-18.
@@ -11,12 +11,13 @@ Paths: `slice/` = `w/slice` (branch x4-art, DevTools spikes), `t700/` = `w/t700`
 2. **Definition format: JSON + validator** (`machine-animation.json`, schema v2), not ScriptableObject. Reasons in section 3.1.
 3. **Geometry owns "what moves and how far", the definition owns "when".** Each mover's pivot, axis, rest and max value come from a sidecar rig manifest written by the Blender export; the JSON only names roles and gives timing weights. This removes the D2 blender-frame maths from the runtime.
 4. **Mover = Empty pivot node with LOD0/LOD1 meshes as children.** One transform write per mover regardless of LOD, and the mover-on-mover hierarchy (arm segments, drill on carriage) survives export. The current X4 export does neither (section 5).
-5. **State input is the existing `MachineVisualState` only** (`StateCueSet.cs:12-19`, resolved by `SlotGridModel.StateFor`, `SlotVisualModel.cs:195-218`). Cycle length is cosmetic, fixed per family, and optionally scaled by the three existing `ActivityPace` tiers; it never reads `BatchFactor`/`ProgressPpm`.
+5. **State input is the existing `MachineVisualState` only** (`StateCueSet.cs:12-19`, resolved by `SlotGridModel.StateFor`, `SlotVisualModel.cs:195-218`). Cycle length is cosmetic and fixed per family. The only Core value read beyond state is the batch factor, quantised into three throughput levels (3.9); `speedPpm` and `ProgressPpm` are never read.
 6. **Motion modes Full / Reduced / Off** from one definition. The player setting stays the existing System/On/Off; effective "reduced" maps to **Off** (still frame), and **Reduced** is the automatic tier for power saving or thermal stress (D2 recommendation, `d2-animation-proposal.md:80-82`).
 7. **No `MaterialPropertyBlock`, no per-machine material instances.** Lamp level, heat ramp and era are pre-built shared material variants swapped via `sharedMaterial`. (Production today creates a per-machine instance: `MeshMachineView.cs:244`, `SetFloat` at `:391`.)
 8. **Feedback hooks** are a fixed-capacity, allocation-free event queue written after a Core command has committed and read in the animation step. Events never block or delay the simulation and are never replayed after offline.
-9. **Budget finding (needs a parent decision):** the X3.1 baseline does not meet the 0.25 ms p99 budget (dense Full p99 386-406 us) and its wall-clock p99 metric has a noise floor of about 370-385 us (Off run p99 with p50 8 us). Section 6 proposes a pass metric that is attributable, plus the levers to bring p50 near 100 us.
-10. **Critical path:** definition model + validator and rig contract in parallel, then runtime + integration seam, then Miner and Smelter (X4 art exists) as the first visible slice for an owner early look. Press, Assembler, Depot need new X4 geometry first.
+9. **Budget:** the X3.1 baseline does not meet the 0.25 ms p99 gate (dense Full p99 386-406 us; Off p99 371-385 us with p50 8 us). The cause of that overhead is **not assumed**: an independent investigation is running (`x5/perf/animation-cpu-investigation.md`, in progress) and the gate stays as defined (Full p99 <= 0.25 ms). Section 4.2 gives the cost model, levers and instrumentation, not a relaxed metric.
+10. **Owner decision of 2026-12-18 (revision 2):** balanced intensity is the default, with a per-family mechanical character (section 3.8); three bounded visual throughput levels driven by the real batch factor, expressed as material quantity, extra mechanics and richer sequences, never by speed alone (3.9); era-specific mechanics for the four eras (3.10). Storyboards are intent, not implementation evidence; the next review needs real X4-quality Unity animations on device (section 10).
+11. **Critical path:** definition model + validator and rig contract in parallel, then runtime + integration seam, then Miner and Smelter (X4 art exists) as the first visible slice for an owner early look. Press, Assembler, Depot need new X4 geometry first.
 
 ## 1. What exists today (evidence)
 
@@ -121,7 +122,7 @@ Counter-precedent: B1 chose ScriptableObjects for look tuning (wiki `f007-batch-
   "motionModes": [ { "id":"full", "cycleSpeed":1.0, "machine":true, "glowPulse":true, "environment":true, "effects":true, "stateBlend":true },
                    { "id":"reduced", "cycleSpeed":0.6, "machine":true, "glowPulse":false, "environment":false, "effects":false, "stateBlend":true },
                    { "id":"off", "machine":false, "glowPulse":false, "environment":false, "effects":false, "stateBlend":false } ],
-  "paceScale": { "slow":0.85, "normal":1.0, "fast":1.2 },         // ActivityPace tiers only, never raw rate
+  "throughput": { "bandsOnBatchFactor":[1,2,4], "speedFactor":[1.0,1.08,1.15], "hysteresisSeconds":1.0 },   // 3.9; never raw rate
   "states": [ { "id":"running", "visualState":"Running", "cycle":"run",  "pose":null,    "lamp":1.0 },
               { "id":"waiting", "visualState":"Waiting", "cycle":"hold", "pose":"done",  "lamp":0.75 },
               { "id":"missingInput", "visualState":"MissingInput", "cycle":"hold", "pose":"empty",  "lamp":0.55 },
@@ -186,10 +187,9 @@ Blend risk and answer: blending each channel's weight linearly from "where it wa
 
 ### 3.5 Speed decoupled from economic rate
 
-- Inputs to the cycle clock: base `cycleSeconds` (2.5-6 s per family), `paceScale` of the **existing** `ActivityPace` tier (`MachinePresentationModel.cs:200-222`, three tiers) and the mode's `cycleSpeed`. `BatchFactor`, `ProgressPpm` and any speed multiplier are never read.
-- Effective cycle = `cycleSeconds / (paceScale * cycleSpeed)`, validated >= `minEffectiveCycleSeconds` (2.0 s) for Full; Reduced is slower by construction (0.6).
-- Hard bound: a presentation cycle can never exceed 1.2x the base rate however large the production rate. Whether to use `paceScale` at all, or leave all three at 1.0, is an owner taste question (Q2 in `storyboards.html`); default 1.0 for all three until answered.
-- Cycle phase accumulates only in the Running state: `u += dt * cycleSpeed * paceScale / cycleSeconds`, `dt` clamped to 0.1 s, so a stall or resume never replays cycles. The slot phase offset (hash of slot id, `D2AnimDefinition.cs:185`) keeps same-type machines out of step.
+- Inputs to the cycle clock: base `cycleSeconds` (2.5-6 s per family), the throughput level's small `speedFactor` (3.9; 1.0, 1.08, 1.15) and the mode's `cycleSpeed`. Raw rates, `speedPpm` and `ProgressPpm` are never read. The only Core value read is the batch factor, and only after quantisation into three levels (3.9). The earlier `ActivityPace` coupling is dropped: speed is a minor component of the level, because the owner decision says speed alone must not carry production power.
+- Effective cycle = `cycleSeconds / (speedFactor * cycleSpeed)`, validated >= `minEffectiveCycleSeconds` (2.0 s) for Full; Reduced is slower by construction (0.6).
+- Cycle phase accumulates only in the Running state: `u += dt * cycleSpeed * speedFactor / cycleSeconds`, `dt` clamped to 0.1 s, so a stall or resume never replays cycles. The slot phase offset (hash of slot id, `D2AnimDefinition.cs:185`) keeps same-type machines out of step.
 
 ### 3.6 Motion modes (never hide information)
 
@@ -221,6 +221,107 @@ Resolution: `MotionModeResolver(effectiveReducedMotion, powerSignal)`: effective
 
 Properties: (a) events are written into a fixed ring (`FeedbackQueue`, capacity 64, struct entries; a full ring coalesces by kind+location keeping the larger weight), (b) the animation step reads them; nothing waits on animation, so simulation advance and command return are unaffected (test: Core state hash identical with and without the animation system), (c) after an offline return the model baseline resets and emits no events (`EffectPool.cs:355-357` doc); the animation additionally drops events older than 1 s at drain, (d) sound and haptic sinks are future `IFeedbackSink` implementations behind the same hooks with their own accessibility switches (brief section 12); v1 ships the visual sink only.
 
+### 3.8 Intensity and per-family mechanical character (owner decision)
+
+The owner selected the **balanced** intensity and asked that each family express its own mechanical character: weight, force, precision, heat, material transformation. This is data per family, not one global curve.
+
+```jsonc
+"intensity": { "shipped": "balanced",                       // not a player setting
+               "profiles": { "calm": 0.7, "balanced": 1.0, "forceful": 1.3 } },   // multiplier on accent amplitude, dwell, accent count
+"families": [ { "id": "press",
+   "character": { "weight": 1.0, "force": 1.0, "precision": 0.5, "heat": 0.5, "transform": 0.9 }, ... } ]
+```
+
+How each parameter is evaluated (all in `ChannelMath`, allocation-free, no per-family code):
+
+| Parameter | Effect on the evaluated motion | Validator rule |
+|---|---|---|
+| `weight` 0..1 | Asymmetry of the eases: slow acceleration and a late, hard stop for heavy machines (exponent `1 + 2*weight` on `in` segments); light machines move evenly | range |
+| `force` 0..1 | Size of the accent at the cycle peak: recoil weight up to 0.08, dwell 0.10 to 0.30 s at the key pose, an optional vibration channel (0.5 deg or 1 mm) | dwell >= the 0.2 s key-pose floor (`d2-animation-proposal.md:141`); recoil inside the overshoot bound |
+| `precision` 0..1 | Overshoot cap `(1 - precision) * 0.15` and settle damping at stops; 1.0 means stops land exactly | overshoot cap |
+| `heat` 0..1 | Gain of `heat` and `lamp` channels (glow range, ember to steel ramp length) | flash limit still binds |
+| `transform` 0..1 | Minimum number of visible material or workpiece states per cycle: `ceil(transform * 3)` | `ANIM_TRANSFORM_MIN` (>= 1 visible/heat/prop-swap track set) |
+
+Proposed defaults (agent-decided, tunable with the Art Director; the owner may veto):
+
+| Family | weight | force | precision | heat | transform | Reads as |
+|---|---|---|---|---|---|---|
+| Miner | 0.8 | 0.7 | 0.3 | 0.1 | 0.6 | heavy, thrusting, rock becomes ore |
+| Smelter | 0.9 | 0.4 | 0.2 | 1.0 | 1.0 | massive, hot, ore becomes molten metal becomes a bar |
+| Press | 1.0 | 1.0 | 0.5 | 0.5 | 0.9 | slow wind-up, hard stroke, long dwell, bar becomes plate |
+| Assembler | 0.3 | 0.2 | 1.0 | 0.2 | 0.8 | light, exact, plates become a gear |
+| Depot | 0.6 | 0.1 | 0.8 | 0.0 | 0.3 | steady, careful, crates in and out |
+
+Guard against "same shapes recombined" (brief section 5): the validator checks that the pairwise L1 distance of the five character vectors is >= 1.0 (`ANIM_CHARACTER_DISTINCT`); with the defaults the closest pair (Assembler, Depot) is 1.3. The silhouette-mask test (A02) still has the last word.
+
+### 3.9 Three bounded visual throughput levels
+
+**Principle.** Production power is shown by *what the machine handles and does*, not how fast it spins: representative quantities, extra mechanical activity, richer sequences. Speed contributes only the small `speedFactor` (1.0 / 1.08 / 1.15, section 3.5).
+
+**Input from Core, without unbounded rates.** The simulation exchanges `k'` times a recipe's inputs and outputs per completion, where the batch factor is `k = MulDivCeil(speedPpm, minCycleTicks, D0 * 10^6)` and `k' <= k` (`w/t700/specs/003-first-factory-prestige/contracts/gameplay-content-v2.md:70`). `k` is already in the read model (`MachineStateView.BatchFactor`, `Core/Run/Application/MachineStateView.cs:32,43`; completion snapshots `RunSnapshots.cs:143-144`). The presentation model gets one additive derived value:
+
+```
+ThroughputLevel = band(k)            // 0, 1 or 2; pure function, bands from the definition
+bands (default, Game Systems to confirm): level 0: k = 1;  level 1: k = 2..3;  level 2: k >= 4
+```
+
+- It never reads `speedPpm`, `ProgressPpm` or cash rates; any `k` above the top band is level 2, so it is bounded by construction.
+- **Hysteresis and timing:** a level change applies at the next cycle start, only after the new band held for 1 s, and never mid-cycle; Reduced and Off take the level at once without a transition.
+- **State consistency:** the level changes only the Running cycle. Hold poses show one recipe unit (`rest`, `empty`) or the level-0 finished quantity (`done`, `output`). So a stopped machine never shows more production than the simulation performed. A machine with `k' < k` (partial exchange) still shows its level; the quantity is representative, not an accounting number.
+- **Not applicable:** a depot has no recipe; its richness comes from the storage fill (8 quantised steps of the real inventory fraction) and the storage level (rack size). Presentation cycle length (2.5-6 s) differs from the recipe duration (0.8-2 s), so a level shows quantity per cycle, never a claimed 1:1 timing (D2 FR-031 rule).
+
+**What each family must show (recipe and content it has to match).** Recipe values are in `Content/Iron/iron-factory-content.json` (`t700/Assets/IdleFactory/Content/Iron/`; ticks are 100 ns, `RunSession.TicksPerMs = 10_000`, `RunSession.cs:35`):
+
+| Family | Core recipe (file:line) | Visualised input | Visualised output | Level 0 | Level 1 | Level 2 |
+|---|---|---|---|---|---|---|
+| Miner | `recipe.mine-iron-ore`: no input, 2 `iron.ore`, 20,000,000 ticks (2 s); `:93-103`; machine `:179` | none from inventory: the drill cuts rock (rock is scenery, not an inventory resource) | 2 ore chunks (one unit) into the machine's own hopper | one bucket of 2 chunks, one drill stroke | bucket with 4 chunks, a second stroke | twin-drill head (extra mover `Drill2`), 6 chunks, hydraulic double stroke |
+| Smelter | `recipe.smelt-iron-bar`: 2 `iron.ore` to 1 `iron.bar`, 8,000,000 ticks (0.8 s); `:120-134`; machine `:260` | 2 ore chunks enter the door | 1 iron bar in the mould | charge 2 chunks, tap 1 bar | 2 charges, tap 2 bars (double mould) | 3 charges, 3 bars, second bellows stroke and second pour lip |
+| Press | `recipe.press-iron-plate`: 2 `iron.bar` to 1 `iron.plate`, 16,000,000 ticks (1.6 s); `:104-118`; machine `:219` | 2 **bars** from its own magazine (not a generic blank) | 1 plate | 2 bars in, 1 stroke, 1 plate | 2 strokes, a 2-plate stack | 2 cylinders (extra mover `Rod2`), 3-plate stack, quick re-stroke |
+| Assembler | `recipe.assemble-gear`: 2 `iron.plate` to 1 `iron.gear`, 20,000,000 ticks (2 s); `:77-91`; machine `:138` (unlocked at factory level 3) | 2 **plates** from its own bin | 1 gear on its tray | one arm, 2 plates, 1 gear | arm repeats the pick, 2 gears | second arm (`Swing2`/`Swing3`) works in parallel, 3 gears |
+| Depot | `storageLevels` (capacity 1000 and up, `:301`) | none | none | fill 0..8 steps of the real inventory fraction | rack size by storage level | not applicable |
+
+Consequences for earlier drafts: the storyboards show a generic blank for the Press and two differently coloured parts for the Assembler; the production visuals must use bars and plates as above (the storyboards are intent only and need a revision pass before the owner sees them again).
+
+**Global inventory, no transport.** Every input is taken from the machine's *own* hopper, magazine, bin or door and every output lands in its *own* mould, tray or hopper. No prop leaves the machine's footprint. Enforced by: (1) rig rule R4 plus a new rule R11 (every prop and socket lies inside the asset's bounding box plus 10 %); (2) `RigFidelityTests` samples each prop at its keys and fails with `ANIM_PROP_ESCAPE` when the world bounds leave the footprint; (3) the visual review of the device clips.
+
+**Definition expression.** Tracks, props and movers carry `minLevel` (0..2); the compiled channel array per (family, variant) contains all channels and `Step` skips those with `minLevel > level` (one integer compare). Extra movers and props are pre-built children disabled until their level (no draw cost when hidden, no instantiate at runtime). `phases` may declare `repeat` for extra strokes. Validator: a level-2 channel needs a role in the manifest, the roles for all levels fit the renderer budget (<= 8 enabled at once, <= 12 in the prefab), and the cycle with all extras still fits the effective cycle limit.
+
+### 3.10 Era-specific mechanical and technological traits
+
+Four eras (existing `X3Era`, `X3SliceRules.cs:11-24`): Mechanical, Electrification, Automation, Precision. What changes is the mechanism, the drive and the sequence, not the colour:
+
+| Era | Drive and mechanism | Cycle phases and feel |
+|---|---|---|
+| Mechanical | steam or line-shaft linkages: cranks, cams, levers, flywheel, belts | a visible wind-up phase; heavier anticipation; irregular dwell; steam puffs |
+| Electrification | electric motors, gearboxes, chains | a motor spin-up replaces wind-up; smoother eases; indicator lamps; cycle x0.9 |
+| Automation | pneumatic and hydraulic actuators, sequenced by control | overlapping phases (the next feed starts during the stroke); a second tool at level 1 or 2 |
+| Precision | servo and linear stages, sensors | an inserted **measure** phase (probe or light sweep); no overshoot; short settle; enclosed work cell |
+
+Per family examples (geometry via the era prefab variant, timing via the definition): Miner winch rope bucket, electric winch, hydraulic twin boom, guided cutter head. Smelter hand-tapped crucible with bellows, electrode arc furnace, automated charging and tilting, induction furnace with controlled pour. Press flywheel screw press, motor crank press, hydraulic press with auto feeder, servo press with measuring. Assembler cam-driven arms, motor jointed arm, robot arm pair, precision gantry with scan. Depot manual crane, electric hoist, automated stacker, high-bay shuttle.
+
+**Expression in the definition (sparse deltas, not copies):**
+
+```jsonc
+"eras": [ { "era": 3, "drive": "servo", "cycleScale": 0.9,
+            "characterDelta": { "precision": +0.4, "force": -0.2 },
+            "insertPhases": [ { "id": "measure", "after": "form", "fraction": 0.08 } ],
+            "overlap": [ { "a": "feed", "b": "press", "fraction": 0.3 } ],
+            "replaceRoles": [ { "role": "Ram", "with": "RamServo" } ],
+            "extraTracks": [ { "role": "Probe", "channel": "translate", "keys": [ ... ] } ] } ]
+```
+
+The resolved cycle (base plus delta) must still satisfy every rule: phases cover 0..1, every state pose exists, effective cycle >= 2.0 s, flash limit, roles present in that era's manifest. The resolver runs at load, producing one compiled set per (family, era-variant).
+
+**Why content and the material bank do not explode:**
+
+- The material bank is unchanged: `[asset][era][step]` bodies and heat props, about 240 materials (4.1). Era is already an axis (`X3SliceAnimator.cs:66,198`); throughput levels add no materials (visibility toggles); era mechanisms are geometry with the era's own atlas, as in X3.1.
+- Content is authored as base plus sparse deltas: about 12 base tracks, 3 era deltas of about 4 tracks, about 4 level-masked tracks per family, so about 28 authored tracks instead of 4 eras x 3 levels x 12 = 144.
+- Prefab variants stay at stages x eras (4 x 4 per family), as in X3.1; levels never create variants.
+
+### 3.11 Test additions for 3.8-3.10
+
+Edit Mode: character range and distinctness; transform minimum; level bands monotone and bounded; level 2 is the maximum for any `k`; hysteresis timing; resolved era cycles valid for all 4 eras x 3 levels; prop-escape bounds; renderer budget per level. Play Mode: a synthetic `k` ramp 1..100 never shows more than level 2 and never changes level mid-cycle; a stopped machine at level 2 shows level-0 hold quantities; Off shows the same level quantities as a still frame.
+
 ## 4. Runtime design and performance
 
 ### 4.1 Update loop
@@ -250,7 +351,9 @@ Calibration from the X3.1 device runs (`slice/.../x3-1/unity/device/perf-summary
 | dense Reduced | 178.8 us | 448.8 us |
 | small Full | 93.0 us | 221.2 us |
 
-Reading: p50 scales with active channels (about 1.6 us per channel if the dense preset is about 12 machines with about 10 channels; the preset size is not in the logged line, verify). **The Off p99 equals the Full p99 although Off does almost no work (p50 8 us): the wall-clock p99 of a 0.1 ms section contains about 0.37 ms of scheduler/frequency noise in 1 % of frames.** So "p99 <= 0.25 ms" measured as a wall-clock Stopwatch is not attributable to animation, and the baseline already exceeds it.
+Reading: p50 scales with active channels (about 1.6 us per channel if the dense preset is about 12 machines with about 10 channels; the preset size is not in the logged line, verify). **Open observation, not explained:** the Off p99 (371-385 us) equals the Full p99 although Off does almost no channel work (p50 8-10 us). This is **not** assumed to be measurement noise. It may come from work inside `Step` other than channels (event loop over all slots, puffs, environment, material swaps), from allocation or GC, from thread scheduling, or from the timing method; the cause is unknown. An independent investigation is running (`x5/perf/animation-cpu-investigation.md`, in progress) and its findings override this section's interpretation. Until then the baseline is simply over the gate.
+
+Design consequence: the production `Step` is instrumented with sub-markers (state, channels, materials, events, environment) and a tail logger (frames above 0.25 ms with their section split and `GC.CollectionCount` delta), so any tail is attributable at the first device run.
 
 Naive port estimate for X4 (K = 12 channels per machine because X4 machines have more movers and props): 12 x 12 x 1.6 = about 230 us p50. Levers, each with an estimated effect (to be measured, not assumed):
 
@@ -263,9 +366,9 @@ Naive port estimate for X4 (K = 12 channels per machine because X4 machines have
 | L5 one combined transform call, epsilon-skipped writes | 15-25 % of write cost | none |
 | L6 Burst/Jobs `TransformAccessArray` | uncertain for about 150 transforms | contingency only; not in v1 |
 
-Prediction: L1 + L4 + L5 bring dense p50 to about 90-120 us and per-frame peak to about 60 us, at K = 12, N = 12. Unproven; WP-A8 decides.
+Prediction: L1 + L4 + L5 bring dense p50 to about 90-120 us and per-frame peak to about 60 us, at K = 12, N = 12. Unproven, and it says nothing about the unexplained tail; WP-A8 and the investigation decide. Throughput-level extras (3.9) add channels at level 2; the channel count in the model above already assumes K = 12 including them.
 
-**Budget gate proposal (parent decision needed):** (1) `Full p99 - Off p99 <= 0.10 ms` and `Full p50 <= 0.12 ms`, (2) absolute `Full p99 <= 0.25 ms` is reported but only binding if `Off p99 <= 0.05 ms` on the same run (i.e. the noise floor is controlled), (3) deterministic proxies asserted in tests: channels evaluated per frame <= 144, transform writes per frame <= the same, 0 B allocated in `Step` (`GC.GetAllocatedBytesForCurrentThread` delta), SetPass delta Full vs Off <= 1. The brief's number (0.25 ms p99) stays the target.
+**Budget gate (unchanged, binding):** animation CPU `Full p99 <= 0.25 ms` at 12 machines, 0 recurring allocations, shared materials, no `MaterialPropertyBlock` (brief sections 13-14; the owner decision forbids relaxing budgets). The Full-minus-Off differential, the writes per frame, the section split and SetPass Full vs Off are **diagnostics** that help the investigation; none of them replaces or loosens the gate. Deterministic proxies asserted in tests: channels evaluated per frame <= 144 including extra level channels, 0 B allocated in `Step`.
 
 ### 4.3 Allocation and batching rules
 
@@ -322,20 +425,21 @@ A production cycle shows material entering and leaving **that machine only** (ow
 
 | Layer | Tests (all must pass on the committed result) |
 |---|---|
-| Edit Mode: model | Validator: one failing fixture per `ANIM_*` code plus the shipped file passes; Off cannot move (`ANIM_OFF_MOVES`); states equal `MachineVisualState` names; phases cover 0..1; poses exist; flash <= 3 Hz; event and cycle limits; overshoot bounds; `Weight` maths golden values; determinism (same inputs give same weights); phase continuity across state changes; `dt` clamp; `ActivityPace` to `paceScale` mapping bounded; **I-1** Off signatures distinct per family; no `UnityEngine` in `Model/`. |
+| Edit Mode: model | Validator: one failing fixture per `ANIM_*` code plus the shipped file passes; Off cannot move (`ANIM_OFF_MOVES`); states equal `MachineVisualState` names; phases cover 0..1; poses exist; flash <= 3 Hz; event and cycle limits; overshoot bounds; `Weight` maths golden values; determinism (same inputs give same weights); phase continuity across state changes; `dt` clamp; throughput band mapping bounded (3.9); **I-1** Off signatures distinct per family; no `UnityEngine` in `Model/`. |
 | Edit Mode: rigs | Manifest schema; vocabulary; roles of every track exist for every variant/era; `RigFidelityTests` (section 5.2); LOD pivots equal; part budget (<= 8 renderers per machine). |
 | Edit Mode: materials | Every machine renderer material is a bank entry; no name ending `(Instance)`; no `MaterialPropertyBlock` use in `Presentation/Animation/**` (source scan) and `HasPropertyBlock()` false in the Play Mode scene. |
 | Play Mode: state-follow | Synthetic `MachineStateView` rows for the six states: Running moves at least K channels within one cycle; the other five hold constant for 2 s and equal the pose; transition <= 0.45 s; Off writes 0 transforms in steady state (counter like `LastPoseWrites`, `X3SliceAnimator.cs:89`); an unlock/prestige event never changes pose of the state clip afterwards. Then the same through the real Core `RunSession` (missing input, storage full, paused, disabled) via `MachinePresentationModel`. |
 | Play Mode: events | Bulk buy of 25 levels in one tick: <= 1 pulse per location; stage crossing replaces the pulse; 12 locations prestige wave finishes <= 2.0 s + 11 x 0.07 s; Core state hash identical with the system on or off; 8 h offline return enqueues no event and does not advance cycle phase. |
 | Budget (Windows editor/player) | 12 machines, 600 frames: `GC.GetAllocatedBytesForCurrentThread` delta in `Step` == 0; channels evaluated and writes per frame within the proxies; regression guard `Step` p99 < 0.10 ms on the desktop (device numbers are the real gate). |
 | Device (Pixel, leases `unity,emulator,gpu`) | PERF-7 protocol (`d2-animation-proposal.md:170`): Full, Off, Full, Off, Reduced; report p50, p99, p99.9, Full-Off differential, writes per frame, B per frame, SetPass Full vs Off, GPU ms. Repeat at 2/6/12 machines. |
+| Evidence (owner review) | Storyboards are not evidence. See section 10: real X4-quality Unity animations of Miner and Smelter with default-zoom Pixel clips. |
 | Readability (A02) | Silhouette-mask test at default zoom on the Pixel (SC-015: >= 3 of 4 machine types named from a masked 4 s clip; running versus stopped named correctly >= 90 % within 5 s). |
 
 ## 8. Work packages (dependency ordered)
 
 | WP | Content | Size | Depends on | Leases |
 |---|---|---|---|---|
-| A1 | Definition model v2, schema, validator, `ChannelMath`, eases, fixtures and Edit Mode tests; shipped file with stub families | M | none | none (plain C#; dotnet-testable only if Model is carved out) |
+| A1 | Definition model v2 incl. character, level masks, era deltas and resolver (3.8-3.10), schema, validator, `ChannelMath`, eases, fixtures and Edit Mode tests; shipped file with stub families | M | none | none (plain C#; dotnet-testable only if Model is carved out) |
 | A2 | Rig contract: `rig-vocabulary.json`, `machine-rig-v1` schema, Python validator in `scripts/test-art-pipeline.ps1`, exporter changes (Empty pivots, hierarchy, manifest, LOD pivot rule); decision on depot fill read value | M | none | gpu (Blender runs) |
 | A3 | Editor `RigImporter` (prefab from FBX + manifest), `MachineMaterialBank` builder, `RigFidelityTests` | M | A2 | unity |
 | A4 | Runtime: `MachineAnimationSystem`, compiled channels, state-clip table, `MotionModeResolver`, phase accumulator, material step swaps, Off still-frame path | L | A1 | unity (Play Mode) |
@@ -343,7 +447,7 @@ A production cycle shows material entering and leaving **that machine only** (ow
 | A6 | Feedback queue, tiers, coalescing, stage/construct/prestige/research overlays, hooks from the real command paths | M | A5 | unity |
 | A7 | Optional `IPowerSignal` (battery saver, thermal) for the Reduced tier | S | A4 | unity |
 | A8 | Budget harness and measurements (probe, Full/Off/Reduced, 2/6/12 machines), levers L1-L5 as needed | M | A5 | unity, emulator, gpu |
-| A9 | Family authoring, first slice **Miner + Smelter** (X4 art exists): definitions, rest/stopped poses, props; **early look to the owner** (AGENTS.md) | M each | A2, A3, A4 | gpu for exports |
+| A9 | Family authoring, first slice **Miner + Smelter** (X4 art exists): definitions with character (3.8), 3 throughput levels with extra props/movers (3.9), era 0 plus one more era, rest/stopped poses; **early look to the owner** (AGENTS.md) | M each | A2, A3, A4 | gpu for exports |
 | A10 | Press, Assembler, Depot (needs new X4 geometry from the art workstream first, then the same steps) | L each | A9 | gpu |
 | A11 | Evidence (A08): device clips at default zoom, silhouette-mask test, running-vs-stopped, states, events, Reduced/Off | M | A9/A10 | unity, emulator |
 
@@ -353,7 +457,7 @@ Critical path: A1 -> A4 -> A5 -> A9 (Miner, Smelter) -> early look. A2/A3 run in
 
 | # | Risk | Mitigation |
 |---|---|---|
-| 1 | The 0.25 ms p99 budget is already exceeded by the X3.1 baseline and the wall-clock metric has a 0.37 ms noise floor | Section 4.2 gate; levers L1-L5; parent decides the metric before A8 |
+| 1 | The 0.25 ms p99 budget is already exceeded by the X3.1 baseline and its Off-mode tail is unexplained | Gate unchanged; section 4.2 levers and instrumentation; independent investigation in progress |
 | 2 | Press, Assembler, Depot geometry does not exist in X4, so five of five families cannot be animated yet | A9 starts with Miner and Smelter; the storyboards fix the readable motion intent for the art brief |
 | 3 | Un-parented export and mesh-origin pivots lose mover hierarchy (assembler arm, drill on carriage) | R1/R5/R10; A2 first |
 | 4 | Axis conversion errors between Blender, FBX and Unity | Manifest axes converted once in Python; `RigFidelityTests` |
@@ -364,4 +468,20 @@ Critical path: A1 -> A4 -> A5 -> A9 (Miner, Smelter) -> early look. A2/A3 run in
 | 9 | Time slicing at 30 Hz can look choppy on fast accents | Accent channels keep 60 Hz; owner review at the early look |
 | 10 | Depot "meaningful inventory state" may need a new read value | Check in A2; additive read-only |
 | 11 | Spec drift: D2 used `idle/blocked` names, production uses `Paused/Waiting` | Definition uses the production enum names; validator ties them |
-| 12 | Rate coupling (`paceScale`) is a taste decision | Default 1.0, owner question Q2 |
+| 12 | (Resolved by the owner decision) rate coupling is now three bounded levels (3.9) | Level bands are Game Systems defaults to confirm |
+| 13 | Throughput levels add extra movers and props, raising renderer count and channels at level 2 | Budget <= 8 enabled renderers, hidden ones disabled; channel budget assumed in 4.2; measured per level in A8 |
+| 14 | Level bands on `k` are unvalidated: real `k` distribution unknown, so a level may be never or always reached | Game Systems review of bands against content (`speedPpm` milestones, `minCycleTicks`) before A9 |
+| 15 | Presentation model needs an additive `ThroughputLevel` (derived from `BatchFactor`), a small change in `MachinePresentationModel` | Additive, no Core change; tested in Edit Mode |
+| 16 | Era x level x family content volume (authoring effort and review) | Base plus sparse deltas (3.10); only Miner and Smelter eras 0 and one more in the first slice |
+| 17 | Storyboards show a generic Press blank and a two-colour Assembler; recipes need bars and plates | Revision pass of the storyboards before the next owner view; not evidence either way |
+| 18 | The CPU overhead of the X3.1 animator is unexplained and the gate (0.25 ms p99) is unmet today | Independent investigation `x5/perf/animation-cpu-investigation.md` (in progress); A8 instrumentation; gate unchanged |
+
+## 10. Evidence required for the next owner review
+
+Storyboards (`storyboards.html`) are intent, not implementation evidence (owner decision). The next review needs:
+
+1. Real **X4-quality** Unity production animations, **Miner and Smelter first**, running the production system of sections 2-4 (not the DevTools spike driver), with per-family character (3.8), the three throughput levels (3.9) and at least two eras (3.10).
+2. **Default-zoom Pixel device clips** (labelled Gerat): running versus stopped, the six states, each throughput level, Reduced and Off, one bulk purchase and one stage change; plus the matching Unity-Editor captures.
+3. The silhouette-mask readability test (A02) on those clips.
+4. Device measurements under the PERF-7 protocol with the sub-marker split (4.2), reported against the unchanged 0.25 ms p99 gate, together with the findings of the independent CPU investigation. Per the owner process note, the first Pixel adb command of a series waits for the owner's OK.
+5. Recipe consistency check: a table showing, per family, the shown inputs and outputs against the recipes in 3.9.
