@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[3]
 OUT = REPO / "art-source" / "f007" / "prototype" / "indicators"
 
 # Screen classes (research R09): name -> pixels per point. n_min = ceil(24 * ppp / 24 - 0.01), at least 1 (CameraScaleModel.MinScale).
-CLASSES = {"emuP": 2.625, "emuL": 2.625, "tabL": 2.0, "phoneP-card 720x1280": 2.0, "phoneL 640x360": 1.0, "phone 2.0046": 2.0046}
+CLASSES = {"emuP": 2.625, "emuL": 2.625, "tabL": 2.0, "phoneP-card 720x1280": 2.0, "phoneP 360x640": 1.0, "phone 2.0046": 2.0046}
 GLYPH_FLOOR_POINTS = 24.0
 MAX_THIN_FRACTION = 0.10
 
