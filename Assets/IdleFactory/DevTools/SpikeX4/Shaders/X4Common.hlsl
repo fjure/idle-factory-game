@@ -77,12 +77,22 @@ X4Surface X4Sample(Varyings i)
 {
     X4Surface s;
     s.albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb;
+#if defined(_X4_NO_NORMAL)
+    // isolation switch (X5 cost measurements): no normal-map fetch, vertex normal only
+    s.normalWS = normalize(i.normalWS);
+#else
     half3 nTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, i.uv), _NormalStrength);
     half3 nWS = normalize(i.normalWS);
     half3 tWS = normalize(i.tangentWS.xyz);
     half3 bWS = cross(nWS, tWS) * i.tangentWS.w;
     s.normalWS = normalize(mul(nTS, half3x3(tWS, bWS, nWS)));
+#endif
+#if defined(_X4_NO_ORM)
+    // isolation switch: no ORM fetch, constant AO 1, roughness 0.6, non-metal
+    half3 orm = half3(1.0h, 0.6h, 0.0h);
+#else
     half3 orm = SAMPLE_TEXTURE2D(_OrmMap, sampler_OrmMap, i.uv).rgb;
+#endif
     s.ao = lerp(1.0h, orm.r, _AOStrength);
     s.rough = orm.g;
     s.metal = orm.b;

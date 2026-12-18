@@ -33,7 +33,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private const string X4Art = X4Root + "/Art";
         private const string X4Generated = X4Root + "/Generated";
         private const string X4PipelinePath = X4Generated + "/F007X4_UniversalURP.asset";
-        private static readonly string[] X4Shaders = { "IdleFactory/Spike/X4/Toon", "IdleFactory/Spike/X4/Soft", "IdleFactory/Spike/X4/Pbr" };
+        private static readonly string[] X4Shaders = { "IdleFactory/Spike/X4/Toon", "IdleFactory/Spike/X4/Soft", "IdleFactory/Spike/X4/Pbr", "IdleFactory/Spike/X4/Simple", "IdleFactory/Spike/X4/Unlit" };
         private static readonly string[] X4Assets = { "miner", "smelter", "plinth", "building", "wallreturn", "floortile", "foundation", "pipes", "lamp" };
 
         // slice layout (Blender metres), the same numbers as x4_blender.py
@@ -115,6 +115,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             }
         }
 
+        // 14 material variants per asset (X4SliceDriver.VariantsPerRenderer): toon, soft and pbr each as full / no normal map / no ORM map / neither (shader_feature
+        // keywords _X4_NO_NORMAL and _X4_NO_ORM), then the cheap lit Simple shader and the Unlit shader (F007-X5 cost isolation). Variant 0..3 of each style keep the X4 names.
+        private static readonly string[] X4FlagSuffix = { "", "_noN", "_noO", "_noNO" };
+
         private static Material[] X4Materials(string asset)
         {
             EnsureFolder(X4Generated + "/Materials");
@@ -123,11 +127,14 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "normal.png");
             var orm = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "orm.png");
             var emission = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "emission.png");
-            var mats = new Material[X4Shaders.Length];
-            for (var s = 0; s < X4Shaders.Length; s++)
+            var mats = new Material[X4SliceDriver.VariantsPerRenderer];
+            for (var v = 0; v < mats.Length; v++)
             {
-                var path = X4Generated + "/Materials/X4_" + asset + "_" + X4SliceDriver.StyleNames[s] + ".mat";
-                var shader = Shader.Find(X4Shaders[s]) ?? throw new InvalidOperationException("missing shader " + X4Shaders[s]);
+                var shaderIndex = v < 12 ? v / 4 : v == 12 ? 3 : 4;
+                var flags = v < 12 ? v % 4 : 0;
+                var suffix = v < 12 ? X4SliceDriver.StyleNames[shaderIndex] + X4FlagSuffix[flags] : v == 12 ? "simple" : "unlit";
+                var path = X4Generated + "/Materials/X4_" + asset + "_" + suffix + ".mat";
+                var shader = Shader.Find(X4Shaders[shaderIndex]) ?? throw new InvalidOperationException("missing shader " + X4Shaders[shaderIndex]);
                 var m = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (m == null)
                 {
@@ -148,12 +155,26 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 m.SetColor("_GroundColor", AmbGround);
                 m.SetFloat("_EmissionStrength", emission != null ? 1.6f : 0f);
                 m.SetFloat("_AOStrength", 0.85f);
+                SetKeyword(m, "_X4_NO_NORMAL", (flags & 1) != 0);
+                SetKeyword(m, "_X4_NO_ORM", (flags & 2) != 0);
                 m.enableInstancing = false;   // SRP Batcher
                 EditorUtility.SetDirty(m);
-                mats[s] = m;
+                mats[v] = m;
             }
 
             return mats;
+        }
+
+        private static void SetKeyword(Material m, string keyword, bool on)
+        {
+            if (on)
+            {
+                m.EnableKeyword(keyword);
+            }
+            else
+            {
+                m.DisableKeyword(keyword);
+            }
         }
 
         private static UniversalRenderPipelineAsset X4Pipeline()
@@ -192,6 +213,10 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private static Vector3 B2U(float x, float y, float z) => new Vector3(sx * x, z, sz * y);
 
         private static Quaternion Yaw(float blenderDegrees) => Quaternion.Euler(0f, -blenderDegrees * sx * sz, 0f);
+
+        private static int x4Group;                              // 0 architecture, 1 machine: set by the scene builder around the instances it creates
+        private static readonly List<int> x4Groups = new List<int>();   // parallel to the styled renderer list
+        private static readonly List<int> x4Tris = new List<int>();
 
         private static GameObject X4Instance(string asset, Transform parent, Vector3 position, Quaternion rotation, float scale, Material[] mats,
             List<Renderer> styled, List<Material> styleMats)
@@ -233,6 +258,15 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 styled.Add(r);
                 styleMats.AddRange(mats);
+                x4Groups.Add(x4Group);
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                var triangles = 0;
+                for (var sm = 0; sm < mesh.subMeshCount; sm++)
+                {
+                    triangles += (int)(mesh.GetIndexCount(sm) / 3);
+                }
+
+                x4Tris.Add(triangles);
             }
 
             if (lod1.Count > 0)
@@ -245,11 +279,29 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             return go;
         }
 
+        private static Light PendantLight(Transform parent, string name, float x, float y, float z, float power)
+        {
+            var lg = new GameObject(name);
+            lg.transform.SetParent(parent, false);
+            lg.transform.position = B2U(x, y, z - 0.08f);
+            var l = lg.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = LampColor;
+            l.intensity = power;
+            l.range = 6f;
+            l.shadows = LightShadows.None;
+            l.renderMode = LightRenderMode.ForcePixel;
+            return l;
+        }
+
         private static Transform Child(GameObject root, string name) =>
             root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name) ?? throw new InvalidOperationException(root.name + " has no " + name);
 
-        private static X4SliceDriver.Mover Mover(Transform part, X4SliceDriver.MoverKind kind, Vector3 axis, float speed, float amount, float phase) => new X4SliceDriver.Mover
+        private static X4SliceDriver.Mover Mover(Transform part, X4SliceDriver.MoverKind kind, Vector3 axis, float speed, float amount, float phase, int machine = 0,
+            bool primary = false) => new X4SliceDriver.Mover
         {
+            machine = machine,
+            primary = primary,
             part = part,
             kind = kind,
             localAxis = axis,
@@ -298,6 +350,9 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var styled = new List<Renderer>();
             var styleMats = new List<Material>();
+            x4Groups.Clear();
+            x4Tris.Clear();
+            x4Group = 0;
 
             // axis signs from the miner FBX: the wheel pivot sits at Blender x = -0.56 (mast), the smelter door at Blender y < 0 (front)
             var probeMiner = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(X4Art + "/miner/x4_miner.fbx"));
@@ -332,44 +387,83 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 freeBays.Add(X4Instance("plinth", env, B2U(b.x, b.y, 0f), Quaternion.identity, 1f, mats["plinth"], styled, styleMats));
             }
 
-            // lamps: the pendant meshes plus real point lights (no shadows)
+            // F007-X5 extra floor for the 6 and 12 machine layouts: 2 m tiles on x -10..8, y -16..8 outside the original hall floor (x -8..6, y -6..8); inactive until machines > 2
+            var extraFloor = new GameObject("X4 Extra Floor");
+            extraFloor.transform.SetParent(env, false);
+            for (var i = 0; i < 9; i++)
+            {
+                for (var j = 0; j < 12; j++)
+                {
+                    var cx = -10f + (i + 0.5f) * 2f;
+                    var cy = -16f + (j + 0.5f) * 2f;
+                    if (cx > -8f && cx < 6f && cy > -6f && cy < 8f)
+                    {
+                        continue;
+                    }
+
+                    var t = X4Instance("floortile", extraFloor.transform, B2U(cx, cy, ((i * 7 + j * 13) % 5 - 2) * 0.002f), Yaw(90f * ((i * 3 + j * 5) % 4)), 1f,
+                        mats["floortile"], styled, styleMats);
+                    t.name = "ExtraTile" + i + "_" + j;
+                }
+            }
+
+            extraFloor.SetActive(false);
+
+            // lamps: the pendant meshes plus real point lights (no shadows); the first three are the X4 pendants, five more extend the additional-light pool (disabled until
+            // the driver's addlights count enables them)
             var lamps = new[] { (MinerXY.x + 0.3f, MinerXY.y + 0.9f, 3.75f, 1.7f), (SmelterXY.x - 0.4f, SmelterXY.y + 1.0f, 3.75f, 1.7f), (0f, 4.4f, 3.85f, 0.7f) };
+            var lightPool = new List<Light>();
             foreach (var (x, y, z, power) in lamps)
             {
                 X4Instance("lamp", env, B2U(x, y, z), Quaternion.identity, 1f, mats["lamp"], styled, styleMats);
-                var lg = new GameObject("Pendant light");
-                lg.transform.SetParent(env, false);
-                lg.transform.position = B2U(x, y, z - 0.08f);
-                var l = lg.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.color = LampColor;
-                l.intensity = power;
-                l.range = 6f;
-                l.shadows = LightShadows.None;
-                l.renderMode = LightRenderMode.ForcePixel;
+                lightPool.Add(PendantLight(env, "Pendant light", x, y, z, power));
             }
 
-            // X4 machines: plinth at the bay, body scaled 1.08 and lifted onto the plinth, both turned 45 degrees like the Blender slice
+            var extraLights = new[] { (-2.0f, -2.3f, 3.75f, 1.7f), (1.9f, -3.2f, 3.75f, 1.7f), (-2.0f, -6.7f, 3.75f, 1.7f), (1.9f, -7.6f, 3.75f, 1.7f), (0f, -12.0f, 3.75f, 1.2f) };
+            for (var k = 0; k < extraLights.Length; k++)
+            {
+                var (x, y, z, power) = extraLights[k];
+                var l = PendantLight(env, "Pool light " + (k + 4), x, y, z, power);
+                l.enabled = false;
+                lightPool.Add(l);
+            }
+
+            // X4 machines: plinth at the bay, body scaled 1.08 and lifted onto the plinth, both turned 45 degrees like the Blender slice. Roots 0 and 1 are the original
+            // Miner and Smelter, 2..11 the F007-X5 copies (alternating Miner / Smelter, same prefabs, own movers) that the driver moves into the 6 and 12 machine layouts.
             var movers = new List<X4SliceDriver.Mover>();
             var x4Machines = new List<GameObject>();
-            foreach (var (kind, xy) in new[] { ("miner", MinerXY), ("smelter", SmelterXY) })
+            var layouts = new Vector3[3 * X4SliceDriver.MaxMachines];
+            for (var idx = 0; idx < X4SliceDriver.MaxMachines; idx++)
             {
-                var root = new GameObject("X4 " + kind).transform;
-                root.SetPositionAndRotation(B2U(xy.x, xy.y, 0f), Yaw(MachineYaw));
+                var kind = idx % 2 == 0 ? "miner" : "smelter";
+                var xy12 = new Vector2(-4.6f + 4.6f * (idx % 3), 0.7f - 4.4f * (idx / 3) + (kind == "miner" ? 0.5f : -0.5f));
+                var xy6 = new Vector2(kind == "miner" ? MinerXY.x : SmelterXY.x, (kind == "miner" ? MinerXY.y : SmelterXY.y) - 4.4f * (idx / 2));
+                var xy2 = idx == 0 ? MinerXY : idx == 1 ? SmelterXY : xy12;
+                layouts[idx] = B2U(xy2.x, xy2.y, 0f);
+                layouts[X4SliceDriver.MaxMachines + idx] = idx < 6 ? B2U(xy6.x, xy6.y, 0f) : B2U(xy12.x, xy12.y, 0f);
+                layouts[2 * X4SliceDriver.MaxMachines + idx] = B2U(xy12.x, xy12.y, 0f);
+
+                x4Group = 1;
+                var root = new GameObject(idx < 2 ? "X4 " + kind : "X4 " + kind + " " + idx.ToString("D2")).transform;
+                root.SetPositionAndRotation(layouts[idx], Yaw(MachineYaw));
                 X4Instance("plinth", root, root.position, root.rotation, 1f, mats["plinth"], styled, styleMats);
                 var body = X4Instance(kind, root, root.TransformPoint(new Vector3(0f, BodyLift, 0f)), root.rotation, BodyScale, mats[kind], styled, styleMats);
+                x4Group = 0;
+                var degrees = idx * 47f;   // phase offsets so the copies do not move in lockstep
+                var cycles = idx * 0.211f;
                 if (kind == "miner")
                 {
-                    movers.Add(Mover(Child(body, "miner_Wheel"), X4SliceDriver.MoverKind.Spin, Vector3.right, 120f, 0f, 0f));
-                    movers.Add(Mover(Child(body, "miner_DrillHead"), X4SliceDriver.MoverKind.Spin, Vector3.up, 200f, 0f, 0f));
+                    movers.Add(Mover(Child(body, "miner_Wheel"), X4SliceDriver.MoverKind.Spin, Vector3.right, 120f, 0f, degrees, idx, true));
+                    movers.Add(Mover(Child(body, "miner_DrillHead"), X4SliceDriver.MoverKind.Spin, Vector3.up, 200f, 0f, degrees, idx, false));
                 }
                 else
                 {
-                    movers.Add(Mover(Child(body, "smelter_Door"), X4SliceDriver.MoverKind.Swing, Vector3.up, 0.2f, 22f * sx * sz, 0f));
-                    movers.Add(Mover(Child(body, "smelter_Crucible"), X4SliceDriver.MoverKind.Swing, Vector3.right, 0.16f, 9f, 0.3f));
-                    movers.Add(Mover(Child(body, "smelter_Bellows"), X4SliceDriver.MoverKind.Pump, Vector3.up, 0.7f, 0.28f, 0f));
+                    movers.Add(Mover(Child(body, "smelter_Door"), X4SliceDriver.MoverKind.Swing, Vector3.up, 0.2f, 22f * sx * sz, cycles, idx, true));
+                    movers.Add(Mover(Child(body, "smelter_Crucible"), X4SliceDriver.MoverKind.Swing, Vector3.right, 0.16f, 9f, 0.3f + cycles, idx, false));
+                    movers.Add(Mover(Child(body, "smelter_Bellows"), X4SliceDriver.MoverKind.Pump, Vector3.up, 0.7f, 0.28f, cycles, idx, false));
                 }
 
+                root.gameObject.SetActive(idx < 2);
                 x4Machines.Add(root.gameObject);
             }
 
@@ -423,6 +517,8 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var driver = driverGo.AddComponent<X4SliceDriver>();
             driver.Configure(pipeline, phone, close, styled.ToArray(), styleMats.ToArray(), x4Machines.ToArray(), x3Place.ToArray(), x3Side.ToArray(),
                 movers.ToArray(), freeBays.ToArray());
+            driver.ConfigureIso(sun, lightPool.ToArray(), x4Groups.ToArray(), x4Tris.ToArray(), extraFloor, layouts,
+                new[] { B2U(0f, 0.9f, 0.9f), B2U(0f, -3.7f, 0.9f), B2U(0f, -5.9f, 0.9f) }, new[] { 9.4f, 10.4f, 14.0f }, 40f);
             EditorUtility.SetDirty(driver);
 
             if (!EditorSceneManager.SaveScene(scene, X4ScenePath))

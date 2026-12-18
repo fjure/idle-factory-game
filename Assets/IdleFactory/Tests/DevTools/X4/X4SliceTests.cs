@@ -39,7 +39,8 @@ namespace IdleFactory.Tests.DevTools.X4
             Assert.That(urp.name, Does.Contain("X4"));
             Assert.That((bool)urp.GetType().GetProperty("supportsMainLightShadows").GetValue(urp), Is.True, "main light shadows");
             Assert.That(d.Styled.Length, Is.GreaterThan(60));
-            Assert.That(d.Movers.Length, Is.EqualTo(5));
+            Assert.That(d.Movers.Length, Is.EqualTo(30), "12 machine roots: 6 Miners x 2 + 6 Smelters x 3 movers");
+            Assert.That(d.Movers.Count(m => m.machine < 2), Is.EqualTo(5), "the original Miner and Smelter");
             Assert.That(d.Styled.All(r => r.sharedMaterial != null), Is.True);
         }
 
@@ -88,7 +89,7 @@ namespace IdleFactory.Tests.DevTools.X4
             var before = d.Movers.Select(m => (m.part.localRotation, m.part.localScale)).ToArray();
             d.Advance(0.7f);
             yield return null;
-            for (var i = 0; i < before.Length; i++)
+            for (var i = 0; i < 5; i++)   // the two active machines; the copies animate only while active
             {
                 var m = d.Movers[i];
                 var moved = Quaternion.Angle(before[i].localRotation, m.part.localRotation) > 0.5f || (before[i].localScale - m.part.localScale).sqrMagnitude > 1e-5f;
