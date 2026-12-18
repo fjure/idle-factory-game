@@ -1,6 +1,5 @@
 /* T539 build card (FR-032 to FR-034, research R13, OD-9b UI/UX C1 to C6). Docked like the machine card (MachineCard.uss): the same dock rules by class, a bottom
-   band on a phone in portrait (the shell caps its height at 30 percent of the safe height, 45 percent above 140 percent text), a column of about 40 percent of the
-   width on a phone in landscape, and the side panel body on tablet and desktop. Font sizes only through the shell --run-fs-* variables, colours only through the
+   band on a phone in portrait (the shell caps its height at 30 percent of the safe height, 45 percent above 140 percent text), and the side panel body on tablet and desktop. Font sizes only through the shell --run-fs-* variables, colours only through the
    shell tokens, touch targets 48 pt, nothing is nowrap. The type list is the only part that scrolls: the selected line, Confirm and Cancel and the reason stay in view.
 
    P2-F16 (docked variant): the PanelScaffold root is a full-screen opaque fill, which the card must never be. The card root carries the scaffold class so the
@@ -33,13 +32,6 @@
 
 .factory-hud--compact-portrait .scaffold.bcard {
     width: 100%;
-}
-
-.factory-hud--compact-landscape .scaffold.bcard {
-    width: 40%;
-    border-top-width: 0;
-    border-left-width: 1px;
-    border-left-color: var(--border);
 }
 
 .run-panel .scaffold.bcard {
@@ -174,44 +166,4 @@
     color: var(--danger);
     font-size: var(--run-fs-caption);
     margin: 2px 8px 4px 8px;
-}
-
-/* Phone landscape: the column is narrow, so the heading takes the body size. */
-.factory-hud--compact-landscape .bcard__selected {
-    font-size: var(--run-fs-body);
-    margin: 4px 6px 0 6px;
-}
-
-.factory-hud--compact-landscape .bcard__actions,
-.factory-hud--compact-landscape .scaffold.bcard .bcard__types,
-.factory-hud--compact-landscape .bcard__reason {
-    margin-left: 6px;
-    margin-right: 6px;
-}
-
-/* C-59 (T560): phone landscape at a large text scale. The heading takes the caption size so it stays within two lines in the 40 percent column, the type rows lose
-   their padding so more of the list shows (the list also scrolls the selected row into view, C-46), and the buttons keep their label on one line. */
-.factory-hud--compact-landscape .bcard__selected {
-    font-size: var(--run-fs-caption);
-}
-
-.factory-hud--compact-landscape .bcard__type {
-    padding: 2px 6px;
-    margin-bottom: 2px;
-}
-
-.factory-hud--compact-landscape .bcard__icon {
-    width: 24px;
-    height: 24px;
-    margin-right: 6px;
-}
-
-.factory-hud--compact-landscape .scaffold.bcard .bcard__action {
-    margin: 0 1px;
-}
-
-.factory-hud--compact-landscape .scaffold.bcard .bcard__action {
-    font-size: var(--run-fs-caption);
-    padding-left: 0;
-    padding-right: 0;
 }

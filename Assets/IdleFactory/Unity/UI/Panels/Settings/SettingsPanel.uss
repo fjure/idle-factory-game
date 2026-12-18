@@ -93,16 +93,6 @@
     display: flex;
 }
 
-/* A narrow landscape column at large text keeps each label to two lines: the word drops out, the filled mark and the border stay (T455 F3). */
-.run-text-scale--150.factory-hud--compact-landscape .set-radio__suffix,
-.run-text-scale--160.factory-hud--compact-landscape .set-radio__suffix,
-.run-text-scale--170.factory-hud--compact-landscape .set-radio__suffix,
-.run-text-scale--180.factory-hud--compact-landscape .set-radio__suffix,
-.run-text-scale--190.factory-hud--compact-landscape .set-radio__suffix,
-.run-text-scale--200.factory-hud--compact-landscape .set-radio__suffix {
-    display: none;
-}
-
 /* The "Show zoom buttons" switch (T538, FR-008a): a 48 point target (OD-9b C4); its state is text and a filled mark, never colour alone. */
 .set-toggle {
     flex-direction: row;
@@ -169,24 +159,4 @@
     font-size: var(--run-fs-body);
     color: var(--warning);
     margin-bottom: 6px;
-}
-
-/* A narrow landscape column at large text drops the group label so the note and the effective line keep the little height there is;
-   the radios and the group tooltip still name the choices (T475). */
-.run-text-scale--150.factory-hud--compact-landscape .set-group-label,
-.run-text-scale--160.factory-hud--compact-landscape .set-group-label,
-.run-text-scale--170.factory-hud--compact-landscape .set-group-label,
-.run-text-scale--180.factory-hud--compact-landscape .set-group-label,
-.run-text-scale--190.factory-hud--compact-landscape .set-group-label,
-.run-text-scale--200.factory-hud--compact-landscape .set-group-label {
-    display: none;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .set-not-saved,
-.run-text-scale--160.factory-hud--compact-landscape .set-not-saved,
-.run-text-scale--170.factory-hud--compact-landscape .set-not-saved,
-.run-text-scale--180.factory-hud--compact-landscape .set-not-saved,
-.run-text-scale--190.factory-hud--compact-landscape .set-not-saved,
-.run-text-scale--200.factory-hud--compact-landscape .set-not-saved {
-    font-size: var(--run-fs-caption);
 }

@@ -403,8 +403,6 @@ namespace IdleFactory.Unity.Presentation
         [Tooltip("The depot cell at the end of the row trunks. Left or Right only: trunks run in the row gaps toward the depot side.")]
         public MarginCellRule depotRulePortrait = new MarginCellRule(MarginSide.Right, 0);
 
-        public MarginCellRule depotRuleLandscape = new MarginCellRule(MarginSide.Right, 0);
-
         [Tooltip("The ore-vein deposit cell. Never Top: the badge band of the back row reaches into the top margin cell.")]
         public MarginCellRule depositRule = new MarginCellRule(MarginSide.Left, -1);
 
@@ -485,7 +483,7 @@ namespace IdleFactory.Unity.Presentation
         public LayoutComposition ComposeFor(WorldOrientation orientation) => new LayoutComposition(
             marginWorldUnits,
             deckBandCells,
-            orientation == WorldOrientation.Landscape ? depotRuleLandscape : depotRulePortrait,
+            depotRulePortrait,
             depositRule,
             layoutPitch != null ? layoutPitch.ToPitch() : LayoutPitch.F006);
 
@@ -528,7 +526,6 @@ namespace IdleFactory.Unity.Presentation
             }
 
             CheckDepot(depotRulePortrait, "depotRulePortrait", problems);
-            CheckDepot(depotRuleLandscape, "depotRuleLandscape", problems);
             if (!Enum.IsDefined(typeof(MarginSide), depositRule.side) || depositRule.side == MarginSide.Top)
             {
                 problems.Add("depositRule.side must be Right, Left or Bottom.");

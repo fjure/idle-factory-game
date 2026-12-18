@@ -77,8 +77,3 @@
 .hub__state {
     margin: 8px;
 }
-
-/* Phone landscape and narrow side panels: the status takes the full row below the title; keep the flag from squeezing the title. */
-.factory-hud--compact-landscape .hub__list {
-    padding: 4px 8px;
-}
