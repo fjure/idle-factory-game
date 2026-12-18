@@ -1,0 +1,29 @@
+{
+  "work_unit": "F007-X5 V08 round 2 (Industrial Craft)",
+  "author": "Claude Code sub-agent (UI/UX designer role, Claude Sonnet tier)",
+  "date": "2026-12-18",
+  "tools": [
+    "python 3 (file generation)",
+    "Google Chrome headless (rendering and measurement only)",
+    "Pillow (contact sheets, scratch only)"
+  ],
+  "generated_imagery": false,
+  "external_resources": false,
+  "fonts": "system fonts only (Segoe UI / system-ui, Bahnschrift for numerals); none embedded or downloaded",
+  "icons": "hand-authored inline SVG symbols, derived from the round-1 icon geometry (v08/icons-*.svg generator) plus four new glyphs (plate, drill, flux, core)",
+  "sources": [
+    {
+      "path": "img/bg-render-soft.webp",
+      "derived_from": "mockups/x4/renders/phone-after-x4-soft.webp",
+      "transformation": "none (byte copy)",
+      "sha256": "f46b24a2d38435d38eb231e48ec45d14f6f14dd1d4c9da864ddbffc49f986c11"
+    }
+  ],
+  "files": {
+    "index.html": "6434be40adb2eb71edf872d7cbceecc7421bc2646962bd889905f7f6c013b5c4",
+    "prototype.html": "c26834d8c6fed0794ede7e34a076e529ec5efbf129f17f9fea0eb550afcd6058",
+    "README.md": "29dbec78455be55b535d968318c49ab0d3c66dace36555ad8a43982e222c4ab2"
+  },
+  "note": "Mockup only. Fake economy values in prototype.html are not game data. Real names and rules are cited with file and line in README.md.",
+  "license": "project-internal"
+}
