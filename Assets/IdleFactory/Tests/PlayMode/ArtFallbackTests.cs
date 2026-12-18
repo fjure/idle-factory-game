@@ -138,7 +138,7 @@ namespace IdleFactory.Tests.PlayMode
 
         [Category("StandalonePlayer")]
         [Test]
-        public void AViewConfiguredWithAFailedCatalogDrawsNothingAndEverySlotStaysTappable([Values(3, 4)] int columns)
+        public void AViewConfiguredWithAFailedCatalogDrawsNothingAndEverySlotStaysTappable([Values(3)] int columns)
         {
             var view = NewView(FailedCatalog());
             view.SetLayout(LatticeLayoutBuilder.ShippedForColumns(columns));

@@ -148,7 +148,6 @@ namespace IdleFactory.Tests.EditMode.F006
         }
 
         [TestCase("3x4")]
-        [TestCase("4x3")]
         public void AdjacentStagesDifferInGrayscaleAtNMin(string name)
         {
             // n_min is a whole-number device scale, so the composite at n_min is the art-pixel composite with every pixel repeated n x n: the share of differing pixels
@@ -244,7 +243,6 @@ namespace IdleFactory.Tests.EditMode.F006
         // ---- (5) census -----------------------------------------------------------------------------------------------------------
 
         [TestCase("3x4", 7)]
-        [TestCase("4x3", 9)]
         public void TheWorldSpriteCensusStaysInsideArtBible2112AtTwelveLocations(string name, int edgePieces)
         {
             // 21.12: world sprite renderers at most 41 = 12 pips + 8 FX + props + 1 depot + 2 deposit + edge pieces; props therefore at most 9. Renderers in the camera:

@@ -53,11 +53,11 @@ namespace IdleFactory.Tests.PlayMode
         // ---------------------------------------------------------------------------------------------------
 
         [Test]
-        public void ColumnsFollowTheScreenAspectAndTheGridHoldsTwelveSlots()
+        public void TheGridIsAlwaysThreeColumnsAndHoldsTwelveSlots()
         {
             Assert.That(SlotGridLayout.SlotCount, Is.EqualTo(12));
             Assert.That(SlotGridLayout.ColumnsFor(360f, 640f), Is.EqualTo(3), "portrait is 3 columns by 4 rows");
-            Assert.That(SlotGridLayout.ColumnsFor(640f, 360f), Is.EqualTo(4), "landscape is 4 columns by 3 rows");
+            Assert.That(SlotGridLayout.ColumnsFor(640f, 360f), Is.EqualTo(3), "a wide window keeps the portrait grid: there is no landscape lattice (FR-011b)");
             Assert.That(SlotGridLayout.ColumnsFor(500f, 500f), Is.EqualTo(3), "a square screen takes the portrait grid");
             Assert.That(SlotGridLayout.RowsFor(3), Is.EqualTo(4));
             Assert.That(SlotGridLayout.RowsFor(4), Is.EqualTo(3));
@@ -74,7 +74,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void SlotsFollowReadingOrderFromTheTopLeftOnTheLattice([Values(3, 4)] int columns)
+        public void SlotsFollowReadingOrderFromTheTopLeftOnTheLattice([Values(3)] int columns)
         {
             var extent = SlotGridLayout.Extent(columns);
             Assert.That(SlotGridLayout.PivotOf(0, columns).x * 24f, Is.EqualTo(35f).Within(1e-3f), "slot 1 is in the left column");
@@ -117,7 +117,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void PlatesNeverOverlap([Values(3, 4)] int columns)
+        public void PlatesNeverOverlap([Values(3)] int columns)
         {
             for (var i = 0; i < SlotGridLayout.SlotCount; i++)
             {
@@ -131,7 +131,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void HitTestIsFootprintOnlyOnTheDiamondAndNeverOverlaps([Values(3, 4)] int columns)
+        public void HitTestIsFootprintOnlyOnTheDiamondAndNeverOverlaps([Values(3)] int columns)
         {
             for (var i = 0; i < SlotGridLayout.SlotCount; i++)
             {
@@ -171,7 +171,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void TheTapTargetIsAtLeast44ArtPixelsHighAndTheRowsSortFrontLater([Values(3, 4)] int columns)
+        public void TheTapTargetIsAtLeast44ArtPixelsHighAndTheRowsSortFrontLater([Values(3)] int columns)
         {
             Assert.That(SlotGridLayout.HitHeightPixels, Is.GreaterThanOrEqualTo(44));
             for (var i = 0; i < SlotGridLayout.SlotCount; i++)

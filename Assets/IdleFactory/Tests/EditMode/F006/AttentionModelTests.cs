@@ -310,10 +310,9 @@ namespace IdleFactory.Tests.EditMode.F006
         // C-35 (T560): the keep-out of every marker (both shortage markers and the store-full marker, not only marker 0) on every shipped layout: the marker box covers no
         // machine footprint, no location cell and no keep-out rectangle of any location.
         [TestCase(WorldOrientation.Portrait)]
-        [TestCase(WorldOrientation.Landscape)]
         public void EveryMarkerBoxOfEveryShippedLayoutAvoidsEveryMachineCellAndKeepOut(WorldOrientation orientation)
         {
-            var layouts = new List<FactoryWorldLayout> { LatticeLayoutBuilder.Shipped(orientation), LatticeLayoutBuilder.ShippedForColumns(3), LatticeLayoutBuilder.ShippedForColumns(4) };
+            var layouts = new List<FactoryWorldLayout> { LatticeLayoutBuilder.Shipped(orientation), LatticeLayoutBuilder.ShippedForColumns(3) };
             foreach (var layout in layouts)
             {
                 var last = layout.LocationCount - 1;
@@ -486,7 +485,6 @@ namespace IdleFactory.Tests.EditMode.F006
             yield return TestLayouts.Twenty();
             yield return TestLayouts.LShape();
             yield return LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
-            yield return LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape);
             var left = new LayoutComposition(0.5f, 1, new MarginCellRule(MarginSide.Left, 0), new MarginCellRule(MarginSide.Right, -1));
             var cells = new List<Vector2Int>();
             for (var row = 1; row >= 0; row--)

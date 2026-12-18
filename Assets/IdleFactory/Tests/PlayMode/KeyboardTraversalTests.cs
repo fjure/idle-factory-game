@@ -61,7 +61,7 @@ namespace IdleFactory.Tests.PlayMode
         [Test]
         public void TheLocationOrderIsSortKeyThenColumnForEveryLayout()
         {
-            var layouts = new List<FactoryWorldLayout> { LatticeLayoutBuilder.ShippedForColumns(3), LatticeLayoutBuilder.ShippedForColumns(4) };
+            var layouts = new List<FactoryWorldLayout> { LatticeLayoutBuilder.ShippedForColumns(3) };
             layouts.AddRange(TestLayouts.Names.Select(name => TestLayouts.ByName(name)));
             foreach (var layout in layouts)
             {
@@ -119,7 +119,7 @@ namespace IdleFactory.Tests.PlayMode
             {
                 if (!RunShellLayoutAssertions.IsDisplayed(persistent))
                 {
-                    continue; // T537: a phone in landscape hides the persistent columns while the card is open.
+                    continue; // a persistent control that is hidden is not in the focus order.
                 }
 
                 Assert.That(IndexOf(persistent), Is.LessThan(stop), $"{screen}: '{persistent.name}' of the persistent layer comes before the locations");

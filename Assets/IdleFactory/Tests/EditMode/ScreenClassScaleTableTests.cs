@@ -94,31 +94,25 @@ namespace IdleFactory.Tests.EditMode
             public bool Satisfied => NFit >= NMin;
         }
 
-        /// <summary>Physical reference devices: every screen class in both orientations (phones with known DPI, tablets, desktop windows).</summary>
+        /// <summary>Physical reference devices: every portrait screen class (phones with known DPI, tablets, desktop windows); the game is portrait only (F007 FR-011b).</summary>
         public static IEnumerable<Device> Devices()
         {
             yield return new Device("phone-portrait 720x1280 xhdpi", 720, 1280, 320f, true, FactoryHudLayout.CompactPortrait);
-            yield return new Device("phone-landscape 1280x720 xhdpi", 1280, 720, 320f, true, FactoryHudLayout.CompactLandscape);
             yield return new Device("phone-portrait 1080x2400 420dpi", 1080, 2400, 420f, true, FactoryHudLayout.CompactPortrait);
-            yield return new Device("phone-landscape 2400x1080 420dpi", 2400, 1080, 420f, true, FactoryHudLayout.CompactLandscape);
             yield return new Device("phone-portrait 1170x2532 460dpi", 1170, 2532, 460f, true, FactoryHudLayout.CompactPortrait);
-            yield return new Device("phone-landscape 2532x1170 460dpi", 2532, 1170, 460f, true, FactoryHudLayout.CompactLandscape);
             yield return new Device("tablet-portrait 1536x2048 264dpi", 1536, 2048, 264f, true, FactoryHudLayout.TabletPortrait);
-            yield return new Device("tablet-landscape 2048x1536 264dpi", 2048, 1536, 264f, true, FactoryHudLayout.TabletLandscape);
+            yield return new Device("tablet-portrait 1600x2560 276dpi", 1600, 2560, 276f, true, FactoryHudLayout.TabletPortrait);
             yield return new Device("desktop 1280x720", 1280, 720, 0f, false, FactoryHudLayout.Desktop);
             yield return new Device("desktop 1920x1080", 1920, 1080, 0f, false, FactoryHudLayout.Desktop);
             yield return new Device("desktop 2560x1440", 2560, 1440, 0f, false, FactoryHudLayout.Desktop);
         }
 
-        /// <summary>Panel-point screen sizes of Feature 003 (<c>ShellScreens.All</c>, plus 390x844 landscape-free phone) at fixed scales.</summary>
+        /// <summary>Panel-point screen sizes of Feature 003 (<c>ShellScreens.All</c>) at fixed scales.</summary>
         public static IEnumerable<(string name, float width, float height, FactoryHudLayout layout)> PointScreens()
         {
             yield return ("phone-portrait 360x640", 360f, 640f, FactoryHudLayout.CompactPortrait);
-            yield return ("phone-landscape 640x360", 640f, 360f, FactoryHudLayout.CompactLandscape);
             yield return ("phone-portrait 390x844", 390f, 844f, FactoryHudLayout.CompactPortrait);
-            yield return ("phone-landscape 844x390", 844f, 390f, FactoryHudLayout.CompactLandscape);
             yield return ("tablet-portrait 768x1024", 768f, 1024f, FactoryHudLayout.TabletPortrait);
-            yield return ("tablet-landscape 1024x768", 1024f, 768f, FactoryHudLayout.TabletLandscape);
             yield return ("desktop 1280x720", 1280f, 720f, FactoryHudLayout.Desktop);
             yield return ("desktop 1920x1080", 1920f, 1080f, FactoryHudLayout.Desktop);
         }
@@ -218,14 +212,13 @@ namespace IdleFactory.Tests.EditMode
         }
 
         /// <summary>
-        /// No violation remains at a supported density. The one earlier known violation, a 320 dpi phone in landscape, was resolved by
+        /// No violation remains at a supported density. The one earlier known violation, a 320 dpi phone in landscape (a class removed with the portrait-only decision of 2026-12-17), was resolved by
         /// the owner decision of 2026-10-28 (T427): the 7 mm rule raises the panel scale to 2.0046, and n_min = ceil(24 * 2.0046 / 24 -
         /// 0.01) is 2 with the 1 % tolerance (it was 3 with the exact ceiling, while the 640x359 pt screen fits only n = 2). Any
         /// violation at D = 16 or D = 24 fails the test.
         /// </summary>
         private static readonly string[] KnownViolations = Array.Empty<string>();
 
-        private const string FormerViolationRow = "phone-landscape 1280x720 xhdpi";
 
         private static void AssertOnlyKnownViolations(IEnumerable<Result> results)
         {
@@ -293,7 +286,7 @@ namespace IdleFactory.Tests.EditMode
         [Test]
         public void ADensityOf32FailsTheRuleOnALowScalePhone()
         {
-            // Research R03: 32 art px per cell cannot meet the 24 pt floor on a low panel-scale phone in landscape.
+            // Research R03: 32 art px per cell cannot meet the 24 pt floor on a low panel-scale phone.
             var violations = 0;
             foreach (var row in PointRows())
             {
@@ -312,10 +305,10 @@ namespace IdleFactory.Tests.EditMode
         public void AnOversizedHudViolatesTheRule()
         {
             // Negative case: reserve far more HUD than the shell does; the table rule must then fail instead of passing silently.
-            var row = new Row("phone-landscape 640x360 oversized HUD", FactoryHudLayout.CompactLandscape, 1075, 605, 640f, 360f, 1.68f, 1.68f);
+            var row = new Row("phone-portrait 360x640 oversized HUD", FactoryHudLayout.CompactPortrait, 605, 1075, 360f, 640f, 1.68f, 1.68f);
             var settings = new ArtScaleSettings(24, ReadablePoints, MaxScale);
-            var oversized = new Rect(0f, 200f * 1.68f, 640f * 1.68f, (360f - 200f - 80f) * 1.68f);
-            var nFit = CameraScaleModel.LargestFittingScale(oversized, LatticeLayoutBuilder.ShippedForColumns(4).Bounds, 24);
+            var oversized = new Rect(0f, 480f * 1.68f, 360f * 1.68f, (640f - 480f - 80f) * 1.68f);
+            var nFit = CameraScaleModel.LargestFittingScale(oversized, LatticeLayoutBuilder.ShippedForColumns(3).Bounds, 24);
             Assert.That(nFit, Is.LessThan(CameraScaleModel.MinScale(settings, row.Effective)));
         }
 
@@ -332,30 +325,6 @@ namespace IdleFactory.Tests.EditMode
             }
 
             Assert.That(violations, Is.EquivalentTo(KnownViolations));
-        }
-
-        [Test]
-        public void TheFormerViolationIsOnlyResolvedByTheTolerance()
-        {
-            // Owner decision S2 = D24 (2026-10-29): the 1280x720 phone at 320 dpi (2.0046 px/pt) needs the 1 % tolerance.
-            Row phone = default;
-            foreach (var row in DeviceRows())
-            {
-                if (row.Name == FormerViolationRow)
-                {
-                    phone = row;
-                }
-            }
-
-            Assert.That(phone.Name, Is.EqualTo(FormerViolationRow));
-            Assert.That(phone.Effective, Is.EqualTo(2.0046f).Within(0.0005f));
-            var result = Evaluate(phone, 24);
-            Assert.That(result.NMin, Is.EqualTo(2), "n_min with the tolerance");
-            Assert.That(result.NFit, Is.EqualTo(3), "T456: the 280 x 162 px lattice fits one scale higher than the former 2.5-cell grid");
-            Assert.That(result.Satisfied, Is.True);
-            var exactCeiling = (int)Math.Ceiling(ReadablePoints * phone.Effective / 24f);
-            Assert.That(exactCeiling, Is.EqualTo(3), "without the tolerance n_min would be 3 > n_fit 2, the violation of the S2 record");
-            Assert.That(ReadablePoints * phone.Effective / 24f - 2f, Is.LessThan(CameraScaleModel.MinScaleTolerance), "the miss is under 1 %");
         }
 
         [Test]

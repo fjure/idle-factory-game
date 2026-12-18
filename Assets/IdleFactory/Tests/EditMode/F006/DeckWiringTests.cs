@@ -85,7 +85,7 @@ namespace IdleFactory.Tests.EditMode.F006
         {
             var asset = DeckTestSupport.Settings();
             Assert.That(asset.Validate(), Is.Empty);
-            foreach (var orientation in new[] { WorldOrientation.Portrait, WorldOrientation.Landscape })
+            foreach (var orientation in new[] { WorldOrientation.Portrait })
             {
                 var defaults = LatticeLayoutBuilder.Shipped(orientation);
                 Assert.That(LatticeLayoutBuilder.TryUseSettings(asset, out var problems), Is.True, string.Join("; ", problems));

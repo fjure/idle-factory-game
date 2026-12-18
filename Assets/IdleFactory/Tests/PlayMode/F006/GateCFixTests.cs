@@ -16,7 +16,7 @@ namespace IdleFactory.Tests.PlayMode
     /// <summary>
     /// T558 (#771, batch-C gate fixes; FR-007, FR-032, FR-035, SC-001; OD-9b C1, C6). Three defects of the batch-C gate, each asserted per screen class on the real shell:
     /// U-C1 the closed-state camera frames the depot column (the depot, the collector, the store-full and shortage marker boxes); C-F2 a rotation under an open card re-fits
-    /// the world when the card closes with Back; C-F1 the milestone banner shows only its main line on compact height or large text so it does not cover the top machine row.
+    /// the world when the card closes with Back; C-F1 the milestone banner shows only its main line on large text so it does not cover the top machine row.
     /// </summary>
     public sealed class GateCFixTests
     {
@@ -196,98 +196,6 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         // ---------------------------------------------------------------------------------------------------
-        // C-F2: a rotation under an open card, then Back
-        // ---------------------------------------------------------------------------------------------------
-
-        private static void ApplyFrame(CardHarness harness, RunViewportDriver driver, ShellScreen screen, bool wantSheet, int slot)
-        {
-            Assert.That(harness.Shell.TryGetUnobstructedScreenRect(screen.Height, out var area), Is.True, screen.Name);
-            var layout = LayoutFor(screen);
-            var scaleLayout = ScaleLayout.WithView(screen.Width, screen.Height, harness.Rig.PixelsPerPoint, area, layout);
-            driver.Apply(scaleLayout, area, wantSheet, wantSheet ? layout.MachineRectOf(new BuildingLocationId(slot)) : default);
-        }
-
-        /// <summary>
-        /// The device turns with a card open. The rig's panel keeps its size, so the screen after the rotation is a second rig of the rotated class; the viewport driver is one
-        /// and keeps its state across both, as the bootstrap's does across a configuration change.
-        /// </summary>
-        private IEnumerator RotateWithACardOpenThenBack(ShellScreen screen, int percent, bool machineCard)
-        {
-            yield return Make(screen, percent, 2);
-            var before = h;
-            CreateCamera(before.Rig.Texture, out var controller);
-            var driver = new RunViewportDriver(controller) { FramingPending = true };
-            ApplyFrame(before, driver, screen, false, 0);
-
-            if (machineCard)
-            {
-                before.Build(0, "machine.miner");
-            }
-
-            Assert.That(before.Shell.OpenSlot(0, machineCard ? SlotCondition.Occupied : SlotCondition.Empty), Is.True);
-            yield return ShellRig.Settle();
-            driver.NotifySelectionChanged();
-            ApplyFrame(before, driver, screen, true, 0);
-            Assert.That(controller.SheetOpen, Is.True, $"{screen} @{percent}%: the card or sheet is open");
-
-            // The rotation: the bootstrap asks for a fit of the whole world (ConfigureRunCamera(true)); the shell's rectangle is that of the new screen, card still open.
-            var rotated = ShellScreens.Rotated(screen);
-            yield return Make(rotated, percent, 2);
-            var after = h;
-            if (machineCard)
-            {
-                after.Build(0, "machine.miner");
-            }
-
-            Assert.That(after.Shell.OpenSlot(0, machineCard ? SlotCondition.Occupied : SlotCondition.Empty), Is.True);
-            yield return ShellRig.Settle();
-            driver.FramingPending = true;
-            ApplyFrame(after, driver, rotated, true, 0);
-            yield return ShellRig.Settle();
-            ApplyFrame(after, driver, rotated, true, 0);
-
-            // Back closes the card; the selection ends.
-            if (machineCard)
-            {
-                after.Shell.CloseMachineCard();
-            }
-            else
-            {
-                after.Shell.CloseSheetOrDetails();
-            }
-
-            yield return ShellRig.Settle();
-            driver.NotifySelectionChanged();
-            ApplyFrame(after, driver, rotated, false, 0);
-            yield return ShellRig.Settle();
-            ApplyFrame(after, driver, rotated, false, 0);
-
-            Assert.That(after.Shell.TryGetUnobstructedScreenRect(rotated.Height, out var area), Is.True);
-            var layout = LayoutFor(rotated);
-            var model = controller.Model;
-            var where = $"{screen} @{percent}% rotated to {rotated.Width}x{rotated.Height}";
-            Assert.That(controller.SheetOpen, Is.False, where + ": the card is closed");
-            Assert.That(Inside(area, OnScreen(model, layout.Bounds)), Is.True,
-                where + $": after Back the factory is in view: {OnScreen(model, layout.Bounds)} vs {area}");
-
-            var fresh = new CameraScaleModel(new RunZoomSettings().ToScaleSettings());
-            fresh.Fit(ScaleLayout.WithView(rotated.Width, rotated.Height, after.Rig.PixelsPerPoint, area, layout));
-            Assert.That(controller.Scale, Is.EqualTo(fresh.Scale), where + ": the scale of a fresh fit");
-            Assert.That(model.Position.x, Is.EqualTo(fresh.Position.x).Within(1e-3f), where + ": centred as a fresh fit");
-            Assert.That(model.Position.y, Is.EqualTo(fresh.Position.y).Within(1e-3f), where);
-        }
-
-        [UnityTest]
-        public IEnumerator RotatingWithTheBuildSurfaceOpenAndClosingItWithBackRefitsTheWorld(
-            [ValueSource(nameof(Screens))] ShellScreen screen, [ValueSource(nameof(Percents))] int percent) =>
-            RotateWithACardOpenThenBack(screen, percent, false);
-
-        [UnityTest]
-        public IEnumerator RotatingWithTheMachineCardOpenAndClosingItWithBackRefitsTheWorld(
-            [ValueSource(nameof(Screens))] ShellScreen screen, [ValueSource(nameof(Percents))] int percent) =>
-            RotateWithACardOpenThenBack(screen, percent, true);
-
-        // ---------------------------------------------------------------------------------------------------
         // C-F1 / U-C4: the compact milestone banner
         // ---------------------------------------------------------------------------------------------------
 
@@ -309,17 +217,17 @@ namespace IdleFactory.Tests.PlayMode
             var banner = shell.MilestoneBanner;
             var box = banner.Root.worldBound;
             var panel = shell.Root.panel.visualTree.worldBound;
-            var primaryOnly = screen.Expected == FactoryHudLayout.CompactLandscape || percent >= 150;
+            var primaryOnly = percent >= 150;
             var where = $"{screen} @{percent}%";
 
-            Assert.That(shell.BannerPrimaryOnly, Is.EqualTo(primaryOnly), where + ": compact height or large text");
+            Assert.That(shell.BannerPrimaryOnly, Is.EqualTo(primaryOnly), where + ": large text");
             Assert.That(banner.SecondaryLabel.resolvedStyle.display, Is.EqualTo(primaryOnly ? DisplayStyle.None : DisplayStyle.Flex), where + ": the second line");
             Assert.That(banner.PrimaryLabel.text, Is.EqualTo(Main), where);
             Assert.That(banner.AccessibleText, Is.EqualTo(Main + " " + Extra), where + ": the accessible text keeps the second line (B-04 and the others)");
             Assert.That(banner.Root.tooltip, Is.EqualTo(Main + " " + Extra), where);
             Assert.That(box.height, Is.GreaterThanOrEqualTo(43.5f), where + ": still a dismiss target");
 
-            // Where the banner is short (compact height or large text) it must leave the machines of the top row alone: it ends above their visual extent (plate, body and
+            // Where the banner is short (large text) it must leave the machines of the top row alone: it ends above their visual extent (plate, body and
             // the badge band above), so the row is not hidden.
             var model = controller.Model;
             var columns = SlotGridLayout.ColumnsFor(screen.Width, screen.Height);

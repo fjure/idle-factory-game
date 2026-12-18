@@ -425,7 +425,7 @@ namespace IdleFactory.Tests.PlayMode
 
             // A rotation is not a departure: no summary.
             realtime += 10d;
-            screen = new LifecycleScreenConfiguration(640, 360, ScreenOrientation.LandscapeLeft);
+            screen = new LifecycleScreenConfiguration(1200, 2400, ScreenOrientation.PortraitUpsideDown);
             adapter.ObserveScreenConfiguration();
             adapter.NotifyFocusChanged(false);
             clock.UtcNow = clock.UtcNow.AddMilliseconds(250);

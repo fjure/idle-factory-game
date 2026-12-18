@@ -330,11 +330,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             Save(Render(1080, 2400, portrait.Centre, portrait.Size), "r1-early-look-phoneP-1080x2400");
             Clean();
 
-            var landscape = Build(4, MachineVisualState.Running, 9);
-            landscape.Grid.AdvanceFrames(1000, false);
             yield return null;
-            var wide = FrameOf(landscape, 640, 360);
-            Save(Render(640, 360, wide.Centre, wide.Size), "r1-early-look-640x360");
             Object.DestroyImmediate(withMachines);
             Object.DestroyImmediate(bare);
         }

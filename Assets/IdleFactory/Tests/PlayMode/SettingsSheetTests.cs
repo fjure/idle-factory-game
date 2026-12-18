@@ -97,11 +97,10 @@ namespace IdleFactory.Tests.PlayMode
                 {
                     yield return Open(screen, percent);
                     var gear = rig.Shell.SettingsButton;
-                    // T537: on a phone in landscape the gear is the last element of the action bar (the right column); everywhere else of the strip.
-                    var strip = screen.Expected == IdleFactory.Unity.Presentation.FactoryHudLayout.CompactLandscape ? rig.Shell.ActionBar : rig.Shell.TopStrip;
+                    var strip = rig.Shell.TopStrip;
                     var context = screen + " @" + percent;
                     Assert.That(gear, Is.Not.Null, context);
-                    Assert.That(strip.Children().Last(), Is.SameAs(gear), context + ": last element of its home (the strip; the action bar on a phone in landscape)");
+                    Assert.That(strip.Children().Last(), Is.SameAs(gear), context + ": last element of its home (the strip)");
                     Assert.That(gear.tooltip, Is.EqualTo("Settings"), context + ": accessible name and tooltip");
                     Assert.That(gear.worldBound.width, Is.EqualTo(44f).Within(0.5f), context);
                     Assert.That(gear.worldBound.height, Is.EqualTo(44f).Within(0.5f), context);
@@ -538,50 +537,6 @@ namespace IdleFactory.Tests.PlayMode
                 var titles = rig.Root.Query<Label>().Where(label => label.text == "Settings" && label.resolvedStyle.display != DisplayStyle.None).ToList();
                 Assert.That(titles, Has.Count.EqualTo(1), screen + ": exactly one visible Settings title");
                 Assert.That(presenter.Root.Q<Label>("settings-heading"), Is.Null, "the in-sheet heading is gone");
-                yield return DisposeRig();
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator RadioLabelsWrapToAtMostTwoLinesOnNarrowLandscapeColumnsAt200Percent()
-        {
-            var choices = new[] { ReducedMotionPreference.FollowSystem, ReducedMotionPreference.On, ReducedMotionPreference.Off };
-            foreach (var screen in PhoneClasses().Where(item => item.Width > item.Height))
-            {
-                yield return Open(screen, 200);
-                rig.Shell.OpenSettings();
-                yield return ShellRig.Settle();
-                yield return MaybeCapture(screen.Width + "x" + screen.Height + "-200-follow");
-                foreach (var choice in choices)
-                {
-                    presenter.Choose(choice);
-                    yield return ShellRig.Settle();
-                    foreach (var radio in new[] { presenter.FollowRadio, presenter.OnRadio, presenter.OffRadio })
-                    {
-                        var label = radio.Q<Label>(radio.name + "-label");
-                        var lines = Mathf.RoundToInt(label.contentRect.height / (label.resolvedStyle.fontSize * 1.2f));
-                        Assert.That(lines, Is.LessThanOrEqualTo(2), screen + " " + radio.name + " (" + label.text + "): " + lines + " lines in a "
-                            + label.contentRect.width + " pt column at font " + label.resolvedStyle.fontSize);
-                    }
-                }
-
-                yield return DisposeRig();
-            }
-        }
-
-        [UnityTest]
-        public IEnumerator TheSelectedChoiceStaysNonColourWhenTheSuffixIsHidden()
-        {
-            foreach (var width in new[] { 640, 844 })
-            {
-                yield return Open(ShellScreens.All().First(item => item.Width == width && item.IsPhone), 200);
-                rig.Shell.OpenSettings();
-                yield return ShellRig.Settle();
-                Assert.That(presenter.FollowRadio.tooltip, Does.Contain("selected"), width + ": the selected state keeps a text name for the tooltip");
-                Assert.That(presenter.FollowRadio.ClassListContains("set-radio--selected"), Is.True);
-                var mark = presenter.FollowRadio.Q<VisualElement>(presenter.FollowRadio.name + "-mark");
-                Assert.That(mark.resolvedStyle.backgroundColor.a, Is.GreaterThan(0.5f), width + ": the selected mark is filled; unselected marks are hollow");
-                Assert.That(presenter.OnRadio.Q<VisualElement>(presenter.OnRadio.name + "-mark").resolvedStyle.backgroundColor.a, Is.LessThan(0.01f));
                 yield return DisposeRig();
             }
         }

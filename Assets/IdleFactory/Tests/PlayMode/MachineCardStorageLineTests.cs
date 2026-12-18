@@ -24,7 +24,7 @@ namespace IdleFactory.Tests.PlayMode
         private readonly List<CardHarness> harnesses = new List<CardHarness>();
 
         public static IEnumerable<ShellScreen> Screens() =>
-            ShellScreens.All().Where(screen => screen.Name == "phone-portrait 360x640" || screen.Name == "phone-landscape 640x360");
+            ShellScreens.All().Where(screen => screen.Name == "phone-portrait 360x640");
 
         public static IEnumerable<int> Percents() => new[] { 100, 200 };
 

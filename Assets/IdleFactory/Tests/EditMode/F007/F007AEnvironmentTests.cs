@@ -27,7 +27,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
         private static FactoryWorldLayout Layout(int columns = 3)
         {
-            var orientation = columns == 4 ? WorldOrientation.Landscape : WorldOrientation.Portrait;
+            var orientation = WorldOrientation.Portrait;
             var rows = (LatticeLayoutBuilder.ShippedLocationCount + columns - 1) / columns;
             var cells = new List<Vector2Int>();
             for (var i = 0; i < LatticeLayoutBuilder.ShippedLocationCount; i++)

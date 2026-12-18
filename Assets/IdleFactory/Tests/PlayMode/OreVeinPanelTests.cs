@@ -53,7 +53,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         private static IEnumerable<ShellScreen> Screens() =>
-            ShellScreens.All().SelectMany(screen => new[] { screen, ShellScreens.Rotated(screen) });
+            ShellScreens.All();
 
         private static IEnumerable<ShellScreen> SidePanelScreens() => ShellScreens.SidePanels();
 

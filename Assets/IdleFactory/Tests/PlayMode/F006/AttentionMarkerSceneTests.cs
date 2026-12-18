@@ -199,7 +199,7 @@ namespace IdleFactory.Tests.PlayMode.F006
 
             // A different lattice for the same grid: the view rebinds through LayoutChanged and never keeps a stale position.
             var current = bootstrap.SlotGrid.Layout;
-            var other = LatticeLayoutBuilder.ShippedForColumns(current.RowCount == 4 ? 4 : 3);
+            var other = TestLayouts.Six();
             Assert.That(ReferenceEquals(other, current), Is.False);
             bootstrap.SlotGrid.SetLayout(other);
             Assert.That(markers.VisibleMarkerCount, Is.Zero, "the layout change cleared the markers");

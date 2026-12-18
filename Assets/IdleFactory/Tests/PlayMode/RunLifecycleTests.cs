@@ -78,7 +78,7 @@ namespace IdleFactory.Tests.PlayMode
         {
             // Android reports a rotation as a focus loss with no pause, and the surface size changes around it.
             realtime += 10d;
-            screen = new LifecycleScreenConfiguration(640, 360, ScreenOrientation.LandscapeLeft);
+            screen = new LifecycleScreenConfiguration(1200, 2400, ScreenOrientation.PortraitUpsideDown);
             Adapter.ObserveScreenConfiguration();
             Adapter.NotifyFocusChanged(false);
             clock.UtcNow = clock.UtcNow.AddMilliseconds(250);
@@ -251,7 +251,7 @@ namespace IdleFactory.Tests.PlayMode
                 return true;
             }))
             {
-                Bootstrap.NotifyOrientationChanged(ScreenOrientation.LandscapeRight);
+                Bootstrap.NotifyOrientationChanged(ScreenOrientation.PortraitUpsideDown);
                 Assert.That(reopened, Is.False);
                 Assert.That(Bootstrap.Hud.Root.Q<Label>("status").text, Is.EqualTo("Cancelled by rotation"));
             }

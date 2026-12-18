@@ -14,7 +14,7 @@ namespace IdleFactory.Tests.EditMode
         private const float Px = 1f / 24f;
 
         [Test]
-        public void EveryLatticePositionIsAWholeNumberOfArtPixels([Values(3, 4)] int columns)
+        public void EveryLatticePositionIsAWholeNumberOfArtPixels([Values(3)] int columns)
         {
             for (var i = 0; i < SlotGridLayout.SlotCount; i++)
             {
@@ -25,7 +25,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void TheExtentIsDerivedFromTheLatticeAndContainsEveryPlateAndBadgeBand([Values(3, 4)] int columns)
+        public void TheExtentIsDerivedFromTheLatticeAndContainsEveryPlateAndBadgeBand([Values(3)] int columns)
         {
             var extent = SlotGridLayout.Extent(columns);
             Assert.That(extent.min, Is.EqualTo(Vector2.zero));
@@ -47,7 +47,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void RowsSortFrontLaterAndAFrontRowIsLowerOnTheScreen([Values(3, 4)] int columns)
+        public void RowsSortFrontLaterAndAFrontRowIsLowerOnTheScreen([Values(3)] int columns)
         {
             for (var i = columns; i < SlotGridLayout.SlotCount; i++)
             {
@@ -83,7 +83,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void NoOverlayBoxOfASlotCanHideAnotherSlotsCueMarkerOrSelectionFrame([Values(3, 4)] int columns)
+        public void NoOverlayBoxOfASlotCanHideAnotherSlotsCueMarkerOrSelectionFrame([Values(3)] int columns)
         {
             // FR-015 and Art Bible 3.5: overlay boxes relative to each pivot (badge 23 x 23, two markers 11 x 11). The selection frame is the
             // plate diamond plus a 3 px band; a badge may lie on a neighbour's plate interior (C1 allows plate tones) but never on its frame band.
@@ -129,7 +129,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void HitTestingIsFootprintOnlyOnTheDiamond([Values(3, 4)] int columns)
+        public void HitTestingIsFootprintOnlyOnTheDiamond([Values(3)] int columns)
         {
             for (var i = 0; i < SlotGridLayout.SlotCount; i++)
             {
@@ -148,7 +148,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void NoPointResolvesToTwoSlotsAndEveryHitLiesNearItsPlate([Values(3, 4)] int columns)
+        public void NoPointResolvesToTwoSlotsAndEveryHitLiesNearItsPlate([Values(3)] int columns)
         {
             var extent = SlotGridLayout.Extent(columns);
             var hits = 0;

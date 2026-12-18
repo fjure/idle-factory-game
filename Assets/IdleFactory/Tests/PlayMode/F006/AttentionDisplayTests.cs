@@ -305,7 +305,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             gridB.Configure(sprites);
             view.Bind(grid);
             view.Bind(gridB);
-            grid.SetLayout(LatticeLayoutBuilder.ShippedForColumns(layout.RowCount == 4 ? 4 : 3));
+            grid.SetLayout(TestLayouts.Six());
             Assert.That(view.AwaitingModelLayout, Is.False, "the replaced grid no longer drives the view");
             gridB.SetLayout(layout);
             Assert.That(view.AwaitingModelLayout, Is.True, "the last grid does");

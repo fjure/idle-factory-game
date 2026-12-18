@@ -22,7 +22,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             FromRows("test-six", WorldOrientation.Portrait, settings, "###", "###");
 
         public static FactoryWorldLayout Twenty(WorldCompositionSettings settings = null) =>
-            FromRows("test-twenty", WorldOrientation.Landscape, settings, "####", "####", "####", "####", "####");
+            FromRows("test-twenty", WorldOrientation.Portrait, settings, "####", "####", "####", "####", "####");
 
         /// <summary>A vertical bar of 4 and a foot of 4 along the front row: 7 locations, with 9 empty lattice cells.</summary>
         public static FactoryWorldLayout LShape(WorldCompositionSettings settings = null) =>

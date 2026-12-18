@@ -173,7 +173,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             Assert.That(view.TryHitSlot(six.PlateCentreOf(new BuildingLocationId(5)), out hit) && hit == 5, Is.True);
             Assert.That(view.TryHitSlot(twenty.PlateCentreOf(new BuildingLocationId(19)), out _), Is.False, "a point of the old layout no longer hits");
 
-            view.SetLayout(LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape));
+            view.SetLayout(LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait));
             Assert.That(view.RenderersOf(LatticeLayoutBuilder.ShippedLocationCount - 1), Is.Not.Empty);
             Assert.That(view.RenderersOf(LatticeLayoutBuilder.ShippedLocationCount), Is.Empty);
         }
