@@ -1,0 +1,6 @@
+preset=small
+motion=full
+text=1
+prestige=0
+warmup=20
+sample=60

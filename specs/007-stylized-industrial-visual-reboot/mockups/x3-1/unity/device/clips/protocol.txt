@@ -1,0 +1,3 @@
+﻿setup serial=192.168.2.181:33335 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=177222c0dd364fa9f09885a8cf9d0c2127801b221de8e7be4bc67d2332587c72 runs=dense:full:1:2,small:full:1:0 warmup=20 capture=60 cooldown=5 clips=True
+clip dense:full:1:2 done
+clip small:full:1:0 done

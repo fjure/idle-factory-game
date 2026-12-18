@@ -1,0 +1,13 @@
+﻿setup serial=192.168.2.181:33335 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=177222c0dd364fa9f09885a8cf9d0c2127801b221de8e7be4bc67d2332587c72 runs=dense:full:1:2,dense:off:1:2,dense:full:1:2,dense:off:1:2,dense:reduced:1:2,small:full:1:0 warmup=20 capture=60 cooldown=60 clips=False
+run01-dense-full-1-2 start: epoch=1797590237 battery=16% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.4
+run01-dense-full-1-2 end: epoch=1797590324 battery=16% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.2
+run02-dense-off-1-2 start: epoch=1797590385 battery=16% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.6
+run02-dense-off-1-2 end: epoch=1797590472 battery=15% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.3
+run03-dense-full-1-2 start: epoch=1797590533 battery=15% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=31.8
+run03-dense-full-1-2 end: epoch=1797590620 battery=15% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=32.4
+run04-dense-off-1-2 start: epoch=1797590681 battery=15% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=33.3
+run04-dense-off-1-2 end: epoch=1797590769 battery=17% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=34.4
+run05-dense-reduced-1-2 start: epoch=1797590830 battery=18% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=34.2
+run05-dense-reduced-1-2 end: epoch=1797590917 battery=19% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.2
+run06-small-full-1-0 start: epoch=1797590978 battery=21% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35
+run06-small-full-1-0 end: epoch=1797591065 battery=22% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8

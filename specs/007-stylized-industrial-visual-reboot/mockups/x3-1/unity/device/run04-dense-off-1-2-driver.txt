@@ -1,0 +1,9 @@
+﻿12-18 11:44:43.793 10080 10106 E Unity   : java.lang.ClassNotFoundException: Didn't find class "com.google.android.play.core.assetpacks.AssetPackManager" on path: DexPathList[[zip file "/data/app/~~qndnvVyfa13FQ3xcHUmzBw==/com.DefaultCompany.idlefactorygame-gPQiBtm7-j5vwvEWv7PR7A==/base.apk"],nativeLibraryDirectories=[/data/app/~~qndnvVyfa13FQ3xcHUmzBw==/com.DefaultCompany.idlefactorygame-gPQiBtm7-j5vwvEWv7PR7A==/lib/arm64, /data/app/~~qndnvVyfa13FQ3xcHUmzBw==/com.DefaultCompany.idlefactorygame-gPQiBtm7-j5vwvEWv7PR7A==/base.apk!/lib/arm64-v8a, /system/lib64, /system_ext/lib64]]
+12-18 11:44:46.297 10080 10106 W Unity   : No Theme Style Sheet set to PanelSettings X3SlicePanelSettings, UI will not render properly
+12-18 11:44:46.403 10080 10106 I Unity   : X3SLICE start preset=Dense motion=Off prestige=2 screen=1080x2410 api=OpenGLES3
+12-18 11:44:46.403 10080 10106 I Unity   : IdleFactory.DevTools.SpikeX3.X3SliceDriver:Start()
+12-18 11:45:06.438 10080 10106 I Unity   : X3SLICE warmup-done
+12-18 11:45:06.438 10080 10106 I Unity   : IdleFactory.DevTools.SpikeX3.X3SliceDriver:Sample(Int64)
+12-18 11:46:06.444 10080 10106 I Unity   : X3SLICE result preset=Dense motion=Off prestige=2 frames=3605 frameMs p50=16.64 p95=16.72 p99=16.85 max=49.98 animEvalUs p50=9.5 p99=385.4 gcPerFrame mean=64.5 max=2269 sliceUpdateBytes mean=0.0 max=0 setPass mean=5.00 drawCalls mean=0.0 ftmCpu mean=16.647
+12-18 11:46:06.444 10080 10106 I Unity   : IdleFactory.DevTools.SpikeX3.X3SliceDriver:Report()
+12-18 11:46:06.444 10080 10106 I Unity   : IdleFactory.DevTools.SpikeX3.X3SliceDriver:Sample(Int64)

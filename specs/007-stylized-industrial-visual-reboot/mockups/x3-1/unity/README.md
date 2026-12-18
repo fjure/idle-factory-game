@@ -73,22 +73,35 @@ Also fixed: the slice no longer depends on Unity's generated default runtime the
 
 ### Pixel 11 Pro
 
-**Pending: the phone was not reachable** on 2026-12-18 (checked 04:5x and 05:05–05:27Z). `adb mdns services` listed no service and `adb devices` was empty. The connect port is never guessed, so the owner has to enable Wireless debugging first. The APK is built from the final code: `Builds/apk/F007-x3slice-dev-gles3.apk` (GLES3, IL2CPP ARM64, development build, profiler autoconnect off; sha256 prefix `177222c0dd364fa9`).
+Pixel 11 Pro (`grizzly`, Android 17, 1080 × 2410) over WiFi adb, 2026-12-18. APK `Builds/apk/F007-x3slice-dev-gles3.apk`: GLES3, IL2CPP ARM64, development build, profiler autoconnect off, sha256 `177222c0dd364fa9…`, verified on the device.
 
-Planned run, same protocol as the D2 study (PERF-7) so the numbers compare: lease `unity,emulator,gpu`, then
-`scripts/f007-x3slice/x3slice-phone-run.ps1 -Serial 192.168.2.181:<port> -Clips`. The runs are dense Full/Off ×2, dense Reduced, and small Full (dense in era 2). Each run has a 20 s warm-up and a 60 s capture and records:
-- GPU ms per frame;
-- frame ms p50/p95/p99;
-- animation evaluation µs;
-- SetPass and draw calls;
-- GC bytes per frame;
-- the slice's own update allocation.
+Protocol: the same as the D2 study (PERF-7), so the numbers compare.
+- Device settings: 60 Hz fixed, brightness 128, battery saver off, stay-on.
+- Per run: 60 s screen-on cool-down, 20 s warm-up, 60 s capture.
+- Order: dense Full, Off, Full, Off, Reduced (all era 2), then small Full (era 0).
+- Thermal status 0 throughout, SoC 31–36 °C.
+- Deviation: runs 1–4 ran on battery (16 → 15 %), runs 5–6 on the charger.
 
-It also takes screenshots and an `adb screenrecord` MP4. D2 baseline for comparison (`d2-animation-proposal.md` §6), Full: GPU 2.49 ms, frame p99 16.84 ms, evaluation 174 µs p50 / 354 µs p99, SetPass 41.2, GC 416.7 B/frame. The spike's plate-only baseline: SetPass 5, GC 163.9 B/frame.
+Data: `device/perf-summary.tsv`, plus per run `device/run0N-*-driver.txt` (the driver's result line), `-timestats.txt`, `-meminfo.txt`, `.pftrace` (GPU work periods, decoded with `scripts/f007-t604/pftrace-gpu.py --uid 10358`) and `.webp` (a screenshot at the end of the capture).
 
-Expected effect of the slice's changes, to be confirmed on the device:
-- **GC**: the D2 study's `OnGUI` caption hook, its +253 B/frame suspect, is gone. The slice has no IMGUI, caches its UI strings, and samples its own update allocation (`sliceUpdateBytes`).
-- **SetPass**: the D2 per-renderer `MaterialPropertyBlock` and the separate prop materials, the 5→41 suspect, are replaced by a shared 72-material bank (3 sets × 4 eras × 6 emissive steps). Renderers swap `sharedMaterial`, so batching stays intact.
+| Run | GPU ms/frame mean (p99) | Frame ms p50 / p95 / p99 / max | Animation eval µs p50 (p99) | SetPass | GC B/frame | Slice update B/frame |
+|---|---|---|---|---|---|---|
+| dense Full 1 | 2.60 (4.29) | 16.65 / 16.77 / 16.95 / 18.8 | 197 (387) | 5.00 | 64.5 | 0 |
+| dense Off 1 | 2.59 (4.26) | 16.65 / 16.75 / 16.86 / 33.3 | 8 (371) | 5.00 | 64.5 | 0 |
+| dense Full 2 | 2.62 (4.33) | 16.65 / 16.77 / 16.89 / 18.5 | 195 (406) | 5.00 | 64.3 | 0 |
+| dense Off 2 | 2.55 (4.02) | 16.64 / 16.72 / 16.85 / 50.0 | 10 (385) | 5.00 | 64.5 | 0 |
+| dense Reduced | 2.50 (4.06) | 16.64 / 16.68 / 16.74 / 17.1 | 179 (449) | 5.00 | 64.6 | 0 |
+| small Full | 2.07 (3.35) | 16.64 / 16.69 / 16.77 / 33.3 | 93 (221) | 5.00 | 62.0 | 0 |
+
+Compared with D2 (`d2-animation-proposal.md` §6, Full): GPU 2.49 ms, frame p99 16.84 ms, eval 174 µs p50 / 354 µs p99, SetPass 41.2, GC 416.7 B/frame.
+
+- **SetPass 41.2 → 5.0, which is the spike's plate-only baseline.** The jump came from the per-renderer `MaterialPropertyBlock` plus the separate prop materials. The shared 72-material bank (`sharedMaterial` swaps) removes it in every mode.
+- **GC 416.7 → about 64 B/frame,** below even the spike baseline of 163.9 B. The slice's own update allocates 0 B (`sliceUpdateBytes`), so the remaining about 64 B/frame lies outside slice code (engine, UI Toolkit panel, recorder sampling). The D2 suspect, the `OnGUI` caption hook, is gone.
+- **GPU:** dense Full 2.60–2.62 ms against D2's 2.49. That is +0.1 ms for 12 machines at 1.55× in a larger hall, inside the 3.5 ms budget; GPU p99 is 4.3 ms. Small Full costs 2.07 ms.
+- **60 FPS held:** frame p99 ≤ 16.95 ms in every run. The single 33 ms and 50 ms frames were in Off and in small Full; they match the platform hitches the D2 and spike runs already saw (1–2 per minute).
+- **Animation CPU:** p50 195 µs in Full, which is about D2's level for 12 bays plus the environment. Off evaluates almost nothing (p50 8–10 µs), but its p99 stays around 380 µs. Those are the stage and state-change events that still re-pose a machine when the simulation flips its state. Production should land those in the T672 budget (≤ 0.25 ms p99 in Full, about 0 in Off), and that is still open.
+
+Device clips (`device/clips/`, `adb screenrecord`, 12 s at the default camera): `clip-dense-full-1-2.mp4` and `clip-small-full-1-0.mp4`, each with a still (`-still.webp`).
 
 ## Traceability
 
