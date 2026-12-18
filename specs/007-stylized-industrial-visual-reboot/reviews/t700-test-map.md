@@ -100,3 +100,7 @@ Wide desktop windows no longer render the 4-column landscape lattice, so these 1
 | `emuL`/`tabL` rows (IndicatorAnchorTests, IndicatorGlyphSizeTests, python mirror) | (a) density rows only (2.625 and 2 px/pt, the same ppp as emuP and phoneP-card); the 2560x1600 tablet window is a Desktop class | kept |
 | DevTools/ContinuousCameraEnginePlayTests.cs:52-53 `phoneL640` (160 dpi), 57 `tabL` | (c) unclear: dev-only harness (T659Engine) for closed T659 evidence; its `knownConflict` flag at 200 % encodes the 640x360 result (loop vs 44 pt floor), and a 360x640 equivalent needs a measured run to pick that flag | kept; the parent decides after a Unity run |
 | PlayMode/F006/F006TrialCapturePlayerTests.cs:22, W006VWorldPlayerTests.cs:52 (method name `...PortraitAndLandscapeLayouts`, loops over columns {3} only), ContinuousCameraTests.cs:20 (doc), AndroidRuntimeRotationTests (asserts landscape is off) | (a) names, docs and guards; no landscape case runs | kept |
+
+## Test id mapping and a restored test
+
+`rebaseline-map.md` now carries one exact-id row for each of the 41 missing ids: 8 `moved` (to the renamed portrait tests) and 33 `removed` (landscape only). `SettingsSheetTests.TheSelectedChoiceStaysNonColourWhenTheSuffixIsHidden` was restored as a portrait test (360 and 390 pt phones at 200 %, same id, unverified until the Play Mode run), because the selected-state rule is not landscape specific. `RunDeviceProfileTests.TheProfileHoldsTheScreenDpiAndOrientation...` kept its dpi and physical-size assertions and is mapped as `moved` to the renamed test.
