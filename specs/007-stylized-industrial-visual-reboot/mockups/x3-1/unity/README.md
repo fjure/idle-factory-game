@@ -73,7 +73,22 @@ Also fixed: the slice no longer depends on Unity's generated default runtime the
 
 ### Pixel 11 Pro
 
-RESULT_PIXEL
+**Pending: the phone was not reachable** on 2026-12-18 (05:20–05:45Z). `adb mdns services` listed no service and `adb devices` was empty. The connect port is never guessed, so the owner has to enable Wireless debugging first. The APK is built from the final code: `Builds/apk/F007-x3slice-dev-gles3.apk` (GLES3, IL2CPP ARM64, development build, profiler autoconnect off; sha256 prefix `177222c0dd364fa9`).
+
+Planned run, same protocol as the D2 study (PERF-7) so the numbers compare: lease `unity,emulator,gpu`, then
+`scripts/f007-x3slice/x3slice-phone-run.ps1 -Serial 192.168.2.181:<port> -Clips`. The runs are dense Full/Off ×2, dense Reduced, and small Full (dense in era 2). Each run has a 20 s warm-up and a 60 s capture and records:
+- GPU ms per frame;
+- frame ms p50/p95/p99;
+- animation evaluation µs;
+- SetPass and draw calls;
+- GC bytes per frame;
+- the slice's own update allocation.
+
+It also takes screenshots and an `adb screenrecord` MP4. D2 baseline for comparison (`d2-animation-proposal.md` §6), Full: GPU 2.49 ms, frame p99 16.84 ms, evaluation 174 µs p50 / 354 µs p99, SetPass 41.2, GC 416.7 B/frame. The spike's plate-only baseline: SetPass 5, GC 163.9 B/frame.
+
+Expected effect of the slice's changes, to be confirmed on the device:
+- **GC**: the D2 study's `OnGUI` caption hook, its +253 B/frame suspect, is gone. The slice has no IMGUI, caches its UI strings, and samples its own update allocation (`sliceUpdateBytes`).
+- **SetPass**: the D2 per-renderer `MaterialPropertyBlock` and the separate prop materials, the 5→41 suspect, are replaced by a shared 72-material bank (3 sets × 4 eras × 6 emissive steps). Renderers swap `sharedMaterial`, so batching stays intact.
 
 ## Traceability
 
