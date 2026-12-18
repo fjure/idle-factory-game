@@ -1,0 +1,4 @@
+run	style	gpu_mean_ms	gpu_p99_ms	frame_p50	frame_p95	frame_p99	frame_max	ftm_gpu_p50	setpass	gc_B_frame	tris	thermal_end
+run01-toon-x4-phone	toon	5.52	7.299	16.64	16.69	16.72	18.47	12.57	3.00	48.7	143214	0
+run02-soft-x4-phone	soft	6.088	7.846	16.64	16.69	16.74	17.68	12.58	3.00	48.7	143214	0
+run03-pbr-x4-phone	pbr	6.291	8.211	16.64	16.69	16.74	49.90	12.65	3.00	48.7	143214	0

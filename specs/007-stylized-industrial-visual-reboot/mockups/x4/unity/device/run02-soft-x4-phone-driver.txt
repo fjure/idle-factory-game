@@ -1,0 +1,7 @@
+﻿12-18 17:34:29.019  7561  7587 E Unity   : java.lang.ClassNotFoundException: Didn't find class "com.google.android.play.core.assetpacks.AssetPackManager" on path: DexPathList[[zip file "/data/app/~~L8nc2LtTXi46DP2avO6wqA==/com.DefaultCompany.idlefactorygame-4TCHmoMD91zX3nYbacOwxQ==/base.apk"],nativeLibraryDirectories=[/data/app/~~L8nc2LtTXi46DP2avO6wqA==/com.DefaultCompany.idlefactorygame-4TCHmoMD91zX3nYbacOwxQ==/lib/arm64, /data/app/~~L8nc2LtTXi46DP2avO6wqA==/com.DefaultCompany.idlefactorygame-4TCHmoMD91zX3nYbacOwxQ==/base.apk!/lib/arm64-v8a, /system/lib64, /system_ext/lib64]]
+12-18 17:34:31.532  7561  7587 I Unity   : X4SLICE start style=soft compare=X4 close=False screen=1080x2410 api=OpenGLES3
+12-18 17:34:31.532  7561  7587 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Start()
+12-18 17:34:49.384  7561  7587 I Unity   : X4SLICE warmup-done
+12-18 17:34:49.384  7561  7587 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Sample()
+12-18 17:35:49.392  7561  7587 I Unity   : X4SLICE result style=soft compare=X4 close=False frames=3607 frameMs p50=16.64 p95=16.69 p99=16.74 max=17.68 ftmGpuMs p50=12.58 p99=14.74 gcPerFrame mean=48.7 max=2059 setPass mean=3.00 drawCalls mean=0.0 tris mean=143214
+12-18 17:35:49.392  7561  7587 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()

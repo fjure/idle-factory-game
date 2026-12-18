@@ -147,10 +147,25 @@ Unity verdict:
 * **Refined toon** comes out too bright and yellow under this light (the band tuning needs another pass).
 * In the same hall and light, the X3 machines still read as boxy kits, which confirms the diagnosis in the engine.
 
-**Pixel 11 Pro measurement: BLOCKED.** The phone was not available (coordinator, 2026-12-18), so no APK was built. A ready run script is
-`scripts/f007-x4/x4slice-phone-run.ps1` (runs `style:compare:camera`, marker `X4SLICE result` with frame p50/p95/p99, FTM GPU ms, SetPass, draw calls,
-tris and GC). Compare it with the X3 baseline: GPU 2.60 ms, SetPass 5, GC about 64 B/frame, 60 FPS. Expected extra cost over X3: a
-2048 shadow map pass, 3 per-pixel point lights and normal/ORM sampling. This is not measured yet.
+**Pixel 11 Pro measurement** (2026-12-18, `unity/device/`). The X3 protocol: GLES3 IL2CPP development APK with the profiler not
+auto-connected, 60 Hz fixed, brightness 128, 20 s warm-up, 60 s capture, 60 s cool-down. GPU time is decoded from the Perfetto
+gpu_work_period trace with `pftrace-gpu.py --uid 10358`. Phone view at the X3.1 default zoom, 2 X4 machines plus the hall.
+
+| Style | GPU ms/frame mean (p99) | Frame ms p50 / p95 / p99 / max | SetPass | GC B/frame | Tris rendered | Thermal |
+|---|---|---|---|---|---|---|
+| X3 baseline (dense Full, 12 machines) | 2.60 (4.29) | 16.65 / 16.77 / 16.95 / 18.8 | 5.00 | 64.5 | – | – |
+| X4 refined toon | 5.52 (7.30) | 16.64 / 16.69 / 16.72 / 18.5 | 3.00 | 48.7 | 143k | 0 |
+| X4 soft stylized | 6.09 (7.85) | 16.64 / 16.69 / 16.74 / 17.7 | 3.00 | 48.7 | 143k | 0 |
+| X4 stylized PBR | 6.29 (8.21) | 16.64 / 16.69 / 16.74 / 49.9 | 3.00 | 48.7 | 143k | 0 |
+
+* **60 FPS holds in every style** (frame p99 ≤ 16.74 ms). The single 49.9 ms frame in PBR is the platform hitch the X3 runs also saw.
+* **GPU is 2.1-2.4 times X3** and above X3's 3.5 ms budget. Most of the extra cost is the new light, not the style: a 2048
+  main-light shadow pass (the 143k triangles include the shadow-caster pass), 3 per-pixel point lights, and normal plus ORM sampling at full
+  1080x2410. The styles differ by only 0.6-0.8 ms: soft costs +0.57 ms over toon, PBR +0.77 ms.
+* Levers before production, not yet tried: a 1024 shadow map or a shadow distance fitted to the camera, lamps as baked or
+  vertex light, LOD1 at phone zoom, half-resolution or blob contact shadows for small props, and a pass on the material count (SetPass is already 3).
+* The SetPass and draw-call recorders read 3 and 0 in this build, which is not a full count; use the GPU trace as the authority.
+* GC 48.7 B/frame comes from outside the slice code (the driver allocates nothing per frame).
 
 ## Provenance
 

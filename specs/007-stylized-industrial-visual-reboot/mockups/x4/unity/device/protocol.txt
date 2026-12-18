@@ -1,0 +1,7 @@
+﻿setup serial=192.168.2.181:42699 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=aaa980cae237cb8ef3038131cbb3a572cd08899899a3fc0d8abf83cfb6a0cd94 runs=toon:x4:phone,soft:x4:phone,pbr:x4:phone warmup=20 capture=60 cooldown=60 clips=False
+run01-toon-x4-phone start: epoch=1797611518 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=26.4
+run01-toon-x4-phone end: epoch=1797611604 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=28.9
+run02-soft-x4-phone start: epoch=1797611666 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=27.3
+run02-soft-x4-phone end: epoch=1797611752 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30
+run03-pbr-x4-phone start: epoch=1797611813 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=28.1
+run03-pbr-x4-phone end: epoch=1797611899 battery=29% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.3
