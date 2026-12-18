@@ -37,7 +37,7 @@ All worktrees are under `C:\Users\Domenik\ai-projects\idle-factory-game\.claude\
 | Path | Branch | Head | Content |
 |---|---|---|---|
 | `.` | `claude/f007-x-holistic-exploration` | this commit | X5 docs, mockups, perf evidence |
-| `w/slice` | `claude/f007-x4-art` | 69703cc8 + possibly R-variant commits | X4 DevTools spike, isolation driver, AnimCpuProbe |
+| `w/slice` | `claude/f007-x4-art` | 69703cc8 | X4 DevTools spike, isolation driver, AnimCpuProbe |
 | `w/t700` | `claude/f007-t700-portrait` | 34785680 | T700 portrait on top of the D2 chain (run 1) |
 | `w/t700m` | `claude/f007-t700-main` (local only) | 85bea29a | **clean** T700: origin/main 1790da6c + specs state + T700 commits. The Unity `Library/` has been copied but not yet used |
 
@@ -50,10 +50,10 @@ All worktrees are under `C:\Users\Domenik\ai-projects\idle-factory-game\.claude\
   - T700 run 1;
   - Pixel segment 1 (50 runs, committed as 8ff991b5);
   - the animation CPU investigation (`x5/perf/animation-cpu-investigation.md`).
-- **Possibly incomplete:**
-  - A helper agent was building the rendering variants R1–R3 in `w/slice` (`mat=baked`, `lights=baked`, `contact=cheap|blob`, a `scripts/f007-x4/x4iso-seg2.tsv` matrix, and `x5/perf/r-variants.md`).
-  - It may have stopped mid-task. Check `git -C w/slice status` and `git log` and finish or discard its uncommitted work.
-  - Its GPU lease `x5-r-variants` expires by itself (TTL 300 min from about 2026-12-19 morning); release it with `-Release -Resource gpu -Owner x5-r-variants` once no Blender process is running.
+- **R1–R3 rendering variants: design only, nothing implemented.**
+  - The full design is in `x5/perf/r-variants.md` (commit c523ceba). It covers the knobs, the bake approach (numpy post-process in new Blender modes `bake_r1`/`bake_pools`), the pool decals, the blob contact shadows, the matrix layout, risks and the exact next steps.
+  - Nothing was baked, compiled or measured, and `w/slice` has no changes from it.
+  - The GPU lease `x5-r-variants` has been released.
 - **Uncompiled:**
   - `w/slice` commit 7607aa61 (AnimCpuProbe for X3 and X4, the `animcpu-matrix.tsv` and `x4iso-animcpu.tsv` files, and the `-SchedTrace` option in the runner) has never been compiled.
   - Its GUIDs are hand-written; check them.
@@ -62,7 +62,7 @@ All worktrees are under `C:\Users\Domenik\ai-projects\idle-factory-game\.claude\
 ## Next steps (in order)
 
 1. **Make the measurement build** (no phone needed; lease `unity,emulator`):
-   - In `w/slice`, finish R1–R3 and compile.
+   - In `w/slice`, implement R1–R3 following `x5/perf/r-variants.md` (bakes with the `gpu` lease, then the shaders and knobs), commit the `.meta` files Unity generates, and compile.
    - Run `scripts/test-unity.ps1` Edit Mode and Play Mode, which includes `X4IsolationTests`, `X3SliceTests` and the AnimCpuProbe tests.
    - Build the GLES3 dev APK (as before: `Builds/apk/F007-x4slice-dev-gles3.apk`) and record its sha256.
    - Reconnect adb only with the owner's OK.
