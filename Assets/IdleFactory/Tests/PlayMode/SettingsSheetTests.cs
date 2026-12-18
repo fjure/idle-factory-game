@@ -542,6 +542,25 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheSelectedChoiceStaysNonColourWhenTheSuffixIsHidden()
+        {
+            // Portrait phones only (T700): the narrow 360 and 390 pt classes at 200 % text hide the radio suffix; the selected state keeps its text name and a filled mark.
+            // Unverified until the parent's Play Mode run.
+            foreach (var width in new[] { 360, 390 })
+            {
+                yield return Open(ShellScreens.All().First(item => item.Width == width && item.IsPhone), 200);
+                rig.Shell.OpenSettings();
+                yield return ShellRig.Settle();
+                Assert.That(presenter.FollowRadio.tooltip, Does.Contain("selected"), width + ": the selected state keeps a text name for the tooltip");
+                Assert.That(presenter.FollowRadio.ClassListContains("set-radio--selected"), Is.True);
+                var mark = presenter.FollowRadio.Q<VisualElement>(presenter.FollowRadio.name + "-mark");
+                Assert.That(mark.resolvedStyle.backgroundColor.a, Is.GreaterThan(0.5f), width + ": the selected mark is filled; unselected marks are hollow");
+                Assert.That(presenter.OnRadio.Q<VisualElement>(presenter.OnRadio.name + "-mark").resolvedStyle.backgroundColor.a, Is.LessThan(0.01f));
+                yield return DisposeRig();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator TheGearSitsAtTheRightEdgeOfTheStripWhetherOrNotTheStripWraps()
         {
             foreach (var screen in PhoneClasses())
