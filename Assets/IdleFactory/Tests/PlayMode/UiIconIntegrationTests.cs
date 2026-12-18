@@ -75,7 +75,8 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator EverySurfaceShowsOnlyRestyledIconsAndItsOwnKeys([ValueSource(nameof(Surfaces))] UiIconSurface surface, [ValueSource(nameof(Percents))] int percent)
         {
-            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith("scene 640x480", StringComparison.Ordinal));
+            // The surfaces are checked in a window whose sheet shows every row (a side panel): a 640x480 window is a compact portrait class now (portrait only, T700), whose bottom sheet is too short to bring the research nodes into view.
+            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
             var rig = NewRig(screen, percent);
             yield return rig.Rig.Layout();
             yield return rig.Show(surface);
@@ -88,9 +89,6 @@ namespace IdleFactory.Tests.PlayMode
             // The HUD keys are expected where the strip shows.
             foreach (var expected in rig.Rig.Shell.TopStrip.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None
                          ? new string[0]
-                         : rig.Rig.Shell.Layout == IdleFactory.Unity.Presentation.FactoryHudLayout.CompactPortrait
-                         // A compact portrait strip names the Store cell in text, so its glyph is hidden by design (FactoryRun.uss, T433). The 640x480 scene window is a compact portrait class now (portrait only, T700).
-                         ? new[] { "F003-UI-ICON-CASH", "F004-UI-ICON-SETTINGS", IdleFactory.Unity.UI.Panels.HubCards.EntryIconKey }
                          : new[] { "F003-UI-ICON-CASH", "F003-UI-ICON-STORAGE", "F004-UI-ICON-SETTINGS", IdleFactory.Unity.UI.Panels.HubCards.EntryIconKey })
             {
                 Assert.That(keys, Does.Contain(expected), context + ": the HUD and the hub entry carry " + expected);
