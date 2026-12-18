@@ -143,3 +143,147 @@ On 2026-12-11 the parent showed the owner `mockups/r1/R1-overview.png`, with V1 
 - The approved R1 target is `mockups/r1/R1-chosen-phoneP.png` and `R1-chosen-640x360.png`, from the same script with variant `R1`. It uses V2's colours for the machines, floor, pads and ground, and V1's light: key light, lamp glow and dusk sky.
 - This was a combination and needed no second mockup round, because the script assembles it from two already-shown parts. The owner sees it again in the engine on the Pixel at T665.
 - The engine version (T655 to T661) follows it. The UI/UX check's notes stay engineering inputs: one trunk per machine, no indicator overlap at 640 × 360, and 44 pt hit areas.
+
+## R1 verdict (T665)
+
+On 2026-12-16 the owner read the R1 evaluation page `reviews/owner-r1-decision/index.html` (rubric T662, blind tests T663, Pixel measurement T664, improvement list a–g and taste questions 1–4) and answered in the session that started the R1.1 mockup round. The owner decided from the evaluation page; the hands-on pace check on the Pixel moves to the R1.1 re-evaluation (T699).
+
+**Owner's answer (verbatim, decision part)**:
+
+> ENTSCHEIDUNG T665 – VORSCHLAG ZUR BESTÄTIGUNG: Option 2 – R1 anpassen. R1 bleibt die gestalterische Grundlage. Eine endgültige Freigabe erfolgt erst nach der Verbesserung und erneuten Bewertung. Übernimm alle Punkte a bis g aus der R1-Bewertung. Vorgeschlagene Entscheidungen zu den Geschmacksfragen: 1. Option B – Halb ausgebaute Fabrik größer darstellen. Strebe mindestens den ursprünglich vorgesehenen Faktor 2,0 an. 2. Option B – Leitungen auf zwei bis drei sichtbare Hauptleitungen reduzieren. Gedämpftes, mattes Kupfer verwenden. 3. Option B – Beige Ladefläche visuell zurücknehmen und durch dezente industrielle Bodenmarkierungen ersetzen. 4. Option A – Die vollständige Fabrik im kleinen Querformat bei 200 Prozent Schriftgröße sichtbar halten. Die bestehende Zoom-Möglichkeit für mindestens 44 pt erhalten. Diese Ausnahme ausdrücklich dokumentieren und überprüfen.
+
+**Owner's vision and work order (verbatim)**:
+
+> ZIEL UND VISION: Wir möchten ein hochwertiges, stilisiertes industrielles Idle Game mit einer warmen, glaubwürdigen und lebendigen Fabrikwelt entwickeln. Der Spieler soll Freude daran haben, seiner Fabrik bei der Arbeit zuzusehen. Jede Maschine soll eine erkennbare Funktion besitzen. Produktionsketten sollen visuell nachvollziehbar sein. Die Fabrik soll sich wie eine liebevoll gestaltete industrielle Miniaturwelt anfühlen. Sie soll mit dem Fortschritt des Spielers sichtbar wachsen und zunehmend beeindruckender werden. Behalte die bisher genehmigte R1-Stilrichtung bei. Erhalte insbesondere die großen, charakteristischen Maschinen, die warme Abendstimmung, den industriellen Hintergrund, die stilisierten Formen und die gute Wiedererkennbarkeit. Vermeide visuelle Überladung, grelle Neonfarben, unnötige Partikeleffekte und dauerhaft blinkende Hinweise.
+
+> R1.1 – UNMITTELBARE VERBESSERUNGEN
+> 1. Bildaufbau und Kamera: Verbessere die Raumaufteilung im Hochformat und Querformat. Nutze den verfügbaren Bildschirm abhängig von Ausbauzustand, Bildschirmgröße und geöffneten Bedienflächen sinnvoll aus. Reduziere den ungenutzten unteren Bildschirmbereich. Bei geöffneter Maschinenkarte soll die ausgewählte Maschine gut sichtbar bleiben. Vermeide störende Kamerasprünge und unnötige Zoombewegungen.
+> 2. Materialien und Oberflächen: Stahl soll als kühlgraues bis leicht bläuliches Metall erkennbar sein. Eisen soll dunkler und rauer erscheinen. Kupfer soll warm und gedämpft wirken. Beton soll eine dezente industrielle Oberflächenstruktur besitzen. Erhalte Türkis als charakteristische Lackfarbe einzelner Maschinen. Zeige an Kanten, mechanischen Bauteilen und Verbindungen das darunterliegende Metall. Prüfe dezente Kontaktschatten, Lichtkanten, Befestigungen und Gebrauchsspuren innerhalb der genehmigten Stilrichtung.
+> 3. Visuelle Hierarchie: Produktionsprobleme besitzen die höchste visuelle Priorität. Die Leitungen dürfen Warnhinweise nicht überstrahlen. Upgrade-Symbole müssen eindeutig als interaktive Möglichkeit erkennbar sein. Verbessere Größe, Umrandung, Hintergrundkontrast und Platzierung. Vermeide eine Überdeckung wichtiger Maschinendetails. Erhalte die Verständlichkeit in Graustufen und bei Farbsehschwächen.
+> 4. Lebendigkeit: Versetze die Animationen baugleicher Maschinen zeitlich leicht gegeneinander. Erhalte das bereits gewünschte ruhigere Bewegungstempo. Prüfe dezente, produktionsabhängige Bewegungen, beispielsweise Kolben, Greifarme, Verarbeitungsglühen und Materialtransport. Eine stillstehende Maschine muss auch optisch stillstehen. Verändere durch kosmetische Animationen niemals die tatsächliche Produktionsgeschwindigkeit oder die deterministische Simulation.
+> 5. Technische Qualität: Untersuche die in R1 gemessenen kurzen Ruckler anhand eines reproduzierbaren Profilings. Behebe die Ursache und überprüfe das Ergebnis erneut auf dem physischen Pixel 11 Pro. Erhalte mindestens folgende Qualitätsziele: Stabile 60 FPS auf dem bisherigen Referenzgerät. GPU-Zeit höchstens 3,5 ms im definierten Referenzszenario. Höchstens ein relevanter Hänger innerhalb von zehn Minuten. Keine thermische Drosselung. Keine unnötige Erhöhung des Speicherverbrauchs. Keine Verschlechterung der bestehenden Bedienbarkeit.
+
+> WEITERFÜHRENDE DESIGNOPTIONEN FÜR R1.2 UND SPÄTER: Erarbeite zusätzlich Vorschläge für folgende Bereiche. Behandle diese als eigenständige Erweiterungen, die vor einer Implementierung eine Freigabe und gegebenenfalls ein separates Spec-Kit-Feature benötigen. A. Sichtbarer Materialfluss zwischen den Maschinen. B. Optische Maschinenentwicklung mit mehreren erkennbaren Ausbaustufen. C. Sichtbarer Lagerfüllstand durch Waren, Kisten und Paletten. D. Eine mit dem Spielfortschritt wachsende Fabrikumgebung. E. Eine hochwertigere industrielle Benutzeroberfläche, die gestalterisch zur Fabrikwelt passt. F. Dezente visuelle Belohnungen bei Käufen, Upgrades, Freischaltungen und erreichten Produktionsmeilensteinen. G. Eine atmosphärische Gestaltung des ungenutzten unteren Bildschirmbereichs durch industrielle Architektur.
+
+> AKZEPTANZKRITERIEN: Mindestens 4 von 5 Punkten in allen acht Bewertungskategorien. Bestehende Maschinenerkennung von 40 aus 40 erhalten. Mindestens 8 von 10 Materialien korrekt erkannt. Upgrade-Möglichkeiten werden im unabhängigen Blindtest erkannt. Warnungen sind ohne Erklärung verständlich. Die Fabrik wirkt in allen Ausbauphasen bewusst komponiert. Die Darstellung funktioniert auf allen unterstützten Bildschirmgrößen und mit den vorgesehenen Schriftgrößen. Die technischen Performanceziele werden eingehalten. Bestehende Spielmechaniken und Spielstände bleiben kompatibel. Das übergeordnete Ziel ist eine Fabrik, die der Spieler gerne beobachtet, gerne erweitert und auf deren Entwicklung er stolz ist.
+
+The work-order paragraph (ARBEITSWEISE: critical analysis with the independent roles, three mockup variants A "refined R1", B "living industrial world", C "high-quality industrial miniature world" on the real R1 screenshots, a local HTML decision page, R1.1 kept apart from new product ideas, no implementation of the further ideas before the owner picks and approves the direction) is carried out by T689 and T690.
+
+### Consequences
+
+- **Verdict: adjust (option 2).** R1 stays the design basis. It is not yet confirmed: final approval comes only after R1.1 and a re-evaluation (T699). SC-002 still fails on R1 (D2, D4, D5, D6, D8 at 2); no exception is recorded.
+- **Accepted improvements**: all of a–g from the evaluation page (a cables outshine the warning; b weak upgrade plate; c empty lower third in portrait; d sky above the factory with the card open; e lockstep animation of identical machines; f materials; g hitches), plus the owner's R1.1 sections 1–5 above.
+- **Taste questions**: 1 → B (half build-out shown larger, machine-area factor ≥ 2.0 also at half build-out); 2 → B (2–3 visible main cable runs in muted matte copper); 3 → B (the beige 2×2 loading area gives way to subtle industrial floor markings); 4 → A (640 × 360 at 200 % text keeps the whole factory in the default view with the location hit height near 39 pt; zoom still reaches ≥ 44 pt; this is now an explicit owner-approved exception that R1.1 verifies by test).
+- **New tasks** (T665 "adjust" rule): T689 (R1.1 mockup round, parent), T690 (owner picks the R1.1 variant), T691–T697 (story Issue "R1.1 adaptation"), T698 (R1.1 re-evaluation), T699 (owner R1.1 verdict on the Pixel; the confirmation that T665 would have given). T666–T668 and T670–T671 now wait for T699 "confirm".
+- **R1.2+ ideas A–G** are proposals only. They get no build task in F007; each needs the owner's approval and, where it adds mechanics or save data, its own Spec Kit feature (`spec.md`, "Future feature candidates").
+- **Acceptance criteria above** become the bar for T698 and T699 (SC-002 ≥ 4 in all eight dimensions, SC-003 40/40, SC-005 ≥ 8/10, an upgrade-affordance blind test, warnings understood without explanation, the performance targets of section 5).
+
+## T690 interim: direction D accepted, visual reference not yet approved (2026-12-16)
+
+The owner's answer on `mockups/r1-1/variant-d.html`, summarised from the owner's German message (verbatim points in quotes):
+
+- "Variante D ist die bevorzugte langfristige Richtung." The proposed split between R1.1, later F007 work (M5 families) and future features is accepted in principle.
+- "Die Maschinen dürfen ausdrücklich in ihrer Form verändert werden." The existing machine models are no fixed design constraint. Before the large production of new models, the owner wants to judge the new shapes and stages visually.
+- The concrete visuals of `variant-d.html` are **not approved** as the reference. Criticism: still reads as a board with 12 positions framed by a foundation and walkway; dark square bases dominate; the environment is flatter than the machines; pipe bridge, tanks, pallets, walkways and masts look like placeholders; too grey and monotone; perspectives and quality levels inconsistent; little character in the lower area; `D-stages.png` not impressive (not just lamps, railings and plaques); the mockups do not reach the concept's ambition.
+- Requested: iteration **D2 "Industrial Diorama Refinement"** (no new direction): redesigned Miner (drill tower), Smelter (furnace with chamber, feed, heat), Press (portal kept, real mechanics), Assembler (grippers, tool heads), Depot (own storage plant, fill readable and true to the game state); stages at levels 10/25/50 as visibly more impressive plants (geometry, frames, functional parts), footprint, hit areas and rules unchanged; prestige finish by material, workmanship and selected geometry; the grid stays technically but recedes visually; occupied bays may merge with the architecture while free, locked and occupied stay unambiguous; environment in the same visual language, perspective and quality as the machines, with pre-rendered 3D environment sprites considered; warmer colour and light composition (cool steel, warm concrete, industrial teal, copper, dark steel, warm lights), dusk kept, warning cues stay on top, only renderer-feasible effects.
+- Required images: old vs new machine forms; the four stages of every machine; prestige finish comparison; early, mid and full factory views; card open; a view without HUD and cues. Plus a small Unity prototype or limited feasibility study if the approval rules allow it; no full asset production. Every image labelled concept, Blender render, paint-over or Unity render.
+- Existing gameplay, performance and accessibility requirements, F007 owner decisions, Art Bible, World Bible, FR-024 and the stage and finish-tier rules stay binding. (The owner's message was cut off after "Maschinen-Ausbaustufen und Prestige-Finish-T…"; the remaining list items are assumed to repeat already binding requirements.)
+
+Consequence: T690 stays open until the owner approves a D2 visual reference. T691–T697 keep waiting. Silhouette changes are allowed, which T667 (Art Bible v2) will record.
+
+## T690 interim 2: D2 is the design basis; final approval after a Unity prototype (2026-12-16)
+
+The owner's answer on `mockups/d2/index.html`, summarised from the owner's German message (verbatim points in quotes):
+
+- "D2 ist die bevorzugte gestalterische Grundlage." No further design direction and no restart of the art direction.
+- The new machine shapes are accepted in principle, and the four visible stages stay.
+- The larger spacing between positions is accepted in principle, provided the camera, layout and accessibility requirements are met.
+- The R1.1 / later F007 / future split stays.
+- "Die endgültige visuelle und technische Freigabe erfolgt nach einem repräsentativen Unity-Prototyp."
+- **Machines:**
+  - Miner: keep the tower, but the drilling and the mechanics must read.
+  - Smelter: better steel, stone and heat surfaces, with subtle warm light accents.
+  - Press: later stages must differ more (more massive frames, visible hydraulics, reinforcement, a convincing press stroke).
+  - Assembler: credible, time-offset robot motion and a visible production process.
+  - Depot: should become an automated storage plant (depth, material intake, visible pallets, an automatic stacker crane, a fill display that stays exact to the game state, high-quality prestige finishes).
+- **Materials:** "Stylized Industrial 3D – hochwertige industrielle Miniaturwelt": chamfered edges, differentiated steel, iron, copper and concrete, subtle wear, mechanical detail, controlled highlights, contact shadow. No photorealism, no high-resolution textures without visible benefit; prefer the existing toon pipeline.
+- **Lower area:** the sawtooth roof is too dominant and repetitive. Wanted: varied, asymmetric industrial architecture, credible technical structures, a spatial link to the depot and the site, and no large unrelated surfaces; World Bible rules apply.
+- **Growth:** the environment must grow visibly from early to late ("eine Fabrik aufbauen"): foundations, workshop buildings, storage, channels, pipe bridges, maintenance areas, lighting and prestige refinements. Each change is tied to existing game states, with no gameplay bonuses, no new save fields and no fictitious production.
+- **Atmosphere:** keep the dusk; improve the sky gradient, the warm and cool mix, the layer separation, the machine-to-environment link and the light; avoid regular, symmetric layouts. The warning cues stay on top, and the gameplay grid does not change.
+- **Unity prototype**, the next focus, in the real render pipeline and without affecting production states. It must contain:
+  - the Miner early and late, the Smelter early and late, and at least one more machine;
+  - a section of the new architecture;
+  - contact shadows and materials;
+  - the existing warning and upgrade cues;
+  - at least one functional animation;
+  - a first pre-rendered environment asset.
+- **Validation:**
+  - Measured on the physical Pixel: the GPU margin (about 0.53 ms), budgets, frame time and hitches, draw and SetPass calls, overdraw, memory, animation, stage and tier switches.
+  - Layout sizes, portrait and landscape, 200 % text, reduced motion.
+  - Blender numbers are no proof.
+  - Investigate or fix the known hitches per the F007 plan.
+- **Result** is a compact decision page with:
+  1. D2 vs the improvements;
+  2. real Unity screenshots;
+  3. animation clips or GIFs;
+  4. early, mid and late growth;
+  5. stage comparison;
+  6. measured performance;
+  7. open risks;
+  8. a concrete implementation recommendation within F007.
+  
+  Plus independent Art Direction, Technical Art, Mobile UX and Game Design reviews of the actual rendered results. No duplicate work packages and no unnecessary new features.
+
+Consequence: T690 stays open until the owner approves after the Unity prototype. The prototype is a DevTools spike (no production scene, prefab or `Prototype/C` change). Hitch work follows T696's scope and record.
+
+## T690 decision: D2 approved with conditions; Gate A studies next (2026-12-17)
+
+The owner answered the D2 decision page (`mockups/d2/entscheidung.html`) with a written brief. It was pasted into the #904 session and forwarded verbatim. Key quotes:
+
+- "The owner approves the D2 Industrial Diorama Refinement direction as the binding visual foundation for F007, subject to the additional conditions described below."
+- "Do not restart the visual redesign or introduce an unrelated D3 direction."
+- "Machine geometry is approved. Its current presentation is not yet considered final."
+
+The conditions, as summarised from the owner's brief:
+
+- **V01 Lighting, colour and material presentation.** Three comparable Unity lighting studies: A Industrial Daylight, B Warm Industrial (the preferred direction to explore), C Refined Dusk. Use identical framing, layout and stages for all three; no geometry change to compensate for lighting; no photorealism, excess bloom or shader complexity.
+- **V02 Camera composition.** The active factory becomes dominant; about 65 % coverage as an exploratory target. Covers row spacing for S3, HUD-safe framing, portrait and landscape, and side-by-side comparisons of the current and proposed compositions.
+- **V03 Living factory.** Production activity readable at the default zoom and tied to the real game state; running, stopped, blocked and idle distinguishable; no fake logistics; reduced motion kept.
+- **V04 Utility infrastructure.** The channels must not read as conveyors: covered trenches, grating, ducts, no rollers or directional movement. FR-024 and the global inventory semantics apply.
+- **V05 Local lighting.** Warm local light at running machines within the 4-light maximum (or cheaper alternatives); cost measured on the device.
+- **V06 Environment refinement.** Selected details (platforms, ventilation, pipes and trays, railings and stairs, floor markings, storage, structure, foreground layering); no clutter; baked where possible; deterministic exports.
+- **V07 Prestige identity.** Family-specific geometric progression, especially from T2 to T3, readable at phone zoom and kept distinct from stages.
+- **V08 UI consistency.** Cues, icon style, colour semantics, anchoring, touch targets, contrast, HUD and world composition, within F007 scope; other proposals are documented separately.
+- **Production architecture** must address the review findings:
+  - AO folded into the production toon shader; queues and SRP Batcher compatibility;
+  - atlas bleeding and compression;
+  - camera, plate and light consistency;
+  - runtime grid overlays and bay-based selection;
+  - moving-part AO;
+  - landscape plates;
+  - allocation-free depot switching;
+  - reproducible generation.
+  
+  Spike shortcuts may not be promoted without evaluation, and the simulation, save and progression semantics stay as they are.
+- **Performance:** three separate approvals (visual direction, production implementation, final technical acceptance). Re-measure on the Pixel across the listed scenarios (early, mid, full, worst-case S3, highest prestige, full depot, animations, reduced motion, local lights, full HUD, cues, switching, portrait and landscape) for GPU, CPU, percentiles, pacing, memory, GC, draw and SetPass calls, overdraw and thermals. Investigate the long frames with profiling evidence.
+- **Evidence** must be actual Unity and device captures, labelled; a concept is never presented as proof.
+- **Gates:**
+  - A: Unity lighting and camera studies on the existing decision page, then owner approval before locking.
+  - B: production integration in the existing dependency order, updating specs, tasks, acceptance criteria and the Art Bible.
+  - C: independent AD, Technical Art, Mobile UX, Game Design and Performance/Rendering reviews.
+  - D: the final decision package. F007 is not complete while mandatory criteria are unverified.
+
+**Consequences:**
+- T690 is decided: D2 is the binding visual foundation.
+- Gate A runs next (lighting studies A/B/C, camera studies, the V04 channel redesign shown in them), on the D2 decision page.
+- The lighting and framing decisions are not locked before the owner approves them.
+- Gate B folds V01–V08 and the review conditions into the existing tasks (T691–T699, T667, T670–T679), with no redundant new tasks.
+
+## Owner decision: portrait only (2026-12-17, brief F007-X3 §2 and §13)
+
+Source: the owner brief "F007-X3 – Premium Industrial Art Direction & Portrait-Only Player Experience" (2026-12-17), relayed by the X3 session (`mockups/x3/plan.md` §1 on `claude/f007-x-holistic-exploration`, 412d1f07).
+
+- **The game is portrait only, and this is binding.** Tablets stay supported as a wider portrait class. There is no landscape anywhere in the player experience. The editor, desktop and the Windows test player may stay flexible.
+- Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward; the superseded requirements are documented explicitly.
+
+Consequence (workstream W3, this session): `spec.md` Session 2026-12-17, FR-011b and "Superseded requirements"; FR-011a, the mobile-landscape capture class, the 640 × 360 class and its T665 Q4 exception are superseded. In `tasks.md`, T693, T697, T682, T687 and T667 now use the portrait classes emuP, tabP and phoneP-card. The new story T700 (WU70) removes the auto-rotation setting, the landscape code branches and the landscape tests. In the Gate A page, the landscape framing F1L is withdrawn. Art Bible v1 stays frozen; v2 (T667) drops its landscape rules.
