@@ -334,6 +334,56 @@ namespace IdleFactory.Tests.PlayMode
         // Rotation (UX-9)
         // ---------------------------------------------------------------------------------------------------
 
+        [UnityTest]
+        public IEnumerator APortraitSizeChangeRelayoutsAnOpenSheetAndCancelsAnOpenDialogWithoutOverlap()
+        {
+            // Portrait only (T700, brief 15): a size change (split screen, fold, density) keeps the state and re-lays the shell out. The render texture keeps the target size;
+            // only the layout inputs change, as on a configuration change. Modelled on the removed rotation test. Unverified until the parent's Play Mode run.
+            var start = new ShellScreen("phone-portrait 390x844", 390, 844, 0, 47, 0, 34, FactoryHudLayout.CompactPortrait);
+            var changes = new[]
+            {
+                new ShellScreen("phone-portrait 412x915", 412, 915, 0, 48, 0, 34, FactoryHudLayout.CompactPortrait),
+                new ShellScreen("phone-portrait 360x640", 360, 640, 0, 24, 0, 16, FactoryHudLayout.CompactPortrait),
+            };
+            yield return Open(start);
+            var shell = rig.Shell;
+            ApplyWorstCaseStrip(shell);
+            var panel = new TestShellPanel(ShellPanelIds.Prestige, "Prestige", 10);
+            shell.Panels.Register(panel);
+            shell.SelectTab(ShellTab.Prestige);
+            yield return ShellRig.Settle();
+            var invoker = panel.Buttons[0];
+            foreach (var next in changes)
+            {
+                var confirmed = 0;
+                ConfirmationCloseReason? closed = null;
+                shell.RequestConfirmation(new ConfirmationRequest
+                {
+                    Title = "Sell the factory?",
+                    Message = "This cannot be undone.",
+                    Destructive = true,
+                    Invoker = invoker,
+                    OnConfirm = () => confirmed++,
+                    OnCancel = reason => closed = reason,
+                });
+                yield return ShellRig.Settle();
+                Assert.That(shell.IsConfirmationOpen, Is.True, next + ": the dialog is open before the size change");
+                var sheetBefore = shell.ActivePanelId;
+
+                // The platform changes the size: the bootstrap cancels transient actions, then re-lays the shell out.
+                Assert.That(shell.CancelConfirmationForRotation(), Is.True);
+                yield return rig.Layout(next);
+                Assert.That(confirmed, Is.EqualTo(0), next + ": a size change never confirms");
+                Assert.That(closed, Is.EqualTo(ConfirmationCloseReason.Rotation));
+                Assert.That(shell.IsConfirmationOpen, Is.False);
+                Assert.That(shell.Layout, Is.EqualTo(FactoryHudLayout.CompactPortrait), next + ": still a compact portrait class");
+                Assert.That(shell.ActivePanelId, Is.EqualTo(sheetBefore), next + ": the open sheet survives the size change");
+                Assert.That(invoker.focusController.focusedElement, Is.SameAs(invoker), $"{next}: focus returns to the invoking control");
+                AssertShellLayout(rig, "after the size change to " + next);
+            }
+        }
+
+
         // ---------------------------------------------------------------------------------------------------
         // Slot visibility above a sheet and readable zoom (extends ZoomReadabilityTests)
         // ---------------------------------------------------------------------------------------------------
