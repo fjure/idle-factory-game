@@ -41,8 +41,9 @@ a{color:#ecd28a}
 .wrap{position:absolute;left:0}
 .wrap img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .wrap img.plate{left:0;top:0;width:100%;height:100%;transition:opacity .6s}
-.wrap img.fade{transition:opacity .45s}
-.wrap img.gone{opacity:0}
+.wrap .fade{transition:opacity .45s}
+.wrap .gone{opacity:0}
+.wrap .layer{position:absolute;pointer-events:none;background-repeat:no-repeat}
 .layer.st-stopped,.layer.st-full,.layer.st-off{filter:saturate(.45) brightness(.78)}
 .cell{position:absolute;border:0;background:transparent;padding:0;border-radius:12px;pointer-events:none}
 .cell:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
@@ -325,7 +326,9 @@ const phone=document.getElementById('phone'),scr=document.getElementById('screen
 let G={};
 const pad2=n=>String(n).padStart(2,'0');
 function plateSrc(){return `img/plate-L${S.fl}-E${eraVis()}.jpg`}
-function layerSrc(s,st){return `img/m-s${pad2(s)}-st${st}-E${eraVis()}.webp`}
+// one sprite atlas per era: a layer is a div showing its tile, scaled with the world (tiles are in plate pixels)
+function tileCss(a,key,b){const r=a.r[key],k=G.sc;return `left:${b[0]*k}px;top:${b[1]*k}px;width:${(b[2]-b[0])*k}px;height:${(b[3]-b[1])*k}px;background-image:url(${a.file});background-position:${-r[0]*k}px ${-r[1]*k}px;background-size:${a.size[0]*k}px ${a.size[1]*k}px`}
+function layerCss(s,st){return tileCss(META.atlas['E'+eraVis()],s+'-'+st,box(s,st))}
 function box(s,st){return META.boxes['E'+eraVis()][s+'-'+st]}
 function hallX(){return META.hall}
 function topY(){return Math.max(0,META.depot[1]-META.size[1]*0.16)}
@@ -342,8 +345,8 @@ function renderWorld(swap){geom();const old=wrap.querySelector('img.plate');
  let h=`<img class="plate" src="${plateSrc()}" alt="Fabrikhalle Stufe ${S.fl}, Ära ${ERAS[eraVis()][0]}">`;
  const dep=META.depot.map(v=>v*G.sc);
  for(let s=0;s<SLOTS[S.fl];s++){const m=S.m[s];
-  if(m){const st=stageOf(m.level),b=box(s,st).map(v=>v*G.sc);h+=`<img class="layer st-${m.state}" data-layer="${s}" src="${layerSrc(s,st)}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]-b[0]}px;height:${b[3]-b[1]}px" alt="">`}
-  else{const b=META.pits[s].map(v=>v*G.sc);h+=`<img class="layer" src="img/pit-s${pad2(s)}.webp" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]-b[0]}px;height:${b[3]-b[1]}px" alt="">`}}
+  if(m){const st=stageOf(m.level);h+=`<div class="layer st-${m.state}" data-layer="${s}" data-st="${st}" style="${layerCss(s,st)}"></div>`}
+  else h+=`<div class="layer" style="${tileCss(META.atlas.pits,String(s),META.pits[s])}"></div>`}
  world.innerHTML='';world.appendChild(wrap);wrap.innerHTML=h;
  // interactive layer lives in world coordinates (already offset)
  let u='';for(let s=0;s<SLOTS[S.fl];s++){const c=cellRect(s);u+=`<button class="cell${S.sel===s?' sel':''}" data-slot="${s}" style="left:${c[0]}px;top:${c[1]}px;width:${c[2]-c[0]}px;height:${c[3]-c[1]}px" aria-label="${cellLabel(s)}"></button><div class="badge" data-badge="${s}" hidden></div><i class="glow" data-glow="${s}" hidden></i>`}
@@ -362,8 +365,8 @@ function updateStates(){for(let s=0;s<SLOTS[S.fl];s++){const m=S.m[s],bd=world.q
   bd.hidden=m.state==='running';bd.style.borderStyle='solid';bd.innerHTML=glyph(m.state)+(m.state==='stopped'?'steht':m.state==='full'?'voll':'aus');bd.style.left=cx+'px';bd.style.top=Math.max(top+14,4)+'px';
   const a=META.cells[s].anchor;gl.hidden=m.state!=='running';gl.style.left=(a[0]-G.x0)*G.sc+'px';gl.style.top=(a[1]-G.y0)*G.sc+'px';
   const cb=world.querySelector(`[data-slot="${s}"]`);if(cb)cb.setAttribute('aria-label',cellLabel(s))}}
-function swapLayer(s){const m=S.m[s],old=world.querySelector(`[data-layer="${s}"]`);if(!old)return;const st=stageOf(m.level),b=box(s,st).map(v=>v*G.sc);
- const n=old.cloneNode();n.src=layerSrc(s,st);Object.assign(n.style,{left:b[0]+'px',top:b[1]+'px',width:b[2]-b[0]+'px',height:b[3]-b[1]+'px'});old.after(n);old.removeAttribute('data-layer');
+function swapLayer(s){const m=S.m[s],old=world.querySelector(`[data-layer="${s}"]`);if(!old)return;const st=stageOf(m.level);
+ const n=old.cloneNode();n.style.cssText=layerCss(s,st);n.dataset.st=st;old.after(n);old.removeAttribute('data-layer');
  if(reduced())old.remove();else{old.classList.add('fade');requestAnimationFrame(()=>requestAnimationFrame(()=>old.classList.add('gone')));setTimeout(()=>old.remove(),600)}}
 // scroll room above and below the hall, so any machine can be moved clear of the dock (X3-04)
 function padWorld(){const top=hud.querySelector('.hud-top')?.offsetHeight||90,nav=hud.querySelector('.nav')?.offsetHeight||70,e=Math.round(scr.clientHeight*0.32);world.style.marginTop=top+e+'px';world.style.marginBottom=nav+e+'px';world.style.marginLeft=world.style.marginRight='24px'}

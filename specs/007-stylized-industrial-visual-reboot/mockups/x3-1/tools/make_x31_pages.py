@@ -43,10 +43,28 @@ def save(im, name, q=82):
 for e in range(4):
     for lv in range(1, 6):
         save(Image.open(os.path.join(RAW, f"plate-L{lv}-E{e}.png")), f"plate-L{lv}-E{e}.jpg", 80)
-    for key, L in meta[e]["layers"].items():
-        save(Image.open(os.path.join(RAW, L["file"])).convert("RGBA"), L["file"].replace(".png", ".webp"), 84)
-for s, P in m0["pits"].items():
-    save(Image.open(os.path.join(RAW, P["file"])).convert("RGBA"), P["file"].replace(".png", ".webp"), 84)
+ATLAS = {}
+
+
+def atlas(name, items):
+    """Pack (key, image) tiles into one webp in shelf rows; returns {key: [x, y, w, h]} and the atlas size."""
+    rects, x, y, rowh, W = {}, 0, 0, 0, 2600
+    for k, im in items:
+        if x + im.width > W:
+            x, y, rowh = 0, y + rowh + 2, 0
+        rects[k] = (x, y, im)
+        x += im.width + 2
+        rowh = max(rowh, im.height)
+    A = Image.new("RGBA", (W, y + rowh), (0, 0, 0, 0))
+    for k, (ax, ay, im) in rects.items():
+        A.paste(im, (ax, ay))
+    save(A, name, 86)
+    return {"file": "img/" + name, "size": [A.width, A.height], "r": {k: [ax, ay, im.width, im.height] for k, (ax, ay, im) in rects.items()}}
+
+
+for e in range(4):
+    ATLAS[f"E{e}"] = atlas(f"atlas-E{e}.webp", [(k, Image.open(os.path.join(RAW, L["file"])).convert("RGBA")) for k, L in meta[e]["layers"].items()])
+ATLAS["pits"] = atlas("atlas-pits.webp", [(k, Image.open(os.path.join(RAW, P["file"])).convert("RGBA")) for k, P in m0["pits"].items()])
 
 cells = {int(k): v for k, v in m0["cells"].items()}
 xs0 = min(c["cell"][0] for c in cells.values())
@@ -56,6 +74,7 @@ META = {"size": size, "cells": {k: {"cell": v["cell"], "anchor": v["anchor"]} fo
         "depot": m0["depot_rect"], "front_y": {int(k): v for k, v in m0["front_y"].items()}, "hall": [round(xs0 - pad, 1), round(xs1 + pad, 1)],
         "boxes": {f"E{e}": {k: v["box"] for k, v in meta[e]["layers"].items()} for e in range(4)},
         "pits": {int(k): v["box"] for k, v in m0["pits"].items()},
+        "atlas": ATLAS,
         "mw": round(sorted(c["cell"][2] - c["cell"][0] for c in cells.values())[6], 1)}
 
 

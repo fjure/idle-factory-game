@@ -3,6 +3,7 @@
 - `index.html`: the owner review page. `u4.html`: the playable U4 v3 mockup. It includes a self-test: the "Selbsttest" button runs 3 devices × 3 text sizes.
 - Renders: Blender 5.2.1 EEVEE, `D2_LIGHT=B`. Machines and buildings come from the committed D2/X2/X3 builders. No external assets. No AI images in this round.
 - Rebuild, from the repo root, holding the `gpu` lease:
+  0. Layers are packed into one webp atlas per era (`img/atlas-E<e>.webp`, `atlas-pits.webp`); `meta.json` holds the tile rectangles.
   1. `blender -b --factory-startup -P specs/.../mockups/x3-1/tools/x31_blender.py -- E<0..3> <raw>`, once per era. Each run writes 5 plates, 48 machine layers, 12 pits (era 0 only) and `meta-E<e>.json`.
   2. `X31_FIX=<slots>` re-renders only those slots' layers and merges them into the existing meta.
   3. `python specs/.../mockups/x3-1/tools/make_x31_pages.py <raw>` converts the images, writes the strips, `u4.html`, `meta.json` and `provenance.json` (sha256 of the sources, LF-normalised).
