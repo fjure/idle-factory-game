@@ -2,6 +2,10 @@
 
 Status: concept for owner review (no implementation). Brief: `x5/brief-x5-integrated-production-experience.md` §6 (binding), §10 (dock keeps the selected machine visible), §16. Portrait only (FR-011b, T700). Paths below are relative to the worktree root; `w/t700` is the T700 production tree, `w/slice` the X3.1 slice spike.
 
+## Decision 2026-12-18 (binding, owner)
+
+Source: `x5/owner-feedback-interim-2026-12-18.md`, "Camera decision". Variant C is chosen: close, production-focused framing with an optional factory overview. Machine readability and animation visibility come first. Required: pinch zoom, pan, accessible alternative controls, selection-aware framing, restoration of the previous view after contextual controls close, the player's camera preference preserved across restarts where the factory structure permits, no unsolicited movement, validation on the complete 12-machine factory with maximum-size machine variants and the final UI, portrait only. Consequences in this document: §2 and §3 use the C parameters; §4 (persistence replaces the session-only default); §5 (exact restore); §5a (controls); §5b (movement triggers); §9 (work packages); §9a (12-machine validation); §10 (defaults). Short record: `decision.md`.
+
 ## 1. Findings in the code (what exists)
 
 | Fact | Where |
@@ -64,28 +68,64 @@ Inertia (new, presentation layer only): after a drag release, velocity decays ex
 
 Eased move (new, T693): ~350 ms, ease-out cubic (no overshoot), zoom interpolated in log space and position in world space; no pixel snap while moving, snap at rest; any pointer-down, wheel or zoom button cancels and adopts the current interpolated view as the player's view. Under Reduced/Off motion the move is instant.
 
-## 4. When the camera moves and when it keeps the player's view
+## 4. Keeping the player's view, in a session and across restarts
 
-State: `UserFramed` (set by any player pan/zoom/overview use; cleared by "reset view" and by a new run/prestige). Existing `sheetTouchedByPlayer` (`CameraScaleModel.cs:210`) generalises into this.
+State: `UserFramed` (set by any player pan/zoom/overview use; cleared by "reset view" and by invalidation below). Existing `sheetTouchedByPlayer` (`CameraScaleModel.cs:210`) generalises into this.
 
 | Event | `UserFramed = false` (follow mode) | `UserFramed = true` |
 |---|---|---|
-| Build-out changes the machine area (new machine) | eased re-frame to the new default | no move; pan range grows; if the new machine would be outside the view, show an edge marker only |
-| Panel/card opens (selection) | pan selected machine into the free band (no zoom-out unless the machine itself cannot fit: top-align, flagged) | same |
-| Panel closes | return to prior view | return to prior view unless the player moved meanwhile (existing `:803-867`) |
-| Tap, timer, income tick, notification | no move | no move |
-| Text size or safe-area change | re-fit the default (instant, no animation) | keep zoom, re-clamp |
-| App start / new run / prestige | default | default |
-| "Reset view" button | eased move to default | same, clears `UserFramed` |
+| Build-out changes the machine area (new machine) | eased re-frame to the new default | no move; pan range grows; if the new machine is outside the view, an edge marker only |
+| Panel/card opens (selection) | selection-aware framing (§5), no zoom-out unless the machine itself cannot fit | same |
+| Panel closes | previous view returns exactly (§5) | previous view returns unless the player moved meanwhile |
+| Tap, timer, income tick, notification, achievement banner | no move | no move |
+| Text size or safe-area change | re-fit default (instant) | keep zoom and anchor, re-clamp |
+| "Reset view" | eased move to default | same, clears `UserFramed`, clears stored preference |
 
-Camera state is not saved (as today: `FactoryCameraController.cs:13`). Session-only persistence is an agent-decided default; the owner may veto.
+### 4.1 Persistence across restarts (replaces the former session-only default)
+
+- **What is stored** (view preference, not world pixels): `zoomLevel`, a signed normalised level in [-1, 1] relative to the current layout (0 = default zoom, +1 = the capped maximum, -1 = overview zoom), and a **focus anchor relative to the machine layout**: `anchorSlot` (slot index) plus `anchorOffset` (x,y as fractions of one cell, within ±1 cell), or `anchorCentre` = true for "centred on the machine area". Plus `layoutKey` (below). No screen size, no pixels, no world coordinates, so it survives other devices, text size and safe areas because the model re-derives zoom and position from the current rect.
+- **Where**: display/presentation preferences, never the gameplay save. Follow the existing store: `w/t700/Assets/IdleFactory/Unity/Persistence/DisplayPreferencesStore.cs` (wiki `f004-display-preferences-store.md`). It writes under `<root>/IdleFactory/Preferences/` (`:189-193`), has a strict closed-schema reader that rejects unknown members, a 4096 byte cap (`:160-166`, `:177`), atomic temp write + `File.Replace` (`:296-303`) and a bounded retry (`:187`). Because the display-v2 reader rejects unknown members, the camera preference is a **separate file `camera-v1.json`** in the same directory, written through the same `IDisplayPreferencesFileSystem` and atomic path (`:75-139`), with the same strict parse, size cap and "invalid -> defaults + once-per-session diagnostic" behaviour. The save format and the Core state are untouched.
+- **Written when**: after a pan/zoom gesture or overview toggle has been idle for 1 s, and on app focus loss; never every frame; never while a card is open (the selection-aware framing is not a player preference).
+- **Read when**: at the first fit of a layout. The stored preference applies only if valid (below); the result is clamped into the current legal range.
+- **Invalidated (deleted) when**: the layout grew or shrank (`layoutKey` differs: slot count, hall level or `FactoryWorldLayout.LayoutId` changed in a way that moves the machine area); a prestige or new-run reset; the anchor slot no longer exists; "Reset view"; a parse failure. Growth by build-out within the same `layoutKey` family while following the stored view keeps it (the pan range grows).
+- **Fallback**: the default framing of §2 (also the behaviour with no file). A failed write shows nothing to the player and never blocks play (camera preferences are optional); the diagnostic is logged once.
+- Tests: Edit Mode on a fake file system (round trip, tampered file, unknown member, oversized file, layout grown, shrunk, prestige, missing slot, concurrent replace failure) and a guard that the save DTO and display-v2 are byte-identical before and after camera movement.
 
 ## 5. Selected machine and the dock (brief §10)
+
+**Exact restore (owner decision).** On card/dock open the model stores the view it had (zoom and position, in layout-relative terms, not the persisted preference). On close that view returns exactly: the selection-aware framing is undone as one eased move (instant under Reduced/Off motion), **unless the player moved the camera while the card was open** (`sheetTouchedByPlayer`, existing `CloseSheet` logic `:803-867`), in which case the player's view stays. Opening a second card without closing keeps the first stored view; switching selection never stacks views. If the layout changes while the card is open (build-out), restore targets the new default instead of stale coordinates.
 
 - The dock/card band is any rect (side-agnostic `OpenSheet(bandRect, slotRect)`, `CameraScaleModel.cs:728`). Port `X3DockPlacement.SideFor` (`X3SliceRules.cs:168`) as a pure helper that chooses top or bottom away from the selection and produces the band.
 - Rule (T693): after open, the selected machine and neighbours sit inside the band with top and bottom margins within one cell of each other and ≥ 12 pt from the card edge; the camera does not zoom out.
 - 200 % text: the dock grows, capped at 50 % of the height (spike `DockMaxShare`, `X3SliceDriver.cs:633`), min 140 pt. A shorter band only changes the band rect, so the same pan logic applies. Below the readable floor the dock content scrolls first, the camera never leaves the 44 pt hit floor silently: `BelowFloor` is flagged (this is the #910 fix path: make room in the card layout first, flag if not).
 - Early stage default already keeps the machine area in the upper two thirds, so the first card opens with no camera move at all in most cases.
+
+## 5a. Controls and accessible alternatives
+
+All controls are presentation-only intents through `NavigationIntent` into the one controller.
+
+| Action | Touch | Accessible alternative | Keyboard / pointer |
+|---|---|---|---|
+| Zoom | two-finger pinch (anchor held) | `+` and `-` buttons (existing `ZoomFromVisibleControl`, `FactoryCameraController.cs:278`; honour `showZoomButtons`, `DisplayPreferencesStore.cs:227`) | wheel, `+`/`-` keys, `Ctrl`+wheel |
+| Pan | one-finger drag with 8 pt slop, inertia | two-finger drag is not required; arrow-pad is **not** added by default; scrolling is reachable by the overview + focus-tap path | drag with mouse, arrow keys (pan by one cell), `PageUp/PageDown` (by one screen) |
+| Overview | overview button (toggle: second press returns to the previous view) | same button, labelled, announces state | `O` |
+| Reset | "Reset view" button/menu entry (clears the stored preference) | same | `Home` / `0` |
+| Quick zoom | **one-finger double-tap on empty ground**: toggles default <-> closer; it is shortcut only, never the sole way | `+` button | double-click |
+| Focus | tap a machine in overview (focus-tap) | same | `Enter` on the focused machine |
+
+Rules: every touch control ≥ 44 pt (hit area, not glyph), placed outside the free rect's machine area and inside safe areas; at 200 % text they stay ≥ 44 pt and do not overlap the dock; double-tap never fires on a machine (tap selects; a double-tap delay of 250 ms applies only on empty ground so machine taps stay immediate). No control relies on animation or colour alone.
+
+## 5b. No unsolicited camera movement
+
+The camera may move only for these triggers, and every move except the first four is cancelled by any new input:
+1. Player gesture or control (pan, pinch, wheel, buttons, overview, reset, double-tap, keyboard).
+2. Card/dock open (selection-aware framing) and close (exact restore), only when the player opened or closed it.
+3. First fit of a layout at launch or after a new run/prestige (default or restored preference).
+4. Safe-area, text-size or window-metric change (instant re-fit or re-clamp, no animation).
+5. Build-out change of the machine area, only in follow mode (`UserFramed = false`), eased 350 ms.
+6. Inertia after the player's own drag (it is the player's input continuing).
+
+Explicitly **not** triggers: taps on machines when no card change results, timers, income ticks, offline-progress summaries, notifications, milestone banners, goal updates, animation events, machine completion, tutorial text, focus return. A guard test drives each non-trigger with the camera spy and asserts zero camera writes.
 
 ## 6. Aspect ratios, safe areas, text size
 
@@ -124,30 +164,51 @@ Decision: **`CameraScaleModel` + `FactoryCameraController` are the one system; `
 
 Open item for the parent (not decided by the camera work): X3.1/X4 plates were rendered with a tilted perspective camera, the production controller is orthographic. The writer abstraction makes the choice cheap, but the look profile decides which writer runs. In perspective, lens shift moves the ground plane slightly non-uniformly; with a fixed pose and clamped range this is within the hit-box tolerance (verify in WP4).
 
-## 9. Work packages (dependency order)
+## 9. Work packages (dependency order, updated 2026-12-18)
 
 | WP | Content | Depends on | Tests |
 |---|---|---|---|
-| WP0 | Decide writer(s) per look profile; contract note `contracts/camera-framing.md` (parameters, state machine of section 4). | T700 (portrait only), owner choice of variant | review only |
-| WP1 | `FramingPolicy` (pure) + `ScaleLayout.OccupiedBounds` + look-profile parameters (`bodyShareMin/Cap`, `bodyPtMin/Cap`, margin, lookahead, overview threshold). | WP0 | Edit Mode, table-driven over 4 device classes x 3 text sizes x machine counts 1..16: body pt and share within limits, zoom non-increasing with machine count, no jump between adjacent counts beyond 15 %, overview ≥ floor or flagged. Extend `Tests/EditMode/F007/ContinuousCameraTests.cs`. |
-| WP2 | `UserFramed` and re-frame rules in the model (`OnBuildOutChanged`, `OnLayoutChanged`, `OpenSheet/CloseSheet` adjustments, no zoom-out on open, #910 flag). Folds in T693 bullets. | WP1 | Edit Mode: keep when touched, re-frame when not, panel open/close roundtrip, text-size change, tap/timer never move, card margins within one cell, `BelowFloor` flagged when the loop is clipped (regression for #910 case 3). |
-| WP3 | `CameraMotion` (eased move, cancel, inertia, reduced motion) with injectable clock. | WP1 | Edit Mode with fake time: ~350 ms duration, monotonic, no overshoot, cancel adopts current view, inertia decay and clamp, motion Off = instant. |
-| WP4 | Controller integration + `ProjectionWriter` abstraction + `PerspectiveShiftWriter` (ported from the spike). | WP2, WP3 | Play Mode real camera: written values equal model values per frame; ortho and perspective writers register plates and 3D machines within 1 px; sole-writer guard. |
-| WP5 | Input and controls: drag with slop, pinch/wheel anchored zoom, `+`/`-`, overview and reset buttons (≥ 44 pt), focus-tap in overview. | WP4 | Play Mode on 720x1280, 1080x2400, 1080x2340, tablet 1536x2048: gesture sequences, hit floor, buttons reachable at 200 % text. |
-| WP6 | Dock integration: pure band policy from `X3DockPlacement`, 200 % text, selected machine visible. | WP2, WP5 | Play Mode: card open at 100/150/200 % on all classes, early/half/full; machine ≥ 12 pt from card edge; `CardCameraTests`, `OverhangTapTests`, `F006/LayoutIndependenceTests` stay green. |
-| WP7 | Retire `X3SliceCamera`, slice driver on the controller; presentation-only and save guards. | WP4-WP6 | Guard tests (sections 7), slice scene smoke Play Mode. |
-| WP8 | Device evidence on Pixel/emulator: re-measure all (est.) values, early look screenshot to the owner after the first slice. | WP5 | Lease `unity,emulator,gpu`; B-series frame times unchanged by overview LOD. |
+| WP0 | Decide writer(s) per look profile; contract note `contracts/camera-framing.md` (C parameters, §4 state machine, §5b trigger list). | T700 (portrait only) | review only |
+| WP1 | `FramingPolicy` (pure) + `ScaleLayout.OccupiedBounds` + look-profile parameters set to C (`bodyShareMin/Cap`, `bodyPtMin 56 / Cap 100`, margin 160 plate-px equivalent, lookahead 1, overview threshold 0.8). | WP0 | Edit Mode, table-driven: 4 device classes x 3 text sizes x machine counts 1..12 (12 = maximum, no scroll needed at C bodyMin 56 only if it fits, else scroll): body pt and share within limits, zoom non-increasing with count, no jump > 15 % between adjacent counts, overview >= floor or `BelowFloor` flagged. Extend `Tests/EditMode/F007/ContinuousCameraTests.cs`. |
+| WP2 | `UserFramed`, re-frame rules, exact restore on card close, no zoom-out on open, #910 flag. Folds in T693. | WP1 | Edit Mode: keep when touched, re-frame when not; open/close round trip returns identical (zoom, position) bit for bit when not moved, player's view when moved; two selections without close; layout change while card open; non-trigger list produces no move. |
+| WP3 | `CameraMotion` (eased move, cancel, inertia, reduced motion), injectable clock. | WP1 | Edit Mode fake time: ~350 ms, monotonic, no overshoot, cancel adopts current view, inertia decay and clamp, Off = instant. |
+| WP3b | `CameraPreferenceStore` (`camera-v1.json`, same file-system seam and atomic write as `DisplayPreferencesStore`), `CameraPreference` mapping to/from model state, invalidation rules (§4.1). | WP1, WP2 | Edit Mode on fake file system: round trip, tampered/unknown member/oversize, layout grown/shrunk, prestige, missing slot, replace failure, idle-debounced write, never written with a card open; save DTO and display-v2 unchanged. |
+| WP4 | Controller integration, `ProjectionWriter` abstraction, `PerspectiveShiftWriter`; preference read at first fit. | WP2, WP3, WP3b | Play Mode: written values equal model values per frame; both writers register plates and 3D machines within 1 px; sole-writer guard. |
+| WP5 | Input and controls of §5a (pinch, drag, double-tap on empty ground, buttons, overview, reset, keyboard and pointer). | WP4 | Play Mode on all device classes: gesture sequences, 44 pt hit areas at 100/200 % text, keyboard equivalents, double-tap never on a machine. |
+| WP6 | Dock integration: band policy from `X3DockPlacement`, 200 % text, selected machine visible, exact restore wired to dock close. | WP2, WP5 | Play Mode: card open/close at 100/150/200 % on all classes with 12 machines; margins; `CardCameraTests`, `OverhangTapTests`, `F006/LayoutIndependenceTests` green. |
+| WP7 | Retire `X3SliceCamera`, slice driver on the controller; presentation-only, save and no-unsolicited-move guards. | WP4-WP6 | Guard tests, slice scene smoke. |
+| WP8 | 12-machine validation (§9a) on the final UI; device evidence on Pixel/emulator; early-look screenshot to the owner. | WP5, WP6, final UI (V08) | §9a |
 
-Review lenses: Gameplay/Presentation (implementer), Software Architect, UI/UX (variant vs approved mockup), Performance only for WP4/WP8 if the overview LOD fallback is added. QA: Test/QA on the final commit; Play-Tester once per milestone.
+Review lenses: Gameplay/Presentation (implementer), Software Architect, UI/UX against variant C, Security/Privacy for the new preference file (persisted player data, trust boundary: strict reader), Performance only if overview LOD is added. QA on the final commit.
+
+## 9a. Validation on the full 12-machine factory
+
+Scope: portrait only. Fixture: all 12 slots built, **maximum-size machine variants** (the largest footprint and tallest silhouette of each machine family at the highest tier/era, not the average), final V08 UI: HUD, bottom navigation, dock/card in both side placements, zoom/overview/reset controls, at 100 % and 200 % text.
+
+Device classes (Play Mode, real camera): 720x1280 @ 320 (16:9), 1080x2400 @ 420 (20:9), 1080x2340 @ 420 (19.5:9), 1536x2048 @ 320 (4:3 tablet). Emulator or Pixel for WP8 only under the leases.
+
+Measure and assert, per class and text size:
+1. Default framing: body width in pt of the smallest and the largest machine variant (≥ 56 pt smallest, ≤ cap largest); width and height share of the machine area; ground share (§3 targets); whether the whole 12-machine hall fits or scrolling is needed, and how far (screens to scroll).
+2. No machine clipped by HUD, bottom bar, safe area or controls at default; extra-large variants do not overlap neighbours' hit boxes after the enlarged hit box rule.
+3. Hit heights ≥ 44 pt for all 12 at default; in overview the number below 44 pt, flagged via `BelowFloor` with focus-tap working.
+4. Card open for each of the 12 machines (corner and edge slots, tallest variant): selected machine fully visible above/below the card, ≥ 12 pt from the card edge, margins within one cell, no zoom-out; at 200 % text the dock cap (50 % of height) holds; close restores the exact prior view.
+5. Overview: all 12 plus depot and vein in the rect, zoom ≥ floor or flagged; toggle round trip exact.
+6. Persistence: save a pan/zoom view, restart (new bootstrap), same layout restores within 1 px of the same relative view; after a prestige reset or a smaller layout the stored view is invalidated and the default is used.
+7. Animation readability: moving parts ≥ 8 pt at default for every machine family; overview falls back to status light.
+8. Frame time unchanged within budget with the new camera writer (B-series, no relaxed budgets).
+Evidence: logged table per class (zoom, body pt, shares, scroll distance, hit heights) plus screenshots for the owner (12 machines, card open, 200 % text, overview).
 
 ## 10. Agent-decided defaults (owner may veto)
 
-1. Camera state is session-only, never saved.
-2. Eased move 350 ms ease-out cubic, no overshoot; instant under Reduced/Off motion.
-3. Inertia time constant 0.4 s, hard stop at pan limits, drag slop 8 pt.
-4. Overview button shown only when overview zoom < 0.8 x default zoom; tap in overview below 44 pt focuses first.
-5. Zoom stays continuous (no integer steps) for the mesh look; integer policy untouched.
-6. Machine area uses one lookahead slot (the next buildable slot).
+1. Camera preference persisted in a separate `camera-v1.json` next to `display-v2.json` (owner decision: persist; file split is the agent's call because display-v2's reader is closed-schema). Layout-relative anchor, never pixels.
+2. Write after 1 s idle and on focus loss, never with a card open.
+3. Eased move 350 ms ease-out cubic, no overshoot; instant under Reduced/Off motion.
+4. Inertia time constant 0.4 s, hard stop at pan limits, drag slop 8 pt, off under Reduced/Off motion.
+5. Overview button shown only when overview zoom < 0.8 x default; second press returns to the previous view; tap in overview under 44 pt focuses first.
+6. One-finger double-tap on empty ground toggles default <-> closer; 250 ms double-tap window only on empty ground.
+7. Zoom stays continuous; integer policy untouched.
+8. Machine area uses one lookahead slot.
+9. Variant C numbers: body cap 100 pt, floor 56 pt (min animation-readable), margin 0.5 cell.
 
 ## 11. Risks
 
@@ -157,3 +218,8 @@ Review lenses: Gameplay/Presentation (implementer), Software Architect, UI/UX (v
 - Changing the default framing re-baselines `F007` screenshot maps and camera tests (`reviews/rebaseline-map.md`).
 - Advanced stage cannot be shown beyond 10 machines with the current captures; scroll behaviour for more rows is specified, not yet visualised.
 - T693 overlaps WP2: the parent must decide whether X5 camera work replaces or extends T693 to avoid two competing camera changes.
+- New (2026-12-18): a persisted camera view can look wrong after a layout change if invalidation misses a case; the `layoutKey` must be derived from the same data the layout uses, and unknown situations fall back to the default.
+- New: the extra `camera-v1.json` is persisted player data (Security/Privacy lens); it holds no gameplay values, but its reader must stay strict and size-capped.
+- New: double-tap quick zoom and the 250 ms double-tap window can conflict with machine taps and with accessibility touch modes; it is a shortcut only and must be validated with TalkBack-style explore-by-touch and switch access.
+- New: with maximum-size machine variants at 12 machines the hall may not fit at the 56 pt floor on 720x1280; scrolling is then required there and the target "whole hall visible" does not hold on every class. §9a measures it.
+- New: the "final UI" (V08) is not yet implemented; WP8 cannot close before it exists, so earlier WPs validate with the slice UI and re-run.
