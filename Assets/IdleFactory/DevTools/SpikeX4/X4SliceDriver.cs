@@ -23,7 +23,8 @@ namespace IdleFactory.DevTools.SpikeX4
     {
         public const string LogTag = "X4SLICE";
         public const int MaxMachines = 12;
-        public const int VariantsPerRenderer = 14;   // style * 4 + (no normal ? 1 : 0) + (no ORM ? 2 : 0), then 12 simple, 13 unlit
+        public const int VariantsPerRenderer = 16;   // style * 4 + (no normal ? 1 : 0) + (no ORM ? 2 : 0), then simple, unlit, baked, baked toon
+        private const int LegacyVariantsPerRenderer = 14;
         public static readonly string[] StyleNames = { "toon", "soft", "pbr" };
 
         public enum Compare
@@ -58,6 +59,7 @@ namespace IdleFactory.DevTools.SpikeX4
         public struct IsoStats
         {
             public int activeMachines, activeRenderers, enabledRenderers, additionalLights, totalLights, materials, shadowCasters;
+            public int activePoolDecals, activeBlobs;
             public long trisLod0, trisLod1, trisRendered, shadowCasterTris;
             public float casterDistMin, casterDistMax;
         }
@@ -84,6 +86,11 @@ namespace IdleFactory.DevTools.SpikeX4
         [SerializeField] private Vector3[] cameraTargets;     // per layout
         [SerializeField] private float[] cameraWidths;        // per layout: horizontal view width in metres at the target (phone camera)
         [SerializeField] private float cameraDistance = 40f;
+        [SerializeField] private GameObject[] poolDecals;
+        [SerializeField] private int[] poolDecalLight;
+        [SerializeField] private Material[] decalMaterials;
+        [SerializeField] private GameObject[] blobs;
+        [SerializeField] private Material[] topMaterials;
 
         private X4IsoConfig cfg = new X4IsoConfig();
         private RenderPipelineAsset previousPipeline;
@@ -99,6 +106,13 @@ namespace IdleFactory.DevTools.SpikeX4
         private bool[] inLodGroup;
         private bool[] isLod1;
         private LODGroup[] lodGroups;
+        private readonly Dictionary<Material, Material> runtimeMaterials = new Dictionary<Material, Material>();
+        private int materialStride;
+        private int stillFrame;
+        private string stillPrefix;
+        private const int LastStillFrame = 45;
+        private static readonly int GainId = Shader.PropertyToID("_Gain");
+        private static readonly int TopLightId = Shader.PropertyToID("_TopLight");
 
         // sampling buffers, preallocated: nothing in the per-frame path allocates
         public const int MaxSamples = 40000;       // 600 s at 60 Hz plus headroom
@@ -159,7 +173,8 @@ namespace IdleFactory.DevTools.SpikeX4
 
         /// <summary>F007-X5 isolation rig: lights, renderer groups and mesh triangle counts, extra floor, machine layouts and camera framings per machine count.</summary>
         public void ConfigureIso(Light sunLight, Light[] additional, int[] groups, int[] triangles, GameObject floorExtra, Vector3[] layouts, Vector3[] camTargets, float[] camWidths,
-            float camDistance)
+            float camDistance, GameObject[] poolDecals = null, int[] poolDecalLight = null, Material[] decalMaterials = null, GameObject[] blobs = null,
+            Material[] topMaterials = null)
         {
             sun = sunLight;
             addLights = additional;
@@ -170,11 +185,18 @@ namespace IdleFactory.DevTools.SpikeX4
             cameraTargets = camTargets;
             cameraWidths = camWidths;
             cameraDistance = camDistance;
+            this.poolDecals = poolDecals;
+            this.poolDecalLight = poolDecalLight;
+            this.decalMaterials = decalMaterials;
+            this.blobs = blobs;
+            this.topMaterials = topMaterials;
         }
 
         private void Awake()
         {
             ReadCommand(Path.Combine(Application.persistentDataPath, "x4slice-cmd.txt"));
+            materialStride = styleMaterials.Length == styled.Length * LegacyVariantsPerRenderer
+                ? LegacyVariantsPerRenderer : VariantsPerRenderer;
             if (pipeline != null)
             {
                 previousPipeline = QualitySettings.renderPipeline;
@@ -208,6 +230,7 @@ namespace IdleFactory.DevTools.SpikeX4
 
             lodGroups = FindObjectsByType<LODGroup>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             phoneForward = phoneCamera.transform.forward;
+            PrepareLightingMaterials();
         }
 
         private void Start()
@@ -240,6 +263,10 @@ namespace IdleFactory.DevTools.SpikeX4
             triRec.Dispose();
             batchRec.Dispose();
             casterRec.Dispose();
+            foreach (var material in runtimeMaterials.Values)
+            {
+                Destroy(material);
+            }
         }
 
         // ------------------------------------------------------------------ switches
@@ -256,6 +283,7 @@ namespace IdleFactory.DevTools.SpikeX4
             ApplyMaterials();
             ApplyShadowsAndLights();
             ApplyLod();
+            ApplyShadowFit();
             SetCloseUp(closeUp);
             if (c.anim == X4IsoConfig.AnimMode.Off)
             {
@@ -276,6 +304,7 @@ namespace IdleFactory.DevTools.SpikeX4
             compare = c;
             cfg.compare = c;
             ApplyMachines();
+            ApplyShadowFit();
         }
 
         public void SetCloseUp(bool on)
@@ -334,10 +363,55 @@ namespace IdleFactory.DevTools.SpikeX4
 
         private void ApplyMaterials()
         {
-            var variant = cfg.mat == X4IsoConfig.MaterialSet.Simple ? 12 : cfg.mat == X4IsoConfig.MaterialSet.Unlit ? 13 : style * 4 + (cfg.normal ? 0 : 1) + (cfg.orm ? 0 : 2);
+            var full = style * 4 + (cfg.normal ? 0 : 1) + (cfg.orm ? 0 : 2);
+            var variant = cfg.mat switch
+            {
+                X4IsoConfig.MaterialSet.Simple => 12,
+                X4IsoConfig.MaterialSet.Unlit => 13,
+                X4IsoConfig.MaterialSet.Baked when materialStride == VariantsPerRenderer => 14,
+                X4IsoConfig.MaterialSet.BakedToon when materialStride == VariantsPerRenderer => 15,
+                _ => full,
+            };
             for (var i = 0; i < styled.Length; i++)
             {
-                styled[i].sharedMaterial = styleMaterials[i * VariantsPerRenderer + variant];
+                var material = styleMaterials[i * materialStride + variant];
+                styled[i].sharedMaterial = material != null && runtimeMaterials.TryGetValue(material, out var clone) ? clone : material;
+            }
+        }
+
+        private void PrepareLightingMaterials()
+        {
+            // Share one runtime copy per source material so lighting knobs do not mutate authored assets or break batching.
+            RegisterRuntimeMaterials(decalMaterials);
+            RegisterRuntimeMaterials(topMaterials);
+            if (poolDecals == null)
+            {
+                return;
+            }
+
+            foreach (var decal in poolDecals)
+            {
+                var renderer = decal.GetComponent<Renderer>();
+                if (renderer.sharedMaterial != null && runtimeMaterials.TryGetValue(renderer.sharedMaterial, out var clone))
+                {
+                    renderer.sharedMaterial = clone;
+                }
+            }
+        }
+
+        private void RegisterRuntimeMaterials(Material[] materials)
+        {
+            if (materials == null)
+            {
+                return;
+            }
+
+            foreach (var material in materials)
+            {
+                if (material != null && !runtimeMaterials.ContainsKey(material))
+                {
+                    runtimeMaterials.Add(material, new Material(material));
+                }
             }
         }
 
@@ -355,11 +429,51 @@ namespace IdleFactory.DevTools.SpikeX4
                 styled[i].shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.Off;
             }
 
+            var baked = cfg.lights == X4IsoConfig.LightSource.Baked;
             if (addLights != null)
             {
                 for (var i = 0; i < addLights.Length; i++)
                 {
-                    addLights[i].enabled = i < cfg.addLights;
+                    addLights[i].enabled = !baked && i < cfg.addLights;
+                }
+            }
+
+            if (poolDecals != null)
+            {
+                for (var i = 0; i < poolDecals.Length; i++)
+                {
+                    poolDecals[i].SetActive(baked && poolDecalLight[i] < cfg.pools);
+                }
+            }
+
+            if (decalMaterials != null)
+            {
+                foreach (var material in decalMaterials)
+                {
+                    if (material != null)
+                    {
+                        runtimeMaterials[material].SetFloat(GainId, cfg.poolGain);
+                    }
+                }
+            }
+
+            if (topMaterials != null)
+            {
+                var topLight = baked ? cfg.topLight * new Vector4(1f, 0.74f, 0.48f, 0f) : Vector4.zero;
+                foreach (var material in topMaterials)
+                {
+                    if (material != null)
+                    {
+                        runtimeMaterials[material].SetVector(TopLightId, topLight);
+                    }
+                }
+            }
+
+            if (blobs != null)
+            {
+                foreach (var blob in blobs)
+                {
+                    blob.SetActive(cfg.contact == X4IsoConfig.ContactMode.Blob);
                 }
             }
         }
@@ -394,11 +508,20 @@ namespace IdleFactory.DevTools.SpikeX4
             SetAsset("m_MSAA", cfg.msaa);
             SetAsset("m_SupportsHDR", cfg.hdr);
             SetAsset("m_RenderScale", cfg.renderScale);
-            SetAsset("m_AdditionalLightsRenderingMode", cfg.addLightMode == X4IsoConfig.LightMode.Off ? 0 : cfg.addLightMode == X4IsoConfig.LightMode.PerVertex ? 2 : 1);
+            var additionalMode = cfg.lights == X4IsoConfig.LightSource.Baked ? X4IsoConfig.LightMode.Off : cfg.addLightMode;
+            SetAsset("m_AdditionalLightsRenderingMode", additionalMode == X4IsoConfig.LightMode.Off ? 0 : additionalMode == X4IsoConfig.LightMode.PerVertex ? 2 : 1);
             phoneCamera.allowHDR = cfg.hdr;
             closeCamera.allowHDR = cfg.hdr;
             phoneCamera.allowMSAA = cfg.msaa > 1;
             closeCamera.allowMSAA = cfg.msaa > 1;
+        }
+
+        private void ApplyShadowFit()
+        {
+            if (runtimePipeline != null && cfg.shadowFit)
+            {
+                SetAsset("m_ShadowDistance", Mathf.Ceil(Stats().casterDistMax + 2f));
+            }
         }
 
         /// <summary>Sets a serialized field of the runtime URP clone (the public setters of some are internal); a missing field is recorded, not thrown.</summary>
@@ -466,6 +589,45 @@ namespace IdleFactory.DevTools.SpikeX4
             }
 
             Sample(Time.realtimeSinceStartup, Time.unscaledDeltaTime);
+            if (done && cfg.stills && stillFrame < LastStillFrame)
+            {
+                CaptureStills();
+            }
+        }
+
+        private void CaptureStills()
+        {
+            switch (++stillFrame)
+            {
+                case 1:
+                    SetCloseUp(false);
+                    var name = new StringBuilder(cfg.name.Length);
+                    foreach (var character in cfg.name)
+                    {
+                        name.Append(char.IsLetterOrDigit(character) || character == '-' || character == '_' || character == '.' ? character : '_');
+                    }
+                    stillPrefix = "x4still-" + (name.Length == 0 ? "-" : name.ToString());
+                    break;
+                case 31:
+                    SaveStill("phone");
+                    break;
+                case 32:
+                    SetCloseUp(true);
+                    break;
+                case 44:
+                    SaveStill("close");
+                    break;
+                case LastStillFrame:
+                    SetCloseUp(false);
+                    break;
+            }
+        }
+
+        private void SaveStill(string cameraName)
+        {
+            var file = stillPrefix + "-" + cameraName + ".png";
+            ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? file : Path.Combine(Application.persistentDataPath, file));
+            Debug.Log(LogTag + " still " + file);
         }
 
         private void Animate(float t)
@@ -591,7 +753,25 @@ namespace IdleFactory.DevTools.SpikeX4
                 }
             }
 
+            st.activePoolDecals = CountActive(poolDecals);
+            st.activeBlobs = CountActive(blobs);
             return st;
+        }
+
+        private static int CountActive(GameObject[] objects)
+        {
+            var count = 0;
+            if (objects != null)
+            {
+                foreach (var item in objects)
+                {
+                    if (item.activeInHierarchy)
+                    {
+                        count++;
+                    }
+                }
+            }
+            return count;
         }
 
         /// <summary>One self-describing line: every knob, the counts of what is active and the state of the pipeline clone and the profiler counters.</summary>
@@ -603,6 +783,7 @@ namespace IdleFactory.DevTools.SpikeX4
             sb.Append(cfg).Append(" | renderersActive=").Append(st.activeRenderers).Append(" renderersEnabled=").Append(st.enabledRenderers)
                 .Append(" machinesActive=").Append(st.activeMachines)
                 .Append(" lightsActive=").Append(st.additionalLights + (sun != null && sun.enabled ? 1 : 0)).Append(" (additional=").Append(st.additionalLights).Append(")")
+                .Append(" poolDecalsActive=").Append(st.activePoolDecals).Append(" blobsActive=").Append(st.activeBlobs)
                 .Append(" materials=").Append(st.materials)
                 .Append(" shadowCasters=").Append(st.shadowCasters).Append(" shadowCasterTris=").Append(st.shadowCasterTris)
                 .Append(" trisLOD0=").Append(st.trisLod0).Append(" trisLOD1=").Append(st.trisLod1).Append(" trisRendered=").Append(st.trisRendered)
@@ -619,6 +800,10 @@ namespace IdleFactory.DevTools.SpikeX4
             if (cfg.errors.Length > 0)
             {
                 sb.Append(" | COMMAND ERRORS: ").Append(cfg.errors);
+            }
+            if (materialStride == LegacyVariantsPerRenderer && (cfg.mat == X4IsoConfig.MaterialSet.Baked || cfg.mat == X4IsoConfig.MaterialSet.BakedToon))
+            {
+                sb.Append(" | COMMAND ERRORS: baked materials require a rebuilt X4 scene");
             }
 
             return sb.ToString();
@@ -653,6 +838,7 @@ namespace IdleFactory.DevTools.SpikeX4
             cfg.sample = seconds;
             sampling = false;
             done = false;
+            stillFrame = 0;
             frames = 0;
         }
 

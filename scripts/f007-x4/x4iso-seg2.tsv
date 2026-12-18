@@ -1,0 +1,27 @@
+# X5 segment 2. Run with -Repeats 2. Animation pair uses the provisional 12-machine blob candidate.
+name	keys
+A-bare	shadows=off;addlights=0;stills=on
+B-asmeasured	stills=on
+R1	mat=baked;shadows=off;addlights=0;stills=on
+R1-B	mat=baked;stills=on
+R1-toon	mat=bakedtoon;shadows=off;addlights=0;stills=on
+R1-R2	mat=baked;lights=baked;shadows=off;stills=on
+R3-shadow-m2	mat=baked;lights=baked;shadows=hard;shadowres=1024;casters=machines;shadowfit=1;machines=2;stills=on
+R3-shadow-m6	mat=baked;lights=baked;shadows=hard;shadowres=1024;casters=machines;shadowfit=1;machines=6;stills=on
+R3-shadow-m12	mat=baked;lights=baked;shadows=hard;shadowres=1024;casters=machines;shadowfit=1;machines=12;stills=on
+R3-shadow-m12-lod1	mat=baked;lights=baked;shadows=hard;shadowres=1024;casters=machines;shadowfit=1;machines=12;lod=1;stills=on
+R3-blob-m2	mat=baked;lights=baked;shadows=off;contact=blob;machines=2;stills=on
+R3-blob-m6	mat=baked;lights=baked;shadows=off;contact=blob;machines=6;stills=on
+R3-blob-m12	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;stills=on
+R3-blob-m12-lod1	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;lod=1;stills=on
+B-msaa4	msaa=4;stills=on
+B-rs085	renderscale=0.85;stills=on
+R3-reduced	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;anim=reduced;stills=on
+R3-off	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;anim=off;stills=on
+B-m12	machines=12;stills=on
+R1-m12	mat=baked;shadows=off;addlights=0;machines=12;stills=on
+R2-m12	mat=baked;lights=baked;shadows=off;machines=12;stills=on
+R3-pools0	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;pools=0;stills=on
+R3-pools8	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;pools=8;stills=on
+R3-no-top	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;toplight=0;stills=on
+R3-toon	mat=bakedtoon;lights=baked;shadows=off;contact=blob;machines=12;stills=on

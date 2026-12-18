@@ -37,15 +37,29 @@ namespace IdleFactory.Tests.DevTools.X4
         public void CommandKeysParseAndUnknownKeysAreReported()
         {
             var c = With("shadows", "hard", "shadowres", "1024", "shadowdist", "30", "casters", "machines", "addlights", "2", "addlightmode", "pervertex", "normal", "off", "orm", "off",
-                "lod", "1", "mat", "unlit", "machines", "12", "anim", "reduced", "msaa", "4", "hdr", "on", "renderscale", "0.75", "sample", "600");
+                "lod", "1", "mat", "bakedtoon", "machines", "12", "anim", "reduced", "msaa", "4", "hdr", "on", "renderscale", "0.75", "sample", "600",
+                "lights", "baked", "pools", "8", "poolgain", "1.25", "toplight", "0.5", "contact", "blob", "shadowfit", "1", "stills", "on");
             Assert.That(c.shadows, Is.EqualTo(X4IsoConfig.ShadowMode.Hard));
             Assert.That(c.machines, Is.EqualTo(12));
             Assert.That(c.sample, Is.EqualTo(600f));
+            Assert.That(c.mat, Is.EqualTo(X4IsoConfig.MaterialSet.BakedToon));
+            Assert.That(c.lights, Is.EqualTo(X4IsoConfig.LightSource.Baked));
+            Assert.That(c.pools, Is.EqualTo(8));
+            Assert.That(c.poolGain, Is.EqualTo(1.25f));
+            Assert.That(c.topLight, Is.EqualTo(0.5f));
+            Assert.That(c.contact, Is.EqualTo(X4IsoConfig.ContactMode.Blob));
+            Assert.That(c.shadowFit && c.stills, Is.True);
             Assert.That(c.ToString(), Does.Contain("shadows=hard").And.Contain("machines=12").And.Contain("renderscale=0.75"));
+            Assert.That(c.ToString(), Does.Contain("mat=bakedtoon").And.Contain("lights=baked pools=8 poolgain=1.25 toplight=0.5 contact=blob stills=on")
+                .And.Contain("shadowfit=1"));
             Assert.That(c.Parse("shadow", "off"), Is.False, "typo'd key");
             Assert.That(c.Parse("machines", "13"), Is.False, "more machines than roots");
+            Assert.That(c.Parse("pools", "9"), Is.False);
+            Assert.That(c.Parse("pools", "3.5"), Is.False);
+            Assert.That(c.Parse("poolgain", "NaN"), Is.False);
             Assert.That(c.errors, Does.Contain("unknown key 'shadow'").And.Contain("bad value '13'"));
             Assert.That(new X4IsoConfig().ToString(), Does.Contain("shadows=soft shadowres=2048 shadowdist=56").And.Contain("addlights=3"), "defaults = the as-measured soft run");
+            Assert.That(new X4IsoConfig().ToString(), Does.Contain("lights=real pools=3 poolgain=1 toplight=0.3 contact=none stills=off"));
         }
 
         [UnityTest]
@@ -160,6 +174,44 @@ namespace IdleFactory.Tests.DevTools.X4
             d.ApplyConfig(With());
             Assert.That(lod0.Concat(lod1).All(r => r.enabled), Is.True);
             Assert.That(Object.FindObjectsByType<LODGroup>(FindObjectsInactive.Include, FindObjectsSortMode.None).All(g => g.enabled), Is.True, "auto: the LODGroups decide");
+        }
+
+        [UnityTest]
+        public IEnumerator BakedLightVariantsUseTheRigAndRestoreTheAsMeasuredState()
+        {
+            yield return X4SliceTests.Load();
+            var d = Driver;
+            d.ApplyConfig(With("mat", "baked", "lights", "baked", "toplight", "0.5", "contact", "blob", "machines", "12"));
+            Assert.That(d.Styled.All(r => r.sharedMaterial.shader.name == "IdleFactory/Spike/X4/Baked"
+                && r.sharedMaterial.shader.isSupported && !r.sharedMaterial.IsKeywordEnabled("_X4_TOON")), Is.True);
+            Assert.That(d.Styled.Where(IsMachine).Any(r => r.sharedMaterial.GetVector("_TopLight").x == 0.5f), Is.True);
+            Assert.That(d.AdditionalLights.Count(l => l.enabled), Is.Zero);
+            Assert.That(Convert.ToInt32(d.AssetValue("m_AdditionalLightsRenderingMode")), Is.Zero);
+
+            var stats = d.Stats();
+            Assert.That(stats.activePoolDecals, Is.EqualTo(6), "each of the three pendants lights the floor and back wall");
+            Assert.That(stats.activeBlobs, Is.EqualTo(12));
+
+            d.ApplyConfig(With("mat", "bakedtoon", "lights", "baked", "pools", "0", "shadows", "hard",
+                "shadowres", "1024", "casters", "machines", "shadowfit", "1", "lod", "0"));
+            Assert.That(d.Styled.All(r => r.sharedMaterial.shader.name == "IdleFactory/Spike/X4/Baked"
+                && r.sharedMaterial.IsKeywordEnabled("_X4_TOON")), Is.True);
+            Assert.That(d.Stats().activePoolDecals, Is.Zero);
+            Assert.That(d.Stats().activeBlobs, Is.Zero);
+            Assert.That(d.Stats().casterDistMax, Is.GreaterThan(0f));
+            var fittedDistance = Convert.ToSingle(d.AssetValue("m_ShadowDistance"));
+            Assert.That(fittedDistance, Is.EqualTo(Mathf.Ceil(d.Stats().casterDistMax + 2f)).And.LessThanOrEqualTo(56f));
+
+            d.ApplyConfig(With("mat", "baked"));
+            Assert.That(d.Styled.Where(IsMachine).All(r => r.sharedMaterial.GetVector("_TopLight") == Vector4.zero), Is.True);
+
+            d.ApplyConfig(With());
+            stats = d.Stats();
+            Assert.That(stats.additionalLights, Is.EqualTo(3));
+            Assert.That(stats.activePoolDecals, Is.Zero);
+            Assert.That(stats.activeBlobs, Is.Zero);
+            Assert.That(Convert.ToSingle(d.AssetValue("m_ShadowDistance")), Is.EqualTo(56f));
+            Assert.That(d.Styled.All(r => r.sharedMaterial.shader.name == "IdleFactory/Spike/X4/Soft"), Is.True);
         }
 
         [UnityTest]

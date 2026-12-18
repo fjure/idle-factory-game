@@ -168,6 +168,50 @@ namespace IdleFactory.Tests.DevTools.X4
             Debug.Log("X4SLICE stills -> " + OutDir);
         }
 
+        [UnityTest, Category("X5Variants")]
+        public IEnumerator CompareLightingVariants()
+        {
+            if (Environment.GetEnvironmentVariable("X5_CAPTURE") != "1")
+                Assert.Ignore("evidence capture: set X5_CAPTURE=1 and X4_CAPTURE_DIR");
+
+            Directory.CreateDirectory(OutDir);
+            yield return X4SliceTests.Load();
+            var driver = Object.FindFirstObjectByType<X4SliceDriver>();
+            var wasAsync = ShaderUtil.allowAsyncCompilation;
+            ShaderUtil.allowAsyncCompilation = false;
+            try
+            {
+                var variants = new[]
+                {
+                    ("baseline", ""),
+                    ("r1", "mat=baked;shadows=off;addlights=0"),
+                    ("toon", "mat=bakedtoon;shadows=off;addlights=0"),
+                    ("r2", "mat=baked;lights=baked;shadows=off"),
+                    ("hard", "mat=baked;lights=baked;shadows=hard;shadowres=1024;casters=machines;shadowfit=1"),
+                    ("blob", "mat=baked;lights=baked;shadows=off;contact=blob")
+                };
+                foreach (var (label, keys) in variants)
+                {
+                    var config = new X4IsoConfig();
+                    foreach (var pair in keys.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var kv = pair.Split('=');
+                        Assert.IsTrue(config.Parse(kv[0], kv[1]), pair);
+                    }
+                    driver.ApplyConfig(config);
+                    yield return null;
+                    driver.Advance(1.3f);
+                    var tex = Grab(driver.PhoneCamera, 540, 1200);
+                    File.WriteAllBytes(Path.Combine(OutDir, label + ".png"), tex.EncodeToPNG());
+                    Object.DestroyImmediate(tex);
+                }
+            }
+            finally
+            {
+                ShaderUtil.allowAsyncCompilation = wasAsync;
+            }
+        }
+
         [UnityTest]
         public IEnumerator Clips()
         {

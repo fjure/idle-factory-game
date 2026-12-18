@@ -95,7 +95,7 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                 mi.globalScale = 1f;
                 mi.useFileScale = true;
                 mi.SaveAndReimport();
-                foreach (var map in new[] { "albedo", "normal", "orm", "emission" })
+                foreach (var map in new[] { "albedo", "normal", "orm", "emission", "baked", "mask" })
                 {
                     var path = dir + "/x4_" + a + "_" + map + ".png";
                     if (!(AssetImporter.GetAtPath(path) is TextureImporter ti))
@@ -104,22 +104,22 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
                     }
 
                     ti.textureType = map == "normal" ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                    ti.sRGBTexture = map == "albedo" || map == "emission";
+                    ti.sRGBTexture = map == "albedo" || map == "emission" || map == "baked";
                     ti.mipmapEnabled = true;
                     ti.wrapMode = TextureWrapMode.Clamp;
                     ti.anisoLevel = 2;
-                    ti.alphaSource = TextureImporterAlphaSource.None;
+                    ti.alphaSource = map == "mask" ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
                     ti.textureCompression = TextureImporterCompression.Compressed;
                     ti.SaveAndReimport();
                 }
             }
         }
 
-        // 14 material variants per asset (X4SliceDriver.VariantsPerRenderer): toon, soft and pbr each as full / no normal map / no ORM map / neither (shader_feature
+        // 16 material variants per asset (X4SliceDriver.VariantsPerRenderer): toon, soft and pbr each as full / no normal map / no ORM map / neither (shader_feature
         // keywords _X4_NO_NORMAL and _X4_NO_ORM), then the cheap lit Simple shader and the Unlit shader (F007-X5 cost isolation). Variant 0..3 of each style keep the X4 names.
         private static readonly string[] X4FlagSuffix = { "", "_noN", "_noO", "_noNO" };
 
-        private static Material[] X4Materials(string asset)
+        private static Material[] X4Materials(string asset, BakeEntry bake)
         {
             EnsureFolder(X4Generated + "/Materials");
             var dir = X4Art + "/" + asset + "/x4_" + asset + "_";
@@ -130,6 +130,20 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             var mats = new Material[X4SliceDriver.VariantsPerRenderer];
             for (var v = 0; v < mats.Length; v++)
             {
+                if (v >= 14)
+                {
+                    var baked = VariantMaterial(asset + (v == 15 ? "_bakedtoon" : "_baked"), "Baked", dir + "baked.png");
+                    baked.SetTexture("_MaskMap", RequiredMap(dir + "mask.png"));
+                    baked.SetColor("_SkyColor", Color.Lerp(AmbSky, AmbEquator, 0.35f));
+                    baked.SetColor("_GroundColor", AmbGround);
+                    baked.SetColor("_TopLight", Color.black);
+                    var tint = bake.emissionTint;
+                    baked.SetColor("_EmissionColor", new Color(tint[0], tint[1], tint[2]));
+                    baked.SetFloat("_EmissionStrength", bake.hasEmission ? 1.6f : 0f);
+                    SetKeyword(baked, "_X4_TOON", v == 15);
+                    mats[v] = baked;
+                    continue;
+                }
                 var shaderIndex = v < 12 ? v / 4 : v == 12 ? 3 : 4;
                 var flags = v < 12 ? v % 4 : 0;
                 var suffix = v < 12 ? X4SliceDriver.StyleNames[shaderIndex] + X4FlagSuffix[flags] : v == 12 ? "simple" : "unlit";
@@ -345,7 +359,8 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
         private static void BuildX4Scene()
         {
             var pipeline = X4Pipeline();
-            var mats = X4Assets.ToDictionary(a => a, X4Materials);
+            var data = JsonUtility.FromJson<BakeEntries>("{\"items\":" + File.ReadAllText(X4Art + "/r1_bake.json") + "}");
+            var mats = X4Assets.ToDictionary(a => a, a => X4Materials(a, data.items.Single(e => e.name == a)));
             AssetDatabase.SaveAssets();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var styled = new List<Renderer>();
@@ -514,11 +529,14 @@ namespace IdleFactory.DevTools.SpikeD2.Editor
             close.enabled = false;
 
             var driverGo = new GameObject("X4 Slice Driver");
+            var decals = BuildDecals(env, lightPool, x4Machines);
+            var tops = new[] { "miner", "smelter", "plinth" }.SelectMany(key => mats[key].Skip(14)).ToArray();
             var driver = driverGo.AddComponent<X4SliceDriver>();
             driver.Configure(pipeline, phone, close, styled.ToArray(), styleMats.ToArray(), x4Machines.ToArray(), x3Place.ToArray(), x3Side.ToArray(),
                 movers.ToArray(), freeBays.ToArray());
             driver.ConfigureIso(sun, lightPool.ToArray(), x4Groups.ToArray(), x4Tris.ToArray(), extraFloor, layouts,
-                new[] { B2U(0f, 0.9f, 0.9f), B2U(0f, -3.7f, 0.9f), B2U(0f, -5.9f, 0.9f) }, new[] { 9.4f, 10.4f, 14.0f }, 40f);
+                new[] { B2U(0f, 0.9f, 0.9f), B2U(0f, -3.7f, 0.9f), B2U(0f, -5.9f, 0.9f) }, new[] { 9.4f, 10.4f, 14.0f }, 40f,
+                decals.pools.ToArray(), decals.lightIndices.ToArray(), decals.materials.ToArray(), decals.blobs.ToArray(), tops);
             EditorUtility.SetDirty(driver);
 
             if (!EditorSceneManager.SaveScene(scene, X4ScenePath))

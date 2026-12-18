@@ -193,6 +193,26 @@ function Add-ResultRow($o, [string] $Name, [string] $RunName, [int] $Cap, [strin
     ($row | ForEach-Object { ([string]$_) -replace "[`t`r`n]", ' ' }) -join "`t" | Add-Content -Encoding utf8 $resultsPath
 }
 
+function Receive-Stills([string] $ConfigName, [string] $RunName) {
+    foreach ($view in 'phone', 'close') {
+        $remote = "$filesRoot/x4still-$ConfigName-$view.png"
+        $local = Join-Path $OutDir "$RunName-still-$view.png"
+        # Android writes screenshots asynchronously. A partial PNG has no complete IEND trailer.
+        $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        do {
+            Start-Sleep -Milliseconds 500
+            Adb pull $remote $local 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) { continue }
+            $bytes = [IO.File]::ReadAllBytes($local)
+            if ($bytes.Length -gt 20 -and [BitConverter]::ToString($bytes, $bytes.Length - 8) -eq '49-45-4E-44-AE-42-60-82') {
+                Adb shell rm -f $remote | Out-Null
+                break
+            }
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ([DateTime]::UtcNow -ge $deadline) { throw "Missing or incomplete still $remote for $RunName" }
+    }
+}
+
 # ------------------------------------------------------------------ run
 $phoneSettings = @(@('global', 'low_power', '0'), @('system', 'screen_brightness_mode', '0'), @('system', 'screen_brightness', '128'),
     @('system', 'peak_refresh_rate', '60.0'), @('system', 'min_refresh_rate', '60.0'), @('system', 'screen_off_timeout', '1800000'))
@@ -220,6 +240,14 @@ try {
         Start-Sleep -Seconds $CooldownSeconds
         Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
         Push-Command $text
+        $stills = $o.Config.Keys -contains 'stills=on'
+        if ($stills) {
+            # A previous interrupted cycle must never supply this cycle's comparison.
+            foreach ($view in 'phone', 'close') {
+                Adb shell rm -f "$filesRoot/x4still-$($o.Config.Name)-$view.png" | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw "Cannot clear previous $view still" }
+            }
+        }
         $text | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-cmd.txt")
         $startState = Get-StateLine
         Log "$name start: $startState keys=[$($o.Config.Keys -join ' ')]"
@@ -240,6 +268,7 @@ try {
         ((AdbText logcat -d -s Unity:I) -split "`r?`n" | Where-Object { $_ -match 'X4SLICE|Exception|Error' }) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-driver.txt")
         (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-meminfo.txt")
         Save-Shot $name
+        if ($stills) { Receive-Stills $o.Config.Name $name }
         $endState = Get-StateLine
         Log "$name end: $endState"
         Add-ResultRow $o $o.Config.Name $name $cap $startState $endState $uid

@@ -14,7 +14,9 @@ namespace IdleFactory.DevTools.SpikeX4
         public enum ShadowMode { Off = 0, Hard = 1, Soft = 2 }
         public enum CasterSet { All = 0, Machines = 1, None = 2 }
         public enum LightMode { Off = 0, PerVertex = 1, PerPixel = 2 }
-        public enum MaterialSet { Full = 0, Simple = 1, Unlit = 2 }
+        public enum MaterialSet { Full = 0, Simple = 1, Unlit = 2, Baked = 3, BakedToon = 4 }
+        public enum LightSource { Real = 0, Baked = 1 }
+        public enum ContactMode { None = 0, Blob = 1 }
         public enum AnimMode { Full = 0, Reduced = 1, Off = 2 }
 
         public string name = "";
@@ -26,9 +28,17 @@ namespace IdleFactory.DevTools.SpikeX4
         public ShadowMode shadows = ShadowMode.Soft;
         public int shadowRes = 2048;
         public float shadowDist = 56f;
+        public bool shadowFit;
         public CasterSet casters = CasterSet.All;
         public int addLights = 3;
         public LightMode addLightMode = LightMode.PerPixel;
+        public LightSource lights = LightSource.Real;
+        public const int MaxPools = 8;
+        public int pools = 3;
+        public float poolGain = 1f;
+        public float topLight = 0.30f;
+        public ContactMode contact;
+        public bool stills;
         public bool normal = true;
         public bool orm = true;
         public int lod = -1;                 // -1 auto (LODGroup), 0 force LOD0, 1 force LOD1
@@ -71,13 +81,30 @@ namespace IdleFactory.DevTools.SpikeX4
                 case "shadows": ok = value == "off" || value == "hard" || value == "soft"; shadows = value == "off" ? ShadowMode.Off : value == "hard" ? ShadowMode.Hard : ShadowMode.Soft; break;
                 case "shadowres": ok = Float(value, out f) && (int)f >= 128 && (int)f <= 4096; if (ok) shadowRes = (int)f; break;
                 case "shadowdist": ok = Float(value, out f) && f > 0f; if (ok) shadowDist = f; break;
+                case "shadowfit": ok = value == "0" || value == "1"; if (ok) shadowFit = value == "1"; break;
                 case "casters": ok = value == "all" || value == "machines" || value == "none"; casters = value == "machines" ? CasterSet.Machines : value == "none" ? CasterSet.None : CasterSet.All; break;
                 case "addlights": ok = Float(value, out f) && f >= 0f; if (ok) addLights = (int)f; break;
                 case "addlightmode": ok = value == "perpixel" || value == "pervertex" || value == "off"; addLightMode = value == "pervertex" ? LightMode.PerVertex : value == "off" ? LightMode.Off : LightMode.PerPixel; break;
+                case "lights": ok = value == "real" || value == "baked"; if (ok) lights = value == "baked" ? LightSource.Baked : LightSource.Real; break;
+                case "pools": ok = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count) && count >= 0 && count <= MaxPools; if (ok) pools = count; break;
+                case "poolgain": ok = Float(value, out f) && f >= 0f && !float.IsInfinity(f); if (ok) poolGain = f; break;
+                case "toplight": ok = Float(value, out f) && f >= 0f && !float.IsInfinity(f); if (ok) topLight = f; break;
+                case "contact": ok = value == "none" || value == "blob"; if (ok) contact = value == "blob" ? ContactMode.Blob : ContactMode.None; break;
+                case "stills": ok = OnOff(value, out b); if (ok) stills = b; break;
                 case "normal": ok = OnOff(value, out b); normal = b; break;
                 case "orm": ok = OnOff(value, out b); orm = b; break;
                 case "lod": ok = value == "auto" || value == "0" || value == "1"; lod = value == "0" ? 0 : value == "1" ? 1 : -1; break;
-                case "mat": ok = value == "full" || value == "simple" || value == "unlit"; mat = value == "simple" ? MaterialSet.Simple : value == "unlit" ? MaterialSet.Unlit : MaterialSet.Full; break;
+                case "mat":
+                    switch (value)
+                    {
+                        case "full": mat = MaterialSet.Full; break;
+                        case "simple": mat = MaterialSet.Simple; break;
+                        case "unlit": mat = MaterialSet.Unlit; break;
+                        case "baked": mat = MaterialSet.Baked; break;
+                        case "bakedtoon": mat = MaterialSet.BakedToon; break;
+                        default: ok = false; break;
+                    }
+                    break;
                 case "machines": ok = Float(value, out f) && f >= 1f && f <= X4SliceDriver.MaxMachines; if (ok) machines = (int)f; break;
                 case "anim": ok = value == "full" || value == "reduced" || value == "off"; anim = value == "reduced" ? AnimMode.Reduced : value == "off" ? AnimMode.Off : AnimMode.Full; break;
                 case "msaa": ok = Float(value, out f) && (f == 1f || f == 2f || f == 4f || f == 8f); if (ok) msaa = (int)f; break;
@@ -109,8 +136,12 @@ namespace IdleFactory.DevTools.SpikeX4
                 .Append(" compare=").Append(compare).Append(" camera=").Append(closeUp ? "close" : "phone")
                 .Append(" shadows=").Append(shadows.ToString().ToLowerInvariant())
                 .Append(" shadowres=").Append(shadowRes).Append(" shadowdist=").Append(shadowDist.ToString("0.#", ci))
+                .Append(" shadowfit=").Append(shadowFit ? '1' : '0')
                 .Append(" casters=").Append(casters.ToString().ToLowerInvariant())
                 .Append(" addlights=").Append(addLights).Append(" addlightmode=").Append(addLightMode.ToString().ToLowerInvariant())
+                .Append(" lights=").Append(lights.ToString().ToLowerInvariant()).Append(" pools=").Append(pools)
+                .Append(" poolgain=").Append(poolGain.ToString("0.###", ci)).Append(" toplight=").Append(topLight.ToString("0.###", ci))
+                .Append(" contact=").Append(contact.ToString().ToLowerInvariant()).Append(" stills=").Append(stills ? "on" : "off")
                 .Append(" normal=").Append(normal ? "on" : "off").Append(" orm=").Append(orm ? "on" : "off")
                 .Append(" lod=").Append(lod < 0 ? "auto" : lod.ToString(ci))
                 .Append(" mat=").Append(mat.ToString().ToLowerInvariant())
