@@ -60,7 +60,27 @@ ol li,ul li{margin:4px 0}
 <a class="cta" href="u4.html">U4 v3 öffnen</a>
 
 <h2>5 · Unity-Ausschnitt</h2>
-<div id="slice"><p>Der Ausschnitt wird gerade gebaut. Er ist ein kleiner und ein dichter Fabrikzustand mit echter Spiellogik, beweglichen Maschinenteilen (Bewegung voll, reduziert, aus) und derselben Kamera. Sobald er läuft, kommen hier Bilder, Videos und die Messwerte vom Pixel 11 Pro dazu.</p></div>
+<div id="slice">
+<p>Das ist der echte Spielstand in Unity, mit der Spiellogik aus dem Spiel und beweglichen Maschinenteilen. Es gibt zwei Zustände: <b>klein</b> (Ära Mechanik) und <b>dicht</b> (Ära Automatisierung). Die Bilder stammen aus dem Editor und vom Pixel 11 Pro.</p>
+<p><b>Auf dem Pixel 11 Pro</b> (dichte Fabrik, Bewegung voll, 12 Sekunden):</p>
+<video src="unity/device/clip-dense-full-1-2.mp4" poster="unity/device/clip-dense-full-1-2-still.webp" controls muted playsinline style="max-width:360px;width:100%;border-radius:8px"></video>
+<p><b>Klein und dicht</b> in der Standardkamera:</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><img src="unity/editor/small-full-text100-world.webp" alt="Kleine Fabrik in Unity" style="width:260px"><img src="unity/editor/dense-full-text100-world.webp" alt="Dichte Fabrik in Unity" style="width:260px"><img src="unity/editor/dense-full-text100-dock.webp" alt="Dichte Fabrik mit geöffnetem Leitstand" style="width:260px"><img src="unity/editor/dense-full-text200-dock.webp" alt="Leitstand bei 200 Prozent Text" style="width:260px"></div>
+<p><b>Dieselbe dichte Fabrik in den vier Ären:</b></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><img src="unity/editor/era0-dense-world.webp" alt="Ära Mechanik" style="width:200px"><img src="unity/editor/era1-dense-world.webp" alt="Ära Elektrifizierung" style="width:200px"><img src="unity/editor/era2-dense-world.webp" alt="Ära Automatisierung" style="width:200px"><img src="unity/editor/era3-dense-world.webp" alt="Ära Präzision" style="width:200px"></div>
+<p><b>Bauen und Ausbauen</b> (kleine Fabrik) und <b>Bewegung „reduziert“</b>:</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><video src="unity/editor/clip-small-buy-build.mp4" controls muted playsinline style="width:300px;border-radius:8px"></video><video src="unity/editor/clip-dense-reduced.mp4" controls muted playsinline style="width:300px;border-radius:8px"></video></div>
+<p><b>Läuft flüssig:</b> Auf dem Pixel hielten alle sechs Messläufe 60 Bilder pro Sekunde. Gegenüber der Animationsstudie D2 sind zwei Bremsen behoben: Die Grafikwechsel fielen von 41 auf 5, der Speichermüll von 417 auf 64 Byte je Bild. Die Grafikkarte braucht 2,6 ms je Bild, erlaubt sind 3,5 ms.</p>
+<p><b>Getestet:</b> 41 automatische Tests bestanden. Sie decken die Spielregeln, Bauen und Kaufen und den Leitstand ab, auf vier Telefongrößen bei 100 und 200 % Text.</p>
+<p class="note">Bekannte Lücken im Ausschnitt:</p>
+<ul class="note">
+<li>Die Hallenstufen 2 bis 4 verwenden noch das Bild der Stufe 5.</li>
+<li>Es gibt noch keinen Forschungsbildschirm.</li>
+<li>Bei „Bewegung aus“ gibt es noch kleine Rechenspitzen beim Umbau.</li>
+<li>Auf langen Telefonen sitzt die kleine Fabrik weit oben, darunter ist leerer Boden.</li>
+</ul>
+<p><b>Deine Abnahme:</b> Erst wenn du diesen Ausschnitt abnimmst, gilt die Bildsprache als freigegeben und die volle Grafikproduktion beginnt.</p>
+</div>
 
 <h2>Grenzen dieser Entwürfe</h2>
 <ul class="note">
