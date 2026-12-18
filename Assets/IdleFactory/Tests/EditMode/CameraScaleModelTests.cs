@@ -242,7 +242,7 @@ namespace IdleFactory.Tests.EditMode
                         Assert.That(model.Scale, Is.GreaterThanOrEqualTo(CameraScaleModel.MinScale(model.Settings, ppp)), label);
                     }
 
-                    if (CameraScaleModel.LargestFittingScale(rect, LatticeLayoutBuilder.ShippedForColumns(columns).Bounds, 24) >= 1)
+                    if (CameraScaleModel.LargestFittingScale(rect, WideOrShipped(columns).Bounds, 24) >= 1)
                     {
                         var extent = SlotGridLayout.Extent(columns);
                         var low = ScreenOf(model, extent.min);

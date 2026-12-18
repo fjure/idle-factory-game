@@ -101,7 +101,8 @@ namespace IdleFactory.Tests.EditMode
             yield return new Device("phone-portrait 1080x2400 420dpi", 1080, 2400, 420f, true, FactoryHudLayout.CompactPortrait);
             yield return new Device("phone-portrait 1170x2532 460dpi", 1170, 2532, 460f, true, FactoryHudLayout.CompactPortrait);
             yield return new Device("tablet-portrait 1536x2048 264dpi", 1536, 2048, 264f, true, FactoryHudLayout.TabletPortrait);
-            yield return new Device("tablet-portrait 1600x2560 276dpi", 1600, 2560, 276f, true, FactoryHudLayout.TabletPortrait);
+            // 1600x2560 at 276 dpi is 666x1065 pt: the panel scale is raised for the 7 mm rule, so the class is a compact portrait by point size.
+            yield return new Device("tablet-portrait 1600x2560 276dpi", 1600, 2560, 276f, true, FactoryHudLayout.CompactPortrait);
             yield return new Device("desktop 1280x720", 1280, 720, 0f, false, FactoryHudLayout.Desktop);
             yield return new Device("desktop 1920x1080", 1920, 1080, 0f, false, FactoryHudLayout.Desktop);
             yield return new Device("desktop 2560x1440", 2560, 1440, 0f, false, FactoryHudLayout.Desktop);
