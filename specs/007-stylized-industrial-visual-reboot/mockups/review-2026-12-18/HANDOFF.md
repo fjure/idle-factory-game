@@ -12,7 +12,7 @@ The owner's review page is `index.html` in this folder (artifact "F007 Gesamtsta
   - **After the fixes:** rerun the affected classes, run check-settings-noise, then remove w/t700base.
 - **X4 art** (`claude/f007-x4-art` in w/slice, started from fc9770af):
   - Stage A (Blender) is committed as 2851a6aa on the X branch. Result: geometry dominates, then light, then shading style.
-  - The Unity scene with the 3 render styles builds, and its 4 Play Mode tests pass. Captures, README and the German index.html are in progress.
+  - Unity is done: 0ccd63de (6/6 Play Mode tests), captures f49806d2. Recommendation: soft stylized.
   - The Pixel step is blocked: the owner said "later".
 
 ## Open owner decisions
