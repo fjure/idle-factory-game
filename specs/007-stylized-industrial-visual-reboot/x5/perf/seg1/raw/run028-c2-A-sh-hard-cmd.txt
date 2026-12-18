@@ -1,0 +1,6 @@
+﻿name=A-sh-hard
+shadows=hard
+addlights=0
+warmup=20
+sample=45
+

@@ -1,0 +1,7 @@
+﻿name=A-nonormal
+shadows=off
+addlights=0
+normal=off
+warmup=20
+sample=45
+

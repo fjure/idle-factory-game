@@ -1,0 +1,7 @@
+﻿name=A-lod1
+shadows=off
+addlights=0
+lod=1
+warmup=20
+sample=45
+

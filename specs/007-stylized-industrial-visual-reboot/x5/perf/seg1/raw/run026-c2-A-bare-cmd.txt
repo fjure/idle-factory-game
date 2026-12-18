@@ -1,0 +1,6 @@
+﻿name=A-bare
+shadows=off
+addlights=0
+warmup=20
+sample=45
+

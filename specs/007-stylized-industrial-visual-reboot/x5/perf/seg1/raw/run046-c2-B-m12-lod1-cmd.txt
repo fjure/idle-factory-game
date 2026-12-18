@@ -1,0 +1,6 @@
+﻿name=B-m12-lod1
+machines=12
+lod=1
+warmup=20
+sample=45
+

@@ -1,0 +1,7 @@
+﻿name=A-sh-soft-res1024
+shadows=soft
+addlights=0
+shadowres=1024
+warmup=20
+sample=45
+

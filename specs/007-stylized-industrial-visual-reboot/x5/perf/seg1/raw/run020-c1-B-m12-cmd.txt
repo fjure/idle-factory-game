@@ -1,0 +1,5 @@
+﻿name=B-m12
+machines=12
+warmup=20
+sample=45
+

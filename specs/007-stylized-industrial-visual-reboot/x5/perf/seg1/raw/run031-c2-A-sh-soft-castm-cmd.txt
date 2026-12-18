@@ -1,0 +1,7 @@
+﻿name=A-sh-soft-castm
+shadows=soft
+addlights=0
+casters=machines
+warmup=20
+sample=45
+

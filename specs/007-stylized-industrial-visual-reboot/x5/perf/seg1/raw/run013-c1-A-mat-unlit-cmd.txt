@@ -1,0 +1,7 @@
+﻿name=A-mat-unlit
+shadows=off
+addlights=0
+mat=unlit
+warmup=20
+sample=45
+

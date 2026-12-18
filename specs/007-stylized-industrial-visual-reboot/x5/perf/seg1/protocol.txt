@@ -1,0 +1,101 @@
+﻿setup serial=192.168.2.181:36703 package=com.DefaultCompany.idlefactorygame uid=10358 apk_sha256=71e1d4bd1613cf521dbfc440adb531151e4e7e3d7bf6a011289cd1a48651be19 matrix=scripts/f007-x4/x4iso-seg1.tsv configs=25 repeats=2 runs=50 from=1 warmup=20 capture=45 cooldown=30 order=ABAB(cycle by cycle)
+run001-c1-A-bare start: epoch=1797629344 battery=76% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=40.7 keys=[shadows=off addlights=0]
+run001-c1-A-bare end: epoch=1797629466 battery=77% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=39.7
+run002-c1-B-asmeasured start: epoch=1797629517 battery=78% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38.5 keys=[]
+run002-c1-B-asmeasured end: epoch=1797629600 battery=79% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=39.7
+run003-c1-A-sh-hard start: epoch=1797629673 battery=79% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38.2 keys=[shadows=hard addlights=0]
+run003-c1-A-sh-hard end: epoch=1797629762 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38.6
+run004-c1-A-sh-soft start: epoch=1797629799 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.8 keys=[shadows=soft addlights=0]
+run004-c1-A-sh-soft end: epoch=1797629876 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38.1
+run005-c1-A-sh-soft-res1024 start: epoch=1797629909 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.3 keys=[shadows=soft addlights=0 shadowres=1024]
+run005-c1-A-sh-soft-res1024 end: epoch=1797629987 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38
+run006-c1-A-sh-soft-castm start: epoch=1797630021 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37 keys=[shadows=soft addlights=0 casters=machines]
+run006-c1-A-sh-soft-castm end: epoch=1797630098 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.5
+run007-c1-A-lights1 start: epoch=1797630133 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.8 keys=[shadows=off addlights=1]
+run007-c1-A-lights1 end: epoch=1797630210 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.6
+run008-c1-A-lights3 start: epoch=1797630245 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.8 keys=[shadows=off addlights=3]
+run008-c1-A-lights3 end: epoch=1797630346 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.9
+run009-c1-A-sh-hard-L3 start: epoch=1797630381 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.8 keys=[shadows=hard addlights=3]
+run009-c1-A-sh-hard-L3 end: epoch=1797630505 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=38
+run010-c1-A-lod0 start: epoch=1797630550 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7 keys=[shadows=off addlights=0 lod=0]
+run010-c1-A-lod0 end: epoch=1797630629 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.2
+run011-c1-A-lod1 start: epoch=1797630671 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.4 keys=[shadows=off addlights=0 lod=1]
+run011-c1-A-lod1 end: epoch=1797630798 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7
+run012-c1-A-mat-simple start: epoch=1797630837 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[shadows=off addlights=0 mat=simple]
+run012-c1-A-mat-simple end: epoch=1797630913 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.3
+run013-c1-A-mat-unlit start: epoch=1797630978 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.7 keys=[shadows=off addlights=0 mat=unlit]
+run013-c1-A-mat-unlit end: epoch=1797631082 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8
+run014-c1-A-nonormal start: epoch=1797631119 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=34.9 keys=[shadows=off addlights=0 normal=off]
+run014-c1-A-nonormal end: epoch=1797631198 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8
+run015-c1-A-noorm start: epoch=1797631235 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.3 keys=[shadows=off addlights=0 orm=off]
+run015-c1-A-noorm end: epoch=1797631317 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36
+run016-c1-B-lod1 start: epoch=1797631353 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.3 keys=[lod=1]
+run016-c1-B-lod1 end: epoch=1797631433 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7
+run017-c1-B-mat-simple start: epoch=1797631467 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[mat=simple]
+run017-c1-B-mat-simple end: epoch=1797631537 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1
+run018-c1-A-m12 start: epoch=1797631569 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.6 keys=[shadows=off addlights=0 machines=12]
+run018-c1-A-m12 end: epoch=1797631639 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.5
+run019-c1-B-m6 start: epoch=1797631673 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.6 keys=[machines=6]
+run019-c1-B-m6 end: epoch=1797631744 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.9
+run020-c1-B-m12 start: epoch=1797631776 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.9 keys=[machines=12]
+run020-c1-B-m12 end: epoch=1797631852 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.1
+run021-c1-B-m12-lod1 start: epoch=1797631886 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[machines=12 lod=1]
+run021-c1-B-m12-lod1 end: epoch=1797631966 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.3
+run022-c1-C-m2 start: epoch=1797632008 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1]
+run022-c1-C-m2 end: epoch=1797632082 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run023-c1-C-m6 start: epoch=1797632118 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.2 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=6]
+run023-c1-C-m6 end: epoch=1797632194 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.1
+run024-c1-C-m12 start: epoch=1797632229 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=12]
+run024-c1-C-m12 end: epoch=1797632338 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run025-c1-C-m12-lod1 start: epoch=1797632377 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=12 lod=1]
+run025-c1-C-m12-lod1 end: epoch=1797632461 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run026-c2-A-bare start: epoch=1797632496 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[shadows=off addlights=0]
+run026-c2-A-bare end: epoch=1797632573 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.6
+run027-c2-B-asmeasured start: epoch=1797632611 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[]
+run027-c2-B-asmeasured end: epoch=1797632689 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.2
+run028-c2-A-sh-hard start: epoch=1797632725 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard addlights=0]
+run028-c2-A-sh-hard end: epoch=1797632815 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7
+run029-c2-A-sh-soft start: epoch=1797632850 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.9 keys=[shadows=soft addlights=0]
+run029-c2-A-sh-soft end: epoch=1797632932 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run030-c2-A-sh-soft-res1024 start: epoch=1797632974 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.9 keys=[shadows=soft addlights=0 shadowres=1024]
+run030-c2-A-sh-soft-res1024 end: epoch=1797633064 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7
+run031-c2-A-sh-soft-castm start: epoch=1797633101 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[shadows=soft addlights=0 casters=machines]
+run031-c2-A-sh-soft-castm end: epoch=1797633187 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.5
+run032-c2-A-lights1 start: epoch=1797633222 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[shadows=off addlights=1]
+run032-c2-A-lights1 end: epoch=1797633309 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.6
+run033-c2-A-lights3 start: epoch=1797633343 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[shadows=off addlights=3]
+run033-c2-A-lights3 end: epoch=1797633443 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.1
+run034-c2-A-sh-hard-L3 start: epoch=1797633478 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[shadows=hard addlights=3]
+run034-c2-A-sh-hard-L3 end: epoch=1797633557 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.2
+run035-c2-A-lod0 start: epoch=1797633593 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[shadows=off addlights=0 lod=0]
+run035-c2-A-lod0 end: epoch=1797633677 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.6
+run036-c2-A-lod1 start: epoch=1797633714 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.8 keys=[shadows=off addlights=0 lod=1]
+run036-c2-A-lod1 end: epoch=1797633796 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.5
+run037-c2-A-mat-simple start: epoch=1797633834 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.7 keys=[shadows=off addlights=0 mat=simple]
+run037-c2-A-mat-simple end: epoch=1797633909 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.9
+run038-c2-A-mat-unlit start: epoch=1797633943 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.5 keys=[shadows=off addlights=0 mat=unlit]
+run038-c2-A-mat-unlit end: epoch=1797634030 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.7
+run039-c2-A-nonormal start: epoch=1797634063 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.3 keys=[shadows=off addlights=0 normal=off]
+run039-c2-A-nonormal end: epoch=1797634135 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.9
+run040-c2-A-noorm start: epoch=1797634169 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.4 keys=[shadows=off addlights=0 orm=off]
+run040-c2-A-noorm end: epoch=1797634246 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36
+run041-c2-B-lod1 start: epoch=1797634286 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.4 keys=[lod=1]
+run041-c2-B-lod1 end: epoch=1797634361 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.7
+run042-c2-B-mat-simple start: epoch=1797634396 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.7 keys=[mat=simple]
+run042-c2-B-mat-simple end: epoch=1797634475 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.2
+run043-c2-A-m12 start: epoch=1797634510 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.6 keys=[shadows=off addlights=0 machines=12]
+run043-c2-A-m12 end: epoch=1797634606 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.4
+run044-c2-B-m6 start: epoch=1797634642 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=35.7 keys=[machines=6]
+run044-c2-B-m6 end: epoch=1797634721 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.3
+run045-c2-B-m12 start: epoch=1797634757 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36 keys=[machines=12]
+run045-c2-B-m12 end: epoch=1797634831 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.6
+run046-c2-B-m12-lod1 start: epoch=1797634864 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37 keys=[machines=12 lod=1]
+run046-c2-B-m12-lod1 end: epoch=1797634939 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.5
+run047-c2-C-m2 start: epoch=1797634973 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.3 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1]
+run047-c2-C-m2 end: epoch=1797635048 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run048-c2-C-m6 start: epoch=1797635082 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.2 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=6]
+run048-c2-C-m6 end: epoch=1797635163 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37.3
+run049-c2-C-m12 start: epoch=1797635201 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=12]
+run049-c2-C-m12 end: epoch=1797635284 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37
+run050-c2-C-m12-lod1 start: epoch=1797635319 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=36.1 keys=[shadows=hard shadowres=1024 shadowdist=56 casters=machines addlights=1 machines=12 lod=1]
+run050-c2-C-m12-lod1 end: epoch=1797635396 battery=80% ac=true wake=Awake render_hz=60.000004 thermal_status=0 soc=37

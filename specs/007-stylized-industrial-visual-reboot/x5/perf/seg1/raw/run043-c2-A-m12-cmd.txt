@@ -1,0 +1,7 @@
+﻿name=A-m12
+shadows=off
+addlights=0
+machines=12
+warmup=20
+sample=45
+

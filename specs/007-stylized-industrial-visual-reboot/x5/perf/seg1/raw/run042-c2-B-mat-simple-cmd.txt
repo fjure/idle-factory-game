@@ -1,0 +1,5 @@
+﻿name=B-mat-simple
+mat=simple
+warmup=20
+sample=45
+

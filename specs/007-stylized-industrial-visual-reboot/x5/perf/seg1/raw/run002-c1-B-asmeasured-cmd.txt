@@ -1,0 +1,4 @@
+﻿name=B-asmeasured
+warmup=20
+sample=45
+

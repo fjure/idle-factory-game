@@ -1,0 +1,5 @@
+﻿name=B-m6
+machines=6
+warmup=20
+sample=45
+

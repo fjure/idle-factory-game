@@ -1,0 +1,27 @@
+# F007-X5 Pixel segment 1 (owner: at most 2 h, 2026-12-18): priority subset of x4iso-matrix.tsv, both ABAB passes.
+name	keys	capture	warmup	note
+A-bare	shadows=off;addlights=0			anchor A: soft style, X4 geometry, no main-light shadows, no additional lights
+B-asmeasured				anchor B: 2026-12-18 soft run (soft shadows 2048 / 56 m / 1 cascade, casters all, 3 per-pixel pendants, LOD auto)
+A-sh-hard	shadows=hard;addlights=0			directional shadows alone, hard
+A-sh-soft	shadows=soft;addlights=0			directional shadows alone, soft (= B without the lights)
+A-sh-soft-res1024	shadows=soft;addlights=0;shadowres=1024			shadow-map resolution 1024
+A-sh-soft-castm	shadows=soft;addlights=0;casters=machines			machine-only casters
+A-lights1	shadows=off;addlights=1			one additional per-pixel point light alone
+A-lights3	shadows=off;addlights=3			three (= B without the shadows)
+A-sh-hard-L3	shadows=hard;addlights=3			combined: hard shadows + 3 lights
+A-lod0	shadows=off;addlights=0;lod=0			LOD0 everywhere, bare
+A-lod1	shadows=off;addlights=0;lod=1			LOD1 everywhere, bare
+A-mat-simple	shadows=off;addlights=0;mat=simple			cheap lit material, bare
+A-mat-unlit	shadows=off;addlights=0;mat=unlit			unlit albedo: geometry + one texture fetch (the floor of the cost)
+A-nonormal	shadows=off;addlights=0;normal=off			no normal-map fetch, bare
+A-noorm	shadows=off;addlights=0;orm=off			no ORM fetch, bare
+B-lod1	lod=1			B with LOD1 forced
+B-mat-simple	mat=simple			B with the cheap lit material
+A-m12	shadows=off;addlights=0;machines=12			12 machines, bare
+B-m6	machines=6			6 machines as measured
+B-m12	machines=12			12 machines as measured
+B-m12-lod1	machines=12;lod=1			12 machines as measured, LOD1
+C-m2	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1			candidate cheap: hard shadows 1024 / 56 m, machine-only casters, 1 additional light (56 m is needed: the casters sit 33..54 m from the camera)
+C-m6	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=6			candidate, 6 machines
+C-m12	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12			candidate, 12 machines
+C-m12-lod1	shadows=hard;shadowres=1024;shadowdist=56;casters=machines;addlights=1;machines=12;lod=1			candidate, 12 machines, LOD1

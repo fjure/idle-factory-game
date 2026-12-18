@@ -1,0 +1,6 @@
+﻿name=A-sh-hard-L3
+shadows=hard
+addlights=3
+warmup=20
+sample=45
+

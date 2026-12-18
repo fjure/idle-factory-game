@@ -1,0 +1,10 @@
+﻿name=C-m12
+shadows=hard
+shadowres=1024
+shadowdist=56
+casters=machines
+addlights=1
+machines=12
+warmup=20
+sample=45
+

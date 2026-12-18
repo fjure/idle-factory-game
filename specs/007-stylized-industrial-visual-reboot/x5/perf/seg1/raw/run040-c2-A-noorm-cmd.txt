@@ -1,0 +1,7 @@
+﻿name=A-noorm
+shadows=off
+addlights=0
+orm=off
+warmup=20
+sample=45
+

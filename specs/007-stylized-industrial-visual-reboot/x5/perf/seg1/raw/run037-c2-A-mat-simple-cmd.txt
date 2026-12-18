@@ -1,0 +1,7 @@
+﻿name=A-mat-simple
+shadows=off
+addlights=0
+mat=simple
+warmup=20
+sample=45
+

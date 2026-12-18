@@ -1,0 +1,5 @@
+﻿name=B-lod1
+lod=1
+warmup=20
+sample=45
+

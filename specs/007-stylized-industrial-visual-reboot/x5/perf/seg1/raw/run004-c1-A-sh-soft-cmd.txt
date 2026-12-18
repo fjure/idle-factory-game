@@ -1,0 +1,6 @@
+﻿name=A-sh-soft
+shadows=soft
+addlights=0
+warmup=20
+sample=45
+

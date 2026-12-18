@@ -1,0 +1,6 @@
+﻿name=A-lights1
+shadows=off
+addlights=1
+warmup=20
+sample=45
+
