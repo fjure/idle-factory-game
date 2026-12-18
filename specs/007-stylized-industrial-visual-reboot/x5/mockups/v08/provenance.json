@@ -1,0 +1,23 @@
+{
+  "work_unit": "F007-X5 V08 Fundamental UI/UX redesign (owner mockups before planning)",
+  "date": "2026-12-18",
+  "author": "agent (Claude Sonnet 5.5, role UI/UX Designer, tier Medium)",
+  "tools": ["Python 3 generator script (HTML/CSS/inline SVG output; kept outside the repo in the session scratchpad)", "headless Google Chrome for visual self-check screenshots"],
+  "generated_imagery": false,
+  "ai_images_used": false,
+  "external_assets": "none (system fonts only, no CDNs, no downloads)",
+  "icons": "hand-authored inline SVG paths, original, 12 motifs x 3 styles; no third-party icon sets",
+  "source_images": [
+    {"copied_to": "img/bg-render-soft.webp", "source": "specs/007-stylized-industrial-visual-reboot/mockups/x4/renders/phone-after-x4-soft.webp", "sha256": "f46b24a2d38435d38eb231e48ec45d14f6f14dd1d4c9da864ddbffc49f986c11", "origin": "Blender X4 soft render, committed in the repo", "used_in": "phone frames, goal thumbnail (variant C)"},
+    {"copied_to": "img/bg-unity-soft.webp", "source": "specs/007-stylized-industrial-visual-reboot/mockups/x4/unity/phone-x4-soft.webp", "sha256": "f86f8375aa671ff0556622d418c70d4456f00d6014b4ebf90dda81878a80134f", "origin": "Unity X4 capture, committed in the repo", "used_in": "tablet frame (variant A)"}
+  ],
+  "references_read_not_copied": [
+    "specs/007-stylized-industrial-visual-reboot/mockups/x3-1/u4.html (content and rule names)",
+    "specs/007-stylized-industrial-visual-reboot/mockups/x3-1/plan.md",
+    "specs/007-stylized-industrial-visual-reboot/mockups/x/traceability.md",
+    "specs/007-stylized-industrial-visual-reboot/mockups/review-2026-12-18/img/slice-phone.webp (X3.1 Unity dock look)",
+    "specs/007-stylized-industrial-visual-reboot/x5/brief-x5-integrated-production-experience.md sections 6, 10, 11, 12"
+  ],
+  "note_on_inputs": "The task named mockups/x4/renders/phone-x4-soft.webp; the repo has phone-after-x4-soft.webp under renders and phone-x4-soft.webp under unity. Both were used.",
+  "evidence_class": "design mockup only; not implementation evidence"
+}
