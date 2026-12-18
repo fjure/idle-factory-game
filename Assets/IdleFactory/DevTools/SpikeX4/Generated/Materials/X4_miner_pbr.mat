@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: X4_miner_pbr
+  m_Shader: {fileID: 4800000, guid: c73e67c84e3e1fe4a94b40ddd8e7bf89, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 45158efc1c2110643b8bec4a53b61d9e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 2800000, guid: a2a561ed3678d3744864ae0ee6e7433f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: d35d49a6918daee47a76b0245c26e7f2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OrmMap:
+        m_Texture: {fileID: 2800000, guid: 64c25b03adfad6648a1232474b8a160a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.85
+    - _EmissionStrength: 1.6
+    - _NormalStrength: 1
+    m_Colors:
+    - _GroundColor: {r: 0.33, g: 0.27, b: 0.23, a: 1}
+    - _Params: {r: 1, g: 0, b: 0, a: 0}
+    - _RimColor: {r: 1, g: 0.86, b: 0.66, a: 1}
+    - _ShadowTint: {r: 0.62, g: 0.56, b: 0.66, a: 1}
+    - _SkyColor: {r: 0.569, g: 0.5635, b: 0.60050005, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
