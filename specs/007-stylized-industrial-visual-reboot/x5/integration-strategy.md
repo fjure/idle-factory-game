@@ -21,7 +21,7 @@ Finding outside this task: the main checkout's local `main` has 4 agent-doc comm
 | Item | Class | Decision |
 |---|---|---|
 | T700 portrait-only changes (`Unity/UI`, `Unity/Presentation`, `ProjectSettings`, Android plugin, tests) | **Production** | Merge into main through its own PR after the full final regression (§4). |
-| R1.1/D2 decision chain on the T700 branch (docs, `SpikeD2`, `art-source/f007/spike-d2`) | Reviewed experiment + evidence | Comes along with the T700 PR, because T700, X3.1 and X4 all stand on 4447a688 (the spec reconciliation). The PR description names it explicitly. Cherry-picking T700 alone would leave the spec reconciliation behind, and the spike branches would sit on a base that main never had. |
+| R1.1/D2 decision chain on the T700 branch (docs, `SpikeD2`, `art-source/f007/spike-d2`) | Reviewed experiment + evidence | **Revised 2026-12-18 after T700 run 1:** only its `specs/` state goes to main (docs commit f0823715 on `claude/f007-t700-main`). The D2 spike code violates the DevTools isolation tests (3 Edit Mode failures, `x5/t700-final-regression.md`) and stays on the spike branches. |
 | `DevTools/SpikeX3` (X3.1 slice: game wrapper, animator, camera, dock UI, rules) | **Experimental** | Never promoted as is. Its ideas move into new production code (WP-A, WP-C, WP-U). The spike stays on its branch as reference and as the measurement baseline (X3.1 = 2.60 ms). |
 | `DevTools/SpikeX4` (scene, three styles, URP asset copy, movers) | **Experimental** | Same. The shader family and the light rig are inputs to WP-R, not production code. |
 | `mockups/x4/tools/x4_blender.py`, `make_x4_sheets.py` | Evidence tooling that becomes production tooling | Promoted in WP-P to `art-source/f007/x5/` with provenance, tests and the mover-node contract. Reproducibility never overrides art quality (brief §5): hand refinements are allowed and recorded. |
@@ -43,7 +43,7 @@ Rule for every later package: the production result goes into the production ass
 
 ## 4. T700 integration plan and full final regression
 
-The integrated commit is the head of `claude/f007-t700-portrait` once the remaining gaps are closed. main is its ancestor, so the merge adds nothing else.
+The integrated commit is the head of the clean branch `claude/f007-t700-main` (origin/main + the decision chain's specs + the T700 commits; 85bea29a at the time of writing). Run 1 on the old composition is recorded in `x5/t700-final-regression.md`.
 
 1. Close gaps on the branch (running now): UiIcon portrait-strip coverage, landscape remnants in Python art tooling and `lattice-geometry.json`, static check of orientation lock and `configChanges`.
 2. On that exact commit, under `unity,emulator`:
