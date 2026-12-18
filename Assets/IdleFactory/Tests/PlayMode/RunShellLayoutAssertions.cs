@@ -59,7 +59,6 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(shell.Layout, Is.EqualTo(screen.Expected), $"{context}: screen class");
             var safe = rig.SafeRect();
 
-            // T537: on a phone in landscape the strip (left column) and the action bar (right column) step aside while a sheet or the card is open.
             var regions = new List<(string Name, VisualElement Element)>();
             if (IsDisplayed(shell.TopStrip))
             {
@@ -95,10 +94,9 @@ namespace IdleFactory.Tests.PlayMode
             // The world column keeps the strip, the notice, the detail line and the zoom controls apart and inside itself.
             var world = shell.WorldColumn.worldBound;
             var worldItems = new List<(string Name, VisualElement Element)>();
-            if (shell.IsSidePanelLayout || shell.IsStatusBandShown)
+            if (shell.IsSidePanelLayout)
             {
-                // On tablet and desktop the strip sits above the world beside the side panel; on a phone it lies outside the world column (above it, or a column beside it).
-                // T555: on a phone in landscape with the card or a sheet open it is the one-row band at the top of the world column.
+                // On tablet and desktop the strip sits above the world beside the side panel; on a phone it lies outside the world column (above it).
                 worldItems.Add(("Top strip", shell.TopStrip));
             }
             else
@@ -114,7 +112,7 @@ namespace IdleFactory.Tests.PlayMode
             foreach (var name in new[] { "detail-line", "notice", "world-hint", "zoom-column" })
             {
                 var element = shell.Root.Q<VisualElement>(name);
-                // T537: on a phone in landscape the zoom column is in the right column, not in the world column.
+                // The zoom column is in the world column.
                 if (IsDisplayed(element) && (name != "zoom-column" || shell.WorldColumn.Contains(element)))
                 {
                     worldItems.Add((name, element));

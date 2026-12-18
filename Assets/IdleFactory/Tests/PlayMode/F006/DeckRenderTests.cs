@@ -73,7 +73,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         [Test]
         public void SortingLayersPutBaseAndDeckUnderTheSlotsAndNoPropOrEdgeIsAboveTheOverlay()
         {
-            var layout = LatticeLayoutBuilder.ShippedForColumns(4);
+            var layout = LatticeLayoutBuilder.ShippedForColumns(3);
             var (grid, deck, _) = Compose(layout);
             deck.SetStage(2);
             var baseLayer = SortingLayer.GetLayerValueFromName(FactoryDeckView.BaseSortingLayer);
@@ -156,7 +156,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             grid.Render(DeckTestRig.Frame(12, i => i <= 5 ? SlotCondition.Empty : SlotCondition.Locked));
             Assert.That(deck.Plan, Is.SameAs(before), "an unchanged frame does not re-plan");
 
-            grid.SetLayout(LatticeLayoutBuilder.ShippedForColumns(4));
+            grid.SetLayout(TestLayouts.Twenty());
             Assert.That(deck.Plan.BaseCells.Count, Is.Not.EqualTo(before.BaseCells.Count));
             Assert.That(DeckTestRig.TileCount(deck.BaseTilemap), Is.EqualTo(deck.Plan.BaseCells.Count));
             Assert.That(deck.Plan.LocationCells[0], Is.EqualTo(grid.Layout.CellOf(new BuildingLocationId(0))));

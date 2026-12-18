@@ -104,10 +104,7 @@ namespace IdleFactory.Tests.PlayMode
 
             AssertShellLayout(rig, "worst-case persistent layer");
             var shell = rig.Shell;
-            if (screen.Expected != FactoryHudLayout.CompactLandscape)
-            {
-                Assert.That(shell.TopStrip.worldBound.height, Is.LessThanOrEqualTo(56f), $"{screen}: the top strip is one row, not a wrapped block");
-            }
+            Assert.That(shell.TopStrip.worldBound.height, Is.LessThanOrEqualTo(56f), $"{screen}: the top strip is one row, not a wrapped block");
 
             Assert.That(shell.StatusText, Does.Contain("Qi").Or.Contain("Q"), "the huge value is shown compactly");
             var cells = new VisualElement[] { shell.CashButton, shell.StoreButton };
@@ -185,27 +182,13 @@ namespace IdleFactory.Tests.PlayMode
                 Assert.That(shell.ActionBar.worldBound.yMax, Is.EqualTo(safe.yMax).Within(1f), $"{screen}: the action bar sits on the bottom edge of the safe area");
                 Assert.That(shell.ActionBar.worldBound.yMin, Is.GreaterThanOrEqualTo(shell.WorldColumn.worldBound.yMax - Tolerance), $"{screen}: the action bar is below the world");
             }
-            else
-            {
-                Assert.That(shell.TopStrip.worldBound.xMin, Is.EqualTo(safe.xMin).Within(1f), $"{screen}: the strip is the left column");
-                Assert.That(shell.ActionBar.worldBound.xMax, Is.EqualTo(safe.xMax).Within(1f), $"{screen}: the action bar is the right column");
-                Assert.That(shell.WorldColumn.worldBound.xMin, Is.GreaterThanOrEqualTo(shell.TopStrip.worldBound.xMax - Tolerance), $"{screen}: the world is right of the left column");
-                Assert.That(shell.WorldColumn.worldBound.xMax, Is.LessThanOrEqualTo(shell.ActionBar.worldBound.xMin + Tolerance), $"{screen}: the world is left of the right column");
-            }
 
-            if (screen.Expected == FactoryHudLayout.CompactLandscape)
-            {
-                Assert.That(shell.ActionBar.Contains(shell.ZoomInButton), Is.True, $"{screen}: the zoom column is in the right column on a phone in landscape");
-            }
-            else
-            {
-                Assert.That(shell.ZoomInButton.parent.parent, Is.SameAs(shell.WorldColumn), $"{screen}: the zoom column belongs to the world");
-            }
+            Assert.That(shell.ZoomInButton.parent.parent, Is.SameAs(shell.WorldColumn), $"{screen}: the zoom column belongs to the world");
             Assert.That(IsDisplayed(shell.PanelHost), Is.False, $"{screen}: no sheet is open until a hub card or slot opens one");
         }
 
         [UnityTest]
-        public IEnumerator PhoneSheetIsAtMostSixtyPercentOfTheSafeAreaHeightAndLandscapeSheetsAreSideSheetsOfAtMostHalfTheWidth(
+        public IEnumerator PhoneSheetIsAtMostSixtyPercentOfTheSafeAreaHeight(
             [ValueSource(nameof(PhoneScreens))] ShellScreen screen)
         {
             yield return Open(screen);
@@ -350,45 +333,6 @@ namespace IdleFactory.Tests.PlayMode
         // ---------------------------------------------------------------------------------------------------
         // Rotation (UX-9)
         // ---------------------------------------------------------------------------------------------------
-
-        [UnityTest]
-        public IEnumerator ARotationRelayoutsAnOpenSheetAndCancelsAnOpenDialogWithoutOverlap([ValueSource(nameof(Screens))] ShellScreen screen)
-        {
-            // The render texture keeps the target size; only the layout inputs rotate, as on a configuration change.
-            var before = ShellScreens.Rotated(screen);
-            yield return Open(screen);
-            var shell = rig.Shell;
-            shell.ApplyScreenLayout(before.Width, before.Height, before.SafeAreaPx);
-            yield return ShellRig.Settle();
-            ApplyWorstCaseStrip(shell);
-            var panel = new TestShellPanel(ShellPanelIds.Prestige, "Prestige", 10);
-            shell.Panels.Register(panel);
-            shell.SelectTab(ShellTab.Prestige);
-            var confirmed = 0;
-            ConfirmationCloseReason? closed = null;
-            var invoker = panel.Buttons[0];
-            shell.RequestConfirmation(new ConfirmationRequest
-            {
-                Title = "Sell the factory?",
-                Message = "This cannot be undone.",
-                Destructive = true,
-                Invoker = invoker,
-                OnConfirm = () => confirmed++,
-                OnCancel = reason => closed = reason,
-            });
-            yield return ShellRig.Settle();
-            Assert.That(shell.Layout, Is.EqualTo(before.Expected), "the shell was laid out for the other orientation first");
-
-            // The platform rotates: the bootstrap cancels transient actions, then re-lays the shell out.
-            Assert.That(shell.CancelConfirmationForRotation(), Is.True);
-            yield return rig.Layout(screen);
-            Assert.That(confirmed, Is.EqualTo(0), "a rotation never confirms");
-            Assert.That(closed, Is.EqualTo(ConfirmationCloseReason.Rotation));
-            Assert.That(shell.IsConfirmationOpen, Is.False);
-            Assert.That(shell.NoticeText, Is.EqualTo("Cancelled by rotation"));
-            Assert.That(invoker.focusController.focusedElement, Is.SameAs(invoker), $"{screen}: focus returns to the invoking control after the rotation");
-            AssertShellLayout(rig, "after the rotation");
-        }
 
         // ---------------------------------------------------------------------------------------------------
         // Slot visibility above a sheet and readable zoom (extends ZoomReadabilityTests)

@@ -49,17 +49,14 @@ namespace IdleFactory.Tests.PlayMode
         public override string ToString() => Name;
     }
 
-    /// <summary>The screen classes of contracts/ui-surfaces.md (Global): 360x640, 390x844 and 768x1024 with their rotations, 1280x720 and 1920x1080.</summary>
+    /// <summary>The screen classes of contracts/ui-surfaces.md (Global), portrait only since F007 FR-011b (T700): 360x640, 390x844 and 768x1024, plus the 1280x720 and 1920x1080 desktop windows.</summary>
     public static class ShellScreens
     {
         public static IEnumerable<ShellScreen> All()
         {
             yield return new ShellScreen("phone-portrait 360x640", 360, 640, 0, 24, 0, 16, FactoryHudLayout.CompactPortrait);
-            yield return new ShellScreen("phone-landscape 640x360", 640, 360, 44, 0, 44, 16, FactoryHudLayout.CompactLandscape);
             yield return new ShellScreen("phone-portrait 390x844", 390, 844, 0, 47, 0, 34, FactoryHudLayout.CompactPortrait);
-            yield return new ShellScreen("phone-landscape 844x390", 844, 390, 47, 0, 47, 21, FactoryHudLayout.CompactLandscape);
             yield return new ShellScreen("tablet-portrait 768x1024", 768, 1024, 0, 24, 0, 20, FactoryHudLayout.TabletPortrait);
-            yield return new ShellScreen("tablet-landscape 1024x768", 1024, 768, 0, 24, 0, 20, FactoryHudLayout.TabletLandscape);
             yield return new ShellScreen("desktop 1280x720", 1280, 720, 0, 0, 0, 0, FactoryHudLayout.Desktop);
             yield return new ShellScreen("desktop 1920x1080", 1920, 1080, 0, 0, 0, 0, FactoryHudLayout.Desktop);
         }
@@ -68,7 +65,11 @@ namespace IdleFactory.Tests.PlayMode
 
         public static IEnumerable<ShellScreen> SidePanels() => All().Where(screen => !screen.IsPhone);
 
-        /// <summary>The same device turned the other way, with the insets rotated with it.</summary>
+        /// <summary>
+        /// The same device with width and height swapped, the insets rotated with it. The game is portrait only (FR-011b), so this is not a player
+        /// orientation: it models a configuration change of a flexible editor, desktop or test-player window, for tests that check that a transient
+        /// action is cancelled and the shell survives a size change. It classifies as a portrait class; no layout assertion may rely on it.
+        /// </summary>
         public static ShellScreen Rotated(ShellScreen screen)
         {
             var landscape = screen.Width > screen.Height;

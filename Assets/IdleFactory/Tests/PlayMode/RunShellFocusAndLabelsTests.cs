@@ -337,7 +337,7 @@ namespace IdleFactory.Tests.PlayMode
             shell.SetOverdrive(RunShellFixtures.OverdriveStatusIn(OverdriveStage.CoolingDown));
             yield return ShellRig.Settle();
 
-            Assert.That(shell.TopStrip.worldBound.height, Is.LessThanOrEqualTo(shell.TopStrip.worldBound.width > shell.TopStrip.worldBound.height ? 56f : float.MaxValue), $"{screen}: the captions stack over the values, so a top strip stays one row (a landscape column is exempt)");
+            Assert.That(shell.TopStrip.worldBound.height, Is.LessThanOrEqualTo(56f), $"{screen}: the captions stack over the values, so a top strip stays one row");
             foreach (var cell in new VisualElement[] { shell.CashButton, shell.StoreButton })
             {
                 AssertWithin(shell.TopStrip.worldBound, cell.worldBound, $"{screen}: {cell.name} stays in the top strip");

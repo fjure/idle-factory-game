@@ -15,10 +15,10 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         public static readonly LayoutPitch DenseBays = new LayoutPitch(Dense.PitchWorld, LayoutPitch.BaysRule, LayoutPitch.HitPointsFloor);
 
-        /// <summary>The 12 shipped locations in 3 (portrait) or 4 (landscape) columns at <paramref name="pitch"/>, location 0 at the top left.</summary>
+        /// <summary>The 12 shipped locations in <paramref name="columns"/> columns (3 on a portrait screen; the game is portrait only, F007 FR-011b) at <paramref name="pitch"/>, location 0 at the top left.</summary>
         public static FactoryWorldLayout Shipped(int columns, LayoutPitch pitch)
         {
-            var orientation = columns == 4 ? WorldOrientation.Landscape : WorldOrientation.Portrait;
+            var orientation = WorldOrientation.Portrait;
             var rows = (LatticeLayoutBuilder.ShippedLocationCount + columns - 1) / columns;
             var cells = new List<Vector2Int>();
             for (var i = 0; i < LatticeLayoutBuilder.ShippedLocationCount; i++)

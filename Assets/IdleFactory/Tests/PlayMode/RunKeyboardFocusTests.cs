@@ -27,7 +27,6 @@ namespace IdleFactory.Tests.PlayMode
         public static IEnumerable<ShellScreen> Screens()
         {
             yield return ShellScreens.All().First(screen => screen.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
-            yield return ShellScreens.All().First(screen => screen.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal));
             yield return ShellScreens.All().First(screen => screen.Name.StartsWith("tablet-portrait", StringComparison.Ordinal));
             yield return ShellScreens.All().First(screen => screen.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
         }

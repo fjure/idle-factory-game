@@ -42,7 +42,6 @@ namespace IdleFactory.Tests.PlayMode
         {
             var all = ShellScreens.All().ToList();
             yield return all.First(screen => screen.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
-            yield return all.First(screen => screen.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("tablet-portrait", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
         }
@@ -334,7 +333,7 @@ namespace IdleFactory.Tests.PlayMode
             };
 
             // A runtime rotation: the screen configuration changes and the app loses focus for a moment (FR-036).
-            screenConfiguration[0] = new LifecycleScreenConfiguration(640, 360, ScreenOrientation.LandscapeLeft);
+            screenConfiguration[0] = new LifecycleScreenConfiguration(1200, 2400, ScreenOrientation.PortraitUpsideDown);
             adapter.ObserveScreenConfiguration();
             adapter.NotifyFocusChanged(false);
             adapter.NotifyFocusChanged(true);

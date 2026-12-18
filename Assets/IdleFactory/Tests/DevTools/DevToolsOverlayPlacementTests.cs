@@ -45,7 +45,7 @@ namespace IdleFactory.Tests.DevTools
         }
 
         private static IEnumerable<ShellScreen> Screens() =>
-            ShellScreens.All().SelectMany(screen => new[] { screen, ShellScreens.Rotated(screen) });
+            ShellScreens.All();
 
         private static IEnumerable<int> Percents() => new[] { 100, 200 };
 

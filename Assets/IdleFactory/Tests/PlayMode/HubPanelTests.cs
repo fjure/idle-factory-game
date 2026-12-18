@@ -354,24 +354,6 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(h.Shell.IsSheetOpen, Is.False, "the entry toggles the hub closed");
         }
 
-        public static IEnumerable<ShellScreen> LandscapePhones() => ShellScreens.All().Where(screen => screen.Expected == FactoryHudLayout.CompactLandscape);
-
-        public static IEnumerable<int> LandscapePercents() => new[] { 120, 200 };
-
-        // U-1 (OD-9b C1): the entry never covers the framed world. T537 gave it a home outside the world column (the right column on a phone in landscape), so the camera's rectangle excludes it by construction.
-        [UnityTest]
-        public IEnumerator TheLandscapeEntryNeverCoversTheRectangleTheCameraFrames(
-            [ValueSource(nameof(LandscapePhones))] ShellScreen screen, [ValueSource(nameof(LandscapePercents))] int percent)
-        {
-            yield return Make(screen, percent);
-            var where = screen + " @" + percent + "%";
-            Assert.That(h.Shell.WorldColumn.Contains(h.Shell.HubEntryButton), Is.False, where + ": the entry is outside the world column (the action bar, T537)");
-            Assert.That(h.Shell.TryGetUnobstructedScreenRect(screen.Height, out var area), Is.True, where);
-            var framed = new Rect(area.xMin, screen.Height - area.yMax, area.width, area.height);
-            Assert.That(framed.height, Is.GreaterThan(0f), where);
-            Assert.That(Intersects(framed, h.Shell.HubEntryButton.worldBound), Is.False, where + ": the entry is outside the framed world " + framed + " vs " + h.Shell.HubEntryButton.worldBound);
-        }
-
         // U-3: closing a system view that a hub card opened returns focus to the Office entry (the invoker).
         [UnityTest]
         public IEnumerator ClosingASystemViewOpenedFromTheHubReturnsFocusToTheEntry()
@@ -456,7 +438,7 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator ThreeNoticesLeaveTheCardsAndTheCloseControlUsableAtTheWorstCase()
         {
-            var worst = ShellScreens.All().First(screen => screen.Name.StartsWith("phone-landscape 640x360", StringComparison.Ordinal));
+            var worst = ShellScreens.All().First(screen => screen.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
             yield return Make(worst, 200);
             h.Shell.OpenHub();
             yield return ShellRig.Settle();
@@ -480,7 +462,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator RotationKeepsTheHubOpenAndSwitchesItsContainer()
+        public IEnumerator AConfigurationChangeKeepsTheHubOpenAndSwitchesItsContainer()
         {
             var portrait = Phone();
             yield return Make(portrait, 100);
@@ -488,10 +470,10 @@ namespace IdleFactory.Tests.PlayMode
             yield return ShellRig.Settle();
             Assert.That(h.Shell.IsSidePanelLayout, Is.False, "phone portrait: the bottom sheet");
             yield return h.Rig.Layout(ShellScreens.Rotated(portrait));
-            Assert.That(h.Shell.IsHubOpen, Is.True, "rotation does not close the hub");
-            // The rig keeps its panel size across the relayout, so the strip of the rotated class is not measured here (the 844x390 class is covered
+            Assert.That(h.Shell.IsHubOpen, Is.True, "a configuration change does not close the hub");
+            // The rig keeps its panel size across the relayout, so the strip of the resized window is not measured here (the classes are covered
             // by EveryCardIsAFortyEightDpRowThatFitsAtEveryClassAndScale).
-            var tablet = ShellScreens.All().First(screen => screen.Name.StartsWith("tablet-landscape", StringComparison.Ordinal));
+            var tablet = ShellScreens.All().First(screen => screen.Name.StartsWith("tablet-portrait", StringComparison.Ordinal));
             yield return h.Rig.Layout(tablet);
             Assert.That(h.Shell.IsSidePanelLayout, Is.True, "tablet: the side panel");
             Assert.That(h.Shell.IsHubOpen, Is.True);

@@ -289,7 +289,7 @@ namespace IdleFactory.Tests.PlayMode
 
             adapter.Interpreter.BeginPointer(0, Vector2.zero, false, true);
             var changedOrientation = Screen.orientation == ScreenOrientation.Portrait
-                ? ScreenOrientation.LandscapeLeft
+                ? ScreenOrientation.PortraitUpsideDown
                 : ScreenOrientation.Portrait;
             adapter.NotifyOrientationChanged(changedOrientation);
             Assert.That(adapter.Interpreter.HasActiveGesture, Is.False);
@@ -770,7 +770,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void ATapOnEverySlotOfTheLatticeSelectsThatSlotAndNoPointHitsTwoSlots([Values(3, 4)] int columns)
+        public void ATapOnEverySlotOfTheLatticeSelectsThatSlotAndNoPointHitsTwoSlots([Values(3)] int columns)
         {
             var view = NewLatticeView(columns);
             try
@@ -805,7 +805,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void TheLatticeRowsDrawFrontRowsLaterAndEachSlotIsOneSortingGroup([Values(3, 4)] int columns)
+        public void TheLatticeRowsDrawFrontRowsLaterAndEachSlotIsOneSortingGroup([Values(3)] int columns)
         {
             var view = NewLatticeView(columns);
             try

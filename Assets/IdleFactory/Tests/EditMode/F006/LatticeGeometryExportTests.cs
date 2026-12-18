@@ -26,7 +26,7 @@ namespace IdleFactory.Tests.EditMode.F006
         private const string Schema = "f006-lattice-geometry/1";
         private const int D = SlotGridLayout.Density;
 
-        private static readonly int[] ExportedColumns = { 3, 4 };
+        private static readonly int[] ExportedColumns = { 3 };
 
         private static string F(float value)
         {
@@ -91,7 +91,7 @@ namespace IdleFactory.Tests.EditMode.F006
             lines.Add("    {");
             lines.Add("      \"columns\": " + columns + ",");
             lines.Add("      \"rows\": " + rows + ",");
-            lines.Add("      \"orientation\": " + Q(columns == 3 ? "portrait" : "landscape") + ",");
+            lines.Add("      \"orientation\": " + Q("portrait") + ",");
             lines.Add("      \"extentPx\": " + Arr(extent.width * D, extent.height * D) + ",");
             lines.Add("      \"extentCells\": " + Arr(extent.width, extent.height) + ",");
             var gaps = new List<float>();
@@ -151,10 +151,9 @@ namespace IdleFactory.Tests.EditMode.F006
             Assert.That(first, Does.Not.Contain("NaN").And.Not.Contain("Infinity"));
             Assert.That(first, Does.EndWith("}\n"));
 
-            var path = Path.Combine(RepositoryRoot(), RelativePath);
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllText(path, first, new UTF8Encoding(false));
-            Assert.That(File.ReadAllText(path), Is.EqualTo(first), "the written file is the exported text");
+            // T700 (portrait only): the export no longer overwrites tools/art-pipeline/f006/lattice-geometry.json. That file is the frozen F006 snapshot the
+            // art pipeline still reads, and it carries landscape rows that the game no longer produces; regenerating it would break the pipeline.
+            Assert.That(File.Exists(Path.Combine(RepositoryRoot(), RelativePath)), Is.True, "the frozen F006 snapshot stays in place");
         }
 
         [Test]
@@ -173,19 +172,18 @@ namespace IdleFactory.Tests.EditMode.F006
 
             Assert.That(Count(json, "\"pivotPx\""), Is.EqualTo(ExportedColumns.Length * SlotGridLayout.SlotCount));
             Assert.That(Count(json, "\n      \"columns\": 3,"), Is.EqualTo(1));
-            Assert.That(Count(json, "\n      \"columns\": 4,"), Is.EqualTo(1));
             var points = ScreenClassScaleTableTests.PointRows();
             var devices = ScreenClassScaleTableTests.DeviceRows();
-            Assert.That(points.Count, Is.EqualTo(8 * ScreenClassScaleTableTests.PixelsPerPointSet.Length), "8 screen classes x panel scales");
-            Assert.That(devices.Count, Is.EqualTo(11));
+            Assert.That(points.Count, Is.EqualTo(5 * ScreenClassScaleTableTests.PixelsPerPointSet.Length), "5 portrait and desktop screen classes x panel scales");
+            Assert.That(devices.Count, Is.EqualTo(8));
             Assert.That(Count(json, "\"nFit\""), Is.EqualTo(points.Count + devices.Count));
             Assert.That(json, Does.Contain("\"name\": \"phone-portrait 1080x2400 420dpi\""));
             Assert.That(json, Does.Contain("\"name\": \"tablet-portrait 1536x2048 264dpi\""));
-            Assert.That(json, Does.Contain("\"name\": \"phone-landscape 640x360 @2\""), "the 640x360 class at 200 percent is present");
+            Assert.That(json, Does.Contain("\"name\": \"phone-portrait 360x640 @2\""), "the 360x640 class at 200 percent is present");
         }
 
         [Test]
-        public void TheExportedLatticeFollowsTheLayoutRules([Values(3, 4)] int columns)
+        public void TheExportedLatticeFollowsTheLayoutRules([Values(3)] int columns)
         {
             var extent = SlotGridLayout.Extent(columns);
             var rows = SlotGridLayout.RowsFor(columns);

@@ -39,7 +39,6 @@ namespace IdleFactory.Tests.PlayMode.F006
         {
             var all = ShellScreens.All().ToList();
             yield return all.First(screen => screen.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
-            yield return all.First(screen => screen.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
         }
 

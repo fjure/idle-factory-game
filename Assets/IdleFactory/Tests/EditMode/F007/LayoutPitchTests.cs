@@ -46,7 +46,7 @@ namespace IdleFactory.Tests.EditMode.F007
 
         public static FactoryWorldLayout Shipped(int columns, LayoutPitch? pitch = null)
         {
-            var orientation = columns == 4 ? WorldOrientation.Landscape : WorldOrientation.Portrait;
+            var orientation = WorldOrientation.Portrait;
             var cells = new List<Vector2Int>();
             var rows = (LatticeLayoutBuilder.ShippedLocationCount + columns - 1) / columns;
             for (var i = 0; i < LatticeLayoutBuilder.ShippedLocationCount; i++)
@@ -78,7 +78,6 @@ namespace IdleFactory.Tests.EditMode.F007
         // ---------------------------------------------------------------------------------------------- F006 parity at the default pitch
 
         [TestCase(3)]
-        [TestCase(4)]
         public void TheDefaultPitchReproducesTheF006GeometryBitForBit(int columns)
         {
             var layout = Shipped(columns);
@@ -247,7 +246,6 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(dense.LayoutId, Is.Not.EqualTo(f006.LayoutId));
                 Assert.That(dense.Validate(), Is.Empty);
                 Assert.That(LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait), Is.SameAs(dense), "cached while the pitch stays");
-                Assert.That(LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape).Pitch, Is.EqualTo(Dense), "both orientations follow it");
                 Assert.That(new LatticeLayoutBuilder(12, WorldOrientation.Portrait, null, DenseBays).Build().Pitch, Is.EqualTo(DenseBays), "a builder can carry its own pitch");
 
                 LatticeLayoutBuilder.UsePitch(null);
@@ -268,7 +266,6 @@ namespace IdleFactory.Tests.EditMode.F007
         // ---------------------------------------------------------------------------------------------- a denser pitch keeps ids, order, 44 pt, no overlap
 
         [TestCase(3)]
-        [TestCase(4)]
         public void ADenserPitchKeepsTheIdsTheUnlockOrderAndTheCellOfEveryLocation(int columns)
         {
             var f006 = Shipped(columns);
@@ -298,7 +295,6 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [TestCase(3)]
-        [TestCase(4)]
         public void ADenserPitchIsAValidLayoutWithDisjointHitAreasAndNoOverlap(int columns)
         {
             var dense = Shipped(columns, Dense);

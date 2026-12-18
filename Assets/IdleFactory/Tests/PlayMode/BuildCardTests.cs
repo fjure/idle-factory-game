@@ -267,8 +267,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         public static IEnumerable<ShellScreen> CompactScreens() =>
-            ShellScreens.All().Where(item => item.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal) || item.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal) ||
-                                             item.Name.StartsWith("phone-landscape 844", StringComparison.Ordinal));
+            ShellScreens.All().Where(item => item.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
 
         // C-59 and C-46 (T560): at 200 % text on the compact classes the actions keep one word per label, the heading stays within two lines and the list either shows
         // two type rows or scrolls the selected row into view.
@@ -293,9 +292,8 @@ namespace IdleFactory.Tests.PlayMode
             var oneLine = heading.MeasureTextSize("Wg", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
             Assert.That(oneLine, Is.GreaterThan(0f));
             var lines = heading.worldBound.height / oneLine;
-            // 640x360 at 200 %: the 40 percent column is 256 pt wide and the caption-size heading still wraps to three lines; it is recorded as the one class exempt from the
-            // two-line goal (shell rule: text is never clipped, so no ellipsis). Every other compact class holds two lines.
-            var maxLines = screen.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal) ? 3.05f : 2.05f;
+            // The compact portrait class holds two lines (shell rule: text is never clipped, so no ellipsis). The 640x360 landscape exemption was removed with landscape (T700).
+            var maxLines = 2.05f;
             Assert.That(lines, Is.LessThanOrEqualTo(maxLines), where + ": the heading line count (" + lines + ")");
 
             var visibleRows = 0;
@@ -313,14 +311,7 @@ namespace IdleFactory.Tests.PlayMode
 
             Assert.That(selectedRow, Is.Not.Null, where + ": a type is selected");
             var selectedVisible = selectedRow.worldBound.yMin >= card.Types.worldBound.yMin - Tolerance && selectedRow.worldBound.yMax <= card.Types.worldBound.yMax + Tolerance;
-            // The two-row goal is asserted where the class has the room (the wide landscape 844x390); on 360x640 and 640x360 at 200 % the card band is too short for
-            // two rows (360x640 shows one: the 45 percent cap), so there the selected row scrolled into view is the contract (C-46).
-            var roomy = screen.Name.StartsWith("phone-landscape 844", StringComparison.Ordinal);
-            if (roomy)
-            {
-                Assert.That(visibleRows, Is.GreaterThanOrEqualTo(2), where + ": two type rows show");
-            }
-
+            // On 360x640 at 200 % the card band is too short for two rows (it shows one: the 45 percent cap), so the selected row scrolled into view is the contract (C-46).
             Assert.That(selectedVisible, Is.True, where + ": the selected row is in view (" + visibleRows + " rows show)");
         }
 
@@ -344,13 +335,12 @@ namespace IdleFactory.Tests.PlayMode
 
         public static IEnumerable<ShellScreen> HandOverScreens() => CompactScreens().Concat(ShellScreens.All().Where(item => item.Name.StartsWith("phone-portrait 390", StringComparison.Ordinal)));
 
-        // The device the T542 sweep ran on: 1080x2400 at 420 dpi in both orientations, with the authored panel settings (2.63 px per point after the touch-target raise).
+        // The device the T542 sweep ran on: 1080x2400 at 420 dpi in portrait, with the authored panel settings (2.63 px per point after the touch-target raise).
         private const float DeviceDpi = 420f;
 
         public static IEnumerable<ShellScreen> DeviceScreens()
         {
             yield return new ShellScreen("device portrait 1080x2400", 1080, 2400, 0, 0, 0, 0, FactoryHudLayout.CompactPortrait);
-            yield return new ShellScreen("device landscape 2400x1080", 2400, 1080, 0, 0, 0, 0, FactoryHudLayout.CompactLandscape);
         }
 
         private static ShellDeviceProfile DeviceProfileOf(ShellScreen screen) => ShellDeviceProfile.Touch(screen.Width, screen.Height, DeviceDpi);
@@ -697,39 +687,6 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         // ---------------------------------------------------------------------------------------------------
-        // Rotation
-        // ---------------------------------------------------------------------------------------------------
-
-        [UnityTest]
-        public IEnumerator ARotationKeepsTheCardTheSelectionAndThePreviewAndRedocksIt([ValueSource(nameof(Screens))] ShellScreen screen)
-        {
-            yield return Make(screen, 100, RunShellFixtures.ComfortableCash, unlockEverything: true, factoryLevel: RunShellFixtures.FactoryLevelCount);
-            var shell = h.Shell;
-            yield return OpenBuild(2);
-            Press(card.TypeButton("machine.smelter"));
-            Assert.That(shell.IsBuildCardOpen, Is.True);
-
-            var rotated = ShellScreens.Rotated(screen);
-            shell.ApplyScreenLayout(rotated.Width, rotated.Height, rotated.SafeAreaPx);
-            Assert.That(shell.IsCardBandPending, Is.True, $"{screen}: the rotation makes the camera wait for the card's new band");
-            yield return ShellRig.Settle();
-
-            Assert.That(shell.Layout, Is.EqualTo(rotated.Expected), "the class of the rotated device");
-            Assert.That(shell.IsBuildCardOpen, Is.True, "a rotation keeps the card");
-            Assert.That(shell.SelectedSlot, Is.EqualTo(2), "and the selection");
-            Assert.That(card.SelectedMachineId, Is.EqualTo("machine.smelter"), "and the selected type");
-            Assert.That(preview.PreviewSlot, Is.EqualTo(2), "and the preview");
-            Assert.That(shell.IsCardBandPending, Is.False);
-            Assert.That(card.Root.parent, rotated.Expected == FactoryHudLayout.CompactPortrait || rotated.Expected == FactoryHudLayout.CompactLandscape
-                ? Is.SameAs(shell.Root.Q<VisualElement>("run-main"))
-                : Is.SameAs(shell.PanelHost), "the card re-docks for the new class");
-            Assert.That(shell.TryGetUnobstructedScreenRect(rotated.Height, out var area), Is.True);
-            Assert.That(Intersects(new Rect(area.xMin, shell.Root.panel.visualTree.worldBound.height - area.yMax, area.width, area.height), card.Root.worldBound), Is.False,
-                $"{screen}: after the rotation the world band still leaves the card alone");
-            AssertActions($"{screen} rotated to {rotated.Expected}");
-        }
-
-        // ---------------------------------------------------------------------------------------------------
         // Preview visibility (SC-002, OD-9b C1, U-B1)
         // ---------------------------------------------------------------------------------------------------
 
@@ -799,39 +756,6 @@ namespace IdleFactory.Tests.PlayMode
                 Assert.That(controller.Scale, Is.EqualTo(fitted), $"{context}: the prior scale returns");
             }
         }
-
-        [UnityTest]
-        public IEnumerator CashAndOverdriveStayOnScreenWhileTheBuildCardIsOpenOnAPhoneInLandscape(
-            [ValueSource(nameof(LandscapePhones))] ShellScreen screen, [ValueSource(nameof(Percents))] int percent)
-        {
-            yield return Make(screen, percent, 1_234_567L, unlockEverything: true, factoryLevel: RunShellFixtures.FactoryLevelCount);
-            var shell = h.Shell;
-            shell.SetCash(9_000_000_000_000_000_000L);
-            shell.SetStore(9_000_000_000_000_000_000L, 9_000_000_000_000_000_000L);
-            shell.SetOverdrive(RunShellFixtures.OverdriveStatusIn(OverdriveStage.CoolingDown));
-            yield return OpenBuild(0);
-            yield return ShellRig.Settle();
-            var context = $"{screen} @{percent}%";
-
-            Assert.That(shell.IsStatusBandShown, Is.True, context + ": the status band shows while the build card is open (U-B1)");
-            var safe = h.Rig.SafeRect();
-            foreach (var control in new VisualElement[] { shell.CashButton, shell.StoreButton, shell.OverdriveButton })
-            {
-                Assert.That(IsDisplayed(control), Is.True, $"{context}: {control.name} is shown");
-                AssertWithin(safe, control.worldBound, $"{context}: {control.name} stays in the safe area");
-                Assert.That(control.worldBound.height, Is.GreaterThanOrEqualTo(MinimumTarget - Tolerance), $"{context}: {control.name} height");
-                Assert.That(Intersects(control.worldBound, card.Root.worldBound), Is.False, $"{context}: {control.name} does not overlap the card");
-            }
-
-            Assert.That(shell.OverdriveButton.Q<Label>("overdrive-caption").text, Does.StartWith("Cool"), context + ": the Overdrive state word");
-            AssertActions(context);
-            shell.CloseBuildCard();
-            yield return ShellRig.Settle();
-            Assert.That(shell.IsStatusBandShown, Is.False, context + ": closed again");
-        }
-
-        public static IEnumerable<ShellScreen> LandscapePhones() =>
-            ShellScreens.All().Where(screen => screen.Expected == FactoryHudLayout.CompactLandscape);
     }
 }
 #endif

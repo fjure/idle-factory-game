@@ -12,7 +12,7 @@ namespace IdleFactory.Tests.PlayMode.F006
     /// </summary>
     public sealed class DepositViewTests
     {
-        private static readonly string[] LayoutNames = { "3x4", "4x3", TestLayouts.SixName, TestLayouts.TwentyName, TestLayouts.LName };
+        private static readonly string[] LayoutNames = { "3x4", TestLayouts.SixName, TestLayouts.TwentyName, TestLayouts.LName };
 
         private DeckTestRig rig;
         private PresentationSpriteCatalog catalog;
@@ -32,7 +32,6 @@ namespace IdleFactory.Tests.PlayMode.F006
             switch (name)
             {
                 case "3x4": return LatticeLayoutBuilder.ShippedForColumns(3);
-                case "4x3": return LatticeLayoutBuilder.ShippedForColumns(4);
                 default: return TestLayouts.ByName(name);
             }
         }
@@ -93,11 +92,11 @@ namespace IdleFactory.Tests.PlayMode.F006
             var view = NewView(Layout("3x4"), out var grid);
             view.Present(false, 0, false);
             var first = (Vector2)view.RestRenderer.transform.localPosition;
-            var next = Layout("4x3");
+            var next = Layout(TestLayouts.TwentyName);
             grid.SetLayout(next);
             view.Present(false, 0, false);
             Assert.That((Vector2)view.RestRenderer.transform.localPosition, Is.EqualTo(next.DepositAnchor));
-            Assert.That(first, Is.Not.EqualTo(next.DepositAnchor), "the two shipped layouts place the vein differently");
+            Assert.That(first, Is.Not.EqualTo(next.DepositAnchor), "the two layouts place the vein differently");
         }
 
         [Test]

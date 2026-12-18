@@ -148,7 +148,7 @@ namespace IdleFactory.Tests.EditMode.F006
                             + "; ring pixels by top layer: " + string.Join(", ", byLayer.OrderBy(kv => (int)kv.Key).Select(kv => kv.Key + " " + kv.Value)));
                     }
 
-                    if (WriteProofs && depotKey.EndsWith("-FULL", StringComparison.Ordinal) && (name == "3x4" || name == "4x3"))
+                    if (WriteProofs && depotKey.EndsWith("-FULL", StringComparison.Ordinal) && name == "3x4")
                     {
                         composite.WritePng(ProofFolder + "/" + name + "-stage" + (stage + 1) + ".png", 2, overlays.Selected);
                     }
