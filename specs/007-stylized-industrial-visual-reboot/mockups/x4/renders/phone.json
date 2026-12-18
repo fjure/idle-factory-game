@@ -1,0 +1,20 @@
+{
+ "before-x3": {
+  "miner_px_width": 355.8
+ },
+ "after-x4-toon": {
+  "miner_px_width": 355.8
+ },
+ "after-x4-soft": {
+  "miner_px_width": 355.8
+ },
+ "after-x4-pbr": {
+  "miner_px_width": 355.8
+ },
+ "x4-oldlight-x3toon": {
+  "miner_px_width": 355.8
+ },
+ "x3-newlight-soft": {
+  "miner_px_width": 355.8
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "work_unit": "F007-X4",
+ "generator": "procedural Blender Python (no AI generation, no downloaded assets)",
+ "blender": "5.2.1 LTS (hash 9e2066aef7ef), EEVEE renders, Cycles CPU bakes",
+ "sheets": "Pillow 12.3 (Python 3.13)",
+ "license": "project-owned, procedural; no third-party content",
+ "hash_rule": "sha256 of the file bytes with CRLF normalised to LF",
+ "sources": {
+  "x4/tools/x4_blender.py": "cf56a551fb2e9eb873a6e64acf5349be98e490e3061016d2cd6ca9bafb418649",
+  "x4/tools/make_x4_sheets.py": "e179758f21ea5e039adcb32d427deb20794b02e3718b2baefcfe6f7c9e866045",
+  "x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+  "x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+  "d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+ },
+ "recorded": "2026-12-18"
+}
