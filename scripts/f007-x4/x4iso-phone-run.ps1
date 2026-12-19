@@ -158,6 +158,7 @@ function Start-Perfetto([string] $Name, [int] $Seconds) {
     $cfgText.Replace('__MS__', [string]($Seconds * 1000)) | Set-Content -Encoding ascii $cfgPath
     $devPath = "/data/misc/perfetto-traces/$Name.pftrace"
     $p = Start-Process -FilePath $AdbPath -ArgumentList @('-s', $Serial, 'shell', "perfetto -c - --txt -o $devPath") -RedirectStandardInput $cfgPath -RedirectStandardOutput (Join-Path $OutDir "$Name-perfetto.out") -RedirectStandardError (Join-Path $OutDir "$Name-perfetto.err") -PassThru -WindowStyle Hidden
+    $null = $p.Handle   # keep ExitCode readable after WaitForExit in PowerShell 5.1
     [pscustomobject]@{ Proc = $p; Dev = $devPath; Name = $Name }
 }
 function Stop-Perfetto($h) {
