@@ -1,0 +1,181 @@
+# F007 Closure Report – Stylized Industrial Visual Reboot
+
+Date: 2026-12-19  
+Status: **CONSOLIDATED — READY FOR OWNER GATES (NOT YET CLOSED)**  
+Exploration rule: **No X6 / no further visual reboot.**
+
+---
+
+## 1. Executive Summary
+F007 has produced verified, reproducible hardware evidence showing that the **Baked Soft Stylized + Analytic Pools + Blob Shadows + LOD1** architecture cuts mobile GPU cost on the Pixel 11 Pro by **48 % at 2 machines** (`6.22 → 3.22 ms`, **under the 3.5 ms budget**) and by **42 % at 12 machines** (`6.63 → 3.84 ms`, **+0.34 ms over budget**). Frame pacing holds **60 FPS** with near-zero hitches across ~135,000 frames.
+
+T700 (Portrait-Only) Run 2 eliminated all 3 D2-spike Edit Mode failures and all 14 Windows Test Player failures from Run 1 (`113/113 passed`).
+
+**F007 is NOT yet marked closed** because several explicit owner and device gates remain open (see Section 18 DOD Matrix):
+- **DOD-05:** Product Owner visual sign-off (`visual-acceptance.html`).
+- **DOD-08:** 12-machine GPU budget decision (run bounded WP-D iterations vs. explicit exception).
+- **DOD-09 / DOD-10 / DOD-11:** Factory scaling matrix (25–200), Pixel Segment 3 sustained (3×10 min), and Animation CPU probe (requires next owner Pixel window).
+- **DOD-12 / DOD-13:** Verify 23 Play Mode failures on clean `origin/main`, run emulator portrait journey, merge T700 PR.
+- **DOD-15 / DOD-19 / DOD-20 / DOD-21:** Integrated production vertical slice + independent reviewer pass + final production Android build & merge.
+
+---
+
+## 2. Final Implementation State (Verified)
+- **No uncommitted code** remains in any F007 worktree (four local ZIP archives in `f007-x-explore` are intentionally untouched).
+- **Runner fix committed:** `dbfafab0` on `claude/f007-x4-art` (`$null = $p.Handle` in `scripts/f007-x4/x4iso-phone-run.ps1`).
+- **Docs & wiki committed:** `a6199d42` on `claude/f007-x-holistic-exploration`.
+- **Segment 2 evidence archived:** `x5/perf/seg2/` (`README.md`, `matrix-results.tsv`, 301 `raw/` files [1.03 MB], 33 WebP screenshots [6.86 MB]).
+- **Leases:** `unity`, `emulator`, `gpu` are all **free**.
+
+---
+
+## 3. Branch & Commit Overview
+| Worktree | Branch | HEAD | Role |
+|---|---|---|---|
+| `.` (root) | `main` | `61c699a5` | Diverged locally (+4 agent-doc commits vs. `origin/main`, missing #912). Do not work here. |
+| `.claude/worktrees/f007-x-explore` | `claude/f007-x-holistic-exploration` | `a6199d42` (+ this closure commit) | X5 docs, mockups, seg1/seg2 evidence, ADRs, closure report, HTML review |
+| `.../w/slice` | `claude/f007-x4-art` | `dbfafab0` | X4/R1–R3 DevTools spike, isolation driver, `AnimCpuProbe`, PS 5.1 fix |
+| `.../w/t700` | `claude/f007-t700-portrait` | `34785680` | Legacy T700 Run 1 (superseded; carries D2 spike) |
+| `.../w/t700m` | `claude/f007-t700-main` | `85bea29a` | Clean T700 Portrait-Only integration branch for PR |
+
+---
+
+## 4. Final Rendering Architecture & 5. ADRs
+Full ADRs recorded in [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md):
+- **ADR-001:** Baked Lighting (`X4Baked`) + analytic floor/wall light pools.
+- **ADR-002:** Blob Shadows (`X4Blob`) default; dynamic hard shadows off by default.
+- **ADR-003:** Scalable LOD (LOD0 close / LOD1 dense) + pre-built pools (no runtime `Instantiate` / `new Material`).
+- **ADR-004:** Portrait-Only platform lock (T700).
+- **ADR-005:** Experimental rendering knobs isolated in `DevTools/**` (`IDLEFACTORY_DEV`).
+- **MSAA 4×:** Rejected (8.15 ms). **Render Scale:** Configurable (default `1.0`). **Animation:** Retained (0.00 ms GPU delta).
+
+---
+
+## 6. Visual Before/After Comparison
+Interactive comparison page with live/still-phone/still-close toggles:
+- [visual-acceptance.html](visual-acceptance.html)
+- Covers: `B-asmeasured`, `B-m12`, `R1-R2`, `R3-blob-m2`, `R3-shadow-m2`, `R3-blob-m12`, `R3-blob-m12-lod1`, `R3-shadow-m12`.
+- **Recommendation:** `R3-blob` (Baked + Pools + Blob Shadows + LOD1). **Owner approval (DOD-05) pending.**
+
+---
+
+## 7. Performance Comparison: Baseline vs. Final (Pixel 11 Pro, GLES3)
+Source: [seg2/README.md](../perf/seg2/README.md), [seg2/matrix-results.tsv](../perf/seg2/matrix-results.tsv).
+
+| Config | Seg 1 / Alt | Seg 2 Mean (ms) | Δ | p95 max | Budget ≤ 3.5 ms |
+|---|---:|---:|---:|---:|---|
+| `A-bare` (2M, full shader, no lights/shadows) | 3.79 | **3.83** | +0.04 | 4.64 | ❌ |
+| `B-asmeasured` (2M, full + 3 lights + soft shadows) | 6.35 | **6.22** | −0.13 | 7.21 | ❌ |
+| `R1` (2M, baked) | — | **2.98** | −3.24 vs B | 3.59 | ✅ |
+| `R1-R2` (2M, baked + 6 pools) | — | **3.18** | −3.04 vs B | 3.81 | ✅ |
+| `R3-blob-m2` (2M, recommended) | — | **3.22** | **−48 % vs B** | 3.89 | ✅ |
+| `R3-shadow-m2` (2M, hard 1024 fit) | — | **3.47** | −44 % vs B | 4.34 | ✅ (borderline) |
+| `B-m12` (12M, alt) | 6.55 | **6.63** | +0.08 | 7.73 | ❌ |
+| `R1-m12` (12M, baked bare) | — | **3.86** | −42 % vs B-m12 | 4.54 | ❌ (+0.36 ms) |
+| `R3-blob-m12` (12M, blob) | — | **3.99** | −40 % vs B-m12 | 4.77 | ❌ (+0.49 ms) |
+| `R3-blob-m12-lod1` (12M, blob + LOD1) | — | **3.84** | **−42 % vs B-m12** | 4.64 | ❌ (+0.34 ms) |
+| `R3-shadow-m12` (12M, hard 1024) | — | **4.35** | −34 % vs B-m12 | 5.17 | ❌ (+0.85 ms) |
+| `B-msaa4` (2M) | — | **8.15** | +1.93 vs B | 9.25 | ❌ |
+| `B-rs085` (2M) | — | **6.17** | −0.05 vs B | 7.32 | ❌ |
+
+Frame pacing: 60 FPS held across ~135,000 frames (6 frames ≥ 33 ms, 2 frames ≥ 50 ms, `thermal_status=0` in all 50 runs).
+
+---
+
+## 8. Factory Scaling Benchmark · 9. Sustained · 10. Animation CPU Report
+- Plans and matrix documented in [factory-scaling-benchmark-plan.md](factory-scaling-benchmark-plan.md).
+- **Status:**
+  - WP-E (2 / 12 / 25 / 50 / 100 / 200 machines): **Pending execution** (device window required; weaker physical device class not available — documented gap).
+  - WP-F Sustained (3 × 10 min): **Pending execution** (Pixel Segment 3).
+  - WP-F Animation CPU: GPU delta verified at **0.00 ms** (`3.99` vs `4.00` vs `4.00` ms). CPU cost (`p99 ≤ 0.25 ms`, `0 B/frame` recurring GC) is **unverified on device** until `AnimCpuProbe` runs with `-SchedTrace`.
+  - Recurring GC of **~49.2–49.3 B/frame** persists across all Segment 2 runs (whole-frame recorder; call-stack capture open).
+
+---
+
+## 11. Test & Regression Results · 12. T700 Closure Report
+On clean branch `claude/f007-t700-main` (`85bea29a`, `w/t700m`):
+
+| Suite | Run 1 (`34785680`) | Run 2 (`85bea29a`) | Classification |
+|---|---|---|---|
+| **Art Pipeline** | 885 / 885 | **885 / 885** (6 warnings) | ✅ Pass |
+| **Edit Mode** | 3618 / 3621 (3 D2-spike fails) | **3619 / 3621** (2 URP-noise fails) | ✅ 0 code regressions; D2-spike fixed; 2 failures are Unity re-save noise on `UniversalRenderPipelineGlobalSettings.asset` |
+| **Play Mode** | 2713 / 2736 (23 fails) | **2713 / 2736** (same 23 fails) | ⏳ 20× Lifecycle/Focus, 2× desktop-only SessionLog, 1× 390×844@200% flake. Needs clean `origin/main` baseline run to prove pre-existing. |
+| **Windows Test Player** | 99 / 113 (14 fails) | **113 / 113** | ✅ Pass (all 14 Run-1 failures resolved) |
+| **Settings Noise** | — | `OK (commit 85bea29)` | ✅ Pass |
+| **URP / Graphics Diff** | — | empty vs `origin/main` | ✅ Pass |
+
+Still open for T700 PR: clean `origin/main` baseline for the 23 Play Mode tests, emulator portrait journey, merged-manifest `configChanges` check, and owner PR approval.
+
+---
+
+## 13. Mobile Gameplay Integration Report (WP-H)
+- Currently validated on **DevTools spike APK** (`F007-x4slice-dev-gles3.apk`) and **T700 Windows Player** (`113/113`).
+- Full integrated production loop (Start → Mine → Place → Chain → Research → Expand → Save/Load → Restart → Offline → Prestige) **using the new R3-blob production assets** is **pending**: it follows owner approval of DOD-05 and T700 merge.
+- Known gameplay gaps (outside F007 scope): physical conveyors/splitters/mergers (simulation uses global inventory), power system, multi-region/5 worlds, founders/factions/achievements.
+
+---
+
+## 14. Production Asset Pipeline · 15. Future Vision Compatibility
+- Pipeline reference: [production-asset-pipeline.md](production-asset-pipeline.md).
+- Compatibility & missing-bible report: [future-vision-compatibility.md](future-vision-compatibility.md).
+- Flagged gap: No committed World & Art Bible v2 yet documents *Cozy Industrial Retro-Futurism*, Founders, the 5 Mega Projects, or the 5 Factions.
+
+---
+
+## 16. Open Risks & Technical Debt
+1. **12M GPU gap (+0.34 ms over 3.5 ms)** — base pixel shading/overdraw (`R1-m12` = 3.86 ms).
+2. **49.2 B/frame recurring GC** — source not yet stack-profiled.
+3. **DrawCalls/Batches counters read `0.0`** in X4 spike build — recorder wiring must be fixed before WP-D Iteration 1.
+4. **No weaker physical Android device** available for lower-tier verification.
+5. **Local root `main` diverged from `origin/main`** (`61c699a5` vs #912).
+6. **Unity re-save noise** (`ProjectSettings.asset`, `UniversalRenderPipelineGlobalSettings.asset`, 35 `.png.meta`) still triggers during batch runs.
+
+---
+
+## 17. Gameplay Gaps → Follow-up Features (Out of F007 Scope)
+- Physical logistics (belts, splitters, mergers, directional throughput) → dedicated Logistics feature.
+- Worlds 2–5, Mega Projects, Founders lore, Factions & Reputation, Achievements → World & Art Bible v2 + post-F007 feature roadmap.
+- Human full-run playtest (0 → first prestige) → dedicated Playtest milestone immediately after F007 closure.
+
+---
+
+## 18. Definition-of-Done Matrix (DOD-01 .. DOD-23)
+
+| ID | Criterion | Status | Evidence / Blocker |
+|---|---|---|---|
+| DOD-01 | F007 worktrees consolidated | ✅ Done | All worktrees audited; no conflicts; runner fix committed (`dbfafab0`) |
+| DOD-02 | Segment-2 evidence documented | ✅ Done | `x5/perf/seg2/` (README, TSV, 301 raw logs, 33 WebPs [6.86 MB]) |
+| DOD-03 | Runner fix integrated | ✅ Done | `dbfafab0` on `claude/f007-x4-art` (verified by 50/50 run) |
+| DOD-04 | Visual comparison complete | ✅ Done | [visual-acceptance.html](visual-acceptance.html) |
+| DOD-05 | Art Direction approved by PO | ⛔ Owner Gate | Awaiting owner sign-off of `R3-blob` |
+| DOD-06 | Production rendering arch locked | ⏳ Proposed Lock | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) (awaits DOD-05) |
+| DOD-07 | Experimental paths isolated | ✅ Done | Strict `DevTools/**` (`IDLEFACTORY_DEV`) isolation; release scan clean |
+| DOD-08 | GPU budget met or exception approved | ⛔ Owner Gate | 2M: **3.22 ms ✅** · 12M LOD1: **3.84 ms (+0.34 ms)** — WP-D or exception needed |
+| DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
+| DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
+| DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = 0.00 ms; CPU probe needs device run |
+| DOD-12 | T700 fully integrated | ⏳ Pending | `w/t700m` @ `85bea29a` tested; needs `origin/main` baseline, journey, PR merge |
+| DOD-13 | Remaining test failures classified | ⏳ Partial | Edit Mode 2 = noise; Player 113/113; Play Mode 23 need `origin/main` baseline |
+| DOD-14 | No open F007 regressions | ⏳ Partial | 0 known in Edit/Player/Art; Play Mode 23 pending baseline |
+| DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
+| DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
+| DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
+| DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs & isolation checked |
+| DOD-19 | Final independent review | ⏳ Pending | Dispatch read-only reviewer after DOD-05/08/12 |
+| DOD-20 | Production changes merged to main | ⏳ Pending | Requires owner PR/merge OK |
+| DOD-21 | Final production Android build | ⏳ Pending | Spike APK built (`40611565…1F54E`); final prod APK after merge |
+| DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); final spec/task closeout after merge |
+| DOD-23 | Remaining risks & follow-ups recorded | ✅ Done | Sections 16 & 17 above |
+
+---
+
+## 19. Independent Review
+Pending (to be executed by a separate read-only reviewer agent after DOD-05, DOD-08, and T700 PR preparation are complete — per AGENTS.md independence rules).
+
+## 20. Current Build & Checksum Reference
+- **Spike Dev APK (R1–R3, Pixel Seg 2 verified):** `w/slice/Builds/apk/F007-x4slice-dev-gles3.apk`
+  - Size: `76,219,081` bytes (72.7 MB)
+  - Built from: `claude/f007-x4-art` @ `958833ec` (runner fix at `dbfafab0`)
+  - Target: GLES3, IL2CPP ARM64, Development, Profiler Autoconnect `False`
+  - SHA-256: `406115657D1FE49733BDF4EAD3D2B1615FE2D69423ABBA3F0328C0A77691F54E`
+- **Final Production APK:** Pending merge of locked production pipeline + T700 into `main`.

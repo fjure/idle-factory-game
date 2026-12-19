@@ -1,0 +1,13 @@
+﻿name=R3-shadow-m12-lod1
+mat=baked
+lights=baked
+shadows=hard
+shadowres=1024
+casters=machines
+shadowfit=1
+machines=12
+lod=1
+stills=on
+warmup=20
+sample=45
+

@@ -1,0 +1,9 @@
+﻿name=R2-m12
+mat=baked
+lights=baked
+shadows=off
+machines=12
+stills=on
+warmup=20
+sample=45
+

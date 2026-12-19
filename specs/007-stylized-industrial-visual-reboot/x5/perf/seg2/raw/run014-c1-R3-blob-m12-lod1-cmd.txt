@@ -1,0 +1,11 @@
+﻿name=R3-blob-m12-lod1
+mat=baked
+lights=baked
+shadows=off
+contact=blob
+machines=12
+lod=1
+stills=on
+warmup=20
+sample=45
+

@@ -1,0 +1,6 @@
+﻿name=B-m12
+machines=12
+stills=on
+warmup=20
+sample=45
+

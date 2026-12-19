@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>F007 – Visuelle & Technische Abnahmeübersicht</title>
+<style>
+  :root {
+    --bg: #17181c;
+    --card: #212329;
+    --border: #343842;
+    --text: #eceef2;
+    --muted: #9aa1b0;
+    --accent: #d99b52;
+    --ok: #3ea36a;
+    --warn: #d99b52;
+    --bad: #c95656;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  header {
+    padding: 20px 24px; border-bottom: 1px solid var(--border); background: #1c1e24;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+  main { padding: 20px 24px 48px; max-width: 1440px; margin: 0 auto; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px;
+  }
+  .btn {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+  }
+  .btn.active { background: var(--accent); color: #17181c; border-color: var(--accent); font-weight: 600; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card.recommended { border-color: var(--ok); box-shadow: 0 0 0 1px rgba(62,163,106,.4); }
+  .card img { width: 100%; height: auto; display: block; background: #111; }
+  .card .meta { padding: 12px 14px; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap;
+  }
+  .badge.ok { background: rgba(62,163,106,.2); color: #7be0a7; }
+  .badge.warn { background: rgba(217,155,82,.2); color: #f2c485; }
+  .badge.bad { background: rgba(201,86,86,.2); color: #f19999; }
+  .stats { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+  .note { font-size: 13px; margin: 0; color: var(--text); }
+  section { margin-top: 28px; }
+  h2 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 8px; overflow: hidden; font-size: 13px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; background: #1b1d23; }
+  .gate-box {
+    background: #23201b; border: 1px solid var(--accent); border-radius: 10px; padding: 16px 18px; margin-top: 20px;
+  }
+  .gate-box h3 { margin: 0 0 8px; color: #f2c485; }
+  .gate-box ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  code { background: #141519; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>F007 – Visuelle & Technische Abnahmeübersicht (Pixel Segment 2)</h1>
+  <p>Keine neue Exploration · Echte Aufnahmen vom Pixel 11 Pro (GLES3, IL2CPP ARM64, 50/50 ABAB-Runs, <code>thermal_status=0</code>, Budget ≤ 3,5 ms GPU mean).</p>
+</header>
+<main>
+  <div class="toolbar">
+    <strong style="font-size:13px;color:var(--muted);margin-right:4px;">Ansicht:</strong>
+    <button class="btn active" data-view="">Device Live (1080×2410)</button>
+    <button class="btn" data-view="-still-phone">Still Phone</button>
+    <button class="btn" data-view="-still-close">Still Close-Up</button>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <section>
+    <h2>Empfohlene Kandidatenentscheidung</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Kriterium</th>
+          <th><code>B-asmeasured</code> / <code>B-m12</code> (Alt)</th>
+          <th><code>R3-shadow-m2</code> / <code>m12</code></th>
+          <th><code>R3-blob-m2</code> / <code>m12-lod1</code> (Empfehlung)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GPU Mean (2M / 12M)</td>
+          <td>6,22 ms / 6,63 ms ❌</td>
+          <td>3,47 ms / 4,35 ms</td>
+          <td><strong>3,22 ms ✅ / 3,84 ms (−42 %)</strong></td>
+        </tr>
+        <tr>
+          <td>Budget ≤ 3,5 ms</td>
+          <td>Verfehlt (+2,72 / +3,13 ms)</td>
+          <td>2M knapp / 12M +0,85 ms</td>
+          <td><strong>2M im Budget</strong> · 12M +0,34 ms (WP-D/DOD-08)</td>
+        </tr>
+        <tr>
+          <td>Bodenkontakt & Tiefe</td>
+          <td>Weiche Echtzeit-Schatten</td>
+          <td>Harte Schatten (unruhiger)</td>
+          <td>Weiche Blob-Shadows + gebackenes AO</td>
+        </tr>
+        <tr>
+          <td>Beleuchtung</td>
+          <td>3 echte Point-Lights (teuer)</td>
+          <td>Gebackene Pools</td>
+          <td>Gebackene Pools + <code>_TopLight</code> (ruhig & warm)</td>
+        </tr>
+        <tr>
+          <td>Hickups (≥33 / ≥50 ms)</td>
+          <td>1 / 1 (2M), 0 / 0 (12M)</td>
+          <td>2 / 0 (2M), 0 / 0 (12M)</td>
+          <td><strong>0 / 0 über alle 4 Blob-Runs (2M–12M)</strong></td>
+        </tr>
+        <tr>
+          <td>Animation GPU-Delta</td>
+          <td>—</td>
+          <td>—</td>
+          <td><strong>0,00 ms</strong> (CPU-Probe in WP-F offen)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Architektur-Entscheidung (WP-C, vorgeschlagener Lock)</h2>
+    <table>
+      <thead><tr><th>Bereich</th><th>Festlegung</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Beleuchtung</td><td>Baked Lighting (<code>X4Baked</code>) + analytische Licht-Pools</td><td>Vorgeschlagener Lock (ADR-001)</td></tr>
+        <tr><td>Schatten</td><td>Blob Shadows als Standard · Hard Shadows aus (nur High-Tier)</td><td>Vorgeschlagener Lock (ADR-002)</td></tr>
+        <tr><td>LOD & Pooling</td><td>LOD0 Nah / LOD1 Dicht · Pre-built Pools ohne Runtime-Instantiate</td><td>Vorgeschlagener Lock (ADR-003)</td></tr>
+        <tr><td>MSAA / Render Scale</td><td>MSAA 4× abgelehnt (8,15 ms) · Render Scale konfigurierbar (Default 1.0)</td><td>Locked / Vorgeschlagen</td></tr>
+        <tr><td>Ausrichtung</td><td>Portrait-Only (T700 @ <code>85bea29a</code>)</td><td>Wartet auf PR-Merge</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="gate-box">
+    <h3>Offene Freigaben durch den Product Owner</h3>
+    <ul>
+      <li><strong>DOD-05 (Visuelle Abnahme):</strong> Freigabe von <code>R3-blob</code> (Baked + Pools + Blob Shadows + LOD1) als finale F007-Produktionsrichtung (<em>Cozy Industrial Retro-Futurism</em>).</li>
+      <li><strong>DOD-08 (12M GPU-Budget):</strong> Entweder WP-D-Optimierung (max. 2 gezielte Iterationen für −0,35 ms bei 12M) freigeben oder eine explizite Budget-Ausnahme für 12+ sichtbare Maschinen genehmigen.</li>
+      <li><strong>WP-E / WP-F (Pixel Segment 3 + Scaling):</strong> Neues Pixel-OK + Zeitfenster für 3×10 Min. Sustained, Animation-CPU-Probe und 25–200-Maschinen-Matrix.</li>
+      <li><strong>WP-G (T700-PR):</strong> Merge-Freigabe nach Verifikation der 23 Play-Mode-Tests gegen <code>origin/main</code> und Emulator-Portrait-Journey.</li>
+    </ul>
+  </div>
+</main>
+<script>
+const ITEMS = [
+  { id: 'run002-c1-B-asmeasured', title: 'B-asmeasured (Alt, 2M)', gpu: '6,22 ms', p95: '7,21 ms', badge: 'bad', label: 'Referenz Alt', note: 'Volle Echtzeit-Schatten + 3 Point-Lights. Klar über Budget.' },
+  { id: 'run019-c1-B-m12', title: 'B-m12 (Alt, 12M)', gpu: '6,63 ms', p95: '7,73 ms', badge: 'bad', label: 'Referenz Alt', note: '12 Maschinen mit alter Pipeline. Ausgangspunkt für -42 % Reduktion.' },
+  { id: 'run006-c1-R1-R2', title: 'R1-R2 (2M, ohne Blob)', gpu: '3,18 ms', p95: '3,81 ms', badge: 'ok', label: 'Im Budget', note: 'Gebackener Shader + 6 analytische Licht-Pools, ohne Kontaktschatten.' },
+  { id: 'run011-c1-R3-blob-m2', title: 'R3-blob-m2 (2M)', gpu: '3,22 ms', p95: '3,89 ms', badge: 'ok', label: 'Empfohlen ✅', rec: true, note: 'Baked + Pools + weiche Blob-Shadows. −48 % vs. B, ruhig & warm.' },
+  { id: 'run007-c1-R3-shadow-m2', title: 'R3-shadow-m2 (2M)', gpu: '3,47 ms', p95: '4,34 ms', badge: 'warn', label: 'Knapp', note: 'Harte 1024-Schatten (tight frustum). +0,25 ms teurer als Blob, 2× ≥33 ms.' },
+  { id: 'run013-c1-R3-blob-m12', title: 'R3-blob-m12 (12M)', gpu: '3,99 ms', p95: '4,77 ms', badge: 'warn', label: '+0,49 ms', note: '12 Maschinen, Auto-LOD, Blob-Shadows. 0 Hickups.' },
+  { id: 'run014-c1-R3-blob-m12-lod1', title: 'R3-blob-m12-lod1 (12M)', gpu: '3,84 ms', p95: '4,64 ms', badge: 'warn', label: 'Empfohlen 12M', rec: true, note: '12 Maschinen + LOD1. −42 % vs. B-m12, 0 Hickups, sauberste dichte Basis.' },
+  { id: 'run009-c1-R3-shadow-m12', title: 'R3-shadow-m12 (12M)', gpu: '4,35 ms', p95: '5,17 ms', badge: 'bad', label: '+0,85 ms', note: 'Harte Schatten bei 12M kosten +0,36 ms mehr als Blob.' }
+];
+let suffix = '';
+function render() {
+  const el = document.getElementById('cards');
+  el.innerHTML = ITEMS.map(it => `
+    <article class="card ${it.rec ? 'recommended' : ''}">
+      <img src="../perf/seg2/img/${it.id}${suffix}.webp" alt="${it.title}" loading="lazy" />
+      <div class="meta">
+        <h3><span>${it.title}</span><span class="badge ${it.badge}">${it.label}</span></h3>
+        <div class="stats">GPU mean: <strong>${it.gpu}</strong> · p95 max: ${it.p95}</div>
+        <p class="note">${it.note}</p>
+      </div>
+    </article>
+  `).join('');
+}
+document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  suffix = b.dataset.view;
+  render();
+}));
+render();
+</script>
+</body>
+</html>

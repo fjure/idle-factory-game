@@ -1,0 +1,23 @@
+﻿12-19 11:58:55.943 28314 28340 E Unity   : java.lang.ClassNotFoundException: Didn't find class "com.google.android.play.core.assetpacks.AssetPackManager" on path: DexPathList[[zip file "/data/app/~~IvaVR-dg5x2PN5jPjIni-w==/com.DefaultCompany.idlefactorygame-7PUPi23aAutf44910HCznw==/base.apk"],nativeLibraryDirectories=[/data/app/~~IvaVR-dg5x2PN5jPjIni-w==/com.DefaultCompany.idlefactorygame-7PUPi23aAutf44910HCznw==/lib/arm64, /data/app/~~IvaVR-dg5x2PN5jPjIni-w==/com.DefaultCompany.idlefactorygame-7PUPi23aAutf44910HCznw==/base.apk!/lib/arm64-v8a, /system/lib64, /system_ext/lib64]]
+12-19 11:58:58.346 28314 28340 I Unity   : X4SLICE start style=soft compare=X4 close=False screen=1080x2410 api=OpenGLES3
+12-19 11:58:58.346 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Start()
+12-19 11:58:58.351 28314 28340 I Unity   : X4SLICE config name=R3-shadow-m2 style=soft compare=X4 camera=phone shadows=hard shadowres=1024 shadowdist=56 shadowfit=1 casters=machines addlights=3 addlightmode=perpixel lights=baked pools=3 poolgain=1 toplight=0.3 contact=none stills=on normal=on orm=on lod=auto mat=baked machines=2 anim=full msaa=1 hdr=off renderscale=1 probe=0 probectl=0 warmup=20 sample=45 | renderersActive=134 renderersEnabled=134 machinesActive=2 lightsActive=1 (additional=0) poolDecalsActive=6 blobsActive=0 materials=9 shadowCasters=18 shadowCasterTris=50207 trisLOD0=81880 trisLOD1=32727 trisRendered=114607 casterDist=38.6..41.1 | pipeline msaa=Disabled hdr=False scale=1 shadowDist=44 shadowRes=_1024 cascades=1 addMode=Disabled depthTex=False opaqueTex=False reflectionErrors=none | recorders valid gc=True setPass=True draw=True tris=True batches=True casters=True devBuild=True | screen=1080x2410 api=OpenGLES3
+12-19 11:58:58.351 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Start()
+12-19 11:59:16.175 28314 28340 I Unity   : X4SLICE warmup-done
+12-19 11:59:16.175 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Sample(Single, Single)
+12-19 11:59:16.175 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()
+12-19 12:00:01.178 28314 28340 I Unity   : X4SLICE result style=soft compare=X4 close=False frames=2704 frameMs p50=16.64 p95=16.73 p99=16.79 max=33.24 ftmGpuMs p50=12.67 p99=14.80 gcPerFrame mean=49.2 max=2881 setPass mean=4.00 drawCalls mean=0.0 tris mean=104414 batches mean=0.0 casters mean=9.0 frameMsMean=16.648 over25=1 over33=1 over50=0 name=R3-shadow-m2
+12-19 12:00:01.178 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()
+12-19 12:00:01.178 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()
+12-19 12:00:01.181 28314 28340 I Unity   : X4SLICE cfg name=R3-shadow-m2 style=soft compare=X4 camera=phone shadows=hard shadowres=1024 shadowdist=56 shadowfit=1 casters=machines addlights=3 addlightmode=perpixel lights=baked pools=3 poolgain=1 toplight=0.3 contact=none stills=on normal=on orm=on lod=auto mat=baked machines=2 anim=full msaa=1 hdr=off renderscale=1 probe=0 probectl=0 warmup=20 sample=45 | renderersActive=134 renderersEnabled=134 machinesActive=2 lightsActive=1 (additional=0) poolDecalsActive=6 blobsActive=0 materials=9 shadowCasters=18 shadowCasterTris=50207 trisLOD0=81880 trisLOD1=32727 trisRendered=114607 casterDist=38.6..41.1 | pipeline msaa=Disabled hdr=False scale=1 shadowDist=44 shadowRes=_1024 cascades=1 addMode=Disabled depthTex=False opaqueTex=False reflectionErrors=none | recorders valid gc=True setPass=True draw=True tris=True batches=True casters=True devBuild=True | screen=1080x2410 api=OpenGLES3
+12-19 12:00:01.181 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()
+12-19 12:00:01.181 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()
+12-19 12:00:01.182 28314 28340 I Unity   : X4SLICE windows30s (mean/max ms) 0=16.64/17.5 1=16.66/33.2
+12-19 12:00:01.182 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()
+12-19 12:00:01.182 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()
+12-19 12:00:01.182 28314 28340 I Unity   : X4SLICE slow33 count=1 stored=1 sampleStart=20.012
+12-19 12:00:01.182 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()
+12-19 12:00:01.182 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()
+12-19 12:00:01.183 28314 28340 I Unity   : X4SLICE slow33-list (realtimeSinceStartup:ms) 52.747:33.2
+12-19 12:00:01.183 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Report()
+12-19 12:00:01.183 28314 28340 I Unity   : IdleFactory.DevTools.SpikeX4.X4SliceDriver:Update()

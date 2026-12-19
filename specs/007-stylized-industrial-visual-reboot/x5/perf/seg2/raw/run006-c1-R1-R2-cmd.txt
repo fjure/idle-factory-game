@@ -1,0 +1,8 @@
+﻿name=R1-R2
+mat=baked
+lights=baked
+shadows=off
+stills=on
+warmup=20
+sample=45
+

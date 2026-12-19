@@ -1,0 +1,11 @@
+﻿name=R3-reduced
+mat=baked
+lights=baked
+shadows=off
+contact=blob
+machines=12
+anim=reduced
+stills=on
+warmup=20
+sample=45
+

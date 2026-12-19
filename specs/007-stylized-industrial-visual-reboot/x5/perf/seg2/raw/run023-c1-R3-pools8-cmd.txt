@@ -1,0 +1,11 @@
+﻿name=R3-pools8
+mat=baked
+lights=baked
+shadows=off
+contact=blob
+machines=12
+pools=8
+stills=on
+warmup=20
+sample=45
+

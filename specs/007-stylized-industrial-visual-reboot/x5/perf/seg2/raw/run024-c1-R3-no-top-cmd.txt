@@ -1,0 +1,11 @@
+﻿name=R3-no-top
+mat=baked
+lights=baked
+shadows=off
+contact=blob
+machines=12
+toplight=0
+stills=on
+warmup=20
+sample=45
+

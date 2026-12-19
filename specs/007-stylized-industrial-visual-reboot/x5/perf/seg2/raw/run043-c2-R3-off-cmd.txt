@@ -1,0 +1,11 @@
+﻿name=R3-off
+mat=baked
+lights=baked
+shadows=off
+contact=blob
+machines=12
+anim=off
+stills=on
+warmup=20
+sample=45
+

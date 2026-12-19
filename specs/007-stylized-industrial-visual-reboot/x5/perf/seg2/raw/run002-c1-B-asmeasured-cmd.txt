@@ -1,0 +1,5 @@
+﻿name=B-asmeasured
+stills=on
+warmup=20
+sample=45
+

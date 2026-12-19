@@ -1,0 +1,6 @@
+﻿name=R1-B
+mat=baked
+stills=on
+warmup=20
+sample=45
+

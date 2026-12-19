@@ -1,0 +1,6 @@
+﻿name=B-msaa4
+msaa=4
+stills=on
+warmup=20
+sample=45
+
