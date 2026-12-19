@@ -11,11 +11,11 @@ F007 has produced verified, reproducible hardware evidence showing that the **Ba
 
 T700 (Portrait-Only) Run 2 eliminated all 3 D2-spike Edit Mode failures and all 14 Windows Test Player failures from Run 1 (`113/113 passed`).
 
-**F007 is NOT yet marked closed** because four explicit remaining items stay open (see Section 18 DOD Matrix):
-- **DOD-09 (Partial):** `DynamicVisualPool` unit-tested for `12–200`; physical 25–200M GPU run on Pixel pending.
-- **DOD-15 (Pending):** Swap live gameplay scene from legacy 2D sprites to 3D `R3-blob` machine prefabs + manual smoke test.
-- **DOD-20 (Pending):** Merge `feat/f007-production-integration` (`36599bf3`) into `main` via PR (owner approval).
-- **DOD-22 (Partial):** Final spec/tasks/wiki closeout after PR merge.
+**F007 is ready for final Product Owner sign-off (Draft-PR #914 @ `46d5d140`) — only the final live-scene switch & physical 25–200M Pixel run remain honestly open:**
+- **DOD-09 (Partial):** `DynamicVisualPool` + all 5 real 3D prefabs verified in Unity Play Mode for `12 / 25 / 50 / 100 / 200`; physical 25–200M GPU run on Pixel pending.
+- **DOD-15 (Partial):** All 5 `R3-blob` 3D prefabs, materials, `F007MachineAnimator`, and `F007R3BlobMachineAdapter` are built and PlayMode-tested (`46d5d140`); switching `SlotGridView` / `FactoryRun.unity` from 2D sprites to the adapter + in-game screenshots/video remains.
+- **DOD-20 (Pending):** Merge **Draft-PR #914** (`feat/f007-production-integration` @ `46d5d140`) into `main` after owner approval.
+- **DOD-22 (Partial):** Final spec/tasks/wiki closeout after PR #914 merge.
 
 ---
 
@@ -164,19 +164,19 @@ Result paths (in `w/t700m/test-results/unity/`):
 | DOD-06 | Production rendering arch locked | ✅ Locked | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) locked after DOD-05 approval |
 | DOD-07 | Experimental paths isolated | ✅ Done | Fresh `check-release-build.ps1` on `idle-factory-f007-release.apk`: **`PASS, 0 findings`** (`aapt2` merged manifest verified, 0 `DevTools`, 0 `IDLEFACTORY_DEV`). |
 | DOD-08 | GPU budget met or exception approved | ✅ Approved (exception) | **Owner approved 2026-12-19:** 2M stays **≤ 3.50 ms** (measured **3.24 ms** ✅). 12M `R3-blob + LOD1` granted **≤ 4.00 ms** on Pixel 11 Pro GLES3 (measured **3.82 ms** ✅). Does **not** apply to >12M or other device classes. 60 FPS unchanged. |
-| DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Partial | 2–12M measured (`R3-blob`: 3.24 / 4.08 / 3.82 ms LOD1 vs 4.64 ms LOD0); 25–200 pending dynamic pool expansion |
+| DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Partial | Pixel 2–12M measured (`R3-blob`: 3.24 / 4.08 / 3.82 ms LOD1); Unity Play Mode verified **12/25/50/100/200 real prefabs** (`F007ProductionScalabilityPlayTests`). Physical 25–200M Pixel run pending. |
 | DOD-10 | Sustained performance (3×10 min) | ✅ Done | 108,129 frames, 60 FPS (`16.65 ms`), `thermal_status=0`, no GC drift (`31.2 B/frame`) |
 | DOD-11 | Animation CPU cost probed | ✅ Done | All configs **≤ 0.25 ms p99** (`AC-m2-full`: 0.084 ms, `AC-m12-full`: 0.203 ms avg, `0` GC collections) |
 | DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
-| DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | Shaders + `DynamicVisualPool` integrated (`36599bf3`); live gameplay scene swap to 3D `R3-blob` prefabs + smoke test pending |
+| DOD-15 | Integrated mobile gameplay flow | ⏳ Partial | All 5 real 3D prefabs + `F007MachineAnimator` + `F007R3BlobMachineAdapter` PlayMode-tested (`46d5d140`); `SlotGridView` / `FactoryRun.unity` switch + in-game video pending. |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
 | DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs locked (`DOD-06`), release isolation verified (`DOD-07`), 0 F007 regressions (`DOD-13/14`). |
-| DOD-19 | Final independent review | ✅ Done | Read-only review on `36599bf3` + Closure Report: **PASS WITH FINDINGS** (0 code/shader blockers; stale narrative synced). |
-| DOD-20 | Production changes merged to main | ⏳ Pending | Requires owner PR/merge OK |
-| DOD-21 | Final production Android build | ✅ Done | `idle-factory-f007-release.apk` (`36,373,716` B / `34.7 MiB`, SHA-256 `12465C96AF87E9295FCA366FBDEEF9DA27655CA326E24526AFAFCDF263FEF45A`), `check-release-build: PASS, 0 findings` |
+| DOD-19 | Final independent review | ✅ Done | DOD-19 (`36599bf3`) + **Delta Review (`87c712ef..46d5d140`)**: both **PASS WITH FINDINGS**, 0 blockers. |
+| DOD-20 | Production changes merged to main | ⏳ Draft PR #914 | **Draft-PR #914** (`feat/f007-production-integration` @ `46d5d140`) open; awaits final owner merge approval. |
+| DOD-21 | Final production Android build | ✅ Done | **`idle-factory-f007-rc1.apk`** (`46d5d140`, `36,391,084` B / `34.7 MiB`, SHA-256 `425C35C43A0E9E37022D10D25D552559F052758DF8E817C19D762D7D57FF5C2D`), **`check-release-build: PASS, 0 findings`** |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); final spec/task closeout after merge |
 | DOD-23 | Remaining risks & follow-ups recorded | ✅ Done | Sections 16 & 17 above |
 
@@ -192,7 +192,13 @@ Result paths (in `w/t700m/test-results/unity/`):
 ## 19. Independent Review
 - **Code & Closure Review (`36599bf3`, 2026-12-19):** **PASS WITH FINDINGS** — all 4 production shaders (`F007Baked`, `F007BakedCommon`, `F007Blob`, `F007PoolDecal`) pass isolation & SRP Batcher `UnityPerMaterial` checks; `DynamicVisualPool` & `DynamicVisualPoolTests` (`12/25/50/100/200`) pass with 2 minor non-blocking notes (`onReturn` throw order, explicit `Return(null)` test). All stale narrative findings in Sections 1, 6, 12, 13, 16, and 19 have been synced with Section 18.
 
+- **Delta Review (`87c712ef..46d5d140`, 2026-12-19):** **PASS WITH FINDINGS** — all 5 3D machines (`miner`, `smelter`, `press`, `assembler`, `depot`), `plinth`, `pools`, 7 materials (`m_EnableInstancingVariants: 1`), and 5 prefabs (`LODGroup`, `BlobShadow`, `F007MachineAnimator`) verified with **0 DevTools dependencies**. Non-blocking notes: `ConfigurePrefabs()` lifecycle cleanup when re-configuring with rented instances, `F007MachineAnimator` XML comment (`0.5×` primary under `reducedMotion`), `NormalizeFamily()` substring match hardening.
+
 ## 20. Current Build & Checksum Reference
+- **Final Release Candidate (`feat/f007-production-integration` @ `46d5d140`, Draft-PR #914):** `w/t700m/Builds/apk/idle-factory-f007-rc1.apk`
+  - Size: `36,391,084` bytes (`34.7 MiB`)
+  - SHA-256: `425C35C43A0E9E37022D10D25D552559F052758DF8E817C19D762D7D57FF5C2D`
+  - Security/Isolation Scan: **`check-release-build: PASS, 0 findings`** (`aapt2` merged manifest)
 - **Spike Dev APK (R1–R3, Pixel Seg 2 verified):** `w/slice/Builds/apk/F007-x4slice-dev-gles3.apk`
   - Size: `76,219,081` bytes (72.7 MB)
   - Built from: `claude/f007-x4-art` @ `958833ec` (runner fix at `dbfafab0`)
