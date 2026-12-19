@@ -195,8 +195,11 @@ function Add-ResultRow($o, [string] $Name, [string] $RunName, [int] $Cap, [strin
         $driver -match 'COMMAND ERRORS' -or $g.periods -le 0 -or $null -eq $g.mean) {
         throw "Invalid driver or GPU evidence for $RunName"
     }
-    # Check the actual command echo before attributing a score to a still comparison.
-    if (@($o.Config.Keys) -match '^stills=(on|true|1)$') {
+    if ($echo -notmatch 'recorders valid gc=True\b' -or $res -notmatch 'gcPerFrame mean=\d+(\.\d+)? max=\d+') {
+        throw "Missing allocation evidence for $RunName"
+    }
+    # Validate controls for sustained and probe runs as well as still comparisons.
+    if ($echo) {
         $actualKeys = ($echo -split ' \| ')[0] -split ' '
         foreach ($requested in (@($o.Config.Keys) + "sample=$Cap")) {
             $canonical = $requested -replace '^stills=(true|1)$', 'stills=on'

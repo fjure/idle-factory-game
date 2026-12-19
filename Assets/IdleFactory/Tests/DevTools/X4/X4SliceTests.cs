@@ -199,8 +199,12 @@ namespace IdleFactory.Tests.DevTools.X4
                         Assert.IsTrue(config.Parse(kv[0], kv[1]), pair);
                     }
                     driver.ApplyConfig(config);
-                    yield return null;
+                    // Allow texture uploads and variant selection to settle before the evidence frame.
+                    for (int i = 0; i < 30; i++) yield return null;
                     driver.Advance(1.3f);
+                    var warm = Grab(driver.PhoneCamera, 540, 1200);
+                    Object.DestroyImmediate(warm);
+                    yield return null;
                     var tex = Grab(driver.PhoneCamera, 540, 1200);
                     File.WriteAllBytes(Path.Combine(OutDir, label + ".png"), tex.EncodeToPNG());
                     Object.DestroyImmediate(tex);

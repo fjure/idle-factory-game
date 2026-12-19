@@ -306,6 +306,7 @@ namespace IdleFactory.DevTools.SpikeX4
             compare = c;
             cfg.compare = c;
             ApplyMachines();
+            ApplyShadowsAndLights();
             ApplyShadowFit();
         }
 

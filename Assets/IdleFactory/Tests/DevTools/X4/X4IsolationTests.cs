@@ -196,6 +196,10 @@ namespace IdleFactory.Tests.DevTools.X4
             Assert.That(d.Stats().activePoolDecals, Is.EqualTo(6), "no extension lights over missing floor");
             d.ApplyConfig(With("lights", "baked", "pools", "8", "machines", "12"));
             Assert.That(d.Stats().activePoolDecals, Is.EqualTo(11));
+            d.SetCompare(X4SliceDriver.Compare.SideBySide);
+            Assert.That(d.Stats().activePoolDecals, Is.EqualTo(6));
+            d.SetCompare(X4SliceDriver.Compare.X4);
+            Assert.That(d.Stats().activePoolDecals, Is.EqualTo(11));
 
             d.ApplyConfig(With("mat", "bakedtoon", "lights", "baked", "pools", "0", "shadows", "hard",
                 "shadowres", "1024", "casters", "machines", "shadowfit", "1", "lod", "0"));
