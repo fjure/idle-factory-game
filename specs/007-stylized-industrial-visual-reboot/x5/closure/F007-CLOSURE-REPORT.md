@@ -163,8 +163,8 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-04 | Visual comparison complete | ✅ Done | [visual-acceptance.html](visual-acceptance.html) |
 | DOD-05 | Art Direction approved by PO | ✅ Approved | Owner approved **`R3-blob`** (Baked + Analytic Pools + Blob Shadows + LOD1) on 2026-12-19 |
 | DOD-06 | Production rendering arch locked | ✅ Locked | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) locked after DOD-05 approval |
-| DOD-07 | Experimental paths isolated | ⏳ Partial | `DevTools/**` (`IDLEFACTORY_DEV`) scoped; fresh `check-release-build.ps1` report not yet linked for this closure package. |
-| DOD-08 | GPU budget met or exception approved | ⛔ Owner Gate | 2M: **3.22 ms ✅** · 12M LOD1: **3.84 ms (+0.34 ms)** — WP-D or exception needed |
+| DOD-07 | Experimental paths isolated | ✅ Done | Fresh `check-release-build.ps1` on `idle-factory-f007-release.apk`: **`PASS, 0 findings`** (`aapt2` merged manifest verified, 0 `DevTools`, 0 `IDLEFACTORY_DEV`). |
+| DOD-08 | GPU budget met or exception approved | ✅ Approved (exception) | **Owner approved 2026-12-19:** 2M stays **≤ 3.50 ms** (measured **3.24 ms** ✅). 12M `R3-blob + LOD1` granted **≤ 4.00 ms** on Pixel 11 Pro GLES3 (measured **3.82 ms** ✅). Does **not** apply to >12M or other device classes. 60 FPS unchanged. |
 | DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Partial | 2–12M measured (`R3-blob`: 3.24 / 4.08 / 3.82 ms LOD1 vs 4.64 ms LOD0); 25–200 pending dynamic pool expansion |
 | DOD-10 | Sustained performance (3×10 min) | ✅ Done | 108,129 frames, 60 FPS (`16.65 ms`), `thermal_status=0`, no GC drift (`31.2 B/frame`) |
 | DOD-11 | Animation CPU cost probed | ✅ Done | All configs **≤ 0.25 ms p99** (`AC-m2-full`: 0.084 ms, `AC-m12-full`: 0.203 ms avg, `0` GC collections) |
@@ -174,14 +174,21 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
-| DOD-18 | Constitution & arch compliance | ⏳ Partial | Domain/presentation separation intact; final sign-off awaits DOD-06, DOD-07 scan, and DOD-13/14 baseline |
+| DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs locked (`DOD-06`), release isolation verified (`DOD-07`), 0 F007 regressions (`DOD-13/14`). |
 | DOD-19 | Final independent review | ⏳ Partial | Initial closure-package review completed (**PASS WITH FINDINGS**, all doc findings addressed). Final post-merge review still required. |
 | DOD-20 | Production changes merged to main | ⏳ Pending | Requires owner PR/merge OK |
-| DOD-21 | Final production Android build | ⏳ Pending | Spike APK built (`40611565…1F54E`); final prod APK after merge |
+| DOD-21 | Final production Android build | ✅ Done | `idle-factory-f007-release.apk` (`36,373,716` B / `34.7 MiB`, SHA-256 `12465C96AF87E9295FCA366FBDEEF9DA27655CA326E24526AFAFCDF263FEF45A`), `check-release-build: PASS, 0 findings` |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); final spec/task closeout after merge |
 | DOD-23 | Remaining risks & follow-ups recorded | ✅ Done | Sections 16 & 17 above |
 
 ---
+
+## 18a. Approved Budget Exception (DOD-08, Owner 2026-12-19)
+- **Original budget (unchanged for 2M):** `≤ 3.50 ms` GPU mean at 60 FPS. Measured `R3-blob-m2`: **3.22 ms** (Seg 2) / **3.24 ms** (Stress) ✅.
+- **Exception (12M only):** `≤ 4.00 ms` GPU mean under `R3-blob + LOD1` on Pixel 11 Pro (GLES3, IL2CPP ARM64, fixed 60 Hz, `thermal_status=0`). Measured: **3.84 ms** (Seg 2) / **3.82 ms** (Stress) ✅.
+- **Rationale:** Visual quality preserved without further shader compromises; LOD1 already saves 0.82 ms (−18 %) vs LOD0 at 12M; 60 FPS held rock-solid across 108,129 sustained frames.
+- **Scope limit:** Does **not** automatically extend to 25–200 machines or weaker Android devices. Any future overrun requires a new decision.
+- **Measurement caveat:** `drawCalls` / `batches` report `0.0` in Unity 6000.6 GLES3 IL2CPP Dev Player and are treated as **unavailable**, never as measured zeros.
 
 ## 19. Independent Review
 Pending (to be executed by a separate read-only reviewer agent after DOD-05, DOD-08, and T700 PR preparation are complete — per AGENTS.md independence rules).
@@ -196,4 +203,8 @@ Pending (to be executed by a separate read-only reviewer agent after DOD-05, DOD
   - Size: `46,948,862` bytes (44.8 MiB)
   - Built from: `claude/f007-t700-main` @ `85bea29a` (**PR #913**)
   - SHA-256: `E4AAD83A4AB22D3DCCE30444AAA1408263E7DA179E6F5725FAF0784667B2950A`
-- **Final Production APK:** Pending merge of locked R3-blob production pipeline + PR #913 into `main`.
+- **Final Production Release APK (`feat/f007-production-integration` @ `36599bf3`):** `w/t700m/Builds/apk/idle-factory-f007-release.apk`
+  - Size: `36,373,716` bytes (`34.7 MiB`)
+  - Target: Release, IL2CPP ARM64, Portrait-Only (post-PR #913), production `F007` shaders + `DynamicVisualPool`
+  - SHA-256: `12465C96AF87E9295FCA366FBDEEF9DA27655CA326E24526AFAFCDF263FEF45A`
+  - Security/Isolation Scan: **`check-release-build: PASS, 0 findings`** (`aapt2` merged manifest)
