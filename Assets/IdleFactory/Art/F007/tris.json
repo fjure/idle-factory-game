@@ -1,0 +1,177 @@
+{
+ "assembler": {
+  "lod0": 4484,
+  "lod1": 1790,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "assembler_ArmPivot": 996,
+   "assembler_Body": 2804,
+   "assembler_Spindle": 684
+  },
+  "texture": 1024
+ },
+ "building": {
+  "lod0": 13708,
+  "lod1": 5482,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "building_Body": 13708
+  },
+  "texture": 2048
+ },
+ "depot": {
+  "lod0": 4836,
+  "lod1": 1930,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "depot_Body": 3664,
+   "depot_CraneArm": 528,
+   "depot_VentFan": 644
+  },
+  "texture": 1024
+ },
+ "floortile": {
+  "lod0": 108,
+  "lod1": 42,
+  "maps": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "floortile_Body": 108
+  },
+  "texture": 512
+ },
+ "foundation": {
+  "lod0": 228,
+  "lod1": 90,
+  "maps": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "foundation_Body": 228
+  },
+  "texture": 512
+ },
+ "lamp": {
+  "lod0": 596,
+  "lod1": 238,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "lamp_Body": 596
+  },
+  "texture": 256
+ },
+ "miner": {
+  "lod0": 16020,
+  "lod1": 6407,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "miner_Body": 13184,
+   "miner_DrillHead": 976,
+   "miner_Wheel": 1860
+  },
+  "texture": 1024
+ },
+ "pipes": {
+  "lod0": 11740,
+  "lod1": 4696,
+  "maps": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "pipes_Body": 11740
+  },
+  "texture": 1024
+ },
+ "plinth": {
+  "lod0": 2540,
+  "lod1": 1016,
+  "maps": [
+   "albedo",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "plinth_Body": 2540
+  },
+  "texture": 512
+ },
+ "press": {
+  "lod0": 6492,
+  "lod1": 2594,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "press_Body": 4772,
+   "press_Flywheel": 1424,
+   "press_Ram": 296
+  },
+  "texture": 1024
+ },
+ "smelter": {
+  "lod0": 14948,
+  "lod1": 5976,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "smelter_Bellows": 1228,
+   "smelter_Body": 11880,
+   "smelter_Crucible": 1108,
+   "smelter_Door": 732
+  },
+  "texture": 1024
+ },
+ "wallreturn": {
+  "lod0": 8404,
+  "lod1": 3360,
+  "maps": [
+   "albedo",
+   "emission",
+   "normal",
+   "orm"
+  ],
+  "parts": {
+   "wallreturn_Body": 8404
+  },
+  "texture": 1024
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "range": 6.0,
+  "floor": {
+    "file": "x4_pool_floor.png",
+    "half": 4.746693586065989,
+    "peak": 0.0549145166654508
+  },
+  "walls": [
+    {
+      "dy": 1.6,
+      "file": "x4_pool_wall_16.png",
+      "half": 5.782732917920384,
+      "peak": 0.3866843714372808
+    },
+    {
+      "dy": 3.9,
+      "file": "x4_pool_wall_39.png",
+      "half": 4.559605246071199,
+      "peak": 0.044368966554179
+    },
+    {
+      "dy": 4.8,
+      "file": "x4_pool_wall_48.png",
+      "half": 3.6,
+      "peak": 0.015129000000000002
+    }
+  ],
+  "blob": {
+    "file": "x4_blob.png",
+    "halfSizeFraction": 0.3125,
+    "cornerRadius": 0.0625
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+    "source": "F007 X4 lamp attenuation, diffuse wrap, and plinth dimensions.",
+    "license": "Project-authored analytic textures.",
+    "brief": "x5/perf/r-variants.md",
+    "transformation": "bake_pools analytic NumPy bake in Blender Python, without Cycles."
+  },
+  "sha256": {
+    "x4_pool_floor.png": "b79b848e2797a3681f543611a45982523bba336dfb82315d9b4ee8c51ebc0feb",
+    "x4_pool_wall_16.png": "0838318425deae4c3e96be989c0f4415e6844bc48f596812dcf9e3cb9af54482",
+    "x4_pool_wall_39.png": "ac84a82cfe5fbb7e0c343ffeab67eff8514450f286a6e6e50760312c1fcc564c",
+    "x4_pool_wall_48.png": "fe32e4c6de87ad56d69f94ee3d5a2c3429204aad08398f5046f4216fc505824b",
+    "x4_blob.png": "a86109965c6a9473522869880b5e558a8834869e887505d7be8adea99bbd0569"
+  }
+}

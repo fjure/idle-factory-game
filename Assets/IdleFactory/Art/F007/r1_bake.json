@@ -1,0 +1,526 @@
+[
+  {
+    "name": "assembler",
+    "emissionTint": [
+      1.0,
+      0.8105892884501575,
+      0.3131900754877118
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_assembler_albedo.png": "f3a177e212ad63af467eb0f56bda83837183005516cf63441ee3ecc5a0388f5a",
+      "x4_assembler_normal.png": "03d08b1a2bc5dafc53e3a4d931a8247fcd651002671c41e68646decf8d7368f3",
+      "x4_assembler_orm.png": "5ad92098ce14e25ce2bcf9d4580dff012d2c8271a0baa65301ee70681d12713e",
+      "x4_assembler_emission.png": "3c53c870dae79efb28d38e1e430e660b1914b79026d885f773e3630c68f2d847",
+      "x4_assembler_baked.png": "4dfa258a3bd77f374eaf88889c5e5a9228c3d195b1617d8923cdfed95ddd0dcb",
+      "x4_assembler_mask.png": "361d99a904586e7bd4b322d076d060525831435f47d9ab00739f4b282344dceb"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "building",
+    "emissionTint": [
+      1.0,
+      0.8196100392503235,
+      0.556863768994502
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_building_albedo.png": "3b57ef533edf1d53b1657d34ab3da45059609814671156effb7f6ffb2eb1de29",
+      "x4_building_normal.png": "82adae7b2f3aac4a659076b923132db4ae207c90906fcfa26c26a2991b80317c",
+      "x4_building_orm.png": "48b3df602bc3dd7e5e869eb883394db29ced4dc4a39728d8d9d605a4a986ff83",
+      "x4_building_emission.png": "85ba11863760a4e86e8be531572acfe956802f94269cd18d91ba95536d27d3c4",
+      "x4_building_baked.png": "82725e2af08984548b6580a874e32c02694f15a315494c15cff02174af1b8602",
+      "x4_building_mask.png": "5888276f9fc5a9d2358323700648405610578afea4e6755e70529e4364b86f11"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "depot",
+    "emissionTint": [
+      1.0,
+      0.7882435100429462,
+      0.29412970231688484
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_depot_albedo.png": "1bf4faa13343d876455e841d9b221a38ef1dc90d529f2abec1499b23926f0f65",
+      "x4_depot_normal.png": "b4cf7ee0d943ac095d5718e604f2b754bae741115fb918f2fb980e018901a374",
+      "x4_depot_orm.png": "d53f4823e14abc670518aeff971c67ca645dcaaaf6c40bbc6926dc27ac524cf8",
+      "x4_depot_emission.png": "d849ba5586948c81ae1104b69da14ef2ef42e72ca813cf7e8ab6fbe123d82849",
+      "x4_depot_baked.png": "1c11283579d5b0da9b905c4e56e12e7cac078305fea32176b384e24d63ff0267",
+      "x4_depot_mask.png": "097aa3cce3d194681929f82b61ef58d5341a15efc75188bbdfa66d4ac37b9875"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "floortile",
+    "emissionTint": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hasEmission": false,
+    "sha256": {
+      "x4_floortile_albedo.png": "cce3605746b0cd8d2628870a6bf869daae95da625c18a3b2fd253346a61b0687",
+      "x4_floortile_normal.png": "ad15c3cdca21e154f8b94c72728426085c55f477b01dc78394572c0ef4cb2175",
+      "x4_floortile_orm.png": "e6084c32fed5721f684594aa7e00a33f61b343eb7327b07276715d3082cfd390",
+      "x4_floortile_baked.png": "7b2d055837d4c9c025bacc8b650ea0242ce9543034f104a560048a62f58d7377",
+      "x4_floortile_mask.png": "8cca12964cd41eabd873dc20906d126d70729b607b1882eeeddc57030c74dd51"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.0,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        512,
+        512
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "foundation",
+    "emissionTint": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hasEmission": false,
+    "sha256": {
+      "x4_foundation_albedo.png": "2a30d89282abae92b1a4fdd693e4797018cee35cf2bb898077ffa486a526476e",
+      "x4_foundation_normal.png": "383a0bf0ab5e397f8b130a50fa4a4cf5986cfe24dc5f8eb0d95299d0dd036746",
+      "x4_foundation_orm.png": "6e5e9bc897cb0c328f5bc479f4915bed9b25d6e3237dda3e15829f00b26e8deb",
+      "x4_foundation_baked.png": "1de5d49aba42aa23e68ea474c5d1563660ef7ab7662abb4c3701f4ec762de01d",
+      "x4_foundation_mask.png": "9d2711c9ad02e2c8d03a565496718b5ed8479656db7eaf6a2b476ad855934e1c"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.0,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        512,
+        512
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "lamp",
+    "emissionTint": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_lamp_albedo.png": "b0d7582a526069ade4d0910d70e0ae65c16545f2efb6b5fad201d07eb243792c",
+      "x4_lamp_normal.png": "dc1ca523a5c11e22d85c17451c5abcc0c41ea6df83c7fc020b8f953fc7f69c77",
+      "x4_lamp_orm.png": "429c8169bd77fbed1e49a620a459364a14b660f6571333bcd38fdcefe1f3d4d1",
+      "x4_lamp_emission.png": "3ce6d190b96bc64f32d1e68a443c5ae4b5ad63a5703b06ef440f89e785b2dd94",
+      "x4_lamp_baked.png": "bbd283deaaf0b839292cf2619d5d0694892f08e2e60933f0a1c948287d6cd047",
+      "x4_lamp_mask.png": "1a00e3a7c8e64c3fc4822ac560d0afcf0aeaa49cdf74b01f8cc53eae65d5a7cf"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        256,
+        256
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "miner",
+    "emissionTint": [
+      1.0,
+      0.9803901629834358,
+      0.9289725154993288
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_miner_albedo.png": "d109338001f80a2ec60fc58a75dd8295809b1454a02fbb5a929273e02421d101",
+      "x4_miner_normal.png": "3640701e996329a847936051c20424c366c23db93f2e461a1abb8aa17541b0dc",
+      "x4_miner_orm.png": "2395d4b40b977855fdf7c34ff7a40dac4797f2772129bab0b237029a42bc40ca",
+      "x4_miner_emission.png": "8961692fde15008e19e325e5f6ba466da5ac5f1ec4d8e1385a6b328044d7fa29",
+      "x4_miner_baked.png": "982b771455f502770637ce8bef428210ae49b00ad55ba80f643408ff1b5336aa",
+      "x4_miner_mask.png": "dd5f1f11e1eac83bee0eadb30baa9ebd7be18ac1110afb6c9779ccaf93aa77a3"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "pipes",
+    "emissionTint": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hasEmission": false,
+    "sha256": {
+      "x4_pipes_albedo.png": "2fd8a2f30a1e576fed407a905c9b1ee023f537deca31d0eca4f1e5e29469430b",
+      "x4_pipes_normal.png": "36e352eb5725cb9bcc1df76097392666ab6cf1fa28d58b8a0f562a63a0f53fe5",
+      "x4_pipes_orm.png": "5da6dbf6ade82217aa460f6f21ff10c07f6ccf7eaa27390c51a4a725f62aea0a",
+      "x4_pipes_baked.png": "a46788e66286f170bbec317fa27fb4a399ec9be1b673c60d3c72f2f6908590d0",
+      "x4_pipes_mask.png": "9397a3372a5c952fd0da0d42c215828a95e9fbe763c3bd9d7ba045b9c71e1731"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "plinth",
+    "emissionTint": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "hasEmission": false,
+    "sha256": {
+      "x4_plinth_albedo.png": "18df7843503db6dc2719e66cd339d6861a5a3a2275e6549c682f314e9850be84",
+      "x4_plinth_normal.png": "1e160fbc330e03ae78007ae9ccfafe01182fd61d2712d8f7a9cefa8016f48ef7",
+      "x4_plinth_orm.png": "7b78fc59c8927c034b71e74e21145f60cf36598ab961a0021eaab1c0eebb2df9",
+      "x4_plinth_baked.png": "3ec0036347fbb174b9ff3c2e61cb71f855789111e33edb374a6487af17316be7",
+      "x4_plinth_mask.png": "dcee002675322a0e8b00ca2e681d68a29dd9c727aa2a8c6b5f5c294ff0a04c8d"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        512,
+        512
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "press",
+    "emissionTint": [
+      1.0,
+      0.864527908488557,
+      0.3591257924035786
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_press_albedo.png": "7edc1f3a3baafd947d6f445b2bbb12600c1ed7cb763d373f78c9ea14586f13ff",
+      "x4_press_normal.png": "853a5eee7ce642f579894437ad86109f47aeab36fc9a0626fa4c3abc7f27ec0d",
+      "x4_press_orm.png": "1adf5683ee6c6c397d5dafb8fd35e8fa91e82fb801f0a0e1fc30dfd1281031d2",
+      "x4_press_emission.png": "ff53314fce416fe80a1a6be1b7351b5c3084501783701405d1ee58ab5f07b7ea",
+      "x4_press_baked.png": "ecf6f629f242ea9ff32ed4262ecc2a9d1cfb937fe72fdc5e094a51df005726e5",
+      "x4_press_mask.png": "08455ca891dcbb40446c5bfc09bbb150f8d519a8befbee2a7f3711aeb840d417"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "smelter",
+    "emissionTint": [
+      1.0,
+      0.7945198191089072,
+      0.29948164325080767
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_smelter_albedo.png": "b18a76c828f8832bd625c549365ca6a2f9eed475ddbfedd3716771124e89f777",
+      "x4_smelter_normal.png": "a0279439f80d70bebcc2186efc3b9258c2c1abf1d8741bda94d6954ad4883b1e",
+      "x4_smelter_orm.png": "da5bba1a0305513e25187c2b4d192b766765af9074a0bceb027ae78fb78243b1",
+      "x4_smelter_emission.png": "88f67b299094044f589d7da2117411db53a82da027eb191f21e5fa6ad842a6ec",
+      "x4_smelter_baked.png": "943599a9ca78f63ddeb8890bf836f4b4b8ccbfdc4fdd42562285a70d7f5cb585",
+      "x4_smelter_mask.png": "72b2d16b8d92e12a24dcd04cf4912cd5d8bfda3ace8bbbc2d69937beb676b6a9"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  },
+  {
+    "name": "wallreturn",
+    "emissionTint": [
+      1.0,
+      0.8196161206935623,
+      0.5568361169888074
+    ],
+    "hasEmission": true,
+    "sha256": {
+      "x4_wallreturn_albedo.png": "5c64a95ef049aa2fd6ca70cbdaac36e76d7385fbd60b1b16edc346a11c921b37",
+      "x4_wallreturn_normal.png": "ced04f5b0cdf0fdfd3dc83012ebe383aed3d4e3847d29665f629adb473d0ad91",
+      "x4_wallreturn_orm.png": "61a7218d842aa332f6c8fe9b71557e53e1bc1da29fc0597148419519cb7c5184",
+      "x4_wallreturn_emission.png": "5c37374d0552ce8839ae899f36d4d9e47487acb39cd28eb7bde745308218ab55",
+      "x4_wallreturn_baked.png": "91e7d4dcfa5cf8e8eedbc7c7417b4e1f21236d2b402f394cc90393edfa9e14ed",
+      "x4_wallreturn_mask.png": "3d844b934818cd55977aa20c3583201f87fedc18dc311b02a1ce127010da39a1"
+    },
+    "params": {
+      "aoStrength": 0.55,
+      "directionalStrength": 0.3,
+      "reliefDirection": [
+        -0.5547,
+        0.8321
+      ],
+      "slopeStrength": 0.18,
+      "emissionThreshold": 0.1,
+      "maskChannels": [
+        "specIntensity",
+        "gloss",
+        "emissionStrength",
+        "ambientOcclusion"
+      ],
+      "maskSize": [
+        1024,
+        1024
+      ]
+    },
+    "blenderVersion": "5.2.1 LTS",
+    "provenance": {
+      "source": "Existing F007 X4 export maps, with source hashes above.",
+      "license": "Same as the project-owned F007 X4 source maps.",
+      "brief": "x5/perf/r-variants.md",
+      "transformation": "bake_r1 NumPy post-process of original maps, preserving meshes and UVs."
+    }
+  }
+]
