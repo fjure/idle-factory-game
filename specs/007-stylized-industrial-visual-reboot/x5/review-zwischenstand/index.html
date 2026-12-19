@@ -6,14 +6,14 @@ h1{margin:0 0 4px}h2{margin-top:34px;border-top:2px solid #e2d6c6;padding-top:16
 a.btn{display:inline-block;background:#3b2f25;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;margin:4px 8px 4px 0}
 img{max-width:100%;border-radius:8px}</style></head><body>
 <h1>F007-X5 Zwischenstand</h1>
-<p class="sub">Stand 18./19. Dezember 2026. Die ersten Ergebnisse der X5-Sitzung. Noch ist nichts endgültig, und noch ist nichts gebaut.</p>
+<p class="sub">Stand 19. Dezember 2026 · Hochformat · Entwürfe und Messungen vor der Produktionsfreigabe</p>
 
-<div class="box ask"><b>Was ich von dir brauche</b><ol>
-<li><b>Bedienoberfläche:</b> Welcher der drei Entwürfe gefällt dir? Lieber Werkstatt (A, B) oder Spielzeug (C)? Lieber dunkel (A, B) oder hell (C)?</li>
-<li><b>Kamera:</b> Passt die Empfehlung „nah, mit Übersichts-Taste“?</li>
-<li><b>Pixel-Messungen:</b> Die X5-Sitzung fragt vorher nach deinem OK. Das Telefon bitte am Ladegerät und entsperrt lassen.</li></ol></div>
+<div class="box"><b>Festgelegt für die nächste Runde</b>
+<p>Industrial Craft verbindet die warmen Materialien von A mit der ruhigeren Bedienung von C. Die Kamera startet nah an der Produktion und merkt sich die gewählte Ansicht. Die Maschinen zeigen drei Leistungsstufen mit ausgewogenen Bewegungen.</p>
+<a class="btn" href="../mockups/v08-craft/prototype.html">Industrial Craft ausprobieren</a>
+<a class="btn" href="#pixel">Bildvergleich und Messwerte</a></div>
 
-<h2>1. Bedienoberfläche: drei Entwürfe</h2>
+<h2>1. Die drei ursprünglichen Entwürfe</h2>
 <ul>
 <li><b>A „Armatur“ (Empfehlung):</b> dunkles Nussholz, Messing, cremefarbene Zifferblätter, runde Formen, ein Schiebeschalter für ×1, ×10 und Max.</li>
 <li><b>B „Stahlblech“:</b> dunkler Stahl, bernsteinfarbene Linien, abgeschrägte Ecken, Warnstreifen.</li>
@@ -28,7 +28,7 @@ img{max-width:100%;border-radius:8px}</style></head><body>
 <h2>3. Animationen</h2>
 <p>Ein einziges Animationssystem bewegt alle Maschinen. Die Bewegung folgt dem echten Zustand der Maschine: läuft, wartet oder Lager voll. Das Tempo bleibt gleich, auch wenn die Produktion stark steigt. Der Ablauf jeder Maschine steht in einer Datei, die Menschen und Agenten bearbeiten können.</p>
 <p>Ein Befund: Schon X3.1 liegt bei den Animationen über dem Zeitbudget, etwa 0,4 statt 0,25 ms an der langsamsten Stelle. Der größte Teil davon ist aber Messrauschen, denn auch ohne Bewegung misst das Verfahren schon 0,37 ms. Es wird genauer gemessen.</p>
-<a class="btn" href="animation/storyboards.html">Ablauf-Skizzen pro Maschine</a>
+<a class="btn" href="../animation/storyboards.html">Ablauf-Skizzen pro Maschine</a>
 
 <h2>4. Zusammenführen der Zweige</h2>
 <ul>
@@ -36,9 +36,12 @@ img{max-width:100%;border-radius:8px}</style></head><body>
 <li>Die Unity-Versuche X3.1 und X4 werden nicht direkt übernommen. Kamera, Animation, Bedienfeld und Darstellung werden als sauberer Spielcode neu gebaut. Die Versuche bleiben als Vorlage und als Messbasis erhalten.</li>
 <li>Nebenbei gefunden: Dein Haupt-Projektordner hat vier Dokument-Commits, die noch nicht auf GitHub sind, und ihm fehlt der Pull Request #912.</li></ul>
 
-<h2>5. Messungen auf dem Pixel (laufen noch)</h2>
-<ul>
-<li>Die Rohdaten der bisherigen X4-Messung sind geprüft und vollständig.</li>
-<li>Ein neuer Mess-Build mit 41 Einstellungen ist fertig. Er misst einzeln, was Schatten, Lampen, Oberflächen und Detailstufen kosten. Dazu kommen drei Dauerläufe von je 10 Minuten.</li>
-<li>Gerade läuft der vollständige Testlauf für T700. Danach ist Unity frei für die Messungen.</li></ul>
+<p>Beim ersten Hochformat-Test störten alte Grafikversuche die Prüfung. Für den zweiten Lauf liegt die Hochformat-Änderung getrennt vor. Alle 41 entfallenen Testkennungen sind zugeordnet. <a href="../t700-final-regression.md">T700-Prüfbericht</a></p>
+<h2 id="pixel">5. Warum die Beleuchtung so viel kostet</h2>
+<p>50 Messläufe auf dem Pixel zeigen bei zwei Maschinen mit der bisherigen Beleuchtung <b>6,31 und 6,39 ms</b> Grafikzeit pro Bild. Ziel sind höchstens <b>3,5 ms</b> bei 60 Bildern pro Sekunde. Allein die drei Lampen kosten etwa 1,77 ms. Selbst ohne Lampen und Schatten bleiben 3,78 und 3,81 ms.</p>
+<figure><a href="../perf/seg1/img/compare-2machines.webp"><img src="../perf/seg1/img/compare-2machines.webp" alt="Vergleich der bisherigen Beleuchtung und der vereinfachten Oberflächen bei zwei Maschinen"></a><figcaption>Bei zwei Maschinen sieht man, wie der einfache Test die leuchtenden Fenster verliert.</figcaption></figure>
+<figure><a href="../perf/seg1/img/compare-12machines.webp"><img src="../perf/seg1/img/compare-12machines.webp" alt="Licht und Bodenkontakt im Belastungstest mit zwölf Maschinen"></a><figcaption>Zwölf Maschinen in einer vereinfachten Halle. Ohne Schatten wirken die Sockel weniger fest mit dem Boden verbunden.</figcaption></figure>
+<div class="box ask"><b>Als Nächstes</b><p>Die zweite Messreihe soll zeigen, ob vorberechnete Oberflächen, warme Lichtflächen und vereinfachte Schatten die Bildwirkung erhalten. Für die 50 Läufe sind rund zwei Stunden und eine eigene Freigabe für das Pixel erforderlich.</p></div>
+<p>Vor der Umsetzung im Spiel (Gate B) stehen Bildvergleich, Dauertest und die getrennte Messung der Animationen an. Die abschließende Prüfung (Gate C) erfolgt im spielbaren Hochformat mit vollständigen Bedienabläufen.</p>
+<a href="../perf/seg1/README.md">Alle Messwerte der ersten Runde</a>
 </body></html>

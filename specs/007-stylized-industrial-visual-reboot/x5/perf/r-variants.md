@@ -1,6 +1,6 @@
 # X5 segment 2: R1-R3 lighting-architecture variants (design and handoff)
 
-Status: DESIGN COMPLETE, NO CODE WRITTEN YET. The agent that started this stopped on a usage limit after reading the code. This file is the handoff for any agent (Claude, Codex, Gemini). Nothing here is measured. All costs are hypotheses.
+Status 2026-12-19. Experimental implementation on `claude/f007-x4-art` at 1809860d and 67e442cf. Generator on the exploration branch at 92be1c4d. Costs below remain hypotheses until Pixel segment 2. This work does not promote the spike into the game.
 
 Scope rules: Unity side only in `w/slice` (branch `claude/f007-x4-art`): `Assets/IdleFactory/DevTools/SpikeX4/**`, `Assets/IdleFactory/Tests/DevTools/X4/**`, `scripts/f007-x4/**`. Blender generator only in `mockups/x4/tools/x4_blender.py` on this branch. Do not start Unity without the `unity` lease. Blender bakes hold the `gpu` lease (owner `x5-r-variants`); Blender 5.2.1 is at `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`; start it from a directory outside the repository, headless `-b --factory-startup -P`.
 
@@ -49,8 +49,12 @@ R1 near 2.5-2.9 ms bare (A-mat-simple was 2.52). R2 saves the 1.8 ms of three pe
 ## Visual risks
 Normal-map relief baked from a fixed UV-space light disagrees with the world sun on rotated parts. Highlights are Blinn, not GGX (metals flatter). Pools multiply the lit surface instead of adding albedo*light, so they are weaker in shadow. Machine tops get only the `_TopLight` approximation. Decals cannot light machine sides. Blob contact is softer than a shadow and gives no directional cast shadow. Floor top height and wall plane offsets are assumed and must be checked in a screenshot.
 
-## Provenance (to fill when the bake runs)
+## Provenance
+
+The approved X5 experiment uses project-authored X4 maps under the same rights as the source assets. No third-party inputs were added. Blender 5.2.1 ran both modes offline. The manifests record the parameters and 55 input/output hashes. Independent checks covered 18 baked and mask maps and five analytic light and contact textures. The builder derived the reference tile top at about -0.004 m and wired 11 projected lights (eight floor, three wall) and 12 contacts. The warm top-light approximation applies only to miner, smelter and plinth. The toon ramp transitions at 0.30–0.40 and 0.65–0.75 of the wrapped lighting term.
+
+The 25 configurations include seven controls beyond the named 18 in the design. These repeat B and isolate R1 and R2 at 12 machines, then vary zero/eight pools, top light and toon. The animation pair uses the provisional 12-machine blob configuration. The dry run estimates 112 minutes for two cycles before any retry margin. The runner waits for complete PNG trailers after sampling.
 Source: committed X4 export maps in `Assets/IdleFactory/DevTools/SpikeX4/Art/**` (bake of `mockups/x4/tools/x4_blender.py` mode export). Transformation: `bake_r1` and `bake_pools` modes (numpy, no Cycles, no network, no AI). Tool: Blender 5.2.1 LTS. Commands: `blender -b --factory-startup -P <repo>/specs/007-stylized-industrial-visual-reboot/mockups/x4/tools/x4_blender.py -- bake_r1 <slice>/Assets/IdleFactory/DevTools/SpikeX4/Art` and `... -- bake_pools <slice>/Assets/IdleFactory/DevTools/SpikeX4/Art/pools`.
 
-## Done / unverified / next exact steps
+## Original build checklist (historical, before 92be1c4d)
 Done: code reading, decisions above. Unverified: everything. Next: (1) add `bake_r1`, `bake_pools` modes and the dispatch entries in `x4_blender.py`, run both under the `gpu` lease and commit the PNGs plus json in `w/slice`; (2) write the three shaders and the config/driver/builder/test/runner/matrix edits in `w/slice`; (3) with the `unity` lease: `x4slice-unity.ps1 -Method BuildX4Slice`, run `-Category X4Isolation` and the X4 slice tests, then `BuildX4SliceAndroid`; commit the generated `.meta` files, materials and the rebuilt scene (new `.cs` and `.shader` files have no `.meta` yet); (4) check one still per variant against `img/compare-*.webp` before the phone run. Commit in small steps, own paths only, check `git branch --show-current` first.

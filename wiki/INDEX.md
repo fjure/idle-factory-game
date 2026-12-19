@@ -68,6 +68,7 @@ page files, not here.
 
 - [Feature 007 plan overview (planned)](pages/f007-plan-overview.md) — Stylized industrial reboot: milestones M1-M6, owner decisions OD7-1..OD7-15, look-profile seam, MAQA lane.
 - [F007 directions and measurement plan](pages/f007-directions-and-measurement-plan.md) — Directions A/B/C, ASTC page-cap re-measure, evidence methods; hypotheses labelled.
+- [F007 X5 lighting experiment](pages/f007-x5-lighting.md) — Pixel controls, material and lighting variants, capture and allocation caveats.
 - [F007 batch B0 gates and tooling](pages/f007-batch-0-gates-and-tooling.md) — T600 gates, Pixel lease rule, Art/F006-F007 triggers, test-id comparison tool.
 - [F007 baseline capture lessons](pages/f007-baseline-capture-lessons.md) — Deterministic editor Play Mode captures: frozen HUD, font pre-warm, camera reset, resolution route (T603 accepted by owner 2026-11-27).
 - [F007 B1 look profile and layout](pages/f007-batch-1-look-profile-and-layout.md) — T609 seam, T610 pitch as instance data, fail-closed guards, UX-4 moved to T645 (done in B2).

@@ -1,11 +1,13 @@
 ---
 title: F007 directions and measurement plan
 type: decision
-sources: [S064, S068, S069, S070, S073, S074]
-updated: 2026-12-11
+sources: [S064, S068, S069, S070, S073, S074, S075]
+updated: 2026-12-19
 ---
 
 # F007 directions and measurement plan (planned)
+
+The later [X5 lighting experiment](./f007-x5-lighting.md) separates material, light and shadow costs for the X4 study. It has its own two-machine reference and 12-machine stress scene. (S075)
 
 Labels follow the research: measured, derived, hypothesis. Nothing below is a result until its M2 measurement is ingested. (S064)
 

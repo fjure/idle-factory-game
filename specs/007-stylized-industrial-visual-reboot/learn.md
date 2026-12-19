@@ -9,6 +9,14 @@
 
 ## Key Decisions
 
+### X5 experiment, 2026-12-19 · Separate the cost of each visual effect
+
+Removing lamps and shadows from X4 still left the two-machine baseline over budget. Simplifying just the shader got below budget but lost the lit windows. The [first segment](x5/perf/seg1/README.md) shows why a fast image can still fail its purpose.
+
+The [next experiment](x5/perf/r-variants.md) moves fixed surface detail into textures. A second texture stores specular intensity, gloss, emission and ambient occlusion in four channels. Clipped light patches and contact shadows can then be toggled independently. Runtime material copies keep a test from changing the next test's starting values. The trade-off is that painted relief follows a rotated surface even when the sun stays fixed.
+
+Read the logged controls before interpreting a result. The first 50 runs all used full animation. Their stable allocation average cannot rule animation in or out. Compare the same 12-machine layout with full, reduced and stopped movement, and keep screenshot encoding outside the measurement interval.
+
 ### 1. Binding ledger over task prose when ordering disagrees
 
 **What we did**: The T600 gate re-check treated the orchestration ledger as authoritative where task text and ledger conflict (for example T604 waits for T603, although the task text lists only T601 and T602).

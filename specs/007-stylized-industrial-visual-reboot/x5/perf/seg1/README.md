@@ -46,10 +46,24 @@
 | C-m12 | candidate C, 12 machines | 5.56 / 5.51 | 6.50 | — |
 | C-m12-lod1 | candidate C, 12 machines, LOD1 | 5.47 / 5.38 | 6.31 | — |
 
-Frame pacing: every configuration held 60 FPS (frame p99 16.7–16.95 ms). Five single frames of 33–50 ms occurred in 135,000 frames, one each in A-sh-soft, A-lod0, A-noorm, B-m12 and C-m6. They are not tied to one configuration. Their timestamps are in the driver logs (`slow33-list`), so they can be correlated with the Perfetto traces later.
+Frame pacing averaged 60 FPS (frame p99 16.7–16.95 ms). Five of 135,225 Unity samples crossed 33 ms. None exceeded 50 ms.
 
 Other counters:
-- GC: 49 B per frame on average in every configuration, with a single-frame maximum of about 2.7 KB. This is the same with animation off, so it does not come from the X4 animation; the source is open.
+- GC: 30 runs averaged 49.0 B/frame and 20 averaged 49.1, with a peak of 2,713 B. All 50 config echoes record `anim=full`. The previous claim that animation had been excluded was incorrect. The recorder reports whole-frame allocations. A zero-allocation test of Advance/Sample alone cannot locate the source.
+
+### Slow frames, offline follow-up on 2026-12-19
+
+| Run | Setting | Unity max ms | Max GPU ms per 16.67 ms bin | Nearby gap in app GPU work, approx. ms |
+|---|---|---:|---:|---:|
+| 004 | A-sh-soft | 33.34 | 9.166 | 54 |
+| 015 | A-noorm | 33.29 | 7.571 | 27 |
+| 035 | A-lod0 | 33.33 | 6.649 | 41 |
+| 045 | B-m12 | 49.94 | 10.443 | 35 and 46 |
+| 048 | C-m6 | 49.88 | 8.758 | 55 |
+
+Use the local segment traces with the protobuf reader in `scripts/f007-t604/pftrace-gpu.py`. Add the driver slow timestamp minus sampleStart to the warmup marker wall time and align it using the REALTIME/MONOTONIC snapshot. The endpoint check differed by 5–16 ms, so the table identifies neighborhoods only. Across all traces, 18 app GPU work gaps of at least 25 ms occurred in 13 runs. SurfaceFlinger reported nine presentation intervals of at least 33 ms in seven runs, with four of the five Unity runs represented. The gaps suggest delayed work delivery. These data cannot distinguish scheduling, presentation, fences and GC pauses.
+
+For the sustained runs record scheduler events and frame presentation with monotonic anchors. For allocations compare Full and Off with identical rendering, then collect GC.Alloc call stacks separately from scored runs. Keep the zero-recurring-allocation target.
 - SetPass reads 2–3; draw calls and batches read 0. The render counters are still incomplete in this build.
 
 ## What the numbers say (bottlenecks)
