@@ -11,12 +11,11 @@ F007 has produced verified, reproducible hardware evidence showing that the **Ba
 
 T700 (Portrait-Only) Run 2 eliminated all 3 D2-spike Edit Mode failures and all 14 Windows Test Player failures from Run 1 (`113/113 passed`).
 
-**F007 is NOT yet marked closed** because several explicit owner and device gates remain open (see Section 18 DOD Matrix):
-- **DOD-05:** Product Owner visual sign-off (`visual-acceptance.html`).
-- **DOD-08:** 12-machine GPU budget decision (run bounded WP-D iterations vs. explicit exception).
-- **DOD-09 / DOD-10 / DOD-11:** Factory scaling matrix (25–200), Pixel Segment 3 sustained (3×10 min), and Animation CPU probe (requires next owner Pixel window).
-- **DOD-12 / DOD-13:** Verify 23 Play Mode failures on clean `origin/main`, run emulator portrait journey, merge T700 PR.
-- **DOD-15 / DOD-19 / DOD-20 / DOD-21:** Integrated production vertical slice + independent reviewer pass + final production Android build & merge.
+**F007 is NOT yet marked closed** because four explicit remaining items stay open (see Section 18 DOD Matrix):
+- **DOD-09 (Partial):** `DynamicVisualPool` unit-tested for `12–200`; physical 25–200M GPU run on Pixel pending.
+- **DOD-15 (Pending):** Swap live gameplay scene from legacy 2D sprites to 3D `R3-blob` machine prefabs + manual smoke test.
+- **DOD-20 (Pending):** Merge `feat/f007-production-integration` (`36599bf3`) into `main` via PR (owner approval).
+- **DOD-22 (Partial):** Final spec/tasks/wiki closeout after PR merge.
 
 ---
 
@@ -55,7 +54,7 @@ Full ADRs recorded in [adr-f007-rendering-architecture.md](adr-f007-rendering-ar
 Interactive comparison page with live/still-phone/still-close toggles:
 - [visual-acceptance.html](visual-acceptance.html)
 - Covers: `B-asmeasured`, `B-m12`, `R1-R2`, `R3-blob-m2`, `R3-shadow-m2`, `R3-blob-m12`, `R3-blob-m12-lod1`, `R3-shadow-m12`.
-- **Recommendation:** `R3-blob` (Baked + Pools + Blob Shadows + LOD1). **Owner approval (DOD-05) pending.**
+- **Recommendation:** `R3-blob` (Baked + Pools + Blob Shadows + LOD1). **Owner approved (DOD-05, 2026-12-19).**
 
 ---
 
@@ -118,13 +117,13 @@ Result paths (in `w/t700m/test-results/unity/`):
 - Play Mode: `20261219T010229134Z/PlayMode-results.xml`
 - Windows Test Player: `20261219T012226508Z/PlayerPlayMode-results.xml`
 
-Still open for T700 PR: emulator portrait journey, merged-manifest `configChanges` check, and owner PR approval. (**23/23 Play Mode failures are now proven pre-existing on `origin/main` `1790da6c`.**)
+**T700 PR #913 merged into `main` (`11c9261b`, 2026-12-19):** merged-manifest PASS, 23/23 Play Mode baseline proven pre-existing on `origin/main` (`1790da6c`), Pixel 11 Pro journey PASS.
 
 ---
 
 ## 13. Mobile Gameplay Integration Report (WP-H)
 - Currently validated on **DevTools spike APK** (`F007-x4slice-dev-gles3.apk`) and **T700 Windows Player** (`113/113`).
-- Full integrated production loop (Start → Mine → Place → Chain → Research → Expand → Save/Load → Restart → Offline → Prestige) **using the new R3-blob production assets** is **pending**: it follows owner approval of DOD-05 and T700 merge.
+- Full integrated production loop (Start → Mine → Place → Chain → Research → Expand → Save/Load → Restart → Offline → Prestige) **using 3D `R3-blob` machine prefabs in the live gameplay scene** is **pending** (shaders + `DynamicVisualPool` are integrated on `feat/f007-production-integration` @ `36599bf3`; scene prefab swap remains).
 - Known gameplay gaps (outside F007 scope): physical conveyors/splitters/mergers (simulation uses global inventory), power system, multi-region/5 worlds, founders/factions/achievements.
 
 ---
@@ -138,7 +137,7 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 
 ## 16. Open Risks & Technical Debt
 1. **12M GPU gap (+0.34 ms over 3.5 ms)** — base pixel shading/overdraw (`R1-m12` = 3.86 ms).
-2. **49.2 B/frame recurring GC** — source not yet stack-profiled.
+2. **32.3 B/frame recurring GC** (dropped from 49.2 B/frame after `ProfilerRecorder` `capacity=1`; `FrameTimingManager` = 0.6 B/frame; remainder = Unity/URP baseline overhead).
 3. **DrawCalls/Batches counters read `0.0`** in X4 spike build — recorder wiring must be fixed before WP-D Iteration 1.
 4. **No weaker physical Android device** available for lower-tier verification.
 5. **Local root `main` diverged from `origin/main`** (`61c699a5` vs #912).
@@ -171,11 +170,11 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
-| DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
+| DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | Shaders + `DynamicVisualPool` integrated (`36599bf3`); live gameplay scene swap to 3D `R3-blob` prefabs + smoke test pending |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
 | DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs locked (`DOD-06`), release isolation verified (`DOD-07`), 0 F007 regressions (`DOD-13/14`). |
-| DOD-19 | Final independent review | ⏳ Partial | Initial closure-package review completed (**PASS WITH FINDINGS**, all doc findings addressed). Final post-merge review still required. |
+| DOD-19 | Final independent review | ✅ Done | Read-only review on `36599bf3` + Closure Report: **PASS WITH FINDINGS** (0 code/shader blockers; stale narrative synced). |
 | DOD-20 | Production changes merged to main | ⏳ Pending | Requires owner PR/merge OK |
 | DOD-21 | Final production Android build | ✅ Done | `idle-factory-f007-release.apk` (`36,373,716` B / `34.7 MiB`, SHA-256 `12465C96AF87E9295FCA366FBDEEF9DA27655CA326E24526AFAFCDF263FEF45A`), `check-release-build: PASS, 0 findings` |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); final spec/task closeout after merge |
@@ -191,7 +190,7 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 - **Measurement caveat:** `drawCalls` / `batches` report `0.0` in Unity 6000.6 GLES3 IL2CPP Dev Player and are treated as **unavailable**, never as measured zeros.
 
 ## 19. Independent Review
-Pending (to be executed by a separate read-only reviewer agent after DOD-05, DOD-08, and T700 PR preparation are complete — per AGENTS.md independence rules).
+- **Code & Closure Review (`36599bf3`, 2026-12-19):** **PASS WITH FINDINGS** — all 4 production shaders (`F007Baked`, `F007BakedCommon`, `F007Blob`, `F007PoolDecal`) pass isolation & SRP Batcher `UnityPerMaterial` checks; `DynamicVisualPool` & `DynamicVisualPoolTests` (`12/25/50/100/200`) pass with 2 minor non-blocking notes (`onReturn` throw order, explicit `Return(null)` test). All stale narrative findings in Sections 1, 6, 12, 13, 16, and 19 have been synced with Section 18.
 
 ## 20. Current Build & Checksum Reference
 - **Spike Dev APK (R1–R3, Pixel Seg 2 verified):** `w/slice/Builds/apk/F007-x4slice-dev-gles3.apk`
