@@ -152,14 +152,14 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-02 | Segment-2 evidence documented | ✅ Done | `x5/perf/seg2/` (README, TSV, 301 raw logs [1.03 MiB], 33 WebPs [6.86 MiB]) |
 | DOD-03 | Runner fix committed | ✅ Done (branch) | `dbfafab0` on `claude/f007-x4-art` (verified by 50/50 run); not yet merged to `main`. |
 | DOD-04 | Visual comparison complete | ✅ Done | [visual-acceptance.html](visual-acceptance.html) |
-| DOD-05 | Art Direction approved by PO | ⛔ Owner Gate | Awaiting owner sign-off of `R3-blob` |
-| DOD-06 | Production rendering arch locked | ⏳ Proposed Lock | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) (awaits DOD-05) |
+| DOD-05 | Art Direction approved by PO | ✅ Approved | Owner approved **`R3-blob`** (Baked + Analytic Pools + Blob Shadows + LOD1) on 2026-12-19 |
+| DOD-06 | Production rendering arch locked | ✅ Locked | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) locked after DOD-05 approval |
 | DOD-07 | Experimental paths isolated | ⏳ Partial | `DevTools/**` (`IDLEFACTORY_DEV`) scoped; fresh `check-release-build.ps1` report not yet linked for this closure package. |
 | DOD-08 | GPU budget met or exception approved | ⛔ Owner Gate | 2M: **3.22 ms ✅** · 12M LOD1: **3.84 ms (+0.34 ms)** — WP-D or exception needed |
 | DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
 | DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
 | DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = ~0.01 ms (noise); CPU probe needs device run |
-| DOD-12 | T700 fully integrated | ⏳ PR open | **PR #913** (`claude/f007-t700-main` @ `85bea29a`): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS (Install/Launch/Portrait/Home/ColdRestart/LogScan). Awaits merge approval. |
+| DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
 | DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
