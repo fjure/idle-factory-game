@@ -79,7 +79,7 @@ namespace IdleFactory.Unity.Presentation
                             return Positive(Mathf.Max(widthRatio, heightRatio));
                         default:
                             // UI Toolkit interpolates the two ratios linearly (measured: 1080x2400 gives 2.09 in portrait and
-                            // 1.69 in landscape with the authored settings), unlike the logarithmic blend of uGUI.
+                            // 1.69 at a wide aspect with the authored settings), unlike the logarithmic blend of uGUI.
                             return Positive(Mathf.Lerp(widthRatio, heightRatio, Mathf.Clamp01(settings.match)));
                     }
             }

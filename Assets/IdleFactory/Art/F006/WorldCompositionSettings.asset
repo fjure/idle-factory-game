@@ -17,12 +17,14 @@ MonoBehaviour:
   depotRulePortrait:
     side: 0
     along: 0
-  depotRuleLandscape:
-    side: 0
-    along: 0
   depositRule:
     side: 1
     along: -1
+  layoutPitch:
+    pitchWorld: {x: 2.9166667, y: 2.25}
+    groupRule: 
+    minHitPoints: 44
+    depthSelectsOverlap: 0
   propWeightsPerStage:
   - weights:
     - kind: crate-small

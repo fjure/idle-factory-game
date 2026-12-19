@@ -11,16 +11,9 @@ namespace IdleFactory.Unity.Presentation
         Pointer = 1,
     }
 
-    /// <summary>The screen orientation of a device profile, derived from its pixel size.</summary>
-    public enum ShellOrientation
-    {
-        Portrait = 0,
-        Landscape = 1,
-    }
-
     /// <summary>
     /// What the run shell knows about the device (UI surfaces contract, Global > Device profile; T191, owner decision
-    /// 2026-10-07): the primary input, the screen size in pixels, the DPI where Unity reports one, and the orientation. It is a
+    /// 2026-10-07): the primary input, the screen size in pixels, and the DPI where Unity reports one (the game is portrait only, F007 FR-011b, so the profile carries no orientation). It is a
     /// plain value computed at the presentation boundary (<see cref="Probe"/>), with <see cref="Create"/> and
     /// <see cref="Detect"/> as the test seam. The layout class is still chosen by panel-point size
     /// (<see cref="FactoryHudDocument.Classify"/>); the profile, not the layout class, decides touch behaviour (tap-to-pin and
@@ -53,7 +46,6 @@ namespace IdleFactory.Unity.Presentation
 
         public bool IsTouch => PrimaryInput == ShellPrimaryInput.Touch;
         public bool HasKnownDpi => Dpi > 0f;
-        public ShellOrientation Orientation => ScreenWidthPx > ScreenHeightPx ? ShellOrientation.Landscape : ShellOrientation.Portrait;
 
         /// <summary>Hover shows the exact value only with a pointer; a touch device has no hover.</summary>
         public bool ShowsHover => PrimaryInput == ShellPrimaryInput.Pointer;
@@ -124,6 +116,6 @@ namespace IdleFactory.Unity.Presentation
         public override int GetHashCode() => HashCode.Combine(PrimaryInput, ScreenWidthPx, ScreenHeightPx, Dpi);
 
         public override string ToString() =>
-            $"{PrimaryInput} {ScreenWidthPx}x{ScreenHeightPx}px {Orientation} " + (HasKnownDpi ? $"{Dpi:0.#} dpi" : "dpi unknown");
+            $"{PrimaryInput} {ScreenWidthPx}x{ScreenHeightPx}px " + (HasKnownDpi ? $"{Dpi:0.#} dpi" : "dpi unknown");
     }
 }

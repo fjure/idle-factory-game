@@ -20,8 +20,8 @@ namespace IdleFactory.Tests.PlayMode
         private static readonly LifecycleScreenConfiguration Portrait =
             new LifecycleScreenConfiguration(1080, 2400, ScreenOrientation.Portrait);
 
-        private static readonly LifecycleScreenConfiguration LandscapeLeft =
-            new LifecycleScreenConfiguration(2400, 1080, ScreenOrientation.LandscapeLeft);
+        private static readonly LifecycleScreenConfiguration Resized =
+            new LifecycleScreenConfiguration(2400, 1080, ScreenOrientation.PortraitUpsideDown);
 
         private readonly List<Object> objects = new List<Object>();
         private string root;
@@ -65,7 +65,7 @@ namespace IdleFactory.Tests.PlayMode
         {
             // The surface size is already rotated when focus is lost, no pause is reported, and Screen.orientation follows
             // one or two frames after focus returns.
-            screen = new LifecycleScreenConfiguration(LandscapeLeft.Width, LandscapeLeft.Height, Portrait.Orientation);
+            screen = new LifecycleScreenConfiguration(Resized.Width, Resized.Height, Portrait.Orientation);
             realtimeSeconds += 0.5d;
             adapter.NotifyFocusChanged(false);
             Assert.That(adapter.LastResult.IsSuccess, Is.True, adapter.LastResult.ReasonCode);
@@ -78,7 +78,7 @@ namespace IdleFactory.Tests.PlayMode
             // Count only the publications of these two synchronous calls, so no Editor focus callback can interleave.
             var published = 0;
             adapter.ResultChanged += (result, kind) => published++;
-            screen = LandscapeLeft;
+            screen = Resized;
             adapter.ObserveScreenConfiguration();
             adapter.NotifyFocusChanged(true);
             Assert.That(published, Is.Zero, "The late orientation update must not start a second return.");
@@ -89,7 +89,7 @@ namespace IdleFactory.Tests.PlayMode
         {
             // Rotation-lock release: the running frame already saw the new size and orientation before the rotation removed focus.
             realtimeSeconds = 200d;
-            screen = LandscapeLeft;
+            screen = Resized;
             adapter.ObserveScreenConfiguration();
             realtimeSeconds = 200.02d;
             adapter.NotifyFocusChanged(false);
@@ -123,7 +123,7 @@ namespace IdleFactory.Tests.PlayMode
             // HOME and power lock: the pause precedes the focus loss, and the return reverses it.
             adapter.NotifyPauseChanged(true);
             adapter.NotifyFocusChanged(false);
-            screen = LandscapeLeft;
+            screen = Resized;
             adapter.NotifyFocusChanged(true);
             adapter.NotifyPauseChanged(false);
             Assert.That(adapter.LastResult.IsSuccess, Is.True, adapter.LastResult.ReasonCode);

@@ -63,3 +63,10 @@ Parent reading. These are generic qualities and become Art Bible v2 and mockup i
   4. Budget set v2, after the 10-minute Pixel soak, the release-build check and an allocation attribution run on the chosen look.
   5. Re-scoring SC-002, SC-005 and SC-008 on R1.
 - **SC-013**: this record is committed before any M5 Issue exists.
+
+## Confirmation (T665, 2026-12-16): adjust, not yet confirmed
+
+- **Owner verdict**: option 2, "R1 anpassen" (adjust R1). Verbatim words in `owner-checkpoints.md`, section "R1 verdict (T665)".
+- **What holds**: **chosen** stays R1 ("C shapes and light, A colours", with the T654 mockup pick). The six conditions, the geometry and the machine-area factor 2.0 stay binding; the factor now applies at half build-out too (taste question 1).
+- **What changes**: items a–g and the owner's R1.1 sections 1–5 are built as R1.1 (T689–T697), re-scored (T698), and confirmed or not by the owner on the Pixel (T699). The 640 × 360 / 200 % text hit height below 44 pt (about 39 pt) is now an owner-approved exception to the geometry line, with zoom to ≥ 44 pt kept and tested.
+- **Not yet**: the cleanup (T666) and the rule freeze (T667, T668, T670, T671) wait for T699 "confirm". A T699 "reject" falls back to T640.

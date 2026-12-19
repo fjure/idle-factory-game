@@ -292,7 +292,7 @@ namespace IdleFactory.Unity.UI
         public OreVeinControl OreVein => oreVein;
         public VisualElement PanelHost => panelHost;
 
-        /// <summary>The bottom row (phone portrait) or right column (phone landscape) that holds the hub entry and Overdrive; hidden on tablet and desktop.</summary>
+        /// <summary>The bottom row (phone) that holds the hub entry and Overdrive; hidden on tablet and desktop.</summary>
         public VisualElement ActionBar => layer?.ActionBar;
         public VisualElement WorldColumn => worldColumn;
         public VisualElement PanelContent => panelContent;
@@ -340,15 +340,14 @@ namespace IdleFactory.Unity.UI
             PlaceMilestoneBanner();
         }
 
-        /// <summary>T558 (C-F1, U-C4): the banner shows only its main line on compact height (a phone in landscape) or at a large text scale (150 % and up).</summary>
-        public bool BannerPrimaryOnly => Layout == FactoryHudLayout.CompactLandscape || TextScalePercent >= LargeTextPercent;
+        /// <summary>T558 (C-F1, U-C4): the banner shows only its main line at a large text scale (150 % and up).</summary>
+        public bool BannerPrimaryOnly => TextScalePercent >= LargeTextPercent;
 
         /// <summary>The text scale from which the banner drops its second line.</summary>
         public const int LargeTextPercent = 150;
 
         // The banner is an overlay (position absolute): it takes no space in the world column and is NOT part of TryGetUnobstructedScreenRect, so showing or hiding it never
-        // reframes the camera (T540 fix, UI/UX U2, Architect 3). It sits right below the strip (when the strip is inside the world column: tablet, desktop, the landscape status
-        // band) and below the detail line, notice and hint bars, so it never covers Cash, Overdrive or the status band.
+        // reframes the camera (T540 fix, UI/UX U2, Architect 3). It sits right below the strip (when the strip is inside the world column: tablet, desktop) and below the detail line, notice and hint bars, so it never covers Cash or Overdrive.
         private readonly VisualElement[] bannerBars = new VisualElement[3];
 
         private void PlaceMilestoneBanner()
@@ -795,7 +794,7 @@ namespace IdleFactory.Unity.UI
                 return false;
             }
 
-            // On a phone the strip lies outside the world column (above it in portrait, a column beside it in landscape); only on tablet and desktop it sits in it.
+            // On a phone the strip lies outside the world column (above it); only on tablet and desktop it sits in it.
             var topPoint = topStrip.parent == worldColumn ? Mathf.Max(bounds.yMin, strip.yMax) : bounds.yMin;
             foreach (var bar in new[] { detailLine, noticeBar, worldHint })
             {
@@ -806,7 +805,7 @@ namespace IdleFactory.Unity.UI
                 }
             }
 
-            // The zoom column cuts the world only while it sits in the world column (on a phone in landscape it is in the right column).
+            // The zoom column cuts the world only while it sits in the world column.
             var leftPoint = zoomColumn.parent == worldColumn && zoom.width > 0f ? Mathf.Max(bounds.xMin, zoom.xMax) : bounds.xMin;
             var bottomPoint = bounds.yMax;
             var available = Rect.MinMaxRect(leftPoint, topPoint, bounds.xMax, bottomPoint);
@@ -1495,8 +1494,8 @@ namespace IdleFactory.Unity.UI
             }
 
             cardPanel.OnShown(new ShellPanelContext(this, slot));
-            // T555 review A2: showing a card is not a pure card change. UpdateSheetState re-places the persistent layer (PlacePersistentLayer), which on a phone in
-            // landscape turns the strip into the status band and moves Overdrive into it, and it ends any sheet scroll hold, because no view is shown now.
+            // T555 review A2: showing a card is not a pure card change. UpdateSheetState re-places the persistent layer (PlacePersistentLayer), and it ends any sheet
+            // scroll hold, because no view is shown now.
             panelTopHold = false;
             UpdateSheetState();
             if (focusCard && cardOpen)
@@ -1549,8 +1548,7 @@ namespace IdleFactory.Unity.UI
             }
 
             cardPanel.OnShown(new ShellPanelContext(this, slot));
-            // The same card-show path as OpenMachineCard (T555 review A2): the persistent layer is re-placed (the status band on a phone in landscape keeps Cash
-            // and Overdrive on screen, U-B1) and no sheet view is shown, so its scroll hold ends.
+            // The same card-show path as OpenMachineCard (T555 review A2): the persistent layer is re-placed and no sheet view is shown, so its scroll hold ends.
             panelTopHold = false;
             UpdateSheetState();
             if (focusCard && cardOpen)
@@ -2143,18 +2141,12 @@ namespace IdleFactory.Unity.UI
         }
 
         /// <summary>
-        /// Places the persistent controls for the current class and the sheet state (T555): on a phone in landscape, while the card or a sheet is open,
-        /// Cash, the store fill and Overdrive stay on screen as a one-row band above the world (the camera rectangle starts below it).
+        /// Places the persistent controls for the current screen class (portrait only, F007 FR-011b).
         /// </summary>
         private void PlacePersistentLayer()
         {
-            layer.SetSheetOpen(sheetOpen || cardOpen);
             layer.Place(Layout, body, worldColumn, panelHeaderSlot);
-            root.EnableInClassList("run-shell--status-band", layer.IsStatusBand(Layout));
         }
-
-        /// <summary>True while Cash, the store fill and Overdrive form the band above the world (phone landscape with the card or a sheet open).</summary>
-        public bool IsStatusBandShown => layer != null && layer.IsStatusBand(Layout);
 
         private void UpdateSheetState()
         {
@@ -2685,7 +2677,7 @@ namespace IdleFactory.Unity.UI
 
         /// <summary>
         /// Where focus falls back to when its target is gone and a panel may be open: the hub entry while it is on screen (portrait, tablet, desktop),
-        /// else the sheet's Close (a phone in landscape hides the persistent columns while a sheet is open).
+        /// else the sheet's Close.
         /// </summary>
         public Button SheetFocusFallback => HubEntryButton != null && IsDisplayed(HubEntryButton) ? HubEntryButton
             : CloseButton != null && IsDisplayed(CloseButton) ? CloseButton : HubEntryButton;

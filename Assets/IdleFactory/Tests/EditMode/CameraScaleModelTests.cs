@@ -15,8 +15,12 @@ namespace IdleFactory.Tests.EditMode
         private static readonly float[] PixelsPerPointValues = { 1.68f, 2.0f, 2.625f, 3.0f };
         private static readonly int[] Densities = { 16, 24, 32 };
 
+        // 4 columns is a wide fixture shape for the scale model, not a landscape lattice (the game is portrait only, F007 FR-011b).
+        private static FactoryWorldLayout WideOrShipped(int columns) =>
+            columns == 4 ? IdleFactory.Tests.EditMode.F006.TestLayouts.Wide() : LatticeLayoutBuilder.ShippedForColumns(columns);
+
         private static ScaleLayout Layout(int width, int height, float pixelsPerPoint, int columns = 3, Rect? rect = null) =>
-            new ScaleLayout(width, height, pixelsPerPoint, rect ?? new Rect(0f, 0f, width, height), LatticeLayoutBuilder.ShippedForColumns(columns));
+            new ScaleLayout(width, height, pixelsPerPoint, rect ?? new Rect(0f, 0f, width, height), WideOrShipped(columns));
 
         private static CameraScaleModel Fitted(int width, int height, float pixelsPerPoint, int density = 24, int max = 6, int columns = 3, Rect? rect = null, Action<string> log = null)
         {
@@ -238,7 +242,7 @@ namespace IdleFactory.Tests.EditMode
                         Assert.That(model.Scale, Is.GreaterThanOrEqualTo(CameraScaleModel.MinScale(model.Settings, ppp)), label);
                     }
 
-                    if (CameraScaleModel.LargestFittingScale(rect, LatticeLayoutBuilder.ShippedForColumns(columns).Bounds, 24) >= 1)
+                    if (CameraScaleModel.LargestFittingScale(rect, WideOrShipped(columns).Bounds, 24) >= 1)
                     {
                         var extent = SlotGridLayout.Extent(columns);
                         var low = ScreenOf(model, extent.min);
@@ -370,7 +374,7 @@ namespace IdleFactory.Tests.EditMode
 
             // A window too small for the current scale: re-fit.
             Assert.That(model.OnLayoutChanged(Layout(700, 700, 1f, 4)), Is.True);
-            Assert.That(model.Scale, Is.EqualTo(CameraScaleModel.LargestFittingScale(new Rect(0f, 0f, 700f, 700f), LatticeLayoutBuilder.ShippedForColumns(4).Bounds, 24)));
+            Assert.That(model.Scale, Is.EqualTo(CameraScaleModel.LargestFittingScale(new Rect(0f, 0f, 700f, 700f), IdleFactory.Tests.EditMode.F006.TestLayouts.Wide().Bounds, 24)));
         }
 
         [Test]
@@ -483,7 +487,7 @@ namespace IdleFactory.Tests.EditMode
             model.OpenSheet(new Rect(0f, 700f, 1000f, 300f), SlotGridLayout.SlotRect(0, 4));
             var small = new Rect(0f, 0f, 600f, 600f);
             model.CloseSheet(small);
-            var largest = CameraScaleModel.LargestFittingScale(small, LatticeLayoutBuilder.ShippedForColumns(4).Bounds, 24);
+            var largest = CameraScaleModel.LargestFittingScale(small, IdleFactory.Tests.EditMode.F006.TestLayouts.Wide().Bounds, 24);
             Assert.That(model.Scale, Is.LessThanOrEqualTo(largest), "the restored scale fits the new rectangle");
             Assert.That(model.Scale, Is.InRange(model.LowerBound, model.UpperBound));
             Assert.That(CameraScaleModel.IsOnPixelGrid(model.Position.x, 1000, model.Scale, 24), Is.True);

@@ -7,9 +7,7 @@ namespace IdleFactory.Unity.Presentation
     public enum FactoryHudLayout
     {
         CompactPortrait,
-        CompactLandscape,
         TabletPortrait,
-        TabletLandscape,
         Desktop,
     }
 
@@ -31,9 +29,7 @@ namespace IdleFactory.Unity.Presentation
         private static readonly string[] LayoutClasses =
         {
             "factory-hud--compact-portrait",
-            "factory-hud--compact-landscape",
             "factory-hud--tablet-portrait",
-            "factory-hud--tablet-landscape",
             "factory-hud--desktop",
         };
 
@@ -159,7 +155,6 @@ namespace IdleFactory.Unity.Presentation
         /// </summary>
         public static FactoryHudLayout Classify(float width, float height)
         {
-            var landscape = width > height;
             if (width >= 1100f)
             {
                 return FactoryHudLayout.Desktop;
@@ -167,10 +162,10 @@ namespace IdleFactory.Unity.Presentation
 
             if (Mathf.Min(width, height) >= 700f)
             {
-                return landscape ? FactoryHudLayout.TabletLandscape : FactoryHudLayout.TabletPortrait;
+                return FactoryHudLayout.TabletPortrait;
             }
 
-            return landscape ? FactoryHudLayout.CompactLandscape : FactoryHudLayout.CompactPortrait;
+            return FactoryHudLayout.CompactPortrait;
         }
 
         /// <summary>The USS class that selects a screen class (<c>factory-hud--compact-portrait</c> and so on).</summary>
@@ -178,7 +173,7 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>Whether a screen class has the side panel (tablet and desktop) instead of the phone's bottom tab bar.</summary>
         public static bool HasSidePanel(FactoryHudLayout layout) =>
-            layout == FactoryHudLayout.TabletPortrait || layout == FactoryHudLayout.TabletLandscape || layout == FactoryHudLayout.Desktop;
+            layout == FactoryHudLayout.TabletPortrait || layout == FactoryHudLayout.Desktop;
 
         /// <summary>
         /// Shows or hides the HUD. The run shell (T112) replaces it while a run is live, and the HUD is shown again for a
@@ -268,12 +263,8 @@ namespace IdleFactory.Unity.Presentation
         {
             switch (layout)
             {
-                case FactoryHudLayout.CompactLandscape:
-                    return "factory-hud--compact-landscape";
                 case FactoryHudLayout.TabletPortrait:
                     return "factory-hud--tablet-portrait";
-                case FactoryHudLayout.TabletLandscape:
-                    return "factory-hud--tablet-landscape";
                 case FactoryHudLayout.Desktop:
                     return "factory-hud--desktop";
                 default:

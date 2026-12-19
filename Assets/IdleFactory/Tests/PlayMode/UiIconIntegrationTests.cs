@@ -40,7 +40,6 @@ namespace IdleFactory.Tests.PlayMode
         {
             var all = UiIconSurfaceRig.ScreenClasses().ToList();
             yield return all.First(screen => screen.Name.StartsWith("phone-portrait 360", StringComparison.Ordinal));
-            yield return all.First(screen => screen.Name.StartsWith("phone-landscape 640", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("scene 640x480", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("tablet-portrait", StringComparison.Ordinal));
             yield return all.First(screen => screen.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
@@ -76,7 +75,8 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator EverySurfaceShowsOnlyRestyledIconsAndItsOwnKeys([ValueSource(nameof(Surfaces))] UiIconSurface surface, [ValueSource(nameof(Percents))] int percent)
         {
-            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith("scene 640x480", StringComparison.Ordinal));
+            // The surfaces are checked in a window whose sheet shows every row (a side panel): a 640x480 window is a compact portrait class now (portrait only, T700), whose bottom sheet is too short to bring the research nodes into view.
+            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith("desktop 1280", StringComparison.Ordinal));
             var rig = NewRig(screen, percent);
             yield return rig.Rig.Layout();
             yield return rig.Show(surface);
@@ -86,12 +86,9 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(hits.Where(hit => hit.Key.StartsWith("PLACEHOLDER", StringComparison.Ordinal)).Select(hit => hit.Describe()), Is.Empty,
                 context + ": no Feature 003 placeholder beside a restyled icon");
             var keys = new HashSet<string>(hits.Select(hit => hit.Key));
-            // T537: a phone in landscape hides the persistent columns while a sheet is open, so the HUD keys are expected where the strip shows.
-            // T555: the strip stays as a band with Cash and the store (the gear and the hub entry step aside).
+            // The HUD keys are expected where the strip shows.
             foreach (var expected in rig.Rig.Shell.TopStrip.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None
                          ? new string[0]
-                         : rig.Rig.Shell.IsStatusBandShown
-                         ? new[] { "F003-UI-ICON-CASH", "F003-UI-ICON-STORAGE" }
                          : new[] { "F003-UI-ICON-CASH", "F003-UI-ICON-STORAGE", "F004-UI-ICON-SETTINGS", IdleFactory.Unity.UI.Panels.HubCards.EntryIconKey })
             {
                 Assert.That(keys, Does.Contain(expected), context + ": the HUD and the hub entry carry " + expected);
@@ -109,6 +106,28 @@ namespace IdleFactory.Tests.PlayMode
                     }
 
                     break;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ACompactPortraitStripShowsItsRestyledIconsWithoutTheStoreGlyph([Values("phone-portrait 360", "scene 640x480")] string screenName, [ValueSource(nameof(Percents))] int percent)
+        {
+            // Portrait only (T700): the compact portrait classes keep the strip, which names the Store cell in text, so FactoryRun.uss hides its glyph by design (T433).
+            // Unverified until the parent's Play Mode run.
+            var screen = UiIconSurfaceRig.ScreenClasses().First(candidate => candidate.Name.StartsWith(screenName, StringComparison.Ordinal));
+            var rig = NewRig(screen, percent);
+            yield return rig.Rig.Layout();
+            yield return rig.Show(UiIconSurface.Hud);
+
+            var context = screenName + " @" + percent + "%";
+            Assert.That(rig.Rig.Shell.Layout, Is.EqualTo(IdleFactory.Unity.Presentation.FactoryHudLayout.CompactPortrait), context + ": a compact portrait class");
+            Assert.That(rig.Rig.Shell.TopStrip.resolvedStyle.display, Is.Not.EqualTo(UnityEngine.UIElements.DisplayStyle.None), context + ": the strip shows");
+            var hits = UiIconScan.Scan(rig.Rig.Root, includePlaceholders: true);
+            Assert.That(hits.Where(hit => hit.Key.StartsWith("PLACEHOLDER", StringComparison.Ordinal)).Select(hit => hit.Describe()), Is.Empty, context + ": no placeholder beside a restyled icon");
+            var keys = new HashSet<string>(hits.Select(hit => hit.Key));
+            foreach (var expected in new[] { "F003-UI-ICON-CASH", "F004-UI-ICON-SETTINGS", IdleFactory.Unity.UI.Panels.HubCards.EntryIconKey })
+            {
+                Assert.That(keys, Does.Contain(expected), context + ": the strip and the hub entry carry " + expected);
             }
         }
 

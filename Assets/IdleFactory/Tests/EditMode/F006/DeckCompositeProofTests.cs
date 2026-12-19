@@ -148,7 +148,7 @@ namespace IdleFactory.Tests.EditMode.F006
                             + "; ring pixels by top layer: " + string.Join(", ", byLayer.OrderBy(kv => (int)kv.Key).Select(kv => kv.Key + " " + kv.Value)));
                     }
 
-                    if (WriteProofs && depotKey.EndsWith("-FULL", StringComparison.Ordinal) && (name == "3x4" || name == "4x3"))
+                    if (WriteProofs && depotKey.EndsWith("-FULL", StringComparison.Ordinal) && name == "3x4")
                     {
                         composite.WritePng(ProofFolder + "/" + name + "-stage" + (stage + 1) + ".png", 2, overlays.Selected);
                     }
@@ -252,7 +252,7 @@ namespace IdleFactory.Tests.EditMode.F006
         public void TheDepotKeepsItsLampHopperAndCopperCollarVisibleAtTheSmallScreenClasses()
         {
             // Art Bible 21.7: the lamp tip is inside the sprite canvas with at least 2 art px of headroom (so a partial depot view does not crop it), and
-            // the hopper opening and the copper collar show the delivery. P2-F6 asks for the visibility at 640 x 360 and at 200 % text.
+            // the hopper opening and the copper collar show the delivery. P2-F6 asks for the visibility at the smallest class (360 x 640 since portrait only, T700) and at 200 % text.
             foreach (var stage in new[] { 1, 2, 3 })
             {
                 foreach (var fill in new[] { "EMPTY", "LOW", "HIGH", "FULL" })
@@ -271,7 +271,7 @@ namespace IdleFactory.Tests.EditMode.F006
             // and the tab bar double. The depot is out of the fit-all view when the view extent would cost a scale; it is then reachable by panning
             // (P1-F2, T534). The result is recorded, never hidden by art (Art Bible 21.7).
             var report = new StringBuilder("[T527 depot visibility]\n");
-            foreach (var (label, width, height, chromeTop, chromeBottom) in new[] { ("640x360 100%", 640, 360, 48, 56), ("640x360 200%", 640, 360, 96, 112) })
+            foreach (var (label, width, height, chromeTop, chromeBottom) in new[] { ("360x640 100%", 360, 640, 48, 56), ("360x640 200%", 360, 640, 96, 112) })
             {
                 var layout = LatticeLayoutBuilder.Shipped(width, height);
                 var area = new Rect(0f, chromeBottom, width, height - chromeTop - chromeBottom);

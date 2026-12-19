@@ -86,16 +86,13 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void TheProfileHoldsTheScreenDpiAndOrientationAndKnowsThePhysicalSizeOnlyWithADpi()
+        public void TheProfileHoldsTheScreenAndDpiAndKnowsThePhysicalSizeOnlyWithADpi()
         {
             var portrait = ShellDeviceProfile.Touch(PhoneWidth, PhoneHeight, PhoneDpi);
-            Assert.That(portrait.Orientation, Is.EqualTo(ShellOrientation.Portrait));
             Assert.That(portrait.HasKnownDpi, Is.True);
             Assert.That(portrait.PhysicalWidthMillimeters, Is.EqualTo(1080f / 420f * 25.4f).Within(0.01f));
             Assert.That(portrait.PhysicalHeightMillimeters, Is.EqualTo(2400f / 420f * 25.4f).Within(0.01f));
 
-            var landscape = ShellDeviceProfile.Touch(PhoneHeight, PhoneWidth, PhoneDpi);
-            Assert.That(landscape.Orientation, Is.EqualTo(ShellOrientation.Landscape));
 
             foreach (var unknown in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
             {
@@ -192,7 +189,7 @@ namespace IdleFactory.Tests.PlayMode
                 settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
                 settings.match = 0.5f;
                 Assert.That(ShellPanelScale.AuthoredPixelsPerPoint(settings, PhoneWidth, PhoneHeight, 0f), Is.EqualTo(2.0885f).Within(0.001f), "portrait");
-                Assert.That(ShellPanelScale.AuthoredPixelsPerPoint(settings, PhoneHeight, PhoneWidth, 0f), Is.EqualTo(1.6875f).Within(0.001f), "landscape");
+                Assert.That(ShellPanelScale.AuthoredPixelsPerPoint(settings, PhoneHeight, PhoneWidth, 0f), Is.EqualTo(1.6875f).Within(0.001f), "a wide editor or desktop window (the player is portrait only)");
                 Assert.That(ShellPanelScale.AuthoredPixelsPerPoint(settings, 1920, 1080, 0f), Is.EqualTo(1.5f).Within(0.001f));
             }
             finally
@@ -228,15 +225,14 @@ namespace IdleFactory.Tests.PlayMode
         // 1080x2400 at 420 dpi in a real panel with the authored settings
         // ---------------------------------------------------------------------------------------------------
 
-        public static IEnumerable<ShellScreen> PhoneOrientations()
+        public static IEnumerable<ShellScreen> PhoneDevices()
         {
             yield return DeviceScreen("portrait 1080x2400", PhoneWidth, PhoneHeight, FactoryHudLayout.CompactPortrait);
-            yield return DeviceScreen("landscape 2400x1080", PhoneHeight, PhoneWidth, FactoryHudLayout.CompactLandscape);
         }
 
         [UnityTest]
         public IEnumerator ATouchPhoneAtFourHundredTwentyDpiGivesEveryControlAtLeastSevenMillimetersAndAPhoneLayoutClass(
-            [ValueSource(nameof(PhoneOrientations))] ShellScreen device)
+            [ValueSource(nameof(PhoneDevices))] ShellScreen device)
         {
             var width = device.Width;
             var height = device.Height;
@@ -255,7 +251,7 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(profile.MillimetersFor(44f, pixelsPerPoint), Is.GreaterThanOrEqualTo(7f), "44 pt is at least 7 mm");
 
             // Measured on screen: a 44 pt control is 44 pt tall in the panel, which is at least 7 mm physically.
-            // T537: a phone in landscape hides the persistent columns while a sheet is open, so each state checks the controls it shows.
+            // Each state checks the controls it shows.
             for (var pass = 0; pass < 2; pass++)
             {
                 if (pass == 1)
@@ -281,31 +277,31 @@ namespace IdleFactory.Tests.PlayMode
             yield return ShellRig.Settle();
 
             Assert.That(shell.Layout, Is.EqualTo(expected), $"the layout class follows the panel-point size ({width / pixelsPerPoint:0}x{height / pixelsPerPoint:0} pt)");
-            Assert.That(FactoryHudDocument.HasSidePanel(shell.Layout), Is.False, "a 420 dpi phone keeps the phone layout in both orientations");
+            Assert.That(FactoryHudDocument.HasSidePanel(shell.Layout), Is.False, "a 420 dpi phone keeps the phone layout");
             AssertShellLayout(rig, "1080x2400 at 420 dpi");
         }
 
         [UnityTest]
-        public IEnumerator APointerDeviceAndAnUnknownDpiKeepTodaysScaleSoALandscapePhoneGetsTheDesktopLayout()
+        public IEnumerator APointerDeviceAndAnUnknownDpiKeepTodaysScale()
         {
-            var pointer = ShellDeviceProfile.Pointer(PhoneHeight, PhoneWidth, PhoneDpi);
-            rig = ShellRig.CreateAuthored(DeviceScreen("pointer 2400x1080", PhoneHeight, PhoneWidth, FactoryHudLayout.Desktop), pointer);
+            var pointer = ShellDeviceProfile.Pointer(PhoneWidth, PhoneHeight, PhoneDpi);
+            rig = ShellRig.CreateAuthored(DeviceScreen("pointer 1080x2400", PhoneWidth, PhoneHeight, FactoryHudLayout.CompactPortrait), pointer);
             rigs.Add(rig);
             yield return rig.Layout();
             Assert.That(rig.Shell.ScaleDecision.Reason, Is.EqualTo(ShellScaleReason.PointerDevice));
-            Assert.That(rig.PixelsPerPoint, Is.EqualTo(1.6875f).Within(0.01f), "the authored scale is kept");
-            Assert.That(rig.Shell.Layout, Is.EqualTo(FactoryHudLayout.Desktop), "chosen by panel-point size, as the owner decided");
+            Assert.That(rig.PixelsPerPoint, Is.EqualTo(2.0885f).Within(0.01f), "the authored scale is kept");
+            Assert.That(rig.Shell.Layout, Is.EqualTo(FactoryHudLayout.CompactPortrait), "chosen by panel-point size, as the owner decided");
             AssertShellLayout(rig, "pointer device, authored scale");
 
             rig.Dispose();
             rigs.Clear();
-            var unknown = ShellDeviceProfile.Touch(PhoneHeight, PhoneWidth, 0f);
-            rig = ShellRig.CreateAuthored(DeviceScreen("unknown dpi 2400x1080", PhoneHeight, PhoneWidth, FactoryHudLayout.Desktop), unknown);
+            var unknown = ShellDeviceProfile.Touch(PhoneWidth, PhoneHeight, 0f);
+            rig = ShellRig.CreateAuthored(DeviceScreen("unknown dpi 1080x2400", PhoneWidth, PhoneHeight, FactoryHudLayout.CompactPortrait), unknown);
             rigs.Add(rig);
             yield return rig.Layout();
             Assert.That(rig.Shell.ScaleDecision.Reason, Is.EqualTo(ShellScaleReason.UnknownDpiFallback));
-            Assert.That(rig.PixelsPerPoint, Is.EqualTo(1.6875f).Within(0.01f), "unknown DPI falls back to the authored scale");
-            Assert.That(rig.Shell.Layout, Is.EqualTo(FactoryHudLayout.Desktop));
+            Assert.That(rig.PixelsPerPoint, Is.EqualTo(2.0885f).Within(0.01f), "unknown DPI falls back to the authored scale");
+            Assert.That(rig.Shell.Layout, Is.EqualTo(FactoryHudLayout.CompactPortrait));
         }
 
         [UnityTest]

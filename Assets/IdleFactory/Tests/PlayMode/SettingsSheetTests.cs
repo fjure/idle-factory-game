@@ -97,11 +97,10 @@ namespace IdleFactory.Tests.PlayMode
                 {
                     yield return Open(screen, percent);
                     var gear = rig.Shell.SettingsButton;
-                    // T537: on a phone in landscape the gear is the last element of the action bar (the right column); everywhere else of the strip.
-                    var strip = screen.Expected == IdleFactory.Unity.Presentation.FactoryHudLayout.CompactLandscape ? rig.Shell.ActionBar : rig.Shell.TopStrip;
+                    var strip = rig.Shell.TopStrip;
                     var context = screen + " @" + percent;
                     Assert.That(gear, Is.Not.Null, context);
-                    Assert.That(strip.Children().Last(), Is.SameAs(gear), context + ": last element of its home (the strip; the action bar on a phone in landscape)");
+                    Assert.That(strip.Children().Last(), Is.SameAs(gear), context + ": last element of its home (the strip)");
                     Assert.That(gear.tooltip, Is.EqualTo("Settings"), context + ": accessible name and tooltip");
                     Assert.That(gear.worldBound.width, Is.EqualTo(44f).Within(0.5f), context);
                     Assert.That(gear.worldBound.height, Is.EqualTo(44f).Within(0.5f), context);
@@ -543,36 +542,11 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator RadioLabelsWrapToAtMostTwoLinesOnNarrowLandscapeColumnsAt200Percent()
-        {
-            var choices = new[] { ReducedMotionPreference.FollowSystem, ReducedMotionPreference.On, ReducedMotionPreference.Off };
-            foreach (var screen in PhoneClasses().Where(item => item.Width > item.Height))
-            {
-                yield return Open(screen, 200);
-                rig.Shell.OpenSettings();
-                yield return ShellRig.Settle();
-                yield return MaybeCapture(screen.Width + "x" + screen.Height + "-200-follow");
-                foreach (var choice in choices)
-                {
-                    presenter.Choose(choice);
-                    yield return ShellRig.Settle();
-                    foreach (var radio in new[] { presenter.FollowRadio, presenter.OnRadio, presenter.OffRadio })
-                    {
-                        var label = radio.Q<Label>(radio.name + "-label");
-                        var lines = Mathf.RoundToInt(label.contentRect.height / (label.resolvedStyle.fontSize * 1.2f));
-                        Assert.That(lines, Is.LessThanOrEqualTo(2), screen + " " + radio.name + " (" + label.text + "): " + lines + " lines in a "
-                            + label.contentRect.width + " pt column at font " + label.resolvedStyle.fontSize);
-                    }
-                }
-
-                yield return DisposeRig();
-            }
-        }
-
-        [UnityTest]
         public IEnumerator TheSelectedChoiceStaysNonColourWhenTheSuffixIsHidden()
         {
-            foreach (var width in new[] { 640, 844 })
+            // Portrait phones only (T700): the narrow 360 and 390 pt classes at 200 % text hide the radio suffix; the selected state keeps its text name and a filled mark.
+            // Unverified until the parent's Play Mode run.
+            foreach (var width in new[] { 360, 390 })
             {
                 yield return Open(ShellScreens.All().First(item => item.Width == width && item.IsPhone), 200);
                 rig.Shell.OpenSettings();

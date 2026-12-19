@@ -16,7 +16,7 @@ namespace IdleFactory.Tests.PlayMode
     /// the same rule, <c>n_fit &gt;= n_min</c> at D = 24, but driven from the real <c>TryGetUnobstructedScreenRect</c> of a shell built
     /// with the authored panel settings and the device profile of each reference device, with the worst-case overlays the
     /// rectangle excludes: the ore-vein overlay, the empty-grid hint bar and an open sheet. A negative case with an oversized HUD must
-    /// fail, and the 1280x720 phone at 320 dpi (2.0046 px/pt, n_min 3 without the 1 % tolerance) is proven on its own.
+    /// fail.
     /// </summary>
     public sealed class ScreenClassScalePlayTests
     {
@@ -51,11 +51,8 @@ namespace IdleFactory.Tests.PlayMode
         public static IEnumerable<ScaleDevice> Devices()
         {
             yield return new ScaleDevice("phone-portrait 720x1280 xhdpi", 720, 1280, 320f, true, FactoryHudLayout.CompactPortrait);
-            yield return new ScaleDevice("phone-landscape 1280x720 xhdpi", 1280, 720, 320f, true, FactoryHudLayout.CompactLandscape);
             yield return new ScaleDevice("phone-portrait 1080x2400 420dpi", 1080, 2400, 420f, true, FactoryHudLayout.CompactPortrait);
-            yield return new ScaleDevice("phone-landscape 2400x1080 420dpi", 2400, 1080, 420f, true, FactoryHudLayout.CompactLandscape);
             yield return new ScaleDevice("tablet-portrait 1536x2048 264dpi", 1536, 2048, 264f, true, FactoryHudLayout.TabletPortrait);
-            yield return new ScaleDevice("tablet-landscape 2048x1536 264dpi", 2048, 1536, 264f, true, FactoryHudLayout.TabletLandscape);
             yield return new ScaleDevice("desktop 1280x720", 1280, 720, 0f, false, FactoryHudLayout.Desktop);
             yield return new ScaleDevice("desktop 1920x1080", 1920, 1080, 0f, false, FactoryHudLayout.Desktop);
         }
@@ -175,50 +172,6 @@ namespace IdleFactory.Tests.PlayMode
                 controller.CloseSheet(closed);
                 Assert.That(controller.Scale, Is.EqualTo(nFit), $"{device}: the fit-all scale returns on close");
             }
-        }
-
-        [UnityTest]
-        public IEnumerator The1280x720PhoneAt320DpiNeedsTheOnePercentToleranceAndPassesWithIt([Values(false, true)] bool overlays)
-        {
-            // Owner decisions 2026-10-28 and 2026-10-29 (S2 = D24): 2.0046 px/pt gives n_min 3 with the exact ceiling but n_fit is 2.
-            var device = new ScaleDevice("phone-landscape 1280x720 xhdpi", 1280, 720, 320f, true, FactoryHudLayout.CompactLandscape);
-            yield return OpenWorstCase(device, overlays);
-            var pixelsPerPoint = rig.PixelsPerPoint;
-            Assert.That(pixelsPerPoint, Is.EqualTo(2.0046f).Within(0.0006f), "the 7 mm rule raises the panel scale");
-            var zoom = new RunZoomSettings();
-            var exactCeiling = Mathf.CeilToInt(zoom.readableCellPoints * pixelsPerPoint / zoom.artPixelsPerCell);
-            Assert.That(exactCeiling, Is.EqualTo(3), "without the tolerance n_min would be 3");
-            var framing = new RunCameraFraming(zoom);
-            var columns = SlotGridLayout.ColumnsFor(device.Width / pixelsPerPoint, device.Height / pixelsPerPoint);
-            Assert.That(rig.Shell.TryGetUnobstructedScreenRect(device.Height, out var rect), Is.True);
-            var range = framing.ConfigureLimits(pixelsPerPoint);
-            var largest = CameraScaleModel.LargestFittingScale(rect, LatticeLayoutBuilder.ShippedForColumns(columns).Bounds, zoom.artPixelsPerCell);
-            TestContext.Out.WriteLine($"1280x720 phone overlays={overlays}: rect {rect.width:0}x{rect.height:0} px, n_min {range.Min}, largest fitting {largest}");
-            Assert.That(range.Min, Is.EqualTo(2), "n_min with the 1 % tolerance");
-            Assert.That(largest, Is.GreaterThanOrEqualTo(range.Min), $"n_fit >= n_min with the real shell at D = 24 (overlays {overlays})");
-            // T537: the exact ceiling (3) was a violation while the strip and the zoom column took the width of this 640x360 panel (n_fit was 2). The folded
-            // right column and the narrow left column leave a band where n_fit can reach 3, so the strict "less than" no longer describes the layout; the
-            // tolerance still matters wherever n_fit is below the ceiling, which the Screen scale suites cover.
-            Assert.That(largest, Is.GreaterThanOrEqualTo(range.Min), "the tolerance keeps n_fit at or above n_min");
-
-            // B-15 (T560): the 1 % tolerance is load-bearing. Shrink the world band until the largest fitting scale is exactly 2, the case the tolerance exists for: it
-            // passes only because n_min is 2 with the tolerance and would violate the exact ceiling of 3.
-            var probe = new Rect(0f, 0f, rect.width, rect.height);
-            var probeScale = largest;
-            var bounds = LatticeLayoutBuilder.ShippedForColumns(columns).Bounds;
-            for (var step = 0; step < 200 && probeScale > 2; step++)
-            {
-                probe = new Rect(0f, 0f, probe.width * 0.97f, probe.height * 0.97f);
-                probeScale = CameraScaleModel.LargestFittingScale(probe, bounds, zoom.artPixelsPerCell);
-            }
-
-            Assert.That(probeScale, Is.EqualTo(2), "a band exists where exactly n = 2 fits");
-            Assert.That(probeScale, Is.GreaterThanOrEqualTo(range.Min), "n_fit = 2 satisfies the rule only with the 1 % tolerance");
-            Assert.That(probeScale, Is.LessThan(exactCeiling), "and would violate the exact ceiling of 3 without it");
-
-            var cell = range.Min * zoom.artPixelsPerCell / pixelsPerPoint;
-            Assert.That(cell, Is.GreaterThanOrEqualTo(zoom.readableCellPoints * 0.99f), "the cell at n_min is within 1 % of the readable floor");
-            Assert.That(cell, Is.LessThan(zoom.readableCellPoints), "and below the exact floor, which is what the tolerance buys");
         }
 
         [UnityTest]

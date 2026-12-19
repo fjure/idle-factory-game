@@ -50,57 +50,8 @@ namespace IdleFactory.Tests.EditMode
             return Rect.MinMaxRect(Mathf.Min(low.x, high.x), Mathf.Min(low.y, high.y), Mathf.Max(low.x, high.x), Mathf.Max(low.y, high.y));
         }
 
-        [Test]
-        public void ARotationUnderAnOpenCardThenBackRefitsTheWorldToTheNewScreen([Values(100, 200)] int percent)
-        {
-            var controller = NewController();
-            var driver = new RunViewportDriver(controller);
-            var portrait = LatticeLayoutBuilder.ShippedForColumns(3);
-            var landscape = LatticeLayoutBuilder.ShippedForColumns(4);
-
-            // Phone portrait, then the same phone in landscape (2400x1080 at 2.625 px/pt): the card takes the bottom band in portrait and a column in landscape.
-            var portraitClosed = new Rect(0f, 520f, 1080f, 1500f);
-            var portraitBand = new Rect(0f, 1000f, 1080f, 1020f);
-            var landscapeClosed = new Rect(120f, 0f, 2160f, 1000f);
-            var landscapeBand = new Rect(120f, 0f, 1300f, 1000f);
-            if (percent == 200)
-            {
-                portraitBand = new Rect(0f, 1200f, 1080f, 820f);
-                landscapeBand = new Rect(120f, 0f, 1000f, 1000f);
-            }
-
-            driver.FramingPending = true;
-            driver.Apply(Screen(1080, 2400, 2.625f, portraitClosed, portrait), portraitClosed, false, default);
-            driver.NotifySelectionChanged();
-            driver.Apply(Screen(1080, 2400, 2.625f, portraitBand, portrait), portraitBand, true, portrait.MachineRectOf(new BuildingLocationId(0)));
-            Assert.That(controller.SheetOpen, Is.True, "the card is open");
-
-            // The rotation: the bootstrap asks for a fit of the whole world, and the shell's rectangle is the card's band of the new screen.
-            driver.FramingPending = true;
-            driver.Apply(Screen(2400, 1080, 2.625f, landscapeBand, landscape), landscapeBand, true, landscape.MachineRectOf(new BuildingLocationId(0)));
-            driver.Apply(Screen(2400, 1080, 2.625f, landscapeBand, landscape), landscapeBand, true, landscape.MachineRectOf(new BuildingLocationId(0)));
-            Assert.That(controller.SheetOpen, Is.True, "a rotation keeps the card");
-
-            // Back: the selection ends, the closed rectangle of the new screen returns. The factory must be in view and framed as a fresh fit, not as the old screen's view.
-            driver.NotifySelectionChanged();
-            driver.Apply(Screen(2400, 1080, 2.625f, landscapeClosed, landscape), landscapeClosed, false, default);
-            driver.Apply(Screen(2400, 1080, 2.625f, landscapeClosed, landscape), landscapeClosed, false, default);
-
-            Assert.That(controller.SheetOpen, Is.False, "the card is closed");
-            Assert.That(Inside(landscapeClosed, OnScreen(controller, landscape.Bounds)), Is.True,
-                "the whole factory is inside the closed rectangle after Back: " + OnScreen(controller, landscape.Bounds) + " vs " + landscapeClosed);
-
-            var fresh = new CameraScaleModel(new RunZoomSettings().ToScaleSettings());
-            fresh.Fit(Screen(2400, 1080, 2.625f, landscapeClosed, landscape));
-            Assert.That(controller.Scale, Is.EqualTo(fresh.Scale), "the same scale a fresh fit gives");
-            Assert.That(controller.Model.Position.x, Is.EqualTo(fresh.Position.x).Within(1e-3f), "and the same centring");
-            Assert.That(controller.Model.Position.y, Is.EqualTo(fresh.Position.y).Within(1e-3f));
-        }
-
         private static readonly Rect PortraitClosed = new Rect(0f, 520f, 1080f, 1500f);
         private static readonly Rect PortraitBand = new Rect(0f, 1000f, 1080f, 1020f);
-        private static readonly Rect LandscapeClosed = new Rect(120f, 0f, 2160f, 1000f);
-        private static readonly Rect LandscapeBand = new Rect(120f, 0f, 1300f, 1000f);
 
         private void AssertIsFreshFit(FactoryCameraController controller, FactoryWorldLayout layout, int w, int h, Rect closed, string where)
         {
@@ -110,29 +61,6 @@ namespace IdleFactory.Tests.EditMode
             Assert.That(controller.Scale, Is.EqualTo(fresh.Scale), where + ": scale");
             Assert.That(controller.Model.Position.x, Is.EqualTo(fresh.Position.x).Within(1e-3f), where + ": x");
             Assert.That(controller.Model.Position.y, Is.EqualTo(fresh.Position.y).Within(1e-3f), where + ": y");
-        }
-
-        [Test]
-        public void ARotationThereAndBackUnderAnOpenCardThenBackIsAFreshFit([Values(0, 5)] int slot)
-        {
-            var controller = NewController();
-            var driver = new RunViewportDriver(controller);
-            var a = LatticeLayoutBuilder.ShippedForColumns(3);
-            var b = LatticeLayoutBuilder.ShippedForColumns(4);
-            driver.FramingPending = true;
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitClosed, a), PortraitClosed, false, default);
-            driver.NotifySelectionChanged();
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitBand, a), PortraitBand, true, a.MachineRectOf(new BuildingLocationId(slot)));
-            driver.FramingPending = true;
-            driver.Apply(Screen(2400, 1080, 2.625f, LandscapeBand, b), LandscapeBand, true, b.MachineRectOf(new BuildingLocationId(slot)));
-            driver.Apply(Screen(2400, 1080, 2.625f, LandscapeBand, b), LandscapeBand, true, b.MachineRectOf(new BuildingLocationId(slot)));
-            driver.FramingPending = true;
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitBand, a), PortraitBand, true, a.MachineRectOf(new BuildingLocationId(slot)));
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitBand, a), PortraitBand, true, a.MachineRectOf(new BuildingLocationId(slot)));
-            driver.NotifySelectionChanged();
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitClosed, a), PortraitClosed, false, default);
-            driver.Apply(Screen(1080, 2400, 2.625f, PortraitClosed, a), PortraitClosed, false, default);
-            AssertIsFreshFit(controller, a, 1080, 2400, PortraitClosed, "A to B to A, then Back");
         }
 
         [Test]
@@ -181,7 +109,7 @@ namespace IdleFactory.Tests.EditMode
         [Test]
         public void TheDepotColumnIsPartOfTheFitExtent()
         {
-            foreach (var layout in new[] { LatticeLayoutBuilder.ShippedForColumns(3), LatticeLayoutBuilder.ShippedForColumns(4) })
+            foreach (var layout in new[] { LatticeLayoutBuilder.ShippedForColumns(3) })
             {
                 var view = layout.FitBounds;
                 Assert.That(Inside(layout.ViewBounds, view, 1e-4f), Is.True, layout.LayoutId + ": the view extent holds the fit extent");

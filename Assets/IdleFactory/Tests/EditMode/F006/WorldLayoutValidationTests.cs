@@ -50,13 +50,13 @@ namespace IdleFactory.Tests.EditMode.F006
         // ------------------------------------------------------------------------------------------------ layout rules
 
         [Test]
-        public void TheShippedLatticesAreValid([Values(WorldOrientation.Portrait, WorldOrientation.Landscape)] WorldOrientation orientation)
+        public void TheShippedLatticesAreValid([Values(WorldOrientation.Portrait)] WorldOrientation orientation)
         {
             AssertValid(LatticeLayoutBuilder.Shipped(orientation), orientation.ToString());
         }
 
         [Test]
-        public void ALatticeOfAnyLocationCountIsValid([Values(WorldOrientation.Portrait, WorldOrientation.Landscape)] WorldOrientation orientation)
+        public void ALatticeOfAnyLocationCountIsValid([Values(WorldOrientation.Portrait)] WorldOrientation orientation)
         {
             for (var count = 1; count <= 40; count++)
             {
@@ -91,8 +91,8 @@ namespace IdleFactory.Tests.EditMode.F006
         [Test]
         public void ALatticeWithTheShippedCountIsTheSameAsTheCachedF004Layout()
         {
-            var built = new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, WorldOrientation.Landscape).Build();
-            var shipped = LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape);
+            var built = new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, WorldOrientation.Portrait).Build();
+            var shipped = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
             Assert.That(built.Bounds, Is.EqualTo(shipped.Bounds));
             Assert.That(built.LayoutId, Is.EqualTo(shipped.LayoutId));
             Assert.That(built.DepotCell, Is.EqualTo(shipped.DepotCell));
@@ -297,7 +297,6 @@ namespace IdleFactory.Tests.EditMode.F006
             var settings = NewSettings(s =>
             {
                 s.depotRulePortrait = new MarginCellRule(side, along);
-                s.depotRuleLandscape = new MarginCellRule(side, along);
                 s.depositRule = new MarginCellRule(MarginSide.Bottom, 0);
             });
             foreach (var name in TestLayouts.Names)
@@ -385,7 +384,7 @@ namespace IdleFactory.Tests.EditMode.F006
             Assert.That(settings.maxPropHeightArtPx, Is.EqualTo(24));
             Assert.That(settings.propDensityPerStage, Is.EqualTo(new float[3]), "F004 has no props");
             Assert.That(settings.edgeRulePerStage, Is.EqualTo(new[] { EdgeRule.Railing, EdgeRule.Wall, EdgeRule.Gantry }));
-            foreach (var orientation in new[] { WorldOrientation.Portrait, WorldOrientation.Landscape })
+            foreach (var orientation in new[] { WorldOrientation.Portrait })
             {
                 var layout = new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, orientation, settings).Build();
                 var columns = LatticeLayoutBuilder.ColumnsFor(orientation);
@@ -425,7 +424,6 @@ namespace IdleFactory.Tests.EditMode.F006
             Assert.That(NewSettings(s => s.propDensityPerStage = new[] { 0f, 0f }).Validate(), Is.Not.Empty);
             Assert.That(NewSettings(s => s.edgeRulePerStage = new[] { EdgeRule.Railing }).Validate(), Is.Not.Empty);
             Assert.That(NewSettings(s => s.depotRulePortrait = new MarginCellRule(MarginSide.Top, 0)).Validate(), Is.Not.Empty, "trunks run in row gaps: Left or Right only");
-            Assert.That(NewSettings(s => s.depotRuleLandscape = new MarginCellRule(MarginSide.Bottom, 0)).Validate(), Is.Not.Empty);
             Assert.That(NewSettings(s => s.propWeightsPerStage[1].weights = new[] { new PropWeight { kind = "crate", weight = -1f } }).Validate(), Is.Not.Empty);
             Assert.That(NewSettings(s => s.propWeightsPerStage[1].weights = new[] { new PropWeight { kind = "crate", weight = 2f } }).Validate(), Is.Empty);
         }

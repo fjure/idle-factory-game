@@ -6,7 +6,7 @@ namespace IdleFactory.Unity.Presentation
 {
     /// <summary>
     /// Builds the <see cref="FactoryWorldLayout"/> of the isometric lattice (Feature 006, R04): <c>columns</c> locations per row in reading
-    /// order, 3 columns on a portrait screen and 4 on a landscape one, location 0 at the top left. For the 12 shipped locations it reproduces
+    /// order, 3 columns (portrait only, F007 FR-011b), location 0 at the top left. For the 12 shipped locations it reproduces
     /// the F004 geometry exactly (<see cref="SlotGridLayout"/>). The location count is a parameter: nothing here assumes 12.
     /// </summary>
     public sealed class LatticeLayoutBuilder
@@ -14,8 +14,8 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The number of locations the shipped game has today (F004). The only place that names it for the layout seam.</summary>
         public const int ShippedLocationCount = SlotGridLayout.SlotCount;
 
-        private static readonly FactoryWorldLayout[] ShippedLayouts = new FactoryWorldLayout[2];
-        private static readonly LayoutComposition[] ShippedCompositions = new LayoutComposition[2];
+        private static readonly FactoryWorldLayout[] ShippedLayouts = new FactoryWorldLayout[1];
+        private static readonly LayoutComposition[] ShippedCompositions = new LayoutComposition[1];
         private static WorldCompositionSettings activeSettings;
 
         private static LayoutPitch? activePitch;
@@ -38,11 +38,11 @@ namespace IdleFactory.Unity.Presentation
             this.settings = settings;
         }
 
-        /// <summary>The lattice columns for an orientation: 3 in portrait, 4 in landscape (F004).</summary>
-        public static int ColumnsFor(WorldOrientation orientation) => orientation == WorldOrientation.Landscape ? 4 : 3;
+        /// <summary>The lattice columns: 3 (F004, portrait only).</summary>
+        public static int ColumnsFor(WorldOrientation orientation) => SlotGridLayout.PortraitColumns;
 
-        /// <summary>The orientation of a screen or panel: landscape when it is wider than tall (same rule as <see cref="SlotGridLayout.ColumnsFor"/>).</summary>
-        public static WorldOrientation OrientationFor(float width, float height) => width > height ? WorldOrientation.Landscape : WorldOrientation.Portrait;
+        /// <summary>The orientation of a screen or panel: always portrait (the game is portrait only; a wide editor or desktop window keeps the portrait lattice).</summary>
+        public static WorldOrientation OrientationFor(float width, float height) => WorldOrientation.Portrait;
 
         /// <summary>
         /// The authored composition the shell and the world ask for (P1-F1, T527): the validated <c>WorldCompositionSettings</c> asset, or null for
@@ -99,15 +99,15 @@ namespace IdleFactory.Unity.Presentation
             return ShippedLayouts[index];
         }
 
-        /// <summary>The F004 layout for a column count: 3 is portrait, 4 is landscape; any other count throws.</summary>
+        /// <summary>The F004 layout for a column count: only 3 (portrait) exists; any other count throws.</summary>
         public static FactoryWorldLayout ShippedForColumns(int columns)
         {
-            if (columns != 3 && columns != 4)
+            if (columns != SlotGridLayout.PortraitColumns)
             {
                 throw new ArgumentOutOfRangeException(nameof(columns));
             }
 
-            return Shipped(columns == 4 ? WorldOrientation.Landscape : WorldOrientation.Portrait);
+            return Shipped(WorldOrientation.Portrait);
         }
 
         /// <summary>The F004 layout for a screen size.</summary>

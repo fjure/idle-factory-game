@@ -148,7 +148,7 @@ namespace IdleFactory.Tests.PlayMode
                 // Measured: the 40 % column of the spec and the 45 % hard cap bound the share on compact phones (portrait at 200 % text 0.42, landscape
                 // 0.52 to 0.57), below the guidance; recorded in test-rebaseline.md. The hard assertions are the caps themselves.
                 TestContext.Out.WriteLine($"T534-WORLD-SHARE | {context} | {share:0.00}");
-                var minimumShare = screen.Expected == FactoryHudLayout.CompactPortrait ? 0.40f : screen.Expected == FactoryHudLayout.CompactLandscape ? 0.50f : 0.70f;
+                var minimumShare = screen.Expected == FactoryHudLayout.CompactPortrait ? 0.40f : 0.70f;
                 Assert.That(share, Is.GreaterThanOrEqualTo(minimumShare), $"{context}: slot {slot}: unobscured world share {share:0.00}");
 
                 // Close: the prior view returns when the player did not move it.
@@ -199,39 +199,6 @@ namespace IdleFactory.Tests.PlayMode
             // A pan that the closed rectangle's limits clamp may land on the fit position again; the player's own zoom level always stays.
             Assert.That(controller.SheetOpen, Is.False, $"{screen}: the sheet ended");
             Assert.That(float.IsNaN(camera.transform.position.x) || float.IsNaN(camera.transform.position.y), Is.False, $"{screen}: the camera is valid after the pan and close");
-        }
-
-        // ---------------------------------------------------------------------------------------------------
-        // Rotation
-        // ---------------------------------------------------------------------------------------------------
-
-        [UnityTest]
-        public IEnumerator ARotationUnderAnOpenCardRedocksItAndWaitsForTheNewBand([ValueSource(nameof(Screens))] ShellScreen screen)
-        {
-            yield return Make(screen, 100);
-            var shell = h.Shell;
-            h.Build(0, "machine.miner");
-            Assert.That(shell.OpenSlot(0, SlotCondition.Occupied), Is.True);
-            yield return ShellRig.Settle();
-            Assert.That(shell.IsCardOpen, Is.True);
-
-            // The render texture keeps its size; only the layout inputs rotate, as on a configuration change.
-            var rotated = ShellScreens.Rotated(screen);
-            shell.ApplyScreenLayout(rotated.Width, rotated.Height, rotated.SafeAreaPx);
-            Assert.That(shell.IsCardBandPending, Is.True, $"{screen}: the rotation makes the camera wait for the card's new band");
-            Assert.That(shell.TryGetUnobstructedScreenRect(rotated.Height, out _), Is.False);
-            yield return ShellRig.Settle();
-
-            Assert.That(shell.Layout, Is.EqualTo(rotated.Expected), "the class of the rotated device");
-            Assert.That(shell.IsCardOpen, Is.True, "a rotation keeps the card");
-            Assert.That(shell.SelectedSlot, Is.EqualTo(0), "and the selection");
-            Assert.That(shell.IsCardBandPending, Is.False);
-            Assert.That(shell.TryGetUnobstructedScreenRect(rotated.Height, out var area), Is.True);
-            Assert.That(Intersects(new Rect(area.xMin, shell.Root.panel.visualTree.worldBound.height - area.yMax, area.width, area.height), shell.CardRoot.worldBound), Is.False,
-                $"{screen}: after the rotation the world band still leaves the card alone");
-            Assert.That(shell.CardRoot.parent, rotated.Expected == FactoryHudLayout.CompactPortrait || rotated.Expected == FactoryHudLayout.CompactLandscape
-                ? Is.SameAs(shell.Root.Q<UnityEngine.UIElements.VisualElement>("run-main"))
-                : Is.SameAs(shell.PanelHost), "the card re-docks for the new class");
         }
 
         // ---------------------------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ namespace IdleFactory.Tests.PlayMode
 {
     /// <summary>
     /// T534 (FR-016, FR-019, FR-034, SC-002, research R10, OD-9b UI/UX C2, C4, C5): the docked machine card. First view and Upgrade without scrolling at 200 %
-    /// with worst-case copy on every screen class (including 640x360), the docked layouts, in-place upgrade with focus kept, the world effect or the static
+    /// with worst-case copy on every screen class (including 360x640), the docked layouts, in-place upgrade with focus kept, the world effect or the static
     /// one-second highlight (FR-034), the stale-action line, the removed-machine close, the models (P2-F10, P2-F12, P2-F13) and the 48 pt targets.
     /// </summary>
     public sealed class MachineCardTests
@@ -406,8 +406,7 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(IsDisplayed(h.Card.Root), Is.True, context);
             AssertWithin(safe, card, context + ": the card stays inside the safe area");
             Assert.That(Intersects(card, world), Is.False, context + ": the card never covers the world column");
-            // T537: on a phone in landscape the persistent columns step aside, so the side column takes the full height (its width is the 40 % check below).
-            Assert.That(card.height, Is.LessThan(safe.height * (screen.Expected == FactoryHudLayout.CompactLandscape ? 1.01f : 0.95f)).And.GreaterThan(0f), context + ": the card is docked, not a full-screen fill");
+            Assert.That(card.height, Is.LessThan(safe.height * 0.95f).And.GreaterThan(0f), context + ": the card is docked, not a full-screen fill");
 
             if (screen.Expected == FactoryHudLayout.CompactPortrait)
             {
@@ -417,12 +416,6 @@ namespace IdleFactory.Tests.PlayMode
                 Assert.That(card.yMax, Is.LessThanOrEqualTo(shell.ActionBar.worldBound.yMin + 0.5f), context + ": above the action bar");
                 var allowed = RunShellDocument.CardBandFraction(percent);
                 Assert.That(card.height, Is.LessThanOrEqualTo(safe.height * allowed + 0.5f), context + ": the band cap (30 % up to 140 % text, 45 % hard cap above)");
-            }
-            else if (screen.Expected == FactoryHudLayout.CompactLandscape)
-            {
-                Assert.That(h.Card.Root.parent.name, Is.EqualTo("run-main"), context);
-                Assert.That(card.width / safe.width, Is.EqualTo(0.4f).Within(0.02f), context + ": a side column of about 40 % of the width");
-                Assert.That(card.xMin, Is.GreaterThanOrEqualTo(world.xMax - 0.5f), context + ": beside the world");
             }
             else
             {
@@ -651,15 +644,15 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(h.Shell.SelectedSlot, Is.EqualTo(-1));
         }
 
-        public static IEnumerable<ShellScreen> PortraitAndLandscapePhones() =>
+        public static IEnumerable<ShellScreen> PortraitPhones() =>
             ShellScreens.All().Where(screen =>
-                screen.Name.StartsWith("phone-portrait 390", StringComparison.Ordinal) || screen.Name.StartsWith("phone-landscape 844", StringComparison.Ordinal));
+                screen.Name.StartsWith("phone-portrait 390", StringComparison.Ordinal));
 
         // T553 (U-A2, US3 scenario 5, FR-021): a tap on empty world with the Details view open closes Details AND the card, restores the selection
         // (the camera follows it) and returns focus to the location. It runs through the real presenter, not the shell alone.
         [UnityTest]
         public IEnumerator AnEmptyWorldTapWithDetailsOpenClosesDetailsAndTheCardAndFocusesTheLocation(
-            [ValueSource(nameof(PortraitAndLandscapePhones))] ShellScreen screen)
+            [ValueSource(nameof(PortraitPhones))] ShellScreen screen)
         {
             yield return Make(screen, 100, RunShellFixtures.ComfortableCash);
             h.Build(0, "machine.miner");

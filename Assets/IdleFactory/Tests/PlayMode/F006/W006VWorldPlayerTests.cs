@@ -51,7 +51,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         [UnityTest]
         public IEnumerator TheRendererCensusOfThePortraitAndLandscapeLayouts()
         {
-            foreach (var columns in new[] { 3, 4 })
+            foreach (var columns in new[] { 3 })
             {
                 var layout = LatticeLayoutBuilder.ShippedForColumns(columns);
                 var world = W006VWorld.Create(layout, RunPlayerFixtures.IronCatalog());
@@ -81,7 +81,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             // Art Bible 2.2: a running slot is base, machine, accent and 2 markers; any other slot is base, machine, badge and 2 markers; both 5, plus 1 selection frame: 61.
             // Here: all 12 slots carry both markers (boosted and Overdrive), alternate running and waiting, one is selected; the 12 pips run and 3 effects play. The FX pool owns 8
             // renderers (3 active plus 5 draining tails): the 5 tails cannot be held by the public pool API in one frame, so they are added to the total as the design maximum.
-            foreach (var columns in new[] { 3, 4 })
+            foreach (var columns in new[] { 3 })
             {
                 var layout = LatticeLayoutBuilder.ShippedForColumns(columns);
                 var world = W006VWorld.Create(layout, RunPlayerFixtures.IronCatalog());
@@ -118,7 +118,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         {
             // T544 (C-94): T563 draws one upgrade marker per location on the Overlay layer. The marker yields to the Item boost (at most two markers per location, ART-2), so with the
             // marker on all 12 slots the worst case is the same as the boosted + Overdrive case of the test above; with Overdrive only, marker + Overdrive are two markers, the same count.
-            foreach (var columns in new[] { 3, 4 })
+            foreach (var columns in new[] { 3 })
             {
                 var layout = LatticeLayoutBuilder.ShippedForColumns(columns);
                 var world = W006VWorld.Create(layout, RunPlayerFixtures.IronCatalog());

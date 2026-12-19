@@ -17,9 +17,8 @@ namespace IdleFactory.Tests.EditMode
         private static IEnumerable<FactoryWorldLayout> Layouts()
         {
             yield return LatticeLayoutBuilder.ShippedForColumns(3);
-            yield return LatticeLayoutBuilder.ShippedForColumns(4);
             yield return Rows("six", WorldOrientation.Portrait, "###", "###");
-            yield return Rows("twenty", WorldOrientation.Landscape, "####", "####", "####", "####", "####");
+            yield return Rows("twenty", WorldOrientation.Portrait, "####", "####", "####", "####", "####");
             yield return Rows("l-shape", WorldOrientation.Portrait, "#...", "#...", "#...", "####");
         }
 
@@ -87,7 +86,7 @@ namespace IdleFactory.Tests.EditMode
         public void AViewExtentThatCostsNoScaleIsTheFitExtentAndTheDepotIsInView()
         {
             // A wide, short area: the content is height-limited, so the wider view extent fits at the same integer scale.
-            var layout = LatticeLayoutBuilder.ShippedForColumns(4);
+            var layout = LatticeLayoutBuilder.ShippedForColumns(3);
             var area = new Rect(0f, 0f, 4000f, 1000f);
             var plain = new CameraScaleModel(Settings);
             plain.Fit(new ScaleLayout(4000, 1000, 1f, area, layout));
@@ -200,21 +199,5 @@ namespace IdleFactory.Tests.EditMode
             }
         }
 
-        [Test]
-        public void ARotationRefitsWithTheNewViewExtent()
-        {
-            var layout = LatticeLayoutBuilder.ShippedForColumns(3);
-            var landscape = LatticeLayoutBuilder.ShippedForColumns(4);
-            var model = new CameraScaleModel(Settings);
-            model.Fit(ScaleLayout.WithView(1080, 2400, 2.625f, new Rect(0f, 0f, 1080f, 2400f), layout));
-            model.Fit(ScaleLayout.WithView(2400, 1080, 2.625f, new Rect(0f, 0f, 2400f, 1080f), landscape));
-
-            Assert.That(model.PanExtent, Is.EqualTo(landscape.ViewBounds), "the new layout's view extent is in force");
-            var content = landscape.Bounds;
-            var low = model.WorldToScreen(content.min, model.Position, model.Scale);
-            var high = model.WorldToScreen(content.max, model.Position, model.Scale);
-            Assert.That(low.x, Is.GreaterThanOrEqualTo(-1f));
-            Assert.That(high.x, Is.LessThanOrEqualTo(2401f));
-        }
     }
 }

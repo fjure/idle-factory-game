@@ -55,7 +55,6 @@ namespace IdleFactory.Tests.PlayMode.F007
             public int Height { get; }
             public float PixelsPerPoint { get; }
             public bool Card { get; }
-            public bool Landscape => Width > Height;
 
             public override string ToString() => Name;
         }
@@ -63,10 +62,8 @@ namespace IdleFactory.Tests.PlayMode.F007
         private static readonly ScreenClass[] Classes =
         {
             new ScreenClass("emuP", 1080, 2400, 2.625f, false),
-            new ScreenClass("emuL", 2400, 1080, 2.625f, false),
-            new ScreenClass("tabL", 2560, 1600, 2f, false),
+            new ScreenClass("tabP", 1600, 2560, 2f, false),
             new ScreenClass("phoneP-card", 720, 1280, 2f, true),
-            new ScreenClass("phoneL640", 640, 360, 1f, false),
         };
 
         public static IEnumerable<TestCaseData> Cases()
@@ -91,7 +88,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         private static readonly LayoutPitch DenseBaysDepth = new LayoutPitch(DenseLayouts.Dense.PitchWorld, LayoutPitch.BaysRule, LayoutPitch.HitPointsFloor, true);
 
         private static FactoryWorldLayout DenseLayout(ScreenClass screen, bool bays) =>
-            DenseLayouts.Shipped(screen.Landscape ? 4 : 3, bays ? DenseBaysDepth : DenseDepth);
+            DenseLayouts.Shipped(3, bays ? DenseBaysDepth : DenseDepth);
 
         private static float TopBand(ScreenClass screen, int text) => Mathf.Round(48f * (text / 100f) * screen.PixelsPerPoint);
 
@@ -211,7 +208,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [TestCaseSource(nameof(Cases))]
         public void TheDepthFlagDecidesTheOverlapAndALayoutWithoutItKeepsTheHitShapeRule(ScreenClass screen, int text, bool bays)
         {
-            var columns = screen.Landscape ? 4 : 3;
+            var columns = 3;
             var flagged = DenseLayout(screen, bays);
             var plain = DenseLayouts.Shipped(columns, bays ? DenseLayouts.DenseBays : DenseLayouts.Dense);
             Assert.That(plain.DepthSelectsOverlap, Is.False);

@@ -4,11 +4,13 @@ using UnityEngine;
 
 namespace IdleFactory.Unity.Presentation
 {
-    /// <summary>The screen orientation a layout is built for: 3 columns in portrait and 4 in landscape for the F004 lattice.</summary>
+    /// <summary>
+    /// The screen orientation a layout is built for. The game is portrait only (F007 FR-011b, T700): the F004 lattice has 3 columns, and
+    /// there is no landscape layout. The single-member enum stays as the seam that names the one orientation.
+    /// </summary>
     public enum WorldOrientation
     {
         Portrait = 0,
-        Landscape = 1,
     }
 
     /// <summary>

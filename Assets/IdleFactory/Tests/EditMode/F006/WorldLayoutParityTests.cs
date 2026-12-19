@@ -8,7 +8,7 @@ namespace IdleFactory.Tests.EditMode.F006
 {
     /// <summary>
     /// T512 (Feature 006, FR-037, SC-011, research R04): the <see cref="FactoryWorldLayout"/> seam reproduces the F004 lattice exactly. For
-    /// the 12 shipped locations in 3 columns (portrait) and 4 columns (landscape), <see cref="FactoryWorldLayout.Bounds"/>, anchors,
+    /// the 12 shipped locations in 3 columns (portrait; the retired 4 column landscape lattice only survives in the frozen snapshot), <see cref="FactoryWorldLayout.Bounds"/>, anchors,
     /// footprints, hit shapes, sorting rows, the closed-form hit test, and <see cref="CameraScaleModel.LargestFittingScale"/> per screen class
     /// equal the values <see cref="SlotGridLayout"/> gave before the migration and the values T505 exported to
     /// <c>tools/art-pipeline/f006/lattice-geometry.json</c>. The values written in this file are the F004 figures, so a change to either
@@ -22,10 +22,9 @@ namespace IdleFactory.Tests.EditMode.F006
         private const int Count = LatticeLayoutBuilder.ShippedLocationCount;
 
         private static FactoryWorldLayout Build(int columns) =>
-            new LatticeLayoutBuilder(Count, columns == 4 ? WorldOrientation.Landscape : WorldOrientation.Portrait).Build();
+            new LatticeLayoutBuilder(Count, WorldOrientation.Portrait).Build();
 
         [TestCase(3, 210f, 216f)]
-        [TestCase(4, 280f, 162f)]
         public void BoundsIsTheF004ExtentInArtPixelsAndTheMarginStaysSeparate(int columns, float widthPx, float heightPx)
         {
             var layout = Build(columns);
@@ -40,7 +39,6 @@ namespace IdleFactory.Tests.EditMode.F006
         }
 
         [TestCase(3)]
-        [TestCase(4)]
         public void EveryLocationGeometryEqualsTheF004Functions(int columns)
         {
             var layout = Build(columns);
@@ -59,7 +57,6 @@ namespace IdleFactory.Tests.EditMode.F006
         }
 
         [TestCase(3)]
-        [TestCase(4)]
         public void TryHitEqualsTheF004HitTestOnADensePointGrid(int columns)
         {
             var layout = Build(columns);
@@ -92,10 +89,10 @@ namespace IdleFactory.Tests.EditMode.F006
         public void TheShippedLayoutsAreCachedAndUseTheScreenAspect()
         {
             Assert.That(LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait), Is.SameAs(LatticeLayoutBuilder.Shipped(360f, 640f)));
-            Assert.That(LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape), Is.SameAs(LatticeLayoutBuilder.Shipped(640f, 360f)));
+            Assert.That(LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait), Is.SameAs(LatticeLayoutBuilder.Shipped(640f, 360f)), "a wide editor or desktop window keeps the portrait lattice");
             Assert.That(LatticeLayoutBuilder.Shipped(800f, 800f).Orientation, Is.EqualTo(WorldOrientation.Portrait), "a square screen is portrait, as in SlotGridLayout.ColumnsFor");
             Assert.That(LatticeLayoutBuilder.ColumnsFor(WorldOrientation.Portrait), Is.EqualTo(SlotGridLayout.ColumnsFor(360f, 640f)));
-            Assert.That(LatticeLayoutBuilder.ColumnsFor(WorldOrientation.Landscape), Is.EqualTo(SlotGridLayout.ColumnsFor(640f, 360f)));
+            Assert.That(SlotGridLayout.ColumnsFor(640f, 360f), Is.EqualTo(3), "no landscape lattice: a wide window keeps 3 columns");
         }
 
         // ------------------------------------------------------------------------------------------------ the T505 export
@@ -159,9 +156,14 @@ namespace IdleFactory.Tests.EditMode.F006
         {
             var geometry = LoadGeometry();
             Assert.That(geometry.slotCount, Is.EqualTo(Count));
-            Assert.That(geometry.layouts, Has.Length.EqualTo(2));
+            Assert.That(geometry.layouts, Has.Length.EqualTo(2), "the frozen F006 snapshot still lists the retired 4 column lattice");
             foreach (var expected in geometry.layouts)
             {
+                if (expected.columns != 3)
+                {
+                    continue; // landscape (4 columns) was removed by the portrait-only decision of 2026-12-17; only the snapshot keeps it
+                }
+
                 var layout = Build(expected.columns);
                 Assert.That(layout.RowCount, Is.EqualTo(expected.rows), "rows at " + expected.columns + " columns");
                 Assert.That(layout.Bounds.width * Art, Is.EqualTo(expected.extentPx[0]).Within(0.01f), "extent width at " + expected.columns);
@@ -197,6 +199,11 @@ namespace IdleFactory.Tests.EditMode.F006
                 Assert.That(group, Is.Not.Null.And.Not.Empty);
                 foreach (var screen in group)
                 {
+                    if (screen.columns != 3)
+                    {
+                        continue; // rows of the frozen F006 snapshot that were computed with the retired 4 column lattice
+                    }
+
                     var layout = Build(screen.columns);
                     var rect = new Rect(screen.unobstructedPx[0], screen.unobstructedPx[1], screen.unobstructedPx[2], screen.unobstructedPx[3]);
                     var largest = CameraScaleModel.LargestFittingScale(rect, layout.Bounds, Art, layout.Margin);
@@ -206,13 +213,13 @@ namespace IdleFactory.Tests.EditMode.F006
                 }
             }
 
-            Assert.That(screens, Is.GreaterThanOrEqualTo(20), "every screen class of the table is covered");
+            Assert.That(screens, Is.GreaterThanOrEqualTo(10), "every portrait screen class of the snapshot is covered");
         }
 
         [Test]
         public void TheScaleModelFitsAndClampsThroughTheLayoutLikeTheF004ColumnPath()
         {
-            foreach (var columns in new[] { 3, 4 })
+            foreach (var columns in new[] { 3 })
             {
                 var layout = Build(columns);
                 var rect = new Rect(0f, 0f, 1200f, 1200f);

@@ -22,7 +22,7 @@ namespace IdleFactory.Tests.EditMode.F006
             FromRows("test-six", WorldOrientation.Portrait, settings, "###", "###");
 
         public static FactoryWorldLayout Twenty(WorldCompositionSettings settings = null) =>
-            FromRows("test-twenty", WorldOrientation.Landscape, settings, "####", "####", "####", "####", "####");
+            FromRows("test-twenty", WorldOrientation.Portrait, settings, "####", "####", "####", "####", "####");
 
         /// <summary>A vertical bar of 4 and a foot of 4 along the front row: 7 locations, with 9 empty lattice cells.</summary>
         public static FactoryWorldLayout LShape(WorldCompositionSettings settings = null) =>
@@ -38,6 +38,10 @@ namespace IdleFactory.Tests.EditMode.F006
                 default: throw new ArgumentOutOfRangeException(nameof(name), name, "Unknown test layout.");
             }
         }
+
+        /// <summary>A 4 x 3 fixture of 12 locations, wider than tall. Camera and framing tests use it for a wide lattice shape; it is not a screen orientation (portrait only, F007 FR-011b).</summary>
+        public static FactoryWorldLayout Wide(WorldCompositionSettings settings = null) =>
+            FromRows("test-wide", WorldOrientation.Portrait, settings, "####", "####", "####");
 
         public static FactoryWorldLayout FromRows(string layoutId, WorldOrientation orientation, WorldCompositionSettings settings, params string[] rows)
         {

@@ -29,7 +29,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [TearDown]
         public void TearDown() => rig.Dispose();
 
-        public static readonly string[] LayoutNames = { "f006-portrait", "f006-landscape", "dense-3", "dense-4", "dense-bays-3", "dense-bays-4" };
+        public static readonly string[] LayoutNames = { "f006-portrait", "dense-3", "dense-bays-3" };
 
         public static IEnumerable<TestCaseData> LayoutCases()
         {
@@ -55,11 +55,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             switch (name)
             {
                 case "f006-portrait": return LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
-                case "f006-landscape": return LatticeLayoutBuilder.Shipped(WorldOrientation.Landscape);
                 case "dense-3": return DenseLayouts.Shipped(3, DenseLayouts.Dense);
-                case "dense-4": return DenseLayouts.Shipped(4, DenseLayouts.Dense);
                 case "dense-bays-3": return DenseLayouts.Shipped(3, DenseLayouts.DenseBays);
-                case "dense-bays-4": return DenseLayouts.Shipped(4, DenseLayouts.DenseBays);
                 default: throw new ArgumentException(name);
             }
         }
@@ -96,7 +93,6 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [TestCase(WorldOrientation.Portrait)]
-        [TestCase(WorldOrientation.Landscape)]
         public void TheKeepOutsOfAnF006LayoutAreTheF006BoxesAroundTheAnchor(WorldOrientation orientation)
         {
             var layout = LatticeLayoutBuilder.Shipped(orientation);
@@ -494,7 +490,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         // (name, pixels per point, pixel height): the classes of research R09 at the integer fit scale n_min.
         private static readonly (string Name, float PixelsPerPoint, int PixelHeight)[] ScreenClasses =
         {
-            ("emuP", 2.625f, 2400), ("tabL", 2f, 1200), ("phoneL640x360", 1f, 360), ("phone2.0046", 2.0046f, 1920),
+            ("emuP", 2.625f, 2400), ("tabL", 2f, 1200), ("phoneP360x640", 1f, 640), ("phone2.0046", 2.0046f, 1920),
         };
 
         public static IEnumerable<TestCaseData> ScreenClassCases()

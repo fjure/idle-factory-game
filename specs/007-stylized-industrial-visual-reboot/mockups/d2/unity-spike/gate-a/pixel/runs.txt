@@ -1,0 +1,35 @@
+# Pixel 11 Pro, Gate A APK (F007-d2spike-gatea-dev-gles3.apk), shortened R1 protocol: warm-up 15 s, capture 30 s, cool-down 30 s, 60 Hz fixed, brightness 128, battery saver off
+# decoded with scripts/f007-t632/summarize-run.py (SurfaceFlinger TimeStats, Perfetto gpu_work_period, meminfo)
+run	frames	dropped	p50	p95	p99	ge33	ge50	gpu_mean_ms	gpu_p95_ms	gpu_p99_ms	gpu_busy_pct	pss_kb	graphics_kb	native_kb	gl_mtrack_kb	egl_mtrack_kb
+run01-static+B+none	1696	0	16	16	16	0	0	2.422	2.862	3.694	14.54	428024	146020	29200	51460	51460
+run02-static+B+lights	1694	0	16	16	16	0	0	2.572	3.05	3.963	15.44	432141	146012	31860	51460	51460
+run03-static+B+pools	1693	0	16	16	16	0	0	2.524	3.016	3.689	15.15	421320	146012	31968	51460	51460
+run04-static+B+both	1708	0	16	16	16	0	0	2.617	3.054	3.864	15.7	420482	146020	31972	51460	51460
+run05-static+A+none	1703	0	16	16	16	0	0	2.467	2.896	3.51	14.81	418375	146012	31764	51460	51460
+run06-static+C+none	1696	0	16	16	16	0	0	2.468	2.915	3.682	14.81	422086	146016	31744	51460	51460
+run07-static+D+none	1698	0	16	16	16	0	0	2.896	3.391	4.142	17.38	418092	146016	31848	51460	51460
+
+# driver result lines (D2SpikeDriver)
+D2SPIKE result mode=static motion=1 light=B local=none frames=1804 frameMs p50=16.64 p95=16.66 p99=16.68 max=17.13 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15134 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.642 ftmGpu mean=13.703
+D2SPIKE result mode=static motion=1 light=B local=lights frames=1804 frameMs p50=16.64 p95=16.69 p99=16.72 max=17.08 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15134 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.640 ftmGpu mean=12.528
+D2SPIKE result mode=static motion=1 light=B local=pools frames=1804 frameMs p50=16.64 p95=16.69 p99=16.74 max=17.72 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15142 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.639 ftmGpu mean=5.255
+D2SPIKE result mode=static motion=1 light=B local=both frames=1804 frameMs p50=16.64 p95=16.69 p99=16.72 max=17.58 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15142 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.639 ftmGpu mean=12.513
+D2SPIKE result mode=static motion=1 light=A local=none frames=1804 frameMs p50=16.64 p95=16.69 p99=16.72 max=17.58 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15134 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.640 ftmGpu mean=12.680
+D2SPIKE result mode=static motion=1 light=C local=none frames=1804 frameMs p50=16.64 p95=16.69 p99=16.73 max=17.66 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15134 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.640 ftmGpu mean=12.616
+D2SPIKE result mode=static motion=1 light=D local=none frames=1804 frameMs p50=16.64 p95=16.69 p99=16.72 max=17.32 ge33=0 setPass mean=5.00 max=5 drawCalls mean=0.00 max=0 batches mean=0.00 triangles mean=15134 gcPerFrame mean=174.6 max=2567 ftmCpu mean=16.639 ftmGpu mean=5.717
+
+# device state per run
+run01-static+B+none start: epoch=1797516519 battery=73% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=29.2
+run01-static+B+none end: epoch=1797516573 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30
+run02-static+B+lights start: epoch=1797516604 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=29.8
+run02-static+B+lights end: epoch=1797516657 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.2
+run03-static+B+pools start: epoch=1797516688 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=29.6
+run03-static+B+pools end: epoch=1797516740 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.2
+run04-static+B+both start: epoch=1797516772 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=29.7
+run04-static+B+both end: epoch=1797516827 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.5
+run05-static+A+none start: epoch=1797516859 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=29.9
+run05-static+A+none end: epoch=1797516911 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.6
+run06-static+C+none start: epoch=1797516943 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.1
+run06-static+C+none end: epoch=1797516995 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.6
+run07-static+D+none start: epoch=1797517027 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.1
+run07-static+D+none end: epoch=1797517080 battery=72% ac=false wake=Awake render_hz=60.000004 thermal_status=0 soc=30.7

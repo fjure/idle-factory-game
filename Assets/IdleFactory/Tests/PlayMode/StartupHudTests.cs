@@ -62,11 +62,8 @@ namespace IdleFactory.Tests.PlayMode
             var layouts = new[]
             {
                 (360, 640, FactoryHudLayout.CompactPortrait, "factory-hud--compact-portrait"),
-                (640, 360, FactoryHudLayout.CompactLandscape, "factory-hud--compact-landscape"),
                 (390, 844, FactoryHudLayout.CompactPortrait, "factory-hud--compact-portrait"),
-                (844, 390, FactoryHudLayout.CompactLandscape, "factory-hud--compact-landscape"),
                 (768, 1024, FactoryHudLayout.TabletPortrait, "factory-hud--tablet-portrait"),
-                (1024, 768, FactoryHudLayout.TabletLandscape, "factory-hud--tablet-landscape"),
                 (1280, 720, FactoryHudLayout.Desktop, "factory-hud--desktop"),
                 (1920, 1080, FactoryHudLayout.Desktop, "factory-hud--desktop"),
             };

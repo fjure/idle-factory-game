@@ -46,7 +46,6 @@ namespace IdleFactory.Tests.EditMode.F007
             public int Height { get; }
             public float PixelsPerPoint { get; }
             public Rect Area { get; }
-            public bool Landscape => Width > Height;
             public override string ToString() => Name;
         }
 
@@ -54,24 +53,18 @@ namespace IdleFactory.Tests.EditMode.F007
         public static readonly ScreenClass[] Classes =
         {
             new ScreenClass("emuP", 1080, 2400, 2.6309f, new Rect(0f, 129f, 1080f, 1960f)),
-            new ScreenClass("emuL", 2400, 1080, 2.6309f, new Rect(197f, 0f, 1728f, 1080f)),
-            new ScreenClass("tabL", 2560, 1600, 2.1111f, new Rect(0f, 111f, 1800f, 1354f)),
+            new ScreenClass("tabP", 1600, 2560, 2.1111f, new Rect(0f, 700f, 1600f, 1760f)),
             new ScreenClass("phoneP-card-t100", 720, 1280, 2.0045f, new Rect(0f, 98f, 720f, 745f)),
             new ScreenClass("phoneP-card-t200", 720, 1280, 2.0045f, new Rect(0f, 102f, 720f, 674f)),
             new ScreenClass("phoneP-360pt", 720, 1280, 2.0045f, new Rect(0f, 98f, 720f, 1100f)),
-            new ScreenClass("phoneL640-t100", 640, 360, 1.0022f, new Rect(76f, 0f, 474f, 294f)),
-            new ScreenClass("phoneL640-t200", 640, 360, 1.0022f, new Rect(121f, 0f, 376f, 263f)),
         };
-
-        /// <summary>The one class where the whole loop and the 44 pt hit area cannot both hold: 640 x 360 at 200 % text (the side column leaves 376 px).</summary>
-        private const string KnownConflictClass = "phoneL640-t200";
 
         public static IEnumerable<ScreenClass> AllClasses() => Classes;
 
         private static ArtScaleSettings Continuous() => new RunZoomSettings { artPixelsPerCell = Ppu, continuousZoom = true }.ToScaleSettings();
 
         private static FactoryWorldLayout LayoutFor(ScreenClass screen) =>
-            new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, screen.Landscape ? WorldOrientation.Landscape : WorldOrientation.Portrait).Build();
+            new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, WorldOrientation.Portrait).Build();
 
         private static ScaleLayout Screen(ScreenClass screen, FactoryWorldLayout layout) =>
             ScaleLayout.WithView(screen.Width, screen.Height, screen.PixelsPerPoint, screen.Area, layout);
@@ -137,21 +130,9 @@ namespace IdleFactory.Tests.EditMode.F007
                 screen.Name, screen.Width, screen.Height, screen.PixelsPerPoint, screen.Area, model.ZoomScale, model.MinZoom, model.MaxZoom, model.PointsPerWorldUnit, hitHeight, hitWidth, model.BelowFloor);
             TestContext.Out.WriteLine(line);
 
-            if (screen.Name == KnownConflictClass)
-            {
-                // The loop wins and the shortfall is reported: the runtime degrade flag and the coded log line, never a silent cut.
-                if (hitHeight < HitFloorPoints)
-                {
-                    Assert.That(model.BelowFloor, Is.True, "the hit-area shortfall is flagged");
-                    Assert.That(messages.Exists(m => m.Contains(CameraScaleModel.BelowFloorCode)), Is.True, "and logged");
-                }
-            }
-            else
-            {
-                Assert.That(hitHeight, Is.GreaterThanOrEqualTo(HitFloorPoints), $"{screen.Name}: hit height");
-                Assert.That(hitWidth, Is.GreaterThanOrEqualTo(HitFloorPoints), $"{screen.Name}: hit width");
-                Assert.That(model.BelowFloor, Is.False, $"{screen.Name}: the readable floor holds");
-            }
+            Assert.That(hitHeight, Is.GreaterThanOrEqualTo(HitFloorPoints), $"{screen.Name}: hit height");
+            Assert.That(hitWidth, Is.GreaterThanOrEqualTo(HitFloorPoints), $"{screen.Name}: hit width");
+            Assert.That(model.BelowFloor, Is.False, $"{screen.Name}: the readable floor holds");
         }
 
         [Test]
@@ -165,25 +146,6 @@ namespace IdleFactory.Tests.EditMode.F007
             var raw = CameraScaleModel.FittingZoom(screen.Area, layout.ViewBounds, Ppu, margin);
             Assert.That(model.FitZoom, Is.EqualTo(System.Math.Min(raw, model.MaxZoom)).Within(1e-5f), "the largest zoom at which the whole loop fits, capped");
             Assert.That(model.ZoomScale * Ppu, Is.EqualTo(model.PixelsPerWorldUnit).Within(1e-3f));
-        }
-
-        [Test]
-        public void ThePhoneLandscape640At100PercentKeepsTheWholeLoopAndAHitAreaOver44PointsAndAt200PercentTheNumbersAreReported()
-        {
-            var t100 = Fitted(Classes[6], out var layout100, out _);
-            var t200 = Fitted(Classes[7], out var layout200, out var messages200);
-            var hit100 = CameraScaleModel.FootprintPoints(layout100, t100.ZoomScale, Ppu, Classes[6].PixelsPerPoint);
-            var hit200 = CameraScaleModel.FootprintPoints(layout200, t200.ZoomScale, Ppu, Classes[7].PixelsPerPoint);
-            var needed = HitFloorPoints / layout200.HitHeightWorld;
-            var report = string.Format(
-                CultureInfo.InvariantCulture,
-                "T659 640x360: 100 % text fits at {0:0.##} pt per world unit, hit height {1:0.##} pt (floor {2:0.##} pt per unit needed); 200 % text fits the loop at {3:0.##} pt per world unit, hit height {4:0.##} pt, {5} pt short; the loop needs {6:0.##} pt of width for 44 pt and has {7:0.##} pt",
-                t100.PointsPerWorldUnit, hit100, needed, t200.PointsPerWorldUnit, hit200, HitFloorPoints - hit200,
-                needed * (layout200.ViewBounds.width + 2f * ContinuousZoomSettings.DefaultFitMarginWorld), Classes[7].Area.width / Classes[7].PixelsPerPoint);
-            TestContext.Out.WriteLine(report);
-            Assert.That(hit100, Is.GreaterThanOrEqualTo(HitFloorPoints), "100 % text: the whole loop and 44 pt both hold");
-            Assert.That(t200.Extent, Is.EqualTo(layout200.ViewBounds), "200 % text: the loop is not cropped");
-            Assert.That(hit200 >= HitFloorPoints || (t200.BelowFloor && messages200.Count > 0), Is.True, "200 % text: either both hold or the shortfall is flagged and logged");
         }
 
         // ------------------------------------------------------------------ zoom: steps, pinch, anchors, pan
@@ -255,7 +217,7 @@ namespace IdleFactory.Tests.EditMode.F007
         [Test]
         public void AScreenWhereTheLoopFitsAboveTheMaximumIsASingleLevelAndTheZoomButtonsHide()
         {
-            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Landscape).Build();
+            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Portrait).Build();
             var model = new CameraScaleModel(Continuous());
             model.Fit(ScaleLayout.WithView(3840, 2160, 1f, new Rect(0f, 0f, 3840f, 2160f), layout));
             Assert.That(model.FitZoom, Is.EqualTo(ContinuousZoomSettings.DefaultMaxZoom).Within(1e-6f), "capped: the loop sits smaller than the screen");
@@ -268,7 +230,7 @@ namespace IdleFactory.Tests.EditMode.F007
         public void AFitBetweenOnePointFiveAndTwoStaysAMultiLevelRangeWhoseZoomButtonsShowAndWhosePinchPreviewWorks()
         {
             // T659 remediation: the rounded whole bounds of a 1.7 .. 2.0 range are both 2, so LevelCount reads 1 although the range is continuous. The state and the pinch must follow IsSingleLevel.
-            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Landscape).Build();
+            var layout = new LatticeLayoutBuilder(12, WorldOrientation.Portrait).Build();
             Rect area = default;
             var found = false;
             for (var width = 3840f; width >= 800f && !found; width -= 5f)
@@ -315,7 +277,7 @@ namespace IdleFactory.Tests.EditMode.F007
         public void ATabletWhereTheLoopFitsAtOrAboveTheMaximumIsASingleLevelByDesignAndOneWhereItFitsBelowIsNot()
         {
             // Item 4 of the T659 remediation: when the fit reaches the cap the camera has one level and the zoom buttons hide (there is nothing to zoom to; the loop already sits as large as the cap allows).
-            var tablet = Classes.First(c => c.Name == "tabL");
+            var tablet = Classes.First(c => c.Name == "tabP");
             var model = Fitted(tablet, out _, out _);
             Assert.That(model.IsSingleLevel, Is.EqualTo(model.FitZoom >= model.MaxZoom - 1e-3f), "single level exactly when the fit reaches the cap");
             Assert.That(model.ZoomInState == ZoomButtonState.Hidden, Is.EqualTo(model.IsSingleLevel));
@@ -364,8 +326,8 @@ namespace IdleFactory.Tests.EditMode.F007
         [Test]
         public void TheSelectedMachineOverhangIncludedStaysInTheBandAnOpenCardLeaves([Values(false, true)] bool text200)
         {
-            var screen = text200 ? Classes[4] : Classes[3];
-            var closed = Classes[5];
+            var screen = text200 ? Classes[3] : Classes[2];
+            var closed = Classes[4];
             var layout = LayoutFor(screen);
             var depth = MeshDepthSettings.ForPrototypeC();
             var overhang = depth.MaxMeshHeight * Mathf.Cos(depth.ElevationDegrees * Mathf.Deg2Rad) - SlotGridLayout.ContentAbovePivotPixels / (float)SlotGridLayout.Density;
@@ -405,11 +367,10 @@ namespace IdleFactory.Tests.EditMode.F007
         private static readonly (ScreenClass Screen, float F006Px, float CPrototypePx)[] AreaBaselines =
         {
             (Classes[0], 4111.5f, 19868.5f),
-            (Classes[2], 8448f, 20685.5f),
         };
 
         [Test]
-        public void TheMachineAreaFactorAgainstF006OnPhonePortraitAndTabletMeetsTheTargetAndIsLogged()
+        public void TheMachineAreaFactorAgainstF006OnPhonePortraitMeetsTheTargetAndIsLogged()
         {
             var text = new StringBuilder();
             text.AppendLine("T659 machineAreaFactor (median body area at the default framing, C blend against F006; sidecar baselines, fit zoom of the continuous model)");

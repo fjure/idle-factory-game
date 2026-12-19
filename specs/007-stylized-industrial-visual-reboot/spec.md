@@ -146,6 +146,45 @@ The parent decided these expert questions with the recommended default (AGENTS.m
 | At 640 × 360 with 200 % text the default view keeps the whole loop and lets the location hit height fall to about 39 pt (computed 39.3 pt; 49.6 pt at 100 % text, 44.9 pt on phoneP-card); the player can zoom in to reach 44 pt, and the camera logs `presentation.scale.belowFloor` | Both cannot hold there (about 440 pt of width needed, 375 pt available). Decision condition 6 (whole loop) is the owner's explicit choice; the 44 pt floor holds on every other class and at 100 % text. The hit height is the 90 × 45 art-px hit diamond, not the 70 × 35 plate rect that the capture sidecars call `cell`; `ContinuousCameraEnginePlayTests` measures it on the real camera. |
 | On that one class the fixed 24 pt indicator plate may slightly exceed its 26 art px cue box | It follows from the row above; the plate keeps its fixed screen size, which is the owner's "small, calm" request. |
 
+The 640 × 360 / 200 % row above is no longer only an agent default: the owner approved it as an explicit exception at T665 (taste question 4, option A, below). **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** The 640 × 360 class is a landscape class and is removed; the two rows above about it no longer apply.
+
+### Session 2026-12-16 (R1 verdict, T665)
+
+- Q: Confirm, adjust or reject R1 after the evaluation (rubric T662, trials T663, Pixel T664, `reviews/owner-r1-decision/index.html`)? → A: **Adjust (option 2), "R1 anpassen".** R1 stays the design basis; final approval only after R1.1 and a re-evaluation (T698, T699). All improvement items a–g are accepted, plus the owner's R1.1 sections 1–5 (composition and camera, materials and surfaces, visual hierarchy, liveliness, technical quality). Verbatim in `reviews/owner-checkpoints.md`, section "R1 verdict (T665)".
+- Q1 (half build-out in portrait shows machines at 1.67× instead of 2.0×): → **B.** The half-built factory is shown larger; the machine-area factor ≥ 2.0 against F006 applies at half build-out too (FR-005, SC-004).
+- Q2 (the cable bundle reads as 4–5 lines): → **B.** 2–3 visible main runs, muted matte copper, never brighter than a problem plate (FR-024, FR-029).
+- Q3 (the beige 2×2 loading area above the depot): → **B.** Visually reduced and replaced by subtle industrial floor markings.
+- Q4 (640 × 360 with 200 % text: about 39 pt hit height, whole factory visible): **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** → **A.** The whole factory stays visible in the default view; zoom still reaches ≥ 44 pt. **Explicit, owner-approved exception to the 44 pt default-view floor on this one class and text scale**, verified by a test (T693).
+- **R1.1 acceptance bar** (owner, verbatim list in the checkpoint record): ≥ 4 of 5 in all eight SC-002 dimensions; SC-003 40/40 kept; SC-005 ≥ 8/10 materials; upgrade opportunities recognised in an independent blind test; warnings understood without explanation; deliberate composition at every build-out stage; every supported class and text scale; Pixel targets of 60 FPS, GPU ≤ 3.5 ms in the W007-D scenario, at most one relevant hitch (≥ 50 ms) in 10 minutes, no thermal throttling, no unnecessary memory increase, no usability regression; mechanics and saves stay compatible.
+- **Next owner step**: pick one of three R1.1 mockup variants (A refined R1, B living industrial world, C high-quality industrial miniature world) on `mockups/r1-1/index.html` (T690) before any R1.1 build. The owner's further ideas R1.2+ A–G are proposals only ("Future feature candidates" below).
+
+### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
+
+| Default | Reason |
+|---|---|
+| The R1.1 mockups are paint-overs and composites of committed R1 engine captures (`reviews/comparison-r1/` emuP partial and dense, phoneP-card partial and dense), made with a Pillow script; no generative model, no `gpu` lease | The owner asked for hours, not days; the T653 method is proven, reproducible and licence-free, and keeps the three variants comparable on identical game situations. |
+| Half build-out = the `partial` capture state (6 machines, 3 build-here marks, 3 locked); full build-out = `dense` (12 machines); card open = `phoneP-card` (720 × 1280) at both states | These are the capture states the rubric and trials used, so before/after compares like with like. |
+| T691–T697 form one story Issue (WU67) created by hand after T690, because the picked variant sets its exact scope; T698 and T699 are their own units | Slim MAQA rule (one Issue per story, IDs in the title); creating it before the pick would fix a scope the owner has not chosen yet. |
+| R1.1 keeps the 4 build-out stages of FR-027a as planned for M5; it does not pull idea B (machine evolution) forward | FR-027a already covers stage looks; R1.1 is a fix round on the existing look, not new content. |
+| The hitch fix (T696) is a pure engineering task with no owner question | The owner already set the targets; root cause and method are expert questions. |
+| The new ledger units WU65–WU69 are appended at the end of the ledger, not renumbered into execution order | Open Issues #905–#909 cite WU56–WU62 by number; renumbering would desync them. The T699 gate before WU56 and WU57 is in tasks.md "Dependencies and execution order". |
+| Variant D (owner request 2026-12-16) is offered on `mockups/r1-1/variant-d.html` as part of the T690 decision, not as a new task. If picked, the T690 pick reads "A plus the D site base": T692 turns the cables into a covered channel with one spine to the depot and T694 builds D's slab, bays, edge walkway and calm lower terrace as sprites; stages, finish tiers, crates, pipe bridge and masts stay in M5 (T667, T675–T680) under D's rules | Avoids duplicate work: `Prototype/C` content is redone at T673, and the stage/tier families already own that scope. Details in `mockups/r1-1/D-concept.md`. |
+| D2 round (owner 2026-12-16: D accepted as direction, visuals not yet approved, machine shapes may change): concepts are procedural Blender models rendered with the game's projection (orthographic, 30° elevation, machines at 45°, one toon ramp), not paint-overs; HUD, plates and markers come from the real captures | Owner asked for spatial concepts from the Blender pipeline instead of paint-overs; one camera language answers the "inconsistent perspective" criticism. `mockups/d2/`. |
+| D2 proposes a row pitch of 1.8 × the column pitch (82 pt cells and rows on emuP) and the environment as pre-rendered sprites from the same camera | Room for stage-3 plants without covering the row behind; pre-rendered sprites give 3D-quality environment at sprite cost. Both need the camera tests (T693/T697) and spike S2 before they bind. |
+| Gate A (2026-12-17): the bay tap target is the whole bay cell (or plinth plus machine body), not the plinth alone | The plinth is only 39–46 pt high in every studied framing; the cell is at least 80 pt (`mockups/d2/unity-spike/gate-a/README.md` §3). Lands in T693. |
+| Gate A: keep ROW 3.6; ROW 3.2 is dropped | At ROW 3.2 coverage drops (49.8 % vs 53.8 %) and the S3 overlap into the row behind gets worse (Gate A §3). |
+| Gate A: the portrait coverage target of about 65 % is treated as exploratory; a width-fit framing reaches about 54 % | The factory is about square and the HUD-free portrait area is 1 : 1.81; going beyond about 55 % needs a crop or a layout change, which goes to the owner (`mockups/d2/gate-a.html`, question 3). |
+| Portrait only (2026-12-17): the screen orientation is locked to portrait; upside-down portrait is off | The owner made portrait binding. A single orientation removes rotation handling; upside-down adds a rotation path with no player benefit on phones. Lands in T700. |
+| Portrait only: the capture and test classes become emuP (1080 × 2400), tabP (tablet portrait, 1600 × 2560, the F006 tablet class rotated) and phoneP-card (720 × 1280, card open); the reduced minimum-size check (100 % and 200 % text) moves from 640 × 360 to phoneP-card | These are the remaining portrait classes from the F006 matrix. phoneP-card is the smallest portrait class and takes over the role of the minimum-size check. |
+| Portrait only: Art Bible v1 (`docs/art/F004-art-bible-v1.md`) stays unedited as a frozen version; its landscape rules are dropped in Art Bible v2 (T667) | The repository rule freezes a versioned Art Bible; a change needs a new version. |
+| B's goods wagon and C's lit skyline windows are excluded from any pick | World Bible v0.3 §4 (no vehicles or off-site routes) and §11 (unlit background); found by the Art Director review of the D round. |
+| Stage, tier, crate and depot-fill swaps toggle pre-built children; never `MeshMachineView.Configure`, runtime `Instantiate` or `new Material` | The depot rebuild on every fill change is the leading suspect for the R1 hitch (T696); D must not add more of it. |
+| The target values in `mockups/r1-1/reviews.md` (material HSV bands, cable S ≤ 0.45 / V ≤ 0.55, upgrade plate 24 pt with a light rim, contact shadow about 0.4, phase spread ≥ 0.25 cycle, camera ease about 350 ms on state changes only) are the starting values for T691–T695 | They come from the Art Director and UI/UX reviews; the implementers may tune them, but the re-evaluation (T698) measures the outcome, not the numbers. |
+
+### Session 2026-12-17 (owner, brief F007-X3 §2: portrait only)
+
+- Owner decision (brief "F007-X3 – Premium Industrial Art Direction & Portrait-Only Player Experience", §2 and §13, relayed by the X3 session; record in `reviews/owner-checkpoints.md`): **the game is portrait only, and this is binding.** Tablets stay supported as a wider portrait class. There is no landscape anywhere in the player experience. The Unity editor, desktop and the Windows test player may stay flexible. Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward, and the superseded requirements are listed explicitly (FR-011b and "Superseded requirements" below).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "user" of the decision stories (US1–US3, US7) is the owner, who decides the product's look. The "user" of the production stories (US4–US6, US8) is the player.
@@ -358,10 +397,11 @@ The approved assets replace the current ones one family at a time. Every family 
 - **FR-010**: Direction C MUST be evaluated as a hybrid: 2D floor and environment, detailed pre-rendered or real-time 3D machinery, controlled depth and lighting, and the existing UI Toolkit interface. The evaluation MUST state which machinery is real-time 3D, if any, and what that costs.
 - **FR-011**: Comparison captures MUST cover these screen classes, each at equal framing and resolution across all four looks:
   - mobile portrait (emulator 1080 × 2400);
-  - mobile landscape (2400 × 1080);
-  - tablet (an established tablet class from the F006 capture matrix);
+  - ~~mobile landscape (2400 × 1080)~~ (superseded 2026-12-17, portrait only);
+  - tablet in portrait (the F006 tablet class rotated, 1600 × 2560);
   - a compact mobile layout with the machine card open (the 720 × 1280 class at `n_min` or its successor).
-- **FR-011a**: In addition, each direction MUST be checked on the 640 × 360 phone landscape class (the F006 minimum-height class): dense factory state, 100 % and 200 % text, proposed geometry only. This reduced check is reported in the M3 brief. The 640 × 360 class is a required class for M6 acceptance (plan review UX-5).
+- **FR-011a** **Superseded 2026-12-17 (portrait only, see "Session 2026-12-17").** Replaced by FR-011b. Former text: In addition, each direction MUST be checked on the 640 × 360 phone landscape class (the F006 minimum-height class): dense factory state, 100 % and 200 % text, proposed geometry only. This reduced check is reported in the M3 brief. The 640 × 360 class is a required class for M6 acceptance (plan review UX-5).
+- **FR-011b**: The player experience MUST be portrait only on phones and tablets: the Android build locks the screen orientation to portrait, and no player-facing layout, camera, HUD or panel has a landscape branch. Tablets are a wider portrait class. The Unity editor, desktop and the Windows test player may keep a flexible aspect ratio for development and tests. The reduced minimum-size check (dense state, 100 % and 200 % text) runs on phoneP-card (720 × 1280).
 - **FR-012**: Comparison captures MUST show the same seeded game state per factory state. There are two factory states: a partially developed factory (fewer than half the locations occupied, an early development stage) and a dense established factory (all locations occupied, mixed states, the latest stage).
 - **FR-013**: Every comparison and acceptance capture MUST come from actual Unity rendering of a real build or Play Mode capture rig. Concept art MUST NOT substitute for in-engine evidence.
 - **FR-014**: The comparison MUST report, per direction, labelled as measured or estimated:
@@ -530,6 +570,19 @@ The approved assets replace the current ones one family at a time. Every family 
 - **A-12 Task IDs**: F007 reserves a task ID range that collides with no existing Issue title (checked with `gh issue list --label maqa --state all`) before task generation.
 - **A-13 Discovery lenses**: Product Owner, UI/UX and Art Director discovery perspectives are folded into this specification from the F006 final reviews and the owner brief. Independent discovery and plan reviews run at the clarify and plan phases before M1 tasks are dispatched.
 
+## Superseded requirements (portrait only, 2026-12-17)
+
+Removed by the owner's portrait-only decision (Session 2026-12-17). They are not carried forward; completed tasks that verified them stay as history.
+
+| Superseded | What it required | Replacement |
+|---|---|---|
+| FR-011, mobile landscape bullet | Comparison captures at 2400 × 1080 | none; the tablet bullet becomes tablet portrait |
+| FR-011a | The 640 × 360 landscape class as a required check and an M6 acceptance class | FR-011b (minimum-size check on phoneP-card) |
+| T665 Q4 and its two agent defaults | The 39 pt hit-height exception at 640 × 360 / 200 % text | none; the 44 pt default-view floor applies on every remaining class |
+| Landscape parts of FR-005, FR-022, FR-036 and SC-002 ("on every screen class") | Every screen class included landscape | They now mean the portrait classes emuP, tabP and phoneP-card |
+| Landscape reviews and findings | Landscape clipping, navigation and layout findings (X reviews B5 and M7 landscape parts, X2 B landscape crop), the Gate A landscape framing F1L | none; general responsive-layout and state findings stay |
+| Landscape tests and settings | Auto-rotation in `ProjectSettings` and landscape branches in the shell, HUD, panels, world layout, lattice and composition code and their tests | Removed in T700 |
+
 ## Future feature candidates (documented, not in scope)
 
 | Candidate | Why it is separate |
@@ -539,3 +592,15 @@ The approved assets replace the current ones one family at a time. Every family 
 | Additional regions and ground families | A new world structure under the World Bible swappable-ground rule |
 | Audio feedback and ambience | Not in the brief |
 | Day/night or global lighting changes | A presentation feature with readability re-validation; only if the approved direction does not include it |
+
+**Owner ideas for R1.2 and later (T665, 2026-12-16; proposals only, no F007 tasks).** Each needs the owner's approval before any implementation and, where it adds mechanics or save data, its own Spec Kit feature. Short proposals are on `mockups/r1-1/index.html`.
+
+| Idea | Proposal in one line | Likely home |
+|---|---|---|
+| A. Visible material flow between machines | Cosmetic goods (ore, bars, parts) moving along the 2–3 main runs at a rate derived from the simulation's output, never driving it | Presentation; overlaps "Real conveyors" above if it becomes logistics |
+| B. Machine evolution with several visible stages | Already planned as FR-027a (4 stages at levels 0/10/25/50) for M5; R1.2 would make each stage more distinct and add a short build-up moment | F007 M5 (FR-027a) for the stages; extra polish later |
+| C. Visible storage fill | Crates and pallets at the depot that fill in 4–5 steps with the store percentage | Presentation over existing storage state |
+| D. Surroundings growing with progress | Backdrop and yard props unlock with prestige/finish tier (FR-027c) and milestones | Presentation over existing persisted state; new art family |
+| E. Industrial-styled UI matching the world | Riveted metal panels, enamel buttons, brass edges for HUD and card, keeping 44 pt, 200 % text and contrast | The icon-first UI feature after F007 (owner Q3) |
+| F. Subtle rewards | One short, non-blinking effect per purchase, upgrade, unlock and milestone (brief light sweep, small puff), off under reduced motion | Presentation; F007 FR-031 effects family or the next feature |
+| G. Industrial architecture in the lower screen area | Foreground wall, pipe rack or loading dock below the site, low contrast so it never competes with machines or the Mine button | Environment family (M5) or R1.2 |

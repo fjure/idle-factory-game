@@ -56,9 +56,6 @@ namespace IdleFactory.Tests.PlayMode.F006
             yield return new BaselineClass(
                 new ShellScreen("emulator-portrait 1080x2400", 1080, 2400, 0, 0, 0, 0, FactoryHudLayout.CompactPortrait),
                 "emulator-portrait-1080x2400", ShellDeviceProfile.Touch(1080, 2400, EmulatorDpi));
-            yield return new BaselineClass(
-                new ShellScreen("emulator-landscape 2400x1080", 2400, 1080, 0, 0, 0, 0, FactoryHudLayout.CompactLandscape),
-                "emulator-landscape-2400x1080", ShellDeviceProfile.Touch(2400, 1080, EmulatorDpi));
         }
 
         private static string Slug(string name) => name.Replace(' ', '-');

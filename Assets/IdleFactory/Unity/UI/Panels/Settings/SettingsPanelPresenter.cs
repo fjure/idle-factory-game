@@ -109,7 +109,7 @@ namespace IdleFactory.Unity.UI.Panels
         public Button FollowRadio => radios[0];
         public Button OnRadio => radios[1];
         public Button OffRadio => radios[2];
-        /// <summary>The "(selected)" word of a radio; hidden on the unselected radios and in narrow landscape columns at large text.</summary>
+        /// <summary>The "(selected)" word of a radio; hidden on the unselected radios.</summary>
         public Label SelectedSuffixOf(Button radio) => radio.Q<Label>(radio.name + "-suffix");
         public Label EffectiveLine => effectiveLine;
         public Label NotSavedNote => notSaved;

@@ -37,14 +37,6 @@
     width: 100%;
 }
 
-/* Phone landscape: a side column of about 40 percent of the width. */
-.factory-hud--compact-landscape .scaffold.mcard {
-    width: 40%;
-    border-top-width: 0;
-    border-left-width: 1px;
-    border-left-color: var(--border);
-}
-
 /* Tablet and desktop: the card fills the side panel under the tabs. */
 .run-panel .scaffold.mcard {
     width: auto;
@@ -153,63 +145,6 @@
     flex-shrink: 0;
     margin: 0 0 4px 0;
     padding: 4px 12px;
-}
-
-/* Phone landscape: the column is narrow, so the name takes the body size and the first view takes less room (C2, one-row header). */
-.factory-hud--compact-landscape .mcard__name {
-    font-size: var(--run-fs-body);
-}
-
-.factory-hud--compact-landscape .mcard__header {
-    padding: 2px 2px 0 8px;
-}
-
-.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade {
-    margin: 0 6px 0 6px;
-}
-
-.factory-hud--compact-landscape .scaffold.mcard .mcard__details {
-    margin: 2px 0 2px 0;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--160.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--170.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--180.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--190.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--200.factory-hud--compact-landscape .mcard__name,
-.run-text-scale--150.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--160.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--170.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--180.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--190.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--200.factory-hud--compact-landscape .mcard__state,
-.run-text-scale--150.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade,
-.run-text-scale--160.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade,
-.run-text-scale--170.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade,
-.run-text-scale--180.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade,
-.run-text-scale--190.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade,
-.run-text-scale--200.factory-hud--compact-landscape .scaffold.mcard .mcard__upgrade {
-    font-size: var(--run-fs-caption);
-    padding: 2px 6px;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .mcard__header,
-.run-text-scale--160.factory-hud--compact-landscape .mcard__header,
-.run-text-scale--170.factory-hud--compact-landscape .mcard__header,
-.run-text-scale--180.factory-hud--compact-landscape .mcard__header,
-.run-text-scale--190.factory-hud--compact-landscape .mcard__header,
-.run-text-scale--200.factory-hud--compact-landscape .mcard__header {
-    padding: 0 0 0 6px;
-}
-
-.run-text-scale--150.factory-hud--compact-landscape .scaffold.mcard .mcard__close,
-.run-text-scale--160.factory-hud--compact-landscape .scaffold.mcard .mcard__close,
-.run-text-scale--170.factory-hud--compact-landscape .scaffold.mcard .mcard__close,
-.run-text-scale--180.factory-hud--compact-landscape .scaffold.mcard .mcard__close,
-.run-text-scale--190.factory-hud--compact-landscape .scaffold.mcard .mcard__close,
-.run-text-scale--200.factory-hud--compact-landscape .scaffold.mcard .mcard__close {
-    margin: 0;
 }
 
 /* Static one-second response (FR-034, C5): used under reduced motion, and while no world effect sink is wired. The header takes the

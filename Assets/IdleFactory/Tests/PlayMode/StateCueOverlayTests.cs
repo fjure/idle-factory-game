@@ -443,7 +443,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void NoOverlayPixelSharesAnArtPixelWithAnotherSlotsOverlayOrWithTheBodyBehind([Values(3, 4)] int columns)
+        public void NoOverlayPixelSharesAnArtPixelWithAnotherSlotsOverlayOrWithTheBodyBehind([Values(3)] int columns)
         {
             var view = NewView(StandInCatalog(), columns);
             view.Render(Densest());
@@ -477,7 +477,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [Test]
-        public void EachMachineIsOneSortingGroupSortedByRowAndOverlaysSitOnTheOverlayLayerAboveAllMachineArt([Values(3, 4)] int columns)
+        public void EachMachineIsOneSortingGroupSortedByRowAndOverlaysSitOnTheOverlayLayerAboveAllMachineArt([Values(3)] int columns)
         {
             var overlayLayer = SortingLayer.GetLayerValueFromName(SlotGridView.OverlaySortingLayer);
             Assert.That(SortingLayer.layers.Any(l => l.name == SlotGridView.OverlaySortingLayer), Is.True, "the overlay layer is declared in TagManager");
@@ -837,7 +837,7 @@ namespace IdleFactory.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TheBackdropUnderEveryBadgeMarkerAndFrameLiesInTheAllowedToneSetAtNMin([ValueSource(nameof(PixelsPerPointOfTheClasses))] float pixelsPerPoint, [Values(3, 4)] int columns)
+        public IEnumerator TheBackdropUnderEveryBadgeMarkerAndFrameLiesInTheAllowedToneSetAtNMin([ValueSource(nameof(PixelsPerPointOfTheClasses))] float pixelsPerPoint, [Values(3)] int columns)
         {
             var n = NMin(pixelsPerPoint);
             var view = NewView(StandInCatalog(), columns, n * D / pixelsPerPoint);
@@ -894,7 +894,6 @@ namespace IdleFactory.Tests.PlayMode
         public static IEnumerable<object[]> TopRowClasses()
         {
             yield return new object[] { 720, 1280, 2f, 3, 160 };
-            yield return new object[] { 1280, 720, 2.0046f, 4, 96 };
             yield return new object[] { 1536, 2048, 1.65f, 3, 140 };
         }
 

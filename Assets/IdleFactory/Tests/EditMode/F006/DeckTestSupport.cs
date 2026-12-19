@@ -61,14 +61,13 @@ namespace IdleFactory.Tests.EditMode.F006
     {
         public const string ArtRoot = "Assets/IdleFactory/Art/F006";
 
-        public static readonly string[] LayoutNames = { "3x4", "4x3", TestLayouts.SixName, TestLayouts.TwentyName, TestLayouts.LName };
+        public static readonly string[] LayoutNames = { "3x4", TestLayouts.SixName, TestLayouts.TwentyName, TestLayouts.LName };
 
         public static FactoryWorldLayout Layout(string name, WorldCompositionSettings settings = null)
         {
             switch (name)
             {
                 case "3x4": return new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, WorldOrientation.Portrait, settings).Build();
-                case "4x3": return new LatticeLayoutBuilder(LatticeLayoutBuilder.ShippedLocationCount, WorldOrientation.Landscape, settings).Build();
                 default: return TestLayouts.ByName(name, settings);
             }
         }

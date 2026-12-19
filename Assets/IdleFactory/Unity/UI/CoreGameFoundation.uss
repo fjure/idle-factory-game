@@ -43,22 +43,15 @@
 }
 
 .factory-hud--compact-portrait,
-.factory-hud--tablet-portrait,
-.factory-hud--compact-landscape {
+.factory-hud--tablet-portrait {
     flex-direction: column;
 }
 
-.factory-hud--compact-landscape .factory-hud__side-panels {
-    max-height: 72%;
-}
-
-.factory-hud--tablet-landscape,
 .factory-hud--desktop {
     flex-direction: row;
     align-items: flex-end;
 }
 
-.factory-hud--tablet-landscape .factory-hud__side-panels,
 .factory-hud--desktop .factory-hud__side-panels {
     width: 400px;
     max-height: 82%;
