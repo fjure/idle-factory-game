@@ -9,7 +9,7 @@ Status: **Ready for execution (requires owner Pixel OK & time window for device 
 - `R3-blob-m12`: **3.99 ms** (+0.49 ms)
 - `R3-blob-m12-lod1`: **3.84 ms** (+0.34 ms)
 - `R3-no-top`: **3.95 ms** (−0.04 ms vs blob)
-- `R3-pools8` vs `R3-blob-m12`: +0.10 ms for 2 extra decals
+- `R3-pools8` vs `R3-blob-m12`: +0.10 ms for 5 extra active decals (`poolDecalsActive=11` vs `6`, `pools=8` vs `3`)
 
 **Why the gap is NOT shadows or lights:**
 Removing all shadows, pools, blobs and top-lights still leaves **3.86 ms** at 12 machines. The remaining cost is base fragment shading, overdraw, and/or SRP Batcher / pass inefficiency across the floor, walls, and 12 machines.

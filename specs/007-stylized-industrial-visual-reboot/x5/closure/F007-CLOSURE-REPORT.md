@@ -24,7 +24,7 @@ T700 (Portrait-Only) Run 2 eliminated all 3 D2-spike Edit Mode failures and all 
 - **No uncommitted code** remains in any F007 worktree (four local ZIP archives in `f007-x-explore` are intentionally untouched).
 - **Runner fix committed:** `dbfafab0` on `claude/f007-x4-art` (`$null = $p.Handle` in `scripts/f007-x4/x4iso-phone-run.ps1`).
 - **Docs & wiki committed:** `a6199d42` on `claude/f007-x-holistic-exploration`.
-- **Segment 2 evidence archived:** `x5/perf/seg2/` (`README.md`, `matrix-results.tsv`, 301 `raw/` files [1.03 MB], 33 WebP screenshots [6.86 MB]).
+- **Segment 2 evidence archived:** `x5/perf/seg2/` (`README.md`, `matrix-results.tsv`, 301 `raw/` files [1.03 MiB], 33 WebP screenshots [6.86 MiB]).
 - **Leases:** `unity`, `emulator`, `gpu` are all **free**.
 
 ---
@@ -47,7 +47,7 @@ Full ADRs recorded in [adr-f007-rendering-architecture.md](adr-f007-rendering-ar
 - **ADR-003:** Scalable LOD (LOD0 close / LOD1 dense) + pre-built pools (no runtime `Instantiate` / `new Material`).
 - **ADR-004:** Portrait-Only platform lock (T700).
 - **ADR-005:** Experimental rendering knobs isolated in `DevTools/**` (`IDLEFACTORY_DEV`).
-- **MSAA 4×:** Rejected (8.15 ms). **Render Scale:** Configurable (default `1.0`). **Animation:** Retained (0.00 ms GPU delta).
+- **MSAA 4×:** Rejected (8.15 ms). **Render Scale:** Configurable (default `1.0`). **Animation:** Retained (~0.01 ms GPU delta, within noise).
 
 ---
 
@@ -87,7 +87,7 @@ Frame pacing: 60 FPS held across ~135,000 frames (6 frames ≥ 33 ms, 2 frames �
 - **Status:**
   - WP-E (2 / 12 / 25 / 50 / 100 / 200 machines): **Pending execution** (device window required; weaker physical device class not available — documented gap).
   - WP-F Sustained (3 × 10 min): **Pending execution** (Pixel Segment 3).
-  - WP-F Animation CPU: GPU delta verified at **0.00 ms** (`3.99` vs `4.00` vs `4.00` ms). CPU cost (`p99 ≤ 0.25 ms`, `0 B/frame` recurring GC) is **unverified on device** until `AnimCpuProbe` runs with `-SchedTrace`.
+  - WP-F Animation CPU: GPU delta verified at **~0.01 ms** (`3.9865` vs `3.9960` vs `3.9990` ms, within noise). CPU cost (`p99 ≤ 0.25 ms`, `0 B/frame` recurring GC) is **unverified on device** until `AnimCpuProbe` runs with `-SchedTrace`.
   - Recurring GC of **~49.2–49.3 B/frame** persists across all Segment 2 runs (whole-frame recorder; call-stack capture open).
 
 ---
@@ -103,6 +103,11 @@ On clean branch `claude/f007-t700-main` (`85bea29a`, `w/t700m`):
 | **Windows Test Player** | 99 / 113 (14 fails) | **113 / 113** | ✅ Pass (all 14 Run-1 failures resolved) |
 | **Settings Noise** | — | `OK (commit 85bea29)` | ✅ Pass |
 | **URP / Graphics Diff** | — | empty vs `origin/main` | ✅ Pass |
+
+Result paths (in `w/t700m/test-results/unity/`):
+- Edit Mode: `20261219T005317005Z/EditMode-results.xml`
+- Play Mode: `20261219T010229134Z/PlayMode-results.xml`
+- Windows Test Player: `20261219T012226508Z/PlayerPlayMode-results.xml`
 
 Still open for T700 PR: clean `origin/main` baseline for the 23 Play Mode tests, emulator portrait journey, merged-manifest `configChanges` check, and owner PR approval.
 
@@ -143,25 +148,25 @@ Still open for T700 PR: clean `origin/main` baseline for the 23 Play Mode tests,
 
 | ID | Criterion | Status | Evidence / Blocker |
 |---|---|---|---|
-| DOD-01 | F007 worktrees consolidated | ✅ Done | All worktrees audited; no conflicts; runner fix committed (`dbfafab0`) |
-| DOD-02 | Segment-2 evidence documented | ✅ Done | `x5/perf/seg2/` (README, TSV, 301 raw logs, 33 WebPs [6.86 MB]) |
-| DOD-03 | Runner fix integrated | ✅ Done | `dbfafab0` on `claude/f007-x4-art` (verified by 50/50 run) |
+| DOD-01 | F007 worktrees audited & prepared | ✅ Done (audit) | All 5 worktrees audited; no conflicts; runner fix committed (`dbfafab0`). Root `main` remains diverged; `w/t700m` unmerged. |
+| DOD-02 | Segment-2 evidence documented | ✅ Done | `x5/perf/seg2/` (README, TSV, 301 raw logs [1.03 MiB], 33 WebPs [6.86 MiB]) |
+| DOD-03 | Runner fix committed | ✅ Done (branch) | `dbfafab0` on `claude/f007-x4-art` (verified by 50/50 run); not yet merged to `main`. |
 | DOD-04 | Visual comparison complete | ✅ Done | [visual-acceptance.html](visual-acceptance.html) |
 | DOD-05 | Art Direction approved by PO | ⛔ Owner Gate | Awaiting owner sign-off of `R3-blob` |
 | DOD-06 | Production rendering arch locked | ⏳ Proposed Lock | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) (awaits DOD-05) |
-| DOD-07 | Experimental paths isolated | ✅ Done | Strict `DevTools/**` (`IDLEFACTORY_DEV`) isolation; release scan clean |
+| DOD-07 | Experimental paths isolated | ⏳ Partial | `DevTools/**` (`IDLEFACTORY_DEV`) scoped; fresh `check-release-build.ps1` report not yet linked for this closure package. |
 | DOD-08 | GPU budget met or exception approved | ⛔ Owner Gate | 2M: **3.22 ms ✅** · 12M LOD1: **3.84 ms (+0.34 ms)** — WP-D or exception needed |
 | DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
 | DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
-| DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = 0.00 ms; CPU probe needs device run |
+| DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = ~0.01 ms (noise); CPU probe needs device run |
 | DOD-12 | T700 fully integrated | ⏳ Pending | `w/t700m` @ `85bea29a` tested; needs `origin/main` baseline, journey, PR merge |
 | DOD-13 | Remaining test failures classified | ⏳ Partial | Edit Mode 2 = noise; Player 113/113; Play Mode 23 need `origin/main` baseline |
 | DOD-14 | No open F007 regressions | ⏳ Partial | 0 known in Edit/Player/Art; Play Mode 23 pending baseline |
 | DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
-| DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs & isolation checked |
-| DOD-19 | Final independent review | ⏳ Pending | Dispatch read-only reviewer after DOD-05/08/12 |
+| DOD-18 | Constitution & arch compliance | ⏳ Partial | Domain/presentation separation intact; final sign-off awaits DOD-06, DOD-07 scan, and DOD-13/14 baseline |
+| DOD-19 | Final independent review | ⏳ Partial | Initial closure-package review completed (**PASS WITH FINDINGS**, all doc findings addressed). Final post-merge review still required. |
 | DOD-20 | Production changes merged to main | ⏳ Pending | Requires owner PR/merge OK |
 | DOD-21 | Final production Android build | ⏳ Pending | Spike APK built (`40611565…1F54E`); final prod APK after merge |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); final spec/task closeout after merge |

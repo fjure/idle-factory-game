@@ -5,7 +5,7 @@
 - **Build:** dev APK `F007-x4slice-dev-gles3.apk`, `76,219,081` bytes, SHA-256 `406115657D1FE49733BDF4EAD3D2B1615FE2D69423ABBA3F0328C0A77691F54E`, built from `claude/f007-x4-art` at `958833ec` (GLES3, IL2CPP ARM64, development, profiler autoconnect `False`).
 - **Runner:** `scripts/f007-x4/x4iso-phone-run.ps1` with PS 5.1 handle fix (`dbfafab0` on `claude/f007-x4-art`), `-Matrix x4iso-seg2.tsv -Repeats 2 -CooldownSeconds 30 -ExpectedApk <apk>`.
 - **Runs:** 25 configurations × 2 ABAB cycles = **50 runs**, all completed with `driver_result_seen=True`. Each run had 20 s warm-up, 45 s capture, 30 s cool-down.
-- **Device protocol:** PERF-7 settings, stay-on, restored identically afterwards (`phone-settings-original.txt` == `phone-settings-restored.txt`).
+- **Device protocol:** PERF-7 settings, stay-on, restored semantically identically afterwards (all 7 key-value pairs match between `phone-settings-original.txt` and `phone-settings-restored.txt`; line order differs).
 - **Conditions:** charging (`ac=true`, battery 50 → 80 %), `thermal_status=0` throughout all 50 runs, SoC ~34.3–41.9 °C (ended at 35.0 °C), fixed 60 Hz (`60.000004`).
 - **Leases:** `unity,emulator,gpu` held by `gemini-x5-seg2` during the run and released afterwards.
 - **GPU metric:** Perfetto `power/gpu_work_period`, decoded with `scripts/f007-t604/pftrace-gpu.py`, as GPU ms per 16.67 ms bin.
@@ -61,7 +61,7 @@ powershell -NoProfile -File scripts/f007-x4/x4iso-phone-run.ps1 `
 1. **R1+R2+Blob cuts GPU cost dramatically:** −48 % at 2 machines (`6.22 → 3.22 ms`, **under budget**), −42 % at 12 machines with LOD1 (`6.63 → 3.84 ms`).
 2. **Remaining 12-machine gap (+0.34 ms) is base pixel shading / overdraw, not lights or shadows:** even `R1-m12` (no shadows, no pools, no blobs) measures **3.86 ms**.
 3. **Blob shadows beat hard shadows** by 0.25–0.43 ms with cleaner pacing at 12 machines.
-4. **Animation adds 0.00 ms GPU cost** (`3.99` vs `4.00` vs `4.00` ms). CPU animation cost remains a separate probe item.
+4. **Animation adds effectively zero GPU cost** (`3.9865` vs `3.9960` vs `3.9990` ms; +0.01 ms within noise). CPU animation cost remains a separate probe item.
 5. **LOD1 saves ~0.15 ms at 12 machines** (`3.99 → 3.84 ms`); **MSAA 4× (8.15 ms)** is rejected; **render scale 0.85** saves almost nothing on `B` (`−0.05 ms`).
 6. **Frame pacing:** across ~135,000 frames, only 6 frames ≥ 33 ms and 2 frames ≥ 50 ms occurred.
 7. **GC counter:** ~49.2–49.3 B/frame persists across every run (whole-frame recorder; source still open for separate stack profiling).
