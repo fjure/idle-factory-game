@@ -1,0 +1,81 @@
+using System.Collections;
+using System.Collections.Generic;
+using IdleFactory.Unity.Presentation;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace IdleFactory.Tests.PlayMode
+{
+    public sealed class F007R3BlobGameplayAdapterPlayTests
+    {
+        [UnityTest]
+        public IEnumerator AdapterAcquiresAnimatesReleasesAndReusesAllFiveProductionFamilies()
+        {
+#if UNITY_EDITOR
+            var host = new GameObject("F007_AdapterTest");
+            try
+            {
+                var adapter = host.AddComponent<F007R3BlobMachineAdapter>();
+                adapter.ConfigurePrefabs(
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_miner.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_smelter.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_press.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_assembler.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_depot.prefab"),
+                    host.transform);
+
+                Assert.That(adapter.HasFamily("iron_miner"), Is.True);
+                Assert.That(adapter.HasFamily("iron_smelter"), Is.True);
+                Assert.That(adapter.HasFamily("iron_press"), Is.True);
+                Assert.That(adapter.HasFamily("iron_assembler"), Is.True);
+                Assert.That(adapter.HasFamily("depot"), Is.True);
+                Assert.That(adapter.HasFamily("unknown_widget"), Is.False);
+                Assert.That(adapter.Acquire("unknown_widget", Vector3.zero, Quaternion.identity), Is.Null);
+
+                var ids = new[] { "iron_miner", "iron_smelter", "iron_press", "iron_assembler", "depot" };
+                var placed = new List<GameObject>(12);
+                for (var i = 0; i < 12; i++)
+                {
+                    var go = adapter.Acquire(ids[i % ids.Length], new Vector3((i % 4) * 3f, 0f, (i / 4) * 3f), Quaternion.identity, running: true);
+                    Assert.That(go, Is.Not.Null);
+                    placed.Add(go);
+                }
+
+                adapter.AdvanceAll(1.0f, reducedMotion: false);
+                adapter.SetRunning(placed[0], false);
+                adapter.AdvanceAll(1.5f, reducedMotion: true);
+                yield return null;
+
+                Assert.That(adapter.ActiveCount, Is.EqualTo(12));
+                Assert.That(adapter.TotalStats().Instantiated, Is.EqualTo(12));
+
+                for (var i = 0; i < placed.Count; i++)
+                {
+                    adapter.Release(placed[i]);
+                }
+
+                Assert.That(adapter.ActiveCount, Is.EqualTo(0));
+                Assert.That(adapter.TotalStats().Available, Is.EqualTo(12));
+
+                // Re-place all 12 and confirm zero extra instantiations
+                for (var i = 0; i < 12; i++)
+                {
+                    adapter.Acquire(ids[i % ids.Length], Vector3.zero, Quaternion.identity, running: true);
+                }
+
+                var stats = adapter.TotalStats();
+                Assert.That(stats.Instantiated, Is.EqualTo(12));
+                Assert.That(stats.ReuseCount, Is.EqualTo(12));
+            }
+            finally
+            {
+                Object.Destroy(host);
+            }
+#else
+            yield return null;
+#endif
+        }
+    }
+}
