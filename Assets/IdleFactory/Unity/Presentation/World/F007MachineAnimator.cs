@@ -5,7 +5,8 @@ namespace IdleFactory.Unity.Presentation
 {
     /// <summary>
     /// Zero-allocation production animator for the five F007 R3-blob 3D machine families
-    /// (miner, smelter, press, assembler, depot). Respects reducedMotion by pinning rest poses.
+    /// (miner, smelter, press, assembler, depot). Under reducedMotion, primary movers run at 0.5x
+    /// speed while non-primary movers are pinned to their rest poses; stopped machines pin all movers.
     /// </summary>
     public sealed class F007MachineAnimator : MonoBehaviour
     {

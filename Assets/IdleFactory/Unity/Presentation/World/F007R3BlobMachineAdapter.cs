@@ -7,12 +7,14 @@ namespace IdleFactory.Unity.Presentation
     /// <summary>
     /// Production runtime bridge connecting the five F007 R3-blob 3D machine prefabs
     /// (miner, smelter, press, assembler, depot) to <see cref="DynamicVisualPool{T}"/> and
-    /// <see cref="F007MachineAnimator"/> for the live gameplay factory view.
+    /// <see cref="F007MachineAnimator"/> for the live gameplay factory view (<see cref="SlotGridView"/>).
     /// Zero allocations on the steady-state AdvanceAll path.
     /// </summary>
     public sealed class F007R3BlobMachineAdapter : MonoBehaviour
     {
         public static readonly string[] CanonicalFamilies = { "miner", "smelter", "press", "assembler", "depot" };
+
+        private static readonly char[] TokenSeparators = { '_', '-', '.', '/', ' ' };
 
         [SerializeField] private GameObject minerPrefab;
         [SerializeField] private GameObject smelterPrefab;
@@ -25,6 +27,10 @@ namespace IdleFactory.Unity.Presentation
             new Dictionary<string, DynamicVisualPool<GameObject>>(StringComparer.Ordinal);
         private readonly List<(string family, GameObject go, F007MachineAnimator anim, bool running)> activeEntries =
             new List<(string, GameObject, F007MachineAnimator, bool)>(64);
+        private readonly Dictionary<int, (string family, GameObject go)> slotBindings =
+            new Dictionary<int, (string, GameObject)>(32);
+        private readonly List<GameObject> ownedInstances = new List<GameObject>(64);
+        private readonly List<int> staleSlotsScratch = new List<int>(16);
 
         private bool initialized;
 
@@ -32,6 +38,7 @@ namespace IdleFactory.Unity.Presentation
 
         public void ConfigurePrefabs(GameObject miner, GameObject smelter, GameObject press, GameObject assembler, GameObject depot, Transform root = null)
         {
+            ClearAllOwned();
             minerPrefab = miner;
             smelterPrefab = smelter;
             pressPrefab = press;
@@ -42,6 +49,36 @@ namespace IdleFactory.Unity.Presentation
             EnsureInitialized();
         }
 
+        private void OnDestroy()
+        {
+            ClearAllOwned();
+        }
+
+        private void ClearAllOwned()
+        {
+            slotBindings.Clear();
+            activeEntries.Clear();
+            pools.Clear();
+            for (var i = 0; i < ownedInstances.Count; i++)
+            {
+                if (ownedInstances[i] != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Destroy(ownedInstances[i]);
+                    }
+                    else
+                    {
+                        DestroyImmediate(ownedInstances[i]);
+                    }
+                }
+            }
+
+            ownedInstances.Clear();
+            initialized = false;
+        }
+
+        /// <summary>Token-exact canonical family lookup (prevents false positives like "compressor" matching "press").</summary>
         public static string NormalizeFamily(string machineId)
         {
             if (string.IsNullOrEmpty(machineId))
@@ -49,11 +86,17 @@ namespace IdleFactory.Unity.Presentation
                 return null;
             }
 
-            if (machineId.IndexOf("miner", StringComparison.OrdinalIgnoreCase) >= 0) return "miner";
-            if (machineId.IndexOf("smelter", StringComparison.OrdinalIgnoreCase) >= 0) return "smelter";
-            if (machineId.IndexOf("press", StringComparison.OrdinalIgnoreCase) >= 0) return "press";
-            if (machineId.IndexOf("assembler", StringComparison.OrdinalIgnoreCase) >= 0) return "assembler";
-            if (machineId.IndexOf("depot", StringComparison.OrdinalIgnoreCase) >= 0) return "depot";
+            var tokens = machineId.Split(TokenSeparators, StringSplitOptions.RemoveEmptyEntries);
+            for (var i = tokens.Length - 1; i >= 0; i--)
+            {
+                var token = tokens[i];
+                if (string.Equals(token, "miner", StringComparison.OrdinalIgnoreCase)) return "miner";
+                if (string.Equals(token, "smelter", StringComparison.OrdinalIgnoreCase)) return "smelter";
+                if (string.Equals(token, "press", StringComparison.OrdinalIgnoreCase)) return "press";
+                if (string.Equals(token, "assembler", StringComparison.OrdinalIgnoreCase)) return "assembler";
+                if (string.Equals(token, "depot", StringComparison.OrdinalIgnoreCase)) return "depot";
+            }
+
             return null;
         }
 
@@ -82,7 +125,12 @@ namespace IdleFactory.Unity.Presentation
             }
 
             pools[family] = new DynamicVisualPool<GameObject>(
-                () => Instantiate(prefab, root),
+                () =>
+                {
+                    var go = Instantiate(prefab, root);
+                    ownedInstances.Add(go);
+                    return go;
+                },
                 onRent: go => go.SetActive(true),
                 onReturn: go => go.SetActive(false));
         }
@@ -145,6 +193,75 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
         }
+
+        /// <summary>
+        /// Synchronizes live <see cref="SlotGridView"/> slot visuals to pooled F007 R3-blob 3D machines.
+        /// Places new machines, releases removed/replaced machines, and updates running state deterministically.
+        /// </summary>
+        public void SyncSlots(IReadOnlyList<SlotVisual> visuals, Func<int, Vector3> slotWorldPosition)
+        {
+            EnsureInitialized();
+            if (visuals == null || slotWorldPosition == null)
+            {
+                return;
+            }
+
+            staleSlotsScratch.Clear();
+            foreach (var kv in slotBindings)
+            {
+                var found = false;
+                for (var i = 0; i < visuals.Count; i++)
+                {
+                    if (visuals[i].Index == kv.Key && NormalizeFamily(visuals[i].MachineKey) == kv.Value.family)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    staleSlotsScratch.Add(kv.Key);
+                }
+            }
+
+            for (var i = 0; i < staleSlotsScratch.Count; i++)
+            {
+                var slotIndex = staleSlotsScratch[i];
+                Release(slotBindings[slotIndex].go);
+                slotBindings.Remove(slotIndex);
+            }
+
+            for (var i = 0; i < visuals.Count; i++)
+            {
+                var v = visuals[i];
+                var family = NormalizeFamily(v.MachineKey);
+                if (family == null || !pools.ContainsKey(family))
+                {
+                    continue;
+                }
+
+                var running = string.IsNullOrEmpty(v.BadgeKey)
+                              || string.Equals(v.BadgeKey, "running", StringComparison.OrdinalIgnoreCase);
+                var pos = slotWorldPosition(v.Index);
+                if (slotBindings.TryGetValue(v.Index, out var existing) && existing.family == family)
+                {
+                    existing.go.transform.position = pos;
+                    SetRunning(existing.go, running);
+                }
+                else
+                {
+                    var go = Acquire(v.MachineKey, pos, Quaternion.identity, running);
+                    if (go != null)
+                    {
+                        slotBindings[v.Index] = (family, go);
+                    }
+                }
+            }
+        }
+
+        public GameObject BoundViewOf(int slotIndex) =>
+            slotBindings.TryGetValue(slotIndex, out var b) ? b.go : null;
 
         public void AdvanceAll(float timeSeconds, bool reducedMotion)
         {

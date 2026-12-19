@@ -31,6 +31,7 @@ namespace IdleFactory.Tests.PlayMode
                 Assert.That(adapter.HasFamily("iron_press"), Is.True);
                 Assert.That(adapter.HasFamily("iron_assembler"), Is.True);
                 Assert.That(adapter.HasFamily("depot"), Is.True);
+                Assert.That(adapter.HasFamily("compressor"), Is.False, "Token match must not confuse compressor with press.");
                 Assert.That(adapter.HasFamily("unknown_widget"), Is.False);
                 Assert.That(adapter.Acquire("unknown_widget", Vector3.zero, Quaternion.identity), Is.Null);
 
@@ -68,6 +69,35 @@ namespace IdleFactory.Tests.PlayMode
                 var stats = adapter.TotalStats();
                 Assert.That(stats.Instantiated, Is.EqualTo(12));
                 Assert.That(stats.ReuseCount, Is.EqualTo(12));
+
+                // Re-configuring with active rented instances must cleanly release/clear without throwing
+                adapter.ConfigurePrefabs(
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_miner.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_smelter.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_press.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_assembler.prefab"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_depot.prefab"),
+                    host.transform);
+                Assert.That(adapter.ActiveCount, Is.EqualTo(0));
+                Assert.That(adapter.TotalStats().Instantiated, Is.EqualTo(0));
+
+                // Verify SyncSlots places, replaces, and releases cleanly
+                var visuals = new List<SlotVisual>
+                {
+                    new SlotVisual(0, SlotCondition.Occupied, "plate", "iron_miner", "running", "", false, false, false, 1, "Miner"),
+                    new SlotVisual(1, SlotCondition.Occupied, "plate", "iron_press", "paused", "", false, false, false, 1, "Press"),
+                    new SlotVisual(2, SlotCondition.Occupied, "plate", "depot", "running", "", false, false, false, 1, "Depot")
+                };
+                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, 0f, 0f));
+                Assert.That(adapter.ActiveCount, Is.EqualTo(3));
+                Assert.That(adapter.BoundViewOf(0), Is.Not.Null);
+                Assert.That(adapter.BoundViewOf(1), Is.Not.Null);
+                Assert.That(adapter.BoundViewOf(2), Is.Not.Null);
+
+                visuals.RemoveAt(1);
+                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, 0f, 0f));
+                Assert.That(adapter.ActiveCount, Is.EqualTo(2));
+                Assert.That(adapter.BoundViewOf(1), Is.Null);
             }
             finally
             {

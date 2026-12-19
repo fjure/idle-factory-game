@@ -41,6 +41,7 @@ namespace IdleFactory.Unity.Presentation
         private SlotRenderers[] slots;
         private LayeredMachineSet layeredMachines;
         private MeshMachineWorld meshWorld;
+        private F007R3BlobMachineAdapter r3BlobAdapter;
         private bool legacyUpgradeMarker = true;
         private SlotVisual[] visuals = Array.Empty<SlotVisual>();
         private FactoryWorldLayout layout = LatticeLayoutBuilder.Shipped(WorldOrientation.Portrait);
@@ -190,6 +191,26 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The mesh machine view of a slot while it draws a machine as a mesh, or null.</summary>
         public MeshMachineView MeshViewOf(int slot) => slots != null && slot >= 0 && slot < slots.Length ? slots[slot].MeshView : null;
+
+        /// <summary>
+        /// Attaches the production F007 R3-blob 3D machine adapter (DOD-15). When set, every <see cref="Render"/>
+        /// synchronizes the live slot visuals to pooled 3D R3-blob prefabs without modifying legacy sprite paths.
+        /// </summary>
+        public void UseF007R3BlobMachines(F007R3BlobMachineAdapter adapter)
+        {
+            r3BlobAdapter = adapter;
+            if (r3BlobAdapter != null && visuals != null && visuals.Length > 0)
+            {
+                r3BlobAdapter.SyncSlots(visuals, SlotWorldPosition);
+            }
+        }
+
+        public F007R3BlobMachineAdapter R3BlobAdapter => r3BlobAdapter;
+
+        private Vector3 SlotWorldPosition(int slotIndex) =>
+            layout != null && slotIndex >= 0 && slotIndex < layout.LocationCount
+                ? transform.TransformPoint(layout.PlateCentreOf(new BuildingLocationId(slotIndex)))
+                : transform.position;
 
         private void BuildSlots(int slotCount)
         {
@@ -360,6 +381,7 @@ namespace IdleFactory.Unity.Presentation
 
             ApplyOverlayScale();
             AdvanceFrames(clockMilliseconds, clockFrozen);
+            r3BlobAdapter?.SyncSlots(visuals, SlotWorldPosition);
             VisualsRendered?.Invoke(visuals);
         }
 
