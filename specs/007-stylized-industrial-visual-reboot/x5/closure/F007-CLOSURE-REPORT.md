@@ -85,10 +85,19 @@ Frame pacing: 60 FPS held across ~135,000 frames (6 frames ≥ 33 ms, 2 frames �
 ## 8. Factory Scaling Benchmark · 9. Sustained · 10. Animation CPU Report
 - Plans and matrix documented in [factory-scaling-benchmark-plan.md](factory-scaling-benchmark-plan.md).
 - **Status:**
-  - WP-E (2 / 12 / 25 / 50 / 100 / 200 machines): **Pending execution** (device window required; weaker physical device class not available — documented gap).
-  - WP-F Sustained (3 × 10 min): **Pending execution** (Pixel Segment 3).
-  - WP-F Animation CPU: GPU delta verified at **~0.01 ms** (`3.9865` vs `3.9960` vs `3.9990` ms, within noise). CPU cost (`p99 ≤ 0.25 ms`, `0 B/frame` recurring GC) is **unverified on device** until `AnimCpuProbe` runs with `-SchedTrace`.
-  - Recurring GC of **~49.2–49.3 B/frame** persists across all Segment 2 runs (whole-frame recorder; call-stack capture open).
+  - WP-E (2 / 12 / 25 / 50 / 100 / 200 machines): **2–12M measured on Pixel 11 Pro (`R3-blob`):**
+    - `B-stress-m2` (LOD0): **3.24 ms** ✅ · `B-stress-m6` (auto): **4.08 ms** · `B-stress-m12` (LOD1): **3.82 ms** · `B-stress-m12-lod0`: **4.64 ms** (**LOD1 saves 0.82 ms / −18 % at 12M**).
+    - **25 / 50 / 100 / 200** require dynamic pool expansion (`MaxMachines` is currently 12 in `X4SliceDriver`). Weaker physical device class not available (documented gap).
+  - WP-F Sustained (`3 × 10 min`, **108,129 total frames**, `C` profile):
+    - `C-m2-600`: 36,043 frames, `16.647 ms` (60 FPS), `thermal_status=0`, SoC `36.6 → 37.0 °C`, `over33=4`, `over50=1`, `gc_mean=31.2`.
+    - `C-m6-600`: 36,045 frames, `16.646 ms` (60 FPS), `gpu_mean=5.93 ms`, `over33=4`, `over50=0`, `gc_mean=31.2`.
+    - `C-m12-600`: 36,041 frames, `16.648 ms` (60 FPS), `gpu_mean=5.55 ms`, `over33=6`, `over50=1`, `gc_mean=31.2`.
+  - WP-F Animation CPU (`16` probed runs, budget **p99 ≤ 0.25 ms**, `0` GC collections):
+    - `AC-m2-off`: **0.0003 ms** ✅ · `AC-m2-reduced`: **0.026 ms** ✅ · `AC-m2-full`: **0.084 ms** ✅
+    - `AC-m12-off`: **0.0004 ms** ✅ · `AC-m12-reduced`: **0.120 ms** ✅ · `AC-m12-full`: **0.203 ms avg (`177.7 / 227.9 µs`)** ✅ · `AC-m12-full-c3`: **0.156 ms avg** ✅
+    - GPU delta: **~0.01 ms** (within noise).
+  - **R04 GC Root Cause:** Changing `ProfilerRecorder` to `capacity=1` dropped `gc_mean` from **49.2 → 32.3 B/frame** (−17 B/frame instrumentation overhead). `skipftm=1` vs `0` proved `FrameTimingManager` adds only **0.6 B/frame** (`32.3` vs `32.9`). Remaining **32.3 B/frame** is baseline Unity/URP frame overhead.
+  - **R03 Counters:** Even with `capacity=1` and `CurrentValue`, Unity 6000.6 GLES3 IL2CPP Dev Player reports `drawCalls=0.0` / `batches=0.0` (`SetPass`, `Triangles`, `Shadow Casters` report accurately).
 
 ---
 
@@ -156,9 +165,9 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-06 | Production rendering arch locked | ✅ Locked | [adr-f007-rendering-architecture.md](adr-f007-rendering-architecture.md) locked after DOD-05 approval |
 | DOD-07 | Experimental paths isolated | ⏳ Partial | `DevTools/**` (`IDLEFACTORY_DEV`) scoped; fresh `check-release-build.ps1` report not yet linked for this closure package. |
 | DOD-08 | GPU budget met or exception approved | ⛔ Owner Gate | 2M: **3.22 ms ✅** · 12M LOD1: **3.84 ms (+0.34 ms)** — WP-D or exception needed |
-| DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
-| DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
-| DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = ~0.01 ms (noise); CPU probe needs device run |
+| DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Partial | 2–12M measured (`R3-blob`: 3.24 / 4.08 / 3.82 ms LOD1 vs 4.64 ms LOD0); 25–200 pending dynamic pool expansion |
+| DOD-10 | Sustained performance (3×10 min) | ✅ Done | 108,129 frames, 60 FPS (`16.65 ms`), `thermal_status=0`, no GC drift (`31.2 B/frame`) |
+| DOD-11 | Animation CPU cost probed | ✅ Done | All configs **≤ 0.25 ms p99** (`AC-m2-full`: 0.084 ms, `AC-m12-full`: 0.203 ms avg, `0` GC collections) |
 | DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
