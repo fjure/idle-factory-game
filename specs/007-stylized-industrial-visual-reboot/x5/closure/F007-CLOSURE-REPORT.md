@@ -159,7 +159,7 @@ Still open for T700 PR: emulator portrait journey, merged-manifest `configChange
 | DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
 | DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
 | DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = ~0.01 ms (noise); CPU probe needs device run |
-| DOD-12 | T700 fully integrated | ⏳ Pending | `w/t700m` @ `85bea29a` tested (0 regressions); needs emulator journey, manifest check & PR merge |
+| DOD-12 | T700 fully integrated | ⏳ PR open | **PR #913** (`claude/f007-t700-main` @ `85bea29a`): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS (Install/Launch/Portrait/Home/ColdRestart/LogScan). Awaits merge approval. |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
 | DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
@@ -183,4 +183,8 @@ Pending (to be executed by a separate read-only reviewer agent after DOD-05, DOD
   - Built from: `claude/f007-x4-art` @ `958833ec` (runner fix at `dbfafab0`)
   - Target: GLES3, IL2CPP ARM64, Development, Profiler Autoconnect `False`
   - SHA-256: `406115657D1FE49733BDF4EAD3D2B1615FE2D69423ABBA3F0328C0A77691F54E`
-- **Final Production APK:** Pending merge of locked production pipeline + T700 into `main`.
+- **T700 Portrait-Only APK (Pixel 11 Pro journey verified):** `w/t700m/Builds/apk/t700-dev-gles3.apk`
+  - Size: `46,948,862` bytes (44.8 MiB)
+  - Built from: `claude/f007-t700-main` @ `85bea29a` (**PR #913**)
+  - SHA-256: `E4AAD83A4AB22D3DCCE30444AAA1408263E7DA179E6F5725FAF0784667B2950A`
+- **Final Production APK:** Pending merge of locked R3-blob production pipeline + PR #913 into `main`.
