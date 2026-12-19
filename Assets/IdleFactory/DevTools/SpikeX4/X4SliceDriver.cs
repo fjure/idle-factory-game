@@ -109,6 +109,7 @@ namespace IdleFactory.DevTools.SpikeX4
         private readonly Dictionary<Material, Material> runtimeMaterials = new Dictionary<Material, Material>();
         private int materialStride;
         private int stillFrame;
+        private string stillHoldPath;
         private string stillPrefix;
         private const int LastStillFrame = 45;
         private static readonly int GainId = Shader.PropertyToID("_Gain");
@@ -195,6 +196,7 @@ namespace IdleFactory.DevTools.SpikeX4
         private void Awake()
         {
             ReadCommand(Path.Combine(Application.persistentDataPath, "x4slice-cmd.txt"));
+            stillHoldPath = Path.Combine(Application.persistentDataPath, "x4still.hold");
             materialStride = styleMaterials.Length == styled.Length * LegacyVariantsPerRenderer
                 ? LegacyVariantsPerRenderer : VariantsPerRenderer;
             if (pipeline != null)
@@ -442,7 +444,8 @@ namespace IdleFactory.DevTools.SpikeX4
             {
                 for (var i = 0; i < poolDecals.Length; i++)
                 {
-                    poolDecals[i].SetActive(baked && poolDecalLight[i] < cfg.pools);
+                    // Extension quads are clipped to the larger floor, which only exists beyond two machines.
+                    poolDecals[i].SetActive(baked && poolDecalLight[i] < cfg.pools && (poolDecalLight[i] < 3 || activeMachines > 2));
                 }
             }
 
@@ -591,6 +594,8 @@ namespace IdleFactory.DevTools.SpikeX4
             Sample(Time.realtimeSinceStartup, Time.unscaledDeltaTime);
             if (done && cfg.stills && stillFrame < LastStillFrame)
             {
+                // The host starts Perfetto after receiving warmup-done, so its trace can outlast our sample.
+                if (stillFrame == 0 && File.Exists(stillHoldPath)) return;
                 CaptureStills();
             }
         }
@@ -604,7 +609,7 @@ namespace IdleFactory.DevTools.SpikeX4
                     var name = new StringBuilder(cfg.name.Length);
                     foreach (var character in cfg.name)
                     {
-                        name.Append(char.IsLetterOrDigit(character) || character == '-' || character == '_' || character == '.' ? character : '_');
+                        name.Append(char.IsLetterOrDigit(character) || character == '-' || character == '_' || character == '.' || character == '+' ? character : '_');
                     }
                     stillPrefix = "x4still-" + (name.Length == 0 ? "-" : name.ToString());
                     break;
@@ -801,9 +806,10 @@ namespace IdleFactory.DevTools.SpikeX4
             {
                 sb.Append(" | COMMAND ERRORS: ").Append(cfg.errors);
             }
-            if (materialStride == LegacyVariantsPerRenderer && (cfg.mat == X4IsoConfig.MaterialSet.Baked || cfg.mat == X4IsoConfig.MaterialSet.BakedToon))
+            if (materialStride == LegacyVariantsPerRenderer && (cfg.mat == X4IsoConfig.MaterialSet.Baked || cfg.mat == X4IsoConfig.MaterialSet.BakedToon
+                || cfg.lights == X4IsoConfig.LightSource.Baked || cfg.contact == X4IsoConfig.ContactMode.Blob))
             {
-                sb.Append(" | COMMAND ERRORS: baked materials require a rebuilt X4 scene");
+                sb.Append(" | COMMAND ERRORS: baked materials, pools and contacts require a rebuilt X4 scene");
             }
 
             return sb.ToString();

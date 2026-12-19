@@ -35,6 +35,7 @@ param(
     [string] $Only = '',
     [switch] $DryRun,
     [switch] $SchedTrace,
+    [string] $ExpectedApk = (Join-Path $PSScriptRoot '..\..\Builds\apk\F007-x4slice-dev-gles3.apk'),
     [string] $Package = 'com.DefaultCompany.idlefactorygame',
     [string] $Activity = 'com.idlefactory.player.IdleFactoryGameActivity',
     [string] $AdbPath = (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'),
@@ -135,8 +136,14 @@ function Push-Command([string] $Text) {
     $tmp = Join-Path $OutDir 'x4slice-cmd.txt'
     [IO.File]::WriteAllText($tmp, $Text)
     Adb push $tmp "$filesRoot/x4slice-cmd.txt" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot install the measurement configuration' }
 }
-function Start-App { Adb logcat -c | Out-Null; Adb shell am start -W -n "$Package/$Activity" | Out-Null }
+function Start-App {
+    Adb logcat -c | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot clear old markers' }
+    Adb shell am start -W -n "$Package/$Activity" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot start the measurement build' }
+}
 function Wait-Marker([string] $Pattern, [int] $Seconds) {
     for ($i = 0; $i -lt $Seconds * 2; $i++) {
         $l = AdbText logcat -d -s Unity:I
@@ -154,8 +161,9 @@ function Start-Perfetto([string] $Name, [int] $Seconds) {
     [pscustomobject]@{ Proc = $p; Dev = $devPath; Name = $Name }
 }
 function Stop-Perfetto($h) {
-    $null = $h.Proc.WaitForExit(90000)
+    if (!$h.Proc.WaitForExit(90000) -or $h.Proc.ExitCode -ne 0) { throw "Perfetto failed for $($h.Name)" }
     Adb pull $h.Dev (Join-Path $OutDir "$($h.Name).pftrace") | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Cannot retrieve trace for $($h.Name)" }
     Adb shell rm $h.Dev | Out-Null
 }
 function Save-Shot([string] $Name) { Adb shell screencap -p /sdcard/x4slice-shot.png | Out-Null; Adb pull /sdcard/x4slice-shot.png (Join-Path $OutDir "$Name.png") | Out-Null; Adb shell rm /sdcard/x4slice-shot.png | Out-Null }
@@ -183,6 +191,19 @@ function Add-ResultRow($o, [string] $Name, [string] $RunName, [int] $Cap, [strin
         }
         catch { Log "$RunName GPU decode failed: $json" }
     }
+    if (!$res -or !$echo -or $echo -notmatch ('^name=' + [regex]::Escape($Name) + ' ') -or
+        $driver -match 'COMMAND ERRORS' -or $g.periods -le 0 -or $null -eq $g.mean) {
+        throw "Invalid driver or GPU evidence for $RunName"
+    }
+    # Check the actual command echo before attributing a score to a still comparison.
+    if (@($o.Config.Keys) -match '^stills=(on|true|1)$') {
+        $actualKeys = ($echo -split ' \| ')[0] -split ' '
+        foreach ($requested in (@($o.Config.Keys) + "sample=$Cap")) {
+            $canonical = $requested -replace '^stills=(true|1)$', 'stills=on'
+            if ($actualKeys -notcontains $canonical) { throw "Unexpected configuration for $RunName ($requested)" }
+        }
+        if ($echo -notmatch 'reflectionErrors=none' -or $res -notmatch ' frames=[1-9]') { throw "Incomplete counters for $RunName" }
+    }
     $soc0 = Pick $StartState 'soc=([\d.?]+)'; $soc1 = Pick $EndState 'soc=([\d.?]+)'; $th = Pick $EndState 'thermal_status=(\d+)'
     $row = @($RunName.Substring(3, 3), $o.Cycle, $Name, ($o.Config.Keys -join ';'), $Cap,
         (Pick $res ' frames=(\d+)'), (Pick $res 'frameMsMean=([\d.]+)'), (Pick $res 'frameMs p50=([\d.]+)'), (Pick $res ' p95=([\d.]+)'), (Pick $res ' p99=([\d.]+) max'), (Pick $res ' max=([\d.]+) ftm'),
@@ -199,6 +220,7 @@ function Receive-Stills([string] $ConfigName, [string] $RunName) {
         $local = Join-Path $OutDir "$RunName-still-$view.png"
         # Android writes screenshots asynchronously. A partial PNG has no complete IEND trailer.
         $deadline = [DateTime]::UtcNow.AddSeconds(15)
+        $complete = $false
         do {
             Start-Sleep -Milliseconds 500
             Adb pull $remote $local 2>$null | Out-Null
@@ -206,27 +228,37 @@ function Receive-Stills([string] $ConfigName, [string] $RunName) {
             $bytes = [IO.File]::ReadAllBytes($local)
             if ($bytes.Length -gt 20 -and [BitConverter]::ToString($bytes, $bytes.Length - 8) -eq '49-45-4E-44-AE-42-60-82') {
                 Adb shell rm -f $remote | Out-Null
+                $complete = $true
                 break
             }
         } while ([DateTime]::UtcNow -lt $deadline)
-        if ([DateTime]::UtcNow -ge $deadline) { throw "Missing or incomplete still $remote for $RunName" }
+        if (!$complete) { throw "Missing or incomplete still $remote for $RunName" }
     }
 }
 
 # ------------------------------------------------------------------ run
 $phoneSettings = @(@('global', 'low_power', '0'), @('system', 'screen_brightness_mode', '0'), @('system', 'screen_brightness', '128'),
     @('system', 'peak_refresh_rate', '60.0'), @('system', 'min_refresh_rate', '60.0'), @('system', 'screen_off_timeout', '1800000'))
+$phoneSettings += ,@('global', 'stay_on_while_plugged_in', '7')
 $original = @{}
+$expectedHash = (Get-FileHash -LiteralPath $ExpectedApk -Algorithm SHA256 -ErrorAction Stop).Hash
 Copy-Item $Matrix (Join-Path $OutDir (Split-Path $Matrix -Leaf)) -Force
 try {
-    foreach ($e in $phoneSettings) { $original["$($e[0]).$($e[1])"] = (AdbText shell settings get $e[0] $e[1]).Trim() }
+    foreach ($e in $phoneSettings) {
+        $value = (AdbText shell settings get $e[0] $e[1]).Trim()
+        if (!$value -or $LASTEXITCODE -ne 0) { throw "Cannot read original setting $($e[1])" }
+        $original["$($e[0]).$($e[1])"] = $value
+    }
     ($original.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) | Set-Content -Encoding utf8 (Join-Path $OutDir 'phone-settings-original.txt')
-    foreach ($e in $phoneSettings) { Adb shell settings put $e[0] $e[1] $e[2] | Out-Null }
-    Adb shell svc power stayon true | Out-Null
+    foreach ($e in $phoneSettings) {
+        Adb shell settings put $e[0] $e[1] $e[2] | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Cannot apply setting $($e[1])" }
+    }
     Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
     $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
     $uid = if ($uidMatch.Success) { $uidMatch.Groups[1].Value } else { '' }
     $apkHash = ((AdbText shell "sha256sum `$(pm path $Package | sed 's/package://')") -split '\s+')[0]
+    if (!$uid -or $apkHash -ne $expectedHash) { throw 'Missing package UID or installed APK differs from ExpectedApk' }
     Log "setup serial=$Serial package=$Package uid=$uid apk_sha256=$apkHash matrix=$Matrix configs=$($configs.Count) repeats=$Repeats runs=$($order.Count) from=$FromRun warmup=$WarmupSeconds capture=$CaptureSeconds cooldown=$CooldownSeconds order=ABAB(cycle by cycle)"
     Adb shell dumpsys SurfaceFlinger --timestats -enable | Out-Null
 
@@ -240,8 +272,10 @@ try {
         Start-Sleep -Seconds $CooldownSeconds
         Adb shell input keyevent KEYCODE_WAKEUP | Out-Null
         Push-Command $text
-        $stills = $o.Config.Keys -contains 'stills=on'
+        $stills = [bool](@($o.Config.Keys) -match '^stills=(on|true|1)$')
         if ($stills) {
+            Adb shell touch "$filesRoot/x4still.hold" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Cannot defer screenshots until after Perfetto" }
             # A previous interrupted cycle must never supply this cycle's comparison.
             foreach ($view in 'phone', 'close') {
                 Adb shell rm -f "$filesRoot/x4still-$($o.Config.Name)-$view.png" | Out-Null
@@ -252,7 +286,7 @@ try {
         $startState = Get-StateLine
         Log "$name start: $startState keys=[$($o.Config.Keys -join ' ')]"
         Start-App
-        if (-not (Wait-Marker 'X4SLICE warmup-done' ($wu + 60))) { Log "$name warm-up marker NOT seen"; continue }
+        if (-not (Wait-Marker 'X4SLICE warmup-done' ($wu + 60))) { throw "$name warm-up marker NOT seen" }
         Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
         $h = Start-Perfetto $name $cap
         $waited = 0
@@ -264,23 +298,31 @@ try {
         }
         (AdbText shell dumpsys SurfaceFlinger --timestats -dump) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-timestats.txt")
         Stop-Perfetto $h
-        [void](Wait-Marker 'X4SLICE result' 40)
+        if (!(Wait-Marker 'X4SLICE result' 40)) { throw "Missing result for $name" }
         ((AdbText logcat -d -s Unity:I) -split "`r?`n" | Where-Object { $_ -match 'X4SLICE|Exception|Error' }) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-driver.txt")
         (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$name-meminfo.txt")
         Save-Shot $name
-        if ($stills) { Receive-Stills $o.Config.Name $name }
         $endState = Get-StateLine
-        Log "$name end: $endState"
         Add-ResultRow $o $o.Config.Name $name $cap $startState $endState $uid
+        if ($stills) {
+            Adb shell rm -f "$filesRoot/x4still.hold" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Cannot release screenshots for $name" }
+            Receive-Stills $o.Config.Name $name
+        }
+        Log "$name end: $endState"
     }
 }
 finally {
+    if ($stills) { Adb shell rm -f "$filesRoot/x4still.hold" | Out-Null }
     foreach ($e in $phoneSettings) {
+        if (!$original.ContainsKey("$($e[0]).$($e[1])")) { continue }
         $v = $original["$($e[0]).$($e[1])"]
         if ($v -eq 'null' -or [string]::IsNullOrEmpty($v)) { Adb shell settings delete $e[0] $e[1] | Out-Null } else { Adb shell settings put $e[0] $e[1] $v | Out-Null }
     }
-    Adb shell svc power stayon false | Out-Null
     Adb shell am force-stop $Package | Out-Null
     $restored = foreach ($e in $phoneSettings) { "$($e[0]).$($e[1])=$((AdbText shell settings get $e[0] $e[1]).Trim())" }
     $restored | Set-Content -Encoding utf8 (Join-Path $OutDir 'phone-settings-restored.txt')
+    if ($original.Count -eq $phoneSettings.Count -and (Compare-Object @($original.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) $restored)) {
+        throw "Phone settings differ after restoration. Check phone-settings-restored.txt"
+    }
 }

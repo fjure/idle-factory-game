@@ -192,6 +192,11 @@ namespace IdleFactory.Tests.DevTools.X4
             Assert.That(stats.activePoolDecals, Is.EqualTo(6), "each of the three pendants lights the floor and back wall");
             Assert.That(stats.activeBlobs, Is.EqualTo(12));
 
+            d.ApplyConfig(With("lights", "baked", "pools", "8", "machines", "2"));
+            Assert.That(d.Stats().activePoolDecals, Is.EqualTo(6), "no extension lights over missing floor");
+            d.ApplyConfig(With("lights", "baked", "pools", "8", "machines", "12"));
+            Assert.That(d.Stats().activePoolDecals, Is.EqualTo(11));
+
             d.ApplyConfig(With("mat", "bakedtoon", "lights", "baked", "pools", "0", "shadows", "hard",
                 "shadowres", "1024", "casters", "machines", "shadowfit", "1", "lod", "0"));
             Assert.That(d.Styled.All(r => r.sharedMaterial.shader.name == "IdleFactory/Spike/X4/Baked"
