@@ -215,12 +215,12 @@ namespace IdleFactory.DevTools.SpikeX4
                 probe = new AnimCpuProbe(cfg.probe, cfg.probectl, cfg.probefixsmall, cfg.probefixlarge, "spin", "swing", "pump", "-");
             }
 
-            gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
-            setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
-            drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
-            triRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
-            batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
-            casterRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Shadow Casters Count");
+            gcRec = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 1);
+            setPassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count", 1);
+            drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count", 1);
+            triRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count", 1);
+            batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count", 1);
+            casterRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Shadow Casters Count", 1);
 
             inLodGroup = new bool[styled.Length];
             isLod1 = new bool[styled.Length];
@@ -878,14 +878,21 @@ namespace IdleFactory.DevTools.SpikeX4
             {
                 var ms = deltaSeconds * 1000f;
                 frameMs[frames] = ms;
-                gcFrame[frames] = gcRec.LastValue;
-                setPass[frames] = setPassRec.LastValue;
-                drawCalls[frames] = drawRec.LastValue;
-                batches[frames] = batchRec.LastValue;
-                tris[frames] = triRec.LastValue;
-                casterCount[frames] = casterRec.LastValue;
-                FrameTimingManager.CaptureFrameTimings();
-                gpuMs[frames] = FrameTimingManager.GetLatestTimings(1, timing) > 0 ? (float)timing[0].gpuFrameTime : 0f;
+                gcFrame[frames] = gcRec.CurrentValue != 0 ? gcRec.CurrentValue : gcRec.LastValue;
+                setPass[frames] = setPassRec.CurrentValue != 0 ? setPassRec.CurrentValue : setPassRec.LastValue;
+                drawCalls[frames] = drawRec.CurrentValue != 0 ? drawRec.CurrentValue : drawRec.LastValue;
+                batches[frames] = batchRec.CurrentValue != 0 ? batchRec.CurrentValue : batchRec.LastValue;
+                tris[frames] = triRec.CurrentValue != 0 ? triRec.CurrentValue : triRec.LastValue;
+                casterCount[frames] = casterRec.CurrentValue != 0 ? casterRec.CurrentValue : casterRec.LastValue;
+                if (!cfg.skipFtm)
+                {
+                    FrameTimingManager.CaptureFrameTimings();
+                    gpuMs[frames] = FrameTimingManager.GetLatestTimings(1, timing) > 0 ? (float)timing[0].gpuFrameTime : 0f;
+                }
+                else
+                {
+                    gpuMs[frames] = 0f;
+                }
                 probe?.Commit(now, Time.frameCount, ms);
                 if (ms > 25f)
                 {

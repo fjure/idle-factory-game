@@ -52,6 +52,7 @@ namespace IdleFactory.DevTools.SpikeX4
         public int probectl;                 // 0 none, 1 empty-stopwatch control, 2 + fixed loops before, 3 + fixed loops after the timed animation
         public int probefixsmall = 4000;
         public int probefixlarge = 80000;
+        public bool skipFtm;                 // R04 GC isolation: skip FrameTimingManager.CaptureFrameTimings() per frame
 
         /// <summary>Unknown keys and unparsable values of the last <see cref="Parse"/> calls, one per line (empty when clean).</summary>
         public string errors = "";
@@ -113,6 +114,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 case "probectl": ok = Float(value, out f) && f >= 0f && f <= 3f; if (ok) probectl = (int)f; break;
                 case "probefixsmall": ok = Float(value, out f) && f >= 1f; if (ok) probefixsmall = (int)f; break;
                 case "probefixlarge": ok = Float(value, out f) && f >= 1f; if (ok) probefixlarge = (int)f; break;
+                case "skipftm": ok = OnOff(value, out b); if (ok) skipFtm = b; break;
                 case "renderscale": ok = Float(value, out f) && f >= 0.1f && f <= 2f; if (ok) renderScale = f; break;
                 default:
                     errors += "unknown key '" + key + "'; ";
@@ -149,6 +151,7 @@ namespace IdleFactory.DevTools.SpikeX4
                 .Append(" anim=").Append(anim.ToString().ToLowerInvariant())
                 .Append(" msaa=").Append(msaa).Append(" hdr=").Append(hdr ? "on" : "off").Append(" renderscale=").Append(renderScale.ToString("0.##", ci))
                 .Append(" probe=").Append(probe).Append(" probectl=").Append(probectl)
+                .Append(" skipftm=").Append(skipFtm ? '1' : '0')
                 .Append(" warmup=").Append(warmup.ToString("0.#", ci)).Append(" sample=").Append(sample.ToString("0.#", ci));
             return sb.ToString();
         }

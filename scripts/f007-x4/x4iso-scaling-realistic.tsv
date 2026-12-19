@@ -1,0 +1,12 @@
+# F007-R02 Series A: Realistic Gameplay Scaling (2–200 total machines, viewport culling)
+# Note: X4SliceDriver currently instantiates MaxMachines=12 in scene. Rows >12 require dynamic pool expansion in X4SliceBuilder/Runtime before execution.
+name	keys	capture	warmup	note
+A-real-m2	mat=baked;lights=baked;shadows=off;contact=blob;machines=2;lod=auto;skipftm=1	45	20	early game (runnable today)
+A-real-m12	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;lod=1;skipftm=1	45	20	full F003/F005 grid (runnable today)
+A-real-m2-ftm	mat=baked;lights=baked;shadows=off;contact=blob;machines=2;lod=auto;skipftm=0	30	15	R04 GC check WITH FrameTimingManager
+A-real-m12-ftm	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;lod=1;skipftm=0	30	15	R04 GC check WITH FrameTimingManager
+# Pending dynamic pool extension (25/50/100/200):
+# A-real-m25	mat=baked;lights=baked;shadows=off;contact=blob;machines=25;lod=1;cull=viewport	45	20	mid game
+# A-real-m50	mat=baked;lights=baked;shadows=off;contact=blob;machines=50;lod=1;cull=viewport	45	20	advanced factory
+# A-real-m100	mat=baked;lights=baked;shadows=off;contact=blob;machines=100;lod=1;cull=viewport	45	20	late game
+# A-real-m200	mat=baked;lights=baked;shadows=off;contact=blob;machines=200;lod=1;cull=viewport	45	20	stress ceiling

@@ -1,0 +1,13 @@
+# F007-R02 Series B: Rendering Stress Scaling (2–200 simultaneously visible machines)
+# Separated from Series A (Realistic Gameplay Scaling) per F007-R02.
+# Note: X4SliceDriver currently caps at MaxMachines=12; rows >12 require dynamic instanced/pooled grid extension.
+name	keys	capture	warmup	note
+B-stress-m2	mat=baked;lights=baked;shadows=off;contact=blob;machines=2;lod=0	45	20	close framing, LOD0 (runnable today)
+B-stress-m6	mat=baked;lights=baked;shadows=off;contact=blob;machines=6;lod=auto	45	20	medium framing (runnable today)
+B-stress-m12	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;lod=1	45	20	full grid visible, LOD1 (runnable today)
+B-stress-m12-lod0	mat=baked;lights=baked;shadows=off;contact=blob;machines=12;lod=0	45	20	full grid visible, LOD0 worst-case (runnable today)
+# Pending dynamic grid extension (25/50/100/200):
+# B-stress-m25	mat=baked;lights=baked;shadows=off;contact=blob;machines=25;lod=1;zoom=fitall	45	20	25 visible
+# B-stress-m50	mat=baked;lights=baked;shadows=off;contact=blob;machines=50;lod=1;zoom=fitall	45	20	50 visible
+# B-stress-m100	mat=baked;lights=baked;shadows=off;contact=blob;machines=100;lod=1;zoom=fitall	45	20	100 visible
+# B-stress-m200	mat=baked;lights=baked;shadows=off;contact=blob;machines=200;lod=1;zoom=fitall	45	20	200 visible stress
