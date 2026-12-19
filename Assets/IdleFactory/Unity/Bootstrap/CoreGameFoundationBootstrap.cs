@@ -110,6 +110,7 @@ namespace IdleFactory.Unity.Bootstrap
         private RunShellDocument runShell;
         private string runShellError = string.Empty;
         private RunShellPresenter shellPresenter;
+        [SerializeField] private F007R3BlobMachineAdapter f007R3BlobAdapter;
         private SlotGridView slotGrid;
         private RunCameraFraming framing;
         private IDisposable dialogRotationRegistration;
@@ -660,6 +661,10 @@ namespace IdleFactory.Unity.Bootstrap
                 // T623: a look that draws layered machines (F007-B) hands them to the slot grid and the depot before the first render, like the site art below.
                 var activeProfile = lookResolver != null ? lookResolver.Active : null;
                 grid.UseLayeredMachines(activeProfile?.LayeredMachines);
+                if (f007R3BlobAdapter != null)
+                {
+                    grid.UseF007R3BlobMachines(f007R3BlobAdapter);
+                }
                 deckView.UseSiteEnvironment(ownsSite);
                 deckView.Configure(worldCatalog, worldCompositionApplied ? worldComposition : null);
                 deckView.Bind(grid);
