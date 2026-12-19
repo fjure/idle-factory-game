@@ -99,7 +99,7 @@ On clean branch `claude/f007-t700-main` (`85bea29a`, `w/t700m`):
 |---|---|---|---|
 | **Art Pipeline** | 885 / 885 | **885 / 885** (6 warnings) | ✅ Pass |
 | **Edit Mode** | 3618 / 3621 (3 D2-spike fails) | **3619 / 3621** (2 URP-noise fails) | ✅ 0 code regressions; D2-spike fixed; 2 failures are Unity re-save noise on `UniversalRenderPipelineGlobalSettings.asset` |
-| **Play Mode** | 2713 / 2736 (23 fails) | **2713 / 2736** (same 23 fails) | ⏳ 20× Lifecycle/Focus, 2× desktop-only SessionLog, 1× 390×844@200% flake. Needs clean `origin/main` baseline run to prove pre-existing. |
+| **Play Mode** | 2713 / 2736 (23 fails) | **2713 / 2736** (same 23 fails) | ✅ **Proven pre-existing** on clean `origin/main` (`1790da6c`): all 7 classes reproduced all 23 failures identically (20× Lifecycle/Focus, 2× desktop-only SessionLog, 1× 390×844@200% — plus 2 landscape-only failures on `origin/main`). |
 | **Windows Test Player** | 99 / 113 (14 fails) | **113 / 113** | ✅ Pass (all 14 Run-1 failures resolved) |
 | **Settings Noise** | — | `OK (commit 85bea29)` | ✅ Pass |
 | **URP / Graphics Diff** | — | empty vs `origin/main` | ✅ Pass |
@@ -109,7 +109,7 @@ Result paths (in `w/t700m/test-results/unity/`):
 - Play Mode: `20261219T010229134Z/PlayMode-results.xml`
 - Windows Test Player: `20261219T012226508Z/PlayerPlayMode-results.xml`
 
-Still open for T700 PR: clean `origin/main` baseline for the 23 Play Mode tests, emulator portrait journey, merged-manifest `configChanges` check, and owner PR approval.
+Still open for T700 PR: emulator portrait journey, merged-manifest `configChanges` check, and owner PR approval. (**23/23 Play Mode failures are now proven pre-existing on `origin/main` `1790da6c`.**)
 
 ---
 
@@ -159,9 +159,9 @@ Still open for T700 PR: clean `origin/main` baseline for the 23 Play Mode tests,
 | DOD-09 | Factory Scaling Benchmark (2–200) | ⏳ Pending | Plan ready; needs device window |
 | DOD-10 | Sustained performance (3×10 min) | ⏳ Pending | Pixel Segment 3 needs owner OK |
 | DOD-11 | Animation CPU cost probed | ⏳ Pending | GPU = ~0.01 ms (noise); CPU probe needs device run |
-| DOD-12 | T700 fully integrated | ⏳ Pending | `w/t700m` @ `85bea29a` tested; needs `origin/main` baseline, journey, PR merge |
-| DOD-13 | Remaining test failures classified | ⏳ Partial | Edit Mode 2 = noise; Player 113/113; Play Mode 23 need `origin/main` baseline |
-| DOD-14 | No open F007 regressions | ⏳ Partial | 0 known in Edit/Player/Art; Play Mode 23 pending baseline |
+| DOD-12 | T700 fully integrated | ⏳ Pending | `w/t700m` @ `85bea29a` tested (0 regressions); needs emulator journey, manifest check & PR merge |
+| DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
+| DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
 | DOD-15 | Integrated mobile gameplay flow | ⏳ Pending | After DOD-05 & T700 merge |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
