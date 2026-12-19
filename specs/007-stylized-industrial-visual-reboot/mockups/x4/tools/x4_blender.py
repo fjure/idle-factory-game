@@ -748,6 +748,126 @@ def x4_smelter(root, running=True):
     return dict(moving={"Door": "rotate Z (hinge)", "Crucible": "rotate X (tilt)", "Bellows": "scale Z"})
 
 
+# ------------------------------------------------------------------ X4 Press (local: front -Y)
+def x4_press(root, running=True):
+    rbox("base", 2.08, 1.88, 0.24, (0.0, 0.0, 0.0), "x4_stone", root, r=0.05, seg=3)
+    rbox("deck", 1.86, 1.56, 0.12, (0.0, 0.0, 0.24), "x4_steel_dk", root, r=0.03, seg=2)
+    # heavy twin-column portal frame
+    for sx in (-0.66, 0.66):
+        rbox(f"col_{sx}", 0.34, 0.62, 1.92, (sx, 0.10, 0.36), "x4_iron", root, r=0.045, seg=3)
+        rbox(f"col_rib_{sx}", 0.18, 0.86, 0.42, (sx, 0.12, 0.36), "x4_steel_dk", root, r=0.03, seg=2)
+        ring(f"col_ring_{sx}", 0.09, 0.022, 0.0, (sx, -0.22, 1.25), "x4_brass", root, seg=16)
+    # massive crown beam
+    rbox("crown", 1.92, 0.86, 0.44, (0.0, 0.10, 2.22), "x4_iron", root, r=0.055, seg=3)
+    rbox("crown_cap", 1.56, 0.66, 0.12, (0.0, 0.10, 2.64), "x4_steel_dk", root, r=0.03, seg=2)
+    # central hydraulic cylinder and pressure dome
+    lathe("cyl", [(0.0, 0.0), (0.36, 0.0), (0.36, 0.12), (0.28, 0.16), (0.28, 0.68), (0.34, 0.72), (0.34, 0.82), (0.0, 0.86)],
+          (0.0, 0.10, 2.72), "x4_steel", root, seg=24, bevel=(0.015, 2, 35))
+    ring("cyl_band", 0.295, 0.028, 3.16, (0.0, 0.10, 0.0), "x4_brass", root, seg=24)
+    # curved copper hydraulic lines
+    tube("hpipe_l", [(-0.28, 0.10, 3.24), (-0.72, 0.10, 3.18), (-0.86, 0.10, 2.80), (-0.86, 0.36, 1.40)], 0.042, "x4_copper", root, seg=12, fillet=0.14)
+    tube("hpipe_r", [(0.28, 0.10, 3.04), (0.64, 0.28, 2.96), (0.78, 0.42, 2.40), (0.78, 0.42, 1.05)], 0.036, "x4_copper", root, seg=12, fillet=0.12)
+    # anvil die block & warm heated workpiece on the front deck
+    rbox("anvil", 0.92, 0.76, 0.32, (0.0, -0.02, 0.36), "x4_steel_dk", root, r=0.035, seg=2)
+    rbox("die_plate", 0.66, 0.56, 0.08, (0.0, -0.02, 0.68), "x4_steel", root, r=0.02, seg=2)
+    rbox("workpiece", 0.42, 0.32, 0.08, (0.0, -0.02, 0.76), "x4_ember" if running else "x4_iron", root, r=0.015, seg=2)
+    # moving ram assembly (pumps along Z)
+    ram = empty("Ram", (0.0, 0.0, 1.52), root)
+    lathe("piston", [(0.0, 0.0), (0.14, 0.0), (0.14, 0.95), (0.0, 0.95)], (0.0, 0.10, 0.0), "x4_steel", ram, seg=20, bevel=None)
+    rbox("ram_head", 0.88, 0.66, 0.26, (0.0, 0.0, -0.26), "x4_iron", ram, r=0.035, seg=2)
+    rbox("ram_die", 0.56, 0.44, 0.10, (0.0, 0.0, -0.36), "x4_brass", ram, r=0.02, seg=2)
+    # side flywheel (rotates around X/Y)
+    fw = empty("Flywheel", (0.98, 0.10, 1.58), root)
+    lathe("fw_rim", [(0.26, -0.06), (0.48, -0.06), (0.50, 0.0), (0.48, 0.06), (0.26, 0.06)], (0, 0, 0), "x4_iron", fw, seg=28,
+          rot=(0, math.radians(90), 0), closed=True, bevel=(0.012, 2, 35))
+    lathe("fw_hub", [(0.0, -0.10), (0.13, -0.10), (0.13, 0.10), (0.0, 0.10)], (0, 0, 0), "x4_brass", fw, seg=18,
+          rot=(0, math.radians(90), 0))
+    for k in range(4):
+        a = k * math.pi / 2
+        tube(f"fw_sp_{k}", [(0, 0, 0), (0, 0.36 * math.cos(a), 0.36 * math.sin(a))], 0.03, "x4_steel_dk", fw, seg=8)
+    # rivets & status lamp
+    rivets("crown_rivs", [((-0.82, -0.35, 2.34), (0, -1, 0)), ((-0.42, -0.35, 2.34), (0, -1, 0)), ((0.42, -0.35, 2.34), (0, -1, 0)), ((0.82, -0.35, 2.34), (0, -1, 0))], "x4_brass", root, r=0.024)
+    lathe("lamp_top", [(0.0, 0.0), (0.08, 0.0), (0.08, 0.12), (0.0, 0.15)], (-0.72, -0.26, 2.66),
+          "x4_glow" if running else "x4_soot", root, seg=14)
+    return dict(moving={"Ram": "scale/loc Z", "Flywheel": "rotate X"})
+
+
+# ------------------------------------------------------------------ X4 Assembler (local: front -Y)
+def x4_assembler(root, running=True):
+    rbox("base", 2.12, 1.92, 0.22, (0.0, 0.0, 0.0), "x4_stone", root, r=0.05, seg=3)
+    rbox("table", 1.88, 1.58, 0.56, (0.0, 0.06, 0.22), "x4_steel_dk", root, r=0.04, seg=3)
+    rbox("worktop", 1.68, 1.32, 0.08, (0.0, 0.04, 0.78), "x4_steel", root, r=0.025, seg=2)
+    # control console on front-left
+    rbox("console", 0.62, 0.36, 0.44, (-0.54, -0.78, 0.22), "x4_iron", root, r=0.035, seg=2)
+    rbox("screen", 0.44, 0.04, 0.22, (-0.54, -0.96, 0.44), "x4_glow" if running else "x4_soot", root, r=0.012, seg=2,
+         rot=(math.radians(-22), 0, 0))
+    # parts rack on back-right
+    rbox("rack", 0.58, 0.52, 0.96, (0.64, 0.54, 0.86), "x4_iron", root, r=0.03, seg=2)
+    for z in (1.06, 1.32, 1.58):
+        rbox(f"plate_{z}", 0.42, 0.34, 0.05, (0.64, 0.52, z), "x4_brass", root, r=0.012, seg=2)
+    # asymmetric curved gantry arch
+    tube("gantry", [(-0.78, 0.36, 0.82), (-0.78, 0.36, 2.08), (-0.36, 0.36, 2.48), (0.48, 0.36, 2.48), (0.76, 0.36, 2.08)],
+         0.085, "x4_iron", root, seg=14, fillet=0.26)
+    tube("hose", [(-0.72, 0.50, 1.98), (-0.42, 0.64, 2.34), (0.16, 0.56, 2.28), (0.04, 0.16, 1.96)],
+         0.032, "x4_copper", root, seg=10, fillet=0.16)
+    # workpiece assembly jig
+    rbox("jig", 0.54, 0.54, 0.10, (0.0, -0.06, 0.86), "x4_iron", root, r=0.02, seg=2)
+    # moving robotic arm (swings around Z)
+    arm = empty("ArmPivot", (-0.18, 0.24, 1.18), root)
+    lathe("arm_base", [(0.0, -0.26), (0.20, -0.26), (0.18, 0.0), (0.16, 0.18), (0.0, 0.20)], (0, 0, 0), "x4_iron", arm, seg=20)
+    tube("arm_boom", [(0.0, 0.0, 0.12), (0.0, -0.22, 0.72), (0.34, -0.44, 0.60), (0.38, -0.48, 0.24)],
+         0.06, "x4_brass", arm, seg=12, fillet=0.12)
+    lathe("weld_tip", [(0.0, 0.0), (0.07, 0.0), (0.03, -0.14), (0.0, -0.16)], (0.38, -0.48, 0.24),
+          "x4_ember" if running else "x4_steel", arm, seg=12)
+    # moving rotary precision spindle
+    sp = empty("Spindle", (0.32, -0.12, 0.96), root)
+    lathe("sp_body", [(0.0, 0.0), (0.20, 0.0), (0.20, 0.14), (0.12, 0.22), (0.0, 0.24)], (0, 0, 0), "x4_steel", sp, seg=20)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        rbox(f"sp_jaw_{k}", 0.06, 0.12, 0.08, (0.18 * math.cos(a), 0.18 * math.sin(a), 0.08), "x4_iron", sp, r=0.015, seg=2,
+             rot=(0, 0, a))
+    lathe("lamp_top", [(0.0, 0.0), (0.075, 0.0), (0.075, 0.11), (0.0, 0.14)], (0.66, 0.54, 1.82),
+          "x4_glow" if running else "x4_soot", root, seg=14)
+    return dict(moving={"ArmPivot": "rotate Z", "Spindle": "rotate Z"})
+
+
+# ------------------------------------------------------------------ X4 Depot (local: front -Y)
+def x4_depot(root, running=True):
+    rbox("base", 2.34, 2.20, 0.24, (0.0, 0.0, 0.0), "x4_stone", root, r=0.055, seg=3)
+    # main storage hall block
+    rbox("hall", 1.56, 1.72, 1.62, (-0.28, 0.08, 0.24), "x4_iron", root, r=0.06, seg=3)
+    rbox("roof", 1.68, 1.84, 0.18, (-0.28, 0.08, 1.82), "x4_steel_dk", root, r=0.04, seg=2)
+    # glowing loading bay arch on the front face
+    extrude2d("bay_frame", arch_poly(0.92, 0.44, n=12), 0.18, (-0.28, -0.78, 0.26), "x4_steel_dk", root, bevel=(0.025, 3, 30))
+    extrude2d("bay_glow", arch_poly(0.68, 0.40, n=12), 0.04, (-0.28, -0.84, 0.26),
+              "x4_glow" if running else "x4_soot", root, bevel=None)
+    # tall cylindrical storage silo on the right side
+    lathe("silo", [(0.0, 0.24), (0.56, 0.24), (0.56, 2.18), (0.50, 2.38), (0.34, 2.52), (0.0, 2.56)],
+          (0.64, 0.22, 0.0), "x4_steel", root, seg=28, bevel=(0.018, 2, 35))
+    for z in (0.72, 1.38, 2.02):
+        ring(f"silo_band_{z}", 0.575, 0.028, z, (0.64, 0.22, 0.0), "x4_brass", root, seg=28)
+    # curved copper manifolds connecting silo to hall (central global inventory visual)
+    tube("manifold_a", [(0.34, -0.02, 1.84), (0.18, -0.22, 1.84), (0.12, -0.22, 1.50), (0.12, -0.22, 0.72)],
+         0.055, "x4_copper", root, seg=12, fillet=0.12)
+    tube("manifold_b", [(0.34, 0.44, 1.24), (0.18, 0.56, 1.24), (0.12, 0.56, 0.52)],
+         0.048, "x4_copper", root, seg=12, fillet=0.12)
+    # stacked crates on front-right apron
+    rbox("crate_a", 0.42, 0.40, 0.34, (0.56, -0.62, 0.24), "x4_wood", root, r=0.02, seg=2, rot=(0, 0, 0.14))
+    rbox("crate_b", 0.34, 0.32, 0.28, (0.54, -0.60, 0.58), "x4_brass", root, r=0.02, seg=2, rot=(0, 0, -0.22))
+    # moving roof crane boom (swings slowly around Z)
+    crane = empty("CraneArm", (-0.42, 0.10, 2.02), root)
+    lathe("crane_mast", [(0.0, 0.0), (0.16, 0.0), (0.12, 0.56), (0.0, 0.60)], (0, 0, 0), "x4_iron", crane, seg=16)
+    tube("crane_boom", [(0.0, 0.0, 0.48), (0.0, -0.88, 0.86), (0.0, -0.88, 0.62)], 0.045, "x4_brass", crane, seg=10, fillet=0.08)
+    # moving roof vent fan
+    fan = empty("VentFan", (-0.64, 0.44, 2.00), root)
+    ring("fan_shroud", 0.24, 0.035, 0.04, (0, 0, 0), "x4_steel_dk", fan, seg=20)
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        rbox(f"fan_blade_{k}", 0.06, 0.18, 0.02, (0.09 * math.cos(a), 0.09 * math.sin(a), 0.04), "x4_copper", fan, r=0.008, seg=2,
+             rot=(0.3, 0, a))
+    return dict(moving={"CraneArm": "rotate Z", "VentFan": "rotate Z"})
+
+
 # ------------------------------------------------------------------ X4 environment: plinth, floor, building section, pipes
 def x4_plinth(root, w=2.55, d=2.55):
     rbox("pad", w, d, 0.16, (0, 0, -0.02), "x4_concrete_dk", root, r=0.07, seg=3)
@@ -1316,6 +1436,9 @@ ASSETS = {
     # name: (builder, texture size, moving-part empties)
     "miner": (lambda r: x4_miner(r, True), 1024, ("Wheel", "DrillHead")),
     "smelter": (lambda r: x4_smelter(r, True), 1024, ("Door", "Crucible", "Bellows")),
+    "press": (lambda r: x4_press(r, True), 1024, ("Ram", "Flywheel")),
+    "assembler": (lambda r: x4_assembler(r, True), 1024, ("ArmPivot", "Spindle")),
+    "depot": (lambda r: x4_depot(r, True), 1024, ("CraneArm", "VentFan")),
     "plinth": (lambda r: x4_plinth(r), 512, ()),
     "building": (lambda r: x4_wall_bay(r, WALL_X1 - WALL_X0, windows=[1.9, 5.0, 8.1]), 2048, ()),
     "floortile": (lambda r: rbox("tile", 1.965, 1.965, 0.10, (0, 0, -0.10), "x4_floor", r, r=0.025, seg=2), 512, ()),
