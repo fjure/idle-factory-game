@@ -179,8 +179,8 @@ if (-not (Test-Path $resultsPath)) { ($columns -join "`t") | Set-Content -Encodi
 function Add-ResultRow($o, [string] $Name, [string] $RunName, [int] $Cap, [string] $StartState, [string] $EndState, [string] $Uid) {
     $driver = Get-Content (Join-Path $OutDir "$RunName-driver.txt") -Raw -ErrorAction SilentlyContinue
     $res = ([regex]::Matches($driver, 'X4SLICE result[^\r\n]*') | Select-Object -Last 1).Value
-    $echo = ([regex]::Matches($driver, 'X4SLICE config [^\r\n]*') | Select-Object -Last 1).Value
-    if ($echo) { $echo = ($echo -replace '^.*X4SLICE config ', '') }
+    $echo = ([regex]::Matches($driver, 'X4SLICE (?:cfg|config) [^\r\n]*') | Select-Object -Last 1).Value
+    if ($echo) { $echo = ($echo -replace '^.*X4SLICE (?:cfg|config) ', '') }
     $g = @{}
     $pf = Join-Path $OutDir "$RunName.pftrace"
     if ((Test-Path $pf) -and $Uid) {
