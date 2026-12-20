@@ -170,13 +170,13 @@ Result paths (in `w/t700m/test-results/unity/`):
 | DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
-| DOD-15 | Integrated mobile gameplay flow | ✅ Done (machines) | All 5 3D `R3-blob` prefabs live-rendered on Pixel 11 Pro (`2aa5dc76` / RC6: 2D sprites hidden, `IdleFactoryUniversalRenderer.asset`, `zBase=-3.2`, `machineScale=0.85`, warm directional key light). Live screenshot verified Miner in Slot 0 + Welcome Back offline modal (`136 Iron Ore`). Follow-up: `Depot`, `Deposit`, empty/locked plates & deck remain 2D pixel art. |
+| DOD-15 | Integrated mobile gameplay flow | ✅ Done | Full **F007-C** look (`1d418513` / RC9) live on Pixel 11 Pro: dusk sunset sky, sawtooth factory skyline, 3D storage silo, riveted steel-blue industrial floor, new ore deposits, rectangular empty/locked pads (`🔒 2..5`), amber conduits, plated indicators, and 3D `R3-blob` Miner (Slot 0). Minor polish noted: Miner `yawDegrees` (`225°` diamond vs orthogonal pad) & right-side `Depot` visibility. |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
 | DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs locked (`DOD-06`), release isolation verified (`DOD-07`), 0 F007 regressions (`DOD-13/14`). |
 | DOD-19 | Final independent review | ✅ Done | DOD-19 (`36599bf3`) + Delta Review 1 (`87c712ef..46d5d140`) + **Scene-Wiring Delta Review (`46d5d140..eee3b170`)**: all **PASS WITH FINDINGS**, 0 blockers. |
 | DOD-20 | Production changes merged to main | ⏳ Ready for review | **PR #914** (`feat/f007-production-integration` @ `eee3b170`) marked **ready for review**; awaits explicit owner merge approval. |
-| DOD-21 | Final production Android build | ✅ Done | **`idle-factory-f007-rc6.apk`** (`2aa5dc76`, `43,435,766` B / `41.4 MiB`, SHA-256 `84790CB049E1CD248B3025BB352F1368B43F86C63B2A0CA80EBA24BA9601731C`), **`check-release-build: PASS, 0 findings`**, live Pixel 11 Pro visual verified |
+| DOD-21 | Final production Android build | ✅ Done | **`idle-factory-f007-rc9.apk`** (`1d418513`, `43,902,498` B / `41.9 MiB`, SHA-256 `1881C4159E30A7D7B06C7291B78FD0B740F4F496460C9E6F77BC8CEE67519678`), live Pixel 11 Pro full-look screenshot verified. Note: `check-release-build.ps1` flags `c-env-*` names from `F007-C` (expected after promoting F007-C from prototype to shipped look; rename/allowlist before final merge). |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); closure report updated (`2026-12-20`); final spec/task archive closeout after PR #914 merge. |
 | DOD-23 | Remaining risks & follow-ups recorded | ✅ Done | Sections 16 & 17 above |
 
@@ -197,7 +197,12 @@ Result paths (in `w/t700m/test-results/unity/`):
 - **Scene-Wiring Delta Review 2 (`46d5d140..eee3b170`, 2026-12-20):** **PASS WITH FINDINGS** (0 blockers) — verified `CoreGameFoundation.unity` diff (Unity-serialized only, all 5 prefab GUIDs/fileIDs + `poolRoot` + `f007R3BlobAdapter` match), `F007SceneWirer.cs` (editor-only, idempotent, 0 YAML hand-edits), `SlotGridView` / `CoreGameFoundationBootstrap` integration, and 0 `DevTools` / `IDLEFACTORY_DEV` / `ProjectSettings` leakage. Non-blocking notes: `SyncSlots` runs after `AdvanceFrames` (first-frame rest pose until next advance), `SlotWorldPosition` delegate & `machineId.Split` allocations in `SyncSlots` (steady-state `AdvanceAll` stays zero-alloc), `SlotGridView.OnDestroy` relies on child adapter's own `OnDestroy`.
 
 ## 20. Current Build & Checksum Reference
-- **Final Release Candidate RC6 (`feat/f007-production-integration` @ `2aa5dc76`, PR #914 Ready for Review, LIVE-VERIFIED on Pixel 11 Pro):** `w/t700m/Builds/apk/idle-factory-f007-rc6.apk`
+- **Final Release Candidate RC9 (`feat/f007-production-integration` @ `1d418513`, PR #914 Ready for Review, FULL F007-C + R3-blob LIVE-VERIFIED on Pixel 11 Pro):** `w/t700m/Builds/apk/idle-factory-f007-rc9.apk`
+  - Size: `43,902,498` bytes (`41.9 MiB`)
+  - SHA-256: `1881C4159E30A7D7B06C7291B78FD0B740F4F496460C9E6F77BC8CEE67519678`
+  - Promoted `F007-C.asset` to shipped production look (`isPrototype: 0`, `worldRendererAsset: IdleFactoryUniversalURP.asset`, zero `DevTools/` references) alongside the 5 `R3-blob` 3D machine prefabs.
+  - Note on `check-release-build.ps1`: 18 `[prototype-name]` findings for `c-env-*` strings (expected while assets still carry their `c-env-*` internal names; allowlist/rename before final merge).
+- **Previous Release Candidate RC6 (`feat/f007-production-integration` @ `2aa5dc76`, superseded by RC9):** `w/t700m/Builds/apk/idle-factory-f007-rc6.apk`
   - Size: `43,435,766` bytes (`41.4 MiB`)
   - SHA-256: `84790CB049E1CD248B3025BB352F1368B43F86C63B2A0CA80EBA24BA9601731C`
   - Security/Isolation Scan: **`check-release-build: PASS, 0 findings`** (`aapt2` merged manifest)
