@@ -1,0 +1,97 @@
+using System;
+using IdleFactory.Unity.Bootstrap;
+using IdleFactory.Unity.Presentation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace IdleFactory.Editor
+{
+    /// <summary>
+    /// Wires the production F007R3BlobMachineAdapter (with all 5 R3-blob 3D machine prefabs)
+    /// into Assets/IdleFactory/Scenes/CoreGameFoundation.unity using Unity Editor APIs only.
+    /// Run in batch mode with: -executeMethod IdleFactory.Editor.F007SceneWirer.WireProductionScene
+    /// </summary>
+    public static class F007SceneWirer
+    {
+        public const string ScenePath = "Assets/IdleFactory/Scenes/CoreGameFoundation.unity";
+        private const string AdapterObjectName = "F007 R3-Blob Machine Adapter";
+        private const string PrefabsDir = "Assets/IdleFactory/Art/F007/Prefabs";
+
+        public static void WireProductionScene()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            if (!scene.IsValid())
+            {
+                throw new InvalidOperationException($"Failed to open scene: {ScenePath}");
+            }
+
+            var bootstrap = UnityEngine.Object.FindFirstObjectByType<CoreGameFoundationBootstrap>();
+            if (bootstrap == null)
+            {
+                throw new InvalidOperationException($"CoreGameFoundationBootstrap not found in {ScenePath}");
+            }
+
+            var miner = LoadPrefab("miner");
+            var smelter = LoadPrefab("smelter");
+            var press = LoadPrefab("press");
+            var assembler = LoadPrefab("assembler");
+            var depot = LoadPrefab("depot");
+
+            var existing = bootstrap.transform.Find(AdapterObjectName);
+            GameObject adapterGo;
+            if (existing != null)
+            {
+                adapterGo = existing.gameObject;
+            }
+            else
+            {
+                adapterGo = new GameObject(AdapterObjectName);
+                adapterGo.transform.SetParent(bootstrap.transform, false);
+            }
+
+            var adapter = adapterGo.GetComponent<F007R3BlobMachineAdapter>();
+            if (adapter == null)
+            {
+                adapter = adapterGo.AddComponent<F007R3BlobMachineAdapter>();
+            }
+
+            var adapterSo = new SerializedObject(adapter);
+            adapterSo.FindProperty("minerPrefab").objectReferenceValue = miner;
+            adapterSo.FindProperty("smelterPrefab").objectReferenceValue = smelter;
+            adapterSo.FindProperty("pressPrefab").objectReferenceValue = press;
+            adapterSo.FindProperty("assemblerPrefab").objectReferenceValue = assembler;
+            adapterSo.FindProperty("depotPrefab").objectReferenceValue = depot;
+            adapterSo.FindProperty("poolRoot").objectReferenceValue = adapterGo.transform;
+            adapterSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var bootSo = new SerializedObject(bootstrap);
+            bootSo.FindProperty("f007R3BlobAdapter").objectReferenceValue = adapter;
+            bootSo.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(adapter);
+            EditorUtility.SetDirty(bootstrap);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            {
+                throw new InvalidOperationException($"Failed to save scene: {ScenePath}");
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[F007SceneWirer] Wired F007R3BlobMachineAdapter with all 5 3D prefabs into " + ScenePath);
+        }
+
+        private static GameObject LoadPrefab(string family)
+        {
+            var path = $"{PrefabsDir}/F007_{family}.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
+            {
+                throw new InvalidOperationException($"Missing required F007 prefab: {path}");
+            }
+
+            return prefab;
+        }
+    }
+}
