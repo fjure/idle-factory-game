@@ -11,7 +11,7 @@ F007 has produced verified, reproducible hardware evidence showing that the **Ba
 
 T700 (Portrait-Only) Run 2 eliminated all 3 D2-spike Edit Mode failures and all 14 Windows Test Player failures from Run 1 (`113/113 passed`).
 
-**F007 production wiring, targeted verification, RC2 APK, and independent delta review are complete (PR #914 ready for review @ `eee3b170`). Only `DOD-09` (deferred to tomorrow) and explicit owner merge approval (`DOD-20`) remain open:**
+**F007 production wiring, live 3D rendering on Pixel 11 Pro (`2aa5dc76` / RC6), targeted verification, and independent delta review are complete (PR #914 ready for review). Only `DOD-09` (deferred to tomorrow) and explicit owner merge approval (`DOD-20`) remain open:**
 - **DOD-09 (Deferred to tomorrow per owner):** `DynamicVisualPool` + all 5 real 3D prefabs verified in Unity Play Mode for `12 / 25 / 50 / 100 / 200`; physical 25–200M GPU run on Pixel 11 Pro deferred.
 - **DOD-20 (Pending owner merge OK):** **PR #914** (`feat/f007-production-integration` @ `eee3b170`) is marked **ready for review** (not yet merged into `main`).
 - **DOD-22 (Partial):** Closure report updated (`2026-12-20`); final spec/task archive closeout runs after PR #914 merge.
@@ -170,13 +170,13 @@ Result paths (in `w/t700m/test-results/unity/`):
 | DOD-12 | T700 fully integrated | ✅ Done | **PR #913 merged** into `main` (2026-12-19): manifest PASS, 23/23 baseline proven, Pixel 11 Pro Journey PASS |
 | DOD-13 | Remaining test failures classified | ✅ Done | Edit Mode 2 = Unity noise; Player 113/113; **Play Mode 23/23 proven pre-existing on `origin/main` (`1790da6c`)** |
 | DOD-14 | No open F007 regressions | ✅ Done | 0 regressions in Art Pipeline (885/885), Edit Mode, Play Mode (vs `origin/main`), and Windows Player (113/113) |
-| DOD-15 | Integrated mobile gameplay flow | ✅ Done | All 5 3D `R3-blob` prefabs wired into `CoreGameFoundation.unity` via `F007SceneWirer.cs` (`eee3b170`), `SlotGridView` + `CoreGameFoundationBootstrap` integrated (`7969b3fb`, `03b62ac9`). Tests: Adapter `1/1`, Scalability `1/1`, Pool `7/7`, Assets `6/6`, Art `885/885`. |
+| DOD-15 | Integrated mobile gameplay flow | ✅ Done (machines) | All 5 3D `R3-blob` prefabs live-rendered on Pixel 11 Pro (`2aa5dc76` / RC6: 2D sprites hidden, `IdleFactoryUniversalRenderer.asset`, `zBase=-3.2`, `machineScale=0.85`, warm directional key light). Live screenshot verified Miner in Slot 0 + Welcome Back offline modal (`136 Iron Ore`). Follow-up: `Depot`, `Deposit`, empty/locked plates & deck remain 2D pixel art. |
 | DOD-16 | Production asset pipeline documented | ✅ Done | [production-asset-pipeline.md](production-asset-pipeline.md) |
 | DOD-17 | Future vision compatibility assessed | ✅ Done | [future-vision-compatibility.md](future-vision-compatibility.md) |
 | DOD-18 | Constitution & arch compliance | ✅ Done | Domain/presentation separation intact; ADRs locked (`DOD-06`), release isolation verified (`DOD-07`), 0 F007 regressions (`DOD-13/14`). |
 | DOD-19 | Final independent review | ✅ Done | DOD-19 (`36599bf3`) + Delta Review 1 (`87c712ef..46d5d140`) + **Scene-Wiring Delta Review (`46d5d140..eee3b170`)**: all **PASS WITH FINDINGS**, 0 blockers. |
 | DOD-20 | Production changes merged to main | ⏳ Ready for review | **PR #914** (`feat/f007-production-integration` @ `eee3b170`) marked **ready for review**; awaits explicit owner merge approval. |
-| DOD-21 | Final production Android build | ✅ Done | **`idle-factory-f007-rc2.apk`** (`eee3b170`, `43,437,154` B / `41.4 MiB`, SHA-256 `C91FA092B8FD7FB3B03E07F60656E0B460078C16788E9D4009F9BA82F9A982DB`), **`check-release-build: PASS, 0 findings`** |
+| DOD-21 | Final production Android build | ✅ Done | **`idle-factory-f007-rc6.apk`** (`2aa5dc76`, `43,435,766` B / `41.4 MiB`, SHA-256 `84790CB049E1CD248B3025BB352F1368B43F86C63B2A0CA80EBA24BA9601731C`), **`check-release-build: PASS, 0 findings`**, live Pixel 11 Pro visual verified |
 | DOD-22 | Spec, tasks, wiki updated | ⏳ Partial | Wiki updated (`a6199d42`); closure report updated (`2026-12-20`); final spec/task archive closeout after PR #914 merge. |
 | DOD-23 | Remaining risks & follow-ups recorded | ✅ Done | Sections 16 & 17 above |
 
@@ -197,7 +197,12 @@ Result paths (in `w/t700m/test-results/unity/`):
 - **Scene-Wiring Delta Review 2 (`46d5d140..eee3b170`, 2026-12-20):** **PASS WITH FINDINGS** (0 blockers) — verified `CoreGameFoundation.unity` diff (Unity-serialized only, all 5 prefab GUIDs/fileIDs + `poolRoot` + `f007R3BlobAdapter` match), `F007SceneWirer.cs` (editor-only, idempotent, 0 YAML hand-edits), `SlotGridView` / `CoreGameFoundationBootstrap` integration, and 0 `DevTools` / `IDLEFACTORY_DEV` / `ProjectSettings` leakage. Non-blocking notes: `SyncSlots` runs after `AdvanceFrames` (first-frame rest pose until next advance), `SlotWorldPosition` delegate & `machineId.Split` allocations in `SyncSlots` (steady-state `AdvanceAll` stays zero-alloc), `SlotGridView.OnDestroy` relies on child adapter's own `OnDestroy`.
 
 ## 20. Current Build & Checksum Reference
-- **Final Release Candidate RC2 (`feat/f007-production-integration` @ `eee3b170`, PR #914 Ready for Review):** `w/t700m/Builds/apk/idle-factory-f007-rc2.apk`
+- **Final Release Candidate RC6 (`feat/f007-production-integration` @ `2aa5dc76`, PR #914 Ready for Review, LIVE-VERIFIED on Pixel 11 Pro):** `w/t700m/Builds/apk/idle-factory-f007-rc6.apk`
+  - Size: `43,435,766` bytes (`41.4 MiB`)
+  - SHA-256: `84790CB049E1CD248B3025BB352F1368B43F86C63B2A0CA80EBA24BA9601731C`
+  - Security/Isolation Scan: **`check-release-build: PASS, 0 findings`** (`aapt2` merged manifest)
+  - Live fixes verified via Pixel screenshots: (1) `SlotRenderers.Show(hide2DBody)` hides old 2D machine/plate/accent sprites, (2) `IdleFactoryUniversalRenderer.asset` (`UniversalRendererData` index `1`) executes `UniversalForward` for `F007Baked.shader`, (3) `zBase = -3.2` (in front of `z = 0` deck) + `machineScale = 0.85` + `30°/225°` dimetric rotation + warm directional key light.
+- **Previous Release Candidate RC2 (`feat/f007-production-integration` @ `eee3b170`, superseded by RC6):** `w/t700m/Builds/apk/idle-factory-f007-rc2.apk`
   - Size: `43,437,154` bytes (`41.4 MiB`) — +7.0 MB vs RC1 due to all 5 wired 3D `R3-blob` machine prefabs & baked assets
   - SHA-256: `C91FA092B8FD7FB3B03E07F60656E0B460078C16788E9D4009F9BA82F9A982DB`
   - Security/Isolation Scan: **`check-release-build: PASS, 0 findings`** (`aapt2` merged manifest)
