@@ -88,14 +88,20 @@ namespace IdleFactory.Tests.PlayMode
                     new SlotVisual(1, SlotCondition.Occupied, "plate", "iron_press", "paused", "", false, false, false, 1, "Press"),
                     new SlotVisual(2, SlotCondition.Occupied, "plate", "depot", "running", "", false, false, false, 1, "Depot")
                 };
-                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, 0f, 0f));
+                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, idx * 2.25f, 0f));
                 Assert.That(adapter.ActiveCount, Is.EqualTo(3));
-                Assert.That(adapter.BoundViewOf(0), Is.Not.Null);
+                var v0 = adapter.BoundViewOf(0);
+                var v2 = adapter.BoundViewOf(2);
+                Assert.That(v0, Is.Not.Null);
                 Assert.That(adapter.BoundViewOf(1), Is.Not.Null);
-                Assert.That(adapter.BoundViewOf(2), Is.Not.Null);
+                Assert.That(v2, Is.Not.Null);
+                Assert.That(v0.transform.position.z, Is.LessThan(-0.5f), "3D machines must sit in front of the z=0 deck sprite plane.");
+                Assert.That(v2.transform.position.z, Is.GreaterThan(v0.transform.position.z), "Back-row machines must sort deeper along +Z.");
+                Assert.That(v0.transform.localScale.x, Is.InRange(0.5f, 1.0f), "Machine scale must fit SlotGridLayout plate.");
+                Assert.That(Quaternion.Angle(v0.transform.rotation, Quaternion.identity), Is.GreaterThan(10f), "Dimetric ground rotation must be applied.");
 
                 visuals.RemoveAt(1);
-                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, 0f, 0f));
+                adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, idx * 2.25f, 0f));
                 Assert.That(adapter.ActiveCount, Is.EqualTo(2));
                 Assert.That(adapter.BoundViewOf(1), Is.Null);
             }

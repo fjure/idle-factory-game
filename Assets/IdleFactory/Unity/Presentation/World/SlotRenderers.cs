@@ -208,7 +208,7 @@ namespace IdleFactory.Unity.Presentation
             badge.sortingOrder = SlotGridView.OverlayOrder + row * 4 + 3;
         }
 
-        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false, bool legacyUpgradeMarker = true)
+        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false, bool legacyUpgradeMarker = true, bool hide2DBody = false)
         {
             var hasRow = cues.TryGetRowForBadgeKey(visual.BadgeKey, out var cueRow);
             var running = hasRow && cueRow.State == MachineVisualState.Running;
@@ -264,6 +264,16 @@ namespace IdleFactory.Unity.Presentation
             PlaceLayer(accent, accentCanvas);
             PlaceLayer(frame, frameCanvas);
             PlaceLayer(label, labelCanvas);
+
+            if (hide2DBody)
+            {
+                plate.enabled = false;
+                machine.enabled = false;
+                accent.enabled = false;
+                animated = running;
+                DeactivateLayered();
+                DeactivateMesh();
+            }
         }
 
         public void Hide()

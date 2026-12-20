@@ -64,6 +64,14 @@ namespace IdleFactory.Editor
             adapterSo.FindProperty("assemblerPrefab").objectReferenceValue = assembler;
             adapterSo.FindProperty("depotPrefab").objectReferenceValue = depot;
             adapterSo.FindProperty("poolRoot").objectReferenceValue = adapterGo.transform;
+            var scaleProp = adapterSo.FindProperty("machineScale");
+            if (scaleProp != null) scaleProp.floatValue = 0.85f;
+            var zBaseProp = adapterSo.FindProperty("zBase");
+            if (zBaseProp != null) zBaseProp.floatValue = -3.2f;
+            var elevProp = adapterSo.FindProperty("elevationDegrees");
+            if (elevProp != null) elevProp.floatValue = 30.0f;
+            var yawProp = adapterSo.FindProperty("yawDegrees");
+            if (yawProp != null) yawProp.floatValue = 225.0f;
             adapterSo.ApplyModifiedPropertiesWithoutUndo();
 
             var bootSo = new SerializedObject(bootstrap);

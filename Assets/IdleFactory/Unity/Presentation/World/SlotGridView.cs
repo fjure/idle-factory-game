@@ -372,7 +372,8 @@ namespace IdleFactory.Unity.Presentation
             {
                 if (i < visuals.Length)
                 {
-                    slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker);
+                    var r3Draws = r3BlobAdapter != null && r3BlobAdapter.HasFamily(visuals[i].MachineKey);
+                    slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker, hide2DBody: r3Draws);
                 }
                 else
                 {
@@ -381,8 +382,8 @@ namespace IdleFactory.Unity.Presentation
             }
 
             ApplyOverlayScale();
-            AdvanceFrames(clockMilliseconds, clockFrozen);
             r3BlobAdapter?.SyncSlots(visuals, SlotWorldPosition);
+            AdvanceFrames(clockMilliseconds, clockFrozen);
             VisualsRendered?.Invoke(visuals);
         }
 

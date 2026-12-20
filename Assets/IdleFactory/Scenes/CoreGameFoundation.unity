@@ -352,7 +352,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: 0
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -414,6 +414,10 @@ MonoBehaviour:
   assemblerPrefab: {fileID: 5341417031804055286, guid: 857dab4dc72e8904e8056a6d5fda4a86, type: 3}
   depotPrefab: {fileID: 1206763624698034692, guid: dc106af43fa27a8428a4fdc9a2fd4ade, type: 3}
   poolRoot: {fileID: 1435071978}
+  machineScale: 0.85
+  zBase: -3.2
+  elevationDegrees: 30
+  yawDegrees: 225
 --- !u!4 &1435071978
 Transform:
   m_ObjectHideFlags: 0

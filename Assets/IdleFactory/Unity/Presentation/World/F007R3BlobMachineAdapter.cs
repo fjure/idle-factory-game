@@ -22,7 +22,12 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private GameObject assemblerPrefab;
         [SerializeField] private GameObject depotPrefab;
         [SerializeField] private Transform poolRoot;
+        [SerializeField] private float machineScale = 0.85f;
+        [SerializeField] private float zBase = -3.2f;
+        [SerializeField] private float elevationDegrees = 30.0f;
+        [SerializeField] private float yawDegrees = 225.0f;
 
+        private Light ownedKeyLight;
         private readonly Dictionary<string, DynamicVisualPool<GameObject>> pools =
             new Dictionary<string, DynamicVisualPool<GameObject>>(StringComparer.Ordinal);
         private readonly List<(string family, GameObject go, F007MachineAnimator anim, bool running)> activeEntries =
@@ -56,6 +61,20 @@ namespace IdleFactory.Unity.Presentation
 
         private void ClearAllOwned()
         {
+            if (ownedKeyLight != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(ownedKeyLight.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(ownedKeyLight.gameObject);
+                }
+
+                ownedKeyLight = null;
+            }
+
             slotBindings.Clear();
             activeEntries.Clear();
             pools.Clear();
@@ -114,7 +133,44 @@ namespace IdleFactory.Unity.Presentation
             RegisterPool("press", pressPrefab, root);
             RegisterPool("assembler", assemblerPrefab, root);
             RegisterPool("depot", depotPrefab, root);
+            EnsureKeyLight(root);
             initialized = true;
+        }
+
+        private Quaternion DimetricRotation =>
+            Quaternion.AngleAxis(-elevationDegrees, Vector3.right) * Quaternion.AngleAxis(yawDegrees, Vector3.up);
+
+        private float DepthFor(float plateY, float yFrontRow)
+        {
+            // Keep all 3D machines in front of the z=0 deck sprite plane while preserving
+            // back-to-front depth sorting across rows within camera near-clip (-9.7) .. deck (0).
+            return zBase + (plateY - yFrontRow) * 0.25f;
+        }
+
+        private void EnsureKeyLight(Transform root)
+        {
+            if (ownedKeyLight != null)
+            {
+                return;
+            }
+
+            var existingLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (var i = 0; i < existingLights.Length; i++)
+            {
+                if (existingLights[i].type == LightType.Directional && existingLights[i].enabled)
+                {
+                    return;
+                }
+            }
+
+            var go = new GameObject("F007 R3-Blob Key Light");
+            go.transform.SetParent(root, false);
+            go.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
+            ownedKeyLight = go.AddComponent<Light>();
+            ownedKeyLight.type = LightType.Directional;
+            ownedKeyLight.color = new Color(1.0f, 0.92f, 0.80f, 1f);
+            ownedKeyLight.intensity = 1.65f;
+            ownedKeyLight.shadows = LightShadows.None;
         }
 
         private void RegisterPool(string family, GameObject prefab, Transform root)
@@ -232,6 +288,24 @@ namespace IdleFactory.Unity.Presentation
                 slotBindings.Remove(slotIndex);
             }
 
+            var yFrontRow = float.PositiveInfinity;
+            for (var i = 0; i < visuals.Count; i++)
+            {
+                var fy = slotWorldPosition(visuals[i].Index).y;
+                if (fy < yFrontRow)
+                {
+                    yFrontRow = fy;
+                }
+            }
+
+            if (float.IsInfinity(yFrontRow))
+            {
+                yFrontRow = 0f;
+            }
+
+            var dimRot = DimetricRotation;
+            var scale = Vector3.one * machineScale;
+
             for (var i = 0; i < visuals.Count; i++)
             {
                 var v = visuals[i];
@@ -243,17 +317,20 @@ namespace IdleFactory.Unity.Presentation
 
                 var running = string.IsNullOrEmpty(v.BadgeKey)
                               || string.Equals(v.BadgeKey, "running", StringComparison.OrdinalIgnoreCase);
-                var pos = slotWorldPosition(v.Index);
+                var basePos = slotWorldPosition(v.Index);
+                var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y, yFrontRow));
                 if (slotBindings.TryGetValue(v.Index, out var existing) && existing.family == family)
                 {
-                    existing.go.transform.position = pos;
+                    existing.go.transform.SetPositionAndRotation(pos, dimRot);
+                    existing.go.transform.localScale = scale;
                     SetRunning(existing.go, running);
                 }
                 else
                 {
-                    var go = Acquire(v.MachineKey, pos, Quaternion.identity, running);
+                    var go = Acquire(v.MachineKey, pos, dimRot, running);
                     if (go != null)
                     {
+                        go.transform.localScale = scale;
                         slotBindings[v.Index] = (family, go);
                     }
                 }
