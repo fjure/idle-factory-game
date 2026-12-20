@@ -22,10 +22,10 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private GameObject assemblerPrefab;
         [SerializeField] private GameObject depotPrefab;
         [SerializeField] private Transform poolRoot;
-        [SerializeField] private float machineScale = 0.85f;
+        [SerializeField] private float machineScale = 0.88f;
         [SerializeField] private float zBase = -3.2f;
         [SerializeField] private float elevationDegrees = 30.0f;
-        [SerializeField] private float yawDegrees = 225.0f;
+        [SerializeField] private float yawDegrees = 180.0f;
 
         private Light ownedKeyLight;
         private readonly Dictionary<string, DynamicVisualPool<GameObject>> pools =

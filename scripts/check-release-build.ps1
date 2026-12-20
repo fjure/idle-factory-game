@@ -294,10 +294,22 @@ function Test-PackedAssetsReport {
 }
 
 # The built data files, as bytes: the prototype path marker and prototype atlas names must not occur (research R07 amendment).
+# F007-C was promoted to the shipped production look (PR #914), so only its eight c-env-* environment atlases are allowlisted.
+$PromotedF007CAtlasNames = @(
+    'c-env-background',
+    'c-env-boundary',
+    'c-env-deposits',
+    'c-env-floor',
+    'c-env-fx',
+    'c-env-infra',
+    'c-env-marks',
+    'c-env-slots'
+)
 function Test-PrototypeNamesInData {
     param([string]$Path)
     $identity = Get-PrototypeIdentity
-    $needles = @($PrototypeArtMarker) + @($identity.AtlasNames)
+    $filteredAtlases = @($identity.AtlasNames | Where-Object { $PromotedF007CAtlasNames -notcontains $_ })
+    $needles = @($PrototypeArtMarker) + $filteredAtlases
     $scan = {
         param([byte[]]$Bytes, [string]$Where)
         $text = [System.Text.Encoding]::GetEncoding(28591).GetString($Bytes)

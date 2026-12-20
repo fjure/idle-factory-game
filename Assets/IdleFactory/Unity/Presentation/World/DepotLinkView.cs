@@ -500,6 +500,12 @@ namespace IdleFactory.Unity.Presentation
 
             meshDepot.SetVisible(true);
             meshDepot.Place(layout.PlateCentreAt(layout.DepotCell), layout.FrontRowPlateY, layout.SortKeyOfCell(layout.DepotCell));
+            // Keep the 3D depot mesh in front of the z=0 F007-C site floor sprite plane so it renders cleanly at the end of the conduit.
+            if (meshDepot.ModelRoot != null)
+            {
+                var p = meshDepot.ModelRoot.position;
+                meshDepot.ModelRoot.position = new Vector3(p.x, p.y, -2.4f);
+            }
             meshWorld.SetDepotLamp(meshDepot);
         }
 
