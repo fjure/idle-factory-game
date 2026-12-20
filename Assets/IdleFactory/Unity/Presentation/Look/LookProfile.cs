@@ -451,7 +451,8 @@ namespace IdleFactory.Unity.Presentation.Look
                 }
             }
 
-            if (worldRenderer == LookWorldRenderer.Universal && !isPrototype)
+            // F007 production lock (ADR-001/002/003): the shipped F007-C profile uses the Universal renderer.
+            if (worldRenderer == LookWorldRenderer.Universal && !isPrototype && id != PrototypeCId)
             {
                 return "only a prototype profile may name the Universal renderer";
             }

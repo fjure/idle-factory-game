@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: F007-C
   m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.Look.LookProfile
   id: F007-C
-  isPrototype: 1
+  isPrototype: 0
   usesShippedSceneCatalog: 0
   spriteCatalog:
     entries:
@@ -1760,7 +1760,7 @@ MonoBehaviour:
   - key: F007-C-DEPOT-FULL
     prefab: {fileID: 6883507803638099836, guid: 4409337034ab6324a84f2157f0c75d0f, type: 3}
   worldRenderer: 1
-  worldRendererAsset: {fileID: 11400000, guid: 14ec025bc7a26f04cbf43ed315d5f8d9, type: 2}
+  worldRendererAsset: {fileID: 11400000, guid: e96a9ee4931ae9142ac5d47f1186f2ec, type: 2}
   sortOrders:
     meshLayer: Default
     overlayLayer: Overlay
