@@ -204,6 +204,11 @@ namespace IdleFactory.Unity.Presentation
             }
 
             r3BlobAdapter = adapter;
+            for (var i = 0; slots != null && i < slots.Length; i++)
+            {
+                slots[i].SetOverlayDepth(OverlayDepth);
+            }
+
             if (r3BlobAdapter != null && visuals != null && visuals.Length > 0)
             {
                 r3BlobAdapter.SyncSlots(visuals, SlotWorldPosition);
@@ -213,6 +218,9 @@ namespace IdleFactory.Unity.Presentation
         }
 
         public F007R3BlobMachineAdapter R3BlobAdapter => r3BlobAdapter;
+
+        /// <summary>The world depth of everything that must stay readable over the machines (cues, frames, markers, effects): in front of the 3D machines while they are drawn, otherwise the sprite plane.</summary>
+        public float OverlayDepth => r3BlobAdapter != null ? F007R3BlobMachineAdapter.OverlayDepth : 0f;
 
         private Vector3 SlotWorldPosition(int slotIndex) =>
             layout != null && slotIndex >= 0 && slotIndex < layout.LocationCount
@@ -236,6 +244,7 @@ namespace IdleFactory.Unity.Presentation
                 slots[i] = new SlotRenderers(transform, i, overlayLayerId);
                 slots[i].UseLayered(layeredMachines);
                 slots[i].UseMeshes(meshWorld);
+                slots[i].SetOverlayDepth(OverlayDepth);
             }
         }
 
@@ -389,6 +398,11 @@ namespace IdleFactory.Unity.Presentation
 
             ApplyOverlayScale();
             r3BlobAdapter?.SyncSlots(visuals, SlotWorldPosition);
+            for (var i = 0; r3BlobAdapter != null && i < visuals.Length; i++)
+            {
+                r3BlobAdapter.SetSlotTint(i, IsMutedForBuild(i) ? MutedTint : Color.white);
+            }
+
             AdvanceFrames(clockMilliseconds, clockFrozen);
             VisualsRendered?.Invoke(visuals);
         }
@@ -491,6 +505,7 @@ namespace IdleFactory.Unity.Presentation
         {
             var r3Draws = r3BlobAdapter != null && r3BlobAdapter.HasFamily(visuals[i].MachineKey);
             slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker, hide2DBody: r3Draws);
+            r3BlobAdapter?.SetSlotTint(i, IsMutedForBuild(i) ? MutedTint : Color.white);
         }
 
         private void Reapply()

@@ -14,6 +14,14 @@ namespace IdleFactory.Unity.Presentation
     {
         public static readonly string[] CanonicalFamilies = { "miner", "smelter", "press", "assembler", "depot" };
 
+        /// <summary>The world depth in front of every machine: the tallest one reaches about -6 in the front row, the near plane of the factory camera lies at -9.7.</summary>
+        public const float OverlayDepth = -8f;
+
+        // The back row keeps this distance to the sprite plane at any row pitch, so no machine sinks into the floor.
+        private const float BackRowDepth = -1.3f;
+
+        private static readonly int TintId = Shader.PropertyToID("_Tint");
+        private static readonly Dictionary<string, string> FamilyOfMachineId = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly char[] TokenSeparators = { '_', '-', '.', '/', ' ' };
 
         [SerializeField] private GameObject minerPrefab;
@@ -51,6 +59,9 @@ namespace IdleFactory.Unity.Presentation
         private readonly Dictionary<int, (string family, GameObject go)> slotBindings =
             new Dictionary<int, (string, GameObject)>(32);
         private readonly List<GameObject> ownedInstances = new List<GameObject>(64);
+        private readonly Dictionary<GameObject, Color> tints = new Dictionary<GameObject, Color>();
+        private readonly List<Renderer> rendererScratch = new List<Renderer>(32);
+        private MaterialPropertyBlock tintBlock;
         private readonly List<int> staleSlotsScratch = new List<int>(16);
 
         private bool initialized;
@@ -92,6 +103,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             slotBindings.Clear();
+            tints.Clear();
             activeEntries.Clear();
             pools.Clear();
             for (var i = 0; i < ownedInstances.Count; i++)
@@ -121,6 +133,18 @@ namespace IdleFactory.Unity.Presentation
                 return null;
             }
 
+            // The id of every machine is looked up on each dirty render, so the split happens once per id.
+            if (!FamilyOfMachineId.TryGetValue(machineId, out var family))
+            {
+                family = FindFamily(machineId);
+                FamilyOfMachineId[machineId] = family;
+            }
+
+            return family;
+        }
+
+        private static string FindFamily(string machineId)
+        {
             var tokens = machineId.Split(TokenSeparators, StringSplitOptions.RemoveEmptyEntries);
             for (var i = tokens.Length - 1; i >= 0; i--)
             {
@@ -157,11 +181,13 @@ namespace IdleFactory.Unity.Presentation
         private Quaternion DimetricRotation =>
             Quaternion.AngleAxis(-elevationDegrees, Vector3.right) * Quaternion.AngleAxis(yawDegrees, Vector3.up);
 
-        private float DepthFor(float plateY, float yFrontRow)
+        private float DepthFor(float plateY, float yFrontRow, float yBackRow)
         {
             // Keep all 3D machines in front of the z=0 deck sprite plane while preserving
             // back-to-front depth sorting across rows within camera near-clip (-9.7) .. deck (0).
-            return zBase + (plateY - yFrontRow) * 0.25f;
+            var span = yBackRow - yFrontRow;
+            var slope = span > 0f ? Mathf.Min(0.25f, (BackRowDepth - zBase) / span) : 0.25f;
+            return zBase + (plateY - yFrontRow) * slope;
         }
 
         private void EnsureKeyLight(Transform root)
@@ -301,6 +327,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
+            ApplyTint(instance, Color.white);
             for (var i = activeEntries.Count - 1; i >= 0; i--)
             {
                 if (activeEntries[i].go == instance)
@@ -356,18 +383,18 @@ namespace IdleFactory.Unity.Presentation
             }
 
             var yFrontRow = float.PositiveInfinity;
+            var yBackRow = float.NegativeInfinity;
             for (var i = 0; i < visuals.Count; i++)
             {
                 var fy = slotWorldPosition(visuals[i].Index).y;
-                if (fy < yFrontRow)
-                {
-                    yFrontRow = fy;
-                }
+                yFrontRow = Mathf.Min(yFrontRow, fy);
+                yBackRow = Mathf.Max(yBackRow, fy);
             }
 
             if (float.IsInfinity(yFrontRow))
             {
                 yFrontRow = 0f;
+                yBackRow = 0f;
             }
 
             var dimRot = DimetricRotation;
@@ -384,7 +411,7 @@ namespace IdleFactory.Unity.Presentation
 
                 var running = string.Equals(v.BadgeKey, SlotGridModel.BadgeRunningKey, StringComparison.Ordinal);
                 var basePos = slotWorldPosition(v.Index);
-                var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y, yFrontRow));
+                var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y, yFrontRow, yBackRow));
                 if (slotBindings.TryGetValue(v.Index, out var existing) && existing.family == family)
                 {
                     existing.go.transform.SetPositionAndRotation(pos, dimRot);
@@ -400,6 +427,47 @@ namespace IdleFactory.Unity.Presentation
                         slotBindings[v.Index] = (family, go);
                     }
                 }
+            }
+        }
+
+        /// <summary>Tints the whole machine of a slot (the build card mutes the occupied locations, FR-032); white restores the authored look. Does nothing for a slot without a machine.</summary>
+        public void SetSlotTint(int slotIndex, Color tint)
+        {
+            if (slotBindings.TryGetValue(slotIndex, out var binding))
+            {
+                ApplyTint(binding.go, tint);
+            }
+        }
+
+        /// <summary>The tint a slot's machine draws with now (white without a machine).</summary>
+        public Color SlotTintOf(int slotIndex) =>
+            slotBindings.TryGetValue(slotIndex, out var binding) && tints.TryGetValue(binding.go, out var tint) ? tint : Color.white;
+
+        private void ApplyTint(GameObject instance, Color tint)
+        {
+            var plain = tint == Color.white;
+            var current = tints.TryGetValue(instance, out var before) ? before : Color.white;
+            if (current == tint)
+            {
+                return;
+            }
+
+            instance.GetComponentsInChildren(true, rendererScratch);
+            tintBlock ??= new MaterialPropertyBlock();
+            tintBlock.SetColor(TintId, tint);
+            for (var i = 0; i < rendererScratch.Count; i++)
+            {
+                rendererScratch[i].SetPropertyBlock(plain ? null : tintBlock); // without a block the machines stay in the SRP batch
+            }
+
+            rendererScratch.Clear();
+            if (plain)
+            {
+                tints.Remove(instance);
+            }
+            else
+            {
+                tints[instance] = tint;
             }
         }
 

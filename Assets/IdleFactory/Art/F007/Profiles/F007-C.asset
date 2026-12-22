@@ -1791,7 +1791,7 @@ MonoBehaviour:
     pitchWorld: {x: 2.9166667, y: 2.25}
     groupRule: 
     minHitPoints: 44
-    depthSelectsOverlap: 0
+    depthSelectsOverlap: 1
   environmentFamily: f007-c-site
   ownsSiteEnvironment: 1
   indicatorSet: f007-plated

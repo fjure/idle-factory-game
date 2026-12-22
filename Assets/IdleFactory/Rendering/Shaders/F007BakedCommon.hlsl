@@ -17,6 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _GroundColor;
     half4 _EmissionColor;
     half4 _TopLight;
+    half4 _Tint;
     half4 _Params; // wrap, shadow lift, rim strength, specular strength
     half _EmissionStrength;
 CBUFFER_END

@@ -721,6 +721,7 @@ namespace IdleFactory.Unity.Bootstrap
                     lookViews.Apply(activeProfile, worldCatalog);
                 }
 
+                ApplyOverlayDepth(grid);
                 worldEffects = new WorldEffectsFeed(runSession, effectPool, worldCompositionApplied ? worldComposition.FamilyFpsCapMap() : null);
                 worldEffects.SessionReplaced += HandleWorldSessionReplaced;
                 UseMachineEffects(effectPool);
@@ -829,6 +830,18 @@ namespace IdleFactory.Unity.Bootstrap
             }
         }
 
+        // The 3D machines write depth: the indicators, the attention markers and the effects move in front of them, or a machine would hide its own warning sign.
+        private void ApplyOverlayDepth(SlotGridView grid)
+        {
+            foreach (var view in new Component[] { indicatorView, markerView, effectView })
+            {
+                if (view != null)
+                {
+                    view.transform.localPosition = new Vector3(0f, 0f, grid.OverlayDepth);
+                }
+            }
+        }
+
         // T617: creates the F007 plated indicator view once (a child of this object, like the other world views), configures it with the look's catalog and anchors,
         // binds it to the slot grid and hands it to the look views, whose Apply keeps it configured on every later switch (an F006 catalog draws no glyph).
         private void EnsureIndicatorView(SlotGridView grid, PresentationSpriteCatalog catalog, CueAnchors anchors)
@@ -871,6 +884,7 @@ namespace IdleFactory.Unity.Bootstrap
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
             // After Apply, so the look's key light exists and the adapter adds no second one.
             UseR3BlobMachines(slotGrid, profile);
+            ApplyOverlayDepth(slotGrid);
             // T656 (R1, FR-029): a look with a fixed indicator size gets the factory camera and the panel scale, so the plate stays 24 pt at every zoom; every other look returns to the authored size.
             indicatorView?.UseFixedScreenSize(profile.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, profile.IndicatorScreenPoints);
             ConfigureRunCamera(true);

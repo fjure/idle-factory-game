@@ -5,8 +5,8 @@ namespace IdleFactory.Unity.Presentation
 {
     /// <summary>
     /// Zero-allocation production animator for the five F007 R3-blob 3D machine families
-    /// (miner, smelter, press, assembler, depot). Under reducedMotion, primary movers run at 0.5x
-    /// speed while non-primary movers are pinned to their rest poses; stopped machines pin all movers.
+    /// (miner, smelter, press, assembler, depot). Reduced motion and a stopped machine
+    /// both pin every mover to its rest pose (FR-030, SC-010: no machine art moves under reduced motion).
     /// </summary>
     public sealed class F007MachineAnimator : MonoBehaviour
     {
@@ -86,12 +86,7 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
-            var t = running ? timeSeconds : 0f;
-            if (reducedMotion)
-            {
-                t *= 0.5f;
-            }
-
+            var t = timeSeconds;
             for (var i = 0; i < movers.Length; i++)
             {
                 ref var m = ref movers[i];
@@ -100,7 +95,7 @@ namespace IdleFactory.Unity.Presentation
                     continue;
                 }
 
-                if (!running || (reducedMotion && !m.primary))
+                if (!running || reducedMotion)
                 {
                     m.target.localRotation = m.restRotation;
                     m.target.localScale = m.restScale;

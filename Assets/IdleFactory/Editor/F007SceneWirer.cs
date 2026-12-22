@@ -68,6 +68,8 @@ namespace IdleFactory.Editor
             var profile = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset");
             var profileSo = new SerializedObject(profile);
             profileSo.FindProperty("meshDepth.maxMeshHeight").floatValue = MeshDepthSettings.ForPrototypeC().MaxMeshHeight;
+            // A tall machine covers the lower part of the row behind it, so a tap belongs to the machine in front.
+            profileSo.FindProperty("layoutPitch.depthSelectsOverlap").boolValue = true;
             profileSo.ApplyModifiedPropertiesWithoutUndo();
 
             var stageProp = adapterSo.FindProperty("stagePrefabs");

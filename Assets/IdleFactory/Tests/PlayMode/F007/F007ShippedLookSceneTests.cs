@@ -16,6 +16,7 @@ namespace IdleFactory.Tests.PlayMode.F007
     /// The look the game ships (F007-C with the R3-blob machines) in the real authored scene, started the way a release build starts it: no development look source and no
     /// development renderer switch. Writes portrait frames to <c>test-results/f007-shipped/</c> as evidence.
     /// </summary>
+    [Category("F007Shipped")]
     public sealed class F007ShippedLookSceneTests
     {
         private RunSceneRun run;
@@ -131,6 +132,32 @@ namespace IdleFactory.Tests.PlayMode.F007
             adapter.AdvanceAll(0.37f, false);
             Assert.That(Pose(adapter.BoundViewOf(1)).SequenceEqual(movingBefore), Is.False, "the running Miner moves");
             Assert.That(Pose(adapter.BoundViewOf(0)).SequenceEqual(stillBefore), Is.True, "the waiting Smelter stands still");
+        }
+
+        [UnityTest]
+        public IEnumerator UpgradingAMachineToLevelTenInTheRunningGameDrawsTheNextStage()
+        {
+            yield return Start();
+            var bootstrap = run.Bootstrap;
+            var id = bootstrap.RunCommands.Build(0, "machine.miner").Value.InstanceId;
+            for (var i = 0; i < 4; i++)
+            {
+                yield return null;
+            }
+
+            string Model() => bootstrap.SlotGrid.R3BlobAdapter.BoundViewOf(0).name.Replace("(Clone)", string.Empty);
+            for (var level = 2; level <= 10; level++)
+            {
+                Assert.That(Model(), Is.EqualTo("F007_miner"), "below level 10");
+                Assert.That(bootstrap.RunCommands.Upgrade(id).IsSuccess, Is.True, "level " + level);
+                for (var i = 0; i < 4; i++)
+                {
+                    yield return null;
+                }
+            }
+
+            Assert.That(Model(), Is.EqualTo("F007_miner_s1"));
+            Assert.That(bootstrap.SlotGrid.GetComponentsInChildren<MeshMachineView>(true), Is.Empty, "no superseded machine is built and hidden");
         }
 
         [UnityTest]

@@ -334,7 +334,7 @@ Written by the parent after the M3 decision (`reviews/direction-decision.md`: Re
 - Reason: the 3D machines of the shipped F007-C look draw in the `UniversalForward` pass, which the 2D Renderer does not run. Every other camera and all sprite-only tooling stay on the 2D Renderer.
 - Unchanged: Gamma colour space, HDR, MSAA, depth texture, opaque texture and post-processing stay off; every quality level uses `IdleFactoryURP.asset`.
 - `IdleFactoryUniversalURP.asset` holds the same two renderers with index 1 as its default. The F007-C profile names it for tools and tests that create their own camera. The shipped game never switches to it: `LookRendererHook` accepts the shipped profile without a development switch.
-- Alternative rejected: only the Universal Renderer. It would change how the F006 fallback look and its captured baselines render, for no gain on the phone.
+- Alternative rejected: only the Universal Renderer. Every other camera and the sprite-only tools and captured baselines would change with it, for no gain on the phone. The factory camera itself uses index 1 for every look, the F006 fallback included.
 - Guards: `RenderPipelineConfigurationTests` (exactly these two renderers, their order, the camera index), `LookProfileIsolationTests` and `PrototypeReferenceGuardTests` (no DevTools or prototype asset in the shipped scene), `scripts/check-release-build.ps1` (any other Universal renderer in a release build is a finding).
 - Evidence so far: Pixel 11 Pro (GLES3) measurements and the RC10 screenshots described in the F007 closure report on the F007-X branch. Open: the shader variant count per graphics API of the final commit, and a Vulkan run.
 

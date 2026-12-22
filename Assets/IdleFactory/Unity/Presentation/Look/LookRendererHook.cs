@@ -4,9 +4,9 @@ using UnityEngine;
 namespace IdleFactory.Unity.Presentation.Look
 {
     /// <summary>
-    /// The seam through which a profile that names the Universal renderer gets its dev-only pipeline (T628, carry-over b). The Universal pipeline asset exists only in development builds
-    /// (<c>Assets/IdleFactory/DevTools/Rendering/</c>, ARCH-2), and the production assembly cannot reference the dev assembly, so the dev assembly registers an <see cref="Applier"/> at start-up and the
-    /// real world path (<see cref="LookProfileWorldViews"/>) asks it. A release build registers none: a profile that needs the renderer then fails closed with a coded error and the world draws no meshes.
+    /// The seam through which a prototype profile gets its development-only renderer (T628). The production assembly cannot reference the dev assembly, so the dev assembly registers an
+    /// <see cref="Applier"/> at start-up and the real world path (<see cref="LookProfileWorldViews"/>) asks it. A release build registers none: the shipped look needs no switch, because the factory camera
+    /// already draws with the Universal renderer (PD-R1); a prototype profile then fails closed with a coded error and the world draws no meshes.
     /// </summary>
     public static class LookRendererHook
     {

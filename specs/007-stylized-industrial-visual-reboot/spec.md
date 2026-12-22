@@ -170,6 +170,9 @@ The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). 
 | From level 25 the Smelter has a hot-blast stove instead of the hand bellows | The new main body in the approved picture shows the stove; the bellows would stand inside it |
 | Each stage is one model with one 1024 texture pair, at most 20,000 triangles and a 40 % far model | The budget of the shipped R1 machines |
 | The stage switch is immediate; it has no build-up animation of its own | The upgrade effect already plays at that moment |
+| Warning signs, upgrade glyphs, lock labels, selection frames, attention markers and effects lie in front of every 3D machine | The machines write depth, so a sorting order alone let a machine hide its own warning sign |
+| A tap on the body of a machine selects that machine, not the one behind it (`depthSelectsOverlap`); every location keeps one full row as its tap height | The player taps what they see; the 44 pt rule still holds |
+| While the build card is open, occupied 3D machines are dimmed like the 2D ones were | C-44, FR-032 |
 
 ### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
 

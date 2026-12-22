@@ -4,14 +4,15 @@ Approved reference: specs/007-stylized-industrial-visual-reboot/mockups/m5-stage
 grows at every stage and gets a new main body from stage 2. Stage 0 is the shipped machine and is not built here.
 
 The geometry kit, the Cycles bake and the FBX export are those of the shipped machines: x4_blender.py, commit 6e5566ab of branch
-claude/f007-x-holistic-exploration (specs/007-stylized-industrial-visual-reboot/mockups/x4/tools/), given through X4_TOOL.
+claude/f007-x-holistic-exploration (specs/007-stylized-industrial-visual-reboot/mockups/x4/tools/). Unchanged copies of it and of
+the x3, x2 and d2 scripts it loads are in toolchain/ next to this script; X4_TOOL overrides the x4_blender.py to use.
 
-Export:  X4_TOOL=<x4_blender.py> blender -b --factory-startup -P stages_export.py -- none <out_dir>     (STAGES=miner_s1,... for some)
-R1 bake: blender -b --factory-startup -P <x4_blender.py> -- bake_r1 <out_dir>
+Export:  blender -b --factory-startup -P stages_export.py -- none <out_dir>     (STAGES=miner_s1,... for some)
+R1 bake: blender -b --factory-startup -P toolchain/x4/tools/x4_blender.py -- bake_r1 <out_dir>
 """
 import os
 
-X4 = os.path.abspath(os.environ["X4_TOOL"])
+X4 = os.path.abspath(os.environ.get("X4_TOOL") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "toolchain", "x4", "tools", "x4_blender.py"))
 __file__ = X4                                             # the X4 tool resolves its own X3/D2 sources next to itself
 exec(compile(open(X4, encoding="utf-8").read(), X4, "exec"), globals())   # noqa: S102 - committed project code
 STAGES = [c for c in os.environ.get("STAGES", "").split(",") if c]

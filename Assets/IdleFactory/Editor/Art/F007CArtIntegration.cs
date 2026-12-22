@@ -601,7 +601,7 @@ namespace IdleFactory.Editor.Art
             built.ConfigureMeshMachines(bindings);
             built.ConfigureMeshMaterials(Load<Material>(SpriteMaterialPath), Load<Material>(FloorKeyMaterialPath), Load<Material>(FloorLampMaterialPath));
             built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
-            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
+            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f), depthSelectsOverlap = true });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("indicatorScreenPoints").floatValue = IndicatorGlyphs.TargetPoints;

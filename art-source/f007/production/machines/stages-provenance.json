@@ -41,7 +41,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 5724,
@@ -95,7 +108,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 7568,
@@ -149,7 +175,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 9752,
@@ -203,7 +242,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 17580,
@@ -257,7 +309,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 14868,
@@ -311,7 +376,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 16900,
@@ -365,7 +443,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 7844,
@@ -419,7 +510,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 10432,
@@ -473,7 +577,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 14364,
@@ -527,7 +644,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 16848,
@@ -582,7 +712,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 12688,
@@ -636,7 +779,20 @@
    "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
    "license": "Project-authored procedural geometry and textures; no third-party input.",
    "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
-   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored."
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
   },
   "triangles": {
    "lod0": 17400,

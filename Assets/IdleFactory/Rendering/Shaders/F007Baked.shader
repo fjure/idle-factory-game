@@ -12,6 +12,7 @@ Shader "IdleFactory/F007/Baked"
         _GroundColor ("Ground ambient", Color) = (0.42, 0.36, 0.31, 1)
         _EmissionColor ("Emission tint", Color) = (0, 0, 0, 1)
         _TopLight ("Approximate top light", Color) = (0, 0, 0, 1)
+        _Tint ("Tint of the whole machine", Color) = (1, 1, 1, 1)
         _Params ("Wrap / shadow lift / rim / specular", Vector) = (0.45, 0.32, 0.25, 0.6)
         _EmissionStrength ("Emission strength", Range(0, 4)) = 1
     }
@@ -69,7 +70,7 @@ Shader "IdleFactory/F007/Baked"
                 color += _RimColor.rgb * (_Params.z * rimSquared * rimSquared);
                 color += _EmissionColor.rgb * (_EmissionStrength * mask.b);
                 color += _TopLight.rgb * saturate(normalWS.y) * albedo;
-                return half4(color, 1);
+                return half4(color * _Tint.rgb, 1);
             }
             ENDHLSL
         }

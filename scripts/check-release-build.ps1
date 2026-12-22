@@ -89,7 +89,7 @@ shipped build. Checks:
         Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest
     -BuildKind Release (default) fails on:
         - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
-        - any UniversalRendererData, and the dev-only second URP asset, its renderer and the C1 spike shaders and materials under DevTools/Rendering (T626)
+        - the dev-only second URP asset, its renderer (the shipped Universal renderer of the factory camera is allowed, PD-R1) and the C1 spike shaders and materials under DevTools/Rendering (T626)
         - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
         - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647), and its LayeredSpriteBlend.shader and F007Layer*.mat materials
         - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
