@@ -50,26 +50,30 @@ Shader "IdleFactory/F007/Baked"
                 half specular = pow(saturate(dot(normalWS, halfDirection)), exp2(mask.g * 6.0h + 2.0h));
                 specular *= mask.r * _Params.w * saturate(ndl);
                 half3 specularTint = lerp(1.0h, saturate(albedo * 1.6h), mask.r);
-                half3 color = mainLight.color * shadow * (albedo * diffuseTint * diffuse + specularTint * specular);
+                half3 highlight = mainLight.color * shadow * specularTint * specular;
+                half3 light = mainLight.color * shadow * diffuseTint * diffuse;
 
                 half hemi = normalWS.y * 0.5h + 0.5h;
-                color += lerp(_GroundColor.rgb, _SkyColor.rgb, hemi * hemi) * albedo * mask.a;
+                light += lerp(_GroundColor.rgb, _SkyColor.rgb, hemi * hemi) * mask.a;
+                light += _TopLight.rgb * saturate(normalWS.y);
 
             #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();
                 for (uint index = 0u; index < count; ++index)
                 {
-                    Light light = GetAdditionalLight(index, input.positionWS);
-                    half lambert = saturate(dot(normalWS, light.direction));
-                    color += albedo * light.color * (lambert * light.distanceAttenuation * light.shadowAttenuation);
+                    Light lamp = GetAdditionalLight(index, input.positionWS);
+                    light += lamp.color * (saturate(dot(normalWS, lamp.direction)) * lamp.distanceAttenuation * lamp.shadowAttenuation);
                 }
             #endif
+
+                // The project renders in gamma space. The square root takes the summed light back to the space of the baked albedo, so a surface in full light (1) shows
+                // exactly its baked colour and a face at a quarter of the light keeps half of it: shaded parts stay readable on a small screen.
+                half3 color = albedo * sqrt(max(light, 0.0h)) + highlight;
 
                 half rim = 1.0h - saturate(dot(normalWS, viewWS));
                 half rimSquared = rim * rim;
                 color += _RimColor.rgb * (_Params.z * rimSquared * rimSquared);
                 color += _EmissionColor.rgb * (_EmissionStrength * mask.b);
-                color += _TopLight.rgb * saturate(normalWS.y) * albedo;
                 return half4(color * _Tint.rgb, 1);
             }
             ENDHLSL

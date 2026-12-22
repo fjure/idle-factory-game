@@ -37,6 +37,11 @@ namespace IdleFactory.Unity.Presentation
         private BuildingLocationId[] targets = new BuildingLocationId[AttentionModel.MaxMarkers];
         private int visibleCount;
         private float pointsPerCell = 48f;
+        // The dark plate under each icon (a look whose catalog carries it); the icon alone is lost on a light floor.
+        private const float PlateScale = 1.2f;
+        private const float SecondMarkerRise = 1.15f;
+        private SpriteRenderer[] plates;
+        private Func<SitePipePlan> pipePlan;
         private SlotGridView bound;
         private FactoryWorldLayout pendingLayout;
         private float pendingSince;
@@ -59,8 +64,31 @@ namespace IdleFactory.Unity.Presentation
                 if (renderers[i] != null)
                 {
                     renderers[i].sortingOrder = OrderOf(i);
+                    plates[i].sortingOrder = OrderOf(i) - renderers.Length;
                 }
             }
+        }
+
+        /// <summary>The production lines of a look that draws them: a shortage marker then sits on the main line of its first affected machine. Null keeps the junction of the model.</summary>
+        public void UseProductionLines(Func<SitePipePlan> plan) => pipePlan = plan;
+
+        /// <summary>The plate renderer under marker <paramref name="index"/>.</summary>
+        public SpriteRenderer PlateOf(int index) => plates[index];
+
+        private Vector2 PositionOf(in AttentionMarker marker, ref int lastMain)
+        {
+            var plan = marker.Kind == AttentionKind.Shortage ? pipePlan?.Invoke() : null;
+            if (plan == null || marker.FirstAffected.Value >= plan.LocationCount)
+            {
+                return marker.Position;
+            }
+
+            var index = plan.MainOf(marker.FirstAffected.Value);
+            var main = plan.Mains[index];
+            var towardsMachines = Mathf.Sign(plan.BranchStart(marker.FirstAffected.Value).x - main.TurnX);
+            var position = new Vector2(main.TurnX + towardsMachines * 0.95f, main.Y + (index == lastMain ? SecondMarkerRise : 0f));
+            lastMain = index;
+            return position;
         }
 
         private int OrderOf(int index) => sortOrders != null ? sortOrders.IndicatorOrder(sortOrders.MaxSortKey) + sortOrders.RowStride + index : SlotGridView.OverlayOrder + MarkerOrderOffset + index;
@@ -99,6 +127,7 @@ namespace IdleFactory.Unity.Presentation
 
             var layerId = SortingLayer.NameToID(sortOrders != null ? sortOrders.OverlayLayer : SlotGridView.OverlaySortingLayer);
             renderers = new SpriteRenderer[AttentionModel.MaxMarkers];
+            plates = new SpriteRenderer[renderers.Length];
             for (var i = 0; i < renderers.Length; i++)
             {
                 var child = new GameObject("AttentionMarker" + i);
@@ -109,6 +138,13 @@ namespace IdleFactory.Unity.Presentation
                 SpriteMaterialPolicy.Apply(renderer);
                 renderer.enabled = false;
                 renderers[i] = renderer;
+                var plate = new GameObject("Plate").AddComponent<SpriteRenderer>();
+                plate.transform.SetParent(child.transform, false);
+                plate.sortingLayerID = layerId;
+                plate.sortingOrder = OrderOf(i) - renderers.Length;
+                SpriteMaterialPolicy.Apply(plate);
+                plate.enabled = false;
+                plates[i] = plate;
             }
 
             visibleCount = 0;
@@ -162,6 +198,7 @@ namespace IdleFactory.Unity.Presentation
                 {
                     renderers[i].enabled = false;
                     renderers[i].sprite = null;
+                    plates[i].enabled = false;
                 }
             }
         }
@@ -188,6 +225,8 @@ namespace IdleFactory.Unity.Presentation
             }
 
             var box = AttentionModel.MarkerSizePixels / (float)SlotGridLayout.Density;
+            var hasPlate = sprites.TryGetEntry(SiteOverlayArt.MarkerPlateKey, out var plateEntry) && plateEntry.Sprite != null;
+            var lastMain = -1;
             for (var i = 0; i < model.MarkerCount && i < renderers.Length; i++)
             {
                 var marker = model.GetMarker(i);
@@ -208,10 +247,19 @@ namespace IdleFactory.Unity.Presentation
                 var bounds = entry.Sprite.bounds.size;
                 var largest = Mathf.Max(bounds.x, bounds.y);
                 var scale = largest > 0f ? box / largest : 1f;
-                renderer.transform.localPosition = new Vector3(marker.Position.x, marker.Position.y, 0f);
+                var position = PositionOf(marker, ref lastMain);
+                renderer.transform.localPosition = new Vector3(position.x, position.y, 0f);
                 renderer.transform.localScale = new Vector3(scale, scale, 1f);
                 renderer.enabled = true;
-                centres[visibleCount] = marker.Position;
+                var plate = plates[visibleCount];
+                plate.enabled = hasPlate;
+                if (hasPlate)
+                {
+                    plate.sprite = plateEntry.Sprite;
+                    plate.transform.localScale = Vector3.one * (box * PlateScale / (plateEntry.Sprite.bounds.size.x * scale));
+                }
+
+                centres[visibleCount] = position;
                 targets[visibleCount] = marker.FirstAffected;
                 visibleCount++;
             }
@@ -220,6 +268,7 @@ namespace IdleFactory.Unity.Presentation
             {
                 renderers[i].enabled = false;
                 renderers[i].sprite = null;
+                plates[i].enabled = false;
             }
         }
 

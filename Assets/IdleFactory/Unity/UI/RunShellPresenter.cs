@@ -304,7 +304,7 @@ namespace IdleFactory.Unity.UI
 
             // P2-F13 (T528): the tap priority between an attention marker and a machine shape is WorldTapResolver's rule. The bootstrap wires the marker
             // view (T557); without one (a bare test shell) it reduces to the machine shape.
-            if (WorldTapResolver.Resolve(grid.Layout, MarkerView, world, out var hit) == WorldTapSource.None)
+            if (WorldTapResolver.Resolve(grid.Layout, MarkerView, world, out var hit, grid.R3BlobAdapter) == WorldTapSource.None)
             {
                 // A tap on empty world closes the card (US3 scenario 5).
                 if (shell.IsDetailsFromCard)

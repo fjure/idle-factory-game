@@ -50,6 +50,9 @@ namespace IdleFactory.Editor
             var plinthMat = CreateOrUpdateBakedMaterial("plinth", bakedShader, warmTop: true, emissive: false);
             var plinthFbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{ArtRoot}/plinth/x4_plinth.fbx");
 
+            BuildPadPrefab(plinthFbx, plinthMat);
+            CreateOrUpdatePipeMaterial(bakedShader);
+
             foreach (var family in Families)
             {
                 var mat = CreateOrUpdateBakedMaterial(family, bakedShader, warmTop: family == "miner" || family == "smelter", emissive: true);
@@ -70,6 +73,222 @@ namespace IdleFactory.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[F007R3BlobPrefabBuilder] Built the materials and prefabs of the 5 machines and their build-out stages.");
+        }
+
+        public const string PipeMaterialPath = MaterialsDir + "/F007_pipes.mat";
+        public const string PadPrefabPath = PrefabsDir + "/F007_pad.prefab";
+
+        /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3, read by <see cref="SitePipeView"/>.</summary>
+        public static readonly Color32[] PipePalette =
+        {
+            new Color32(128, 87, 68, 255), new Color32(100, 73, 62, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
+        };
+
+        // Specular, gloss, emission, ambient occlusion per texel: a dull metal, no glow.
+        private static readonly Color32[] PipeMask =
+        {
+            new Color32(70, 80, 0, 255), new Color32(60, 80, 0, 255), new Color32(70, 80, 0, 255), new Color32(0, 0, 0, 230),
+        };
+
+        private static void CreateOrUpdatePipeMaterial(Shader shader)
+        {
+            Directory.CreateDirectory(ArtRoot + "/pipes");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(PipeMaterialPath);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, PipeMaterialPath);
+            }
+
+            mat.shader = shader;
+            mat.SetTexture(BaseMapId, WritePalette("palette", PipePalette));
+            mat.SetTexture(MaskMapId, WritePalette("mask", PipeMask));
+            ApplyLight(mat, false);
+            mat.SetColor(EmissionColorId, Color.black);
+            mat.SetFloat(EmissionStrengthId, 0f);
+            EditorUtility.SetDirty(mat);
+        }
+
+        // 4 x 4 texels, each column one colour, point sampled and uncompressed.
+        private static Texture2D WritePalette(string name, Color32[] columns)
+        {
+            var path = ArtRoot + "/pipes/f007_pipes_" + name + ".png";
+            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            for (var i = 0; i < 16; i++)
+            {
+                texture.SetPixel(i % 4, i / 4, columns[i % 4]);
+            }
+
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Default;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Point;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        private static void BuildPadPrefab(GameObject plinthFbx, Material plinthMat)
+        {
+            var root = new GameObject("F007_pad");
+            try
+            {
+                var plinth = (GameObject)PrefabUtility.InstantiatePrefab(plinthFbx);
+                plinth.name = "Plinth";
+                plinth.transform.SetParent(root.transform, false);
+                ApplyMaterial(plinth, plinthMat);
+                BakeSilhouette(root);
+                PrefabUtility.SaveAsPrefabAsset(root, PadPrefabPath);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // The crates of the depot: three steps on the free front corner of its pad, cut from the crate texture of the hall. One small mesh per step.
+        private static void AddDepotStock(GameObject root, Material mat)
+        {
+            var steps = new GameObject[3];
+            var places = new[]
+            {
+                new[] { new Vector3(0.96f, 0.22f, 1.00f) },
+                new[] { new Vector3(0.58f, 0.22f, 1.04f), new Vector3(0.92f, 0.52f, 1.00f) },
+                new[] { new Vector3(0.20f, 0.22f, 1.04f), new Vector3(0.56f, 0.52f, 1.02f), new Vector3(0.80f, 0.82f, 1.00f) },
+            };
+            for (var step = 0; step < steps.Length; step++)
+            {
+                var combine = places[step].Select((place, i) => new CombineInstance
+                {
+                    mesh = CrateMesh(),
+                    transform = Matrix4x4.TRS(place + Vector3.up * 0.15f, Quaternion.Euler(0f, 8f * (i - step), 0f), Vector3.one * 0.30f),
+                }).ToArray();
+                var mesh = new Mesh { name = "depot_stock_" + (step + 1) };
+                mesh.CombineMeshes(combine, true, true);
+                var path = $"{ArtRoot}/depot/f007_depot_stock_{step + 1}.asset";
+                var stored = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (stored == null)
+                {
+                    AssetDatabase.CreateAsset(mesh, path);
+                    stored = mesh;
+                }
+                else
+                {
+                    EditorUtility.CopySerialized(mesh, stored);
+                }
+
+                var go = new GameObject("Stock_" + (step + 1));
+                go.transform.SetParent(root.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = stored;
+                go.AddComponent<MeshRenderer>();
+                ApplyMaterial(go, mat);
+                go.SetActive(false);
+                steps[step] = go;
+            }
+
+            root.AddComponent<F007DepotStock>().SetSteps(steps);
+        }
+
+        // A cube whose faces all show one copper texel and whose edges are bevelled by a smaller top: enough at the size of a crate in play. The pipes palette colours it.
+        private static Mesh CrateMesh()
+        {
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var mesh = UnityEngine.Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
+            UnityEngine.Object.DestroyImmediate(cube);
+            var normals = mesh.normals;
+            var uv = new Vector2[normals.Length];
+            for (var i = 0; i < uv.Length; i++)
+            {
+                uv[i] = new Vector2(Mathf.Abs(normals[i].y) > 0.5f ? 0.125f : 0.375f, 0.5f);
+            }
+
+            mesh.uv = uv;
+            return mesh;
+        }
+
+        /// <summary>
+        /// Bakes the drawn outline of a model into its <see cref="F007TapSilhouette"/>: every LOD0 triangle in its rest pose, seen as the scene adapter shows it (<see cref="F007SceneWirer.MachineView"/>), filled into the grid
+        /// and widened by the padding.
+        /// </summary>
+        private static void BakeSilhouette(GameObject root)
+        {
+            var view = Matrix4x4.TRS(Vector3.zero, Quaternion.AngleAxis(-F007SceneWirer.MachineView.ElevationDegrees, Vector3.right) * Quaternion.AngleAxis(F007SceneWirer.MachineView.YawDegrees, Vector3.up),
+                Vector3.one * F007SceneWirer.MachineView.Scale);
+            var points = new List<Vector2>();
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (filter.name == "BlobShadow" || filter.name.EndsWith("_LOD1", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var matrix = view * root.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                using (var data = MeshUtility.AcquireReadOnlyMeshData(filter.sharedMesh))
+                {
+                    var vertices = new global::Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, global::Unity.Collections.Allocator.Temp);
+                    data[0].GetVertices(vertices);
+                    for (var sub = 0; sub < data[0].subMeshCount; sub++)
+                    {
+                        var indices = new global::Unity.Collections.NativeArray<int>(data[0].GetSubMesh(sub).indexCount, global::Unity.Collections.Allocator.Temp);
+                        data[0].GetIndices(indices, sub);
+                        for (var i = 0; i < indices.Length; i++)
+                        {
+                            points.Add(matrix.MultiplyPoint3x4(vertices[indices[i]]));
+                        }
+
+                        indices.Dispose();
+                    }
+
+                    vertices.Dispose();
+                }
+            }
+
+            const float Cell = F007TapSilhouette.CellWorld;
+            const float Pad = F007TapSilhouette.PaddingWorld;
+            var min = new Vector2(points.Min(p => p.x), points.Min(p => p.y)) - Vector2.one * (Pad + Cell);
+            var max = new Vector2(points.Max(p => p.x), points.Max(p => p.y)) + Vector2.one * (Pad + Cell);
+            var width = Mathf.CeilToInt((max.x - min.x) / Cell);
+            var height = Mathf.CeilToInt((max.y - min.y) / Cell);
+            var filled = new bool[width * height];
+            for (var i = 0; i < points.Count; i += 3)
+            {
+                Vector2 a = points[i], b = points[i + 1], c = points[i + 2];
+                // A cell belongs to the shape when its centre lies within the padding of the triangle.
+                var x0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, Mathf.Min(b.x, c.x)) - Pad - min.x) / Cell));
+                var x1 = Mathf.Min(width - 1, Mathf.FloorToInt((Mathf.Max(a.x, Mathf.Max(b.x, c.x)) + Pad - min.x) / Cell));
+                var y0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.y, Mathf.Min(b.y, c.y)) - Pad - min.y) / Cell));
+                var y1 = Mathf.Min(height - 1, Mathf.FloorToInt((Mathf.Max(a.y, Mathf.Max(b.y, c.y)) + Pad - min.y) / Cell));
+                for (var y = y0; y <= y1; y++)
+                {
+                    for (var x = x0; x <= x1; x++)
+                    {
+                        if (!filled[y * width + x] && DistanceToTriangle(min + new Vector2(x + 0.5f, y + 0.5f) * Cell, a, b, c) <= Pad)
+                        {
+                            filled[y * width + x] = true;
+                        }
+                    }
+                }
+            }
+
+            root.AddComponent<F007TapSilhouette>().SetGrid(min, width, height, filled);
+        }
+
+        private static float DistanceToTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+        {
+            float Cross(Vector2 u, Vector2 v) => u.x * v.y - u.y * v.x;
+            var d0 = Cross(b - a, p - a);
+            var d1 = Cross(c - b, p - b);
+            var d2 = Cross(a - c, p - c);
+            if ((d0 >= 0f && d1 >= 0f && d2 >= 0f) || (d0 <= 0f && d1 <= 0f && d2 <= 0f))
+            {
+                return 0f;
+            }
+
+            return Mathf.Min(HandleUtility.DistancePointToLineSegment(p, a, b), Mathf.Min(HandleUtility.DistancePointToLineSegment(p, b, c), HandleUtility.DistancePointToLineSegment(p, c, a)));
         }
 
         private static Material CreateOrUpdateBlobMaterial(Shader shader, Texture2D blobTex)
@@ -113,10 +332,20 @@ namespace IdleFactory.Editor
             mat.SetTexture(MaskMapId, mask);
             mat.SetColor(EmissionColorId, emissive ? new Color(1.0f, 0.72f, 0.36f, 1f) : Color.black);
             mat.SetFloat(EmissionStrengthId, emissive ? 1.2f : 0f);
-            mat.SetColor(TopLightId, warmTop ? new Color(0.30f, 0.24f, 0.16f, 1f) : new Color(0.14f, 0.12f, 0.10f, 1f));
+            ApplyLight(mat, warmTop);
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        private static void ApplyLight(Material mat, bool warmTop)
+        {
+            // Nearly neutral light: a warm one turned the cream parts yellow and the green ones dark.
+            mat.SetColor(TopLightId, warmTop ? new Color(0.06f, 0.05f, 0.04f, 1f) : new Color(0.05f, 0.05f, 0.05f, 1f));
+            mat.SetColor("_SkyColor", new Color(0.66f, 0.67f, 0.70f, 1f));
+            mat.SetColor("_GroundColor", new Color(0.62f, 0.60f, 0.60f, 1f));
+            mat.SetColor("_ShadowTint", new Color(0.62f, 0.58f, 0.64f, 1f));
+            mat.SetColor("_RimColor", new Color(1f, 0.94f, 0.86f, 1f));
         }
 
         // A stage imports exactly like its stage-0 machine: the same model and texture settings, platform overrides included.
@@ -139,6 +368,10 @@ namespace IdleFactory.Editor
                 target.SaveAndReimport();
             }
         }
+
+        // How a model stands on its pad. In the three-quarter view the Press turned by a quarter shares at most 0.69 of its outline with any other type at any stage (SC-003, limit 0.70); unturned it shares 0.73 with the
+        // Smelter and with the Assembler.
+        private static float ModelYaw(string family) => family == "press" ? -90f : 0f;
 
         private static void BuildMachinePrefab(string family, string assetName, Material mat, GameObject plinthFbx, Material plinthMat, Material blobMat)
         {
@@ -179,6 +412,7 @@ namespace IdleFactory.Editor
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(fbx);
                 model.name = "Model";
                 model.transform.SetParent(root.transform, false);
+                model.transform.localRotation = Quaternion.AngleAxis(ModelYaw(family), Vector3.up) * model.transform.localRotation;
                 ApplyMaterial(model, mat);
 
                 // Configure LODGroup from _LOD0 / _LOD1 suffixes when present
@@ -204,6 +438,12 @@ namespace IdleFactory.Editor
                 // Configure F007MachineAnimator with family-specific moving parts
                 var animator = root.AddComponent<F007MachineAnimator>();
                 animator.SetMovers(BuildMovers(family, model.transform));
+
+                BakeSilhouette(root);
+                if (family == "depot")
+                {
+                    AddDepotStock(root, AssetDatabase.LoadAssetAtPath<Material>(PipeMaterialPath));
+                }
 
                 var prefabPath = $"{PrefabsDir}/F007_{assetName}.prefab";
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);

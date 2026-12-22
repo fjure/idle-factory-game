@@ -721,6 +721,8 @@ namespace IdleFactory.Unity.Bootstrap
                     lookViews.Apply(activeProfile, worldCatalog);
                 }
 
+                UseR3BlobScenery(activeProfile);
+
                 ApplyOverlayDepth(grid);
                 worldEffects = new WorldEffectsFeed(runSession, effectPool, worldCompositionApplied ? worldComposition.FamilyFpsCapMap() : null);
                 worldEffects.SessionReplaced += HandleWorldSessionReplaced;
@@ -830,6 +832,15 @@ namespace IdleFactory.Unity.Bootstrap
             }
         }
 
+        // The depot and the production lines belong to the same models; both views exist only after the slot grid.
+        private void UseR3BlobScenery(LookProfile profile)
+        {
+            var adapter = profile != null && profile.DrawsMeshes ? f007R3BlobAdapter : null;
+            depotLinkView.UseR3BlobMachines(adapter);
+            siteView.UseMachines(adapter);
+            markerView.UseProductionLines(adapter != null ? () => siteView.PipePlan : (Func<SitePipePlan>)null);
+        }
+
         // The 3D machines write depth: the indicators, the attention markers and the effects move in front of them, or a machine would hide its own warning sign.
         private void ApplyOverlayDepth(SlotGridView grid)
         {
@@ -884,6 +895,7 @@ namespace IdleFactory.Unity.Bootstrap
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
             // After Apply, so the look's key light exists and the adapter adds no second one.
             UseR3BlobMachines(slotGrid, profile);
+            UseR3BlobScenery(profile);
             ApplyOverlayDepth(slotGrid);
             // T656 (R1, FR-029): a look with a fixed indicator size gets the factory camera and the panel scale, so the plate stays 24 pt at every zoom; every other look returns to the authored size.
             indicatorView?.UseFixedScreenSize(profile.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, profile.IndicatorScreenPoints);

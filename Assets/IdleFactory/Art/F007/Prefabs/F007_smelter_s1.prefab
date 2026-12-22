@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5309434060722018640}
   - component: {fileID: 474620879091599804}
   - component: {fileID: 8907065565265247818}
+  - component: {fileID: 6268365081179758570}
   m_Layer: 0
   m_Name: F007_smelter_s1
   m_TagString: Untagged
@@ -139,6 +140,22 @@ MonoBehaviour:
     restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
     restScale: {x: 1, y: 1, z: 1}
     restLocalPosition: {x: 0.92, y: 0.18, z: -0.62}
+--- !u!114 &6268365081179758570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381417965859950722}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a8ef8af94a2de47a69e2c9ee86a3f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.F007TapSilhouette
+  origin: {x: -1.6571394, y: -1.0685354}
+  width: 42
+  height: 49
+  bits: 00000000000000001c00000000fe00000000ff3f000080ffff0000c0ffff0300e0ffff0f00f0ffff7f00f8ffffff01f8ffffff0fe0ffffff7f80ffffffff03fcffffff1fe0ffffffff80ffffffff07fcffffff3fe0ffffffff00ffffffff03f8ffffff0fc0ffffff1f00ffffff0f00fcffff0f00e0ffff070080ffff1f0000feff3f0000f0ffff0000c0ffff0100c0ffff030000ffff0f0000e0ff1f0000c0ff7f000000ffff010000fcff030000f0ff07000080ff1f000000fcfe00000000f803000000c01f000000007e00000000f801000000e007000000801f000000007e00000000f801000000e00f000000803f000000007e00000000f00000000000000000y
 --- !u!1 &2243848533116275507
 GameObject:
   m_ObjectHideFlags: 0

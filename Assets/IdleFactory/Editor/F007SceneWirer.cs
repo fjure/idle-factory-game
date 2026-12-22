@@ -64,12 +64,15 @@ namespace IdleFactory.Editor
             adapterSo.FindProperty("pressPrefab").objectReferenceValue = press;
             adapterSo.FindProperty("assemblerPrefab").objectReferenceValue = assembler;
             adapterSo.FindProperty("depotPrefab").objectReferenceValue = depot;
+            adapterSo.FindProperty("padPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(F007R3BlobPrefabBuilder.PadPrefabPath);
+            adapterSo.FindProperty("pipeMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(F007R3BlobPrefabBuilder.PipeMaterialPath);
             // The fully built machines are the tallest meshes; the camera keeps this height free above an open card.
             var profile = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset");
             var profileSo = new SerializedObject(profile);
             profileSo.FindProperty("meshDepth.maxMeshHeight").floatValue = MeshDepthSettings.ForPrototypeC().MaxMeshHeight;
             // A tall machine covers the lower part of the row behind it, so a tap belongs to the machine in front.
             profileSo.FindProperty("layoutPitch.depthSelectsOverlap").boolValue = true;
+            profileSo.FindProperty("layoutPitch.pitchWorld").vector2Value = MachineView.RowPitch;
             profileSo.ApplyModifiedPropertiesWithoutUndo();
 
             var stageProp = adapterSo.FindProperty("stagePrefabs");
@@ -95,13 +98,13 @@ namespace IdleFactory.Editor
             adapterSo.FindProperty("stageSettings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MachineBuildOutStageSettings>(MachineBuildOutStageSettings.AssetPath);
             adapterSo.FindProperty("poolRoot").objectReferenceValue = adapterGo.transform;
             var scaleProp = adapterSo.FindProperty("machineScale");
-            if (scaleProp != null) scaleProp.floatValue = 0.88f;
+            if (scaleProp != null) scaleProp.floatValue = MachineView.Scale;
             var zBaseProp = adapterSo.FindProperty("zBase");
-            if (zBaseProp != null) zBaseProp.floatValue = -3.2f;
+            if (zBaseProp != null) zBaseProp.floatValue = MachineView.FrontRowDepth;
             var elevProp = adapterSo.FindProperty("elevationDegrees");
-            if (elevProp != null) elevProp.floatValue = 30.0f;
+            if (elevProp != null) elevProp.floatValue = MachineView.ElevationDegrees;
             var yawProp = adapterSo.FindProperty("yawDegrees");
-            if (yawProp != null) yawProp.floatValue = 180.0f;
+            if (yawProp != null) yawProp.floatValue = MachineView.YawDegrees;
             adapterSo.ApplyModifiedPropertiesWithoutUndo();
 
             var bootSo = new SerializedObject(bootstrap);
@@ -118,6 +121,16 @@ namespace IdleFactory.Editor
 
             AssetDatabase.SaveAssets();
             Debug.Log("[F007SceneWirer] Wired F007R3BlobMachineAdapter with all 5 3D prefabs into " + ScenePath);
+        }
+
+        /// <summary>How the machines stand in the shipped look: the owner's row pitch (variant C of <c>mockups/m5-stages/reihenabstand.jpg</c>) and the three-quarter view of <c>stufen-D.jpg</c>.</summary>
+        public static class MachineView
+        {
+            public static readonly Vector2 RowPitch = new Vector2(2.9166667f, 3.6f);
+            public const float ElevationDegrees = 38f;
+            public const float YawDegrees = 208f;
+            public const float Scale = 0.88f;
+            public const float FrontRowDepth = -3.2f;
         }
 
         private static GameObject LoadPrefab(string family)

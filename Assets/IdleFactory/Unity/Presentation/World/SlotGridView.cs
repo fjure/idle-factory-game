@@ -206,7 +206,7 @@ namespace IdleFactory.Unity.Presentation
             r3BlobAdapter = adapter;
             for (var i = 0; slots != null && i < slots.Length; i++)
             {
-                slots[i].SetOverlayDepth(OverlayDepth);
+                PrepareForAdapter(slots[i]);
             }
 
             if (r3BlobAdapter != null && visuals != null && visuals.Length > 0)
@@ -221,6 +221,13 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The world depth of everything that must stay readable over the machines (cues, frames, markers, effects): in front of the 3D machines while they are drawn, otherwise the sprite plane.</summary>
         public float OverlayDepth => r3BlobAdapter != null ? F007R3BlobMachineAdapter.OverlayDepth : 0f;
+
+        private void PrepareForAdapter(SlotRenderers slot)
+        {
+            slot.SetOverlayDepth(OverlayDepth);
+            var pads = r3BlobAdapter != null && r3BlobAdapter.DrawsPads;
+            slot.SetFramePlane(pads ? r3BlobAdapter.PadPlane : (Quaternion?)null, pads ? (Vector2)r3BlobAdapter.PadSurface(Vector3.zero) : Vector2.zero);
+        }
 
         private Vector3 SlotWorldPosition(int slotIndex) =>
             layout != null && slotIndex >= 0 && slotIndex < layout.LocationCount
@@ -244,7 +251,7 @@ namespace IdleFactory.Unity.Presentation
                 slots[i] = new SlotRenderers(transform, i, overlayLayerId);
                 slots[i].UseLayered(layeredMachines);
                 slots[i].UseMeshes(meshWorld);
-                slots[i].SetOverlayDepth(OverlayDepth);
+                PrepareForAdapter(slots[i]);
             }
         }
 
@@ -398,6 +405,7 @@ namespace IdleFactory.Unity.Presentation
 
             ApplyOverlayScale();
             r3BlobAdapter?.SyncSlots(visuals, SlotWorldPosition);
+            ShowAdapterPreview();
             for (var i = 0; r3BlobAdapter != null && i < visuals.Length; i++)
             {
                 r3BlobAdapter.SetSlotTint(i, IsMutedForBuild(i) ? MutedTint : Color.white);
@@ -503,9 +511,21 @@ namespace IdleFactory.Unity.Presentation
         // The one draw call of a slot: a machine the R3-blob adapter draws never shows its sprite or its superseded C mesh, on a render and on a re-apply (selection, build preview, new sprites) alike.
         private void ShowSlot(int i)
         {
-            var r3Draws = r3BlobAdapter != null && r3BlobAdapter.HasFamily(visuals[i].MachineKey);
+            var r3Draws = r3BlobAdapter != null && (visuals[i].MachineKey == null ? r3BlobAdapter.DrawsPads : r3BlobAdapter.HasFamily(visuals[i].MachineKey));
             slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker, hide2DBody: r3Draws);
             r3BlobAdapter?.SetSlotTint(i, IsMutedForBuild(i) ? MutedTint : Color.white);
+        }
+
+        // The chosen type of the build card stands on its pad as a cool 3D preview; without an adapter the slot shows the ghost sprite.
+        private void ShowAdapterPreview()
+        {
+            if (r3BlobAdapter == null)
+            {
+                return;
+            }
+
+            var shown = previewSlot >= 0 && previewSlot < visuals.Length && visuals[previewSlot].MachineKey == null && visuals[previewSlot].Condition == SlotCondition.Empty;
+            r3BlobAdapter.ShowPreview(shown ? previewKey : null, shown ? SlotWorldPosition(previewSlot) : Vector3.zero);
         }
 
         private void Reapply()
@@ -520,6 +540,7 @@ namespace IdleFactory.Unity.Presentation
                 ShowSlot(i);
             }
 
+            ShowAdapterPreview();
             ApplyOverlayScale();
             AdvanceFrames(clockMilliseconds, clockFrozen);
         }

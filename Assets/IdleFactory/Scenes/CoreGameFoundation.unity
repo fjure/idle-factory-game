@@ -413,6 +413,8 @@ MonoBehaviour:
   pressPrefab: {fileID: 4082768077346863016, guid: ba7a0fbf7fd32ec4bae0319ea4cb0620, type: 3}
   assemblerPrefab: {fileID: 5341417031804055286, guid: 857dab4dc72e8904e8056a6d5fda4a86, type: 3}
   depotPrefab: {fileID: 1206763624698034692, guid: dc106af43fa27a8428a4fdc9a2fd4ade, type: 3}
+  padPrefab: {fileID: 8113315222430667757, guid: a0054993791f68b468f50e5596a71dce, type: 3}
+  pipeMaterial: {fileID: 2100000, guid: c6ca70c77e28a5a44b54daa51a83c8dc, type: 2}
   stagePrefabs:
   - family: miner
     stage: 1
@@ -454,8 +456,8 @@ MonoBehaviour:
   poolRoot: {fileID: 1435071978}
   machineScale: 0.88
   zBase: -3.2
-  elevationDegrees: 30
-  yawDegrees: 180
+  elevationDegrees: 38
+  yawDegrees: 208
 --- !u!4 &1435071978
 Transform:
   m_ObjectHideFlags: 0

@@ -52,9 +52,9 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>
         /// T658: true when the look draws one static trunk per occupied location and the build-here mark of empty unlocked locations (look C, <see cref="SiteOverlayArt"/>). The overlay art is
-        /// not part of <see cref="AllArt"/>: it is placed per location by <see cref="SiteTrunkPlan"/>, not by the site plan, and lives in the marks family of the pipeline manifests.
+        /// not part of <see cref="AllArt"/>: it is placed per location by <see cref="SitePipePlan"/>, not by the site plan, and lives in the marks family of the pipeline manifests.
         /// </summary>
-        public bool DrawsTrunks { get; private set; }
+        public bool DrawsProductionLines { get; private set; }
 
         public bool HasContainers => present[(int)SiteElementKind.Containers];
 
@@ -187,7 +187,7 @@ namespace IdleFactory.Unity.Presentation
                 ArtC(SiteElementKind.SkyBand, "F007-C-ENV-SKY-BAND", 128, 378, 0.5f, 0f),
                 ArtC(SiteElementKind.Silhouette, "F007-C-ENV-SILHOUETTE", 372, 96, 0.5f, 0f),
                 ArtC(SiteElementKind.Ground, "F007-C-ENV-GROUND", 280, 216, 0.5f, 0.5f),
-                ArtC(SiteElementKind.Floor, "F007-C-ENV-FLOOR", 280, 216, 0.5f, 0.5f),
+                ArtC(SiteElementKind.Floor, "F007-C-ENV-FLOOR", 280, 346, 0.5f, 0.5f),
                 ArtC(SiteElementKind.SitePatch, "F007-C-ENV-SITE-PATCH-T1", 280, 216, 0.5f, 0.5f),
                 ArtC(SiteElementKind.KerbFront, "F007-C-ENV-KERB-FRONT", 280, 30, 0.5f, 1f,
                     "Marks the edge of the working deck and holds the plating; the guard rail posts stand on it", "No: runs along the boundary only"),
@@ -207,7 +207,7 @@ namespace IdleFactory.Unity.Presentation
                 ArtC(SiteElementKind.GantryLamp, "F007-C-ENV-GANTRY-LAMP", 36, 41, 0.5f, 1f,
                     "Lights the back of the yard and the wall from above the wall (a dark lens, no light source)", "No: a lamp is not a run"),
             };
-            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true, DrawsTrunks = true };
+            return new SiteArtSet(Look.LookProfile.SiteEnvironmentFamilyC, CPpu, true, arts) { StretchesSky = true, DrawsProductionLines = true };
         }
     }
 }

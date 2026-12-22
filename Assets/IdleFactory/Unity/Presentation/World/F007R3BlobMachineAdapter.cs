@@ -20,7 +20,18 @@ namespace IdleFactory.Unity.Presentation
         // The back row keeps this distance to the sprite plane at any row pitch, so no machine sinks into the floor.
         private const float BackRowDepth = -1.3f;
 
+        /// <summary>The seconds between the clocks of neighbouring slots: chosen so that no two of twelve machines of one type come closer than 6 % of a cycle.</summary>
+        public const float SlotPhaseSeconds = 7.69f;
+
+        // The pads and the build preview are the same models in another tint. An empty pad is a little darker than one with a machine, a locked one clearly darker.
+        private static readonly Color EmptyPadTint = new Color(0.74f, 0.74f, 0.76f, 1f);
+        private static readonly Color LockedPadTint = new Color(0.46f, 0.45f, 0.47f, 1f);
+        private static readonly Color PreviewTint = new Color(0.62f, 0.86f, 1.05f, 1f);
+        private const string PadKey = "pad";
+        private const string DepotFamily = "depot";
+
         private static readonly int TintId = Shader.PropertyToID("_Tint");
+        private static readonly int EmissionStrengthId = Shader.PropertyToID("_EmissionStrength");
         private static readonly Dictionary<string, string> FamilyOfMachineId = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly char[] TokenSeparators = { '_', '-', '.', '/', ' ' };
 
@@ -29,6 +40,10 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private GameObject pressPrefab;
         [SerializeField] private GameObject assemblerPrefab;
         [SerializeField] private GameObject depotPrefab;
+        [Tooltip("The bare building pad of an empty or locked location.")]
+        [SerializeField] private GameObject padPrefab;
+        [Tooltip("The material of the production lines on the floor.")]
+        [SerializeField] private Material pipeMaterial;
         [Tooltip("The build-out stages 1 to 3 of the machines (FR-027a). A stage without a prefab shows the next lower one.")]
         [SerializeField] private StagePrefab[] stagePrefabs = Array.Empty<StagePrefab>();
         [Tooltip("The level thresholds of the stages; without the asset the default 10, 25 and 50 apply.")]
@@ -36,8 +51,8 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private Transform poolRoot;
         [SerializeField] private float machineScale = 0.88f;
         [SerializeField] private float zBase = -3.2f;
-        [SerializeField] private float elevationDegrees = 30.0f;
-        [SerializeField] private float yawDegrees = 180.0f;
+        [SerializeField] private float elevationDegrees = 38.0f;
+        [SerializeField] private float yawDegrees = 208.0f;
 
         /// <summary>The prefab of one machine family at one build-out stage (1 to 3).</summary>
         [Serializable]
@@ -54,19 +69,68 @@ namespace IdleFactory.Unity.Presentation
         private MachineBuildOutStages stages = MachineBuildOutStages.Default;
         private readonly Dictionary<string, DynamicVisualPool<GameObject>> pools =
             new Dictionary<string, DynamicVisualPool<GameObject>>(StringComparer.Ordinal);
-        private readonly List<(string family, GameObject go, F007MachineAnimator anim, bool running)> activeEntries =
-            new List<(string, GameObject, F007MachineAnimator, bool)>(64);
-        private readonly Dictionary<int, (string family, GameObject go)> slotBindings =
-            new Dictionary<int, (string, GameObject)>(32);
+        // Everything the adapter knows about one instantiated model.
+        private sealed class Model
+        {
+            public string Key;
+            public GameObject Go;
+            public F007MachineAnimator Animator;
+            public F007TapSilhouette Silhouette;
+            public Renderer[] Renderers;
+            public float Emission;
+            public bool Running;
+            public Color Tint = Color.white;
+            public float Glow = 1f;
+        }
+
+        private readonly Dictionary<GameObject, Model> models = new Dictionary<GameObject, Model>();
+        private readonly List<Model> active = new List<Model>(64);
         private readonly List<GameObject> ownedInstances = new List<GameObject>(64);
-        private readonly Dictionary<GameObject, Color> tints = new Dictionary<GameObject, Color>();
-        private readonly List<Renderer> rendererScratch = new List<Renderer>(32);
-        private MaterialPropertyBlock tintBlock;
+        private readonly Dictionary<int, Model> slotBindings = new Dictionary<int, Model>(32);
+        private readonly Dictionary<int, Model> padBindings = new Dictionary<int, Model>(32);
+        private Model depotModel;
+        private Model previewModel;
+        private F007DepotStock depotStock;
+        private float frontRowY;
+        private float backRowY;
+        private MaterialPropertyBlock lookBlock;
         private readonly List<int> staleSlotsScratch = new List<int>(16);
 
         private bool initialized;
 
-        public int ActiveCount => activeEntries.Count;
+        /// <summary>The machines that are placed now (building pads, the depot of the site and the build preview are not machines).</summary>
+        public int ActiveCount
+        {
+            get
+            {
+                var count = 0;
+                for (var i = 0; i < active.Count; i++)
+                {
+                    count += active[i].Key != PadKey && active[i] != depotModel && active[i] != previewModel ? 1 : 0;
+                }
+
+                return count;
+            }
+        }
+
+        public Material PipeMaterial => pipeMaterial;
+        public float ElevationDegrees => elevationDegrees;
+
+        /// <summary>The point on the pad surface above a plate centre, at the depth of that pad: a mark there lies on the pad and a machine in front of it covers it.</summary>
+        public Vector3 PadSurface(Vector3 plateCentre)
+        {
+            const float PadHeight = 0.25f;
+            plateCentre.z = DepthFor(plateCentre.y);
+            return plateCentre + DimetricRotation * Vector3.up * (PadHeight * machineScale);
+        }
+
+        /// <summary>Turns a sprite into the plane of the pads: a square mark then lies on its pad.</summary>
+        public Quaternion PadPlane => DimetricRotation * Quaternion.Euler(90f, 0f, 0f);
+
+        /// <summary>True when this adapter draws the pads of empty and locked locations; the flat slot sprites then stay hidden.</summary>
+        public bool DrawsPads => padPrefab != null;
+
+        public bool DrawsDepot => depotPrefab != null;
 
         public void ConfigurePrefabs(GameObject miner, GameObject smelter, GameObject press, GameObject assembler, GameObject depot, Transform root = null)
         {
@@ -103,8 +167,12 @@ namespace IdleFactory.Unity.Presentation
             }
 
             slotBindings.Clear();
-            tints.Clear();
-            activeEntries.Clear();
+            padBindings.Clear();
+            depotModel = null;
+            depotStock = null;
+            previewModel = null;
+            models.Clear();
+            active.Clear();
             pools.Clear();
             for (var i = 0; i < ownedInstances.Count; i++)
             {
@@ -172,17 +240,21 @@ namespace IdleFactory.Unity.Presentation
             RegisterPool("smelter", smelterPrefab, root);
             RegisterPool("press", pressPrefab, root);
             RegisterPool("assembler", assemblerPrefab, root);
-            RegisterPool("depot", depotPrefab, root);
+            RegisterPool(DepotFamily, depotPrefab, root);
+            RegisterPool(PadKey, padPrefab, root);
             RegisterStages(root);
             EnsureKeyLight(root);
             initialized = true;
         }
 
-        private Quaternion DimetricRotation =>
+        /// <summary>How every model of the site stands: turned to the three-quarter view and tilted to the view elevation.</summary>
+        public Quaternion DimetricRotation =>
             Quaternion.AngleAxis(-elevationDegrees, Vector3.right) * Quaternion.AngleAxis(yawDegrees, Vector3.up);
 
-        private float DepthFor(float plateY, float yFrontRow, float yBackRow)
+        private float DepthFor(float plateY)
         {
+            var yFrontRow = frontRowY;
+            var yBackRow = backRowY;
             // Keep all 3D machines in front of the z=0 deck sprite plane while preserving
             // back-to-front depth sorting across rows within camera near-clip (-9.7) .. deck (0).
             var span = yBackRow - yFrontRow;
@@ -274,10 +346,33 @@ namespace IdleFactory.Unity.Presentation
                 {
                     var go = Instantiate(prefab, root);
                     ownedInstances.Add(go);
+                    models[go] = Describe(family, go);
                     return go;
                 },
                 onRent: go => go.SetActive(true),
                 onReturn: go => go.SetActive(false));
+        }
+
+        private static Model Describe(string key, GameObject go)
+        {
+            var model = new Model
+            {
+                Key = key,
+                Go = go,
+                Animator = go.GetComponent<F007MachineAnimator>(),
+                Silhouette = go.GetComponent<F007TapSilhouette>(),
+                Renderers = go.GetComponentsInChildren<Renderer>(true),
+            };
+            foreach (var part in model.Renderers)
+            {
+                var material = part.sharedMaterial;
+                if (material != null && material.HasProperty(EmissionStrengthId))
+                {
+                    model.Emission = Mathf.Max(model.Emission, material.GetFloat(EmissionStrengthId));
+                }
+            }
+
+            return model;
         }
 
         public bool HasFamily(string machineId)
@@ -290,58 +385,49 @@ namespace IdleFactory.Unity.Presentation
         public GameObject Acquire(string machineId, Vector3 worldPosition, Quaternion rotation, bool running = true)
         {
             EnsureInitialized();
-            return AcquireKey(NormalizeFamily(machineId), worldPosition, rotation, running);
+            return AcquireKey(NormalizeFamily(machineId), worldPosition, rotation, running, 0f)?.Go;
         }
 
-        private GameObject AcquireKey(string family, Vector3 worldPosition, Quaternion rotation, bool running)
+        /// <summary>Like <see cref="Acquire"/>, with the model of the machine's build-out stage at <paramref name="level"/>.</summary>
+        public GameObject AcquireAtLevel(string machineId, int level, Vector3 worldPosition, Quaternion rotation, bool running = true) =>
+            AcquireKey(VisualKeyOf(machineId, level), worldPosition, rotation, running, 0f)?.Go;
+
+        private Model AcquireKey(string key, Vector3 worldPosition, Quaternion rotation, bool running, float phaseSeconds)
         {
-            if (family == null || !pools.TryGetValue(family, out var pool))
+            if (key == null || !pools.TryGetValue(key, out var pool))
             {
                 return null;
             }
 
-            var go = pool.Rent();
-            go.transform.SetPositionAndRotation(worldPosition, rotation);
-            var anim = go.GetComponent<F007MachineAnimator>();
-            activeEntries.Add((family, go, anim, running));
-            return go;
+            var model = models[pool.Rent()];
+            model.Go.transform.SetPositionAndRotation(worldPosition, rotation);
+            model.Running = running;
+            if (model.Animator != null)
+            {
+                model.Animator.Restart(phaseSeconds);
+            }
+
+            active.Add(model);
+            return model;
         }
 
         public void SetRunning(GameObject instance, bool running)
         {
-            for (var i = 0; i < activeEntries.Count; i++)
+            if (instance != null && models.TryGetValue(instance, out var model))
             {
-                if (activeEntries[i].go == instance)
-                {
-                    var e = activeEntries[i];
-                    activeEntries[i] = (e.family, e.go, e.anim, running);
-                    return;
-                }
+                model.Running = running;
             }
         }
 
         public void Release(GameObject instance)
         {
-            if (instance == null)
+            if (instance == null || !models.TryGetValue(instance, out var model) || !active.Remove(model))
             {
                 return;
             }
 
-            ApplyTint(instance, Color.white);
-            for (var i = activeEntries.Count - 1; i >= 0; i--)
-            {
-                if (activeEntries[i].go == instance)
-                {
-                    var family = activeEntries[i].family;
-                    activeEntries.RemoveAt(i);
-                    if (pools.TryGetValue(family, out var pool))
-                    {
-                        pool.Return(instance);
-                    }
-
-                    return;
-                }
-            }
+            SetLook(model, Color.white, 1f);
+            pools[model.Key].Return(instance);
         }
 
         /// <summary>
@@ -362,7 +448,7 @@ namespace IdleFactory.Unity.Presentation
                 var found = false;
                 for (var i = 0; i < visuals.Count; i++)
                 {
-                    if (visuals[i].Index == kv.Key && string.Equals(VisualKeyOf(visuals[i].MachineKey, visuals[i].MachineLevel), kv.Value.family, StringComparison.Ordinal))
+                    if (visuals[i].Index == kv.Key && string.Equals(VisualKeyOf(visuals[i].MachineKey, visuals[i].MachineLevel), kv.Value.Key, StringComparison.Ordinal))
                     {
                         found = true;
                         break;
@@ -373,13 +459,6 @@ namespace IdleFactory.Unity.Presentation
                 {
                     staleSlotsScratch.Add(kv.Key);
                 }
-            }
-
-            for (var i = 0; i < staleSlotsScratch.Count; i++)
-            {
-                var slotIndex = staleSlotsScratch[i];
-                Release(slotBindings[slotIndex].go);
-                slotBindings.Remove(slotIndex);
             }
 
             var yFrontRow = float.PositiveInfinity;
@@ -397,6 +476,9 @@ namespace IdleFactory.Unity.Presentation
                 yBackRow = 0f;
             }
 
+            frontRowY = yFrontRow;
+            backRowY = yBackRow;
+
             var dimRot = DimetricRotation;
             var scale = Vector3.one * machineScale;
 
@@ -411,88 +493,264 @@ namespace IdleFactory.Unity.Presentation
 
                 var running = string.Equals(v.BadgeKey, SlotGridModel.BadgeRunningKey, StringComparison.Ordinal);
                 var basePos = slotWorldPosition(v.Index);
-                var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y, yFrontRow, yBackRow));
-                if (slotBindings.TryGetValue(v.Index, out var existing) && existing.family == family)
+                var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y));
+                slotBindings.TryGetValue(v.Index, out var model);
+                if (model == null || model.Key != family)
                 {
-                    existing.go.transform.SetPositionAndRotation(pos, dimRot);
-                    existing.go.transform.localScale = scale;
-                    SetRunning(existing.go, running);
-                }
-                else
-                {
-                    var go = AcquireKey(family, pos, dimRot, running);
-                    if (go != null)
+                    var previous = model;
+                    model = AcquireKey(family, pos, dimRot, running, v.Index * SlotPhaseSeconds);
+                    if (previous != null)
                     {
-                        go.transform.localScale = scale;
-                        slotBindings[v.Index] = (family, go);
+                        // The next build-out stage of the same machine goes on where the last one stood.
+                        if (previous.Animator != null && model.Animator != null && SameFamily(previous.Key, family))
+                        {
+                            model.Animator.ContinueFrom(previous.Animator);
+                        }
+
+                        Release(previous.Go);
                     }
+
+                    slotBindings[v.Index] = model;
+                    staleSlotsScratch.Remove(v.Index);
                 }
-            }
-        }
 
-        /// <summary>Tints the whole machine of a slot (the build card mutes the occupied locations, FR-032); white restores the authored look. Does nothing for a slot without a machine.</summary>
-        public void SetSlotTint(int slotIndex, Color tint)
-        {
-            if (slotBindings.TryGetValue(slotIndex, out var binding))
+                model.Go.transform.SetPositionAndRotation(pos, dimRot);
+                model.Go.transform.localScale = scale;
+                model.Running = running;
+            }
+
+            for (var i = 0; i < staleSlotsScratch.Count; i++)
             {
-                ApplyTint(binding.go, tint);
+                var slotIndex = staleSlotsScratch[i];
+                Release(slotBindings[slotIndex].Go);
+                slotBindings.Remove(slotIndex);
             }
+
+            SyncPads(visuals, slotWorldPosition);
         }
 
-        /// <summary>The tint a slot's machine draws with now (white without a machine).</summary>
-        public Color SlotTintOf(int slotIndex) =>
-            slotBindings.TryGetValue(slotIndex, out var binding) && tints.TryGetValue(binding.go, out var tint) ? tint : Color.white;
-
-        private void ApplyTint(GameObject instance, Color tint)
+        private static bool SameFamily(string keyA, string keyB)
         {
-            var plain = tint == Color.white;
-            var current = tints.TryGetValue(instance, out var before) ? before : Color.white;
-            if (current == tint)
+            var a = keyA.IndexOf('_');
+            var b = keyB.IndexOf('_');
+            var length = a < 0 ? keyA.Length : a;
+            return length == (b < 0 ? keyB.Length : b) && string.CompareOrdinal(keyA, 0, keyB, 0, length) == 0;
+        }
+
+        // The bare pad of every location without a machine.
+        private void SyncPads(IReadOnlyList<SlotVisual> visuals, Func<int, Vector3> slotWorldPosition)
+        {
+            if (padPrefab == null)
             {
                 return;
             }
 
-            instance.GetComponentsInChildren(true, rendererScratch);
-            tintBlock ??= new MaterialPropertyBlock();
-            tintBlock.SetColor(TintId, tint);
-            for (var i = 0; i < rendererScratch.Count; i++)
+            for (var i = 0; i < visuals.Count; i++)
             {
-                rendererScratch[i].SetPropertyBlock(plain ? null : tintBlock); // without a block the machines stay in the SRP batch
+                var v = visuals[i];
+                var wanted = v.MachineKey == null && v.Condition != SlotCondition.Occupied;
+                if (!wanted)
+                {
+                    if (padBindings.TryGetValue(v.Index, out var gone))
+                    {
+                        Release(gone.Go);
+                        padBindings.Remove(v.Index);
+                    }
+
+                    continue;
+                }
+
+                var position = slotWorldPosition(v.Index);
+                position.z = DepthFor(position.y);
+                if (!padBindings.TryGetValue(v.Index, out var pad))
+                {
+                    pad = AcquireKey(PadKey, position, DimetricRotation, false, 0f);
+                    padBindings[v.Index] = pad;
+                }
+
+                pad.Go.transform.SetPositionAndRotation(position, DimetricRotation);
+                pad.Go.transform.localScale = Vector3.one * machineScale;
+                SetLook(pad, v.Condition == SlotCondition.Locked ? LockedPadTint : EmptyPadTint, 1f);
+            }
+        }
+
+        /// <summary>Shows the depot at its place with the store's fill (0 empty to 3 full, shown as crates beside the hall). It works while <paramref name="running"/>.</summary>
+        public void ShowDepot(Vector3 worldPosition, int fill, bool running)
+        {
+            EnsureInitialized();
+            if (depotPrefab == null)
+            {
+                return;
             }
 
-            rendererScratch.Clear();
-            if (plain)
+            worldPosition.z = DepthFor(worldPosition.y);
+            if (depotModel == null)
             {
-                tints.Remove(instance);
+                depotModel = AcquireKey(DepotFamily, worldPosition, DimetricRotation, running, 0f);
+                depotStock = depotModel.Go.GetComponent<F007DepotStock>();
             }
-            else
+
+            depotModel.Go.transform.SetPositionAndRotation(worldPosition, DimetricRotation);
+            depotModel.Go.transform.localScale = Vector3.one * machineScale;
+            depotModel.Running = running;
+            if (depotStock != null)
             {
-                tints[instance] = tint;
+                depotStock.Show(fill);
+            }
+        }
+
+        public void HideDepot()
+        {
+            if (depotModel != null)
+            {
+                Release(depotModel.Go);
+                depotModel = null;
+                depotStock = null;
+            }
+        }
+
+        /// <summary>The depot model on show, or null.</summary>
+        public GameObject DepotView => depotModel?.Go;
+
+        /// <summary>Shows the chosen machine type as a cool, standing preview on an empty pad (FR-033); a null key removes it.</summary>
+        public void ShowPreview(string machineId, Vector3 worldPosition)
+        {
+            EnsureInitialized();
+            var key = VisualKeyOf(machineId, 1);
+            if (previewModel != null && previewModel.Key != key)
+            {
+                Release(previewModel.Go);
+                previewModel = null;
+            }
+
+            if (key == null || !pools.ContainsKey(key))
+            {
+                return;
+            }
+
+            worldPosition.z = DepthFor(worldPosition.y) - 0.05f; // in front of the pad it stands on
+            previewModel ??= AcquireKey(key, worldPosition, DimetricRotation, false, 0f);
+            previewModel.Go.transform.SetPositionAndRotation(worldPosition, DimetricRotation);
+            previewModel.Go.transform.localScale = Vector3.one * machineScale;
+            SetLook(previewModel, PreviewTint, 0f);
+        }
+
+        /// <summary>The preview model on show, or null.</summary>
+        public GameObject PreviewView => previewModel?.Go;
+
+        /// <summary>
+        /// The slot whose machine (or bare pad) is drawn at a world point, or -1. The shape is the drawn silhouette of the model with a small border, so a chimney or a wheel belongs to its machine and the air beside it
+        /// does not. Where two shapes cover the point, the front row wins; inside one row the nearer machine does.
+        /// </summary>
+        public int SlotAt(Vector2 world)
+        {
+            var best = -1;
+            var bestY = float.PositiveInfinity;
+            var bestX = float.PositiveInfinity;
+            Pick(slotBindings, world, ref best, ref bestY, ref bestX);
+            Pick(padBindings, world, ref best, ref bestY, ref bestX);
+            return best;
+        }
+
+        private static void Pick(Dictionary<int, Model> bindings, Vector2 world, ref int best, ref float bestY, ref float bestX)
+        {
+            foreach (var binding in bindings)
+            {
+                var model = binding.Value;
+                if (model.Silhouette == null)
+                {
+                    continue;
+                }
+
+                var offset = world - (Vector2)model.Go.transform.position;
+                if (!model.Silhouette.Contains(offset))
+                {
+                    continue;
+                }
+
+                var y = model.Go.transform.position.y;
+                var x = Mathf.Abs(offset.x);
+                if (y < bestY - 0.01f || (y < bestY + 0.01f && x < bestX))
+                {
+                    best = binding.Key;
+                    bestY = y;
+                    bestX = x;
+                }
+            }
+        }
+
+        /// <summary>Tints the whole machine of a slot (the build card mutes the occupied locations, FR-032); white restores the authored look. A location without a machine tints its pad.</summary>
+        public void SetSlotTint(int slotIndex, Color tint)
+        {
+            if (slotBindings.TryGetValue(slotIndex, out var model))
+            {
+                SetLook(model, tint, model.Glow);
+            }
+        }
+
+        /// <summary>The tint a slot's machine draws with now (white without a machine).</summary>
+        public Color SlotTintOf(int slotIndex) => slotBindings.TryGetValue(slotIndex, out var model) ? model.Tint : Color.white;
+
+        /// <summary>The glow of a slot's machine: 1 with its lamps on, 0 with them out (-1 without a machine).</summary>
+        public float SlotGlowOf(int slotIndex) => slotBindings.TryGetValue(slotIndex, out var model) ? model.Glow : -1f;
+
+        private void SetLook(Model model, Color tint, float glow)
+        {
+            if (model.Tint == tint && model.Glow == glow)
+            {
+                return;
+            }
+
+            model.Tint = tint;
+            model.Glow = glow;
+            var plain = tint == Color.white && glow >= 1f;
+            if (!plain)
+            {
+                lookBlock ??= new MaterialPropertyBlock();
+                lookBlock.SetColor(TintId, tint);
+                lookBlock.SetFloat(EmissionStrengthId, model.Emission * glow);
+            }
+
+            for (var i = 0; i < model.Renderers.Length; i++)
+            {
+                model.Renderers[i].SetPropertyBlock(plain ? null : lookBlock); // without a block a machine stays in the SRP batch
             }
         }
 
         /// <summary>Returns every slot-bound machine to its pool (the look changed to one that does not draw R3-blob machines).</summary>
         public void ReleaseSlots()
         {
-            foreach (var binding in slotBindings.Values)
+            foreach (var model in slotBindings.Values)
             {
-                Release(binding.go);
+                Release(model.Go);
+            }
+
+            foreach (var pad in padBindings.Values)
+            {
+                Release(pad.Go);
             }
 
             slotBindings.Clear();
+            padBindings.Clear();
+            HideDepot();
+            ShowPreview(null, Vector3.zero);
         }
 
+        /// <summary>The machine of a location, or its bare pad.</summary>
+        public GameObject ShownViewOf(int slotIndex) => BoundViewOf(slotIndex) ?? (padBindings.TryGetValue(slotIndex, out var pad) ? pad.Go : null);
+
         public GameObject BoundViewOf(int slotIndex) =>
-            slotBindings.TryGetValue(slotIndex, out var b) ? b.go : null;
+            slotBindings.TryGetValue(slotIndex, out var model) ? model.Go : null;
 
         public void AdvanceAll(float timeSeconds, bool reducedMotion)
         {
-            for (var i = 0; i < activeEntries.Count; i++)
+            for (var i = 0; i < active.Count; i++)
             {
-                var e = activeEntries[i];
-                if (e.anim != null)
+                var model = active[i];
+                if (model.Animator != null && model != previewModel)
                 {
-                    e.anim.Advance(timeSeconds, e.running, reducedMotion);
+                    model.Animator.Advance(timeSeconds, model.Running, reducedMotion);
+                    SetLook(model, model.Tint, model.Animator.Activity);
                 }
             }
         }
@@ -500,19 +758,19 @@ namespace IdleFactory.Unity.Presentation
         public VisualPoolStats TotalStats()
         {
             EnsureInitialized();
-            int inst = 0, active = 0, avail = 0, hwm = 0, reuse = 0, growth = 0;
+            int inst = 0, inUse = 0, avail = 0, hwm = 0, reuse = 0, growth = 0;
             foreach (var pool in pools.Values)
             {
                 var s = pool.Snapshot();
                 inst += s.Instantiated;
-                active += s.Active;
+                inUse += s.Active;
                 avail += s.Available;
                 hwm += s.HighWaterMark;
                 reuse += s.ReuseCount;
                 growth += s.GrowthEvents;
             }
 
-            return new VisualPoolStats(inst, active, avail, hwm, reuse, growth);
+            return new VisualPoolStats(inst, inUse, avail, hwm, reuse, growth);
         }
     }
 }

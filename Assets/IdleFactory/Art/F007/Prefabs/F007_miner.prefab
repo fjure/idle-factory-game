@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3482828083461584170}
   - component: {fileID: 5592900189769266184}
   - component: {fileID: 633374947639280958}
+  - component: {fileID: 6635021603104790857}
   m_Layer: 0
   m_Name: F007_miner
   m_TagString: Untagged
@@ -117,6 +118,22 @@ MonoBehaviour:
     restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
     restScale: {x: 1, y: 1, z: 1}
     restLocalPosition: {x: 0.56, y: 0, z: 0}
+--- !u!114 &6635021603104790857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528120655126343186}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a8ef8af94a2de47a69e2c9ee86a3f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.F007TapSilhouette
+  origin: {x: -1.6571394, y: -1.0685354}
+  width: 42
+  height: 45
+  bits: 00000000000000001c00000000fe00000000ff07000080ff3f0000c0ffff0100e0ffff0f00f0ffff7f00f8ffffff01f8ffffff0fe0ffffff7f80ffffffff03feffffff1ff0ffffffffc0ffffffff07feffffff3fe0ffffffff00ffffffff03f8ffffff0fe0ffffff1f00ffffff0f00fcffff1f00f0ffff7f00c0ffffff0100feffff0100f8ffff0700e0fffb3f0080ff0fe00000fc1f800700f07f001e00c0ff01300000fe03000000f80f000000e03f00000080ff00000000fe01000000f807000000c01f000000003f00000000f800000000e007000000800f000000003c0000000000000000000000000000y
 --- !u!1 &5052802116392405949
 GameObject:
   m_ObjectHideFlags: 0

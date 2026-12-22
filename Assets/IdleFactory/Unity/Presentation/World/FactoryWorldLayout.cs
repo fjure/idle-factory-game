@@ -353,6 +353,14 @@ namespace IdleFactory.Unity.Presentation
                 if (!hasViewBounds)
                 {
                     viewBounds = Union(FitBounds, DepositRect);
+                    if (DepthSelectsOverlap)
+                    {
+                        // The 3D pads reach to the edge of the deck: the whole deck width and the inner half of both side walls stay in view, so the site sits in the middle of the screen.
+                        var deck = DeckBounds;
+                        viewBounds.xMin = Mathf.Min(viewBounds.xMin, deck.xMin - SideWallView);
+                        viewBounds.xMax = Mathf.Max(viewBounds.xMax, deck.xMax + SideWallView);
+                    }
+
                     hasViewBounds = true;
                 }
 
@@ -360,6 +368,7 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
+        private const float SideWallView = 0.45f;
         private Rect viewBounds;
         private bool hasViewBounds;
         private Rect fitBounds;

@@ -4,9 +4,8 @@ using UnityEngine;
 namespace IdleFactory.Unity.Presentation
 {
     /// <summary>
-    /// Zero-allocation production animator for the five F007 R3-blob 3D machine families
-    /// (miner, smelter, press, assembler, depot). Reduced motion and a stopped machine
-    /// both pin every mover to its rest pose (FR-030, SC-010: no machine art moves under reduced motion).
+    /// Moves the parts of one 3D machine and dims its lamps (FR-030, SC-010). Every machine has its own clock with a fixed offset, so machines of one type never move in step. A machine that stops slows down, holds its
+    /// position and its glow goes out; when it runs again it continues from there. Reduced motion pins every part to its rest pose at once and keeps the glow as a plain on/off sign. Allocation-free per frame.
     /// </summary>
     public sealed class F007MachineAnimator : MonoBehaviour
     {
@@ -32,11 +31,24 @@ namespace IdleFactory.Unity.Presentation
             [HideInInspector] public Vector3 restLocalPosition;
         }
 
+        /// <summary>How long a machine takes to reach full speed or to stand still.</summary>
+        public const float EaseSeconds = 0.6f;
+
+        // A longer gap between two frames (a paused app, a test that jumps) moves the machine on by this much at most while it eases.
+        private const float LongestEaseStep = 0.1f;
+
         [SerializeField] private MoverBinding[] movers = Array.Empty<MoverBinding>();
 
         private bool initialized;
+        private bool started;
+        private float lastTime;
+        private float clock;
+        private float activity;
 
         public int MoverCount => movers != null ? movers.Length : 0;
+
+        /// <summary>0 for a machine that stands still with its lamps out, 1 for one at full speed; between them while it starts or stops.</summary>
+        public float Activity => activity;
 
         public void SetMovers(MoverBinding[] bindings)
         {
@@ -48,6 +60,22 @@ namespace IdleFactory.Unity.Presentation
         private void Awake()
         {
             CaptureRestPoses();
+        }
+
+        /// <summary>Starts this machine's clock at <paramref name="offsetSeconds"/> (a machine that a slot takes from the pool). The next <see cref="Advance"/> takes the running state without easing.</summary>
+        public void Restart(float offsetSeconds)
+        {
+            clock = offsetSeconds;
+            started = false;
+        }
+
+        /// <summary>Takes over the clock of the model this one replaces (a machine that reached its next build-out stage), so the upgrade shows no jump.</summary>
+        public void ContinueFrom(F007MachineAnimator previous)
+        {
+            clock = previous.clock;
+            activity = previous.activity;
+            lastTime = previous.lastTime;
+            started = previous.started;
         }
 
         public void CaptureRestPoses()
@@ -73,20 +101,50 @@ namespace IdleFactory.Unity.Presentation
             initialized = true;
         }
 
-        /// <summary>Advances moving sub-parts deterministically with zero allocations.</summary>
+        /// <summary>Moves the machine to the shared presentation time <paramref name="timeSeconds"/>.</summary>
         public void Advance(float timeSeconds, bool running, bool reducedMotion)
         {
-            if (!initialized)
+            CaptureRestPoses();
+            var delta = started ? Mathf.Max(0f, timeSeconds - lastTime) : 0f;
+            lastTime = timeSeconds;
+            var target = running ? 1f : 0f;
+            if (!started || reducedMotion)
             {
-                CaptureRestPoses();
+                activity = target;
+                started = true;
+            }
+            else if (activity != target)
+            {
+                delta = Mathf.Min(delta, LongestEaseStep);
+                activity = Mathf.MoveTowards(activity, target, delta / EaseSeconds);
             }
 
-            if (movers == null || movers.Length == 0)
+            if (reducedMotion)
             {
+                Rest();
                 return;
             }
 
-            var t = timeSeconds;
+            clock += delta * activity;
+            Pose(clock);
+        }
+
+        private void Rest()
+        {
+            for (var i = 0; i < movers.Length; i++)
+            {
+                ref var m = ref movers[i];
+                if (m.target != null)
+                {
+                    m.target.localRotation = m.restRotation;
+                    m.target.localScale = m.restScale;
+                    m.target.localPosition = m.restLocalPosition;
+                }
+            }
+        }
+
+        private void Pose(float t)
+        {
             for (var i = 0; i < movers.Length; i++)
             {
                 ref var m = ref movers[i];
@@ -95,29 +153,21 @@ namespace IdleFactory.Unity.Presentation
                     continue;
                 }
 
-                if (!running || reducedMotion)
-                {
-                    m.target.localRotation = m.restRotation;
-                    m.target.localScale = m.restScale;
-                    m.target.localPosition = m.restLocalPosition;
-                    continue;
-                }
-
                 switch (m.kind)
                 {
                     case MoverKind.Spin:
-                        m.target.localRotation = Quaternion.AngleAxis(m.speed * t + m.phase, m.localAxis) * m.restRotation;
+                        m.target.localRotation = Quaternion.AngleAxis(Mathf.Repeat(m.speed * t + m.phase, 360f), m.localAxis) * m.restRotation;
                         break;
                     case MoverKind.Swing:
-                        var angle = m.amount * (0.5f - 0.5f * Mathf.Cos((t * m.speed + m.phase) * 2f * Mathf.PI));
-                        m.target.localRotation = Quaternion.AngleAxis(angle, m.localAxis) * m.restRotation;
+                        m.target.localRotation = Quaternion.AngleAxis(m.amount * Wave(m, t), m.localAxis) * m.restRotation;
                         break;
                     case MoverKind.PumpZ:
-                        var offset = m.amount * (0.5f - 0.5f * Mathf.Cos((t * m.speed + m.phase) * 2f * Mathf.PI));
-                        m.target.localPosition = m.restLocalPosition + m.localAxis * offset;
+                        m.target.localPosition = m.restLocalPosition + m.localAxis * (m.amount * Wave(m, t));
                         break;
                 }
             }
         }
+
+        private static float Wave(in MoverBinding m, float t) => 0.5f - 0.5f * Mathf.Cos((t * m.speed + m.phase) * 2f * Mathf.PI);
     }
 }

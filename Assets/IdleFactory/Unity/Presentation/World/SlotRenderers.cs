@@ -55,6 +55,8 @@ namespace IdleFactory.Unity.Presentation
         private Vector2 platePosition;
         private float yFrontRow;
         private int sortKey;
+        private Quaternion? framePlane;
+        private Vector2 frameOffset;
 
         /// <summary>The tint of an occupied or locked location while the build card is open (C-44): about half brightness.</summary>
         public static readonly Color MutedTint = new Color(0.5f, 0.5f, 0.5f, 1f);
@@ -90,6 +92,14 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>Moves the selection frame, the label, the badges and the markers to a world depth: the 3D machines write depth, so a sorting order alone cannot draw a cue over them.</summary>
+        /// <summary>Lays the selection frame on the building pad (a look with 3D pads); null keeps it upright on the plate canvas. The offset is the pad surface relative to the plate centre.</summary>
+        public void SetFramePlane(Quaternion? plane, Vector2 offset)
+        {
+            framePlane = plane;
+            frameOffset = offset;
+            frame.transform.localRotation = plane ?? Quaternion.identity;
+        }
+
         public void SetOverlayDepth(float z) => overlays.localPosition = new Vector3(0f, 0f, z);
 
         public IReadOnlyList<SpriteRenderer> All => all;
@@ -272,6 +282,12 @@ namespace IdleFactory.Unity.Presentation
             PlaceLayer(accent, accentCanvas);
             PlaceLayer(frame, frameCanvas);
             PlaceLayer(label, labelCanvas);
+            if (framePlane.HasValue)
+            {
+                var centre = platePosition + frameOffset - (Vector2)root.localPosition;
+                frame.transform.localPosition = new Vector3(centre.x, centre.y, 0f);
+                frame.transform.localScale = Vector3.one;
+            }
 
             if (hide2DBody)
             {

@@ -227,11 +227,10 @@ namespace IdleFactory.Editor.Art
         public static readonly Color LampLit0 = new Color32(0xff, 0xd3, 0x6b, 0xff);
 
         /// <summary>
-        /// The per-channel gain of the lit deck (<c>_DeckGain</c>): the unlit deck tile is cool blue-grey, and the owner picked V2's warm grey-tan floor under V1's light (R1 remediation, C.md section 20). The
-        /// gain turns the key-and-ambient lit deck into about (118, 112, 113), the colour sampled from the picked mockup (<c>mockups/r1/R1-chosen-phoneP.png</c>): the first R1 build measured the ungained lit deck at
-        /// (100.8, 110.0, 136.8), so the target divided by that is (1.17, 1.02, 0.83). Red above 1 also lets the warm key and the lamp pools read on the deck. <c>F007CR1LookTests</c> records the measured value.
+        /// The per-channel gain of the lit deck (<c>_DeckGain</c>). The deck tile itself carries the warm taupe of the approved stage reference (<c>mockups/m5-stages/stufen-D.jpg</c>, floor about (160, 148, 132)); the gain
+        /// only trims the brightness of the key and ambient light on it. The earlier gain (1.17, 1.02, 0.83) corrected a cool blue-grey tile that no longer exists.
         /// </summary>
-        public static readonly Color DeckGain = new Color(1.17f, 1.02f, 0.83f, 1f);
+        public static readonly Color DeckGain = new Color(0.94f, 0.93f, 0.92f, 1f);
         public const string FloorLampMaterialPath = RenderingFolder + "/F007CFloorLamps.mat";
         public const string PrefabPath = MachineFolder + "/F007CMiner.prefab";
 
@@ -601,7 +600,7 @@ namespace IdleFactory.Editor.Art
             built.ConfigureMeshMachines(bindings);
             built.ConfigureMeshMaterials(Load<Material>(SpriteMaterialPath), Load<Material>(FloorKeyMaterialPath), Load<Material>(FloorLampMaterialPath));
             built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
-            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f), depthSelectsOverlap = true });
+            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = F007SceneWirer.MachineView.RowPitch, depthSelectsOverlap = true });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("indicatorScreenPoints").floatValue = IndicatorGlyphs.TargetPoints;

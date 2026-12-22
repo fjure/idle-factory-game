@@ -30,8 +30,6 @@ namespace IdleFactory.Unity.Presentation
         GantryLamp,
         /// <summary>T628 (look C): the corner pilaster where the back wall meets a side wall. Only a set that draws it (<see cref="SiteArtSet.HasWallCorner"/>) places it.</summary>
         WallCorner,
-        /// <summary>T658 (look C): the strip of a machine trunk. Placed per location by <see cref="SiteTrunkPlan"/>, never by <see cref="SiteEnvironmentPlan"/>.</summary>
-        Trunk,
         /// <summary>T658 (look C): the build-here mark of an empty unlocked location. Placed per location by the view, never by <see cref="SiteEnvironmentPlan"/>.</summary>
         BuildHere,
     }
@@ -131,6 +129,9 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The rows between the back of the deck and the horizon (the ground ends there, the silhouette stands on it).</summary>
         public const int HorizonRows = 1;
+
+        /// <summary>The depth of one horizon row and of one side-wall segment: the art is drawn for the F006 row pitch, so a look with taller rows places more segments instead of leaving gaps.</summary>
+        private const float ArtRowHeight = SlotGridLayout.PitchY;
 
         public const string FloorKey = "F007-A-ENV-FLOOR";
 
@@ -322,6 +323,9 @@ namespace IdleFactory.Unity.Presentation
             return plan;
         }
 
+        /// <summary>The extra floor left and right of the outer columns in a look with 3D pads, in world units.</summary>
+        public const float PadSideMargin = 0.2f;
+
         private void Fill()
         {
             var deck = Layout.DeckBounds;
@@ -337,8 +341,8 @@ namespace IdleFactory.Unity.Presentation
 
             // Ground: out to the sides and the front, and back to the horizon.
             var groundCols = cols + 2 * GroundSideCells;
-            var groundRows = rows + GroundFrontCells + HorizonRows;
-            var groundRect = new Rect(centreX - groundCols * cw * 0.5f, deck.yMin - GroundFrontCells * ch, groundCols * cw, groundRows * ch);
+            var horizonDepth = HorizonRows * Mathf.Min(ch, ArtRowHeight);
+            var groundRect = new Rect(centreX - groundCols * cw * 0.5f, deck.yMin - GroundFrontCells * ch, groundCols * cw, (rows + GroundFrontCells) * ch + horizonDepth);
             HorizonY = groundRect.yMax;
 
             // Background: a zenith block over a six-tone band over the far silhouette, all behind the ground.
@@ -354,7 +358,11 @@ namespace IdleFactory.Unity.Presentation
             Add(S.Ground, groundRect, true, false, BaseLayer, OrderGround);
 
             // The deck field: one tile per lattice cell (the tile period equals the pitch).
-            var deckRect = new Rect(centreX - deckWidth * 0.5f, deck.yMin, deckWidth, deckHeight);
+            // A look with 3D pads stands them three-quarter: the pad of the outer column needs a little more floor beside it, and the front margin row, which no tall machine reaches into, is half as deep.
+            var side = S.DrawsProductionLines ? PadSideMargin : 0f;
+            var front = S.DrawsProductionLines ? ch * 0.5f : 0f;
+            deckHeight -= front;
+            var deckRect = new Rect(centreX - deckWidth * 0.5f - side, deck.yMin + front, deckWidth + 2f * side, deckHeight);
             Add(S.Floor, deckRect, true, false, BaseLayer, OrderFloor);
 
             // Boundary: the deck kerb at every stage, the yard wall from stage 1, the gantry at stage 2.
@@ -373,12 +381,14 @@ namespace IdleFactory.Unity.Presentation
                 Add(S.WallBack, new Rect(deckRect.xMin, deckRect.yMax, deckRect.width, S.WallBack.Height), true, false, DeckLayer, OrderWall);
                 // One wall piece per lattice row, flush on the kerb and running to the corners. The A segment is as tall as the row; the B segment rises above its row (T623), so it
                 // is placed by its pivot (the middle of the row footprint) and the rows nearer the viewer draw later, so each covers the foot of the segment behind it.
-                for (var row = 0; row < rows; row++)
+                var wallRows = Mathf.Max(rows, Mathf.CeilToInt(deckHeight / ArtRowHeight - 0.01f));
+                var wallRow = deckHeight / wallRows;
+                for (var row = 0; row < wallRows; row++)
                 {
-                    var y = deckRect.yMin + row * ch;
-                    var order = S.StackedSideWall ? OrderWall + (rows - 1 - row) : OrderWall;
-                    var bottom = S.StackedSideWall ? y + ch * 0.5f - S.WallSide.PivotY * S.WallSide.Height : y;
-                    var height = S.StackedSideWall ? S.WallSide.Height : ch;
+                    var y = deckRect.yMin + row * wallRow;
+                    var order = S.StackedSideWall ? OrderWall + (wallRows - 1 - row) : OrderWall;
+                    var bottom = S.StackedSideWall ? y + wallRow * 0.5f - S.WallSide.PivotY * S.WallSide.Height : y;
+                    var height = S.StackedSideWall ? S.WallSide.Height : wallRow;
                     Add(S.WallSide, new Rect(deckRect.xMin - S.WallSide.Width, bottom, S.WallSide.Width, height), false, false, DeckLayer, order);
                     Add(S.WallSide, new Rect(deckRect.xMax, bottom, S.WallSide.Width, height), false, true, DeckLayer, order);
                 }

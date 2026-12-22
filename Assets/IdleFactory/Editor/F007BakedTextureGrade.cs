@@ -1,0 +1,54 @@
+using System;
+using UnityEditor;
+using UnityEngine;
+
+namespace IdleFactory.Editor
+{
+    /// <summary>
+    /// The colour grade of the baked machine textures, applied on import so the baked files and their provenance hashes stay as Blender wrote them (owner, 2026-12-22): the yellowish cream becomes more neutral and the
+    /// green a little lighter and more turquoise. Copper, brass, steel, brick and the dark parts keep their baked colours.
+    /// </summary>
+    public sealed class F007BakedTextureGrade : AssetPostprocessor
+    {
+        public override uint GetVersion() => 1;
+
+        private void OnPostprocessTexture(Texture2D texture)
+        {
+            var slash = assetPath.LastIndexOf('/');
+            if (!assetPath.StartsWith("Assets/IdleFactory/Art/F007/", StringComparison.Ordinal) || string.CompareOrdinal(assetPath, slash + 1, "x4_", 0, 3) != 0
+                || !assetPath.EndsWith("_baked.png", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            for (var level = 0; level < texture.mipmapCount; level++)
+            {
+                var pixels = texture.GetPixels(level);
+                for (var i = 0; i < pixels.Length; i++)
+                {
+                    pixels[i] = Grade(pixels[i]);
+                }
+
+                texture.SetPixels(pixels, level);
+            }
+        }
+
+        public static Color Grade(Color colour)
+        {
+            Color.RGBToHSV(colour, out var h, out var s, out var v);
+            var hue = h * 360f;
+            // Light, weakly saturated yellow: the cream paint. Brass is far more saturated, the concrete of the pads is darker.
+            var cream = Window(hue, 26f, 34f, 56f, 66f) * Window(s, 0.04f, 0.08f, 0.36f, 0.46f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.60f, 0.72f, v));
+            var green = Window(hue, 145f, 158f, 184f, 196f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.45f, s));
+            s *= 1f - 0.42f * cream;
+            v *= 1f + 0.12f * green;
+            hue = Mathf.Lerp(hue, 174f, 0.5f * green);
+            var graded = Color.HSVToRGB(hue / 360f, s, Mathf.Clamp01(v));
+            graded.a = colour.a;
+            return graded;
+        }
+
+        private static float Window(float x, float a, float b, float c, float d) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, x)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(d, c, x));
+    }
+}
