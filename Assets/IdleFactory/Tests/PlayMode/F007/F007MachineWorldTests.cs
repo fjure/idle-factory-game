@@ -544,7 +544,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             foreach (var size in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1080, 2640), new Vector2Int(1536, 2048) })
             {
                 yield return ScreenShape.Set(size.x, size.y);
-                run.Bootstrap.RunShell.ApplyDeviceProfile(ShellDeviceProfile.Touch(size.x, size.y, size.x == 1080 ? 420f : 264f));
+                ScreenShape.ApplyDensity(run.Bootstrap.RunShell, size.x == 1080 ? 420f : 264f);
                 for (var i = 0; i < 20; i++)
                 {
                     yield return null;

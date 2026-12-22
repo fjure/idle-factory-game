@@ -313,11 +313,13 @@ namespace IdleFactory.Tests.PlayMode.F007
         {
             yield return ScreenShape.Set(width, width == 1080 ? 2400 : 2048);
             // The signs have a size in points, so the test needs the pixel density of the device: a phone and a tablet, as in the acceptance pictures.
-            run.Bootstrap.RunShell.ApplyDeviceProfile(ShellDeviceProfile.Touch(Screen.width, Screen.height, width == 1080 ? 420f : 264f));
+            ScreenShape.ApplyDensity(run.Bootstrap.RunShell, width == 1080 ? 420f : 264f);
             for (var i = 0; i < 20; i++)
             {
                 yield return null;
             }
+
+            Assert.That(run.Bootstrap.RunShell.DeviceProfile.Dpi, Is.EqualTo(width == 1080 ? 420f : 264f), "the signs have the size of the device under test");
 
             var bootstrap = run.Bootstrap;
             var grid = bootstrap.SlotGrid;

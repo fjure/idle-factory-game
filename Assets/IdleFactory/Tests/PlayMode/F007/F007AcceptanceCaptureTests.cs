@@ -82,15 +82,16 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         // The size the interface has on a real device of this resolution: a phone of 420 dpi, a tablet of 264.
         private void AsDevice() =>
-            run.Bootstrap.RunShell.ApplyDeviceProfile(IdleFactory.Unity.Presentation.ShellDeviceProfile.Touch(Screen.width, Screen.height, Screen.width * 4 > Screen.height * 2.6f ? 264f : 420f));
+            ScreenShape.ApplyDensity(run.Bootstrap.RunShell, DeviceDensity);
+
+        private static float DeviceDensity => Screen.width * 4 > Screen.height * 2.6f ? 264f : 420f;
 
         private IEnumerator Shot(string name, float textScale = 0f)
         {
-            // The editor asks the PC for its own screen density when its window changes: a picture keeps the density of the device.
             Assert.That(run.Bootstrap.RunPersistence.Lifecycle, Is.EqualTo(IdleFactory.Core.Application.LifecycleState.Running), "the run goes on while picture " + name + " is taken");
+            AsDevice();
             for (var i = 0; i < 20; i++)
             {
-                AsDevice();
                 if (textScale > 0f)
                 {
                     run.Bootstrap.RunShell.ApplyTextScale(textScale); // the shell asks the system for the scale again after a change of the device
@@ -99,6 +100,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 yield return Frames(1);
             }
 
+            Assert.That(run.Bootstrap.RunShell.DeviceProfile.Dpi, Is.EqualTo(DeviceDensity), "picture " + name + " shows the interface of the device");
             yield return new WaitForEndOfFrame();
             var image = ScreenCapture.CaptureScreenshotAsTexture();
             Directory.CreateDirectory(Folder);

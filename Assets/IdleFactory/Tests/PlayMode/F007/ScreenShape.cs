@@ -22,6 +22,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(new Vector2Int(Screen.width, Screen.height), Is.EqualTo(new Vector2Int(width, height)), "the screen shape under test");
         }
 
+        /// <summary>Gives the interface the size it has on a device of this pixel density. The interface measures the PC again every now and then, and signs and buttons shrink with it, so that is switched off.</summary>
+        public static void ApplyDensity(IdleFactory.Unity.UI.RunShellDocument shell, float dpi)
+        {
+            shell.AutoProbeDevice = false;
+            shell.ApplyDeviceProfile(IdleFactory.Unity.Presentation.ShellDeviceProfile.Touch(Screen.width, Screen.height, dpi));
+        }
+
         public static IEnumerator Restore()
         {
             if (before is { } size)

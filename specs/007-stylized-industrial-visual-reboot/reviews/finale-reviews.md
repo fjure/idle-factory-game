@@ -5,8 +5,8 @@ Five separate read-only model agents, 2026-12-22. None of them wrote code, art o
 | Lens | Rounds and commits | Final verdict |
 |---|---|---|
 | Unity architecture, code, regressions | 4: `85615d75`, `292884f3`, `65c2f8f2`, `a9f46e08` | PASS for the code |
-| Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 5: up to `e19a6189` | PASS |
-| Mobile UX, touch, readability (also the answering agent of trial round 1) | 5: up to `e19a6189` | PASS |
+| Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 6: up to `525ee0f7` | PASS |
+| Mobile UX, touch, readability (also the answering agent of trial round 1) | 6: up to `525ee0f7` | PASS |
 | Performance and resources | 2: `85615d75`, `292884f3` | PASS |
 | Tests, spec coverage, acceptance criteria | 4: `85615d75`, `292884f3`, `d9dd2970`, `a9f46e08` | PASS |
 
@@ -30,7 +30,7 @@ Round 4 of the architecture and the tests lens also covers the change of the flo
 
 ## Rubric (anchors 2.0.0), last scores
 
-| Dimension | Art lens (`e19a6189`) | UX lens (`e19a6189`) | Mean |
+| Dimension | Art lens (`525ee0f7`) | UX lens (`525ee0f7`) | Mean |
 |---|---|---|---|
 | D1 silhouettes | 5 | 4 | 4.5 |
 | D2 materials | 4 | 4 | 4.0 |
@@ -38,15 +38,16 @@ Round 4 of the architecture and the tests lens also covers the change of the flo
 | D4 composition | 4 | 4 | 4.0 |
 | D5 density | 4 | 4 | 4.0 |
 | D6 state readability | 4 | 4 | 4.0 |
-| D7 animation | 4 (round 3, not scored again) | 4, provisional | 4.0 |
-| D8 consistency | 4 | 4, provisional | 4.0 |
+| D7 animation | 4 | 4, provisional | 4.0 |
+| D8 consistency | 4 | 4 | 4.0 |
 
-**SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, D7 and D8 rest partly on older or provisional scores, the floor became 3 % darker and the wheel was fixed after these scores, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
+**SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, D7 of the UX lens is provisional because no clip shows a stopped machine among running ones, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
 
 ## Open findings, none of high severity
 
 - Tests that are still missing: signs after a prestige, a resume from a real suspension with the 3D machines, the stop of the depot, the lock labels. 200 % text is proven by pictures only.
-- The information icons in the head line touch the numbers at 200 % text size.
+- The information icons in the head line touch the numbers at 200 % text size, and the settings gear moves to a row of its own.
+- On a phone the warning sign still covers the lower part of the Smelter's ladle at levels 25 and 50; the art lens also sees the fire door partly covered, the UX lens sees it clear.
 - Near-white steel grades slightly above full white, so the brightest highlights can clip.
 - The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner decides.
 - With the machine card open, a red sign and the neighbour's chevron stand about 6 points apart.
