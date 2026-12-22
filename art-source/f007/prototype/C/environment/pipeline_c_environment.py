@@ -140,7 +140,7 @@ def families() -> dict:
     d = db
     fam = {}
     fam["floor"] = [
-        piece("f007-c-env-floor", "F007-C-ENV-FLOOR", "floor", role="deck field tile, one lattice cell"),
+        _e("f007-c-env-floor", "F007-C-ENV-FLOOR", d.floor_tile(), role="deck field tile, one lattice cell, drawn by env_draw_c.floor_tile"),
         piece("f007-c-env-ground", "F007-C-ENV-GROUND", "ground", role="ground tile beyond the deck (gravel and concrete: a different surface from the steel deck, no panel seams)"),
         piece("f007-c-env-site-patch-t1", "F007-C-ENV-SITE-PATCH-T1", "site-patch", role="finish tier 1 site patch, one cell", purpose="Reinforced hardstanding for the depot approach: a framed steel-rimmed pad laid on the deck grid", traceTest="no: a framed pad on the deck, no run enters or leaves it"),
     ]
@@ -177,7 +177,7 @@ def families() -> dict:
         _e("f007-c-label-lock-l%d" % n, "F004-LABEL-LOCK-L%d" % n, d.lock_label(n), pivot=(0.5, 0.5)) for n in (2, 3, 4, 5)
     ] + [
         _e("f007-c-build-here", "F007-C-BUILD-HERE", d.build_here(), pivot=(0.5, 0.5), role="the mark of an empty unlocked location: a dashed outline with a plus sign (T658, FR-025)"),
-        _e("f007-c-trunk", "F007-C-TRUNK", d.trunk_strip(), pivot=(0.5, 0.5), role="the static trunk line from a machine to the depot, stretched and turned by the view (T658, FR-023)"),
+        _e("f007-c-marker-plate", "F007-C-MARKER-PLATE", d.marker_plate(), pivot=(0.5, 0.5), role="the plate under the icon of a world warning"),
     ]
     chip_pivot = (0.5, 24 / 68)
     fam["deposits"] = [
@@ -206,22 +206,22 @@ GROUP_PURPOSE = {
     "infra": "cosmetic infrastructure with purpose lines",
     "background": "sky and far silhouette",
     "slots": "foundations (slot plates)",
-    "marks": "selection frame, lock labels, the build-here mark and the trunk line",
+    "marks": "selection frame, lock labels and the build-here mark",
     "deposits": "the ore vein at rest, three stages",
     "fx": "completion, upgrade, spark, steam, build dust, highlight, vein chip and deposit highlight",
 }
 
 KNOWN_GAPS = {
     "floor": ["The site patch of finish tier 1 is one cell; where it sits is decided by SiteEnvironmentPlan, not by the art.",
-              "The floor and ground tiles have no per-cell variation: the period equals the lattice pitch (2.9166667 x 2.25 world units).",
+              "The floor and ground tiles have no per-cell variation: the floor period equals the lattice pitch (2.9166667 x 3.6 world units).",
               "The site patch corners show the dark gap tone of the base box for about 1 pixel."],
     "boundary": ["The gantry uprights are one sprite per upright, not a multi-row mesh.", "The side wall is one segment per lattice row; the segments overlap on screen by the wall height and are ordered front to back.",
                  "The lamp lens is dark glass: no light source, no glow (the lamp lights of C are the dev pool of the C look, not part of this art)."],
     "infra": ["There is no containers piece in C (not in the C purpose list).", "The depot housing vents and ladder rail (brief item 11) belong to the depot art and are not drawn here."],
     "background": ["The silhouette repeats after 372 px, with no parallax.", "The sky band is a smooth gradient, not a banded ramp; the zenith block is one flat tone."],
     "slots": ["One locked plate serves L2 to L5 (aliases); only the label differs.", "The plates are screen-aligned rectangles under the isometric machines, like the floor plates; the machine footprint is a diamond inside the rectangle."],
-    "marks": ["The selection frame is a rounded rectangle on the plate canvas, not a diamond.", "The lock labels are the A drawings resampled by 2.",
-              "The build-here mark is a screen-aligned dashed rectangle on the plate canvas, like the plate.", "The trunk strip is one 32 x 8 px line; the view stretches it per segment and turns it for the vertical runs."],
+    "marks": ["The selection frame and the build-here mark are squares; the view lays them on the pad.", "The lock labels are the A drawings resampled by 2.",
+              ],
     "deposits": ["The vein rocks are scattered by fixed tables (no random numbers); S1 to S3 differ by count and height."],
     "fx": ["The effect frames are the A drawings resampled by 2 with a Lanczos filter: they keep the A pixel structure at a soft edge (a deviation from a native C effect set).",
            "There is no accent loop per machine: the layered overlay and emissive mask carry the process in C."],

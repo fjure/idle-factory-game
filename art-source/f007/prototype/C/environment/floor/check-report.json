@@ -9,7 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
-        "maxCanvas": 280,
+        "maxCanvas": 346,
         "over": []
       },
       "passed": true
@@ -54,14 +54,14 @@
       "details": {
         "assets": {
           "f007-c-env-floor": {
-            "hue": 222.8,
-            "meanY": 0.1076,
+            "hue": 36.0,
+            "meanY": 0.2177,
             "ok": true,
-            "shareAbove": 0.9956
+            "shareAbove": 1.0
           },
           "f007-c-env-ground": {
-            "hue": 286.0,
-            "meanY": 0.0384,
+            "hue": 354.9,
+            "meanY": 0.0425,
             "ok": true,
             "shareAbove": 1.0
           },
@@ -78,8 +78,8 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-c-env-floor": 1.085,
-          "f007-c-env-ground": 1.044
+          "f007-c-env-floor": 1.087,
+          "f007-c-env-ground": 1.045
         },
         "note": "mean first column against mean last column of each tiled piece"
       },

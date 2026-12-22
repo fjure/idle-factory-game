@@ -9,7 +9,7 @@
     "atlas_page_cap": {
       "details": {
         "cap": 508,
-        "maxCanvas": 272,
+        "maxCanvas": 344,
         "over": []
       },
       "passed": true

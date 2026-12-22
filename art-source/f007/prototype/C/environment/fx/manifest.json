@@ -4,34 +4,34 @@
       "aliases": [],
       "assetId": "f007-c-fx-pop",
       "canvas": [
-        272,
-        144
+        344,
+        216
       ],
       "fps": 12,
       "frames": [
         {
           "file": "pixel/f007-c-fx-pop_00.png",
-          "sha256": "7fdec68e3ce7cfd2c8e9b9f3d40d5e9e948a14a55ab53630f570e2b2dc57d284"
+          "sha256": "861d481ea012c42fec6c9ba3ac5098876baf4995e7f431906b78c28611a9c0e1"
         },
         {
           "file": "pixel/f007-c-fx-pop_01.png",
-          "sha256": "7522e4bc4373153c97cfc45447380790c1029533d7c115fe2b2761caea28ed3b"
+          "sha256": "b71fba2189216931e26358e236c56ffdd654d2634b72ff7de473c5a42d0a0f25"
         },
         {
           "file": "pixel/f007-c-fx-pop_02.png",
-          "sha256": "08fea11c80a184fc7cf0623f4db21b712d3def061aeb56e54d99161f2350f1f8"
+          "sha256": "596833f4eafff7062fde4ef7e9c26bd1982f50aee739f72bd5aeddb633b23399"
         },
         {
           "file": "pixel/f007-c-fx-pop_03.png",
-          "sha256": "7eb947889c13e4bb377e36f6d69bdfccacd77550b25ea66369c00db83f9a80ae"
+          "sha256": "f87ba85f1bdbf7f8706b9775eed597ac28b3fb912ff6b6ab38ed78ef983e7810"
         },
         {
           "file": "pixel/f007-c-fx-pop_04.png",
-          "sha256": "4f67d6ed2e40c4c8113d22fb2f0d516e28820ea454cdd5551de5f2fd56bc3eee"
+          "sha256": "6740b4413c865f320b77395bd53e6b5e9f753ddca5baa0a3ba0a2068b0d08aad"
         },
         {
           "file": "pixel/f007-c-fx-pop_05.png",
-          "sha256": "be6bdabf9a4d8e80bd3a3527a1a64a46be7287446b3cf7f9ed8d0190ad0cb8be"
+          "sha256": "c470009ef8ef51489268cbb340430ee9627f01d5a52131e843b8eb1e93dfe38d"
         }
       ],
       "key": "F006-FX-COMPLETION-POP",
@@ -43,8 +43,8 @@
         0.5
       ],
       "pivotPx": [
-        136.0,
-        72.0
+        172.0,
+        108.0
       ],
       "ppu": 96,
       "provenanceRef": "provenance.json",
@@ -275,14 +275,14 @@
       "aliases": [],
       "assetId": "f007-c-fx-highlight",
       "canvas": [
-        272,
-        144
+        344,
+        216
       ],
       "fps": 1,
       "frames": [
         {
           "file": "pixel/f007-c-fx-highlight_00.png",
-          "sha256": "eb464d45fa9953b72dfe6cfa7806e5ffc67764e11f19911b67b0100a156b1de3"
+          "sha256": "61005b1f097193256b17637a57de0005e1e7dcf9565d984851445375c041615e"
         }
       ],
       "key": "F006-FX-COMPLETION-HIGHLIGHT",
@@ -294,8 +294,8 @@
         0.5
       ],
       "pivotPx": [
-        136.0,
-        72.0
+        172.0,
+        108.0
       ],
       "ppu": 96,
       "provenanceRef": "provenance.json",

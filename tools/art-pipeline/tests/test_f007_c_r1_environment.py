@@ -1,7 +1,7 @@
 """T655 remediation (F007 R1, owner pick "V2, but the lights of V1"): the warm ground, walls, pads and sky of look C, graded by `art-source/f007/prototype/C/r1/r1_environment.py`.
 
 The deck itself is the lit-floor shader (`_DeckGain`, measured in Unity by F007CR1LookTests); these tests cover the unlit sprites: the graded outputs equal the grade of the kept T628 inputs, the value
-steps the world keeps (void floor, mood cap, wall over ground, pad under machine, trunk and build-here marks on the new deck), the V1 dusk sky and the lifted ore light band."""
+steps the world keeps (void floor, mood cap, wall over ground, pad under machine, build-here mark on the new deck), the V1 dusk sky and the lifted ore light band."""
 from __future__ import annotations
 
 import json
@@ -70,11 +70,12 @@ def test_the_grade_keeps_the_alpha_and_a_piece_that_is_not_graded_is_unchanged()
     assert r1e.grade("f007-c-env-floor", other) is other
 
 
-def test_the_ground_is_a_warm_dark_mauve_above_the_void_floor_and_the_deck_is_lighter_than_it():
+def test_the_ground_is_warm_dark_earth_above_the_void_floor_and_the_deck_is_lighter_than_it():
     y, px = mean_y(out("floor", "f007-c-env-ground"))
     assert chk.R1_GROUND_Y_BAND[0] <= y <= chk.R1_GROUND_Y_BAND[1], y
     assert min(chk.luminance(p) for p in px) >= chk.MOOD_MIN_Y, "every ground pixel is at or above the void floor"
-    assert chk.R1_GROUND_HUE_BAND[0] <= chk.hue_degrees(chk._mean_rgb(px)) <= chk.R1_GROUND_HUE_BAND[1]
+    hue = chk.hue_degrees(chk._mean_rgb(px))
+    assert chk.R1_GROUND_HUE_BAND[0] <= (hue if hue >= 180 else hue + 360) <= chk.R1_GROUND_HUE_BAND[1]
     assert chk.contrast(lum(DECK_RGB), y) >= 2.0, "the deck reads over the ground at the kerb"
 
 
@@ -103,17 +104,10 @@ def test_the_pads_are_darker_than_the_deck_and_than_a_lit_machine_and_the_machin
 def test_the_site_patch_matches_the_lit_deck():
     y, px = mean_y(out("floor", "f007-c-env-site-patch-t1"))
     assert abs(y - lum(DECK_RGB)) / lum(DECK_RGB) < 0.12, y
-    assert chk.R1_GROUND_HUE_BAND[1] <= chk.hue_degrees(chk._mean_rgb(px)) or chk.hue_degrees(chk._mean_rgb(px)) < 30, "warm grey, not the old cool blue"
+    assert chk.hue_degrees(chk._mean_rgb(px)) >= 340 or chk.hue_degrees(chk._mean_rgb(px)) < 30, "warm grey, not the old cool blue"
 
 
-def test_the_trunk_and_the_build_here_mark_read_on_the_new_deck_and_pads():
-    trunk = Image.open(out("marks", "f007-c-trunk")).convert("RGBA")
-    colours = {p[:3] for p in trunk.getdata() if p[3] == 255}
-    keyline = min(colours, key=chk.luminance)
-    core = max(colours, key=chk.luminance)
-    deck = lum(DECK_RGB)
-    assert chk.contrast(deck, chk.luminance(keyline)) >= 3.0, "the dark keyline reads on the deck"
-    assert chk.contrast(chk.luminance(core), deck) >= 2.0, "the amber core separates from the deck"
+def test_the_build_here_mark_reads_on_the_new_pads():
     mark = Image.open(out("marks", "f007-c-build-here")).convert("RGBA")
     ys = sorted(chk.luminance(p[:3]) for p in mark.getdata() if p[3] == 255)
     dash = ys[int(len(ys) * 0.9)]

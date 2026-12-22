@@ -9,17 +9,15 @@
   "candidateSelection": "none: one deterministic render or drawing per piece, no candidates",
   "generatedTextures": [],
   "knownGaps": [
-    "The selection frame is a rounded rectangle on the plate canvas, not a diamond.",
-    "The lock labels are the A drawings resampled by 2.",
-    "The build-here mark is a screen-aligned dashed rectangle on the plate canvas, like the plate.",
-    "The trunk strip is one 32 x 8 px line; the view stretches it per segment and turns it for the vertical runs."
+    "The selection frame and the build-here mark are squares; the view lays them on the pad.",
+    "The lock labels are the A drawings resampled by 2."
   ],
   "license": "authored: project-owned procedural model, materials and scripts, no third-party material",
   "look": "F007-C",
   "outputs": [
     {
       "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-slot-selected_00.png",
-      "sha256": "8f3b3f8cf080a87e70037deb872f23b8f63007e246509215ec0d85b506216026"
+      "sha256": "2f85bfe0044c8268afcb325b928ff6988544790c553d9301099f32fc9ed0f1d9"
     },
     {
       "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-label-lock-l2_00.png",
@@ -39,18 +37,18 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-build-here_00.png",
-      "sha256": "53c83c56750bed54f6813c155b572dca9fcfe7f41951d6efa014e86da63ee442"
+      "sha256": "1c18f717783542a11373e9ffda62d37aa7e94502d7b3a276c309fd5beb011c4c"
     },
     {
-      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-trunk_00.png",
-      "sha256": "8d6b5adf5178e7746e124169393f7bc3f064b6fc062f81bd113d0a52d920a927"
+      "path": "art-source/f007/prototype/C/environment/marks/pixel/f007-c-marker-plate_00.png",
+      "sha256": "0bced9c77fe7a67a6022ea555f636d736855d9ed9d5d4c3728b7e52a89ba775b"
     }
   ],
   "parameters": {
     "canvases": {
       "f007-c-build-here": [
-        240,
-        136
+        190,
+        190
       ],
       "f007-c-label-lock-l2": [
         240,
@@ -68,17 +66,17 @@
         240,
         136
       ],
-      "f007-c-slot-selected": [
-        240,
-        136
+      "f007-c-marker-plate": [
+        64,
+        64
       ],
-      "f007-c-trunk": [
-        32,
-        8
+      "f007-c-slot-selected": [
+        236,
+        236
       ]
     },
     "density": "D96 (96 art px per world unit)",
-    "purpose": "selection frame, lock labels, the build-here mark and the trunk line",
+    "purpose": "selection frame, lock labels and the build-here mark",
     "randomness": "none"
   },
   "pipeline": "v2-prototype",
@@ -100,11 +98,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
-      "sha256": "7c8cf5ac1d438b231635adc4283d74d7ec0729e4fc30c712b9828b3d1d0a1677"
+      "sha256": "b8211b4cad31b45d22f149dd452caea02afb28b12c69311d65ae9d1d105cf4ea"
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "74ec285ab09e168af8f065d983a23b36c7dbc2dd1c16fb052d0e3eee0f8ba79c"
+      "sha256": "1b0b3a89b20bc55a71fc22db1f4521fbc3c95e8fe71d16cc8b79c878954bd047"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -112,7 +110,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/env_draw_c.py",
-      "sha256": "2b77b990fca24403084f4bbfa9cccb96637d939906b0b8540a137f9d6494e26a"
+      "sha256": "81ee0ddc3a386290305aebf67a56789682a2480a23281b045dad04823997173e"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",
