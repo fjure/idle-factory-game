@@ -495,7 +495,7 @@ namespace IdleFactory.Editor
             switch (family)
             {
                 case "miner":
-                    AddMover(list, modelRoot, "Wheel", F007MachineAnimator.MoverKind.Spin, Vector3.up, 72f, 0f, true);
+                    AddMover(list, modelRoot, "Wheel", F007MachineAnimator.MoverKind.Spin, Vector3.right, 72f, 0f, true);
                     AddMover(list, modelRoot, "DrillHead", F007MachineAnimator.MoverKind.Spin, Vector3.up, 180f, 0f, false);
                     break;
                 case "smelter":
@@ -540,7 +540,8 @@ namespace IdleFactory.Editor
                     {
                         target = t,
                         kind = kind,
-                        localAxis = axis,
+                        // The axis is the one of the part itself: the great wheel of the later stages stands a quarter turn against the small one.
+                        localAxis = kind == F007MachineAnimator.MoverKind.Spin && axis == Vector3.right ? t.localRotation * axis : axis,
                         speed = speed,
                         amount = amount,
                         phase = phase,

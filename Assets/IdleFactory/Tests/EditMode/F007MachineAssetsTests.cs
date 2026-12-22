@@ -47,6 +47,62 @@ namespace IdleFactory.Tests.EditMode
             Assert.That(triangles, Is.InRange(1000, 20000), name);
         }
 
+        /// <summary>A wheel turns round its own axle: its round rim then fills the same box at every angle. Turned round any other axis it would tumble like a coin.</summary>
+        [Test]
+        public void EveryWheelTurnsRoundItsOwnAxle([Values("miner", "press")] string family, [Values("", "_s1", "_s2", "_s3")] string stage)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/IdleFactory/Art/F007/Prefabs/F007_" + family + stage + ".prefab");
+            var machine = Object.Instantiate(prefab);
+            try
+            {
+                var token = family == "miner" ? "_Wheel" : "_Flywheel";
+                var animator = machine.GetComponent<IdleFactory.Unity.Presentation.F007MachineAnimator>();
+                var wheels = 0;
+                foreach (var filter in machine.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!filter.name.EndsWith(token) && !filter.name.EndsWith(token + "_LOD1"))
+                    {
+                        continue;
+                    }
+
+                    wheels++;
+                    animator.Restart(0f);
+                    animator.Advance(0d, true, false);
+                    var first = BoxOf(filter);
+                    var rotation = filter.transform.localRotation;
+                    for (var time = 0.4d; time < 3d; time += 0.4d)
+                    {
+                        animator.Advance(time, true, false);
+                        var box = BoxOf(filter);
+                        Assert.That(Vector3.Distance(box, first), Is.LessThan(0.08f * first.magnitude), prefab.name + "/" + filter.name + " at " + time + " s: " + box + " instead of " + first);
+                    }
+
+                    Assert.That(Quaternion.Angle(rotation, filter.transform.localRotation), Is.GreaterThan(5f), prefab.name + "/" + filter.name + " turns");
+                }
+
+                Assert.That(wheels, Is.GreaterThan(0), prefab.name + " has a wheel");
+            }
+            finally
+            {
+                Object.DestroyImmediate(machine);
+            }
+        }
+
+        private static Vector3 BoxOf(MeshFilter filter)
+        {
+            var points = filter.sharedMesh.vertices;
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            foreach (var point in points)
+            {
+                var world = filter.transform.localToWorldMatrix.MultiplyPoint3x4(point);
+                min = Vector3.Min(min, world);
+                max = Vector3.Max(max, world);
+            }
+
+            return max - min;
+        }
+
         [Test]
         public void PlinthAndBlobPoolTexturesExistInProductionArtFolder()
         {

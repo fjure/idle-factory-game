@@ -170,7 +170,7 @@ MonoBehaviour:
   movers:
   - target: {fileID: 8593135147872050525}
     kind: 0
-    localAxis: {x: 0, y: 1, z: 0}
+    localAxis: {x: 1, y: 0, z: 0}
     speed: 72
     amount: 0
     phase: 0
@@ -180,7 +180,7 @@ MonoBehaviour:
     restLocalPosition: {x: 0.56, y: 3.0402, z: 0}
   - target: {fileID: 7492838283344848212}
     kind: 0
-    localAxis: {x: 0, y: 1, z: 0}
+    localAxis: {x: 1, y: 0, z: 0}
     speed: 72
     amount: 0
     phase: 0

@@ -25,13 +25,20 @@ namespace IdleFactory.Unity.Presentation
         public const int BadgeOrderOffset = 3;
 
         /// <summary>
-        /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, below the working parts (fire door, ladle, ram, bench). The sign grows upward from
-        /// here when the camera is far away, so it never reaches down over the machine of the next row. The place keeps the sign clear of the tap shapes of the machine beside it and of the one in front, on a phone and on a tablet.
+        /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, beside the working parts (fire door, ladle, ram, bench). The sign grows upward from
+        /// here when the camera is far away, so it never reaches down over the machine of the next row. The upgrade chevron takes the same place on the left rim while a state sign shows.
         /// </summary>
-        public static readonly Vector2 PadSign = new Vector2(0.88f, -0.52f);
+        public static readonly Vector2 PadSign = new Vector2(0.95f, -0.60f);
 
-        /// <summary>The upgrade chevron moves to the left rim while a state sign takes <see cref="PadSign"/>.</summary>
-        public static readonly Vector2 PadSecondSign = new Vector2(-0.88f, -0.52f);
+        /// <summary>The place of a sign that is large against the machines (a tablet, a small phone): a little inward and up, clear of the tap shapes of the machine beside it and of the one in front.</summary>
+        public static readonly Vector2 LargePadSign = new Vector2(0.88f, -0.52f);
+
+        // Half the width of a sign, in world units, at which it stands at PadSign and at LargePadSign; between them it moves evenly.
+        private const float SmallSignHalf = 0.37f;
+        private const float LargeSignHalf = 0.47f;
+
+        /// <summary>The place of the lower edge of a sign of this half width, right of the centre of its pad.</summary>
+        public static Vector2 SignPlace(float half) => Vector2.Lerp(PadSign, LargePadSign, Mathf.InverseLerp(SmallSignHalf, LargeSignHalf, half));
 
         /// <summary>A problem sign of a 3D machine stays this long after its problem ended, so a machine that waits for a moment in every cycle does not make its sign blink.</summary>
         public const float HoldSeconds = 1f;
@@ -45,6 +52,7 @@ namespace IdleFactory.Unity.Presentation
             public Material DefaultMaterial;
             public Vector2 IndicatorCentre;
             public Vector2 UpgradeCentre;
+            public float UpgradeSide;
             public string HeldMachine;
             public float ProblemUntil;
             public bool Problem;
@@ -196,19 +204,28 @@ namespace IdleFactory.Unity.Presentation
             {
                 if (slot.Indicator.enabled)
                 {
-                    Place(slot.Indicator, Raised(slot.IndicatorCentre, indicatorScale), indicatorScale);
+                    Place(slot.Indicator, Raised(slot.IndicatorCentre, 1f, indicatorScale), indicatorScale);
                 }
 
                 if (slot.Upgrade.enabled)
                 {
-                    Place(slot.Upgrade, Raised(slot.UpgradeCentre, upgradeScale), upgradeScale);
+                    Place(slot.Upgrade, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale), upgradeScale);
                 }
             }
         }
 
-        // The signs of the 3D machines stand on their lower edge; those of every other look are placed by their centre.
-        private Vector2 Raised(Vector2 place, float scale) =>
-            bound != null && bound.R3BlobAdapter != null ? place + new Vector2(0f, scale * IndicatorGlyphs.PlateSizePixels / (float)SlotGridLayout.Density * 0.5f) : place;
+        // The signs of the 3D machines stand on their lower edge on one side of the pad centre (1 right, -1 left); those of every other look are placed by their centre.
+        private Vector2 Raised(Vector2 place, float side, float scale)
+        {
+            if (bound == null || bound.R3BlobAdapter == null)
+            {
+                return place;
+            }
+
+            var half = scale * IndicatorGlyphs.PlateSizePixels / (float)SlotGridLayout.Density * 0.5f;
+            var sign = SignPlace(half);
+            return place + new Vector2(sign.x * side, sign.y + half);
+        }
 
         // The sign to show now: the state of the machine, or the problem sign it showed until a moment ago.
         private string Held(SlotIndicator slot, in SlotVisual visual, string key, string shown)
@@ -384,8 +401,9 @@ namespace IdleFactory.Unity.Presentation
                 if (bound.R3BlobAdapter != null)
                 {
                     var pad = layout.PlateCentreOf(new BuildingLocationId(i));
-                    slot.IndicatorCentre = pad + PadSign;
-                    slot.UpgradeCentre = pad + (key == null ? PadSign : PadSecondSign);
+                    slot.IndicatorCentre = pad;
+                    slot.UpgradeCentre = pad;
+                    slot.UpgradeSide = key == null ? 1f : -1f;
                 }
                 else
                 {
@@ -393,12 +411,12 @@ namespace IdleFactory.Unity.Presentation
                     slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
                 }
 
-                if (Draw(slot.Indicator, key, Raised(slot.IndicatorCentre, indicatorScale), indicatorScale))
+                if (Draw(slot.Indicator, key, Raised(slot.IndicatorCentre, 1f, indicatorScale), indicatorScale))
                 {
                     slot.IndicatorKey = key;
                 }
 
-                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, Raised(slot.UpgradeCentre, upgradeScale), upgradeScale);
+                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale), upgradeScale);
             }
         }
 

@@ -297,8 +297,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds + 0.1f); // the problem signs stay for their moment first
             for (var slot = 0; slot < 12; slot++)
             {
-                var sign = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds.center;
-                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.PadSign + new Vector2(0f, bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad, location " + (slot + 1));
+                var area = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds;
+                var sign = area.center;
+                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.SignPlace(area.extents.x) + new Vector2(0f, area.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad, location " + (slot + 1));
                 Check("upgrade glyph " + (slot + 1), bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot));
             }
 
