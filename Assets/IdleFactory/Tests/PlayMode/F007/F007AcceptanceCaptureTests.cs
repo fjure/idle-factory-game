@@ -87,10 +87,19 @@ namespace IdleFactory.Tests.PlayMode.F007
         private void AsDevice() =>
             run.Bootstrap.RunShell.ApplyDeviceProfile(IdleFactory.Unity.Presentation.ShellDeviceProfile.Touch(Screen.width, Screen.height, Screen.width * 4 > Screen.height * 2.6f ? 264f : 420f));
 
-        private IEnumerator Shot(string name)
+        private IEnumerator Shot(string name, float textScale = 0f)
         {
             AsDevice();
-            yield return Frames(20);
+            for (var i = 0; i < 20; i++)
+            {
+                if (textScale > 0f)
+                {
+                    run.Bootstrap.RunShell.ApplyTextScale(textScale); // the shell asks the system for the scale again after a change of the device
+                }
+
+                yield return Frames(1);
+            }
+
             yield return new WaitForEndOfFrame();
             var image = ScreenCapture.CaptureScreenshotAsTexture();
             Directory.CreateDirectory(Folder);
@@ -192,33 +201,66 @@ namespace IdleFactory.Tests.PlayMode.F007
             bootstrap.DisplayPreferences.TrySave(IdleFactory.Unity.Persistence.ReducedMotionPreference.On);
             bootstrap.RefreshReducedMotion();
             yield return Shot("reduced-motion");
-            bootstrap.RunShell.ApplyTextScale(2f);
-            yield return Frames(20);
-            yield return Shot("large-text");
+            yield return Shot("large-text", 2f);
             bootstrap.ShellPresenter.OpenSlot(4);
             yield return Frames(60);
-            yield return Shot("large-text-card");
+            yield return Shot("large-text-card", 2f);
         }
 
         /// <summary>Two seconds of the running factory in twelve pictures: the evidence of the motion for a reviewer who cannot run the game.</summary>
         [UnityTest]
         [Timeout(300000)]
-        public IEnumerator F_MotionStrip()
+        public IEnumerator F_MotionClip([Values(false, true)] bool reducedMotion)
         {
+            // Ten seconds of the running site at 30 pictures a second in real time (rubric D7), with the moment of every picture and every sign that changed.
             yield return Resolution(1080, 2400);
             yield return Start(true);
             yield return Fill(12, slot => 50);
+            if (reducedMotion)
+            {
+                run.Bootstrap.DisplayPreferences.TrySave(IdleFactory.Unity.Persistence.ReducedMotionPreference.On);
+                run.Bootstrap.RefreshReducedMotion();
+            }
+
             AsDevice();
             yield return Frames(20);
-            for (var i = 0; i < 12; i++)
+            var folder = Path.Combine(Folder, reducedMotion ? "motion-reduced" : "motion");
+            Directory.CreateDirectory(folder);
+            var log = new StringBuilder();
+            var signs = run.Bootstrap.LookViews.IndicatorView;
+            var shown = new string[12];
+            var region = new Rect(0f, 620f, 1080f, 1400f);
+            var target = new Texture2D(1080, 1400, TextureFormat.RGB24, false);
+            var start = Time.realtimeSinceStartupAsDouble;
+            var saved = 0;
+            while (Time.realtimeSinceStartupAsDouble - start < 10d)
             {
-                yield return Frames(10);
                 yield return new WaitForEndOfFrame();
-                var image = ScreenCapture.CaptureScreenshotAsTexture();
-                Directory.CreateDirectory(Path.Combine(Folder, "motion"));
-                File.WriteAllBytes(Path.Combine(Folder, "motion", "motion-" + i.ToString("00") + ".png"), image.EncodeToPNG());
-                UnityEngine.Object.Destroy(image);
+                var now = Time.realtimeSinceStartupAsDouble - start;
+                for (var slot = 0; slot < shown.Length; slot++)
+                {
+                    var key = signs.IndicatorKeyOf(slot) ?? "none";
+                    if (key != shown[slot])
+                    {
+                        log.AppendLine($"sign;{now:0.000};{slot};{key}");
+                        shown[slot] = key;
+                    }
+                }
+
+                if (now * 30d < saved)
+                {
+                    continue;
+                }
+
+                target.ReadPixels(region, 0, 0, false);
+                File.WriteAllBytes(Path.Combine(folder, "f" + saved.ToString("000") + ".jpg"), target.EncodeToJPG(85));
+                log.AppendLine($"picture;{now:0.000};{saved}");
+                saved++;
             }
+
+            UnityEngine.Object.Destroy(target);
+            File.WriteAllText(Path.Combine(folder, "clip.txt"), log.ToString());
+            Assert.That(saved, Is.GreaterThan(200), "pictures in 10 seconds");
         }
 
         /// <summary>Every type at every stage alone and large on the real deck of the running game: the pictures of the acceptance report and of the recognition test.</summary>
@@ -315,6 +357,44 @@ namespace IdleFactory.Tests.PlayMode.F007
             Inventory(text, "after " + LongRun + " frames");
             Directory.CreateDirectory(Folder);
             File.AppendAllText(Path.Combine(Folder, "performance-editor.txt"), text + Environment.NewLine);
+        }
+
+        /// <summary>What the other states of the site cost to draw: only pads, stopped machines (their own tint and glow) and the open build card (everything dimmed). Appends to the same file.</summary>
+        [UnityTest]
+        [Timeout(600000)]
+        public IEnumerator H_FiguresOfTheOtherStates()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var text = new StringBuilder();
+            yield return Frames(120);
+            yield return Cost(text, "empty site, pads only");
+            yield return Fill(11, _ => 50, slot => 1 + slot % 3);
+            yield return Cost(text, "11 machines at level 50 without input, stopped");
+            run.Bootstrap.ShellPresenter.OpenSlot(11);
+            yield return Frames(60);
+            yield return Cost(text, "the same with the build card open, dimmed");
+            Directory.CreateDirectory(Folder);
+            File.AppendAllText(Path.Combine(Folder, "performance-editor.txt"), text + Environment.NewLine);
+        }
+
+        private IEnumerator Cost(StringBuilder text, string state)
+        {
+            const int Count = 300;
+            long draws = 0, passes = 0, triangles = 0;
+            using var time = global::Unity.Profiling.ProfilerRecorder.StartNew(global::Unity.Profiling.ProfilerCategory.Internal, "Main Thread", Count);
+            for (var i = 0; i < Count; i++)
+            {
+                yield return Frames(1);
+                draws += UnityStats.drawCalls;
+                passes += UnityStats.setPassCalls;
+                triangles += UnityStats.triangles;
+            }
+
+            var samples = new System.Collections.Generic.List<global::Unity.Profiling.ProfilerRecorderSample>(Count);
+            time.CopyTo(samples);
+            var values = samples.Select(sample => sample.Value * 1e-6).OrderBy(value => value).ToArray();
+            text.AppendLine($"{state}: draw calls {draws / Count}, SetPass {passes / Count}, triangles {triangles / Count}, main thread median {values[values.Length / 2]:0.##} ms, p95 {values[values.Length * 95 / 100]:0.##} ms");
         }
 
         private static void Inventory(StringBuilder text, string when)

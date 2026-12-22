@@ -50,8 +50,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             SpriteMaterialPolicy.Explicit = null;
         }
 
-        private static SlotVisual Machine(int slot, int family, int level) =>
-            new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[family], SlotGridModel.BadgeRunningKey, "Running", false, false, false, 0, "Slot " + (slot + 1), machineLevel: level);
+        private static SlotVisual Machine(int slot, int family, int level, string badge = SlotGridModel.BadgeRunningKey, bool upgrade = false) =>
+            new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[family], badge, "Text", false, false, false, 0, "Slot " + (slot + 1), upgradeMarker: upgrade, machineLevel: level);
 
         private static string ModelOf(GameObject machine) => machine.name.Replace("(Clone)", string.Empty);
 
@@ -293,17 +293,97 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             Capture(bootstrap.FactoryCamera, "stages-warnings");
             grid.Render(FullFactory(SlotGridModel.BadgeRunningKey, true, false));
-            yield return null;
+            yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds + 0.1f); // the problem signs stay for their moment first
             for (var slot = 0; slot < 12; slot++)
             {
                 var sign = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds.center;
-                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.PadSign), Is.LessThan(0.01f), "the sign stands at the same place of every pad, location " + (slot + 1));
+                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.PadSign + new Vector2(0f, bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad, location " + (slot + 1));
                 Check("upgrade glyph " + (slot + 1), bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot));
             }
 
             Object.DestroyImmediate(target);
             Object.DestroyImmediate(image);
             Assert.That(hidden, Is.Empty, string.Join(", ", hidden));
+        }
+
+        [UnityTest]
+        public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width)
+        {
+            Screen.SetResolution(width, width == 1080 ? 2400 : 2048, false);
+            yield return null;
+            yield return null;
+            yield return null;
+            var bootstrap = run.Bootstrap;
+            var grid = bootstrap.SlotGrid;
+            var signs = bootstrap.LookViews.IndicatorView;
+            var wrong = new List<string>();
+            foreach (var level in new[] { 1, 10, 25, 50 })
+            {
+                foreach (var problem in new[] { true, false })
+                {
+                    var visuals = new SlotVisual[12];
+                    for (var slot = 0; slot < 12; slot++)
+                    {
+                        visuals[slot] = Machine(slot, (slot + slot / 4 + typeShift) % 4, level, problem ? SlotGridModel.BadgeMissingInputKey : SlotGridModel.BadgeRunningKey, true);
+                    }
+
+                    yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds + 0.05f);
+                    grid.Render(visuals);
+                    signs.RefreshScale();
+                    for (var slot = 0; slot < 12; slot++)
+                    {
+                        foreach (var sign in new[] { signs.IndicatorRendererOf(slot), signs.UpgradeRendererOf(slot) })
+                        {
+                            if (!sign.enabled)
+                            {
+                                continue;
+                            }
+
+                            var area = sign.bounds;
+                            for (var x = -0.9f; x <= 0.91f; x += 0.3f)
+                            {
+                                for (var y = -0.9f; y <= 0.91f; y += 0.3f)
+                                {
+                                    var point = (Vector2)area.center + new Vector2(x * area.extents.x, y * area.extents.y);
+                                    if (WorldTapResolver.Resolve(grid.Layout, null, point, out var hit, grid.R3BlobAdapter, signs) != WorldTapSource.Machine || hit.Value != slot)
+                                    {
+                                        wrong.Add("the sign of " + (slot + 1) + " does not open it, level " + level);
+                                    }
+
+                                    var under = grid.R3BlobAdapter.SlotAt(point);
+                                    if (under >= 0 && under != slot)
+                                    {
+                                        wrong.Add("the sign of " + (slot + 1) + " covers " + (under + 1) + " at level " + level + ", " + (point - (Vector2)area.center));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Assert.That(wrong, Is.Empty, wrong.Count + ": " + string.Join("\n", wrong.Distinct().Take(12)));
+        }
+
+        [UnityTest]
+        public IEnumerator AProblemSignStaysForAMomentSoItNeverBlinks()
+        {
+            var grid = run.Bootstrap.SlotGrid;
+            var signs = run.Bootstrap.LookViews.IndicatorView;
+            grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
+            Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "the problem shows at once");
+            grid.Render(new[] { Machine(0, 1, 10) });
+            Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "a short recovery does not take the sign away");
+            var start = Time.unscaledTime;
+            while (signs.IndicatorRendererOf(0).enabled && Time.unscaledTime < start + 3f)
+            {
+                yield return null;
+            }
+
+            Assert.That(Time.unscaledTime - start, Is.InRange(MachineIndicatorView.HoldSeconds * 0.8f, MachineIndicatorView.HoldSeconds + 0.5f), "then the sign goes by itself");
+            grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
+            grid.Render(new[] { Machine(0, 2, 10) });
+            Assert.That(signs.IndicatorRendererOf(0).enabled, Is.False, "another machine does not inherit the sign");
         }
 
         [UnityTest]

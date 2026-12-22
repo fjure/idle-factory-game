@@ -737,6 +737,7 @@ namespace IdleFactory.Unity.Bootstrap
                 runShell.LocationRectProvider = LocationScreenRect;
                 shellPresenter = new RunShellPresenter(runSession, runCommands, runShell, slotGrid, PresentationKeyOf);
                 shellPresenter.MarkerView = markerView;
+                shellPresenter.SignView = indicatorView;
                 // T540: the banner is static under reduced motion; the world adds the deck reveal and the foundation highlight to each milestone.
                 shellPresenter.ReducedMotionProbe = () => animationClock.ReducedMotion;
                 shellPresenter.MilestoneRaised += HandleMilestoneRaised;
@@ -868,6 +869,10 @@ namespace IdleFactory.Unity.Bootstrap
             indicatorView.Configure(catalog, anchors);
             indicatorView.Bind(grid);
             lookViews?.UseIndicatorView(indicatorView);
+            if (shellPresenter != null)
+            {
+                shellPresenter.SignView = indicatorView;
+            }
         }
 
         // The existing world rebuild path (a layout change): the views take the new catalog, the camera refits through its single writer, and the shell

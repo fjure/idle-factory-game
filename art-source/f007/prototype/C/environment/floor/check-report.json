@@ -55,7 +55,7 @@
         "assets": {
           "f007-c-env-floor": {
             "hue": 36.0,
-            "meanY": 0.2183,
+            "meanY": 0.2194,
             "ok": true,
             "shareAbove": 1.0
           },
@@ -78,7 +78,7 @@
     "tile_seams": {
       "details": {
         "columnContrast": {
-          "f007-c-env-floor": 1.046,
+          "f007-c-env-floor": 1.001,
           "f007-c-env-ground": 1.045
         },
         "note": "mean first column against mean last column of each tiled piece"

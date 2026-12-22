@@ -143,13 +143,12 @@ namespace IdleFactory.Unity.Presentation
             }
 
             var bay = new Vector2(plan.Depot.x - 0.2f, plan.Depot.y - BayBelowDepot);
-            for (var corner = 0; corner < 4; corner++)
-            {
-                var a = padRight * (corner < 2 ? BayHalf : -BayHalf);
-                var b = padForward * (corner % 2 == 0 ? BayHalf : -BayHalf);
-                AddPaint(bay + a + b, bay + a * 0.45f + b);
-                AddPaint(bay + a + b, bay + a + b * 0.45f);
-            }
+            var right = padRight * BayHalf;
+            var forward = padForward * BayHalf;
+            AddPaint(bay - right - forward, bay + right - forward); // a closed outline: loose corners would read as arrows
+            AddPaint(bay - right + forward, bay + right + forward);
+            AddPaint(bay - right - forward, bay - right + forward);
+            AddPaint(bay + right - forward, bay + right + forward);
 
             for (var i = -1; i <= 1; i++)
             {

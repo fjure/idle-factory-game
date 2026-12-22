@@ -137,7 +137,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var before = Shown();
             for (var slot = 0; slot < 12; slot++)
             {
-                Assert.That(before[slot].Contains("_s" + slot % 4), Is.EqualTo(slot % 4 > 0), "location " + (slot + 1) + " at level " + Levels[slot % 4] + " shows " + before[slot]);
+                Assert.That(System.Text.RegularExpressions.Regex.Match(before[slot], "_s([1-3])").Groups[1].Value, Is.EqualTo(slot % 4 > 0 ? (slot % 4).ToString() : string.Empty), "location " + (slot + 1) + " at level " + Levels[slot % 4] + " shows " + before[slot]);
             }
 
             Assert.That(run.Bootstrap.RunPersistence.SaveNow().IsSuccess, Is.True, "the game is saved");

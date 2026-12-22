@@ -62,7 +62,7 @@ Visual references, in order of authority: `m5/stufen-D.jpg` (Miner and Smelter s
 | LGT-5 | All machine materials share the shading values below. Only `_TopLight` may differ per family | [P] from the as-built files | Material comparison; no automated check yet |
 | LGT-6 | At most four real lamps. Light is constant while on: no pulsing or flicker | [AD] `LampAllocator`, `LampPool`; WB 14 | Review: Technical Art |
 | LGT-7 | Glow appears only at hot work, lamps and lit windows of a machine | [P] | Review: AD |
-| LGT-8 | A stopped machine is visibly dark: lamps and glow off within 0.6 s, at once with reduced motion | [OA] 2026-12-22 | `F007MachineWorldTests` (four stop reasons) |
+| LGT-8 | A stopped machine is visibly dark: lamps and glow off within 0.6 s, at once with reduced motion | [OA] dark when stopped, 2026-12-22; [AD] the 0.6 s | `F007MachineWorldTests` (four stop reasons) |
 
 As-built machine material values (authored, `Art/F007/Materials/`, colours 0 to 1):
 
@@ -226,7 +226,7 @@ v1 section 8 stays for the state model and precedence. Its 23-pixel badge look a
 | IND-3 | The shape carries the state; colour, light and motion only support it | FR-027b, FR-028 | SC-008 trials in grayscale and three colour-vision filters |
 | IND-4 | A problem sign is 24 pt on screen at every zoom | FR-027b floor; [AD] fixed size | `IndicatorGlyphSizeTests` |
 | IND-5 | Glyph against its plate at least 3:1. Lowest measured: 3.9 (missing input) | FR-027b | `scripts/test-art-pipeline.ps1`; `art-source/f007/prototype/indicators/check-report.json` |
-| IND-6 | The upgrade mark is as large as a problem sign (24 pt) and calmer: grey plate, light rim | FR-029 floor; [AD] 2026-12-22 after two reviews failed the 0.78 size | `IndicatorGlyphSizeTests` |
+| IND-6 | The upgrade mark is as large as a problem sign (24 pt) and calmer: grey plate, light rim | T692 target (24 pt); [AD] 2026-12-22 after two reviews failed the 0.78 size | `IndicatorGlyphSizeTests` |
 | IND-7 | The upgrade mark is still clearly an offer: light rim, at least 3:1 against pad and steel | [OA] OC T665, R1.1 section 3 for clarity; [AD] rim value | `tools/art-pipeline/tests/test_f007_indicators.py`; UI/UX review of the finale |
 | IND-8 | "Storage full" never looks like an upgrade arrow | DD condition 3 (parent-set) | SC-008 trial |
 | IND-9 | Problems are the strongest signal on screen, but signs never dominate the composition | [OA] OC T665; FR-029 | FR-029 salience review |

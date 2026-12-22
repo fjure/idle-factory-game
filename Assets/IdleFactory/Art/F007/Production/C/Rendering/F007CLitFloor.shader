@@ -80,7 +80,9 @@ Shader "IdleFactory/F007/CLitFloor"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
+                half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
+                texel.a = saturate(texel.a * 2.0h); // the filter mixes the empty atlas margin into the last half texel of a tile; without this a hairline shows where two tiles meet
+                texel *= input.color;
                 half3 normal = normalize(_GroundNormal.xyz);
 
                 // Wide soft patches in world space, so the bare deck does not show the period of its tile.

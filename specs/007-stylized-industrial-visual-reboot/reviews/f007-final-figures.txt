@@ -1,0 +1,21 @@
+F007 finale, Unity editor on the Windows workstation (not a device measurement), 2026-12-22, code of commit 292884f3 plus the measuring test; written by F007AcceptanceCaptureTests G_Figures and H_FiguresOfTheOtherStates.
+The later changes (sign place, floor without joints, tile edge) add no renderer or material. Phone figures are open.
+
+3 of each type, level 50, 1080x2400
+start: enabled renderers 197 (mesh 119, sprite 75), shared materials 11, objects: material 151, mesh 167, texture 1271, game object 854, managed heap 73,6 MB, allocated 916,8 MB
+mean of 3600 frames: draw calls 160, batches 0, SetPass 42, triangles 119824, vertices 130095
+Main thread ms: median 16,67, p95 18,41, p99 24,57, max 65,01 (3600 frames)
+GC allocated bytes/frame (editor code included): median 242845, p95 269829, p99 278981, max 745895 (3600 frames)
+after 3600 frames: enabled renderers 193 (mesh 119, sprite 71), shared materials 11, objects: material 151, mesh 167, texture 1271, game object 854, managed heap 74,6 MB, allocated 917,2 MB
+
+12 miners, level 50, 1080x2400
+start: enabled renderers 194 (mesh 120, sprite 71), shared materials 8, objects: material 151, mesh 167, texture 1271, game object 854, managed heap 75,9 MB, allocated 916,9 MB
+mean of 3600 frames: draw calls 160, batches 0, SetPass 19, triangles 130292, vertices 142224
+Main thread ms: median 16,67, p95 17,28, p99 19,01, max 59,99 (3600 frames)
+GC allocated bytes/frame (editor code included): median 251807, p95 269782, p99 278761, max 694322 (3600 frames)
+after 3600 frames: enabled renderers 194 (mesh 121, sprite 70), shared materials 8, objects: material 151, mesh 167, texture 1271, game object 854, managed heap 79,4 MB, allocated 917,3 MB
+
+empty site, pads only: draw calls 69, SetPass 23, triangles 49580, main thread median 16,66 ms, p95 17,22 ms
+11 machines at level 50 without input, stopped: draw calls 151, SetPass 26, triangles 111680, main thread median 16,64 ms, p95 17,2 ms
+the same with the build card open, dimmed: draw calls 162, SetPass 34, triangles 117518, main thread median 16,66 ms, p95 17,51 ms
+

@@ -436,6 +436,8 @@ namespace IdleFactory.Unity.Presentation
         }
 
         // The deck floor as chunk renderers of Span x Span tiles each (the last row and column may be smaller): every chunk is a whole number of tiles, so the chunk edges are tile edges and show no seam.
+        private const float ChunkOverlap = 0.03f;
+
         private int DrawFloorChunks(SiteElement element, PresentationSpriteEntry entry, int count)
         {
             const int Span = 2;
@@ -461,7 +463,8 @@ namespace IdleFactory.Unity.Presentation
                     renderer.tileMode = SpriteTileMode.Continuous;
                     renderer.size = rect.size;
                     renderer.enabled = true;
-                    renderer.transform.localScale = new Vector3(fitX, fit, 1f);
+                    // A chunk edge between two pixels would let the ground show through as a hairline, so each chunk reaches a little under its neighbours.
+                    renderer.transform.localScale = new Vector3(fitX * (1f + ChunkOverlap / rect.width), fit * (1f + ChunkOverlap / rect.height), 1f);
                     var size = new Vector2(rect.width * fitX, rect.height * fit);
                     litFloor.Add(renderer, new Rect((Vector2)renderer.transform.localPosition - size * 0.5f, size));
                 }

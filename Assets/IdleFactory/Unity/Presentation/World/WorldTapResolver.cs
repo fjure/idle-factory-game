@@ -23,7 +23,7 @@ namespace IdleFactory.Unity.Presentation
     /// least 48 points across (UI/UX C4) and so can reach into a machine's shape on a small zoom. The rule, in order:
     /// <list type="number">
     /// <item><description>the <b>visible icon</b> of a marker wins over everything under it: a tap the player aimed at a drawn marker never selects the machine behind it;</description></item>
-    /// <item><description>otherwise a <b>machine</b> wins (the drawn silhouette of a 3D machine; its tap shape; or, in a layout whose profile sets <see cref="LayoutPitch.DepthSelectsOverlap"/>, the front-most body envelope at the point, T645): the invisible padding of a marker never steals a tap from a visible machine;</description></item>
+    /// <item><description>otherwise a <b>machine</b> wins (the shown sign or the drawn silhouette of a 3D machine; its tap shape; or, in a layout whose profile sets <see cref="LayoutPitch.DepthSelectsOverlap"/>, the front-most body envelope at the point, T645): the invisible padding of a marker never steals a tap from a visible machine;</description></item>
     /// <item><description>otherwise the <b>marker's touch circle</b> catches the tap (the padding exists for exactly this: a finger beside a small icon);</description></item>
     /// <item><description>otherwise the world is empty. The deposit, the depot, the links and the deck are scenery: they are never hit targets.</description></item>
     /// </list>
@@ -31,11 +31,18 @@ namespace IdleFactory.Unity.Presentation
     /// </summary>
     public static class WorldTapResolver
     {
-        public static WorldTapSource Resolve(FactoryWorldLayout layout, AttentionMarkerView markers, Vector2 world, out BuildingLocationId target, F007R3BlobMachineAdapter machines = null)
+        public static WorldTapSource Resolve(FactoryWorldLayout layout, AttentionMarkerView markers, Vector2 world, out BuildingLocationId target, F007R3BlobMachineAdapter machines = null, MachineIndicatorView signs = null)
         {
             if (markers != null && markers.TryHitIcon(world, out target))
             {
                 return WorldTapSource.MarkerIcon;
+            }
+
+            // The sign of a 3D machine stands on the rim of its pad, partly beside the machine: it belongs to its machine.
+            if (machines != null && signs != null && signs.TryHitSign(world, out var signed))
+            {
+                target = new BuildingLocationId(signed);
+                return WorldTapSource.Machine;
             }
 
             // The 3D machines: what the player sees is what the tap hits. The front-most drawn silhouette wins, so a chimney belongs to its machine and a machine in front never opens the one behind it.

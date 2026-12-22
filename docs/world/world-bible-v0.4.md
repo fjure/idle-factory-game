@@ -54,7 +54,7 @@ v0.4 supersedes only what is named here. All other v0.3 text applies unchanged, 
 | Assembler | Bench, one arm under one arch | Cable reel, parts bins | Double arch cell | Cabin and jib crane | From a workbench to an assembly cell |
 
 - Miner and Smelter pictures: [OA: `mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen", 2026-12-22].
-- Press and Assembler pictures (`stufen-D-2.jpg`): [AD: agent design after the approval, shown to the owner; no owner word recorded].
+- Press and Assembler pictures (`stufen-D-2.jpg`): [AD: agent design after the approval; the owner named both pictures as the binding reference on 2026-12-22].
 - "What it says" column: [P]. It is art intent, never player-facing text.
 - Every stage keeps the machine recognisable by silhouette and keeps its tap area. [OA: FR-027a] It must not hide another machine's cue or change what a tap selects. [AD: FR-026]
 

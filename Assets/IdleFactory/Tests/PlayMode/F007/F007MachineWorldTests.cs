@@ -405,12 +405,14 @@ namespace IdleFactory.Tests.PlayMode.F007
                     Advance(time, false);
                 }
 
+                var poses = Enumerable.Range(0, 12).Select(slot => Pose(Adapter.BoundViewOf(slot)).ToArray()).ToArray();
+                var allPlaces = Enumerable.Range(0, 12).Select(slot => Places(Adapter.BoundViewOf(slot)).ToArray()).ToArray();
+                Advance(time + 3f, false);
                 for (var slot = 0; slot < 12; slot++)
                 {
-                    var pose = Pose(Adapter.BoundViewOf(slot));
-                    var places = Places(Adapter.BoundViewOf(slot));
+                    var pose = poses[slot];
+                    var places = allPlaces[slot];
                     Assert.That(Adapter.SlotGlowOf(slot), Is.Zero, reason + ": the lamps of location " + (slot + 1));
-                    Advance(time + 3f, false);
                     Assert.That(Pose(Adapter.BoundViewOf(slot)).Zip(pose, Quaternion.Angle).Max(), Is.LessThan(0.001f), reason + ": location " + (slot + 1) + " turns");
                     Assert.That(Places(Adapter.BoundViewOf(slot)).Zip(places, Vector3.Distance).Max(), Is.LessThan(0.0001f), reason + ": location " + (slot + 1) + " moves");
                     Assert.That(run.Bootstrap.LookViews.IndicatorView.IndicatorRendererOf(slot).enabled, Is.True, reason + ": the warning stays, location " + (slot + 1));
@@ -447,7 +449,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var built = count;
                 Grid.Render(Twelve(slot => slot < built ? Machine(slot, 0, 1) : Bare(slot, SlotCondition.Empty)));
-                Advance(count * 5f, false);
+                Advance(5f, false); // built at the same moment of the clock, so only the offset of the location can part them
             }
 
             Advance(21.7f, false);
@@ -508,6 +510,70 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(Adapter.PreviewView, Is.Null, "closing the card removes it");
             Assert.That(Adapter.GetComponentsInChildren<F007MachineAnimator>().Count(a => a.name.Contains("press")), Is.EqualTo(1), "only the real Press is left");
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator LockedPadsDimWithTheBuildCardAndPadsLeaveWithTheirLocation()
+        {
+            Grid.Render(Twelve(slot => slot < 3 ? Machine(slot, slot, 1) : Bare(slot, slot < 6 ? SlotCondition.Empty : SlotCondition.Locked)));
+            var locked = Adapter.SlotTintOf(9);
+            var free = Adapter.SlotTintOf(4);
+            Grid.ShowAvailable(new[] { 3, 4, 5 });
+            Assert.That(Adapter.SlotTintOf(9).maxColorComponent, Is.LessThan(locked.maxColorComponent * 0.9f), "a locked pad steps back");
+            Assert.That(Adapter.SlotTintOf(4), Is.EqualTo(free), "a free pad stays");
+            Grid.ClearBuildPreview();
+            Assert.That(Adapter.SlotTintOf(9), Is.EqualTo(locked), "exactly as before");
+            var pad = Adapter.ShownViewOf(9);
+            Grid.Render(Twelve(slot => slot < 3 ? Machine(slot, slot, 1) : Bare(slot, SlotCondition.Empty)).Take(6).ToArray());
+            Assert.That(Adapter.ShownViewOf(9), Is.Null, "no pad stays behind for a location that is gone");
+            Assert.That(pad.activeInHierarchy, Is.False);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EveryMachineAtLevel50AndTheDepotStandInsideTheViewAtEveryScreenShape()
+        {
+            var shape = new Vector2Int(Screen.width, Screen.height);
+            var outside = new List<string>();
+            foreach (var size in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1080, 2640), new Vector2Int(1536, 2048) })
+            {
+                Screen.SetResolution(size.x, size.y, false);
+                for (var i = 0; i < 20; i++)
+                {
+                    yield return null;
+                }
+
+                Grid.Render(Twelve(slot => Machine(slot, (slot + slot / 4) % 4, 50)));
+                var camera = run.Bootstrap.FactoryCamera;
+                foreach (var thing in Enumerable.Range(0, 12).Select(Adapter.ShownViewOf).Append(Adapter.DepotView))
+                {
+                    foreach (var renderer in thing.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && r.name != "BlobShadow"))
+                    {
+                        var low = camera.WorldToViewportPoint(renderer.bounds.min);
+                        var high = camera.WorldToViewportPoint(renderer.bounds.max);
+                        if (Mathf.Min(low.x, high.x) < 0f || Mathf.Max(low.x, high.x) > 1f || Mathf.Min(low.y, high.y) < 0f || Mathf.Max(low.y, high.y) > 1f)
+                        {
+                            outside.Add(size + ": " + thing.name + "/" + renderer.name + " " + low + " " + high);
+                        }
+                    }
+                }
+
+                var floors = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude).Where(r => r.enabled && r.sprite != null && r.sprite.name.Contains("env-floor")).ToArray();
+                Assert.That(floors.Length, Is.GreaterThan(1));
+                foreach (var a in floors)
+                {
+                    var right = a.bounds.max.x;
+                    var next = floors.Where(b => b != a && b.bounds.center.x > a.bounds.center.x + 0.1f && Mathf.Abs(b.bounds.center.y - a.bounds.center.y) < 0.1f).OrderBy(b => b.bounds.center.x).FirstOrDefault();
+                    if (next != null)
+                    {
+                        Assert.That(next.bounds.min.x, Is.LessThan(right - 0.01f), "the pieces of the deck overlap, so no hairline shows between them");
+                    }
+                }
+            }
+
+            Screen.SetResolution(shape.x, shape.y, false);
+            yield return null;
+            Assert.That(outside, Is.Empty, string.Join("\n", outside.Take(8)));
         }
 
         [UnityTest]

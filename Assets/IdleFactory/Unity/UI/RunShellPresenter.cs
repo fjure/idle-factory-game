@@ -68,6 +68,9 @@ namespace IdleFactory.Unity.UI
         /// <summary>The world's attention markers, when the bootstrap wires them (T557): a tap on one selects its first affected location (<see cref="WorldTapResolver"/>). Null: no marker is a hit target.</summary>
         public AttentionMarkerView MarkerView { get; set; }
 
+        /// <summary>The signs of the machines; a tap on one opens its machine. Null without a look that draws them.</summary>
+        public MachineIndicatorView SignView { get; set; }
+
         /// <summary>The production attention model the strip shows and the world markers draw (refreshed by the presenter).</summary>
         public AttentionModel AttentionModel => productionFeed.Model;
 
@@ -304,7 +307,7 @@ namespace IdleFactory.Unity.UI
 
             // P2-F13 (T528): the tap priority between an attention marker and a machine shape is WorldTapResolver's rule. The bootstrap wires the marker
             // view (T557); without one (a bare test shell) it reduces to the machine shape.
-            if (WorldTapResolver.Resolve(grid.Layout, MarkerView, world, out var hit, grid.R3BlobAdapter) == WorldTapSource.None)
+            if (WorldTapResolver.Resolve(grid.Layout, MarkerView, world, out var hit, grid.R3BlobAdapter, SignView) == WorldTapSource.None)
             {
                 // A tap on empty world closes the card (US3 scenario 5).
                 if (shell.IsDetailsFromCard)

@@ -60,19 +60,13 @@ FLOOR_WAVES = ((1, 1, 0.011, 0.3), (2, -1, 0.010, 1.7), (1, -3, 0.009, 2.9), (3,
 
 
 def floor_tile() -> Image.Image:
-    """The deck: broad stone slabs, two by two per cell, with a soft joint and a faint mottling. No rivets and no hard line, so nothing on the floor competes with a machine."""
+    """The deck: one smooth worn screed with a faint mottling, as in the approved picture. No joint, rivet or line, so nothing on the floor competes with a machine or runs against the turned pads."""
     w, h = FLOOR_SIZE
     img = Image.new("RGBA", FLOOR_SIZE)
     px = img.load()
     for y in range(h):
         for x in range(w):
             k = 1.0 + sum(a * math.cos(2 * math.pi * (fx * x / w + fy * y / h) + p) for fx, fy, a, p in FLOOR_WAVES)
-            dx, dy = min(x % (w // 2), w // 2 - x % (w // 2)), min(y % (h // 2), h // 2 - y % (h // 2))
-            joint = min(dx, dy)
-            if joint < 3:
-                k *= 0.92 + 0.025 * joint
-            elif joint < 7:
-                k *= 1.0 + 0.003 * (7 - joint)
             px[x, y] = tuple(min(255, int(round(c * k))) for c in FLOOR_TONE) + (255,)
     return img
 
