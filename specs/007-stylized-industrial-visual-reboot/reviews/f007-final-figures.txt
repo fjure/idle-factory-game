@@ -1,5 +1,5 @@
 F007 finale, Unity editor on the Windows workstation (not a device measurement), 2026-12-23, code of the commit that adds this file: written by F007AcceptanceCaptureTests G_Figures and H_FiguresOfTheOtherStates.
-Single long frames (max) come from the editor and the other programs of the workstation. Phone figures are open.
+This run is noisier than the one of 2026-12-22 (p95 17.9 instead of 17.1 ms, p99 up to 20.3 instead of 18.4 ms, single long frames). The scene is the same (draws, triangles); the cause was not examined, the workstation was in use. It says nothing about the phone. The sign step changed by 0.06 units afterwards, which adds nothing to draw. Phone figures are open.
 
 3 of each type, level 50, 1080x2400
 start: enabled renderers 197 (mesh 119, sprite 75), shared materials 11, objects: material 169, mesh 166, texture 1315, game object 1037, managed heap 81,1 MB, allocated 709,9 MB

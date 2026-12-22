@@ -215,14 +215,26 @@ namespace IdleFactory.Tests.PlayMode.F007
             Build(slot => Levels[(slot + slot / 4) % 4]);
             var bootstrap = run.Bootstrap;
             var signs = bootstrap.LookViews.IndicatorView;
-            int Both() => Enumerable.Range(0, 12).Count(s => signs.IndicatorRendererOf(s).enabled && signs.UpgradeRendererOf(s).enabled);
-            // Until machines run out of material while an upgrade is affordable: the case with the most signs.
-            for (var i = 0; i < 60 && Both() < 3; i++)
+            // A machine that is switched off keeps its state sign and its upgrade sign together for certain. The Smelters are the ones that stack them.
+            foreach (var smelter in run.Bootstrap.RunSession.State.Machines.Where(m => m.MachineId == Types[1]).Select(m => m.InstanceId).ToArray())
             {
-                yield return Frames(20);
+                Assert.That(run.Bootstrap.RunCommands.SetActive(smelter, false).IsSuccess, Is.True);
             }
 
-            Assert.That(Both(), Is.GreaterThan(2), "warnings and upgrade signs show together");
+            bool HasBoth(int s) => signs.IndicatorRendererOf(s).enabled && signs.UpgradeRendererOf(s).enabled;
+            bool Crowded() => Enumerable.Range(0, 12).Count(HasBoth) > 2 && Enumerable.Range(0, 12).Any(s => HasBoth(s) && F007R3BlobMachineAdapter.WorksOnTheRightRim(bootstrap.SlotGrid.Visuals[s].MachineKey));
+            // Warnings and affordable upgrades at once, a Smelter with its two stacked signs among them: the case with the most signs.
+            IEnumerator UntilCrowded(string state)
+            {
+                for (var i = 0; i < 60 && !Crowded(); i++)
+                {
+                    yield return Frames(20);
+                }
+
+                Assert.That(Crowded(), Is.True, "warnings and upgrade signs show together, also on a Smelter, " + state);
+            }
+
+            yield return UntilCrowded("no card");
             var wrong = new System.Collections.Generic.List<string>();
             // The signs are 24 points large on every device. On the smallest phone (360 points wide) the whole site is so small that less room is left between them.
             var least = width == 720 ? 6f : 10f;
@@ -231,6 +243,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 Assert.That(bootstrap.ShellPresenter.OpenSlot(slot), Is.True, "location " + (slot + 1));
                 yield return Frames(60);
+                yield return UntilCrowded("card of " + (slot + 1));
                 Assert.That(bootstrap.RunShell.IsCardOpen, Is.True, "the card of the machine at location " + (slot + 1) + " is open");
                 Assert.That(bootstrap.SlotGrid.Visuals[slot].Selected, Is.True, "and the machine is selected");
                 F007MachineStageTests.CheckDistances(bootstrap.SlotGrid, signs, "card of " + (slot + 1), least, wrong);

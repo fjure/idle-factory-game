@@ -16,7 +16,7 @@ Run under the unity,emulator,gpu leases (owner issue-828). The lease is not touc
 
 Saves: every phase first copies the whole files folder of the app to <OutDir>/save-backup-<time> and stops when the copy is not complete (same number of files and bytes). It writes only to
 the development folder IdleFactory-Dev, never to the player's own folder IdleFactory, and puts the development checkpoints and preferences back at the end. It never uninstalls the app and never
-clears its data. Install the build with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
+clears its data. A marker on the device (w007d-open.txt) stops the next run when this one could not put everything back. Install the build with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
 #>
 [CmdletBinding()]
 param(
@@ -48,6 +48,7 @@ $filesRoot = "/sdcard/Android/data/$Package/files"
 $root = "$filesRoot/IdleFactory-Dev/IdleFactory"
 $ckDir = "$root/Checkpoints/v2"
 $prefDir = "$root/Preferences"
+$marker = "$filesRoot/w007d-open.txt"
 $driveLocal = Join-Path $PSScriptRoot 'w007d-drive.sh'
 $perfCfg = @'
 buffers { size_kb: 65536 fill_policy: DISCARD }
@@ -187,7 +188,7 @@ function Get-LookLogLines { ((AdbText logcat -d -s Unity) -split "`r?`n" | Where
 
 function Get-DeviceFiles([string] $Path) {
     # "count bytes" of all files below the folder on the device.
-    ((AdbText shell "find $Path -type f -exec stat -c %s {} + 2>/dev/null | awk '{n++; s+=`$1} END {print n+0, s+0}'").Trim())
+    ((AdbText shell "if [ -d $Path ]; then find $Path -type f -exec stat -c %s {} + | awk '{n++; s+=`$1} END {print n+0, s+0}'; else echo 0 0; fi").Trim())
 }
 function Get-LocalFiles([string] $Path) {
     $m = @(Get-ChildItem -LiteralPath $Path -Recurse -File -Force -ErrorAction SilentlyContinue) | Measure-Object -Property Length -Sum
@@ -196,7 +197,12 @@ function Get-LocalFiles([string] $Path) {
 function Backup-Saves {
     $installed = AdbText shell pm list packages $Package
     if ($installed -notmatch [regex]::Escape("package:$Package")) { throw "the app $Package is not installed on $Serial" }
+    # Only the development build keeps its saves in IdleFactory-Dev. A release build would play on in the player's own folder.
+    if ((AdbText shell dumpsys package $Package) -notmatch '(?m)^\s*(pkgFlags|flags)=\[[^\]]*\bDEBUGGABLE\b') { throw "the installed app is not the development build; nothing was changed" }
+    if ((AdbText shell "ls -d $filesRoot && echo READABLE") -notmatch 'READABLE') { throw "the folder $filesRoot cannot be read (start the app once first); nothing was changed" }
     Adb shell am force-stop $Package | Out-Null
+    # Left behind by a run that ended before it put the saves and settings back: a second run would take the test state for the original.
+    if ((AdbText shell "[ -e $marker ] && cat $marker") -match 'copy=(.+)') { throw "an earlier run did not put everything back. Restore from $($Matches[1].Trim()) first, then delete $marker on the device; nothing was changed" }
     $dir = Join-Path $OutDir ("save-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $device = Get-DeviceFiles $filesRoot
@@ -204,19 +210,27 @@ function Backup-Saves {
     if ($device -ne '0 0') { Adb pull "$filesRoot/." $dir | Out-Null }
     $local = Get-LocalFiles $dir
     if ($local -ne $device) { throw "the copy of the saves is not complete (device '$device', copy '$local'); nothing was changed" }
+    Adb shell "printf 'copy=%s' '$((Resolve-Path -LiteralPath $dir).Path.Replace('\', '/'))' > $marker" | Out-Null
     Log 'setup' "saves copied to ${dir}: files and bytes $local"
     $dir
 }
 function Restore-DevSaves([string] $Backup) {
     Adb shell am force-stop $Package | Out-Null
     Adb shell "rm -rf $ckDir $prefDir/look-profile-dev.txt $filesRoot/w007d.txt $filesRoot/w007d-result.txt" | Out-Null
+    $bad = @()
     foreach ($sub in 'Checkpoints/v1', 'Checkpoints/v2', 'Preferences') {
         $from = Join-Path $Backup "IdleFactory-Dev/IdleFactory/$sub"
         if (Test-Path -LiteralPath $from) {
             Adb shell mkdir -p "$root/$sub" | Out-Null
             Adb push "$from/." "$root/$sub/" | Out-Null
+            foreach ($file in Get-ChildItem -LiteralPath $from -Recurse -File -Force) {
+                $rel = $file.FullName.Substring((Resolve-Path -LiteralPath $from).Path.Length + 1).Replace('\', '/')
+                if ((AdbText shell stat -c %s "$root/$sub/$rel").Trim() -ne [string]$file.Length) { $bad += "$sub/$rel" }
+            }
         }
     }
+    if (Test-Path -LiteralPath (Join-Path $Backup 'w007d.txt')) { Adb push (Join-Path $Backup 'w007d.txt') "$filesRoot/w007d.txt" | Out-Null }
+    if ($bad.Count -gt 0) { Log 'setup' "RESTORE NOT COMPLETE: $($bad -join ', '). The full copy is in $Backup; do not start another run before it is put back"; throw "the development saves were not put back completely; the full copy is in $Backup" }
     $own = Get-DeviceFiles "$filesRoot/IdleFactory"
     $kept = Get-LocalFiles (Join-Path $Backup 'IdleFactory')
     Log 'setup' "development saves put back; the player's own folder: before '$kept', now '$own' -> $(if ($own -eq $kept) { 'unchanged' } else { 'CHANGED, restore it from the copy' })"
@@ -344,7 +358,8 @@ try {
     Log 'setup' "done; decode traces: python -I scripts/f007-t604/pftrace-gpu.py <run>.pftrace --uid $uid"
 }
 finally {
-    Restore-DevSaves $saves
     if ($isPhone -and $InApp) { Adb shell svc power stayon false | Out-Null }
     if ($isPhone -and $originalSettings.Count -gt 0) { Restore-PhoneSettings }
+    Restore-DevSaves $saves
+    Adb shell rm -f $marker | Out-Null
 }

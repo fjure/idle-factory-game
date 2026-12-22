@@ -13,7 +13,7 @@ Workload: 12 machines, all at level 50, three of each type, all producing, depot
 | Draw calls / SetPass calls | at most 200 / 50 | R1 SetPass limit kept; one draw per material and mesh part | Editor: 162 / 42 |
 | Shared materials of the machines | at most 17, none created at runtime | one per stage and pad | Editor: 11 in this workload, constant over 3,600 frames |
 | World-art texture memory | **at most 16 MB** (M2 figure; the older plan value was 8 MB) | 16 stages x one 1024 colour and one 512 mask at ASTC 6x6, plus pads, depot, site | Computed about 13 MB. The owner accepted 16 MB on 2026-12-22, **subject to the device measurement**. 8 MB needs 512 colour textures, which look visibly softer at the closest zoom |
-| Process memory, phone | at most +20 MB over the F006 look | `performance-r1.md` | Open |
+| Process memory, phone | at most +20 MB over the F006 look | `performance-r1.md` | Open. The comparison build starts F007-C first and then switches to F006, so its F006 memory and cold start may contain F007-C parts and the difference can look too small. This limit and the cold start of F006 need an F006 release build |
 | Memory per frame (managed) | no growth above the F006 look by more than 10 % | `performance-r1.md` | Editor heap 81.1 to 80.6 MB over 3,600 frames with mixed types, 75.1 to 79.7 MB with 12 Miners; editor code included |
 | New memory per frame in the steady state | none from the F007 code (plan) | `plan.md` | **Open.** The editor shows about 215 KB per frame, its own code included; the share of the game is not separated |
 | Release APK | at most 150 MB in all; at most +10 MB over the F006 release | F004 budget; `performance-r1.md` | See `finale-evidence.md` |

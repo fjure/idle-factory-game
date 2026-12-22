@@ -40,8 +40,8 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>And this much higher, clear of the chimney of a Smelter in the row in front.</summary>
         public const float LeftLift = 0.28f;
 
-        /// <summary>The chevron above a state sign stands apart from it (y) and further out (x), so the feed tray of the Smelter stays in sight.</summary>
-        public static readonly Vector2 StackStep = new Vector2(-0.42f, 0.12f);
+        /// <summary>The chevron above a state sign stands apart from it (y) and further out (x), so the feed tray of the Smelter stays in sight. On the smallest phone the step is still about 4 points high.</summary>
+        public static readonly Vector2 StackStep = new Vector2(-0.42f, 0.18f);
 
         // Half the width of a sign, in world units, at which it stands at PadSign and at LargePadSign; between them it moves evenly.
         private const float SmallSignHalf = 0.37f;
