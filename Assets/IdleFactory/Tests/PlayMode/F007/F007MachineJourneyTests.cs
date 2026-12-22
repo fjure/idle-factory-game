@@ -215,15 +215,16 @@ namespace IdleFactory.Tests.PlayMode.F007
             Build(slot => Levels[(slot + slot / 4) % 4]);
             var bootstrap = run.Bootstrap;
             var signs = bootstrap.LookViews.IndicatorView;
-            // A machine that is switched off keeps its state sign and its upgrade sign together for certain. The Smelters are the ones that stack them.
-            foreach (var smelter in run.Bootstrap.RunSession.State.Machines.Where(m => m.MachineId == Types[1]).Select(m => m.InstanceId).ToArray())
+            // A machine that is switched off keeps its state sign and its upgrade sign together for certain. The Smelters stack them, the others show them side by side.
+            foreach (var machine in run.Bootstrap.RunSession.State.Machines.Where(m => m.MachineId != Types[0]).Select(m => m.InstanceId).ToArray())
             {
-                Assert.That(run.Bootstrap.RunCommands.SetActive(smelter, false).IsSuccess, Is.True);
+                Assert.That(run.Bootstrap.RunCommands.SetActive(machine, false).IsSuccess, Is.True);
             }
 
             bool HasBoth(int s) => signs.IndicatorRendererOf(s).enabled && signs.UpgradeRendererOf(s).enabled;
-            bool Crowded() => Enumerable.Range(0, 12).Count(HasBoth) > 2 && Enumerable.Range(0, 12).Any(s => HasBoth(s) && F007R3BlobMachineAdapter.WorksOnTheRightRim(bootstrap.SlotGrid.Visuals[s].MachineKey));
-            // Warnings and affordable upgrades at once, a Smelter with its two stacked signs among them: the case with the most signs.
+            int WithBoth(bool stacked) => Enumerable.Range(0, 12).Count(s => HasBoth(s) && F007R3BlobMachineAdapter.WorksOnTheRightRim(bootstrap.SlotGrid.Visuals[s].MachineKey) == stacked);
+            bool Crowded() => WithBoth(true) > 0 && WithBoth(false) > 2;
+            // The case with the most signs: stacked on a Smelter and side by side on other machines.
             IEnumerator UntilCrowded(string state)
             {
                 for (var i = 0; i < 60 && !Crowded(); i++)
@@ -231,7 +232,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     yield return Frames(20);
                 }
 
-                Assert.That(Crowded(), Is.True, "warnings and upgrade signs show together, also on a Smelter, " + state);
+                Assert.That(Crowded(), Is.True, "both signs show together, on a Smelter and on others, " + state);
             }
 
             yield return UntilCrowded("no card");

@@ -7,10 +7,10 @@ Five separate read-only model agents, 2026-12-22 and 23. None of them wrote code
 | Unity architecture, code, regressions | 6: `85615d75`, `292884f3`, `65c2f8f2`, `a9f46e08`, `2e343edb`, `6def855f` | PASS for the code |
 | Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 8: up to `525ee0f7`, then `2e343edb`, `6def855f` | PASS |
 | Mobile UX, touch, readability (also the answering agent of trial round 1) | 8: up to `525ee0f7`, then `2e343edb`, `6def855f` | PASS |
-| Performance and resources | 4: `85615d75`, `292884f3`, `2e343edb` (FAIL for the phone procedure), `6def855f` | PASS for code and documents; the phone procedure PASS after a dry run |
+| Performance and resources | 4: `85615d75`, `292884f3`, `2e343edb` (FAIL for the phone procedure), `6def855f` | PASS for code and documents; the phone procedure PASS only after a dry run |
 | Tests, spec coverage, acceptance criteria | 6: `85615d75`, `292884f3`, `d9dd2970`, `a9f46e08`, `2e343edb` (FAIL, one serious finding), `6def855f` | PASS |
 
-The minor findings of the last rounds changed three things after `6def855f`: the gap between the two signs of a Smelter grew from 0.12 to 0.18 units (it was calculated as 2.75 points on the smallest phone, 3 are asked for), the card test now demands a Smelter with both signs, and the phone script checks the build, the reading of the folder and the return of the saves.
+The minor findings of the last rounds changed three things after `6def855f`: the gap between the two signs of a Smelter grew from 0.12 to 0.18 units (it was calculated as 2.75 points on the smallest phone, 3 are asked for), the card test now demands a Smelter and three other machines with both signs, and the phone script checks the build, the reading of the folder and the return of the saves.
 
 ## Findings of high severity and what became of them
 
