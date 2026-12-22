@@ -457,7 +457,7 @@ MonoBehaviour:
   machineScale: 0.88
   zBase: -3.2
   elevationDegrees: 38
-  yawDegrees: 208
+  yawDegrees: 152
 --- !u!4 &1435071978
 Transform:
   m_ObjectHideFlags: 0

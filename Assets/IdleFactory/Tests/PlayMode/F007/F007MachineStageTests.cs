@@ -296,6 +296,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return null;
             for (var slot = 0; slot < 12; slot++)
             {
+                var sign = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds.center;
+                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.PadSign), Is.LessThan(0.01f), "the sign stands at the same place of every pad, location " + (slot + 1));
                 Check("upgrade glyph " + (slot + 1), bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot));
             }
 

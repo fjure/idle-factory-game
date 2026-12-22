@@ -98,17 +98,17 @@ The dusk mood stays. [OA: 2026-11-27; kept at T665] The owner picked "V2 aber di
 ## 6. Lines to the depot and site infrastructure
 
 - Machines link only to the depot; nothing links machine to machine. Grouping never follows the production chain. [OA: v0.3 sections 10 and 12; FR-024]
-- **Trunk depiction (W-01)**: one static line per machine to the depot, drawn under the machines, never parallel to a cosmetic run, visible in the default view. [AD: direction brief 4.2; direction decision condition 4] As built: one amber line per machine, several side by side per row gap. [AD]
-- The owner later asked for 2 to 3 visible main runs in muted matte copper, never brighter than a problem plate. [OA: T665 taste question 2] Not built (T692).
-- Proposed reconciliation: the lines of one side bundle into 2 to 3 main runs. Each machine keeps its own branch, no line passes from one machine to another, and the trace test (v0.3 section 10 rule 7) stays "no". [P]
+- **Trunk depiction (W-01)**: static lines to the depot, drawn under the machines, never parallel to a cosmetic run, visible in the default view. [AD: direction brief 4.2; direction decision condition 4]
+- **Bundled lines.** Two main runs of three thin copper pipes each, one run per two rows, muted and matte, never brighter than a problem plate. [OA: T665 taste question 2; finalisation brief 2026-12-22 "2-3 bundled copper lines"] Built 2026-12-22.
+- **Trace rule for bundled lines**: machines may share a main run that ends at the depot. Every machine has its own branch; no branch joins two machines; no flow, arrow or direction is shown. For branches and every other element the trace test (v0.3 section 10 rule 7) stays "no". [P: wording, owner signs at T669; FR-024 amended to match]
 - D2 puts utility channels in the aisles between rows. [OA: D2 with V04: covered trenches, grating, ducts; no rollers or motion] v0.3 rule 4 says a cosmetic run never lies flat between locations. Proposed wording: "A covered floor channel may lie in an aisle if it is flush, shows no flow or motion, does not touch two machines, and reads apart from the depot lines. Otherwise cosmetic runs are wall or frame mounted." [P]
 - Every decorative element keeps one purpose line and covers no machine, cue, marker or tap area. [OA: v0.3 section 10 rule 6]
-- The beige loading area above the depot gives way to subtle industrial floor markings (no lettering or arrows). [OA for the change: T665 taste question 3; P for "no lettering or arrows"] Not built (T694).
+- The beige loading area gives way to subtle industrial floor markings without lettering or arrows: one worn loading bay before the depot and a covered drain across the yard. [OA for the change: T665 taste question 3; AD for the form] Built 2026-12-22.
 
 ## 7. Depot and surroundings
 
 - The one central structure is the **Depot**; its capacity is the **Store**; its fill is the Store's fill. [OA: v0.3 naming rule 3]
-- Intended form: an automated storage plant with depth, material intake, visible pallets, a stacker crane and a fill display exact to the game state. [OA: T690 interim 2 and D2 foundation] Not built (T678); the open bin stands until then. [AD]
+- Form: a small 3D depot hall with a silo; crates beside it show the fill in three steps. [OA: finalisation brief 2026-12-22, "new 3D depot"; AD for the crates] The stacker crane and pallets of the D2 idea are not built.
 - The crane and pallets move only as the Store really changes; nothing suggests production or delivery that the game does not perform. [P]
 - Surroundings: tank (stores process water for the whole site), gantry (carries the work lamps), wall and buttresses (enclose the yard), conduit and walkway (service the wall), rail (guards the front edge), drain (takes surface water off the deck). [P: purpose lines; rule OA]
 - Gantry, masts and pipe bridges must read as site structure, never as transmission hardware: no insulators or spanning lines. [AD: W-08]
@@ -124,11 +124,11 @@ The dusk mood stays. [OA: 2026-11-27; kept at T665] The owner picked "V2 aber di
 
 | Id | Question in plain words |
 |---|---|
-| O-1 | How should the lines to the depot look: one thin line per machine (as now), 2 to 3 bundled copper runs (your T665 answer), or covered channels in the floor? Needs pictures. |
+| O-1 | Answered: bundled copper runs (2026-12-22). Please confirm the wording "machines may share a main line that ends at the depot". |
 | O-2 | May flat, covered channels run between the machine rows, or do pipes stay on walls and frames only? |
 | O-3 | The distant factory skyline is darker than the "no black areas" rule allows. Keep it this dark, or lighten it? Needs a picture. |
-| O-4 | Are the Press and Assembler upgrade looks right? You approved the Miner and Smelter picture only. |
-| O-5 | Fully built machines partly hide the machine in the row behind. Acceptable, or should the rows be farther apart or the machines lower? |
+| O-4 | Answered: both approved pictures are binding (2026-12-22). |
+| O-5 | Answered: rows farther apart, variant C (2026-12-22). |
 
 ## 10. Art Director renderability note
 

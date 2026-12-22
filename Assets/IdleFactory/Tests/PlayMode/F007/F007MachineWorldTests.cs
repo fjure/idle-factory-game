@@ -70,8 +70,9 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTest]
         public IEnumerator EveryDrawnPixelOfAMachineSelectsThatMachine([Values(0, 1, 2, 3)] int typeShift, [Values(1, 10, 25, 50, 0)] int level)
         {
-            const int Width = 540;
-            const int Height = 1200;
+            const int Width = 1080;
+            const int Height = 2400;
+            const int Step = 4;
             const float Border = 0.17f; // the padding of a silhouette plus one grid cell
             Grid.Render(Twelve(slot => slot < 10 || level != 1
                 ? Machine(slot, (slot + slot / 4 + typeShift) % 4, level > 0 ? level : Levels[(slot * 5 + typeShift) % 4])
@@ -170,9 +171,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             var layout = Grid.Layout;
             var seen = new int[12];
             var wrong = new List<string>();
-            for (var y = 0; y < Height; y += 2)
+            for (var y = 0; y < Height; y += Step)
             {
-                for (var x = 0; x < Width; x += 2)
+                for (var x = 0; x < Width; x += Step)
                 {
                     var drawn = Drawn(x, y);
                     var world = origin + new Vector2(x + 0.5f, y + 0.5f) * unit;
@@ -383,6 +384,79 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 Advance(1f + i / 7f, true);
                 Assert.That(Pose(Adapter.BoundViewOf(0)).Zip(first, Quaternion.Angle).Max(), Is.LessThan(0.001f));
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EveryReasonToStandStillStopsTheMachineAndItsLamps()
+        {
+            var reasons = new[] { SlotGridModel.BadgeMissingInputKey, SlotGridModel.BadgeStorageFullKey, SlotGridModel.BadgePausedKey, SlotGridModel.BadgeWaitingKey };
+            foreach (var reason in reasons)
+            {
+                Grid.Render(Twelve(slot => Machine(slot, slot % 4, Levels[slot / 4 % 4])));
+                Advance(30f, false);
+                Grid.Render(Twelve(slot => new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[slot % 4], reason, "x", false, false, false, 0, "Slot", machineLevel: Levels[slot / 4 % 4])));
+                var time = 30f;
+                for (var i = 0; i < 60; i++)
+                {
+                    time += 1f / 60f;
+                    Advance(time, false);
+                }
+
+                for (var slot = 0; slot < 12; slot++)
+                {
+                    var pose = Pose(Adapter.BoundViewOf(slot));
+                    var places = Places(Adapter.BoundViewOf(slot));
+                    Assert.That(Adapter.SlotGlowOf(slot), Is.Zero, reason + ": the lamps of location " + (slot + 1));
+                    Advance(time + 3f, false);
+                    Assert.That(Pose(Adapter.BoundViewOf(slot)).Zip(pose, Quaternion.Angle).Max(), Is.LessThan(0.001f), reason + ": location " + (slot + 1) + " turns");
+                    Assert.That(Places(Adapter.BoundViewOf(slot)).Zip(places, Vector3.Distance).Max(), Is.LessThan(0.0001f), reason + ": location " + (slot + 1) + " moves");
+                    Assert.That(run.Bootstrap.LookViews.IndicatorView.IndicatorRendererOf(slot).enabled, Is.True, reason + ": the warning stays, location " + (slot + 1));
+                }
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotionHoldsTheWholeSite()
+        {
+            Grid.Render(Twelve(slot => Machine(slot, slot % 4, Levels[(slot + slot / 4) % 4])));
+            Advance(12.3f, false);
+            Advance(12.4f, true);
+            var site = Adapter.GetComponentsInChildren<Transform>();
+            var turns = site.Select(t => t.rotation).ToArray();
+            var places = site.Select(t => t.position).ToArray();
+            for (var i = 1; i < 40; i++)
+            {
+                Advance(12.4f + i / 6f, true);
+                Assert.That(site.Select(t => t.rotation).Zip(turns, Quaternion.Angle).Max(), Is.LessThan(0.001f), "something turns");
+                Assert.That(site.Select(t => t.position).Zip(places, Vector3.Distance).Max(), Is.LessThan(0.0001f), "something moves");
+            }
+
+            Assert.That(Enumerable.Range(0, 12).Select(Adapter.SlotGlowOf), Is.All.EqualTo(1f), "the lamps still say that the machines work");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator MachinesBuiltOneAfterAnotherDoNotRunInStep()
+        {
+            for (var count = 1; count <= 4; count++)
+            {
+                var built = count;
+                Grid.Render(Twelve(slot => slot < built ? Machine(slot, 0, 1) : Bare(slot, SlotCondition.Empty)));
+                Advance(count * 5f, false);
+            }
+
+            Advance(21.7f, false);
+            for (var a = 0; a < 4; a++)
+            {
+                for (var b = a + 1; b < 4; b++)
+                {
+                    Assert.That(Same(Adapter.BoundViewOf(a), Adapter.BoundViewOf(b)), Is.False, "Miners " + (a + 1) + " and " + (b + 1));
+                }
             }
 
             yield return null;

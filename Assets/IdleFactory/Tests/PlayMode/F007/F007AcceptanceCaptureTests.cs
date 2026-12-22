@@ -83,8 +83,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
         }
 
+        // The size the interface has on a real device of this resolution: a phone of 420 dpi, a tablet of 264.
+        private void AsDevice() =>
+            run.Bootstrap.RunShell.ApplyDeviceProfile(IdleFactory.Unity.Presentation.ShellDeviceProfile.Touch(Screen.width, Screen.height, Screen.width * 4 > Screen.height * 2.6f ? 264f : 420f));
+
         private IEnumerator Shot(string name)
         {
+            AsDevice();
             yield return Frames(20);
             yield return new WaitForEndOfFrame();
             var image = ScreenCapture.CaptureScreenshotAsTexture();
@@ -174,6 +179,48 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return Shot("build-mode");
         }
 
+        /// <summary>The same full factory for players with other settings: the largest text, and reduced motion.</summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator E_LargeTextAndReducedMotion()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var mixed = new[] { 1, 10, 25, 50 };
+            yield return Fill(12, slot => mixed[(slot + slot / 4) % 4]);
+            var bootstrap = run.Bootstrap;
+            bootstrap.DisplayPreferences.TrySave(IdleFactory.Unity.Persistence.ReducedMotionPreference.On);
+            bootstrap.RefreshReducedMotion();
+            yield return Shot("reduced-motion");
+            bootstrap.RunShell.ApplyTextScale(2f);
+            yield return Frames(20);
+            yield return Shot("large-text");
+            bootstrap.ShellPresenter.OpenSlot(4);
+            yield return Frames(60);
+            yield return Shot("large-text-card");
+        }
+
+        /// <summary>Two seconds of the running factory in twelve pictures: the evidence of the motion for a reviewer who cannot run the game.</summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator F_MotionStrip()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            yield return Fill(12, slot => 50);
+            AsDevice();
+            yield return Frames(20);
+            for (var i = 0; i < 12; i++)
+            {
+                yield return Frames(10);
+                yield return new WaitForEndOfFrame();
+                var image = ScreenCapture.CaptureScreenshotAsTexture();
+                Directory.CreateDirectory(Path.Combine(Folder, "motion"));
+                File.WriteAllBytes(Path.Combine(Folder, "motion", "motion-" + i.ToString("00") + ".png"), image.EncodeToPNG());
+                UnityEngine.Object.Destroy(image);
+            }
+        }
+
         /// <summary>Every type at every stage alone and large on the real deck of the running game: the pictures of the acceptance report and of the recognition test.</summary>
         [UnityTest]
         [Timeout(300000)]
@@ -222,6 +269,61 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Portrait(camera, (Vector3)bootstrap.SlotGrid.Layout.PlateCentreAt(bootstrap.SlotGrid.Layout.DepotCell) + new Vector3(0f, 0.7f, 0f), "depot");
+        }
+
+        /// <summary>
+        /// Editor figures of the full factory (Windows host, not a device): what the camera draws, what the scene holds and how both behave over a long run. Writes <c>performance-editor.txt</c>.
+        /// </summary>
+        [UnityTest]
+        [Timeout(600000)]
+        public IEnumerator G_Figures([Values(false, true)] bool onlyMiners)
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            yield return Fill(12, _ => 50, onlyMiners ? _ => 0 : (Func<int, int>)null);
+            var text = new StringBuilder();
+            text.AppendLine((onlyMiners ? "12 miners" : "3 of each type") + ", level 50, 1080x2400");
+            Inventory(text, "start");
+            var recorders = new[]
+            {
+                (Name: "Main thread ms", Scale: 1e-6, Recorder: global::Unity.Profiling.ProfilerRecorder.StartNew(global::Unity.Profiling.ProfilerCategory.Internal, "Main Thread", 4096)),
+                (Name: "GC allocated bytes/frame (editor code included)", Scale: 1d, Recorder: global::Unity.Profiling.ProfilerRecorder.StartNew(global::Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 4096)),
+            };
+            using var batchCounter = global::Unity.Profiling.ProfilerRecorder.StartNew(global::Unity.Profiling.ProfilerCategory.Render, "Batches Count");
+            const int LongRun = 3600;
+            long draws = 0, batches = 0, passes = 0, triangles = 0, vertices = 0;
+            for (var i = 0; i < LongRun; i++)
+            {
+                yield return Frames(1);
+                draws += UnityStats.drawCalls;
+                batches += batchCounter.LastValue;
+                passes += UnityStats.setPassCalls;
+                triangles += UnityStats.triangles;
+                vertices += UnityStats.vertices;
+            }
+
+            text.AppendLine($"mean of {LongRun} frames: draw calls {draws / LongRun}, batches {batches / LongRun}, SetPass {passes / LongRun}, triangles {triangles / LongRun}, vertices {vertices / LongRun}");
+            foreach (var recorder in recorders)
+            {
+                var samples = new System.Collections.Generic.List<global::Unity.Profiling.ProfilerRecorderSample>(4096);
+                recorder.Recorder.CopyTo(samples);
+                var values = samples.Select(sample => sample.Value * recorder.Scale).OrderBy(value => value).ToArray();
+                text.AppendLine($"{recorder.Name}: median {values[values.Length / 2]:0.##}, p95 {values[values.Length * 95 / 100]:0.##}, p99 {values[values.Length * 99 / 100]:0.##}, max {values[values.Length - 1]:0.##} ({values.Length} frames)");
+                recorder.Recorder.Dispose();
+            }
+
+            Inventory(text, "after " + LongRun + " frames");
+            Directory.CreateDirectory(Folder);
+            File.AppendAllText(Path.Combine(Folder, "performance-editor.txt"), text + Environment.NewLine);
+        }
+
+        private static void Inventory(StringBuilder text, string when)
+        {
+            GC.Collect();
+            var renderers = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.gameObject.activeInHierarchy).ToArray();
+            text.AppendLine($"{when}: enabled renderers {renderers.Length} (mesh {renderers.Count(r => r is MeshRenderer)}, sprite {renderers.Count(r => r is SpriteRenderer)}), shared materials {renderers.SelectMany(r => r.sharedMaterials).Distinct().Count()}, "
+                + $"objects: material {Resources.FindObjectsOfTypeAll<Material>().Length}, mesh {Resources.FindObjectsOfTypeAll<Mesh>().Length}, texture {Resources.FindObjectsOfTypeAll<Texture>().Length}, game object {Resources.FindObjectsOfTypeAll<GameObject>().Length}, "
+                + $"managed heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576d:0.0} MB, allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576d:0.0} MB");
         }
 
         private static void Portrait(Camera camera, Vector3 centre, string name)

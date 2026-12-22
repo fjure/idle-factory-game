@@ -1,0 +1,184 @@
+{
+ "silhouettes": {
+  "key": {
+   "1": [
+    "miner",
+    25
+   ],
+   "2": [
+    "assembler",
+    10
+   ],
+   "3": [
+    "press",
+    25
+   ],
+   "4": [
+    "miner",
+    50
+   ],
+   "5": [
+    "press",
+    10
+   ],
+   "6": [
+    "assembler",
+    25
+   ],
+   "7": [
+    "smelter",
+    25
+   ],
+   "8": [
+    "smelter",
+    50
+   ],
+   "9": [
+    "smelter",
+    10
+   ],
+   "10": [
+    "assembler",
+    50
+   ],
+   "11": [
+    "miner",
+    10
+   ],
+   "12": [
+    "press",
+    50
+   ]
+  },
+  "answers": [
+   "miner",
+   "assembler",
+   "press",
+   "miner",
+   "press",
+   "assembler",
+   "smelter",
+   "smelter",
+   "smelter",
+   "assembler",
+   "miner",
+   "press"
+  ]
+ },
+ "materials": {
+  "key": {
+   "1": [
+    "steel",
+    "miner bowl, steel painted teal",
+    [
+     502,
+     1013,
+     16,
+     10
+    ]
+   ],
+   "2": [
+    "copper",
+    "miner drum x4_copper",
+    [
+     590,
+     990,
+     20,
+     16
+    ]
+   ],
+   "3": [
+    "steel",
+    "smelter stove x4_steel",
+    [
+     455,
+     680,
+     24,
+     34
+    ]
+   ],
+   "4": [
+    "iron",
+    "smelter shaft x4_iron",
+    [
+     722,
+     912,
+     40,
+     28
+    ]
+   ],
+   "5": [
+    "steel",
+    "press top cylinder x4_steel",
+    [
+     727,
+     572,
+     20,
+     18
+    ]
+   ],
+   "6": [
+    "copper",
+    "miner drum x4_copper",
+    [
+     385,
+     743,
+     20,
+     16
+    ]
+   ],
+   "7": [
+    "iron",
+    "smelter stack x4_iron",
+    [
+     533,
+     580,
+     14,
+     30
+    ]
+   ],
+   "8": [
+    "iron",
+    "smelter stack x4_iron",
+    [
+     733,
+     822,
+     14,
+     28
+    ]
+   ],
+   "9": [
+    "steel",
+    "miner bowl, steel painted teal",
+    [
+     302,
+     765,
+     16,
+     10
+    ]
+   ],
+   "10": [
+    "iron",
+    "smelter shaft x4_iron",
+    [
+     528,
+     654,
+     30,
+     22
+    ]
+   ]
+  },
+  "answers": [
+   "other",
+   "copper",
+   "steel",
+   "iron",
+   "steel",
+   "copper",
+   "iron",
+   "iron",
+   "other",
+   "iron"
+  ]
+ }
+}

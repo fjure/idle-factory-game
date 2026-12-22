@@ -48,6 +48,13 @@ namespace IdleFactory.Unity.Input
         public const float DefaultPinchPixelsPerZoomUnit = 100f;
         public const float DefaultWheelUnitsPerZoomUnit = 120f;
 
+        /// <summary>The distance a finger may wander during a tap, in points of a 160 dpi screen (the platform's own touch slop).</summary>
+        public const float TapSlopPoints = 8f;
+
+        /// <summary>The drag threshold in screen pixels: at least the authored one, and at least <see cref="TapSlopPoints"/> on a dense phone screen, so a tap that wanders a little stays a tap.</summary>
+        public static float DragThresholdFor(float authoredPixels, float dpi) =>
+            dpi > 0f && !float.IsNaN(dpi) && !float.IsInfinity(dpi) ? Math.Max(authoredPixels, TapSlopPoints * dpi / 160f) : authoredPixels;
+
         private readonly Dictionary<int, PointerState> pointers = new Dictionary<int, PointerState>();
         private readonly HashSet<int> pinchParticipants = new HashSet<int>();
         private readonly float dragThresholdSquared;

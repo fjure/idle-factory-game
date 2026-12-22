@@ -38,18 +38,18 @@ Visual references, in order of authority: `m5/stufen-D.jpg` (Miner and Smelter s
 |---|---|---|---|
 | CAM-1 | The game is portrait only on phone and tablet. No art, framing or evidence is made for landscape | [OA] OC "portrait only", 2026-12-17; FR-011b | Orientation lock in player settings; Review: UI/UX |
 | CAM-2 | Classes: emuP 1080 x 2400, tabP 1600 x 2560, phoneP-card 720 x 1280 with the card open (100 % and 200 % text) | [AD] spec, portrait-only defaults | Capture matrix (T682) |
-| CAM-3 | Orthographic camera, ground elevation 30 degrees | [AD] as built; spec D2 default | `F007-C.asset` `meshDepth`; `CoreGameFoundation.unity` adapter |
+| CAM-3 | Orthographic camera; machines, pads and depot tilt 38 degrees | [AD] the angle of the approved picture; as built 2026-12-22 | `F007SceneWirer.MachineView`; `F007MachineAssetsTests` |
 | CAM-4 | The projection stays isometric unless the owner approves a change | FR-015 (requirement) | Review: AD. **Not met as built, see below** |
-| CAM-5 | Default view shows the vein, all 12 locations and the depot | [OA] DD Q2 and condition 6 | `F007ShippedLookSceneTests` checks the 12 locations only; the vein and depot have no check yet |
+| CAM-5 | Default view shows the vein, all 12 locations and the depot | [OA] DD Q2 and condition 6 | `F007ShippedLookSceneTests`; pictures `test-results/f007-final/` at four screen shapes |
 | CAM-6 | Continuous zoom. No whole-number pixel scale; v1 section 4 is retired | [AD] direction brief 4.1 | `ContinuousCameraTests` |
 | CAM-7 | A location's tap height is at least 44 pt in the default view | FR-036 (requirement) | `ContinuousCameraEnginePlayTests`; UI/UX review on all three classes |
 | CAM-8 | The machine-area factor is at least 2.0 against F006, at half build-out too | [OA] OC T665 question 1 | SC-004 measurement (T682); not yet measured on the current machines |
 
-**Turn of the machines, open decision.** The approved picture shows the machines at 45 degrees. As built they are turned to face the camera (`yawDegrees` 180, on straight pads), while the depot is still drawn at 45 degrees (`yawDegrees` 225). Two views therefore stand side by side, and T690 had already criticised inconsistent perspectives.
+**Turn of the machines, settled.** The owner made the approved picture binding on 2026-12-22 ("Maschinen leicht im Dreiviertelprofil"). Machines, pads and depot turn 152 degrees: the front corner of the pad left of the middle, door and ladle at the front right.
 
-- CAM-9 **[P]**: machines, pads and depot share one yaw. Which one is owner question 1 (section 12). Checker: yaw of the adapter equals `meshDepth.yawDegrees` of the profile. No check yet.
+- CAM-9 **[OA]** (picture), **[AD]** (value): machines, pads and depot share one turn, 152 degrees. The Assembler model stands a quarter turn on its pad so that its arch stays apart from the Press (MCH-4). Checker: the scene test compares adapter, pads and depot with `F007SceneWirer.MachineView`.
 
-**Row spacing, open decision.** As built the pitch is 2.917 x 2.25 world units (authored, `F007-C.asset`). At this pitch, stage-3 machines cover the working parts of the row behind (`m5/im-spiel.jpg`, right). The Gate A default was a wider row [AD]. No value is frozen here; the owner decision is pending (question 2).
+**Row spacing, settled.** Variant C, 3.6 world units between the rows, 2.917 between the columns, machine size unchanged. [OA] 2026-12-22
 
 ## 3. Light and shading
 
@@ -62,7 +62,7 @@ Visual references, in order of authority: `m5/stufen-D.jpg` (Miner and Smelter s
 | LGT-5 | All machine materials share the shading values below. Only `_TopLight` may differ per family | [P] from the as-built files | Material comparison; no automated check yet |
 | LGT-6 | At most four real lamps. Light is constant while on: no pulsing or flicker | [AD] `LampAllocator`, `LampPool`; WB 14 | Review: Technical Art |
 | LGT-7 | Glow appears only at hot work, lamps and lit windows of a machine | [P] | Review: AD |
-| LGT-8 | A stopped machine is visibly dark: lamps and glow off | [OA] OC "T690 decision" V03 and V05 for distinguishable states and light at running machines; [AD] the exact form | **Not built**: nothing in the game code changes the glow. T676 |
+| LGT-8 | A stopped machine is visibly dark: lamps and glow off within 0.6 s, at once with reduced motion | [OA] 2026-12-22 | `F007MachineWorldTests` (four stop reasons) |
 
 As-built machine material values (authored, `Art/F007/Materials/`, colours 0 to 1):
 
@@ -72,7 +72,7 @@ As-built machine material values (authored, `Art/F007/Materials/`, colours 0 to 
 | Sky and ground fill | (0.66, 0.66, 0.70) and (0.42, 0.36, 0.31) |
 | Rim, shadow tint | (1, 0.86, 0.66) and (0.62, 0.56, 0.66) |
 | Glow tint, strength | (1, 0.72, 0.36), 1.2; ground plate 0 |
-| `_TopLight` | Miner, Smelter, ground plate (0.30, 0.24, 0.16); Press, Assembler, Depot (0.14, 0.12, 0.10) |
+| `_TopLight` (before the finale) | Miner, Smelter, ground plate (0.30, 0.24, 0.16); Press, Assembler, Depot (0.14, 0.12, 0.10) |
 
 The "R3-blob" record also includes painted light pools on the floor. Their textures are in the project, but no scene, prefab or material uses them.
 
@@ -110,7 +110,7 @@ Copper (`#b96a3d`), brick (`#a8583d`) and ore (`#7d4b30`) are authored bases onl
 
 | Surface | Approved picture | Real scene |
 |---|---|---|
-| Teal door of the Miner house | `#146e6d` | `#17372e` |
+| Teal door of the Miner house | `#146e6d` | `#17372e` before the finale; regraded on import since |
 | Cream roof of the Miner house | `#cfc6b5` | `#fff8b8` |
 
 The teal turns almost black-green and the cream turns pale yellow, although the textures are right. The view angle differs too, so part of the gap is the turn of the machine. COL-5 **[P]**: at equal pose, the lit teal and cream in the real scene must be recognisably the colours of the approved picture; tolerance to be set at T669 from a corrected capture. Checker: Review: AD, side by side.
@@ -131,7 +131,7 @@ Measured in the real-scene frame; Y is relative luminance.
 | Id | Rule | Mark and source | Checker |
 |---|---|---|---|
 | COL-6 | Warm deck, warm darker outer ground, dusk sky. No black void | [OA] OC T654 for the look; [AD] numbers, `C.md` section 20 | `mood_anchors.py` (T670, not built yet); Review: World Designer |
-| COL-7 | Lines to the depot: 2 to 3 visible main runs in muted matte copper, never brighter than a problem sign | [OA] OC T665 question 2 | **Not met as built**: one bright amber line per machine. T692, T678 |
+| COL-7 | Lines to the depot: 2 to 3 bundled main runs in muted matte copper, never brighter than a problem sign | [OA] OC T665 question 2; repeated 2026-12-22 | Built: one bundle of three pipes per two rows; `F007CSiteWorldTests` |
 | COL-8 | Starting limits for these lines: saturation at most 0.45, value at most 0.55 | [AD] spec, R1.1 defaults | Pixel sample. As built: 0.81 and 0.85 |
 | COL-9 | Saturated amber and red belong to signs. No large world surface uses them | [P], from the R1 salience review | Review: AD, FR-029 |
 
@@ -144,7 +144,7 @@ Measured in the real-scene frame; Y is relative luminance.
 | MCH-1 | Four stages per type: start, level 10, 25, 50. The stage follows the current level and drops back after a prestige | [OA] FR-027a; spec sessions 2026-11-27 and 2026-11-29 | `F007MachineStageTests`, `BuildOutStageTests` |
 | MCH-2 | Mix of B and C: the machine gets taller at every stage and has a new main body from level 25 | [OA] 2026-12-22, *m5* README | `F007MachineStageTests` (height grows) |
 | MCH-3 | Every speed milestone a later feature makes reachable gets a stage for every type, in that feature | [OA] standing rule 2026-11-29 | Review: Product, AD |
-| MCH-4 | Two different types share at most 70 % of their silhouette, over every stage, without the common ground plate and shadow | Limit: SC-003; leaving out the plate [AD] spec D-stages | `F007MachineStageTests`. Worst measured pair: 0.687 (Assembler stage 3 / Press stage 0) |
+| MCH-4 | Two different types share at most 70 % of their silhouette, over every stage, without the common ground plate and shadow | Limit: SC-003; leaving out the plate [AD] spec D-stages | `F007MachineStageTests`; worst pair 0.695, `specs/007-stylized-industrial-visual-reboot/reviews/stage-iou.txt` |
 | MCH-5 | No machine is taller than the reserved height of 4.3 units | [AD] `meshDepth.maxMeshHeight` | `F007MachineStageTests` |
 | MCH-6 | A new part must show what the machine does. Four boxes in different colours fail | FR-020, FR-021 | Review: AD; SC-003 blind naming |
 | MCH-7 | A stage never closes the view of the work area: drill, fire door, ram, tool arm | [P], from the rework noted in the *m5* README | Review: AD in the real scene |
@@ -172,7 +172,7 @@ The Press grows only 0.07 from start to level 10. Review: AD must confirm that t
 ### 5.4 Depot
 
 - MCH-10: the depot becomes an automated storage plant with depth, material intake, visible pallets, a stacker crane and an exact fill display. [OA] OC "T690 interim 2". Checker: Review: AD; fill states against `DepotLinkGeometry`.
-- **Not built.** The game draws the earlier open bin with four fill looks. A separate 3D depot model (`F007_depot.prefab`) is connected but never shown. T678.
+- Built 2026-12-22: the 3D depot stands in the production scene and shows its fill as one to three groups of crates. The stacker crane and visible pallets of the D2 idea are not built; the owner's finalisation brief asks for the existing 3D depot.
 
 ## 6. Environment and boundary
 
@@ -183,7 +183,7 @@ The Press grows only 0.07 from start to level 10. Review: AD must confirm that t
 | ENV-3 | Nothing suggests transport between machines. Floor channels show no rollers or motion | FR-024; [OA] OC "T690 decision" V04 | Trace test; Review: World Designer |
 | ENV-4 | Occupied, empty ("build here") and locked locations differ by shape and value, not only by colour | DD condition 5 (parent-set) | Grayscale check; Review: UI/UX |
 | ENV-5 | Background stays below the machines in salience: flat skyline, unlit, no vehicles, no signs | WB v0.3 section 11; spec R1.1 defaults [AD] | Review: AD |
-| ENV-6 | Environment and machines share one view, light and quality level | [OA] OC "T690 interim" (criticism of D) | Review: AD. **Not met as built** (CAM-9, flat sprites next to 3D machines) |
+| ENV-6 | Environment and machines share one view, light and quality level | [OA] OC "T690 interim" (criticism of D) | Review: AD. Machines, pads, depot and lines are 3D in one view; wall, tank, gantry and vein stay drawn sprites |
 | ENV-7 | The site grows visibly with existing game states only | [OA] OC "T690 interim 2" | `F007ShippedLookSceneTests` (site stage) |
 | ENV-8 | The lower screen area gets varied, asymmetric industrial architecture, no repeated saw-tooth roof | [OA] same | **Not built**; Review: AD |
 | ENV-9 | At fit-all with no panel, at most 10 % of the safe area is neither world nor interface | SC-006 | SC-006 measurement (T682); not yet measured on this build |
@@ -194,15 +194,15 @@ As built: riveted deck, kerb, wall, buttresses, gantry with lamps, tank, conduit
 
 | Id | Rule | Mark and source | Checker |
 |---|---|---|---|
-| MOT-1 | **Reduced motion is a full stop.** Every machine and decoration holds its rest pose; signs stay readable | FR-030, SC-010 | `SiteReducedMotionTests` (sprites and earlier meshes). The current 3D machines need their own case |
+| MOT-1 | **Reduced motion is a full stop.** Every machine, pad and the depot hold their rest pose; signs and lamps stay readable | FR-030, SC-010 | `F007MachineWorldTests` (whole site) |
 | MOT-2 | A stopped machine stands still | [OA] OC T665, R1.1 section 4 | `F007ShippedLookSceneTests` |
 | MOT-3 | Calm pace, somewhat slower than before | [OA] DD clarification, T665 | Owner on the Pixel (T699) |
-| MOT-4 | Machines of the same type run slightly out of step | [OA] OC T665, R1.1 section 4 | **Not met as built**: all use the same time and phase. No check yet |
+| MOT-4 | Machines of the same type run out of step, with a stable offset per location | [OA] OC T665; 2026-12-22 | `F007MachineWorldTests` (12 of one type; built one after another) |
 | MOT-5 | Motion is rigid: turning, swinging, pumping parts. It never changes production speed or shows production that did not happen | FR-031; [OA] OC T665 | Determinism tests; Review: Product |
 | MOT-6 | At most 3 flashes per second (v1 6.4) | v1, kept | Flash check on the motion clip (T680) |
 | MOT-7 | Every part moves in the near and the far model | [AD] as built | `F007MachineStageTests` |
 
-At `89a67a1a` reduced motion still ran the main part at half speed. The full stop exists as an uncommitted fix in the PR 914 worktree; MOT-1 is met only when that is merged.
+The full stop is built and tested on the current machines (2026-12-22).
 
 As-built periods (authored, `F007R3BlobPrefabBuilder.cs`), all [AD]:
 
@@ -226,8 +226,8 @@ v1 section 8 stays for the state model and precedence. Its 23-pixel badge look a
 | IND-3 | The shape carries the state; colour, light and motion only support it | FR-027b, FR-028 | SC-008 trials in grayscale and three colour-vision filters |
 | IND-4 | A problem sign is 24 pt on screen at every zoom | FR-027b floor; [AD] fixed size | `IndicatorGlyphSizeTests` |
 | IND-5 | Glyph against its plate at least 3:1. Lowest measured: 3.9 (missing input) | FR-027b | `scripts/test-art-pipeline.ps1`; `art-source/f007/prototype/indicators/check-report.json` |
-| IND-6 | The upgrade mark is smaller (0.78, about 18.7 pt) and calmer than a problem sign | Small and calm: [OA] OC T644, DD condition 1; size [AD] | `IndicatorGlyphSizeTests` |
-| IND-7 | The upgrade mark is still clearly an offer: light rim, at least 3:1 against pad and steel | [OA] OC T665, R1.1 section 3 for clarity; [AD] rim value | **Failed in the R1 review** (1.6 to 1.8:1 on the pad); T694 or T674 |
+| IND-6 | The upgrade mark is as large as a problem sign (24 pt) and calmer: grey plate, light rim | FR-029 floor; [AD] 2026-12-22 after two reviews failed the 0.78 size | `IndicatorGlyphSizeTests` |
+| IND-7 | The upgrade mark is still clearly an offer: light rim, at least 3:1 against pad and steel | [OA] OC T665, R1.1 section 3 for clarity; [AD] rim value | `tools/art-pipeline/tests/test_f007_indicators.py`; UI/UX review of the finale |
 | IND-8 | "Storage full" never looks like an upgrade arrow | DD condition 3 (parent-set) | SC-008 trial |
 | IND-9 | Problems are the strongest signal on screen, but signs never dominate the composition | [OA] OC T665; FR-029 | FR-029 salience review |
 | IND-10 | A tap selects what the player sees: the machine in front where two overlap | [AD] spec default 2026-12-22 | `OverhangTapTests`; the full-row tap height by UI/UX review |
@@ -242,11 +242,11 @@ T667 asks for the older D3 rule (a tap always selects by location cell). IND-10 
 |---|---|---|---|
 | BUD-1 | One machine stage has at most 20,000 triangles in the near model, without the ground plate | [AD] spec D-stages | `F007MachineAssetsTests` |
 | BUD-2 | The far model has about 40 % of that | [AD] same | `stages-provenance.json`, `tris.json` |
-| BUD-3 | One texture pair of 1024 x 1024 per stage (colour, mask); ground plate 512 | [AD] same | Texture size in the import |
+| BUD-3 | One texture pair per stage: colour 1024, mask 512, ASTC 6x6; ground plate 512 | [AD] 2026-12-22 | Import settings written by `F007R3BlobPrefabBuilder` |
 | BUD-4 | Mask channels: specular, gloss, glow, occlusion | [AD] shader, provenance | Review: Technical Art |
 | BUD-5 | One material per stage, shared shader. Nothing creates materials at runtime | [AD] spec, R1.1 defaults | Review: Technical Art |
 | BUD-6 | World sprite pages: at most 512 x 512, ASTC 6x6, no mipmaps, at most 1 MiB | [AD] as built; page rule FR-032 | `F007ImportRulesTests` |
-| BUD-7 | Performance limits are those of **budget set v2** (`reviews/budget-set-v2.md`, T672), by reference | FR-032 | **Does not exist yet** |
+| BUD-7 | Performance limits are those of **budget set v2** (`reviews/budget-set-v2.md`, T672), by reference | FR-032 | Draft exists, owner approval open |
 | BUD-8 | Pivot at the centre of the ground plate; rows sort by depth, back to front; signs on their own depth | [AD] as built | `C1SortingTests`, `F007ShippedLookSceneTests` |
 
 Triangles (near / far model, from the export records):
@@ -312,16 +312,16 @@ Known limits until T672: at most 3.5 ms GPU on the Pixel [OA, OC T665]. *X* DOD-
 
 Owner questions (plain words; each needs pictures):
 
-1. Should the machines stand at an angle, as in the picture you approved, or face you straight on, as in the game now?
-2. Fully built machines hide part of the machine behind them. More space between the rows, or keep it tight?
-3. In the game the green is much darker and the cream more yellow than in your picture. We would correct this towards the picture. Agreed?
-4. How should a machine look after a prestige? The new machines do not show it yet.
-5. When a machine stops, should all its lights and its glow go out?
-6. You approved the Miner and Smelter picture. Are the Press and Assembler stages right too?
+1. Answered 2026-12-22: at an angle, as in the approved picture.
+2. Answered 2026-12-22: more space, variant C.
+3. Answered 2026-12-22: corrected towards the picture.
+4. Moved out of F007 on 2026-12-22 (spec.md "Deferred from F007").
+5. Answered 2026-12-22: yes, lamps and glow go out.
+6. Answered 2026-12-22: `stufen-D-2.jpg` (Press, Assembler) is binding too.
 
-Already answered but not built: COL-7 (2 to 3 muted copper lines), MOT-4 (out of step), MCH-10 (storage plant), ENV-8 (lower area), COL-3 judged in the real scene.
+Still open: the look of the lower area (ENV-8, deferred with the decorative surroundings) and COL-3 judged on the phone.
 
-Defects of this draft: no automated check for CAM-9, LGT-5, COL-2, MOT-4 and MOT-1 on the current machines; T670, T672 and World Bible v0.4 are open; the *X* owner approvals (DOD-05, DOD-08) have no verbatim record in OC.
+Limits of this draft: no automated check for LGT-5 and COL-2; budget set v2 and World Bible v0.4 wait for the owner; the *X* owner approvals (DOD-05, DOD-08) have no verbatim record in OC. "Known gap" and section 4.2 list values measured before the finale.
 
 ## 13. How the values were measured
 

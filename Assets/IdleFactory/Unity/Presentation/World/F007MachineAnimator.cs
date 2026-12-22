@@ -41,8 +41,8 @@ namespace IdleFactory.Unity.Presentation
 
         private bool initialized;
         private bool started;
-        private float lastTime;
-        private float clock;
+        private double lastTime;
+        private double clock;
         private float activity;
 
         public int MoverCount => movers != null ? movers.Length : 0;
@@ -102,10 +102,10 @@ namespace IdleFactory.Unity.Presentation
         }
 
         /// <summary>Moves the machine to the shared presentation time <paramref name="timeSeconds"/>.</summary>
-        public void Advance(float timeSeconds, bool running, bool reducedMotion)
+        public void Advance(double timeSeconds, bool running, bool reducedMotion)
         {
             CaptureRestPoses();
-            var delta = started ? Mathf.Max(0f, timeSeconds - lastTime) : 0f;
+            var delta = started ? (float)Math.Max(0d, timeSeconds - lastTime) : 0f;
             lastTime = timeSeconds;
             var target = running ? 1f : 0f;
             if (!started || reducedMotion)
@@ -143,7 +143,7 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
-        private void Pose(float t)
+        private void Pose(double t)
         {
             for (var i = 0; i < movers.Length; i++)
             {
@@ -156,7 +156,7 @@ namespace IdleFactory.Unity.Presentation
                 switch (m.kind)
                 {
                     case MoverKind.Spin:
-                        m.target.localRotation = Quaternion.AngleAxis(Mathf.Repeat(m.speed * t + m.phase, 360f), m.localAxis) * m.restRotation;
+                        m.target.localRotation = Quaternion.AngleAxis((float)((m.speed * t + m.phase) % 360d), m.localAxis) * m.restRotation;
                         break;
                     case MoverKind.Swing:
                         m.target.localRotation = Quaternion.AngleAxis(m.amount * Wave(m, t), m.localAxis) * m.restRotation;
@@ -168,6 +168,6 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
-        private static float Wave(in MoverBinding m, float t) => 0.5f - 0.5f * Mathf.Cos((t * m.speed + m.phase) * 2f * Mathf.PI);
+        private static float Wave(in MoverBinding m, double t) => 0.5f - 0.5f * Mathf.Cos((float)((t * m.speed + m.phase) % 1d) * 2f * Mathf.PI);
     }
 }

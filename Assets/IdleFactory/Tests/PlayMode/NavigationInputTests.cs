@@ -85,6 +85,21 @@ namespace IdleFactory.Tests.PlayMode
             Assert.That(intents.Single(intent => intent.Kind == NavigationIntentKind.Zoom).ZoomDelta, Is.EqualTo(1f));
         }
 
+        [TestCase(0f, 12f, TestName = "an unknown density keeps the authored threshold")]
+        [TestCase(96f, 12f, TestName = "a desktop screen keeps the authored threshold")]
+        [TestCase(420f, 21f, TestName = "a phone allows the platform's touch slop")]
+        public void ATapMayWanderByTheTouchSlopOfTheScreen(float dpi, float pixels)
+        {
+            var threshold = NavigationGestureInterpreter.DragThresholdFor(12f, dpi);
+            Assert.That(threshold, Is.EqualTo(pixels).Within(0.01f));
+            var interpreter = new NavigationGestureInterpreter(threshold);
+            var intents = Capture(interpreter);
+            interpreter.BeginPointer(-1, Vector2.zero, false, false);
+            interpreter.MovePointer(-1, new Vector2(pixels - 1f, 0f));
+            interpreter.EndPointer(-1, new Vector2(pixels - 1f, 0f));
+            Assert.That(intents.Count(intent => intent.Kind == NavigationIntentKind.WorldTap), Is.EqualTo(1), "a tap that wanders a little stays a tap");
+        }
+
         [Test]
         public void OneTouchTapAndPanUseTheSameWorldSemanticsWithoutConfirmingGameplay()
         {

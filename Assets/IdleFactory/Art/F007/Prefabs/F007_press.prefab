@@ -135,7 +135,7 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4082768077346863016}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0.00000023841858, y: 1.7899998, z: -0.020034254}
+  m_LocalReferencePoint: {x: -0.020034254, y: 1.7899998, z: -0.00000023841858}
   m_Size: 3.5799997
   m_FadeMode: 0
   m_AnimateCrossFading: 0
@@ -223,7 +223,7 @@ MonoBehaviour:
   origin: {x: -1.6571394, y: -1.0685354}
   width: 42
   height: 49
-  bits: 00000000000000001c00000000fe00000000ff07000080ff3f0000c0ffff0100e0ffff0f00f0ffff7f00f8ffffff01f8ffffff0fe0ffffff7f80ffffffff03fcffffff1fe0ffffffff80ffffffff07fcffffff3fe0ffffffff00ffffffff03f8ffffff0fc0ffffff1f00feffff0f00f8ffff0700c0ffff030000feff030000f0ff0f0000c0ff3f000000ffff000000feff030000fcff1f0000f0ffff0000c0ffff070000ffff1f0000fcff7f0000e0ffff010080ffff030000fcff0f0000e0ff1f000000ffff000000f8ff030000e0ff0f000080ff3f000000fe7f000000f87f000000e03f00000080ff00000000fe03000000f00700000000060000000000000000y
+  bits: 000000000000000700000000fe00000000fc1f000000f8ff030000e0ff7f0000c0ffff0f0080ffffff0100ffffff3f00feffffff03fcffffff0ff8ffffff3ff0ffffffffc0ffffffff81ffffffff03ffffffff07feffffff0ff8ffffff1fe0ffffff7f00ffffffff00c0ffffff0100f8ffff0300c0ffff070000ffff1f0000feff7f0000f8ffff0700e0ffff3f0080ffffff0000feffff0300f0ffff0f00c0ffff1f0080ffff7f0000ffffff0100fcffff0300f0ffff1f00c0ffff7f0000ffffff0100f8ffff030080ffff0f0000fcff1f0000e0ff3f000000fe7f000000f0ff000000c0ff00000080ff01000000fc07000000f00f000000000f0000000000000000y
 --- !u!1001 &2544603450784761549
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -246,7 +246,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
       propertyPath: m_LocalRotation.x
@@ -254,7 +254,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
       propertyPath: m_LocalRotation.z

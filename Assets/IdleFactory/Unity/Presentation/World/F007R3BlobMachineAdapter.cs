@@ -25,7 +25,7 @@ namespace IdleFactory.Unity.Presentation
 
         // The pads and the build preview are the same models in another tint. An empty pad is a little darker than one with a machine, a locked one clearly darker.
         private static readonly Color EmptyPadTint = new Color(0.74f, 0.74f, 0.76f, 1f);
-        private static readonly Color LockedPadTint = new Color(0.46f, 0.45f, 0.47f, 1f);
+        private static readonly Color LockedPadTint = new Color(0.58f, 0.57f, 0.58f, 1f);
         private static readonly Color PreviewTint = new Color(0.62f, 0.86f, 1.05f, 1f);
         private const string PadKey = "pad";
         private const string DepotFamily = "depot";
@@ -52,7 +52,7 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private float machineScale = 0.88f;
         [SerializeField] private float zBase = -3.2f;
         [SerializeField] private float elevationDegrees = 38.0f;
-        [SerializeField] private float yawDegrees = 208.0f;
+        [SerializeField] private float yawDegrees = 152.0f;
 
         /// <summary>The prefab of one machine family at one build-out stage (1 to 3).</summary>
         [Serializable]
@@ -80,6 +80,7 @@ namespace IdleFactory.Unity.Presentation
             public float Emission;
             public bool Running;
             public Color Tint = Color.white;
+            public Color BaseTint = Color.white;
             public float Glow = 1f;
         }
 
@@ -87,6 +88,7 @@ namespace IdleFactory.Unity.Presentation
         private readonly List<Model> active = new List<Model>(64);
         private readonly List<GameObject> ownedInstances = new List<GameObject>(64);
         private readonly Dictionary<int, Model> slotBindings = new Dictionary<int, Model>(32);
+        private readonly List<int> stalePadsScratch = new List<int>(32);
         private readonly Dictionary<int, Model> padBindings = new Dictionary<int, Model>(32);
         private Model depotModel;
         private Model previewModel;
@@ -545,20 +547,18 @@ namespace IdleFactory.Unity.Presentation
                 return;
             }
 
+            stalePadsScratch.Clear();
+            stalePadsScratch.AddRange(padBindings.Keys);
             for (var i = 0; i < visuals.Count; i++)
             {
                 var v = visuals[i];
                 var wanted = v.MachineKey == null && v.Condition != SlotCondition.Occupied;
                 if (!wanted)
                 {
-                    if (padBindings.TryGetValue(v.Index, out var gone))
-                    {
-                        Release(gone.Go);
-                        padBindings.Remove(v.Index);
-                    }
-
                     continue;
                 }
+
+                stalePadsScratch.Remove(v.Index);
 
                 var position = slotWorldPosition(v.Index);
                 position.z = DepthFor(position.y);
@@ -570,7 +570,14 @@ namespace IdleFactory.Unity.Presentation
 
                 pad.Go.transform.SetPositionAndRotation(position, DimetricRotation);
                 pad.Go.transform.localScale = Vector3.one * machineScale;
-                SetLook(pad, v.Condition == SlotCondition.Locked ? LockedPadTint : EmptyPadTint, 1f);
+                pad.BaseTint = v.Condition == SlotCondition.Locked ? LockedPadTint : EmptyPadTint;
+                SetLook(pad, pad.BaseTint, 1f);
+            }
+
+            for (var i = 0; i < stalePadsScratch.Count; i++)
+            {
+                Release(padBindings[stalePadsScratch[i]].Go);
+                padBindings.Remove(stalePadsScratch[i]);
             }
         }
 
@@ -629,7 +636,12 @@ namespace IdleFactory.Unity.Presentation
             }
 
             worldPosition.z = DepthFor(worldPosition.y) - 0.05f; // in front of the pad it stands on
-            previewModel ??= AcquireKey(key, worldPosition, DimetricRotation, false, 0f);
+            if (previewModel == null)
+            {
+                previewModel = AcquireKey(key, worldPosition, DimetricRotation, false, 0f);
+                previewModel.Animator?.Advance(0d, false, true); // a pooled model may still hold its last pose
+            }
+
             previewModel.Go.transform.SetPositionAndRotation(worldPosition, DimetricRotation);
             previewModel.Go.transform.localScale = Vector3.one * machineScale;
             SetLook(previewModel, PreviewTint, 0f);
@@ -686,10 +698,14 @@ namespace IdleFactory.Unity.Presentation
             {
                 SetLook(model, tint, model.Glow);
             }
+            else if (padBindings.TryGetValue(slotIndex, out var pad))
+            {
+                SetLook(pad, pad.BaseTint * tint, 1f);
+            }
         }
 
-        /// <summary>The tint a slot's machine draws with now (white without a machine).</summary>
-        public Color SlotTintOf(int slotIndex) => slotBindings.TryGetValue(slotIndex, out var model) ? model.Tint : Color.white;
+        /// <summary>The tint a slot's machine draws with now (its bare pad's without a machine, white without either).</summary>
+        public Color SlotTintOf(int slotIndex) => slotBindings.TryGetValue(slotIndex, out var model) || padBindings.TryGetValue(slotIndex, out model) ? model.Tint : Color.white;
 
         /// <summary>The glow of a slot's machine: 1 with its lamps on, 0 with them out (-1 without a machine).</summary>
         public float SlotGlowOf(int slotIndex) => slotBindings.TryGetValue(slotIndex, out var model) ? model.Glow : -1f;
@@ -742,7 +758,8 @@ namespace IdleFactory.Unity.Presentation
         public GameObject BoundViewOf(int slotIndex) =>
             slotBindings.TryGetValue(slotIndex, out var model) ? model.Go : null;
 
-        public void AdvanceAll(float timeSeconds, bool reducedMotion)
+        /// <summary>Moves every shown machine to a presentation time. The time is a double, so a session of many hours still moves in even steps.</summary>
+        public void AdvanceAll(double timeSeconds, bool reducedMotion)
         {
             for (var i = 0; i < active.Count; i++)
             {

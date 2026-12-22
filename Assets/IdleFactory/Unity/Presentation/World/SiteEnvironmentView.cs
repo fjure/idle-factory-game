@@ -366,7 +366,7 @@ namespace IdleFactory.Unity.Presentation
                     pipeView = lines.AddComponent<SitePipeView>();
                 }
 
-                pipeView.Configure(machines.PipeMaterial, machines.ElevationDegrees);
+                pipeView.Configure(machines.PipeMaterial, machines.ElevationDegrees, machines.PadPlane);
                 pipeView.Show(pipePlan, isOccupied ??= location => location < seenCount && seen[location] == SlotCondition.Occupied, FloorRect());
             }
             else

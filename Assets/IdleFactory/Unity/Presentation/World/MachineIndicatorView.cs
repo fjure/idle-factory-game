@@ -24,6 +24,14 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The indicator draws with the state badge of the F006 look: above the machine art of every row and the markers of its own row.</summary>
         public const int BadgeOrderOffset = 3;
 
+        /// <summary>
+        /// Where the sign of a 3D machine stands, relative to the centre of its pad: on the front right rim, below the working parts (fire door, ladle, ram, bench), so the sign never covers what the machine does.
+        /// </summary>
+        public static readonly Vector2 PadSign = new Vector2(0.72f, -0.62f);
+
+        /// <summary>The upgrade chevron moves to the front left rim while a state sign takes <see cref="PadSign"/>.</summary>
+        public static readonly Vector2 PadSecondSign = new Vector2(-0.95f, -0.62f);
+
         private sealed class SlotIndicator
         {
             public SpriteRenderer Indicator;
@@ -297,8 +305,18 @@ namespace IdleFactory.Unity.Presentation
                 var visual = visuals[i];
                 var pivot = layout.AnchorOf(new BuildingLocationId(i));
                 var key = GlyphKeyFor(visual, cues);
-                slot.IndicatorCentre = pivot + anchors.IndicatorOffset;
-                slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
+                if (bound.R3BlobAdapter != null)
+                {
+                    var pad = layout.PlateCentreOf(new BuildingLocationId(i));
+                    slot.IndicatorCentre = pad + PadSign;
+                    slot.UpgradeCentre = pad + (key == null ? PadSign : PadSecondSign);
+                }
+                else
+                {
+                    slot.IndicatorCentre = pivot + anchors.IndicatorOffset;
+                    slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
+                }
+
                 if (Draw(slot.Indicator, key, slot.IndicatorCentre, indicatorScale))
                 {
                     slot.IndicatorKey = key;

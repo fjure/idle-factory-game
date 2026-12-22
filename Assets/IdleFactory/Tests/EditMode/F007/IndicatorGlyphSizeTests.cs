@@ -9,7 +9,7 @@ using UnityEngine;
 namespace IdleFactory.Tests.EditMode.F007
 {
     /// <summary>
-    /// T656 (F007 R1, FR-029, decision condition 1): under a look with a fixed screen size the plate is 24 pt on screen (the chevron 0.78 of that) at every camera scale,
+    /// T656 (F007 R1, FR-029, decision condition 1): under a look with a fixed screen size the plate is 24 pt on screen (the chevron too, FR-029) at every camera scale,
     /// pixels-per-point and zoom, integer or not. The size is a pure function of the camera's points per world unit (<c>RunCameraFraming.PixelsPerCell</c>), so the tests
     /// drive it with the camera model's own formulas.
     /// <para>
@@ -173,7 +173,7 @@ namespace IdleFactory.Tests.EditMode.F007
                 var stateScale = IndicatorGlyphs.WorldScaleFor(IndicatorGlyphs.ScreenPointsOf(IndicatorGlyphs.WaitingKey), pointsPerUnit);
                 var upgradeScale = IndicatorGlyphs.WorldScaleFor(IndicatorGlyphs.ScreenPointsOf(IndicatorGlyphs.UpgradeKey), pointsPerUnit);
                 Assert.That(IndicatorGlyphs.ScreenPointsAt(stateScale, pointsPerUnit), Is.EqualTo(24f).Within(1e-3f), $"{pixelHeight} px high");
-                Assert.That(IndicatorGlyphs.ScreenPointsAt(upgradeScale, pointsPerUnit), Is.EqualTo(24f * 0.78f).Within(1e-3f));
+                Assert.That(IndicatorGlyphs.ScreenPointsAt(upgradeScale, pointsPerUnit), Is.EqualTo(24f).Within(1e-3f));
                 Assert.That(upgradeScale / stateScale, Is.EqualTo(IndicatorGlyphs.UpgradeSizeRatio).Within(1e-5f));
             }
         }
@@ -220,15 +220,15 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [Test]
-        public void TheChevronIsSmallerThanEveryStatePlateOnScreen()
+        public void TheChevronIsAsLargeAsAStatePlateAndKeepsTheFloor()
         {
-            Assert.That(IndicatorGlyphs.UpgradeSizeRatio, Is.EqualTo(0.78f).Within(1e-6f));
+            Assert.That(IndicatorGlyphs.UpgradeSizeRatio, Is.EqualTo(1f).Within(1e-6f));
             foreach (var key in IndicatorGlyphs.AllKeys)
             {
                 var points = IndicatorGlyphs.ScreenPointsOf(key);
                 if (key == IndicatorGlyphs.UpgradeKey)
                 {
-                    Assert.That(points, Is.LessThan(IndicatorGlyphs.TargetPoints));
+                    Assert.That(points, Is.EqualTo(IndicatorGlyphs.TargetPoints).Within(1e-3f));
                 }
                 else
                 {

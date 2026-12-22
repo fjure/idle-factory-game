@@ -327,7 +327,7 @@ namespace IdleFactory.Unity.Presentation
             }
 
             meshWorld?.Step(presentationMilliseconds, frozen, layout.Bounds.center);
-            r3BlobAdapter?.AdvanceAll(presentationMilliseconds * 0.001f, frozen);
+            r3BlobAdapter?.AdvanceAll(presentationMilliseconds * 0.001, frozen);
         }
 
         /// <summary><c>floor(t * fps) mod frameCount</c> for integer milliseconds; 0 for a still entry or a non-positive rate.</summary>

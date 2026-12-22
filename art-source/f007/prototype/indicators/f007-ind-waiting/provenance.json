@@ -21,7 +21,7 @@
     "ppu": 24,
     "randomness": "none",
     "screenPoints": 24.0,
-    "scriptVersion": "t656-1",
+    "scriptVersion": "f007-final-1",
     "seed": null,
     "sizePx": 26,
     "state": "waiting"
@@ -45,13 +45,13 @@
     },
     {
       "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
-      "sha256": "737c1c0f70beee11344a66cbaa9b8df91da643d62fd212edd20c5e6ec3afb3c5"
+      "sha256": "19a815f4ea5693f37cec9e4a30b6e6fd7ea7b3d02c22474b769a8ae249bcaaef"
     }
   ],
   "tools": [
     {
       "name": "art_pipeline.indicators_f007",
-      "version": "t656-1"
+      "version": "f007-final-1"
     },
     {
       "name": "Pillow",

@@ -841,7 +841,7 @@ namespace IdleFactory.Unity.UI
             if (leftPoint > bounds.xMin && !float.IsNaN(zoom.yMin) && zoom.yMin > topPoint)
             {
                 // The zoom buttons sit in the lower left corner. A tall screen frames the world above them at the full width; a wide or short one frames it beside them, as before.
-                var aboveZoom = Rect.MinMaxRect(bounds.xMin, topPoint, bounds.xMax, Mathf.Min(available.yMax, zoom.yMin));
+                var aboveZoom = Rect.MinMaxRect(bounds.xMin, topPoint, available.xMax, Mathf.Min(available.yMax, zoom.yMin));
                 var layout = WorldLayoutFor(root.panel.visualTree.worldBound);
                 if (layout.DepthSelectsOverlap && aboveZoom.height > 0f
                     && CameraScaleModel.FittingZoom(aboveZoom, layout.ViewBounds, SlotGridLayout.Density, 0f) > CameraScaleModel.FittingZoom(available, layout.ViewBounds, SlotGridLayout.Density, 0f))

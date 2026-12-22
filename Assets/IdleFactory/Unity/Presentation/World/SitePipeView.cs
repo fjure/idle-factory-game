@@ -26,10 +26,13 @@ namespace IdleFactory.Unity.Presentation
         // The colours are the texels of the pipe palette (F007R3BlobPrefabBuilder.PipePalette): its first four in the lower half, the next four (1 and up) in the upper half.
         private const float Copper = 0.125f, Bronze = 0.375f, Steel = 0.625f, Channel = 0.875f, Paint = 1.125f;
 
-        // The painted lane of the yard in front of the machines: two worn lines, dashes between them and a hatched bay in front of the depot.
-        private const float LaneFromFront = 2.5f;
-        private const float LaneWidth = 1.7f;
-        private const float LaneLine = 0.1f;
+        // The yard in front of the machines: a covered drain across the deck and the worn paint of one loading bay before the depot.
+        private const float DrainBelowDepot = 5.3f;
+        private const float DrainHalfWidth = 0.17f;
+        private const float DrainStep = 0.36f;
+        private const float BayBelowDepot = 3.15f;
+        private const float BayHalf = 1.05f;
+        private const float LaneLine = 0.09f;
         private const float PaintDepth = -0.01f;
 
         private readonly List<Vector3> vertices = new List<Vector3>(2048);
@@ -43,6 +46,8 @@ namespace IdleFactory.Unity.Presentation
         private SitePipePlan plan;
         private Vector3 floorUp = Vector3.back;
         private Vector3 floorDepth = Vector3.up;
+        private Vector2 padRight = Vector2.right;
+        private Vector2 padForward = Vector2.up;
 
         public SitePipePlan Plan => plan;
         public int ShownBranches { get; private set; }
@@ -50,7 +55,8 @@ namespace IdleFactory.Unity.Presentation
         public Renderer Renderer => meshRenderer;
 
         /// <param name="elevationDegrees">The view elevation of the machines, so the light falls on the pipes as on the machines.</param>
-        public void Configure(Material material, float elevationDegrees)
+        /// <param name="padPlane">The rotation of the building pads, so the painted bay is turned as they are.</param>
+        public void Configure(Material material, float elevationDegrees, Quaternion padPlane)
         {
             if (mesh == null)
             {
@@ -63,12 +69,14 @@ namespace IdleFactory.Unity.Presentation
             }
 
             meshRenderer.sharedMaterial = material;
+            padRight = padPlane * Vector3.right;
+            padForward = padPlane * Vector3.up;
             var e = elevationDegrees * Mathf.Deg2Rad;
             floorUp = new Vector3(0f, Mathf.Cos(e), -Mathf.Sin(e));
             floorDepth = new Vector3(0f, Mathf.Sin(e), Mathf.Cos(e));
         }
 
-        /// <summary>Shows the lines of the occupied locations; no occupied location shows no line at all. The painted lane of the yard lies on <paramref name="floor"/> in every state.</summary>
+        /// <summary>Shows the lines of the occupied locations; no occupied location shows no line at all. The yard (drain and loading bay) lies on <paramref name="floor"/> in every state.</summary>
         public void Show(SitePipePlan newPlan, System.Func<int, bool> occupied, Rect floor = default)
         {
             plan = newPlan;
@@ -80,7 +88,7 @@ namespace IdleFactory.Unity.Presentation
             ShownMains = 0;
             if (floor.width > 0f)
             {
-                AddLane(floor);
+                AddYard(floor);
             }
 
             for (var m = 0; m < plan.Mains.Count; m++)
@@ -115,43 +123,42 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
-        private void AddLane(Rect floor)
+        // The yard: a covered drain across the deck and one loading bay in front of the depot, turned like the pads.
+        private void AddYard(Rect floor)
         {
-            const float Inset = 0.5f;
-            var low = floor.yMin + LaneFromFront;
-            var high = low + LaneWidth;
-            var bay = plan.Depot.x;
-            const float BayHalf = 1.15f;
-            foreach (var y in new[] { low, high })
+            path.Clear();
+            sides.Clear();
+            var drainY = plan.Depot.y - DrainBelowDepot;
+            if (drainY > floor.yMin + 0.3f)
             {
-                AddPaint(new Vector2(floor.xMin + Inset, y), new Vector2(bay - BayHalf, y));
-                AddPaint(new Vector2(bay + BayHalf, y), new Vector2(floor.xMax - Inset, y));
+                path.Add(new Vector2(floor.xMin, drainY));
+                path.Add(new Vector2(floor.xMax, drainY));
+                sides.Add(Vector2.up);
+                sides.Add(Vector2.up);
+                AddStrip(DrainHalfWidth);
+                for (var x = floor.xMin + DrainStep * 0.5f; x < floor.xMax; x += DrainStep)
+                {
+                    AddClamp(new Vector2(x, drainY), Vector2.up, DrainHalfWidth - 0.03f);
+                }
             }
 
-            for (var x = floor.xMin + Inset + 0.5f; x + 0.9f < bay - BayHalf; x += 1.8f)
+            var bay = new Vector2(plan.Depot.x - 0.2f, plan.Depot.y - BayBelowDepot);
+            for (var corner = 0; corner < 4; corner++)
             {
-                AddPaint(new Vector2(x, (low + high) * 0.5f), new Vector2(x + 0.9f, (low + high) * 0.5f));
+                var a = padRight * (corner < 2 ? BayHalf : -BayHalf);
+                var b = padForward * (corner % 2 == 0 ? BayHalf : -BayHalf);
+                AddPaint(bay + a + b, bay + a * 0.45f + b);
+                AddPaint(bay + a + b, bay + a + b * 0.45f);
             }
 
-            // The bay: a frame with slanted strokes.
-            AddPaint(new Vector2(bay - BayHalf, low), new Vector2(bay - BayHalf, high));
-            AddPaint(new Vector2(bay + BayHalf, low), new Vector2(bay + BayHalf, high));
-            AddPaint(new Vector2(bay - BayHalf, low), new Vector2(bay + BayHalf, low));
-            AddPaint(new Vector2(bay - BayHalf, high), new Vector2(bay + BayHalf, high));
-            for (var i = 0; i < 3; i++)
+            for (var i = -1; i <= 1; i++)
             {
-                var x = bay - BayHalf + 0.3f + i * 0.55f;
-                AddPaint(new Vector2(x, low + 0.35f), new Vector2(x + 0.75f, high - 0.35f));
+                AddPaint(bay + padRight * (0.42f * i - 0.3f) - padForward * 0.35f, bay + padRight * (0.42f * i + 0.3f) + padForward * 0.35f);
             }
         }
 
         private void AddPaint(Vector2 from, Vector2 to)
         {
-            if ((to - from).sqrMagnitude < 1e-4f || (Mathf.Abs(to.y - from.y) < 1e-4f && to.x < from.x))
-            {
-                return;
-            }
-
             var along = (to - from).normalized * LaneLine * 0.5f;
             var across = Across(along);
             var first = vertices.Count;

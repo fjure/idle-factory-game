@@ -346,7 +346,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var host = new GameObject("f007c-pipes");
             rig.Owned.Add(host);
             var pipes = host.AddComponent<SitePipeView>();
-            pipes.Configure(null, 38f);
+            pipes.Configure(null, 38f, Quaternion.identity);
             return pipes;
         }
 

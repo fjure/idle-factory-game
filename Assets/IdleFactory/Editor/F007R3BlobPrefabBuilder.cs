@@ -82,7 +82,7 @@ namespace IdleFactory.Editor
         public static readonly Color32[] PipePalette =
         {
             new Color32(128, 87, 68, 255), new Color32(100, 73, 62, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
-            new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255),
+            new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255),
         };
 
         // Specular, gloss, emission, ambient occlusion per texel: a dull metal, no glow.
@@ -158,9 +158,9 @@ namespace IdleFactory.Editor
             var steps = new GameObject[3];
             var places = new[]
             {
-                new[] { new Vector3(0.96f, 0.22f, 1.00f) },
-                new[] { new Vector3(0.58f, 0.22f, 1.04f), new Vector3(0.92f, 0.52f, 1.00f) },
-                new[] { new Vector3(0.20f, 0.22f, 1.04f), new Vector3(0.56f, 0.52f, 1.02f), new Vector3(0.80f, 0.82f, 1.00f) },
+                new[] { new Vector3(-0.96f, 0.22f, 1.00f) },
+                new[] { new Vector3(-0.58f, 0.22f, 1.04f), new Vector3(-0.92f, 0.52f, 1.00f) },
+                new[] { new Vector3(-0.20f, 0.22f, 1.04f), new Vector3(-0.56f, 0.52f, 1.02f), new Vector3(-0.80f, 0.82f, 1.00f) },
             };
             for (var step = 0; step < steps.Length; step++)
             {
@@ -328,6 +328,8 @@ namespace IdleFactory.Editor
                 mat.shader = shader;
             }
 
+            ImportTexture($"{ArtRoot}/{family}/x4_{family}_baked.png", 1024);
+            ImportTexture($"{ArtRoot}/{family}/x4_{family}_mask.png", 512);
             var baked = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtRoot}/{family}/x4_{family}_baked.png");
             var mask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtRoot}/{family}/x4_{family}_mask.png");
             mat.SetTexture(BaseMapId, baked);
@@ -338,6 +340,27 @@ namespace IdleFactory.Editor
             mat.enableInstancing = true;
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        /// <summary>The Android format of the machine textures: ASTC 6x6. The masks carry only soft metal, gloss, glow and shade values, so half the size of the colour texture is enough.</summary>
+        private static void ImportTexture(string path, int androidSize)
+        {
+            if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+            {
+                return;
+            }
+
+            var android = importer.GetPlatformTextureSettings("Android");
+            if (android.overridden && android.maxTextureSize == androidSize && android.format == TextureImporterFormat.ASTC_6x6)
+            {
+                return;
+            }
+
+            android.overridden = true;
+            android.maxTextureSize = androidSize;
+            android.format = TextureImporterFormat.ASTC_6x6;
+            importer.SetPlatformTextureSettings(android);
+            importer.SaveAndReimport();
         }
 
         private static void ApplyLight(Material mat, bool warmTop)
@@ -371,9 +394,9 @@ namespace IdleFactory.Editor
             }
         }
 
-        // How a model stands on its pad. In the three-quarter view the Press turned by a quarter shares at most 0.69 of its outline with any other type at any stage (SC-003, limit 0.70); unturned it shares 0.73 with the
-        // Smelter and with the Assembler.
-        private static float ModelYaw(string family) => family == "press" ? -90f : 0f;
+        // How a model stands on its pad. In the view of the approved picture the frames of the Press and the Assembler cover each other by 0.75; with the Assembler turned by a quarter no two types share more than 0.70 of their
+        // outline at any stage (SC-003).
+        private static float ModelYaw(string family) => family == "assembler" ? 90f : 0f;
 
         private static void BuildMachinePrefab(string family, string assetName, Material mat, GameObject plinthFbx, Material plinthMat, Material blobMat)
         {

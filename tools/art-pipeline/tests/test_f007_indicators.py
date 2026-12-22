@@ -115,10 +115,9 @@ def test_the_plate_colours_follow_the_approved_r1_mockup(pal):
     assert ind.luma(pal.rgb("cue_neutral")) > ind.luma(pal.rgb("cue_dim")), "paused is the light plate"
 
 
-def test_the_chevron_is_smaller_and_less_saturated_than_the_problem_plates(pal):
-    """Brief 6.2: problems must win attention. The chevron plate is 0.78 of a state plate on screen and far less saturated than missing input and storage full."""
-    assert ind.screen_points(ind.UPGRADE_KEY) == pytest.approx(ind.TARGET_POINTS * 0.78, abs=0.01)
-    assert ind.screen_points(ind.UPGRADE_KEY) < ind.TARGET_POINTS
+def test_the_chevron_keeps_the_size_floor_and_is_less_saturated_than_the_problem_plates(pal):
+    """Brief 6.2: problems must win attention. The chevron plate is as large as a state plate (24 pt floor) with a light rim, and far less saturated than missing input and storage full."""
+    assert ind.screen_points(ind.UPGRADE_KEY) == pytest.approx(ind.TARGET_POINTS, abs=0.01)
     chevron = ind.saturation(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1]))
     for key in ind.PROBLEM_KEYS:
         problem = ind.saturation(pal.rgb(ind.SPECS[key][1]))

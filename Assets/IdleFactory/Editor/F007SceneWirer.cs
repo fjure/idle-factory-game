@@ -128,7 +128,7 @@ namespace IdleFactory.Editor
         {
             public static readonly Vector2 RowPitch = new Vector2(2.9166667f, 3.6f);
             public const float ElevationDegrees = 38f;
-            public const float YawDegrees = 208f;
+            public const float YawDegrees = 152f;
             public const float Scale = 0.88f;
             public const float FrontRowDepth = -3.2f;
         }

@@ -11,6 +11,7 @@ Shader "IdleFactory/F007/CLitFloor"
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
         _AmbientColor ("Baked cool ambient", Color) = (0.55, 0.58, 0.68, 1)
         _GroundNormal ("Ground normal (world)", Vector) = (0, 0.866, -0.5, 0)
+        _Wear ("Wear (value share of the wide soft patches that never repeat with the tile)", Range(0, 0.15)) = 0.05
         _DeckGain ("Deck gain (R1, T655: per-channel scale of the lit deck, so the deck sits in the WB ground band, value and hue)", Color) = (1, 1, 1, 1)
         _LampsOn ("Read the lamp loop (1 for a chunk that a lamp reaches, 0 for the cheap key-and-ambient chunks)", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite ("ZWrite", Float) = 0
@@ -48,6 +49,7 @@ Shader "IdleFactory/F007/CLitFloor"
                 half4 _GroundNormal;
                 half4 _DeckGain;
                 half _LampsOn;
+                half _Wear;
             CBUFFER_END
 
             struct Attributes
@@ -80,6 +82,11 @@ Shader "IdleFactory/F007/CLitFloor"
             {
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
                 half3 normal = normalize(_GroundNormal.xyz);
+
+                // Wide soft patches in world space, so the bare deck does not show the period of its tile.
+                float2 p = input.positionWS.xy;
+                float wear = sin(p.x * 0.83 + 1.7 * sin(p.y * 0.47 + 0.6)) * sin(p.y * 0.71 + 1.9 * sin(p.x * 0.39)) + 0.6 * sin(p.x * 1.61 + p.y * 1.13 + 2.3 * sin(p.y * 0.87 - p.x * 0.29));
+                texel.rgb *= 1.0h + _Wear * (half)wear;
 
                 Light mainLight = GetMainLight();
                 half3 lit = mainLight.color * saturate(dot(normal, mainLight.direction));

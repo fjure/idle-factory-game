@@ -7,7 +7,7 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/indicators/f007-ind-upgrade/f007-ind-upgrade_00.png",
-      "sha256": "7cd361e504aa7770a2d7c362751660b634b251c341ccee9a2ebd1b38bff66984"
+      "sha256": "464d2841d19e5fa7d7f46a35e7e6820403360144770d3234802909538a27fb52"
     }
   ],
   "parameters": {
@@ -20,8 +20,8 @@
     "plate": "rounded square, radius 0.22 (the S3 = b plate)",
     "ppu": 24,
     "randomness": "none",
-    "screenPoints": 18.72,
-    "scriptVersion": "t656-1",
+    "screenPoints": 24.0,
+    "scriptVersion": "f007-final-1",
     "seed": null,
     "sizePx": 26,
     "state": "upgrade"
@@ -45,13 +45,13 @@
     },
     {
       "path": "tools/art-pipeline/art_pipeline/indicators_f007.py",
-      "sha256": "737c1c0f70beee11344a66cbaa9b8df91da643d62fd212edd20c5e6ec3afb3c5"
+      "sha256": "19a815f4ea5693f37cec9e4a30b6e6fd7ea7b3d02c22474b769a8ae249bcaaef"
     }
   ],
   "tools": [
     {
       "name": "art_pipeline.indicators_f007",
-      "version": "t656-1"
+      "version": "f007-final-1"
     },
     {
       "name": "Pillow",

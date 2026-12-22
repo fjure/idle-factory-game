@@ -22,4 +22,4 @@ Decide from colour, value structure, edges, wear and texture. Say when two names
 
 ## Answer
 
-Copy `ANSWER-TEMPLATE.md` to a new file `answer.md` in this folder (or return the completed text in your reply): one row per prompt with the material name and your certainty (`sure` or `unsure`) with the deciding cue. At the end list any prompt where you could not separate two of the names.
+Return in your reply: one row per prompt with the material name and your certainty (`sure` or `unsure`) with the deciding cue. At the end list any prompt where you could not separate two of the names.

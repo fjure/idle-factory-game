@@ -53,7 +53,7 @@
     "F007-IND-UPGRADE": 0.232,
     "F007-IND-WAITING": 0.569
   },
-  "scriptVersion": "t656-1",
+  "scriptVersion": "f007-final-1",
   "storageFullVsUpgradeIou": 0.2069,
   "thinFraction": {
     "F007-IND-INACTIVE": 0.0,

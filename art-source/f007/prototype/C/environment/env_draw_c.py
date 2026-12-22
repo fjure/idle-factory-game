@@ -70,9 +70,9 @@ def floor_tile() -> Image.Image:
             dx, dy = min(x % (w // 2), w // 2 - x % (w // 2)), min(y % (h // 2), h // 2 - y % (h // 2))
             joint = min(dx, dy)
             if joint < 3:
-                k *= 0.86 + 0.045 * joint
+                k *= 0.92 + 0.025 * joint
             elif joint < 7:
-                k *= 1.0 + 0.006 * (7 - joint)
+                k *= 1.0 + 0.003 * (7 - joint)
             px[x, y] = tuple(min(255, int(round(c * k))) for c in FLOOR_TONE) + (255,)
     return img
 
@@ -227,8 +227,8 @@ def lock_label(level: int) -> Image.Image:
     return resample(crop)
 
 
-#: the corners of a building pad on screen at 96 PPU, relative to its centre (F007SceneWirer.MachineView: elevation 38, yaw 208, scale 0.88, half pad 1.28)
-PAD_CORNERS = ((-146.2, 27.5), (-44.7, -90.0), (146.2, -27.5), (44.7, 90.0))
+#: the corners of a building pad on screen at 96 PPU, relative to its centre (F007SceneWirer.MachineView: elevation 38, yaw 152, scale 0.88, half pad 1.28)
+PAD_CORNERS = ((-146.2, -27.5), (44.7, -90.0), (146.2, 27.5), (-44.7, 90.0))
 PAD_RING_CANVAS = (344, 216)
 
 

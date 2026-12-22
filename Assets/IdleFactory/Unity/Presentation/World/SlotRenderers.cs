@@ -91,7 +91,6 @@ namespace IdleFactory.Unity.Presentation
             all = new[] { plate, machine, accent, frame, label, badge, boosted, overdrive, upgrade };
         }
 
-        /// <summary>Moves the selection frame, the label, the badges and the markers to a world depth: the 3D machines write depth, so a sorting order alone cannot draw a cue over them.</summary>
         /// <summary>Lays the selection frame on the building pad (a look with 3D pads); null keeps it upright on the plate canvas. The offset is the pad surface relative to the plate centre.</summary>
         public void SetFramePlane(Quaternion? plane, Vector2 offset)
         {
@@ -100,6 +99,7 @@ namespace IdleFactory.Unity.Presentation
             frame.transform.localRotation = plane ?? Quaternion.identity;
         }
 
+        /// <summary>Moves the selection frame, the label, the badges and the markers to a world depth: the 3D machines write depth, so a sorting order alone cannot draw a cue over them.</summary>
         public void SetOverlayDepth(float z) => overlays.localPosition = new Vector3(0f, 0f, z);
 
         public IReadOnlyList<SpriteRenderer> All => all;
