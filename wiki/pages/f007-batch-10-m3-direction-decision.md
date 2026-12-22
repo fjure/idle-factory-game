@@ -25,7 +25,7 @@ Follows [batch 9 evidence](./f007-batch-9-m2-evidence.md) and [batch 9 reviews a
 - **Brief section 6.2 agent defaults adopted as written;** the owner may still veto any of them. SC-013: the record is committed before any M5 Issue exists. (S074)
 - **Next gates:** T637 (cleanup plan, tasks M4 to M6 regenerated with the R1 mockup round first, analyze, ledger, sync), the mockup round, Art Bible v2 and World Bible v0.4, budget set v2, re-scoring SC-002, SC-005 and SC-008 on R1. (S074)
 
-See [directions and measurement plan](./f007-directions-and-measurement-plan.md), [batch 9 performance](./f007-batch-9-m2-performance.md).
+What production shows since 2026-12-22: [F007 finale 3D look](./f007-finale-3d-look.md). See [directions and measurement plan](./f007-directions-and-measurement-plan.md), [batch 9 performance](./f007-batch-9-m2-performance.md).
 
 ## Owner clarification of the reference (2026-12-11)
 

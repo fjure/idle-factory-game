@@ -1,0 +1,30 @@
+---
+title: F007 finale, the 3D look in production (T701-T706)
+type: decision
+sources: [S075]
+updated: 2026-12-22
+---
+
+# F007 finale: the 3D look in production (T701-T706)
+
+Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-22: implemented, tested, reviewed by agents; the owner's visual acceptance and the phone measurements are open. (S075)
+
+## What the game shows now
+- Four 3D machines with four build-out stages (base, 10, 25, 50), a 3D depot and bundled copper mains, on turned ground pads at all 12 locations. Row pitch 3.6, x pitch unchanged. (S075)
+- Reference: `mockups/m5-stages/stufen-D.jpg`. View 152 degrees, tilt 38. Colours are regraded on import (`F007BakedTextureGrade`), the baked files stay as Blender wrote them. (S075)
+- Mains end at the depot; a branch joins one built machine to a main, never two machines (FR-024 as amended, sign-off pending in T669). (S075)
+- Moved out of F007 by the owner: finish tiers, more decoration, elaborate particles, more variants, more decorative motion. (S075)
+
+## Rules that hold
+- A tap is tested against a small baked outline of the drawn machine, front machines first; signs win over outlines; free floor falls back to the cell. Test on the rendered picture, not on boxes. (S075)
+- Signs stand on the pad rim with a fixed lower edge and grow upward. Centring them made them cover the next row at small zoom. (S075)
+- A sign's minimum time counts from the end of the problem. Counting from its first appearance still blinks for machines that wait briefly in every cycle. (S075)
+- Identical machines start 7.69 s of clock apart per location, without saved data. (S075)
+- Textures: colour 1024, mask 512, ASTC 6x6, tested in `F007MachineAssetsTests`. (S075)
+
+## Pitfalls
+- A clip built from slowly saved screenshots plays at a false speed and fakes flicker. Record real time stamps. (S075)
+- Large-text pictures need the text scale set again in every frame; the system-scale probe resets it. (S075)
+- Deck chunks need a small overlap and opaque tile edges, or hairlines show once the joints are gone. (S075)
+- `run_tests` over MCP can lose a full EditMode run to a domain reload; use `scripts/test-unity.ps1` for full suites. (S075)
+- `taskkill` without `/F` does not close a Unity editor; a leftover editor makes a CLI run fail on the project lock. (S075)
