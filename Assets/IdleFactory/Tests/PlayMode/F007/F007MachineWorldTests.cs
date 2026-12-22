@@ -29,6 +29,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            run = null;
             yield return ScreenShape.Set(1080, 2400); // the camera frames the site for the screen, and the pictures of these tests have this shape
             root = RunSceneRun.NewRoot();
             run = new RunSceneRun(root, new RunSceneClock());
@@ -46,8 +47,12 @@ namespace IdleFactory.Tests.PlayMode.F007
         public IEnumerator TearDown()
         {
             yield return ScreenShape.Restore();
-            yield return run.Stop();
-            RunSceneRun.DeleteRoot(root);
+            if (run != null)
+            {
+                yield return run.Stop();
+                RunSceneRun.DeleteRoot(root);
+            }
+
             SpriteMaterialPolicy.Explicit = null;
         }
 
@@ -595,6 +600,10 @@ namespace IdleFactory.Tests.PlayMode.F007
                 yield return null;
                 Assert.That(site.Pipes.ShownBranches, Is.EqualTo(machines));
                 Assert.That(site.Pipes.Renderer.sharedMaterial, Is.SameAs(Adapter.PipeMaterial), "the shared material, no copy");
+                foreach (var animator in Object.FindObjectsByType<F007MachineAnimator>(FindObjectsInactive.Exclude))
+                {
+                    Assert.That(site.Pipes.Renderer.bounds.min.z, Is.GreaterThan(animator.transform.position.z), "the lines lie behind " + animator.name + " and never cover it");
+                }
             }
         }
 

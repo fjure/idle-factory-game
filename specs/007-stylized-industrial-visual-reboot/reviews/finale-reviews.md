@@ -4,13 +4,13 @@ Five separate read-only model agents, 2026-12-22. None of them wrote code, art o
 
 | Lens | Rounds and commits | Final verdict |
 |---|---|---|
-| Unity architecture, code, regressions | 3: `85615d75`, `292884f3`, `65c2f8f2` | PASS |
-| Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 3: the same | PASS |
-| Mobile UX, touch, readability (also the answering agent of trial round 1) | 4: the same and `eead5012` | PASS |
+| Unity architecture, code, regressions | 4: `85615d75`, `292884f3`, `65c2f8f2`, `a9f46e08` | PASS for the code |
+| Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 5: up to `e19a6189` | PASS |
+| Mobile UX, touch, readability (also the answering agent of trial round 1) | 5: up to `e19a6189` | PASS |
 | Performance and resources | 2: `85615d75`, `292884f3` | PASS |
-| Tests, spec coverage, acceptance criteria | 2: `85615d75`, `292884f3` | PASS |
+| Tests, spec coverage, acceptance criteria | 4: `85615d75`, `292884f3`, `d9dd2970`, `a9f46e08` | PASS |
 
-Only the UX lens has read `eead5012` in full; the tests lens read its tests (round 3, `d9dd2970`), the performance lens stopped at `292884f3`. Those change sign places and hold time, camera framing, yard depth, texture grading and floor shading; by the producer's account they add no renderer and no material; the architecture lens found no per-frame allocation in the sign code of `65c2f8f2`.
+Round 4 of the architecture and the tests lens also covers the change of the floor test that followed `a9f46e08`. The performance lens stopped at `292884f3`: the later changes concern sign places, framing, yard depth, texture grading, floor tone and the wheel axis; by the producer's account they add no renderer and no material, and the figures in `f007-final-figures.txt` were taken again after them.
 
 ## Findings of high severity and what became of them
 
@@ -25,9 +25,12 @@ Only the UX lens has read `eead5012` in full; the tests lens read its tests (rou
 | An upright grid on the floor against turned pads | UX | Floor without joints |
 | Steel and dark iron alike, wide empty yard | UX | Cooler steel, warmer iron, shorter yard, group nearer the middle (`eead5012`) |
 
+| Miners seemed to run in step: the wheel tumbled round the upright axis and closed to a line for all of them at once | UX | The wheel turns round its own axle, all four stages; `EveryWheelTurnsRoundItsOwnAxle` failed before and passes now (`6710e5ee`) |
+| The right sign reached over the invisible tap area of the neighbour on tablets, unseen because the editor never took the screen size the tests asked for | Producer | `ScreenShape` sets a real size and density, the place depends on the sign size (`e19a6189`, `6710e5ee`) |
+
 ## Rubric (anchors 2.0.0), last scores
 
-| Dimension | Art lens (`65c2f8f2`) | UX lens (`eead5012`) | Mean |
+| Dimension | Art lens (`e19a6189`) | UX lens (`e19a6189`) | Mean |
 |---|---|---|---|
 | D1 silhouettes | 5 | 4 | 4.5 |
 | D2 materials | 4 | 4 | 4.0 |
@@ -35,13 +38,16 @@ Only the UX lens has read `eead5012` in full; the tests lens read its tests (rou
 | D4 composition | 4 | 4 | 4.0 |
 | D5 density | 4 | 4 | 4.0 |
 | D6 state readability | 4 | 4 | 4.0 |
-| D7 animation | 4 | not scored | open |
+| D7 animation | 4 (round 3, not scored again) | 4, provisional | 4.0 |
 | D8 consistency | 4 | 4, provisional | 4.0 |
 
-**SC-002 is not claimed.** The two reviewers saw different commits, both had reviewed earlier rounds and knew the changes, D7 has one score, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
+**SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, D7 and D8 rest partly on older or provisional scores, the floor became 3 % darker and the wheel was fixed after these scores, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
 
 ## Open findings, none of high severity
 
+- Tests that are still missing: signs after a prestige, a resume from a real suspension with the 3D machines, the stop of the depot, the lock labels. 200 % text is proven by pictures only.
+- The information icons in the head line touch the numbers at 200 % text size.
+- Near-white steel grades slightly above full white, so the brightest highlights can clip.
 - The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner decides.
 - With the machine card open, a red sign and the neighbour's chevron stand about 6 points apart.
 - The crates of the depot stand mostly behind its hall.

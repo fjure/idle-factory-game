@@ -26,10 +26,16 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         private RunSceneRun run;
         private string root;
+        private IDisposable platform;
+
+        // The tests of this assembly play the phone, where another window in front suspends the run. A picture session on a PC in use must not stop for that.
+        [SetUp]
+        public void PlayAsDesktop() => platform = IdleFactory.Unity.Bootstrap.LifecyclePlatform.Override(false);
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            platform?.Dispose();
             Time.timeScale = 1f;
             yield return ScreenShape.Restore();
             yield return run.Stop();
@@ -80,9 +86,11 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         private IEnumerator Shot(string name, float textScale = 0f)
         {
-            AsDevice();
+            // The editor asks the PC for its own screen density when its window changes: a picture keeps the density of the device.
+            Assert.That(run.Bootstrap.RunPersistence.Lifecycle, Is.EqualTo(IdleFactory.Core.Application.LifecycleState.Running), "the run goes on while picture " + name + " is taken");
             for (var i = 0; i < 20; i++)
             {
+                AsDevice();
                 if (textScale > 0f)
                 {
                     run.Bootstrap.RunShell.ApplyTextScale(textScale); // the shell asks the system for the scale again after a change of the device

@@ -70,11 +70,13 @@ namespace IdleFactory.Tests.EditMode
                     animator.Advance(0d, true, false);
                     var first = BoxOf(filter);
                     var rotation = filter.transform.localRotation;
+                    var centre = filter.transform.TransformPoint(filter.sharedMesh.bounds.center);
                     for (var time = 0.4d; time < 3d; time += 0.4d)
                     {
                         animator.Advance(time, true, false);
                         var box = BoxOf(filter);
                         Assert.That(Vector3.Distance(box, first), Is.LessThan(0.08f * first.magnitude), prefab.name + "/" + filter.name + " at " + time + " s: " + box + " instead of " + first);
+                        Assert.That(Vector3.Distance(filter.transform.TransformPoint(filter.sharedMesh.bounds.center), centre), Is.LessThan(0.08f * first.magnitude), prefab.name + "/" + filter.name + " stays on its axle at " + time + " s");
                     }
 
                     Assert.That(Quaternion.Angle(rotation, filter.transform.localRotation), Is.GreaterThan(5f), prefab.name + "/" + filter.name + " turns");
