@@ -327,7 +327,7 @@ namespace IdleFactory.Unity.Presentation
         public const float PadSideMargin = 0.2f;
 
         /// <summary>How many lattice rows of floor lie in front of the deck in a look with 3D pads: the yard with its drain and loading bay.</summary>
-        public const float YardRows = 0.6f;
+        public const float YardRows = 0.3f;
 
         private void Fill()
         {

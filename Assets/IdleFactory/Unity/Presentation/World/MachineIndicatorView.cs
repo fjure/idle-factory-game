@@ -31,9 +31,9 @@ namespace IdleFactory.Unity.Presentation
         public static readonly Vector2 PadSign = new Vector2(0.95f, -0.62f);
 
         /// <summary>The upgrade chevron moves to the left rim while a state sign takes <see cref="PadSign"/>.</summary>
-        public static readonly Vector2 PadSecondSign = new Vector2(-1.02f, -0.62f);
+        public static readonly Vector2 PadSecondSign = new Vector2(-0.88f, -0.62f);
 
-        /// <summary>A problem sign of a 3D machine stays at least this long, so a machine that waits for a moment in every cycle does not make its sign blink.</summary>
+        /// <summary>A problem sign of a 3D machine stays this long after its problem ended, so a machine that waits for a moment in every cycle does not make its sign blink.</summary>
         public const float HoldSeconds = 1f;
 
         private sealed class SlotIndicator
@@ -46,7 +46,8 @@ namespace IdleFactory.Unity.Presentation
             public Vector2 IndicatorCentre;
             public Vector2 UpgradeCentre;
             public string HeldMachine;
-            public float ShownSince;
+            public float ProblemUntil;
+            public bool Problem;
         }
 
         private PresentationSpriteCatalog sprites;
@@ -215,16 +216,18 @@ namespace IdleFactory.Unity.Presentation
             var now = Time.unscaledTime;
             if (key != null)
             {
-                if (key != shown)
-                {
-                    slot.ShownSince = now;
-                }
-
+                slot.Problem = true;
                 slot.HeldMachine = visual.MachineKey;
                 return key;
             }
 
-            var ends = slot.ShownSince + HoldSeconds;
+            if (slot.Problem)
+            {
+                slot.Problem = false;
+                slot.ProblemUntil = now;
+            }
+
+            var ends = slot.ProblemUntil + HoldSeconds;
             if (shown == null || bound.R3BlobAdapter == null || visual.Condition != SlotCondition.Occupied || visual.MachineKey != slot.HeldMachine || now >= ends)
             {
                 return null;

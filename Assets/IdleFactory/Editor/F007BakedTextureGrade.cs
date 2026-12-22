@@ -6,11 +6,11 @@ namespace IdleFactory.Editor
 {
     /// <summary>
     /// The colour grade of the baked machine textures, applied on import so the baked files and their provenance hashes stay as Blender wrote them (owner, 2026-12-22): the yellowish cream becomes more neutral and the
-    /// green a little lighter and more turquoise. Copper, brass, steel, brick and the dark parts keep their baked colours.
+    /// green a little lighter and more turquoise. Bright steel becomes a little lighter and cooler and dark iron gets a warm forged tone, so the two metals read apart. Copper, brass and brick keep their baked colours.
     /// </summary>
     public sealed class F007BakedTextureGrade : AssetPostprocessor
     {
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPostprocessTexture(Texture2D texture)
         {
@@ -43,7 +43,14 @@ namespace IdleFactory.Editor
             s *= 1f - 0.42f * cream;
             v *= 1f + 0.12f * green;
             hue = Mathf.Lerp(hue, 174f, 0.5f * green);
+            // Colourless metal: light = polished steel, dark = forged iron.
+            var metal = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.16f, 0.24f, s));
+            var steel = metal * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.40f, 0.55f, v)) * (1f - cream);
+            var iron = metal * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.14f, v)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.26f, 0.38f, v)));
+            v *= 1f + 0.12f * steel + 0.10f * iron;
             var graded = Color.HSVToRGB(hue / 360f, s, Mathf.Clamp01(v));
+            graded = Color.Lerp(graded, new Color(0.97f, 1.0f, 1.05f) * v, 0.5f * steel);
+            graded = Color.Lerp(graded, new Color(1.10f, 0.98f, 0.88f) * v, 0.75f * iron);
             graded.a = colour.a;
             return graded;
         }

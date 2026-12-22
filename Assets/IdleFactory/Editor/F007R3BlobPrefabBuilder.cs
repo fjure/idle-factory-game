@@ -81,7 +81,7 @@ namespace IdleFactory.Editor
         /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3; the second row is the worn floor paint of the yard. Read by <see cref="SitePipeView"/>.</summary>
         public static readonly Color32[] PipePalette =
         {
-            new Color32(128, 87, 68, 255), new Color32(100, 73, 62, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
+            new Color32(136, 87, 60, 255), new Color32(105, 71, 54, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
             new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255),
         };
 

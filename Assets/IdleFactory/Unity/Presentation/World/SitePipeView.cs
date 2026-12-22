@@ -30,7 +30,7 @@ namespace IdleFactory.Unity.Presentation
         private const float DrainBelowDepot = 5.3f;
         private const float DrainHalfWidth = 0.17f;
         private const float DrainStep = 0.36f;
-        private const float BayBelowDepot = 3.15f;
+        private const float BayBelowDepot = 2.75f;
         private const float BayHalf = 1.05f;
         private const float LaneLine = 0.09f;
         private const float PaintDepth = -0.01f;

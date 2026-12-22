@@ -215,7 +215,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             // Ten seconds of the running site at 30 pictures a second in real time (rubric D7), with the moment of every picture and every sign that changed.
             yield return Resolution(1080, 2400);
             yield return Start(true);
-            yield return Fill(12, slot => 50);
+            var types = new[] { 0, 1, 2, 0, 0, 1, 3, 0, 0, 1, 0, 2 }; // enough Miners, so every type works in the clip
+            yield return Fill(12, slot => 50, slot => types[slot]);
             if (reducedMotion)
             {
                 run.Bootstrap.DisplayPreferences.TrySave(IdleFactory.Unity.Persistence.ReducedMotionPreference.On);

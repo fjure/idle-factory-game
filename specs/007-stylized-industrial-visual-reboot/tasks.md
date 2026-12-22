@@ -275,6 +275,8 @@ Generated 2026-11-27 after the `$speckit-analyze` remediation (45 units, M1–M3
 | WU68 | Phase 6b: R1.1 — adapt R1 after the owner's T665 verdict (US3, US4, US5, US6, US7) | T698 | Story Issue "R1.1 re-evaluation": rubric, trials (with the upgrade-affordance blind test), Pixel performance in fresh sessions. `reviews/rubric-r1-1/`, `reviews/trials-r1-1.md`, `reviews/performance-r1-1.md` | WU67 | reviews/rubric-anchors.md; T662–T664 methods; owner acceptance bar (spec.md session 2026-12-16) | Two independent rubric sessions; hidden-key trials; labelled performance numbers; leases released; Test/QA verdict. |
 | WU69 | Phase 6b: R1.1 — adapt R1 after the owner's T665 verdict (US3, US4, US5, US6, US7) | T699 | Owner gate on the Pixel: R1.1 verdict. `reviews/owner-checkpoints.md` (T699), `reviews/direction-decision.md` Confirmation | WU68 | WU68 records; mockups/r1-1/ picked variant | Owner words verbatim; confirm, adjust (new feature-level tasks) or reject (T640). |
 | WU70 | Phase 6c: Portrait-only reconciliation (owner 2026-12-17) | T700 | Story Issue "Portrait only": `ProjectSettings` orientation, landscape branches in shell, HUD, panels, world layout, lattice and composition code, landscape tests. | none (independent of WU67; before WU67's T693 and before WU57) | spec.md Session 2026-12-17, FR-011b, Superseded requirements; `mockups/x3/plan.md` §3 on `claude/f007-x-holistic-exploration` | Remove, do not carry forward; settings-noise check; full Edit Mode and Play Mode suites and the Windows test player. |
+| WU71 | Phase 6d: Finalisation of the 3D look (owner 2026-12-22, PR 914) | T701, T702, T703, T704, T705 | Row pitch and framing, final machine look, depot and lines, animation and stop states, taps, signs and build mode. `Assets/IdleFactory/Unity/Presentation/World/`, `Assets/IdleFactory/Art/F007/`, `Assets/IdleFactory/Editor/F007*`, `Assets/IdleFactory/Tests/*/F007/`, `art-source/f007/prototype/C/` | WU70 | spec.md Session 2026-12-22 and the agent-decided defaults of that date; `mockups/m5-stages/stufen-D.jpg`, `stufen-D-2.jpg` | Named tests per task; full Edit Mode and Play Mode suites on the final commit; five independent reviews in `reviews/finale-reviews.md`. |
+| WU72 | Phase 6d: Finalisation of the 3D look (owner 2026-12-22, PR 914) | T706 | Evidence and owner page: `reviews/finale-evidence.md`, `reviews/finale-reviews.md`, `reviews/f007-final-figures.txt`, `reviews/F007-Finale-Abnahme.html` | WU71 | the captures and test results of WU71 | Every number labelled with where it was measured; open owner gates named; nothing marked accepted for the owner. |
 
 ## Phase 1: Setup and gates (no story)
 
@@ -820,6 +822,39 @@ Added by the parent on 2026-12-16 after T665 "adjust" (`reviews/owner-checkpoint
   - Not in scope: Art Bible v1 stays frozen (its landscape rules drop in T667); X3 layout or camera redesign.
 
   **Tests**: full Edit Mode and Play Mode suites; the Windows test player; `scripts/check-settings-noise.ps1 -Commit <sha>`; one emulator journey showing portrait lock. **Resources**: unity, emulator. **Covers**: FR-011b; spec "Superseded requirements".
+
+## Phase 6d: Finalisation of the 3D look (owner 2026-12-22, PR 914)
+
+Work ordered by the owner's finalisation brief of 2026-12-22 (spec.md Session 2026-12-22). A tick means **implemented, tested and independently reviewed by agents**. It does not mean accepted: the owner's visual acceptance is T687, the documents are T669, the phone is T685.
+
+- [X] T701 [US4] Row pitch 3.6 with the x pitch and the machine size unchanged, camera framing, ground pads, deck without joints, drain and loading bay. Tests: `SlotGridLatticeTests`, `ContinuousCameraTests`, `F007MachineWorldTests`. **Covers**: FR-023, FR-025, FR-036.
+- [X] T702 [US4] Final look of the four machines after `stufen-D.jpg` and `stufen-D-2.jpg`: view of 152 degrees, colour grade, shadows, four build-out stages, outlines at most 0.695 alike. Tests: `F007MachineStageTests`, `F007MachineAssetsTests`, `reviews/stage-iou.txt`. **Covers**: FR-020, FR-021, FR-022, FR-027a; SC-004.
+- [X] T703 [US5] 3D depot in the production scene and bundled muted copper lines (two mains of three pipes, one branch per built machine). Tests: `F007CSiteWorldTests`, `F007MachineWorldTests`. **Covers**: FR-024 (amended, owner sign-off in T669), FR-026.
+- [X] T704 [US6] Stable phase offset per location, full stop of motion, lamps and glow for every stop reason, clean restart, reduced motion for the whole site. Tests: `F007MachineWorldTests`. **Covers**: FR-030, FR-031; SC-010 (automated part).
+- [X] T705 [US6] Taps by drawn outline and by sign, touch slop, sign place on the pad rim, 24 pt chevron, selection frame, build-mode dimming with full restoration. Tests: `F007MachineWorldTests`, `F007MachineStageTests`, `F007MachineJourneyTests`, `NavigationInputTests`, `IndicatorGlyphSizeTests`. **Covers**: FR-026, FR-027b, FR-029.
+- [ ] T706 [US8] Evidence: review records, test, build and performance record, German acceptance page. Paths: `reviews/finale-reviews.md`, `reviews/finale-evidence.md`, `reviews/f007-final-figures.txt`, `reviews/F007-Finale-Abnahme.html`. **Covers**: input for T685 and T687.
+
+**What this phase leaves of the older open tasks** (state 2026-12-22; no box below is ticked, because each still has an open part or needs the owner's word):
+
+| Task | Delivered in PR 914 | Still open |
+|---|---|---|
+| T660 | The final look: `ReducedMotionHoldsTheWholeSite` and `SiteReducedMotionTests` | The 10 s capture on a phone |
+| T664, T672 | Budget set v2 as a draft; editor figures | Phone memory per minute, phone and emulator frame pacing, the owner's choice of 8 or 16 MB (T669) |
+| T666 | Nothing removed | The look-A and look-B prototypes and the superseded look-C machine prefabs. They are not drawn, but the `F007-C` profile and the dev looks still refer to them |
+| T667, T668 | Both documents written as drafts | The owner's sign-off (T669), with the FR-024 wording |
+| T670, T671, T673 | The final look runs in the release build | The formal freeze of pipeline v2 and the clean move out of `Prototype/` |
+| T674 | Signs in production: place, size, storage-full glyph, test coverage | Owner acceptance |
+| T675 | Deck, pads, boundary | Dead-area measurement SC-006 per class |
+| T676, T677 | Stages 0-3 of all four machines, lamp states | Finish tiers: **deferred** by the owner |
+| T678 | Depot with fill steps, bundled lines | Depot finish tiers: **deferred** |
+| T679, T680 | Drain, loading bay, completion ring | Further decoration and particle effects: **deferred** |
+| T681 | - | Play-Tester session on the final build |
+| T682 | Editor captures at phone and tablet shapes | The capture matrix on a release build |
+| T683 | Outline and material trials by model agents (`reviews/trials-final/`) | Colour-vision trial SC-008; the owner's timed trial SC-009 |
+| T684 | Rubric by two agents that also reviewed this phase | Two fresh, independent rubric sessions; the owner's word on SC-002 |
+| T685, T687, T688 | - | Phone measurements, the owner's final acceptance, feature close |
+| T690-T699 | Replaced in practice by the owner's brief of 2026-12-22: materials, calm lines, chevron, camera, floor marks, phase offsets | Closing or re-scoping them is the owner's decision; T696 (phone hitches) needs the phone |
+| T700 | See its own note | The emulator journey |
 
 ## Phase 7: M4 — Art Bible v2, World Bible v0.4, pipeline v2, budgets (US7)
 

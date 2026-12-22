@@ -11,7 +11,7 @@ Shader "IdleFactory/F007/CLitFloor"
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
         _AmbientColor ("Baked cool ambient", Color) = (0.55, 0.58, 0.68, 1)
         _GroundNormal ("Ground normal (world)", Vector) = (0, 0.866, -0.5, 0)
-        _Wear ("Wear (value share of the wide soft patches that never repeat with the tile)", Range(0, 0.15)) = 0.05
+        _Wear ("Wear (value share of the wide soft patches that never repeat with the tile)", Range(0, 0.15)) = 0.028
         _DeckGain ("Deck gain (R1, T655: per-channel scale of the lit deck, so the deck sits in the WB ground band, value and hue)", Color) = (1, 1, 1, 1)
         _LampsOn ("Read the lamp loop (1 for a chunk that a lamp reaches, 0 for the cheap key-and-ambient chunks)", Range(0, 1)) = 0
         [MaterialToggle] _ZWrite ("ZWrite", Float) = 0

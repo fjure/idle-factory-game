@@ -1,5 +1,6 @@
 using System.IO;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace IdleFactory.Tests.EditMode
@@ -57,6 +58,29 @@ namespace IdleFactory.Tests.EditMode
             Assert.That(File.Exists(Path.Combine(root, "pools", "x4_pool_floor.png")), Is.True);
             Assert.That(File.Exists(Path.Combine(root, "r1_bake.json")), Is.True);
             Assert.That(File.Exists(Path.Combine(root, "tris.json")), Is.True);
+        }
+
+        [Test]
+        public void EveryShippedMachineTextureIsPackedForThePhoneAtItsBudgetedSize()
+        {
+            var checkedTextures = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D x4_", new[] { "Assets/IdleFactory/Art/F007" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var size = path.EndsWith("_baked.png") ? 1024 : path.EndsWith("_mask.png") ? 512 : 0;
+                if (size == 0)
+                {
+                    continue;
+                }
+
+                var android = ((TextureImporter)AssetImporter.GetAtPath(path)).GetPlatformTextureSettings("Android");
+                Assert.That(android.overridden, Is.True, path);
+                Assert.That(android.format, Is.EqualTo(TextureImporterFormat.ASTC_6x6), path);
+                Assert.That(android.maxTextureSize, Is.LessThanOrEqualTo(size), path);
+                checkedTextures++;
+            }
+
+            Assert.That(checkedTextures, Is.GreaterThanOrEqualTo(32), "four types at four stages, colour and mask");
         }
     }
 }

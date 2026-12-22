@@ -381,6 +381,19 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Assert.That(Time.unscaledTime - start, Is.InRange(MachineIndicatorView.HoldSeconds * 0.8f, MachineIndicatorView.HoldSeconds + 0.5f), "then the sign goes by itself");
+            // A machine that waits for a moment in every cycle: the sign stands through all of them.
+            for (var cycle = 0; cycle < 4; cycle++)
+            {
+                grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
+                yield return new WaitForSecondsRealtime(0.1f);
+                grid.Render(new[] { Machine(0, 1, 10) });
+                for (var until = Time.unscaledTime + 0.6f; Time.unscaledTime < until;)
+                {
+                    yield return null;
+                    Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "no blinking in cycle " + (cycle + 1));
+                }
+            }
+
             grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
             grid.Render(new[] { Machine(0, 2, 10) });
             Assert.That(signs.IndicatorRendererOf(0).enabled, Is.False, "another machine does not inherit the sign");

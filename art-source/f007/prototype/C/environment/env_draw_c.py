@@ -54,7 +54,7 @@ R1_FAR = (50, 36, 52)
 
 #: the calm warm deck of the final look (owner, 2026-12-22: "etwas waermer und ruhiger"): one tile per lattice cell at the row pitch 3.6 (2.9166667 x 3.6 units at 96 PPU, 3.6 rounds to 346 px)
 FLOOR_SIZE = (280, 346)
-FLOOR_TONE = (136, 128, 116)
+FLOOR_TONE = (142, 132, 118)
 #: whole periods over the tile in x and y, amplitude and phase of each wave of the soft mottling (whole periods, so the tile repeats without a seam)
 FLOOR_WAVES = ((1, 1, 0.011, 0.3), (2, -1, 0.010, 1.7), (1, -3, 0.009, 2.9), (3, 2, 0.008, 4.1), (-2, 4, 0.007, 5.2), (5, 1, 0.006, 0.9), (4, -5, 0.005, 3.3), (7, 6, 0.004, 2.2), (-9, 8, 0.004, 1.1))
 
