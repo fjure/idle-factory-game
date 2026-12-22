@@ -203,7 +203,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         public IEnumerator TheShippedSceneComposesTheDeckWithTheAuthoredArtAndTheComposition()
         {
             sceneRoot = RunSceneRun.NewRoot();
-            sceneRun = new RunSceneRun(sceneRoot, new RunSceneClock());
+            sceneRun = new RunSceneRun(sceneRoot, new RunSceneClock()).WithF006Look();
             yield return sceneRun.Start();
             yield return null;
             yield return null;

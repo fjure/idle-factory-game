@@ -177,7 +177,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         [UnityTest]
         public IEnumerator TheShippedSceneShowsTheMarkerWhenTheCashPaysForTheUpgradeAndHidesItWhenTheCashIsSpent()
         {
-            run = new RunSceneRun(root, clock);
+            run = new RunSceneRun(root, clock).WithF006Look();
             yield return run.Start(RunSceneRun.IronBytes);
             yield return Frames(2);
             var bootstrap = run.Bootstrap;
@@ -215,7 +215,7 @@ namespace IdleFactory.Tests.PlayMode.F006
         [UnityTest]
         public IEnumerator TheShippedSceneHidesTheMarkerUnderAProblemBadge()
         {
-            run = new RunSceneRun(root, clock);
+            run = new RunSceneRun(root, clock).WithF006Look();
             yield return run.Start(ContentWithSmelter);
             yield return Frames(2);
             var bootstrap = run.Bootstrap;

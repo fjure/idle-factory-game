@@ -198,11 +198,18 @@ namespace IdleFactory.Unity.Presentation
         /// </summary>
         public void UseF007R3BlobMachines(F007R3BlobMachineAdapter adapter)
         {
+            if (!ReferenceEquals(r3BlobAdapter, adapter) && r3BlobAdapter != null)
+            {
+                r3BlobAdapter.ReleaseSlots();
+            }
+
             r3BlobAdapter = adapter;
             if (r3BlobAdapter != null && visuals != null && visuals.Length > 0)
             {
                 r3BlobAdapter.SyncSlots(visuals, SlotWorldPosition);
             }
+
+            Reapply();
         }
 
         public F007R3BlobMachineAdapter R3BlobAdapter => r3BlobAdapter;
@@ -372,8 +379,7 @@ namespace IdleFactory.Unity.Presentation
             {
                 if (i < visuals.Length)
                 {
-                    var r3Draws = r3BlobAdapter != null && r3BlobAdapter.HasFamily(visuals[i].MachineKey);
-                    slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker, hide2DBody: r3Draws);
+                    ShowSlot(i);
                 }
                 else
                 {
@@ -480,6 +486,13 @@ namespace IdleFactory.Unity.Presentation
         }
 
         // Redraws every slot from the last visuals with the preview state, without raising VisualsRendered (the deck view has nothing to re-plan).
+        // The one draw call of a slot: a machine the R3-blob adapter draws never shows its sprite or its superseded C mesh, on a render and on a re-apply (selection, build preview, new sprites) alike.
+        private void ShowSlot(int i)
+        {
+            var r3Draws = r3BlobAdapter != null && r3BlobAdapter.HasFamily(visuals[i].MachineKey);
+            slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker, hide2DBody: r3Draws);
+        }
+
         private void Reapply()
         {
             if (sprites == null || slots == null || visuals.Length == 0)
@@ -489,7 +502,7 @@ namespace IdleFactory.Unity.Presentation
 
             for (var i = 0; i < slots.Length && i < visuals.Length; i++)
             {
-                slots[i].Show(visuals[i], sprites, cueSet, IsAvailable(i), i == previewSlot ? previewKey : null, IsMutedForBuild(i), legacyUpgradeMarker);
+                ShowSlot(i);
             }
 
             ApplyOverlayScale();

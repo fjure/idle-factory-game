@@ -54,14 +54,14 @@ namespace IdleFactory.Tests.EditMode.F007
         // ---- N1 (T609 architect finding, look-profile rule 4): the shipped default is named by the shipped presentation settings ---------------
 
         [Test]
-        public void TheShippedSceneNamesTheF006ProfileAssetOnTheBootstrap()
+        public void TheShippedSceneNamesTheF007CProfileAssetOnTheBootstrap()
         {
-            const string assetPath = "Assets/IdleFactory/Art/F007/Profiles/F006.asset";
+            const string assetPath = "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset";
             var guid = GuidOf(File.ReadAllText(Path.Combine(ProjectRoot, assetPath + ".meta")));
             Assert.That(guid, Is.Not.Null);
             var scene = File.ReadAllText(Path.Combine(ProjectRoot, "Assets/IdleFactory/Scenes/CoreGameFoundation.unity"));
             Assert.That(scene, Does.Contain("shippedLookProfile: {fileID: 11400000, guid: " + guid + ", type: 2}"),
-                "CoreGameFoundationBootstrap.shippedLookProfile is wired to Art/F007/Profiles/F006.asset (through Unity tooling)");
+                "CoreGameFoundationBootstrap.shippedLookProfile is wired to Art/F007/Profiles/F007-C.asset (through Unity tooling)");
         }
 
         [Test]

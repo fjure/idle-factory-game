@@ -24,6 +24,12 @@ namespace IdleFactory.Unity.Presentation.Look
             }
 
             var applier = Applier;
+            if (applier == null && !profile.IsPrototype)
+            {
+                // PD-R1: the shipped look needs no switch. IdleFactoryURP carries the Universal renderer at index 1 and the authored factory camera selects it.
+                return true;
+            }
+
             if (applier == null)
             {
                 Debug.LogError(UnavailableCode + ": " + profile.Id + " names the Universal renderer but this build has no dev renderer switch, so the profile draws no meshes.");

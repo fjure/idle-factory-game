@@ -20,6 +20,32 @@ namespace IdleFactory.Tests.EditMode
             Assert.That(File.Exists(Path.Combine(dir, $"x4_{family}_mask.png")), Is.True, $"Missing packed mask for {family}");
         }
 
+        /// <summary>FR-027a: every build-out stage has its own model, textures and prefab, and stays inside the LOD0 triangle budget of the R1 machines (20,000).</summary>
+        [Test]
+        public void EveryBuildOutStageHasItsModelPrefabAndTriangleBudget([Values("miner", "smelter", "press", "assembler")] string family, [Values(1, 2, 3)] int stage)
+        {
+            var name = family + "_s" + stage;
+            var root = "Assets/IdleFactory/Art/F007/";
+            foreach (var suffix in new[] { ".fbx", "_baked.png", "_mask.png" })
+            {
+                Assert.That(File.Exists(root + name + "/x4_" + name + suffix), Is.True, name + suffix);
+            }
+
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(root + "Prefabs/F007_" + name + ".prefab");
+            Assert.That(prefab, Is.Not.Null, name);
+            long triangles = 0;
+            foreach (var renderer in prefab.GetComponent<LODGroup>().GetLODs()[0].renderers)
+            {
+                var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                for (var i = 0; i < mesh.subMeshCount; i++)
+                {
+                    triangles += mesh.GetIndexCount(i) / 3;
+                }
+            }
+
+            Assert.That(triangles, Is.InRange(1000, 20000), name);
+        }
+
         [Test]
         public void PlinthAndBlobPoolTexturesExistInProductionArtFolder()
         {

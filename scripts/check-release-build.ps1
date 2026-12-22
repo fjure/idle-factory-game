@@ -175,7 +175,7 @@ $LayerAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007LayerMultiply.mat'
 )
 # T626: Direction C's dev-only second URP asset and its Universal renderer (the spike and the showcase) and the C1 spike shaders and materials; the C toon, clay and floor shaders,
-# the C materials, the meshes, the prefab and the F007-C profile live under Art/F007/Prototype/C and are flagged by the prototype path marker below.
+# the C materials, the meshes and the prefabs ship with the F007-C look from Art/F007/Production/C (T673); everything left under Art/F007/Prototype is still flagged below.
 $DevPipelineAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset',
     'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset',
@@ -186,6 +186,8 @@ $DevPipelineAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007CSpikeSpriteUnlit.mat'
 )
 $PrototypeArtMarker = 'Art/F007/Prototype'
+# PD-R1: the one Universal renderer a release build may carry (the 3D machines of the shipped look); any other one is a finding.
+$ShippedUniversalRendererPath = 'Assets/IdleFactory/Rendering/IdleFactoryUniversalRenderer.asset'
 $LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
 
 function Get-MetaGuid {
@@ -267,7 +269,7 @@ function Test-PackedAssetsReport {
         elseif ($item.guid -and $identity.Guids.ContainsKey([string]$item.guid)) {
             Add-Finding 'prototype-guid' ("packed asset {0} ({1}) has the GUID of the prototype asset {2}" -f $path, $item.type, $identity.Guids[[string]$item.guid])
         }
-        if ($item.type -eq 'UniversalRendererData') { Add-Finding 'universal-renderer' ("packed UniversalRendererData: {0}" -f $path) }
+        if ($item.type -eq 'UniversalRendererData' -and $path -ne $ShippedUniversalRendererPath) { Add-Finding 'universal-renderer' ("packed UniversalRendererData: {0}" -f $path) }
     }
     if ($report.variantCount -ge 0) {
         $byPlatform = @{}
@@ -294,22 +296,10 @@ function Test-PackedAssetsReport {
 }
 
 # The built data files, as bytes: the prototype path marker and prototype atlas names must not occur (research R07 amendment).
-# F007-C was promoted to the shipped production look (PR #914), so only its eight c-env-* environment atlases are allowlisted.
-$PromotedF007CAtlasNames = @(
-    'c-env-background',
-    'c-env-boundary',
-    'c-env-deposits',
-    'c-env-floor',
-    'c-env-fx',
-    'c-env-infra',
-    'c-env-marks',
-    'c-env-slots'
-)
 function Test-PrototypeNamesInData {
     param([string]$Path)
     $identity = Get-PrototypeIdentity
-    $filteredAtlases = @($identity.AtlasNames | Where-Object { $PromotedF007CAtlasNames -notcontains $_ })
-    $needles = @($PrototypeArtMarker) + $filteredAtlases
+    $needles = @($PrototypeArtMarker) + @($identity.AtlasNames)
     $scan = {
         param([byte[]]$Bytes, [string]$Where)
         $text = [System.Text.Encoding]::GetEncoding(28591).GetString($Bytes)

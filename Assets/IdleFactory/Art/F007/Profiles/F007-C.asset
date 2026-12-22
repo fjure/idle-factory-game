@@ -1774,7 +1774,7 @@ MonoBehaviour:
   meshDepth:
     zBase: 4
     elevationDegrees: 30
-    maxMeshHeight: 3.4
+    maxMeshHeight: 4.3
     margin: 0.5
     yawDegrees: 225
   spriteMaterial: {fileID: 2100000, guid: b394c0ff990e094438df75a8d90946a1, type: 2}

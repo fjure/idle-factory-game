@@ -177,7 +177,27 @@ MonoBehaviour:
     restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
     restScale: {x: 1, y: 1, z: 1}
     restLocalPosition: {x: -0, y: 1.52, z: 0}
+  - target: {fileID: 3702416376756864623}
+    kind: 2
+    localAxis: {x: 0, y: -1, z: 0}
+    speed: 0.55
+    amount: 0.42
+    phase: 0
+    primary: 1
+    restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+    restScale: {x: 1, y: 1, z: 1}
+    restLocalPosition: {x: -0, y: 1.52, z: 0}
   - target: {fileID: 2625634920041199300}
+    kind: 0
+    localAxis: {x: 1, y: 0, z: 0}
+    speed: 110
+    amount: 0
+    phase: 0.25
+    primary: 0
+    restRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+    restScale: {x: 1, y: 1, z: 1}
+    restLocalPosition: {x: -0.98, y: 1.58, z: -0.1}
+  - target: {fileID: 6333434272103969214}
     kind: 0
     localAxis: {x: 1, y: 0, z: 0}
     speed: 110
@@ -331,6 +351,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
   m_PrefabInstance: {fileID: 2544603450784761549}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &3702416376756864623 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1166888941617201314, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
+  m_PrefabInstance: {fileID: 2544603450784761549}
+  m_PrefabAsset: {fileID: 0}
 --- !u!23 &5479680722527700038 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -1199219950974958965, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
@@ -339,6 +364,11 @@ MeshRenderer:
 --- !u!23 &6163718886880712264 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -659263938144874363, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
+  m_PrefabInstance: {fileID: 2544603450784761549}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6333434272103969214 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8409592356974163827, guid: f924075a3102a24469686d1cff1e2f80, type: 3}
   m_PrefabInstance: {fileID: 2544603450784761549}
   m_PrefabAsset: {fileID: 0}
 --- !u!23 &6541392316796411161 stripped

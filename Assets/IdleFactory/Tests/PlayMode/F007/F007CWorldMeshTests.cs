@@ -519,10 +519,16 @@ namespace IdleFactory.Tests.PlayMode.F007
         [Test]
         public void ARendererThatCannotBeAppliedDrawsNoMeshesAndLogsTheCodedError()
         {
+            // PD-R1: the shipped C look needs no applier in a release build; a prototype that names the Universal renderer still does.
             LookRendererHook.Applier = null;
+            var prototype = UnityEngine.Object.Instantiate(profile);
+            rig.Owned.Add(prototype);
+            var serialized = new SerializedObject(prototype);
+            serialized.FindProperty("isPrototype").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             using (var captured = new CapturedLog())
             {
-                views.Apply(profile, profile.SpriteCatalog);
+                views.Apply(prototype, profile.SpriteCatalog);
                 Assert.That(captured.Errors.Any(e => e.Contains(LookRendererHook.UnavailableCode)), Is.True);
             }
 

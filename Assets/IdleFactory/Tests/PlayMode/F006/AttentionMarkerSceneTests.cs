@@ -57,7 +57,7 @@ namespace IdleFactory.Tests.PlayMode.F006
 
         private IEnumerator StartRunWithShortage()
         {
-            run = new RunSceneRun(root, clock);
+            run = new RunSceneRun(root, clock).WithF006Look();
             yield return run.Start(ContentWithSmelterAndCash);
             yield return null;
             yield return null;

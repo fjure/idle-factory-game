@@ -84,9 +84,9 @@ namespace IdleFactory.Tests.PlayMode
                 // Verify SyncSlots places, replaces, and releases cleanly
                 var visuals = new List<SlotVisual>
                 {
-                    new SlotVisual(0, SlotCondition.Occupied, "plate", "iron_miner", "running", "", false, false, false, 1, "Miner"),
+                    new SlotVisual(0, SlotCondition.Occupied, "plate", "iron_miner", SlotGridModel.BadgeRunningKey, "", false, false, false, 1, "Miner"),
                     new SlotVisual(1, SlotCondition.Occupied, "plate", "iron_press", "paused", "", false, false, false, 1, "Press"),
-                    new SlotVisual(2, SlotCondition.Occupied, "plate", "depot", "running", "", false, false, false, 1, "Depot")
+                    new SlotVisual(2, SlotCondition.Occupied, "plate", "depot", SlotGridModel.BadgeRunningKey, "", false, false, false, 1, "Depot")
                 };
                 adapter.SyncSlots(visuals, idx => new Vector3(idx * 3f, idx * 2.25f, 0f));
                 Assert.That(adapter.ActiveCount, Is.EqualTo(3));

@@ -28,7 +28,7 @@ namespace IdleFactory.Tests.PlayMode.F007
     {
         private const string ProfilePath = "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset";
         private const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
-        private const string ClayPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.mat";
+        private const string ClayPath = "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CClay.mat";
         private const string MachinesRoot = "art-source/f007/prototype/C/machines";
         private const int Width = 540;
         private const int Height = 1205;

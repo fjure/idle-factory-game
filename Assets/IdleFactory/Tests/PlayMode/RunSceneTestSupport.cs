@@ -11,6 +11,7 @@ using IdleFactory.Run.Content;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Content;
 using IdleFactory.Unity.Persistence;
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
@@ -82,6 +83,18 @@ namespace IdleFactory.Tests.PlayMode
 
         public static byte[] DevelopmentCatalogBytes() => AssetDatabase.LoadAssetAtPath<TextAsset>(DevelopmentCatalogPath).bytes;
 
+        /// <summary>
+        /// Starts the scene with the F006 look instead of the shipped F007-C. For the tests of the F006 art, its integer camera scale and its deck view, which stay in the project as the scene-catalog look;
+        /// the shipped look has its own scene tests (<c>F007/F007ShippedLookSceneTests</c>). Call it before <see cref="Start"/>; <see cref="Stop"/> clears it.
+        /// </summary>
+        public RunSceneRun WithF006Look()
+        {
+            CoreGameFoundationBootstrap.ShippedLookForTests =
+                AssetDatabase.LoadAssetAtPath<IdleFactory.Unity.Presentation.Look.LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F006.asset");
+            Assert.That(CoreGameFoundationBootstrap.ShippedLookForTests, Is.Not.Null, "the F006 profile asset");
+            return this;
+        }
+
         /// <summary>Starts the scene. <paramref name="quiet"/> swallows the error log of a rejected start.</summary>
         public IEnumerator Start(Func<byte[]> contentBytes = null, bool quiet = false, Func<byte[]> legacyBytes = null,
             Func<RunCatalog, IRunCheckpointStore> createRunStore = null)
@@ -138,6 +151,9 @@ namespace IdleFactory.Tests.PlayMode
             Bootstrap = null;
             compositionOverride?.Dispose();
             compositionOverride = null;
+#if UNITY_EDITOR
+            CoreGameFoundationBootstrap.ShippedLookForTests = null;
+#endif
         }
 
         /// <summary>Every file below <paramref name="directory"/>, keyed by its relative path.</summary>

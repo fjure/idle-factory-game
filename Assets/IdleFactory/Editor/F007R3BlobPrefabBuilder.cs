@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using IdleFactory.Unity.Presentation;
 using UnityEditor;
 using UnityEngine;
@@ -19,6 +20,11 @@ namespace IdleFactory.Editor
         public const string PrefabsDir = ArtRoot + "/Prefabs";
 
         private static readonly string[] Families = { "miner", "smelter", "press", "assembler", "depot" };
+
+        /// <summary>The asset name of a family at a build-out stage (1 to 3); also its folder and the suffix of its prefab.</summary>
+        public static string StageName(string family, int stage) => family + "_s" + stage;
+
+        public static bool HasStage(string family, int stage) => File.Exists($"{ArtRoot}/{StageName(family, stage)}/x4_{StageName(family, stage)}.fbx");
 
         private static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
         private static readonly int MaskMapId = Shader.PropertyToID("_MaskMap");
@@ -47,12 +53,23 @@ namespace IdleFactory.Editor
             foreach (var family in Families)
             {
                 var mat = CreateOrUpdateBakedMaterial(family, bakedShader, warmTop: family == "miner" || family == "smelter", emissive: true);
-                BuildMachinePrefab(family, mat, plinthFbx, plinthMat, blobMat);
+                BuildMachinePrefab(family, family, mat, plinthFbx, plinthMat, blobMat);
+                for (var stage = 1; stage < MachineBuildOutStages.StageCount; stage++)
+                {
+                    if (!HasStage(family, stage))
+                    {
+                        continue;
+                    }
+
+                    var name = StageName(family, stage);
+                    ApplyStageImport(family, name);
+                    BuildMachinePrefab(family, name, CreateOrUpdateBakedMaterial(name, bakedShader, warmTop: family == "miner" || family == "smelter", emissive: true), plinthFbx, plinthMat, blobMat);
+                }
             }
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[F007R3BlobPrefabBuilder] Built materials and 5 production 3D machine prefabs.");
+            Debug.Log("[F007R3BlobPrefabBuilder] Built the materials and prefabs of the 5 machines and their build-out stages.");
         }
 
         private static Material CreateOrUpdateBlobMaterial(Shader shader, Texture2D blobTex)
@@ -102,16 +119,37 @@ namespace IdleFactory.Editor
             return mat;
         }
 
-        private static void BuildMachinePrefab(string family, Material mat, GameObject plinthFbx, Material plinthMat, Material blobMat)
+        // A stage imports exactly like its stage-0 machine: the same model and texture settings, platform overrides included.
+        private static void ApplyStageImport(string family, string name)
         {
-            var fbxPath = $"{ArtRoot}/{family}/x4_{family}.fbx";
+            foreach (var suffix in new[] { ".fbx", "_baked.png", "_mask.png" })
+            {
+                var source = AssetImporter.GetAtPath($"{ArtRoot}/{family}/x4_{family}{suffix}");
+                var target = AssetImporter.GetAtPath($"{ArtRoot}/{name}/x4_{name}{suffix}");
+                if (source == null || target == null)
+                {
+                    throw new FileNotFoundException($"Missing stage asset x4_{name}{suffix} or its stage-0 source.");
+                }
+
+                if (!new UnityEditor.Presets.Preset(source).ApplyTo(target))
+                {
+                    throw new InvalidOperationException($"The import settings of x4_{family}{suffix} do not apply to x4_{name}{suffix}.");
+                }
+
+                target.SaveAndReimport();
+            }
+        }
+
+        private static void BuildMachinePrefab(string family, string assetName, Material mat, GameObject plinthFbx, Material plinthMat, Material blobMat)
+        {
+            var fbxPath = $"{ArtRoot}/{assetName}/x4_{assetName}.fbx";
             var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
             if (fbx == null)
             {
                 throw new FileNotFoundException($"Missing FBX asset: {fbxPath}");
             }
 
-            var root = new GameObject($"F007_{family}");
+            var root = new GameObject($"F007_{assetName}");
             try
             {
                 // Plinth
@@ -167,7 +205,7 @@ namespace IdleFactory.Editor
                 var animator = root.AddComponent<F007MachineAnimator>();
                 animator.SetMovers(BuildMovers(family, model.transform));
 
-                var prefabPath = $"{PrefabsDir}/F007_{family}.prefab";
+                var prefabPath = $"{PrefabsDir}/F007_{assetName}.prefab";
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally
@@ -227,9 +265,11 @@ namespace IdleFactory.Editor
             float amount,
             bool primary)
         {
+            // Every LOD of the part moves (at the play distance the machines draw LOD1), and all LODs of one part share its phase.
+            var phase = list.Select(m => m.phase).Distinct().Count() * 0.25f;
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (t.name.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (t.name.EndsWith("_" + token, StringComparison.Ordinal) || t.name.EndsWith("_" + token + "_LOD1", StringComparison.Ordinal))
                 {
                     list.Add(new F007MachineAnimator.MoverBinding
                     {
@@ -238,10 +278,9 @@ namespace IdleFactory.Editor
                         localAxis = axis,
                         speed = speed,
                         amount = amount,
-                        phase = list.Count * 0.25f,
+                        phase = phase,
                         primary = primary
                     });
-                    return;
                 }
             }
         }

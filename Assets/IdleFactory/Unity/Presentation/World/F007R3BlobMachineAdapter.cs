@@ -21,13 +21,29 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private GameObject pressPrefab;
         [SerializeField] private GameObject assemblerPrefab;
         [SerializeField] private GameObject depotPrefab;
+        [Tooltip("The build-out stages 1 to 3 of the machines (FR-027a). A stage without a prefab shows the next lower one.")]
+        [SerializeField] private StagePrefab[] stagePrefabs = Array.Empty<StagePrefab>();
+        [Tooltip("The level thresholds of the stages; without the asset the default 10, 25 and 50 apply.")]
+        [SerializeField] private MachineBuildOutStageSettings stageSettings;
         [SerializeField] private Transform poolRoot;
         [SerializeField] private float machineScale = 0.88f;
         [SerializeField] private float zBase = -3.2f;
         [SerializeField] private float elevationDegrees = 30.0f;
         [SerializeField] private float yawDegrees = 180.0f;
 
+        /// <summary>The prefab of one machine family at one build-out stage (1 to 3).</summary>
+        [Serializable]
+        public struct StagePrefab
+        {
+            public string family;
+            public int stage;
+            public GameObject prefab;
+        }
+
         private Light ownedKeyLight;
+        // Per family the pool key of each stage: the family itself for stage 0, and the next lower stage that has a prefab for a missing one.
+        private readonly Dictionary<string, string[]> stageKeys = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        private MachineBuildOutStages stages = MachineBuildOutStages.Default;
         private readonly Dictionary<string, DynamicVisualPool<GameObject>> pools =
             new Dictionary<string, DynamicVisualPool<GameObject>>(StringComparer.Ordinal);
         private readonly List<(string family, GameObject go, F007MachineAnimator anim, bool running)> activeEntries =
@@ -133,6 +149,7 @@ namespace IdleFactory.Unity.Presentation
             RegisterPool("press", pressPrefab, root);
             RegisterPool("assembler", assemblerPrefab, root);
             RegisterPool("depot", depotPrefab, root);
+            RegisterStages(root);
             EnsureKeyLight(root);
             initialized = true;
         }
@@ -173,6 +190,52 @@ namespace IdleFactory.Unity.Presentation
             ownedKeyLight.shadows = LightShadows.None;
         }
 
+        private void RegisterStages(Transform root)
+        {
+            stages = MachineBuildOutStages.Default;
+            if (stageSettings != null)
+            {
+                if (stageSettings.TryCreate(out var authored, out var problem))
+                {
+                    stages = authored;
+                }
+                else
+                {
+                    Debug.LogError("f007.stages.invalid: " + problem + "; the default thresholds apply.", this);
+                }
+            }
+
+            stageKeys.Clear();
+            for (var f = 0; f < CanonicalFamilies.Length; f++)
+            {
+                var family = CanonicalFamilies[f];
+                var keys = new string[MachineBuildOutStages.StageCount];
+                keys[0] = family;
+                for (var stage = 1; stage < keys.Length; stage++)
+                {
+                    keys[stage] = keys[stage - 1];
+                    for (var i = 0; stagePrefabs != null && i < stagePrefabs.Length; i++)
+                    {
+                        if (stagePrefabs[i].stage == stage && stagePrefabs[i].prefab != null && string.Equals(stagePrefabs[i].family, family, StringComparison.Ordinal))
+                        {
+                            keys[stage] = family + "_s" + stage.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                            RegisterPool(keys[stage], stagePrefabs[i].prefab, root);
+                        }
+                    }
+                }
+
+                stageKeys[family] = keys;
+            }
+        }
+
+        /// <summary>The pool key of a machine at its level: its family, with the build-out stage appended from stage 1 on (for example <c>miner_s2</c>); null for an unknown machine.</summary>
+        public string VisualKeyOf(string machineId, int level)
+        {
+            EnsureInitialized();
+            var family = NormalizeFamily(machineId);
+            return family != null && stageKeys.TryGetValue(family, out var keys) ? keys[stages.StageFor(level)] : null;
+        }
+
         private void RegisterPool(string family, GameObject prefab, Transform root)
         {
             if (prefab == null)
@@ -201,7 +264,11 @@ namespace IdleFactory.Unity.Presentation
         public GameObject Acquire(string machineId, Vector3 worldPosition, Quaternion rotation, bool running = true)
         {
             EnsureInitialized();
-            var family = NormalizeFamily(machineId);
+            return AcquireKey(NormalizeFamily(machineId), worldPosition, rotation, running);
+        }
+
+        private GameObject AcquireKey(string family, Vector3 worldPosition, Quaternion rotation, bool running)
+        {
             if (family == null || !pools.TryGetValue(family, out var pool))
             {
                 return null;
@@ -268,7 +335,7 @@ namespace IdleFactory.Unity.Presentation
                 var found = false;
                 for (var i = 0; i < visuals.Count; i++)
                 {
-                    if (visuals[i].Index == kv.Key && NormalizeFamily(visuals[i].MachineKey) == kv.Value.family)
+                    if (visuals[i].Index == kv.Key && string.Equals(VisualKeyOf(visuals[i].MachineKey, visuals[i].MachineLevel), kv.Value.family, StringComparison.Ordinal))
                     {
                         found = true;
                         break;
@@ -309,14 +376,13 @@ namespace IdleFactory.Unity.Presentation
             for (var i = 0; i < visuals.Count; i++)
             {
                 var v = visuals[i];
-                var family = NormalizeFamily(v.MachineKey);
+                var family = VisualKeyOf(v.MachineKey, v.MachineLevel);
                 if (family == null || !pools.ContainsKey(family))
                 {
                     continue;
                 }
 
-                var running = string.IsNullOrEmpty(v.BadgeKey)
-                              || string.Equals(v.BadgeKey, "running", StringComparison.OrdinalIgnoreCase);
+                var running = string.Equals(v.BadgeKey, SlotGridModel.BadgeRunningKey, StringComparison.Ordinal);
                 var basePos = slotWorldPosition(v.Index);
                 var pos = new Vector3(basePos.x, basePos.y, DepthFor(basePos.y, yFrontRow));
                 if (slotBindings.TryGetValue(v.Index, out var existing) && existing.family == family)
@@ -327,7 +393,7 @@ namespace IdleFactory.Unity.Presentation
                 }
                 else
                 {
-                    var go = Acquire(v.MachineKey, pos, dimRot, running);
+                    var go = AcquireKey(family, pos, dimRot, running);
                     if (go != null)
                     {
                         go.transform.localScale = scale;
@@ -335,6 +401,17 @@ namespace IdleFactory.Unity.Presentation
                     }
                 }
             }
+        }
+
+        /// <summary>Returns every slot-bound machine to its pool (the look changed to one that does not draw R3-blob machines).</summary>
+        public void ReleaseSlots()
+        {
+            foreach (var binding in slotBindings.Values)
+            {
+                Release(binding.go);
+            }
+
+            slotBindings.Clear();
         }
 
         public GameObject BoundViewOf(int slotIndex) =>

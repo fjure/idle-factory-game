@@ -158,6 +158,19 @@ The 640 × 360 / 200 % row above is no longer only an agent default: the owner a
 - **R1.1 acceptance bar** (owner, verbatim list in the checkpoint record): ≥ 4 of 5 in all eight SC-002 dimensions; SC-003 40/40 kept; SC-005 ≥ 8/10 materials; upgrade opportunities recognised in an independent blind test; warnings understood without explanation; deliberate composition at every build-out stage; every supported class and text scale; Pixel targets of 60 FPS, GPU ≤ 3.5 ms in the W007-D scenario, at most one relevant hitch (≥ 50 ms) in 10 minutes, no thermal throttling, no unnecessary memory increase, no usability regression; mechanics and saves stay compatible.
 - **Next owner step**: pick one of three R1.1 mockup variants (A refined R1, B living industrial world, C high-quality industrial miniature world) on `mockups/r1-1/index.html` (T690) before any R1.1 build. The owner's further ideas R1.2+ A–G are proposals only ("Future feature candidates" below).
 
+### Agent-decided defaults (build-out stages of the 3D machines, 2026-12-22)
+
+The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). The rest was decided with the recommended default; the owner may veto any line.
+
+| Default | Reason |
+|---|---|
+| The Press and the Assembler follow the same pattern as the approved Miner and Smelter (`stufen-D-2.jpg`): add-ons from level 10, a new main body from level 25, a deck or tower from level 50 | The approved picture shows only the Miner and the Smelter |
+| The Press grows mainly through taller cylinders; the Assembler keeps its round arch, doubled from level 25, with a cabin and a jib crane from level 50 | In the first in-game picture closed tops hid the work area of the machine in the row behind, and a square frame made the Assembler look like the Press |
+| The silhouette check (SC-003, at most 70 % overlap) compares the machines without the shared ground plate and shadow; with the plate the shipped stage-0 pairs reach 77 % | The plate is identical under every machine, so it says nothing about the type |
+| From level 25 the Smelter has a hot-blast stove instead of the hand bellows | The new main body in the approved picture shows the stove; the bellows would stand inside it |
+| Each stage is one model with one 1024 texture pair, at most 20,000 triangles and a 40 % far model | The budget of the shipped R1 machines |
+| The stage switch is immediate; it has no build-up animation of its own | The upgrade effect already plays at that moment |
+
 ### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
 
 | Default | Reason |

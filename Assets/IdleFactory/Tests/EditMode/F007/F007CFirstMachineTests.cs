@@ -61,16 +61,16 @@ namespace IdleFactory.Tests.EditMode.F007
         // ---------------------------------------------------------------------------------------------- the profile
 
         [Test]
-        public void TheCProfileIsAPrototypeAt96PixelsPerUnitNamingTheUniversalRendererWithItsDevAssetAndAMeshSet()
+        public void TheCProfileIsTheShippedLookAt96PixelsPerUnitNamingTheUniversalRendererWithItsProjectAssetAndAMeshSet()
         {
             var profile = Asset();
             Assert.That(profile.Id, Is.EqualTo(LookProfile.PrototypeCId));
-            Assert.That(profile.IsPrototype, Is.True);
+            Assert.That(profile.IsPrototype, Is.False);
             Assert.That(profile.UsesShippedSceneCatalog, Is.False);
             Assert.That(profile.PixelsPerUnit, Is.EqualTo(96));
             Assert.That(profile.CameraPolicy, Is.EqualTo(LookCameraPolicy.Continuous), "rule 8 from R1 (T659, R15): only a profile that draws meshes zooms continuously; sprite looks keep the integer camera model");
             Assert.That(profile.WorldRenderer, Is.EqualTo(LookWorldRenderer.Universal));
-            Assert.That(AssetDatabase.GetAssetPath(profile.WorldRendererAsset), Is.EqualTo(F007CArtIntegration.DevPipelinePath), "the dev-only second URP asset (rule 9)");
+            Assert.That(AssetDatabase.GetAssetPath(profile.WorldRendererAsset), Is.EqualTo(F007CArtIntegration.PipelinePath), "the project's Universal pipeline asset (PD-R1), never a DevTools asset");
             Assert.That(profile.UsesPlatedIndicators, Is.True);
             Assert.That(profile.DrawsMeshes, Is.True);
             Assert.That(profile.MeshSet, Has.Length.EqualTo(10), "T627: the ten mesh machines, the Miner first");

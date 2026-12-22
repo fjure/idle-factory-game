@@ -165,6 +165,9 @@ namespace IdleFactory.Unity.Bootstrap
             testOverrides = overrides;
             return new CompositionTestOverrideScope(overrides);
         }
+
+        /// <summary>Test seam: a scene test that checks another look (the F006 art) starts the authored scene with it. Null, the default, starts the profile the scene names.</summary>
+        internal static LookProfile ShippedLookForTests { get; set; }
 #endif
 
         public FactoryRuntimeHost RuntimeHost => runtimeHost;
@@ -661,10 +664,7 @@ namespace IdleFactory.Unity.Bootstrap
                 // T623: a look that draws layered machines (F007-B) hands them to the slot grid and the depot before the first render, like the site art below.
                 var activeProfile = lookResolver != null ? lookResolver.Active : null;
                 grid.UseLayeredMachines(activeProfile?.LayeredMachines);
-                if (f007R3BlobAdapter != null)
-                {
-                    grid.UseF007R3BlobMachines(f007R3BlobAdapter);
-                }
+                UseR3BlobMachines(grid, activeProfile);
                 deckView.UseSiteEnvironment(ownsSite);
                 deckView.Configure(worldCatalog, worldCompositionApplied ? worldComposition : null);
                 deckView.Bind(grid);
@@ -713,6 +713,12 @@ namespace IdleFactory.Unity.Bootstrap
                     EnsureIndicatorView(grid, worldCatalog, lookResolver.Active.CueAnchors);
                     grid.LegacyUpgradeMarker = false; // T656: the plated chevron is the upgrade cue of this look
                     indicatorView?.UseFixedScreenSize(lookResolver.Active.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, lookResolver.Active.IndicatorScreenPoints);
+                }
+
+                // A mesh look that is active from the start gets its mesh world (the depot, the lamps, the lit floor and the look's light) here, not only on a later switch.
+                if (activeProfile != null && activeProfile.DrawsMeshes)
+                {
+                    lookViews.Apply(activeProfile, worldCatalog);
                 }
 
                 worldEffects = new WorldEffectsFeed(runSession, effectPool, worldCompositionApplied ? worldComposition.FamilyFpsCapMap() : null);
@@ -798,12 +804,29 @@ namespace IdleFactory.Unity.Bootstrap
         {
             if (lookResolver == null)
             {
-                // The shipped default is the serialized profile asset (Art/F007/Profiles/F006.asset, T615): it composes over the scene catalog. The caller has checked it is set.
-                lookResolver = new LookProfileResolver(shippedLookProfile, spriteCatalog, DefaultLookProfileSource, LookProfileResolver.DevelopmentBuild);
+                var shipped = shippedLookProfile;
+#if UNITY_EDITOR
+                if (ShippedLookForTests != null)
+                {
+                    shipped = ShippedLookForTests;
+                }
+#endif
+
+                // The shipped default is the serialized profile asset (Art/F007/Profiles/F007-C.asset since PR #914). The caller has checked it is set.
+                lookResolver = new LookProfileResolver(shipped, spriteCatalog, DefaultLookProfileSource, LookProfileResolver.DevelopmentBuild);
                 lookResolver.Applied += HandleLookProfileApplied;
             }
 
             return lookResolver.Resolve();
+        }
+
+        // The R3-blob machines belong to the mesh look (F007-C) only: another look that is switched on draws its own machines.
+        private void UseR3BlobMachines(SlotGridView grid, LookProfile profile)
+        {
+            if (f007R3BlobAdapter != null)
+            {
+                grid.UseF007R3BlobMachines(profile != null && profile.DrawsMeshes ? f007R3BlobAdapter : null);
+            }
         }
 
         // T617: creates the F007 plated indicator view once (a child of this object, like the other world views), configures it with the look's catalog and anchors,
@@ -846,6 +869,8 @@ namespace IdleFactory.Unity.Bootstrap
             }
 
             lookViews.Apply(profile, lookResolver.ActiveCatalog);
+            // After Apply, so the look's key light exists and the adapter adds no second one.
+            UseR3BlobMachines(slotGrid, profile);
             // T656 (R1, FR-029): a look with a fixed indicator size gets the factory camera and the panel scale, so the plate stays 24 pt at every zoom; every other look returns to the authored size.
             indicatorView?.UseFixedScreenSize(profile.IndicatorScreenPoints > 0f ? factoryCamera : null, indicatorPixelsPerPoint ??= PixelsPerPoint, profile.IndicatorScreenPoints);
             ConfigureRunCamera(true);

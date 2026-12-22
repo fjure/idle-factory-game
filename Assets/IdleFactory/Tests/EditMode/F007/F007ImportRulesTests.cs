@@ -44,7 +44,7 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [Test]
-        public void OnlyPngsInsideAPrototypeLookFolderAreGovernedAndResolveALook()
+        public void OnlyPngsInsideAPrototypeOrProductionLookFolderAreGovernedAndResolveALook()
         {
             const string root = "Assets/IdleFactory/Art/F007/Prototype/";
             foreach (var look in new[] { F007Look.A, F007Look.B, F007Look.C })
@@ -54,6 +54,11 @@ namespace IdleFactory.Tests.EditMode.F007
                 Assert.That(F007ImportRules.TryGetLook(path, out var found), Is.True, path);
                 Assert.That(found, Is.EqualTo(look));
             }
+
+            const string shipped = "Assets/IdleFactory/Art/F007/Production/C/Environment/Floor/x.png";
+            Assert.That(F007ImportRules.IsGovernedPath(shipped), Is.True, shipped);
+            Assert.That(F007ImportRules.TryGetLook(shipped, out var shippedLook), Is.True, shipped);
+            Assert.That(shippedLook, Is.EqualTo(F007Look.C));
 
             foreach (var path in new[]
             {

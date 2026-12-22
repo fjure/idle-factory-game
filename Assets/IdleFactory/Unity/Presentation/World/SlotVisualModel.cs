@@ -33,7 +33,8 @@ namespace IdleFactory.Unity.Presentation
             int unlockLevel,
             string description,
             bool upgradeMarker = false,
-            long upgradeCost = SlotGridModel.NoUpgradeCost)
+            long upgradeCost = SlotGridModel.NoUpgradeCost,
+            int machineLevel = 1)
         {
             Index = index;
             Condition = condition;
@@ -48,7 +49,11 @@ namespace IdleFactory.Unity.Presentation
             Description = description;
             UpgradeMarker = upgradeMarker;
             UpgradeCost = upgradeCost;
+            MachineLevel = machineLevel;
         }
+
+        /// <summary>The current level of the machine (1 without one). The look derives the build-out stage from it (FR-027a); it is presentation only.</summary>
+        public int MachineLevel { get; }
 
         public int Index { get; }
         public SlotCondition Condition { get; }
@@ -162,7 +167,7 @@ namespace IdleFactory.Unity.Presentation
                         (boosted ? ", boosted by an Item" : string.Empty) + (overdriveActive ? ", Overdrive" : string.Empty) +
                         (marker ? ", upgrade available" : string.Empty);
                     return new SlotVisual(index, SlotCondition.Occupied, SlotOccupiedKey, presentationKeyOf(machine.MachineId), key, text, boosted,
-                        overdriveActive, selected, 0, description, marker, hasUpgrade ? upgrade.Cost : NoUpgradeCost);
+                        overdriveActive, selected, 0, description, marker, hasUpgrade ? upgrade.Cost : NoUpgradeCost, machine.Level);
                 }
                 default:
                     return new SlotVisual(index, SlotCondition.Empty, SlotEmptyKey, null, null, null, false, false, selected, 0,

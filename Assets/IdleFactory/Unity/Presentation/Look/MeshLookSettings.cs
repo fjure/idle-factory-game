@@ -117,8 +117,8 @@ namespace IdleFactory.Unity.Presentation.Look
         [Tooltip("The ground elevation of the view in degrees; a 2:1 plate diamond has sin(e) = 0.5, so 30.")]
         [Range(5f, 60f)] [SerializeField] private float elevationDegrees = 30f;
 
-        [Tooltip("The height of the tallest mesh of the profile in world units (the gantry and tall tanks included).")]
-        [Min(0.01f)] [SerializeField] private float maxMeshHeight = 3.4f;
+        [Tooltip("The height of the tallest mesh of the profile in world units (the fully built Smelter, FR-027a, included).")]
+        [Min(0.01f)] [SerializeField] private float maxMeshHeight = 4.3f;
 
         [Tooltip("The clearance behind the sprite plane that the top of the tallest mesh keeps.")]
         [Min(0f)] [SerializeField] private float margin = 0.5f;

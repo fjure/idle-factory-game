@@ -1,6 +1,7 @@
 using System;
 using IdleFactory.Unity.Bootstrap;
 using IdleFactory.Unity.Presentation;
+using IdleFactory.Unity.Presentation.Look;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -63,6 +64,33 @@ namespace IdleFactory.Editor
             adapterSo.FindProperty("pressPrefab").objectReferenceValue = press;
             adapterSo.FindProperty("assemblerPrefab").objectReferenceValue = assembler;
             adapterSo.FindProperty("depotPrefab").objectReferenceValue = depot;
+            // The fully built machines are the tallest meshes; the camera keeps this height free above an open card.
+            var profile = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset");
+            var profileSo = new SerializedObject(profile);
+            profileSo.FindProperty("meshDepth.maxMeshHeight").floatValue = MeshDepthSettings.ForPrototypeC().MaxMeshHeight;
+            profileSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var stageProp = adapterSo.FindProperty("stagePrefabs");
+            stageProp.ClearArray();
+            foreach (var family in F007R3BlobMachineAdapter.CanonicalFamilies)
+            {
+                for (var stage = 1; stage < MachineBuildOutStages.StageCount; stage++)
+                {
+                    if (!F007R3BlobPrefabBuilder.HasStage(family, stage))
+                    {
+                        continue;
+                    }
+
+                    var index = stageProp.arraySize;
+                    stageProp.InsertArrayElementAtIndex(index);
+                    var entry = stageProp.GetArrayElementAtIndex(index);
+                    entry.FindPropertyRelative("family").stringValue = family;
+                    entry.FindPropertyRelative("stage").intValue = stage;
+                    entry.FindPropertyRelative("prefab").objectReferenceValue = LoadPrefab(F007R3BlobPrefabBuilder.StageName(family, stage));
+                }
+            }
+
+            adapterSo.FindProperty("stageSettings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MachineBuildOutStageSettings>(MachineBuildOutStageSettings.AssetPath);
             adapterSo.FindProperty("poolRoot").objectReferenceValue = adapterGo.transform;
             var scaleProp = adapterSo.FindProperty("machineScale");
             if (scaleProp != null) scaleProp.floatValue = 0.88f;

@@ -413,6 +413,44 @@ MonoBehaviour:
   pressPrefab: {fileID: 4082768077346863016, guid: ba7a0fbf7fd32ec4bae0319ea4cb0620, type: 3}
   assemblerPrefab: {fileID: 5341417031804055286, guid: 857dab4dc72e8904e8056a6d5fda4a86, type: 3}
   depotPrefab: {fileID: 1206763624698034692, guid: dc106af43fa27a8428a4fdc9a2fd4ade, type: 3}
+  stagePrefabs:
+  - family: miner
+    stage: 1
+    prefab: {fileID: 7118936614001797833, guid: 3d265b7206e293e4d80991c3a7b09215, type: 3}
+  - family: miner
+    stage: 2
+    prefab: {fileID: 8126496950850253939, guid: 3088000db0cfcaa4a87badf419a6b38e, type: 3}
+  - family: miner
+    stage: 3
+    prefab: {fileID: 2121585841875675196, guid: 82280b52c58cd30498eefe6b8149e7ac, type: 3}
+  - family: smelter
+    stage: 1
+    prefab: {fileID: 1381417965859950722, guid: 91966a6375b78f241a679a1ba10c31da, type: 3}
+  - family: smelter
+    stage: 2
+    prefab: {fileID: 1444910614076093837, guid: e27a0022f0aa98f4caffbb9d02cfa7bc, type: 3}
+  - family: smelter
+    stage: 3
+    prefab: {fileID: 906298125667907426, guid: 4c90dcae6da92d349a7a419112cf8f3d, type: 3}
+  - family: press
+    stage: 1
+    prefab: {fileID: 8948298125987752771, guid: 6e5f4d1a56736f547b738c39403de82e, type: 3}
+  - family: press
+    stage: 2
+    prefab: {fileID: 1286261269372612837, guid: efde316f18fc7cd49b95ba75c911b796, type: 3}
+  - family: press
+    stage: 3
+    prefab: {fileID: 3547408983274687843, guid: 93bcf3e60fb88444fba70eb93f66dce5, type: 3}
+  - family: assembler
+    stage: 1
+    prefab: {fileID: 1267616150680992165, guid: a85d714e54dc8e049ba860dbb5b1c7ef, type: 3}
+  - family: assembler
+    stage: 2
+    prefab: {fileID: 7743529231385503296, guid: 61599cbdf0246384a95f92c35a424246, type: 3}
+  - family: assembler
+    stage: 3
+    prefab: {fileID: 929882068445395470, guid: d5a0c6d04b49b4a45bfcf021dce95d1f, type: 3}
+  stageSettings: {fileID: 11400000, guid: b4dd391a6d1982444bbbc6db9fa7f35d, type: 2}
   poolRoot: {fileID: 1435071978}
   machineScale: 0.88
   zBase: -3.2
