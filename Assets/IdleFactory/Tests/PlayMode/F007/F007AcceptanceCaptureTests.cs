@@ -31,6 +31,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         public IEnumerator TearDown()
         {
             Time.timeScale = 1f;
+            yield return ScreenShape.Restore();
             yield return run.Stop();
             RunSceneRun.DeleteRoot(root);
             SpriteMaterialPolicy.Explicit = null;
@@ -51,17 +52,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             return Encoding.UTF8.GetBytes(text);
         }
 
-        private static IEnumerator Resolution(int width, int height)
-        {
-            PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
-            PlayModeWindow.SetCustomRenderingResolution((uint)width, (uint)height, "F007 " + width + "x" + height);
-            for (var i = 0; i < 30 && (Screen.width != width || Screen.height != height); i++)
-            {
-                yield return null;
-            }
-
-            Assert.That(Screen.width + "x" + Screen.height, Is.EqualTo(width + "x" + height), "the game view has the asked size");
-        }
+        private static IEnumerator Resolution(int width, int height) => ScreenShape.Set(width, height);
 
         private IEnumerator Start(bool rich)
         {
@@ -119,7 +110,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var type = Types[typeOf == null ? slot % 4 : typeOf(slot)];
                 var built = commands.Build(slot, type);
-                Assert.That(built.IsSuccess, Is.True, type + " at " + slot);
+                Assert.That(built.IsSuccess, Is.True, type + " at " + slot + ": " + built.ReasonCode);
                 for (var level = 1; level < levelOf(slot); level++)
                 {
                     Assert.That(commands.Upgrade(built.Value.InstanceId).IsSuccess, Is.True, type + " level " + level);
@@ -138,6 +129,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(run.Bootstrap.RunCommands.Build(0, Types[0]).IsSuccess, Is.True);
             yield return Frames(120);
             yield return Shot("start");
+            yield return Resolution(1536, 2048);
+            yield return Shot("start-1536x2048");
         }
 
         [UnityTest]

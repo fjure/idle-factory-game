@@ -29,6 +29,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            yield return ScreenShape.Set(1080, 2400); // the camera frames the site for the screen, and the pictures of these tests have this shape
             root = RunSceneRun.NewRoot();
             run = new RunSceneRun(root, new RunSceneClock());
             yield return run.Start(RunSceneRun.IronBytes);
@@ -44,6 +45,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            yield return ScreenShape.Restore();
             yield return run.Stop();
             RunSceneRun.DeleteRoot(root);
             SpriteMaterialPolicy.Explicit = null;
@@ -533,11 +535,11 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTest]
         public IEnumerator EveryMachineAtLevel50AndTheDepotStandInsideTheViewAtEveryScreenShape()
         {
-            var shape = new Vector2Int(Screen.width, Screen.height);
             var outside = new List<string>();
             foreach (var size in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2400), new Vector2Int(1080, 2640), new Vector2Int(1536, 2048) })
             {
-                Screen.SetResolution(size.x, size.y, false);
+                yield return ScreenShape.Set(size.x, size.y);
+                run.Bootstrap.RunShell.ApplyDeviceProfile(ShellDeviceProfile.Touch(size.x, size.y, size.x == 1080 ? 420f : 264f));
                 for (var i = 0; i < 20; i++)
                 {
                     yield return null;
@@ -545,6 +547,15 @@ namespace IdleFactory.Tests.PlayMode.F007
 
                 Grid.Render(Twelve(slot => Machine(slot, (slot + slot / 4) % 4, 50)));
                 var camera = run.Bootstrap.FactoryCamera;
+                if (size.y >= 2400)
+                {
+                    // Tall phones: the group of 12 pads stands around the middle of the picture, not in its upper half above an empty yard.
+                    var layout = Grid.Layout;
+                    var middle = Enumerable.Range(0, 12).Select(slot => layout.PlateCentreOf(new BuildingLocationId(slot)).y).ToArray();
+                    var share = camera.WorldToViewportPoint(new Vector3(0f, (middle.Min() + middle.Max()) * 0.5f, 0f)).y;
+                    Assert.That(share, Is.InRange(0.46f, 0.60f), "the middle of the group at " + size);
+                }
+
                 foreach (var thing in Enumerable.Range(0, 12).Select(Adapter.ShownViewOf).Append(Adapter.DepotView))
                 {
                     foreach (var renderer in thing.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && r.name != "BlobShadow"))
@@ -571,8 +582,6 @@ namespace IdleFactory.Tests.PlayMode.F007
                 }
             }
 
-            Screen.SetResolution(shape.x, shape.y, false);
-            yield return null;
             Assert.That(outside, Is.Empty, string.Join("\n", outside.Take(8)));
         }
 

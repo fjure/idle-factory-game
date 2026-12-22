@@ -6,11 +6,11 @@ namespace IdleFactory.Editor
 {
     /// <summary>
     /// The colour grade of the baked machine textures, applied on import so the baked files and their provenance hashes stay as Blender wrote them (owner, 2026-12-22): the yellowish cream becomes more neutral and the
-    /// green a little lighter and more turquoise. Bright steel becomes a little lighter and cooler and dark iron gets a warm forged tone, so the two metals read apart. Copper, brass and brick keep their baked colours.
+    /// green a little lighter and more turquoise. Bright steel becomes a little lighter and cooler while the two dark metals of the approved picture move apart: forged iron (posts, blocks, hoods) warmer, the painted beds and base plates blue-black. Copper, brass and brick keep their baked colours.
     /// </summary>
     public sealed class F007BakedTextureGrade : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         private void OnPostprocessTexture(Texture2D texture)
         {
@@ -47,10 +47,13 @@ namespace IdleFactory.Editor
             var metal = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.16f, 0.24f, s));
             var steel = metal * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.40f, 0.55f, v)) * (1f - cream);
             var iron = metal * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.08f, 0.14f, v)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.26f, 0.38f, v)));
-            v *= 1f + 0.12f * steel + 0.10f * iron;
+            // The bake already separates the darks: warm ones carry more red than blue.
+            var warm = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.03f, -0.03f, (colour.b - colour.r) / Mathf.Max(colour.maxColorComponent, 0.001f)));
+            v *= 1f + 0.12f * steel + 0.10f * iron * warm;
             var graded = Color.HSVToRGB(hue / 360f, s, Mathf.Clamp01(v));
             graded = Color.Lerp(graded, new Color(0.97f, 1.0f, 1.05f) * v, 0.5f * steel);
-            graded = Color.Lerp(graded, new Color(1.10f, 0.98f, 0.88f) * v, 0.75f * iron);
+            graded = Color.Lerp(graded, new Color(1.08f, 0.98f, 0.89f) * v, 0.6f * iron * warm);
+            graded = Color.Lerp(graded, new Color(0.88f, 0.92f, 1.08f) * v, 0.6f * iron * (1f - warm));
             graded.a = colour.a;
             return graded;
         }

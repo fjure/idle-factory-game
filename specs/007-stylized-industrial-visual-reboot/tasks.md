@@ -828,7 +828,7 @@ Added by the parent on 2026-12-16 after T665 "adjust" (`reviews/owner-checkpoint
 Work ordered by the owner's finalisation brief of 2026-12-22 (spec.md Session 2026-12-22). A tick means **implemented, tested and independently reviewed by agents**. It does not mean accepted: the owner's visual acceptance is T687, the documents are T669, the phone is T685.
 
 - [X] T701 [US4] Row pitch 3.6 with the x pitch and the machine size unchanged, camera framing, ground pads, deck without joints, drain and loading bay. Tests: `SlotGridLatticeTests`, `ContinuousCameraTests`, `F007MachineWorldTests`. **Covers**: FR-023, FR-025, FR-036.
-- [X] T702 [US4] Final look of the four machines after `stufen-D.jpg` and `stufen-D-2.jpg`: view of 152 degrees, colour grade, shadows, four build-out stages, outlines at most 0.695 alike. Tests: `F007MachineStageTests`, `F007MachineAssetsTests`, `reviews/stage-iou.txt`. **Covers**: FR-020, FR-021, FR-022, FR-027a; SC-004.
+- [X] T702 [US4] Final look of the four machines after `stufen-D.jpg` and `stufen-D-2.jpg`: view of 152 degrees, colour grade, shadows, four build-out stages, outlines at most 0.695 alike (SC-003 allows 0.70). Tests: `F007MachineStageTests`, `F007MachineAssetsTests`, `reviews/stage-iou.txt`. **Covers**: FR-020, FR-021, FR-022, FR-027a.
 - [X] T703 [US5] 3D depot in the production scene and bundled muted copper lines (two mains of three pipes, one branch per built machine). Tests: `F007CSiteWorldTests`, `F007MachineWorldTests`. **Covers**: FR-024 (amended, owner sign-off in T669), FR-026.
 - [X] T704 [US6] Stable phase offset per location, full stop of motion, lamps and glow for every stop reason, clean restart, reduced motion for the whole site. Tests: `F007MachineWorldTests`. **Covers**: FR-030, FR-031; SC-010 (automated part).
 - [X] T705 [US6] Taps by drawn outline and by sign, touch slop, sign place on the pad rim, 24 pt chevron, selection frame, build-mode dimming with full restoration. Tests: `F007MachineWorldTests`, `F007MachineStageTests`, `F007MachineJourneyTests`, `NavigationInputTests`, `IndicatorGlyphSizeTests`. **Covers**: FR-026, FR-027b, FR-029.
@@ -838,7 +838,7 @@ Work ordered by the owner's finalisation brief of 2026-12-22 (spec.md Session 20
 
 | Task | Delivered in PR 914 | Still open |
 |---|---|---|
-| T660 | The final look: `ReducedMotionHoldsTheWholeSite` and `SiteReducedMotionTests` | The 10 s capture on a phone |
+| T660 | The final look: `ReducedMotionHoldsTheWholeSite` (`SiteReducedMotionTests` still draws the superseded meshes and is no evidence for it) | The 10 s capture on a phone |
 | T664, T672 | Budget set v2 as a draft; editor figures | Phone memory per minute, phone and emulator frame pacing, the owner's choice of 8 or 16 MB (T669) |
 | T666 | Nothing removed | The look-A and look-B prototypes and the superseded look-C machine prefabs. They are not drawn, but the `F007-C` profile and the dev looks still refer to them |
 | T667, T668 | Both documents written as drafts | The owner's sign-off (T669), with the FR-024 wording |

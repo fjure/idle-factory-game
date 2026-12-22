@@ -26,12 +26,12 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>
         /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, below the working parts (fire door, ladle, ram, bench). The sign grows upward from
-        /// here when the camera is far away, so it never reaches down over the machine of the next row.
+        /// here when the camera is far away, so it never reaches down over the machine of the next row. The place keeps the sign clear of the tap shapes of the machine beside it and of the one in front, on a phone and on a tablet.
         /// </summary>
-        public static readonly Vector2 PadSign = new Vector2(0.95f, -0.62f);
+        public static readonly Vector2 PadSign = new Vector2(0.88f, -0.52f);
 
         /// <summary>The upgrade chevron moves to the left rim while a state sign takes <see cref="PadSign"/>.</summary>
-        public static readonly Vector2 PadSecondSign = new Vector2(-0.88f, -0.62f);
+        public static readonly Vector2 PadSecondSign = new Vector2(-0.88f, -0.52f);
 
         /// <summary>A problem sign of a 3D machine stays this long after its problem ended, so a machine that waits for a moment in every cycle does not make its sign blink.</summary>
         public const float HoldSeconds = 1f;

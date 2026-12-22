@@ -45,6 +45,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            yield return ScreenShape.Restore();
             yield return run.Stop();
             RunSceneRun.DeleteRoot(root);
             SpriteMaterialPolicy.Explicit = null;
@@ -309,14 +310,20 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTest]
         public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width)
         {
-            Screen.SetResolution(width, width == 1080 ? 2400 : 2048, false);
-            yield return null;
-            yield return null;
-            yield return null;
+            yield return ScreenShape.Set(width, width == 1080 ? 2400 : 2048);
+            // The signs have a size in points, so the test needs the pixel density of the device: a phone and a tablet, as in the acceptance pictures.
+            run.Bootstrap.RunShell.ApplyDeviceProfile(ShellDeviceProfile.Touch(Screen.width, Screen.height, width == 1080 ? 420f : 264f));
+            for (var i = 0; i < 20; i++)
+            {
+                yield return null;
+            }
+
             var bootstrap = run.Bootstrap;
             var grid = bootstrap.SlotGrid;
             var signs = bootstrap.LookViews.IndicatorView;
+            Assert.That(bootstrap.ShellPresenter.SignView, Is.SameAs(signs), "the game's own tap handler knows the signs");
             var wrong = new List<string>();
+            var checkedSigns = 0;
             foreach (var level in new[] { 1, 10, 25, 50 })
             {
                 foreach (var problem in new[] { true, false })
@@ -327,8 +334,14 @@ namespace IdleFactory.Tests.PlayMode.F007
                         visuals[slot] = Machine(slot, (slot + slot / 4 + typeShift) % 4, level, problem ? SlotGridModel.BadgeMissingInputKey : SlotGridModel.BadgeRunningKey, true);
                     }
 
-                    yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds + 0.05f);
                     grid.Render(visuals);
+                    if (!problem)
+                    {
+                        // The upgrade sign takes the place of the problem sign when its hold is over.
+                        yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds + 0.05f);
+                        grid.Render(visuals);
+                    }
+
                     signs.RefreshScale();
                     for (var slot = 0; slot < 12; slot++)
                     {
@@ -339,6 +352,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                                 continue;
                             }
 
+                            checkedSigns++;
                             var area = sign.bounds;
                             for (var x = -0.9f; x <= 0.91f; x += 0.3f)
                             {
@@ -362,6 +376,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 }
             }
 
+            Assert.That(checkedSigns, Is.EqualTo(4 * 12 * 3), "problem and upgrade sign, then the upgrade sign alone, on every location at every stage");
             Assert.That(wrong, Is.Empty, wrong.Count + ": " + string.Join("\n", wrong.Distinct().Take(12)));
         }
 

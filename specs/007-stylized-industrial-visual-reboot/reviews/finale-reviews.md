@@ -10,7 +10,7 @@ Five separate read-only model agents, 2026-12-22. None of them wrote code, art o
 | Performance and resources | 2: `85615d75`, `292884f3` | PASS |
 | Tests, spec coverage, acceptance criteria | 2: `85615d75`, `292884f3` | PASS |
 
-The performance and the tests lens did not read the later commits. Those change sign places and hold time, camera framing, yard depth, texture grading and floor shading; by the producer's account they add no renderer and no material; the architecture lens found no per-frame allocation in the sign code of `65c2f8f2`.
+Only the UX lens has read `eead5012` in full; the tests lens read its tests (round 3, `d9dd2970`), the performance lens stopped at `292884f3`. Those change sign places and hold time, camera framing, yard depth, texture grading and floor shading; by the producer's account they add no renderer and no material; the architecture lens found no per-frame allocation in the sign code of `65c2f8f2`.
 
 ## Findings of high severity and what became of them
 
@@ -19,8 +19,9 @@ The performance and the tests lens did not read the later commits. Those change 
 | The view was the mirror image of the approved picture | Art | View of 152 degrees (`292884f3`) |
 | Signs covered the machine of the next row, or the fire door of their own | Art, UX | Fixed place on the pad rim, test over 12 locations, 4 stages, 2 screen shapes (`65c2f8f2`) |
 | A tap on a sign opened the machine below it | Architecture | `MachineIndicatorView.TryHitSign`, tested (`65c2f8f2`) |
-| Signs looked like they flickered | UX, art | The strip was recorded at a wrong speed. A real-time clip shows no change. A hold was added; it counts from the end of the problem after the architecture lens found that short repeated waits could still blink (`eead5012`) |
+| Signs looked like they flickered | UX, art | The strip was recorded at a wrong speed. A hold was added, and `AProblemSignStaysForAMomentSoItNeverBlinks` proves it; the clips contain no machine that changes its state. The hold counts from the end of the problem after the architecture lens found that short repeated waits could still blink (`eead5012`) |
 | Pictures for 200 % text did not show 200 % | UX | Capture fixed, taken again |
+| Several machines share one main line, against the letter of FR-024; the old trace test was replaced | Tests | FR-024 amended after the owner's order of bundled lines. **Pending** until the owner signs T669 |
 | An upright grid on the floor against turned pads | UX | Floor without joints |
 | Steel and dark iron alike, wide empty yard | UX | Cooler steel, warmer iron, shorter yard, group nearer the middle (`eead5012`) |
 
@@ -41,7 +42,7 @@ The performance and the tests lens did not read the later commits. Those change 
 
 ## Open findings, none of high severity
 
-- The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-004 of the stages, `stage-iou.txt`). The owner decides.
+- The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner decides.
 - With the machine card open, a red sign and the neighbour's chevron stand about 6 points apart.
 - The crates of the depot stand mostly behind its hall.
 - The loading bay is cut by the Mine button on tablets.
