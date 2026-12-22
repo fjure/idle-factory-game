@@ -17,7 +17,9 @@ Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md).
 
 ## Rules that hold
 - A tap is tested against a small baked outline of the drawn machine, front machines first; signs win over outlines; free floor falls back to the cell. Test on the rendered picture, not on boxes. (S075)
-- Signs stand on the pad rim with a fixed lower edge and grow upward. Centring them made them cover the next row at small zoom. (S075)
+- Signs stand on the pad rim with a fixed lower edge and grow upward. Centring them made them cover the next row at small zoom. A sign that is large against the machines (tablet, small phone) also moves inward, or it reaches the tap shape of the next pad. (S075)
+- `Screen.SetResolution` does nothing in the editor. A Play Mode test that needs a screen shape uses `ScreenShape.Set` (it proves the size) and `ApplyDeviceProfile` (sign size depends on pixel density), and restores both. (S075)
+- A turning part needs an axis check, not only a "it moves" check: the miner's wheel tumbled round the vertical axis for weeks. `EveryWheelTurnsRoundItsOwnAxle` compares its box at several angles. (S075)
 - A sign's minimum time counts from the end of the problem. Counting from its first appearance still blinks for machines that wait briefly in every cycle. (S075)
 - Identical machines start 7.69 s of clock apart per location, without saved data. (S075)
 - Textures: colour 1024, mask 512, ASTC 6x6, tested in `F007MachineAssetsTests`. (S075)
