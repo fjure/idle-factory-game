@@ -326,6 +326,9 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The extra floor left and right of the outer columns in a look with 3D pads, in world units.</summary>
         public const float PadSideMargin = 0.2f;
 
+        /// <summary>How many lattice rows of floor lie in front of the deck in a look with 3D pads: the yard with its painted lane.</summary>
+        public const float YardRows = 0.6f;
+
         private void Fill()
         {
             var deck = Layout.DeckBounds;
@@ -358,9 +361,9 @@ namespace IdleFactory.Unity.Presentation
             Add(S.Ground, groundRect, true, false, BaseLayer, OrderGround);
 
             // The deck field: one tile per lattice cell (the tile period equals the pitch).
-            // A look with 3D pads stands them three-quarter: the pad of the outer column needs a little more floor beside it, and the front margin row, which no tall machine reaches into, is half as deep.
+            // A look with 3D pads stands them three-quarter: the pad of the outer column needs a little more floor beside it. In front the floor runs on as the yard, down to where the phone's lower buttons begin.
             var side = S.DrawsProductionLines ? PadSideMargin : 0f;
-            var front = S.DrawsProductionLines ? ch * 0.5f : 0f;
+            var front = S.DrawsProductionLines ? -ch * YardRows : 0f;
             deckHeight -= front;
             var deckRect = new Rect(centreX - deckWidth * 0.5f - side, deck.yMin + front, deckWidth + 2f * side, deckHeight);
             Add(S.Floor, deckRect, true, false, BaseLayer, OrderFloor);

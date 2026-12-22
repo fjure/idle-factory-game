@@ -205,6 +205,18 @@ namespace IdleFactory.Tests.PlayMode.F007
                     machine.transform.localScale = Vector3.one * 0.88f;
                     adapter.AdvanceAll(10f + level * 0.01f, false);
                     Portrait(camera, place + new Vector3(0f, 1.25f, 0f), type.Substring(type.IndexOf('.') + 1) + "-" + level);
+                    // The same picture without the machine's body: the difference is its silhouette, for the recognition trial.
+                    foreach (var part in machine.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        part.forceRenderingOff = !part.GetComponentsInParent<Transform>().Any(t => t.name == "Plinth") && part.name != "BlobShadow";
+                    }
+
+                    Portrait(camera, place + new Vector3(0f, 1.25f, 0f), type.Substring(type.IndexOf('.') + 1) + "-" + level + "-base");
+                    foreach (var part in machine.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        part.forceRenderingOff = false;
+                    }
+
                     adapter.Release(machine);
                 }
             }

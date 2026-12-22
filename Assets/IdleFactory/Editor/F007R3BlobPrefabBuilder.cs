@@ -78,16 +78,18 @@ namespace IdleFactory.Editor
         public const string PipeMaterialPath = MaterialsDir + "/F007_pipes.mat";
         public const string PadPrefabPath = PrefabsDir + "/F007_pad.prefab";
 
-        /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3, read by <see cref="SitePipeView"/>.</summary>
+        /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3; the second row is the worn floor paint of the yard. Read by <see cref="SitePipeView"/>.</summary>
         public static readonly Color32[] PipePalette =
         {
             new Color32(128, 87, 68, 255), new Color32(100, 73, 62, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
+            new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255), new Color32(143, 133, 119, 255),
         };
 
         // Specular, gloss, emission, ambient occlusion per texel: a dull metal, no glow.
         private static readonly Color32[] PipeMask =
         {
             new Color32(70, 80, 0, 255), new Color32(60, 80, 0, 255), new Color32(70, 80, 0, 255), new Color32(0, 0, 0, 230),
+            new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255),
         };
 
         private static void CreateOrUpdatePipeMaterial(Shader shader)
@@ -109,14 +111,14 @@ namespace IdleFactory.Editor
             EditorUtility.SetDirty(mat);
         }
 
-        // 4 x 4 texels, each column one colour, point sampled and uncompressed.
+        // 4 x 4 texels, two rows of four colours, each colour one column wide and two texels high; point sampled and uncompressed.
         private static Texture2D WritePalette(string name, Color32[] columns)
         {
             var path = ArtRoot + "/pipes/f007_pipes_" + name + ".png";
             var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
             for (var i = 0; i < 16; i++)
             {
-                texture.SetPixel(i % 4, i / 4, columns[i % 4]);
+                texture.SetPixel(i % 4, i / 4, columns[i / 8 * 4 + i % 4]);
             }
 
             File.WriteAllBytes(path, texture.EncodeToPNG());

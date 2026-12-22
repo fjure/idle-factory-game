@@ -23,8 +23,14 @@ namespace IdleFactory.Unity.Presentation
         private const float PipeDepth = -0.06f;
         private const float ClampSpacing = 1.4583334f;
 
-        // The colours are the four texels of the pipe palette (F007R3BlobPrefabBuilder.PipePalette).
-        private const float Copper = 0.125f, Bronze = 0.375f, Steel = 0.625f, Channel = 0.875f;
+        // The colours are the texels of the pipe palette (F007R3BlobPrefabBuilder.PipePalette): its first four in the lower half, the next four (1 and up) in the upper half.
+        private const float Copper = 0.125f, Bronze = 0.375f, Steel = 0.625f, Channel = 0.875f, Paint = 1.125f;
+
+        // The painted lane of the yard in front of the machines: two worn lines, dashes between them and a hatched bay in front of the depot.
+        private const float LaneFromFront = 2.5f;
+        private const float LaneWidth = 1.7f;
+        private const float LaneLine = 0.1f;
+        private const float PaintDepth = -0.01f;
 
         private readonly List<Vector3> vertices = new List<Vector3>(2048);
         private readonly List<Vector3> normals = new List<Vector3>(2048);
@@ -62,8 +68,8 @@ namespace IdleFactory.Unity.Presentation
             floorDepth = new Vector3(0f, Mathf.Sin(e), Mathf.Cos(e));
         }
 
-        /// <summary>Shows the lines of the occupied locations; no occupied location shows no line at all.</summary>
-        public void Show(SitePipePlan newPlan, System.Func<int, bool> occupied)
+        /// <summary>Shows the lines of the occupied locations; no occupied location shows no line at all. The painted lane of the yard lies on <paramref name="floor"/> in every state.</summary>
+        public void Show(SitePipePlan newPlan, System.Func<int, bool> occupied, Rect floor = default)
         {
             plan = newPlan;
             vertices.Clear();
@@ -72,6 +78,11 @@ namespace IdleFactory.Unity.Presentation
             triangles.Clear();
             ShownBranches = 0;
             ShownMains = 0;
+            if (floor.width > 0f)
+            {
+                AddLane(floor);
+            }
+
             for (var m = 0; m < plan.Mains.Count; m++)
             {
                 AddMain(m, occupied);
@@ -102,6 +113,53 @@ namespace IdleFactory.Unity.Presentation
             {
                 Destroy(mesh);
             }
+        }
+
+        private void AddLane(Rect floor)
+        {
+            const float Inset = 0.5f;
+            var low = floor.yMin + LaneFromFront;
+            var high = low + LaneWidth;
+            var bay = plan.Depot.x;
+            const float BayHalf = 1.15f;
+            foreach (var y in new[] { low, high })
+            {
+                AddPaint(new Vector2(floor.xMin + Inset, y), new Vector2(bay - BayHalf, y));
+                AddPaint(new Vector2(bay + BayHalf, y), new Vector2(floor.xMax - Inset, y));
+            }
+
+            for (var x = floor.xMin + Inset + 0.5f; x + 0.9f < bay - BayHalf; x += 1.8f)
+            {
+                AddPaint(new Vector2(x, (low + high) * 0.5f), new Vector2(x + 0.9f, (low + high) * 0.5f));
+            }
+
+            // The bay: a frame with slanted strokes.
+            AddPaint(new Vector2(bay - BayHalf, low), new Vector2(bay - BayHalf, high));
+            AddPaint(new Vector2(bay + BayHalf, low), new Vector2(bay + BayHalf, high));
+            AddPaint(new Vector2(bay - BayHalf, low), new Vector2(bay + BayHalf, low));
+            AddPaint(new Vector2(bay - BayHalf, high), new Vector2(bay + BayHalf, high));
+            for (var i = 0; i < 3; i++)
+            {
+                var x = bay - BayHalf + 0.3f + i * 0.55f;
+                AddPaint(new Vector2(x, low + 0.35f), new Vector2(x + 0.75f, high - 0.35f));
+            }
+        }
+
+        private void AddPaint(Vector2 from, Vector2 to)
+        {
+            if ((to - from).sqrMagnitude < 1e-4f || (Mathf.Abs(to.y - from.y) < 1e-4f && to.x < from.x))
+            {
+                return;
+            }
+
+            var along = (to - from).normalized * LaneLine * 0.5f;
+            var across = Across(along);
+            var first = vertices.Count;
+            AddVertex(from - along - across, PaintDepth, floorUp, Paint);
+            AddVertex(to + along - across, PaintDepth, floorUp, Paint);
+            AddVertex(to + along + across, PaintDepth, floorUp, Paint);
+            AddVertex(from - along + across, PaintDepth, floorUp, Paint);
+            AddQuad(first, first + 1, first + 2, first + 3);
         }
 
         private void AddMain(int m, System.Func<int, bool> occupied)
@@ -247,7 +305,7 @@ namespace IdleFactory.Unity.Presentation
         {
             vertices.Add(new Vector3(position.x, position.y, z));
             normals.Add(normal.normalized);
-            uvs.Add(new Vector2(colour, 0.5f));
+            uvs.Add(colour < 1f ? new Vector2(colour, 0.25f) : new Vector2(colour - 1f, 0.75f));
         }
 
         // Every face of the lines looks at the camera (which looks along +z), whichever way round its corners were given.

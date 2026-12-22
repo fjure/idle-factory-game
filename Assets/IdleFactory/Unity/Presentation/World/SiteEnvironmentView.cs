@@ -367,7 +367,7 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 pipeView.Configure(machines.PipeMaterial, machines.ElevationDegrees);
-                pipeView.Show(pipePlan, isOccupied ??= location => location < seenCount && seen[location] == SlotCondition.Occupied);
+                pipeView.Show(pipePlan, isOccupied ??= location => location < seenCount && seen[location] == SlotCondition.Occupied, FloorRect());
             }
             else
             {
@@ -405,6 +405,19 @@ namespace IdleFactory.Unity.Presentation
             {
                 markRenderers[i].enabled = false;
             }
+        }
+
+        private Rect FloorRect()
+        {
+            foreach (var element in plan.Elements)
+            {
+                if (element.Kind == SiteElementKind.Floor)
+                {
+                    return element.Rect;
+                }
+            }
+
+            return default;
         }
 
         private SpriteRenderer MarkRenderer(int index)
