@@ -39,6 +39,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            yield return ScreenShape.Restore();
             yield return run.Stop();
             RunSceneRun.DeleteRoot(root);
             SpriteMaterialPolicy.Explicit = null;
@@ -178,6 +179,11 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(Adapter.ActiveCount, Is.EqualTo(12));
             Assert.That(Enumerable.Range(0, 12).Count(AnySign), Is.GreaterThan(0), "the old factory has signs to lose");
 
+            Quaternion[] Depot() => Adapter.DepotView.GetComponentsInChildren<Transform>(true).Select(t => t.localRotation).ToArray();
+            var depot = Depot();
+            yield return Frames(20);
+            Assert.That(Depot().Zip(depot, Quaternion.Angle).Max(), Is.GreaterThan(0.05f), "the depot works for the old factory");
+
             var commands = run.Bootstrap.RunCommands;
             var confirmed = commands.ConfirmPrestige();
             Assert.That(confirmed.IsSuccess, Is.True, confirmed.ReasonCode);
@@ -187,6 +193,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(run.Bootstrap.RunSession.State.RunNumber, Is.EqualTo(2));
             Assert.That(Adapter.ActiveCount, Is.Zero, "no machine of the old factory stands there");
             Assert.That(Enumerable.Range(0, 12).Where(AnySign), Is.Empty, "and none of its signs");
+            depot = Depot();
+            yield return Frames(20);
+            Assert.That(Depot().Zip(depot, Quaternion.Angle).Max(), Is.LessThan(0.001f), "the depot stands still while no machine runs");
 
             commands = run.Bootstrap.RunCommands;
             var built = commands.Build(0, "machine.smelter");
@@ -195,6 +204,63 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(Shown()[0], Does.Not.Match("_s[1-3]"), "the first machine of the new factory starts at its first stage");
             Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "a Smelter without ore says so");
             Assert.That(Enumerable.Range(1, 11).Where(AnySign), Is.Empty, "and only it has a sign");
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator WithTheCardOfAMachineOpenTheSignsKeepTheirDistance([Values(1080, 720, 1536)] int width)
+        {
+            yield return ScreenShape.Set(width, width == 1080 ? 2400 : width == 720 ? 1280 : 2048);
+            ScreenShape.ApplyDensity(run.Bootstrap.RunShell, width == 1080 ? 420f : width == 720 ? 320f : 264f);
+            Build(slot => Levels[(slot + slot / 4) % 4]);
+            var bootstrap = run.Bootstrap;
+            var signs = bootstrap.LookViews.IndicatorView;
+            int Both() => Enumerable.Range(0, 12).Count(s => signs.IndicatorRendererOf(s).enabled && signs.UpgradeRendererOf(s).enabled);
+            // Until machines run out of material while an upgrade is affordable: the case with the most signs.
+            for (var i = 0; i < 60 && Both() < 3; i++)
+            {
+                yield return Frames(20);
+            }
+
+            Assert.That(Both(), Is.GreaterThan(2), "warnings and upgrade signs show together");
+            var wrong = new System.Collections.Generic.List<string>();
+            // The signs are 24 points large on every device. On the smallest phone (360 points wide) the whole site is so small that less room is left between them.
+            var least = width == 720 ? 6f : 10f;
+            F007MachineStageTests.CheckDistances(bootstrap.SlotGrid, signs, "no card", least, wrong);
+            foreach (var slot in new[] { 0, 4, 10 })
+            {
+                Assert.That(bootstrap.ShellPresenter.OpenSlot(slot), Is.True, "location " + (slot + 1));
+                yield return Frames(60);
+                Assert.That(bootstrap.RunShell.IsCardOpen, Is.True, "the card of the machine at location " + (slot + 1) + " is open");
+                Assert.That(bootstrap.SlotGrid.Visuals[slot].Selected, Is.True, "and the machine is selected");
+                F007MachineStageTests.CheckDistances(bootstrap.SlotGrid, signs, "card of " + (slot + 1), least, wrong);
+            }
+
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong.Distinct().Take(12)));
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator ALockedLocationLosesItsLabelWhenTheFactoryReachesItsLevel()
+        {
+            var grid = run.Bootstrap.SlotGrid;
+            var catalog = run.Bootstrap.ActiveSpriteCatalog;
+            Sprite Label(int slot) => grid.RendererOf(slot, SlotGridView.SlotRendererRole.Label) is var label && label.enabled ? label.sprite : null;
+            var locked = grid.Visuals.Where(v => v.Condition == SlotCondition.Locked).Select(v => (v.Index, v.UnlockLevel)).ToArray();
+            Assert.That(locked.Length, Is.GreaterThan(4));
+            var level = run.Bootstrap.RunSession.State.FactoryLevel;
+            while (run.Bootstrap.RunCommands.UpgradeFactory().IsSuccess)
+            {
+                level++;
+                yield return Frames(4);
+                foreach (var (slot, needs) in locked)
+                {
+                    Assert.That(catalog.TryGetEntry(PresentationSpriteCatalog.LockLabelKeyPrefix + needs, out var entry), Is.True);
+                    Assert.That(Label(slot) == entry.Sprite, Is.EqualTo(needs > level), "location " + (slot + 1) + " needs level " + needs + ", the factory has " + level);
+                }
+            }
+
+            Assert.That(locked.All(l => l.UnlockLevel <= level), Is.True, "every location is open at the end");
         }
 
         [UnityTest]

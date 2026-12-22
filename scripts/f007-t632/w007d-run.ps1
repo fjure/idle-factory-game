@@ -13,6 +13,10 @@ Phases (-Phase):
   Sustained  one run per look of -SustainedMinutes minutes: per-minute TimeStats windows, state every 30 s, one Perfetto trace (phone).
 The phone protocol settings are set here and restored in a finally block (as in c1-spike-run.ps1). -DeviceClass emulator skips them and Perfetto.
 Run under the unity,emulator,gpu leases (owner issue-828). The lease is not touched here.
+
+Saves: every phase first copies the whole files folder of the app to <OutDir>/save-backup-<time> and stops when the copy is not complete (same number of files and bytes). It writes only to
+the development folder IdleFactory-Dev, never to the player's own folder IdleFactory, and puts the development checkpoints and preferences back at the end. It never uninstalls the app and never
+clears its data. Install the build with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
 #>
 [CmdletBinding()]
 param(
@@ -107,8 +111,8 @@ function Push-State([string] $Look) {
         $wins = if ($Phase -eq 'Sustained') { $SustainedMinutes } else { 1 }
         Adb shell "rm -f $filesRoot/w007d-result.txt; printf 'warmup=$WarmupSeconds window=$win windows=$wins $ExtraOptions' > $filesRoot/w007d.txt" | Out-Null
     }
-    if ($Look -eq 'F006') { Adb shell "rm -f $prefDir/look-profile-dev.txt" | Out-Null }
-    else { Adb shell "printf '$Look' > $prefDir/look-profile-dev.txt" | Out-Null }
+    # Every look by its name. Without the file the game starts its shipped default, which is F007-C since PR #914, not F006.
+    Adb shell "printf '$Look' > $prefDir/look-profile-dev.txt" | Out-Null
 }
 function Start-AppWait {
     Adb logcat -c | Out-Null
@@ -181,6 +185,43 @@ function Stop-Drive($proc) {
 }
 function Get-LookLogLines { ((AdbText logcat -d -s Unity) -split "`r?`n" | Where-Object { $_ -match 'look|Look|profile|Profile|E Unity|Exception' } | Select-Object -First 20) -join ' || ' }
 
+function Get-DeviceFiles([string] $Path) {
+    # "count bytes" of all files below the folder on the device.
+    ((AdbText shell "find $Path -type f -exec stat -c %s {} + 2>/dev/null | awk '{n++; s+=`$1} END {print n+0, s+0}'").Trim())
+}
+function Get-LocalFiles([string] $Path) {
+    $m = @(Get-ChildItem -LiteralPath $Path -Recurse -File -Force -ErrorAction SilentlyContinue) | Measure-Object -Property Length -Sum
+    "$($m.Count) $([long]$m.Sum)"
+}
+function Backup-Saves {
+    $installed = AdbText shell pm list packages $Package
+    if ($installed -notmatch [regex]::Escape("package:$Package")) { throw "the app $Package is not installed on $Serial" }
+    Adb shell am force-stop $Package | Out-Null
+    $dir = Join-Path $OutDir ("save-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $device = Get-DeviceFiles $filesRoot
+    if ($device -notmatch '^\d+ \d+$') { throw "the files of $Package cannot be read; nothing was changed ('$device')" }
+    if ($device -ne '0 0') { Adb pull "$filesRoot/." $dir | Out-Null }
+    $local = Get-LocalFiles $dir
+    if ($local -ne $device) { throw "the copy of the saves is not complete (device '$device', copy '$local'); nothing was changed" }
+    Log 'setup' "saves copied to ${dir}: files and bytes $local"
+    $dir
+}
+function Restore-DevSaves([string] $Backup) {
+    Adb shell am force-stop $Package | Out-Null
+    Adb shell "rm -rf $ckDir $prefDir/look-profile-dev.txt $filesRoot/w007d.txt $filesRoot/w007d-result.txt" | Out-Null
+    foreach ($sub in 'Checkpoints/v1', 'Checkpoints/v2', 'Preferences') {
+        $from = Join-Path $Backup "IdleFactory-Dev/IdleFactory/$sub"
+        if (Test-Path -LiteralPath $from) {
+            Adb shell mkdir -p "$root/$sub" | Out-Null
+            Adb push "$from/." "$root/$sub/" | Out-Null
+        }
+    }
+    $own = Get-DeviceFiles "$filesRoot/IdleFactory"
+    $kept = Get-LocalFiles (Join-Path $Backup 'IdleFactory')
+    Log 'setup' "development saves put back; the player's own folder: before '$kept', now '$own' -> $(if ($own -eq $kept) { 'unchanged' } else { 'CHANGED, restore it from the copy' })"
+}
+
 $phoneSettings = @(
     @('global', 'low_power', '0'), @('system', 'screen_brightness_mode', '0'), @('system', 'screen_brightness', '128'),
     @('system', 'peak_refresh_rate', '60.0'), @('system', 'min_refresh_rate', '60.0'), @('system', 'screen_off_timeout', $null)
@@ -198,6 +239,7 @@ function Restore-PhoneSettings {
     Save-PhoneSettings "phone-settings-restored-$Phase.txt"
 }
 
+$saves = @(Backup-Saves)[-1]
 try {
     if ($isPhone) {
         Save-PhoneSettings "phone-settings-original-$Phase.txt"
@@ -302,6 +344,7 @@ try {
     Log 'setup' "done; decode traces: python -I scripts/f007-t604/pftrace-gpu.py <run>.pftrace --uid $uid"
 }
 finally {
+    Restore-DevSaves $saves
     if ($isPhone -and $InApp) { Adb shell svc power stayon false | Out-Null }
     if ($isPhone -and $originalSettings.Count -gt 0) { Restore-PhoneSettings }
 }

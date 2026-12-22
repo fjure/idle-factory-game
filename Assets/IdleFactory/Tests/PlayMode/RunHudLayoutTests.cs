@@ -696,8 +696,11 @@ namespace IdleFactory.Tests.PlayMode
                 }
             }
 
+            Assert.That(Intersects(shell.CashButton.worldBound, shell.StoreButton.worldBound), Is.False, $"{screen} @{percent}%: Cash and Store");
+            Assert.That(Intersects(shell.StoreButton.worldBound, shell.SettingsButton.worldBound), Is.False, $"{screen} @{percent}%: Store and the gear");
             if (screen.Width >= 411)
             {
+                Assert.That(shell.StoreButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the Store stands in the row of the Cash");
                 Assert.That(shell.SettingsButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the gear stands in the row of the values");
             }
         }

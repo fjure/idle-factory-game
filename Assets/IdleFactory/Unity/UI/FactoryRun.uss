@@ -1006,19 +1006,6 @@
     margin-right: 4px;
 }
 
-.run-text-scale--120 .run-stat__body--store,
-.run-text-scale--130 .run-stat__body--store,
-.run-text-scale--140 .run-stat__body--store,
-.run-text-scale--150 .run-stat__body--store,
-.run-text-scale--160 .run-stat__body--store,
-.run-text-scale--170 .run-stat__body--store,
-.run-text-scale--180 .run-stat__body--store,
-.run-text-scale--190 .run-stat__body--store,
-.run-text-scale--200 .run-stat__body--store {
-    flex-direction: column;
-    align-items: stretch;
-}
-
 /* From 120 percent the zoom buttons sit side by side so the zoom control stays short. */
 .run-text-scale--120 .run-zoom,
 .run-text-scale--130 .run-zoom,

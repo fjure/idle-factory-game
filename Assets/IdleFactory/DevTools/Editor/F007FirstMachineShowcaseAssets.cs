@@ -139,7 +139,7 @@ namespace IdleFactory.F007CSpike.Editor
             target.FindPropertyRelative("shadowStrengthCap").floatValue = layout.ShadowStrengthCap;
         }
 
-        /// <summary>Registers <c>F007-A</c> and <c>F007-B</c> in the holder of the <c>F007LookProfiles</c> scene (keeping any profile it already holds), through the serialized field.</summary>
+        /// <summary>Registers <c>F007-A</c>, <c>F007-B</c>, <c>F007-C</c> and <c>F006</c> (the shipped look before F007-C, which a phone comparison needs by name) in the holder of the <c>F007LookProfiles</c> scene (keeping any profile it already holds), through the serialized field.</summary>
         public static void RegisterProfilesInHolder()
         {
             var holderType = Type.GetType(HolderTypeName);
@@ -157,7 +157,7 @@ namespace IdleFactory.F007CSpike.Editor
 
             var serialized = new SerializedObject(holder);
             var list = serialized.FindProperty("profiles");
-            var wanted = new List<LookProfile> { Profile(F007AArtIntegration.ProfilePath), Profile(F007BArtIntegration.ProfilePath), Profile(F007CArtIntegration.ProfilePath) };
+            var wanted = new List<LookProfile> { Profile(F007AArtIntegration.ProfilePath), Profile(F007BArtIntegration.ProfilePath), Profile(F007CArtIntegration.ProfilePath), Profile("Assets/IdleFactory/Art/F007/Profiles/F006.asset") };
             for (var i = 0; i < list.arraySize; i++)
             {
                 var held = list.GetArrayElementAtIndex(i).objectReferenceValue as LookProfile;

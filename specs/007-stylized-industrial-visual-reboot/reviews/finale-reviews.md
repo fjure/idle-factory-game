@@ -49,14 +49,15 @@ Round 4 of the architecture and the tests lens also covers the change of the flo
 |---|---|---|
 | Calmer upgrade sign | The bright frame is gone: a thin muted rim (`plate_2`), only the arrow is bright. Size, tap area and arrow contrast (5.8:1) unchanged | `test_the_chevron_is_calm_and_as_legible_as_before` |
 | Ladle hidden by the warning | The Smelter's signs stand on its left rim; ladle and fire door are free at every stage, phone and tablet | `ASignOpensItsOwnMachineAndCoversNoOther`, part `CheckDistances` |
-| Distance of signs | Left signs stand further in and higher; at least 10 pt instead of about 6, with the card open and closed | same test |
+| Distance of signs | Left signs stand further in and higher; at least 10 pt instead of about 6 on a phone of 411 pt and on a tablet, with the card of a machine open and closed. On the smallest phone (360 pt wide) at least 6 pt, because the whole site is smaller there | `WithTheCardOfAMachineOpenTheSignsKeepTheirDistance` |
 | Overlaps at 200 % text | The name of a value stays above it, the corner glyph has its own room, the strip stays one row at 411 pt | `F5_AtLargeTextNoPartOfTheStripLiesOnAnother` |
 | Loading bay on tablets | The bay lies left of the depot, clear of the Mine button and the bars in all four screen shapes | `EveryMachineAtLevel50AndTheDepotStandInsideTheViewAtEveryScreenShape` |
-| Four missing tests | Signs after a prestige, suspension and return, stop of the depot, lock labels | `AfterAPrestigeNoMachineAndNoSignOfTheOldFactoryStays`, `ASuspendedGameComesBackWithTheSameMachinesWithoutAJump`, `TheDepotComesToRestAndGoesOnFromThere`, `ALockedLocationShowsItsLevelOnThePadUntilItOpens` |
+| Four missing tests | Signs after a prestige, suspension and return, stop of the depot, lock labels | `AfterAPrestigeNoMachineAndNoSignOfTheOldFactoryStays`, `ASuspendedGameComesBackWithTheSameMachinesWithoutAJump`, `TheDepotComesToRestAndGoesOnFromThere`, `ALockedLocationShowsItsLevelOnThePadUntilItOpens`, `ALockedLocationLosesItsLabelWhenTheFactoryReachesItsLevel` |
 
 ## Open findings, none of high severity
 
-- With a warning and an upgrade at once, the chevron of a Smelter lies over part of its body and feed tray.
+- With a warning and an upgrade at once, the chevron of a Smelter lies over part of its side tank. Fire door, ladle and feed tray are free.
+- On the smallest phone (360 pt wide) signs of different machines keep 6 pt, not 10.
 - Near-white steel grades slightly above full white, so the brightest highlights can clip.
 - The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner accepted the turn on 2026-12-22.
 - The crates of the depot stand mostly behind its hall.

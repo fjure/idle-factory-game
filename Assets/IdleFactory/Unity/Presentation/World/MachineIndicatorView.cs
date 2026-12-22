@@ -25,7 +25,7 @@ namespace IdleFactory.Unity.Presentation
         public const int BadgeOrderOffset = 3;
 
         /// <summary>
-        /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, beside the working parts (fire door, ladle, ram, bench). The sign grows upward from
+        /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, beside the working parts (ram, bench, drill). The sign grows upward from
         /// here when the camera is far away, so it never reaches down over the machine of the next row. The upgrade chevron takes the left rim while a state sign shows. A machine that works on its right rim
         /// (<see cref="F007R3BlobMachineAdapter.WorksOnTheRightRim"/>) has all its signs on the left, the chevron above the state sign.
         /// </summary>
@@ -39,6 +39,9 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>And this much higher, clear of the chimney of a Smelter in the row in front.</summary>
         public const float LeftLift = 0.28f;
+
+        /// <summary>The chevron above a state sign stands apart from it (y) and further out (x), so the feed tray of the Smelter stays in sight.</summary>
+        public static readonly Vector2 StackStep = new Vector2(-0.42f, 0.12f);
 
         // Half the width of a sign, in world units, at which it stands at PadSign and at LargePadSign; between them it moves evenly.
         private const float SmallSignHalf = 0.37f;
@@ -240,7 +243,8 @@ namespace IdleFactory.Unity.Presentation
 
             var half = scale * IndicatorGlyphs.PlateSizePixels / (float)SlotGridLayout.Density * 0.5f;
             var sign = side < 0f ? LeftSignPlace(half) : SignPlace(half);
-            return place + new Vector2(sign.x, sign.y + half * (stacked ? 3f : 1f));
+            // The state sign below is as large as the chevron (IndicatorGlyphs.UpgradeSizeRatio).
+            return place + sign + new Vector2(0f, half) + (stacked ? StackStep + new Vector2(0f, half * 2f) : Vector2.zero);
         }
 
         // The sign to show now: the state of the machine, or the problem sign it showed until a moment ago.

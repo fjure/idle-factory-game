@@ -311,7 +311,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [UnityTest]
-        public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width, [Values(false, true)] bool cardOpen)
+        public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width)
         {
             yield return ScreenShape.Set(width, width == 1080 ? 2400 : 2048);
             // The signs have a size in points, so the test needs the pixel density of the device: a phone and a tablet, as in the acceptance pictures.
@@ -326,19 +326,6 @@ namespace IdleFactory.Tests.PlayMode.F007
             var bootstrap = run.Bootstrap;
             var grid = bootstrap.SlotGrid;
             var signs = bootstrap.LookViews.IndicatorView;
-            if (cardOpen)
-            {
-                // The card takes the lower part of the screen, so the site is shown smaller and the signs stand closer together.
-                var before = bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.up).y - bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.zero).y;
-                bootstrap.ShellPresenter.OpenSlot(1);
-                for (var i = 0; i < 60; i++)
-                {
-                    yield return null;
-                }
-
-                Assert.That(bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.up).y - bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.zero).y, Is.LessThanOrEqualTo(before + 0.01f), "the open card never enlarges the site");
-            }
-
             Assert.That(bootstrap.ShellPresenter.SignView, Is.SameAs(signs), "the game's own tap handler knows the signs");
             var wrong = new List<string>();
             var checkedSigns = 0;
@@ -361,7 +348,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     }
 
                     signs.RefreshScale();
-                    CheckDistances(grid, signs, level, wrong);
+                    CheckDistances(grid, signs, "level " + level, 10f, wrong);
                     for (var slot = 0; slot < 12; slot++)
                     {
                         foreach (var sign in new[] { signs.IndicatorRendererOf(slot), signs.UpgradeRendererOf(slot) })
@@ -399,20 +386,20 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(wrong, Is.Empty, wrong.Count + ": " + string.Join("\n", wrong.Distinct().Take(12)));
         }
 
-        // Signs of different machines keep at least 10 points apart, and no sign lies on the fire door or the ladle of a Smelter.
-        private static void CheckDistances(SlotGridView grid, MachineIndicatorView signs, int level, List<string> wrong)
+        // Signs of different machines keep apart, the two signs of one machine do not touch, and no sign lies on the fire door or the ladle of a Smelter.
+        internal static void CheckDistances(SlotGridView grid, MachineIndicatorView signs, string state, float leastPoints, List<string> wrong)
         {
-            const float LeastPoints = 10f;
+            const float LeastPointsOfOneMachine = 3f;
             var shown = Enumerable.Range(0, 12).SelectMany(slot => new[] { signs.IndicatorRendererOf(slot), signs.UpgradeRendererOf(slot) }.Where(r => r.enabled).Select(r => (Slot: slot, Area: r.bounds))).ToArray();
             foreach (var a in shown)
             {
-                foreach (var b in shown.Where(b => b.Slot > a.Slot))
+                foreach (var b in shown.Where(b => b.Slot > a.Slot || (b.Slot == a.Slot && b.Area.center.y > a.Area.center.y)))
                 {
                     var gap = Mathf.Max(Mathf.Abs(a.Area.center.x - b.Area.center.x) - a.Area.extents.x - b.Area.extents.x, Mathf.Abs(a.Area.center.y - b.Area.center.y) - a.Area.extents.y - b.Area.extents.y);
                     var points = gap / a.Area.size.x * IndicatorGlyphs.TargetPoints;
-                    if (points < LeastPoints)
+                    if (points < (a.Slot == b.Slot ? LeastPointsOfOneMachine : leastPoints))
                     {
-                        wrong.Add("the signs of " + (a.Slot + 1) + " and " + (b.Slot + 1) + " stand " + points.ToString("F1") + " points apart, level " + level);
+                        wrong.Add("the signs of " + (a.Slot + 1) + " and " + (b.Slot + 1) + " stand " + points.ToString("F1") + " points apart, " + state);
                     }
                 }
 
@@ -427,7 +414,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 {
                     if (Mathf.Abs(part.bounds.center.x - a.Area.center.x) < part.bounds.extents.x + a.Area.extents.x && Mathf.Abs(part.bounds.center.y - a.Area.center.y) < part.bounds.extents.y + a.Area.extents.y)
                     {
-                        wrong.Add("a sign of " + (a.Slot + 1) + " lies on " + part.name + ", level " + level);
+                        wrong.Add("a sign of " + (a.Slot + 1) + " lies on " + part.name + ", " + state);
                     }
                 }
             }

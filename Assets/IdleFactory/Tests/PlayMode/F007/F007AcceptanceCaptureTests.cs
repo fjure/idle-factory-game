@@ -220,6 +220,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return Start(true);
             var types = new[] { 0, 1, 2, 0, 0, 1, 3, 0, 0, 1, 0, 2 }; // enough Miners, so every type works in the clip
             yield return Fill(12, slot => 50, slot => types[slot]);
+            // One Miner is switched off, so the clip shows a stopped machine among running ones.
+            Assert.That(run.Bootstrap.RunCommands.SetActive(run.Bootstrap.RunSession.State.Machines[7].InstanceId, false).IsSuccess, Is.True);
+            yield return Frames(90);
             if (reducedMotion)
             {
                 run.Bootstrap.DisplayPreferences.TrySave(IdleFactory.Unity.Persistence.ReducedMotionPreference.On);
