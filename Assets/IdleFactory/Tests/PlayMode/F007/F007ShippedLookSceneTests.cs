@@ -105,8 +105,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(adapter.BoundViewOf(0), Is.Not.Null, "the Miner");
             Assert.That(adapter.BoundViewOf(1), Is.Not.Null, "the Smelter");
             Assert.That(bootstrap.SlotGrid.MeshViewOf(0), Is.Null, "the superseded C mesh is not drawn (or built) under the R3-blob machine");
-            var depot = bootstrap.DepotLinkView.MeshDepot;
-            Assert.That(depot, Is.Not.Null, "the depot is drawn from the first frame, not only after a look switch");
+            var depot = adapter.DepotView;
+            Assert.That(depot, Is.Not.Null, "the 3D depot is drawn from the first frame, not only after a look switch");
+            Assert.That(bootstrap.DepotLinkView.MeshDepot == null || !bootstrap.DepotLinkView.MeshDepot.GetComponentsInChildren<Renderer>().Any(r => r.enabled), Is.True, "the superseded depot is not drawn beside it");
             Assert.That(depot.GetComponentsInChildren<Renderer>().Any(r => r.enabled), Is.True);
             var keyLights = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).Count(l => l.type == LightType.Directional && l.enabled);
             Assert.That(keyLights, Is.EqualTo(1), "one key light: the look's own");

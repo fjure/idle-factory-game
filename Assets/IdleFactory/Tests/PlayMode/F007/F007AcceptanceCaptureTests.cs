@@ -1,0 +1,240 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using IdleFactory.Run.Application;
+using IdleFactory.Unity.Presentation;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace IdleFactory.Tests.PlayMode.F007
+{
+    /// <summary>
+    /// The acceptance pictures of the shipped look: the real authored scene, driven by real run commands (build, upgrade, expand) and captured as the player sees it, HUD and cards included, at phone and tablet
+    /// screen sizes. Explicit: it writes pictures to <c>test-results/f007-final/</c> (or <c>IDLEFACTORY_CAPTURE_DIR</c>) and asserts only that the states were reached.
+    /// </summary>
+    [Explicit("Writes the acceptance pictures; run it by name.")]
+    [Category("F007Acceptance")]
+    public sealed class F007AcceptanceCaptureTests
+    {
+        private static readonly string[] Types = { "machine.miner", "machine.smelter", "machine.press", "machine.assembler" };
+
+        private RunSceneRun run;
+        private string root;
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.timeScale = 1f;
+            yield return run.Stop();
+            RunSceneRun.DeleteRoot(root);
+            SpriteMaterialPolicy.Explicit = null;
+        }
+
+        private static string Folder => Environment.GetEnvironmentVariable("IDLEFACTORY_CAPTURE_DIR") is { Length: > 0 } folder ? folder : "test-results/f007-final";
+
+        private static byte[] Content(bool rich)
+        {
+            var text = Encoding.UTF8.GetString(RunSceneRun.IronBytes());
+            if (rich)
+            {
+                text = new Regex("\"initialUnlocks\"\\s*:\\s*\\[[^\\]]*\\]").Replace(text,
+                    "\"initialUnlocks\": [\"iron.ore\", \"iron.bar\", \"iron.plate\", \"iron.gear\", \"machine.miner\", \"machine.smelter\", \"machine.press\", \"machine.assembler\"]", 1);
+            }
+
+            text = new Regex("\"startingCash\"\\s*:\\s*\\d+").Replace(text, "\"startingCash\": " + (rich ? "4000000000000" : "400"), 1);
+            return Encoding.UTF8.GetBytes(text);
+        }
+
+        private static IEnumerator Resolution(int width, int height)
+        {
+            PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
+            PlayModeWindow.SetCustomRenderingResolution((uint)width, (uint)height, "F007 " + width + "x" + height);
+            for (var i = 0; i < 30 && (Screen.width != width || Screen.height != height); i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(Screen.width + "x" + Screen.height, Is.EqualTo(width + "x" + height), "the game view has the asked size");
+        }
+
+        private IEnumerator Start(bool rich)
+        {
+            root = RunSceneRun.NewRoot();
+            run = new RunSceneRun(root, new RunSceneClock());
+            yield return run.Start(() => Content(rich));
+            yield return Frames(6);
+            Assert.That(run.Bootstrap.IsInitialized, Is.True, run.Bootstrap.InitializationError);
+        }
+
+        // The run clock moves with the frames, so machines really produce, stall and fill the store.
+        private IEnumerator Frames(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                run.Clock.CumulativeActiveSeconds += 1d / 60d;
+                run.Clock.UtcNow = run.Clock.UtcNow.AddSeconds(1d / 60d);
+                yield return null;
+            }
+        }
+
+        private IEnumerator Shot(string name)
+        {
+            yield return Frames(20);
+            yield return new WaitForEndOfFrame();
+            var image = ScreenCapture.CaptureScreenshotAsTexture();
+            Directory.CreateDirectory(Folder);
+            File.WriteAllBytes(Path.Combine(Folder, name + ".png"), image.EncodeToPNG());
+            UnityEngine.Object.Destroy(image);
+        }
+
+        // Builds machines and raises them to their level with the player's own commands.
+        private IEnumerator Fill(int count, Func<int, int> levelOf, Func<int, int> typeOf = null)
+        {
+            var commands = run.Bootstrap.RunCommands;
+            while (commands.UpgradeFactory().IsSuccess || commands.UpgradeStorage().IsSuccess)
+            {
+            }
+
+            for (var slot = 0; slot < count; slot++)
+            {
+                var type = Types[typeOf == null ? slot % 4 : typeOf(slot)];
+                var built = commands.Build(slot, type);
+                Assert.That(built.IsSuccess, Is.True, type + " at " + slot);
+                for (var level = 1; level < levelOf(slot); level++)
+                {
+                    Assert.That(commands.Upgrade(built.Value.InstanceId).IsSuccess, Is.True, type + " level " + level);
+                }
+            }
+
+            yield return Frames(200); // banners and build effects end
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator A_Start()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(false);
+            Assert.That(run.Bootstrap.RunCommands.Build(0, Types[0]).IsSuccess, Is.True);
+            yield return Frames(120);
+            yield return Shot("start");
+        }
+
+        [UnityTest]
+        [Timeout(600000)]
+        public IEnumerator B_Factory([Values(1, 10, 25, 50, 0)] int level)
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var mixed = new[] { 1, 10, 25, 50 };
+            yield return Fill(12, slot => level > 0 ? level : mixed[(slot + slot / 4) % 4]);
+            var name = level > 0 ? "level-" + level : "mixed";
+            yield return Shot(name);
+            if (level != 0 && level != 50)
+            {
+                yield break;
+            }
+
+            foreach (var size in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2640), new Vector2Int(1536, 2048) })
+            {
+                yield return Resolution(size.x, size.y);
+                yield return Frames(20);
+                yield return Shot(name + "-" + size.x + "x" + size.y);
+            }
+
+            yield return Resolution(1080, 2400);
+            yield return Frames(20);
+            var shell = run.Bootstrap.ShellPresenter;
+            shell.OpenSlot(4);
+            yield return Frames(60);
+            yield return Shot(name + "-card");
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator C_BuildModeAndStoppedMachines()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var levels = new[] { 50, 25, 10, 1 };
+            // Smelters, presses and assemblers without a Miner: every one of them misses its input.
+            yield return Fill(9, slot => levels[slot % 4], slot => 1 + slot % 3);
+            yield return Shot("stopped");
+            run.Bootstrap.ShellPresenter.OpenSlot(4);
+            yield return Frames(60);
+            yield return Shot("stopped-card");
+            run.Bootstrap.ShellPresenter.OpenSlot(9);
+            yield return Frames(60);
+            yield return Shot("build-mode");
+        }
+
+        /// <summary>Every type at every stage alone and large on the real deck of the running game: the pictures of the acceptance report and of the recognition test.</summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator D_Portraits()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(false);
+            var bootstrap = run.Bootstrap;
+            var adapter = bootstrap.SlotGrid.R3BlobAdapter;
+            var camera = bootstrap.FactoryCamera;
+            var place = (Vector3)bootstrap.SlotGrid.Layout.PlateCentreOf(new BuildingLocationId(4));
+            foreach (var hidden in UnityEngine.Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsInactive.Exclude))
+            {
+                hidden.enabled = false;
+            }
+
+            // The marks of the bare location the machine is held over do not belong into its portrait.
+            foreach (var role in Enum.GetValues(typeof(SlotGridView.SlotRendererRole)).Cast<SlotGridView.SlotRendererRole>().Where(r => r != SlotGridView.SlotRendererRole.None))
+            {
+                bootstrap.SlotGrid.RendererOf(4, role).enabled = false;
+            }
+
+            Directory.CreateDirectory(Folder);
+            foreach (var type in Types)
+            {
+                foreach (var level in new[] { 1, 10, 25, 50 })
+                {
+                    var machine = adapter.AcquireAtLevel(type, level, new Vector3(place.x, place.y, -6f), adapter.DimetricRotation, true);
+                    machine.transform.localScale = Vector3.one * 0.88f;
+                    adapter.AdvanceAll(10f + level * 0.01f, false);
+                    Portrait(camera, place + new Vector3(0f, 1.25f, 0f), type.Substring(type.IndexOf('.') + 1) + "-" + level);
+                    adapter.Release(machine);
+                }
+            }
+
+            Portrait(camera, (Vector3)bootstrap.SlotGrid.Layout.PlateCentreAt(bootstrap.SlotGrid.Layout.DepotCell) + new Vector3(0f, 0.7f, 0f), "depot");
+        }
+
+        private static void Portrait(Camera camera, Vector3 centre, string name)
+        {
+            const int Size = 640;
+            var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var position = camera.transform.position;
+            var size = camera.orthographicSize;
+            var active = RenderTexture.active;
+            camera.transform.position = new Vector3(centre.x, centre.y, position.z);
+            camera.targetTexture = target;
+            camera.orthographicSize = 2.6f;
+            camera.Render();
+            RenderTexture.active = target;
+            var image = new Texture2D(Size, Size, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
+            image.Apply();
+            File.WriteAllBytes(Path.Combine(Folder, "portrait-" + name + ".png"), image.EncodeToPNG());
+            camera.targetTexture = null;
+            camera.orthographicSize = size;
+            camera.transform.position = position;
+            RenderTexture.active = active;
+            UnityEngine.Object.Destroy(image);
+            UnityEngine.Object.Destroy(target);
+        }
+    }
+}
+#endif

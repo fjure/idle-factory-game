@@ -97,7 +97,7 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             Assert.That(c.ActiveAtEnd, Is.EqualTo(LookProfile.PrototypeCId), "no fallback: C was the active profile for the whole run");
             Assert.That(c.PixelsPerUnitAtEnd, Is.EqualTo(96));
-            Assert.That(c.LayoutIdAtEnd, Is.EqualTo(baseline.LayoutIdAtEnd), "F007-C keeps the F006 lattice pitch (2.9167 x 2.25 world units): its geometry difference is the 96 pixels per unit camera, not the pitch");
+            Assert.That(c.LayoutIdAtEnd, Is.Not.EqualTo(baseline.LayoutIdAtEnd), "F007-C draws the rows at the owner's variant C pitch (2.9167 x 3.6 world units, 2026-12-22): another layout, the same simulation");
             Assert.That(c.TapScreens, Is.Not.EqualTo(baseline.TapScreens), "the 96 pixels per unit camera of C projects the same taps to other device pixels");
             Assert.That(c.TapScreens, Is.Not.EqualTo(a.TapScreens));
             Assert.That(c.TapScreens, Has.Count.EqualTo(baseline.TapScreens.Count));

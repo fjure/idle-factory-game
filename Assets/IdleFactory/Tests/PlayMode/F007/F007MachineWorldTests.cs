@@ -1,0 +1,403 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using IdleFactory.Tests.PlayMode.F006;
+using IdleFactory.Unity.Presentation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace IdleFactory.Tests.PlayMode.F007
+{
+    /// <summary>
+    /// The shipped 3D machines as one world in the real scene: what is drawn is what a tap selects (measured on the picture), machines of one type run out of step, a machine without work stops with its lamps out,
+    /// and the pads, the build preview, the depot and the production lines follow the state of the site.
+    /// </summary>
+    [Category("F007Shipped")]
+    public sealed class F007MachineWorldTests
+    {
+        private static readonly string[] Keys = { DeckTestRig.MinerKey, "F003-MACHINE-SMELTER", "F003-MACHINE-PRESS", "F003-MACHINE-ASSEMBLER" };
+        private static readonly int[] Levels = { 1, 10, 25, 50 };
+
+        private RunSceneRun run;
+        private string root;
+
+        private SlotGridView Grid => run.Bootstrap.SlotGrid;
+        private F007R3BlobMachineAdapter Adapter => run.Bootstrap.SlotGrid.R3BlobAdapter;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            root = RunSceneRun.NewRoot();
+            run = new RunSceneRun(root, new RunSceneClock());
+            yield return run.Start(RunSceneRun.IronBytes);
+            for (var i = 0; i < 4; i++)
+            {
+                yield return null;
+            }
+
+            Assert.That(run.Bootstrap.IsInitialized, Is.True, run.Bootstrap.InitializationError);
+            run.Bootstrap.RuntimeHost.enabled = false;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            yield return run.Stop();
+            RunSceneRun.DeleteRoot(root);
+            SpriteMaterialPolicy.Explicit = null;
+        }
+
+        // The grid's own clock, so a later render of the grid goes on from the same moment.
+        private void Advance(float seconds, bool frozen) => Grid.AdvanceFrames(Mathf.RoundToInt(seconds * 1000f), frozen);
+
+        private static SlotVisual Machine(int slot, int type, int level, bool running = true) =>
+            new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[type], running ? SlotGridModel.BadgeRunningKey : SlotGridModel.BadgeMissingInputKey, "x", false, false, false, 0,
+                "Slot " + (slot + 1), machineLevel: level);
+
+        private static SlotVisual Bare(int slot, SlotCondition condition) =>
+            new SlotVisual(slot, condition, condition == SlotCondition.Empty ? SlotGridModel.SlotEmptyKey : "F003-SLOT-LOCKED-L2", null, null, null, false, false, false, 0, "Slot " + (slot + 1));
+
+        private static SlotVisual[] Twelve(System.Func<int, SlotVisual> of) => Enumerable.Range(0, 12).Select(of).ToArray();
+
+        // ---------------------------------------------------------------------------------------------- taps
+
+        /// <summary>
+        /// Draws every machine and pad in its own flat colour with the factory camera and asks the tap rule about the drawn pixels: each belongs to the location it shows. All 12 locations, every type at every stage and in
+        /// every row, chimneys and wheels included.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EveryDrawnPixelOfAMachineSelectsThatMachine([Values(0, 1, 2, 3)] int typeShift, [Values(1, 10, 25, 50, 0)] int level)
+        {
+            const int Width = 540;
+            const int Height = 1200;
+            const float Border = 0.17f; // the padding of a silhouette plus one grid cell
+            Grid.Render(Twelve(slot => slot < 10 || level != 1
+                ? Machine(slot, (slot + slot / 4 + typeShift) % 4, level > 0 ? level : Levels[(slot * 5 + typeShift) % 4])
+                : Bare(slot, slot == 10 ? SlotCondition.Empty : SlotCondition.Locked)));
+            Advance(0f, true);
+            var camera = run.Bootstrap.FactoryCamera;
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            var flat = new Dictionary<int, Material>();
+            var restore = new List<System.Action>();
+            foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                var r = renderer;
+                if (r.enabled)
+                {
+                    r.enabled = false;
+                    restore.Add(() => r.enabled = true);
+                }
+            }
+
+            for (var slot = 0; slot < 12; slot++)
+            {
+                var material = new Material(shader);
+                material.SetColor("_BaseColor", new Color32((byte)(20 + slot * 18), 0, 0, 255));
+                flat[slot] = material;
+                foreach (var r in Adapter.ShownViewOf(slot).GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (r.name == "BlobShadow")
+                    {
+                        continue;
+                    }
+
+                    var renderer = r;
+                    var before = r.sharedMaterials;
+                    var block = new MaterialPropertyBlock();
+                    r.GetPropertyBlock(block);
+                    r.SetPropertyBlock(null);
+                    r.sharedMaterials = before.Select(_ => material).ToArray();
+                    r.enabled = true;
+                    restore.Add(() =>
+                    {
+                        renderer.sharedMaterials = before;
+                        renderer.SetPropertyBlock(block);
+                    });
+                }
+            }
+
+            var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            var flags = camera.clearFlags;
+            var background = camera.backgroundColor;
+            var active = RenderTexture.active;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            var pixels = image.GetPixels32();
+            var unit = 2f * camera.orthographicSize / Height;
+            var origin = (Vector2)camera.transform.position - new Vector2(Width, Height) * 0.5f * unit;
+            camera.targetTexture = null;
+            camera.clearFlags = flags;
+            camera.backgroundColor = background;
+            RenderTexture.active = active;
+            restore.ForEach(undo => undo());
+
+            int Drawn(int x, int y)
+            {
+                if (x < 0 || y < 0 || x >= Width || y >= Height)
+                {
+                    return -1;
+                }
+
+                var red = pixels[y * Width + x].r;
+                var slot = Mathf.RoundToInt((red - 20) / 18f);
+                return red > 10 && Mathf.Abs(red - 20 - slot * 18) <= 2 ? slot : -1;
+            }
+
+            var border = Mathf.CeilToInt(Border / unit);
+            bool Near(int x, int y, int slot)
+            {
+                for (var dy = -border; dy <= border; dy++)
+                {
+                    for (var dx = -border; dx <= border; dx++)
+                    {
+                        if (dx * dx + dy * dy <= border * border && Drawn(x + dx, y + dy) == slot)
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }
+
+            var layout = Grid.Layout;
+            var seen = new int[12];
+            var wrong = new List<string>();
+            for (var y = 0; y < Height; y += 2)
+            {
+                for (var x = 0; x < Width; x += 2)
+                {
+                    var drawn = Drawn(x, y);
+                    var world = origin + new Vector2(x + 0.5f, y + 0.5f) * unit;
+                    var source = WorldTapResolver.Resolve(layout, null, world, out var hit, Adapter);
+                    if (drawn >= 0)
+                    {
+                        seen[drawn]++;
+                        // At the seam of two machines the small border of one may cover the rim of the other; anywhere else the drawn machine wins.
+                        if (source != WorldTapSource.Machine || (hit.Value != drawn && !Near(x, y, hit.Value)))
+                        {
+                            wrong.Add("drawn " + (drawn + 1) + " at " + world + " selects " + (source == WorldTapSource.Machine ? (hit.Value + 1).ToString() : "nothing"));
+                        }
+                    }
+                    else if (source == WorldTapSource.Machine && !Near(x, y, hit.Value))
+                    {
+                        var centre = layout.PlateCentreOf(hit);
+                        if (Mathf.Abs(world.x - centre.x) > layout.CellWidth * 0.5f + 0.01f || Mathf.Abs(world.y - centre.y) > layout.CellHeight * 0.5f + 0.01f)
+                        {
+                            wrong.Add("empty floor at " + world + " selects " + (hit.Value + 1) + " outside its own cell");
+                        }
+                    }
+                }
+            }
+
+            foreach (var material in flat.Values)
+            {
+                Object.DestroyImmediate(material);
+            }
+
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(image);
+            Assert.That(seen.Min(), Is.GreaterThan(100), "every location is in the picture: " + string.Join(",", seen));
+            Assert.That(wrong, Is.Empty, wrong.Count + " points; " + string.Join("\n", wrong.Take(12)));
+            yield return null;
+        }
+
+        // ---------------------------------------------------------------------------------------------- motion
+
+        private static Quaternion[] Pose(GameObject machine) => machine.GetComponentsInChildren<Transform>(true).Select(t => t.localRotation).ToArray();
+        private static Vector3[] Places(GameObject machine) => machine.GetComponentsInChildren<Transform>(true).Select(t => t.localPosition).ToArray();
+
+        private static bool Same(GameObject a, GameObject b)
+        {
+            var ra = Pose(a);
+            var rb = Pose(b);
+            var pa = Places(a);
+            var pb = Places(b);
+            return Enumerable.Range(0, ra.Length).All(i => Quaternion.Angle(ra[i], rb[i]) < 1f && (i == 0 || (pa[i] - pb[i]).sqrMagnitude < 1e-6f));
+        }
+
+        [UnityTest]
+        public IEnumerator TwelveMachinesOfOneTypeAreNeverInStepAndKeepTheirOffset([Values(0, 1, 2, 3)] int type)
+        {
+            Grid.Render(Twelve(slot => Machine(slot, type, 50)));
+            foreach (var time in new[] { 100f, 100.7f, 103.1f })
+            {
+                Advance(time, false);
+                for (var a = 0; a < 12; a++)
+                {
+                    for (var b = a + 1; b < 12; b++)
+                    {
+                        Assert.That(Same(Adapter.BoundViewOf(a), Adapter.BoundViewOf(b)), Is.False, "machines " + (a + 1) + " and " + (b + 1) + " at " + time + " s");
+                    }
+                }
+            }
+
+            var before = Pose(Adapter.BoundViewOf(5));
+            Grid.Render(Twelve(slot => Machine(slot, type, 50)));
+            Advance(103.1f, false);
+            Assert.That(Pose(Adapter.BoundViewOf(5)).Zip(before, Quaternion.Angle).Max(), Is.LessThan(0.01f), "a new render of the same site does not jump");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator AMachineThatRunsDryComesToRestWithItsLampsOutAndGoesOnFromThere()
+        {
+            Grid.Render(new[] { Machine(0, 0, 50) });
+            Advance(10f, false);
+            Advance(10.1f, false);
+            Assert.That(Adapter.SlotGlowOf(0), Is.EqualTo(1f));
+            var running = Pose(Adapter.BoundViewOf(0));
+            Grid.Render(new[] { Machine(0, 0, 50, running: false) });
+            var time = 10.1f;
+            var glow = 1f;
+            for (var i = 0; i < 45; i++)
+            {
+                time += 1f / 60f;
+                Advance(time, false);
+                Assert.That(Adapter.SlotGlowOf(0), Is.LessThanOrEqualTo(glow), "the glow only falls");
+                glow = Adapter.SlotGlowOf(0);
+            }
+
+            Assert.That(glow, Is.Zero, "the lamps are out");
+            var block = new MaterialPropertyBlock();
+            Adapter.BoundViewOf(0).GetComponentInChildren<LODGroup>().GetLODs()[0].renderers[0].GetPropertyBlock(block);
+            Assert.That(block.GetFloat("_EmissionStrength"), Is.Zero, "and the shader gets no emission");
+            var stopped = Pose(Adapter.BoundViewOf(0));
+            Assert.That(stopped.Zip(running, Quaternion.Angle).Max(), Is.GreaterThan(0.1f), "it slowed down instead of snapping to a pose");
+            Advance(time + 5f, false);
+            Assert.That(Pose(Adapter.BoundViewOf(0)).Zip(stopped, Quaternion.Angle).Max(), Is.LessThan(0.001f), "nothing moves on a stopped machine");
+
+            Grid.Render(new[] { Machine(0, 0, 50) });
+            time += 5f + 1f / 60f;
+            Advance(time, false);
+            Assert.That(Pose(Adapter.BoundViewOf(0)).Zip(stopped, Quaternion.Angle).Max(), Is.LessThan(3.5f), "it starts from where it stood");
+            for (var i = 0; i < 45; i++)
+            {
+                time += 1f / 60f;
+                Advance(time, false);
+            }
+
+            Assert.That(Adapter.SlotGlowOf(0), Is.EqualTo(1f));
+            Assert.That(Pose(Adapter.BoundViewOf(0)).Zip(stopped, Quaternion.Angle).Max(), Is.GreaterThan(2f), "and runs again");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotionHoldsEveryPartAndStillShowsWhichMachineRuns()
+        {
+            Grid.Render(new[] { Machine(0, 0, 50), Machine(1, 0, 50, running: false) });
+            Advance(1f, true);
+            var first = Pose(Adapter.BoundViewOf(0));
+            Assert.That(Adapter.SlotGlowOf(0), Is.EqualTo(1f));
+            Assert.That(Adapter.SlotGlowOf(1), Is.Zero);
+            for (var i = 1; i < 60; i++)
+            {
+                Advance(1f + i / 7f, true);
+                Assert.That(Pose(Adapter.BoundViewOf(0)).Zip(first, Quaternion.Angle).Max(), Is.LessThan(0.001f));
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator AnUpgradeToTheNextStageKeepsTheRhythmAndLeavesNoSecondMachine()
+        {
+            Grid.Render(new[] { Machine(0, 0, 9) });
+            Advance(20f, false);
+            Advance(20.4f, false);
+            var wheel = Wheel();
+            Grid.Render(new[] { Machine(0, 0, 10) });
+            Advance(20.4f, false);
+            Assert.That(Quaternion.Angle(Wheel(), wheel), Is.LessThan(0.5f), "the wheel does not jump at the upgrade");
+            foreach (var level in new[] { 25, 50, 24, 1 })
+            {
+                Grid.Render(new[] { Machine(0, 0, level) });
+                Assert.That(Adapter.ActiveCount, Is.EqualTo(1), "level " + level);
+                Assert.That(Adapter.GetComponentsInChildren<F007MachineAnimator>().Count(a => a.name.Contains("miner")), Is.EqualTo(1), "one Miner in the scene at level " + level);
+            }
+
+            yield return null;
+
+            Quaternion Wheel() => Adapter.BoundViewOf(0).GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("Wheel")).localRotation;
+        }
+
+        // ---------------------------------------------------------------------------------------------- pads, preview, depot, lines
+
+        [UnityTest]
+        public IEnumerator EveryLocationWithoutAMachineShowsItsPadAndTheChosenMachineStandsOnItAsAPreview()
+        {
+            Grid.Render(Twelve(slot => slot < 3 ? Machine(slot, slot, 1) : Bare(slot, slot < 6 ? SlotCondition.Empty : SlotCondition.Locked)));
+            Assert.That(Adapter.ActiveCount, Is.EqualTo(3));
+            for (var slot = 0; slot < 12; slot++)
+            {
+                Assert.That(Adapter.ShownViewOf(slot).name, Does.StartWith(slot < 3 ? "F007_" : "F007_pad"), "location " + (slot + 1));
+                Assert.That(Grid.RendererOf(slot, SlotGridView.SlotRendererRole.Plate).enabled, Is.False, "no flat plate under a 3D pad, location " + (slot + 1));
+            }
+
+            Assert.That(Adapter.PreviewView, Is.Null);
+            Grid.ShowAvailable(new[] { 3, 4, 5 });
+            Grid.ShowPreview(4, Keys[1]);
+            Assert.That(Adapter.PreviewView.name, Does.StartWith("F007_smelter"), "the chosen type stands at the chosen location");
+            Assert.That((Vector2)Adapter.PreviewView.transform.position, Is.EqualTo((Vector2)Adapter.ShownViewOf(4).transform.position));
+            Grid.ShowPreview(4, Keys[2]);
+            Assert.That(Adapter.PreviewView.name, Does.StartWith("F007_press"));
+            Grid.ClearBuildPreview();
+            Assert.That(Adapter.PreviewView, Is.Null, "closing the card removes it");
+            Assert.That(Adapter.GetComponentsInChildren<F007MachineAnimator>().Count(a => a.name.Contains("press")), Is.EqualTo(1), "only the real Press is left");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator TheProductionLinesOfTheLiveSiteFollowTheMachines()
+        {
+            var site = run.Bootstrap.SiteView;
+            foreach (var machines in new[] { 0, 1, 7, 12 })
+            {
+                Grid.Render(Twelve(slot => slot < machines ? Machine(slot, slot % 4, 1) : Bare(slot, SlotCondition.Empty)));
+                yield return null;
+                Assert.That(site.Pipes.ShownBranches, Is.EqualTo(machines));
+                Assert.That(site.Pipes.Renderer.sharedMaterial, Is.SameAs(Adapter.PipeMaterial), "the shared material, no copy");
+            }
+        }
+
+        [Test]
+        public void TheDepotShowsMoreCratesWithEveryFillStep()
+        {
+            var stock = Adapter.DepotView.GetComponent<F007DepotStock>();
+            Assert.That(stock.StepCount, Is.EqualTo(3));
+            var place = Adapter.DepotView.transform.position;
+            for (var fill = 0; fill <= 3; fill++)
+            {
+                Adapter.ShowDepot(place, fill, true);
+                Assert.That(stock.Shown, Is.EqualTo(fill));
+                Assert.That(stock.GetComponentsInChildren<MeshRenderer>().Count(r => r.name.StartsWith("Stock_")), Is.EqualTo(fill));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AFullSiteDrawsNoSupersededModelAndNoMaterialCopy()
+        {
+            Grid.Render(Twelve(slot => Machine(slot, slot % 4, 50)));
+            yield return null;
+            Assert.That(Object.FindObjectsByType<MeshMachineView>(FindObjectsInactive.Include), Is.Empty, "no superseded machine or depot mesh, not even hidden");
+            Assert.That(Object.FindObjectsByType<LayeredMachineView>(FindObjectsInactive.Include), Is.Empty);
+            for (var slot = 0; slot < 12; slot++)
+            {
+                Assert.That(Grid.RendererOf(slot, SlotGridView.SlotRendererRole.Machine).enabled, Is.False, "no sprite behind machine " + (slot + 1));
+            }
+
+            foreach (var renderer in Adapter.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Assert.That(renderer.sharedMaterial.name, Does.Not.Contain("Instance"), renderer.name);
+            }
+        }
+    }
+}
+#endif

@@ -92,7 +92,9 @@ namespace IdleFactory.Tests.PlayMode.F007
                 var lods = machine.GetComponent<LODGroup>().GetLODs();
                 Assert.That(lods.Length, Is.EqualTo(2));
                 var before = machine.GetComponentsInChildren<Renderer>(true).ToDictionary(r => r, Pose);
-                machine.GetComponent<F007MachineAnimator>().Advance(0.37f, true, false);
+                var animator = machine.GetComponent<F007MachineAnimator>();
+                animator.Advance(0f, true, false);
+                animator.Advance(0.37f, true, false);
                 var moved = lods.Select(lod => new HashSet<string>(lod.renderers.Where(r => Pose(r) != before[r]).Select(r => r.name.Replace("_LOD1", string.Empty)))).ToArray();
                 Assert.That(moved[0], Is.Not.Empty, "parts move");
                 Assert.That(moved[1], Is.EquivalentTo(moved[0]), "the far model, which the play distance draws, moves the same parts");
@@ -228,8 +230,8 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         // Every location holds a fully built machine, the case that covers most of the picture.
-        private static SlotVisual[] FullFactory(string badge, bool upgrade, bool selected) => Enumerable.Range(0, 12).Select(slot =>
-            new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[slot % 4], badge, "x", false, false, selected && slot == 1, 0, "Slot " + (slot + 1), upgrade, machineLevel: 50)).ToArray();
+        private static SlotVisual[] FullFactory(string badge, bool upgrade, bool selected, int selectedSlot = 1) => Enumerable.Range(0, 12).Select(slot =>
+            new SlotVisual(slot, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, Keys[slot % 4], badge, "x", false, false, selected && slot == selectedSlot, 0, "Slot " + (slot + 1), upgrade, machineLevel: 50)).ToArray();
 
         private static Color32[] Frame(Camera camera, RenderTexture target, Texture2D image)
         {
@@ -282,7 +284,13 @@ namespace IdleFactory.Tests.PlayMode.F007
                 Check("warning sign " + (slot + 1), bootstrap.LookViews.IndicatorView.IndicatorRendererOf(slot));
             }
 
-            Check("selection frame", grid.RendererOf(1, SlotGridView.SlotRendererRole.Frame));
+            for (var slot = 0; slot < 12; slot++)
+            {
+                var selected = slot;
+                grid.Render(FullFactory(SlotGridModel.BadgeMissingInputKey, false, true, selected));
+                Check("selection frame " + (slot + 1), grid.RendererOf(slot, SlotGridView.SlotRendererRole.Frame));
+            }
+
             Capture(bootstrap.FactoryCamera, "stages-warnings");
             grid.Render(FullFactory(SlotGridModel.BadgeRunningKey, true, false));
             yield return null;
@@ -306,9 +314,10 @@ namespace IdleFactory.Tests.PlayMode.F007
             grid.Render(new[] { Machine(0, 0, 1) });
             yield return null;
             var normal = Frame(bootstrap.FactoryCamera, target, image);
-            grid.R3BlobAdapter.transform.localScale = Vector3.zero;
+            // Only this machine is taken out of the picture: the depot is drawn by the same adapter and is never dimmed.
+            grid.R3BlobAdapter.BoundViewOf(0).SetActive(false);
             var floor = Frame(bootstrap.FactoryCamera, target, image);
-            grid.R3BlobAdapter.transform.localScale = Vector3.one;
+            grid.R3BlobAdapter.BoundViewOf(0).SetActive(true);
             var machinePixels = Enumerable.Range(0, normal.Length).Where(i => Difference(new[] { normal[i] }, new[] { floor[i] }) > 0).ToArray();
             Assert.That(machinePixels.Length, Is.GreaterThan(200), "the machine is in the picture");
             grid.ShowAvailable(new[] { 1 });
@@ -318,27 +327,14 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(Light(dimmed), Is.LessThan(Light(normal) * 0.75f), "the machine itself is darker");
             grid.ClearBuildPreview();
             Assert.That(grid.R3BlobAdapter.SlotTintOf(0), Is.EqualTo(Color.white));
+            var restored = Frame(bootstrap.FactoryCamera, target, image);
+            Assert.That(machinePixels.Count(i => Difference(new[] { restored[i] }, new[] { normal[i] }) > 0), Is.Zero, "closing the card restores the machine pixel for pixel");
             grid.ShowAvailable(new[] { 1 });
             grid.Render(new[] { Machine(0, 0, 10) });
             Assert.That(grid.R3BlobAdapter.SlotTintOf(0), Is.EqualTo(SlotGridView.MutedTint), "a new model in an open build card is dimmed too");
             grid.ClearBuildPreview();
             Object.DestroyImmediate(target);
             Object.DestroyImmediate(image);
-        }
-
-        [UnityTest]
-        public IEnumerator ATapOnTheBodyOfAMachineSelectsItAndNotTheMachineBehindIt()
-        {
-            var layout = run.Bootstrap.SlotGrid.Layout;
-            for (var slot = 3; slot < 12; slot++)
-            {
-                var body = layout.MachineRectOf(new BuildingLocationId(slot));
-                var upper = new Vector2(body.xMin + body.width * 0.15f, body.yMax - 0.1f);
-                Assert.That(WorldTapResolver.Resolve(layout, null, upper, out var hit), Is.EqualTo(WorldTapSource.Machine), "location " + (slot + 1));
-                Assert.That(hit.Value, Is.EqualTo(slot));
-            }
-
-            yield return null;
         }
 
         [UnityTest]
