@@ -227,9 +227,22 @@ namespace IdleFactory.Tests.PlayMode.F007
                 site.SetStage(stage);
                 site.SetFinishTier(tier);
                 yield return null;
+                // The floor chunks alone are fitted to the deck, all by the same factor, and together they cover it exactly.
+                profile.SpriteCatalog.TryGetEntry(profile.SiteArt.Floor.Key, out var floorEntry);
+                var floor = site.Plan.Of(SiteElementKind.Floor).Single().Rect;
+                var chunks = site.Renderers.Where(r => r.enabled && r.sprite == floorEntry.Sprite).ToArray();
+                Assert.That(chunks, Is.Not.Empty);
+                Assert.That(chunks.Sum(r => r.size.x * r.transform.localScale.x * r.size.y * r.transform.localScale.y), Is.EqualTo(floor.width * floor.height).Within(1e-2f), "the floor covers the deck at stage " + stage);
+                foreach (var chunk in chunks)
+                {
+                    Assert.That(chunk.transform.localScale, Is.EqualTo(chunks[0].transform.localScale));
+                    Assert.That(chunk.transform.localScale.x, Is.EqualTo(1f).Within(0.12f));
+                    Assert.That(chunk.transform.localScale.y, Is.EqualTo(1f).Within(0.12f));
+                }
+
                 foreach (var r in site.Renderers)
                 {
-                    Assert.That(r.transform.localScale, Is.EqualTo(Vector3.one), r.name + " at stage " + stage + " tier " + tier);
+                    Assert.That(r.transform.localScale, chunks.Contains(r) ? Is.EqualTo(chunks[0].transform.localScale) : Is.EqualTo(Vector3.one), r.name + " at stage " + stage + " tier " + tier);
                     if (r.enabled)
                     {
                         seen.Add(r.drawMode);

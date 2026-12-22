@@ -139,7 +139,9 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             var measured = RealSceneLuminance.Measure(bootstrap.FactoryCamera, machineRenderers);
             Debug.Log("T650 machine pixels: n=" + measured.Count + " meanLuminance=" + measured.Mean.ToString("F3") + " p5-p95 spread=" + measured.Spread.ToString("F3"));
-            Assert.That(measured.Count, Is.GreaterThan(RealSceneLuminance.Size * RealSceneLuminance.Size / 50), "the machines cover a visible part of the frame");
+            // 2 percent of the frame at the F006 row pitch; the frame holds the whole site, so the share falls with the wider rows of the owner's variant C while the machines keep their size.
+            var share = 0.02f * SlotGridLayout.PitchY / grid.Layout.CellHeight;
+            Assert.That(measured.Count, Is.GreaterThan(RealSceneLuminance.Size * RealSceneLuminance.Size * share), "the machines cover a visible part of the frame");
             Assert.That(measured.Mean, Is.GreaterThan(0.12f), "the machines are lit, not black (mean luminance " + measured.Mean.ToString("F3") + ")");
             Assert.That(measured.Spread, Is.GreaterThan(0.10f), "light, mid and shade separate on the machines (p5-p95 spread " + measured.Spread.ToString("F3") + ")");
         }

@@ -209,6 +209,88 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return null;
         }
 
+        // ---------------------------------------------------------------------------------------------- contrast
+
+        /// <summary>Every type at every stage in the picture of the factory camera: the median contrast of its pixels to the pad and floor behind them, (Y + 0.05) ratio, lighter or darker, is at least 1.3.</summary>
+        [UnityTest]
+        public IEnumerator EveryMachineSeparatesFromThePadAndFloorBehindIt([Values(0, 1, 2, 3)] int type)
+        {
+            const int Width = 540;
+            const int Height = 1200;
+            Grid.Render(Twelve(slot => Machine(slot, type, Levels[slot % 4])));
+            Advance(1f, true);
+            yield return null;
+            var camera = run.Bootstrap.FactoryCamera;
+            var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+            var all = Picture(camera, target, image);
+            var report = new List<string>();
+            var weakest = float.MaxValue;
+            for (var slot = 0; slot < 4; slot++)
+            {
+                var body = Adapter.BoundViewOf(slot).GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && r.name != "BlobShadow" && !UnderPlinth(r.transform)).ToArray();
+                foreach (var r in body)
+                {
+                    r.enabled = false;
+                }
+
+                var without = Picture(camera, target, image);
+                foreach (var r in body)
+                {
+                    r.enabled = true;
+                }
+
+                var ratios = new List<float>();
+                for (var i = 0; i < all.Length; i++)
+                {
+                    if (Mathf.Abs(all[i].r - without[i].r) + Mathf.Abs(all[i].g - without[i].g) + Mathf.Abs(all[i].b - without[i].b) > 6)
+                    {
+                        var a = Luminance(all[i]) + 0.05f;
+                        var b = Luminance(without[i]) + 0.05f;
+                        ratios.Add(Mathf.Max(a, b) / Mathf.Min(a, b));
+                    }
+                }
+
+                Assert.That(ratios.Count, Is.GreaterThan(1500), Keys[type] + " level " + Levels[slot] + " is a visible part of the picture");
+                ratios.Sort();
+                var median = ratios[ratios.Count / 2];
+                weakest = Mathf.Min(weakest, median);
+                report.Add(Keys[type] + " level " + Levels[slot] + ": " + ratios.Count + " px, median contrast " + median.ToString("F2"));
+            }
+
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(image);
+            Debug.Log("F007 contrast " + string.Join("; ", report));
+            Assert.That(weakest, Is.GreaterThanOrEqualTo(1.3f), string.Join("\n", report));
+        }
+
+        private static bool UnderPlinth(Transform part)
+        {
+            for (var t = part; t != null; t = t.parent)
+            {
+                if (t.name == "Plinth")
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static float Luminance(Color32 c) => 0.2126f * Mathf.GammaToLinearSpace(c.r / 255f) + 0.7152f * Mathf.GammaToLinearSpace(c.g / 255f) + 0.0722f * Mathf.GammaToLinearSpace(c.b / 255f);
+
+        private static Color32[] Picture(Camera camera, RenderTexture target, Texture2D image)
+        {
+            var active = RenderTexture.active;
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            camera.targetTexture = null;
+            RenderTexture.active = active;
+            return image.GetPixels32();
+        }
+
         // ---------------------------------------------------------------------------------------------- motion
 
         private static Quaternion[] Pose(GameObject machine) => machine.GetComponentsInChildren<Transform>(true).Select(t => t.localRotation).ToArray();

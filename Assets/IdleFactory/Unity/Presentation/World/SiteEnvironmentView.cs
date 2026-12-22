@@ -430,7 +430,7 @@ namespace IdleFactory.Unity.Presentation
             var tileHeight = element.Art.Height;
             var columns = Mathf.Max(1, Mathf.RoundToInt(element.Rect.width / tileWidth));
             var rows = Mathf.Max(1, Mathf.RoundToInt(element.Rect.height / tileHeight));
-            // The tile is the row pitch rounded to whole art pixels; the difference (a fraction of a percent) is scaled away, so the last row ends on the deck edge.
+            // The deck is not a whole number of tiles, because its margins and the row pitch are free: all chunks are scaled by the same few percent, so the last row and column end on the deck edge.
             var fit = element.Rect.height / (rows * tileHeight);
             var fitX = element.Rect.width / (columns * tileWidth);
             for (var row = 0; row < rows; row += Span)
@@ -449,7 +449,8 @@ namespace IdleFactory.Unity.Presentation
                     renderer.size = rect.size;
                     renderer.enabled = true;
                     renderer.transform.localScale = new Vector3(fitX, fit, 1f);
-                    litFloor.Add(renderer, rect);
+                    var size = new Vector2(rect.width * fitX, rect.height * fit);
+                    litFloor.Add(renderer, new Rect((Vector2)renderer.transform.localPosition - size * 0.5f, size));
                 }
             }
 

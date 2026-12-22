@@ -174,6 +174,30 @@ The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). 
 | A tap on the body of a machine selects that machine, not the one behind it (`depthSelectsOverlap`); every location keeps one full row as its tap height | The player taps what they see; the 44 pt rule still holds |
 | While the build card is open, occupied 3D machines are dimmed like the 2D ones were | C-44, FR-032 |
 
+### Session 2026-12-22 (owner, finalisation brief)
+
+- **Row spacing**: variant C of `mockups/m5-stages/reihenabstand.jpg`, tested value 3.6 world units between rows. The machine size stays.
+- **Look**: "Mischung aus B und C" (`mockups/m5-stages/stufen-D.jpg`, `stufen-D-2.jpg`) is binding: machines slightly three-quarter, lighter turquoise green, more neutral cream, copper, brass and metal told apart, lighter shadows, a floor slightly warmer and quieter.
+- **Stays in F007**: the 3D depot in the production scene, the bundled copper production lines, animation phase offsets and a full stop on standstill, all four stages of all four machine types.
+- **Moved out of F007**: see "Deferred from F007 (owner, 2026-12-22)" below. FR-027c is deferred with it; every other binding requirement stays.
+- The final visual acceptance, the human ratings, the Pixel measurement and the merge stay with the owner.
+
+### Agent-decided defaults (finalisation, 2026-12-22)
+
+| Default | Reason |
+|---|---|
+| Every location carries the 3D ground pad, also without a machine; the build-here mark lies on it | Flat plates between 3D pads looked like two games, and low levels looked empty |
+| Machines and pads turn 208° and tilt 38° | The angle of the approved picture |
+| The Press stands a quarter turn on its pad | At the plain angle it shared 73 % of its outline with the Smelter and the Assembler; SC-003 allows 70 %, now at most 69.3 % |
+| One main per two rows, three thin pipes per main, one branch per machine, all ending at the depot; a shallow channel under them | "2-3 visible main runs, muted matte copper" (T665 Q2). A branch exists only for a built machine, so nothing can be traced from machine to machine (FR-024) |
+| The baked colours are regraded on import (green lighter and more turquoise, cream more neutral); the source files stay | Reversible, and one place for all 16 machine textures |
+| A tap is tested against the drawn outline of each machine (a small baked grid), front machines first; free floor falls back to the location cell | Chimneys and wheels rise above their own cell. The rule is measured on the rendered picture for all 12 locations |
+| Identical machines start 7.69 s of clock apart per location; the offset survives a stage change | Stable per location, needs no saved data; a test shows no two of the 12 locations in step |
+| A stopped machine runs out in 0.6 s, holds its pose and switches lamps and glow off; reduced motion does this at once and pins the rest pose | "Clean transitions"; FR-030 |
+| The build card shows the chosen machine as a blue model on the chosen pad | FR-032 of F006 and C-44, now in 3D |
+| The depot shows its fill as one to three groups of crates, not as separate models | The old depot had the same four fill states; crates are the smallest change that keeps the information |
+| The camera frames the factory above the zoom buttons at full width when that is larger | The button column pushed the factory off centre and made it 5 % smaller |
+
 ### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
 
 | Default | Reason |
@@ -598,6 +622,18 @@ Removed by the owner's portrait-only decision (Session 2026-12-17). They are not
 | Landscape parts of FR-005, FR-022, FR-036 and SC-002 ("on every screen class") | Every screen class included landscape | They now mean the portrait classes emuP, tabP and phoneP-card |
 | Landscape reviews and findings | Landscape clipping, navigation and layout findings (X reviews B5 and M7 landscape parts, X2 B landscape crop), the Gate A landscape framing F1L | none; general responsive-layout and state findings stay |
 | Landscape tests and settings | Auto-rotation in `ProjectSettings` and landscape branches in the shell, HUD, panels, world layout, lattice and composition code and their tests | Removed in T700 |
+
+## Deferred from F007 (owner, 2026-12-22)
+
+Not implemented and not accepted in F007. Each item needs its own feature or an explicit owner decision before work starts.
+
+| Item | Requirement or task it comes from | State |
+|---|---|---|
+| Finish tiers after prestige (extended cosmetic prestige surfaces) | FR-027c; T676-T679 "finish tier" parts | Deferred. The one-cell site patch of tier 1 from the prototype stays in the game; no further tier art exists |
+| Additional purely decorative surroundings | T679 beyond the existing wall, tank, gantry, vein and rail | Deferred |
+| Elaborate extra particle effects | T680 beyond the existing completion ring and state cues | Deferred |
+| Further optional looks and variants | R1.1 variants A, C, D; owner ideas A, D, G | Deferred |
+| Additional purely decorative animation | T680, owner idea F | Deferred |
 
 ## Future feature candidates (documented, not in scope)
 

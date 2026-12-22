@@ -190,15 +190,14 @@ namespace IdleFactory.Tests.PlayMode.F007
 }
 
 /// <summary>
-/// T652: the assembly-wide set-up fixture (a SetUpFixture without a namespace spans the whole test assembly). When the run requests a profile (<see cref="IdleFactory.Tests.PlayMode.F007.LookProfileUnderTest.EnvironmentVariable"/>, set by
+/// T652: the look part of the one assembly-wide set-up fixture, <see cref="LifecyclePlatformTestDefault"/>, which calls it. It must not be a second SetUpFixture: the runner executes only one fixture of the global namespace, and the second one
+/// silently switched the lifecycle default off for every lifecycle, offline and session-log test. When the run requests a profile (<see cref="IdleFactory.Tests.PlayMode.F007.LookProfileUnderTest.EnvironmentVariable"/>, set by
 /// <c>scripts/test-unity.ps1 -LookProfile</c>) it applies it before the first test and verifies after the last one that it was still the active one; a request that cannot be applied throws from the set-up, which
-/// fails every test of the run: no test runs under a silent F006. A run that requests nothing is untouched. (An assembly-level ITestAction was observed not to run in this runner, so a SetUpFixture is the hook.) It sits in the global namespace on purpose: a namespace would narrow it to that namespace.
+/// fails every test of the run: no test runs under a silent F006. A run that requests nothing is untouched. (An assembly-level ITestAction was observed not to run in this runner, so a SetUpFixture is the hook.)
 /// </summary>
-[SetUpFixture]
-public sealed class LookProfileUnderTestSetUp
+public static class LookProfileUnderTestSetUp
 {
-    [OneTimeSetUp]
-    public void ApplyTheRequestedProfile()
+    public static void ApplyTheRequestedProfile()
     {
         var requested = IdleFactory.Tests.PlayMode.F007.LookProfileUnderTest.Requested;
         if (requested == null)
@@ -210,8 +209,7 @@ public sealed class LookProfileUnderTestSetUp
         IdleFactory.Tests.PlayMode.F007.LookProfileUnderTest.AssertActive(requested);
     }
 
-    [OneTimeTearDown]
-    public void VerifyAndRelease()
+    public static void VerifyAndRelease()
     {
         var requested = IdleFactory.Tests.PlayMode.F007.LookProfileUnderTest.Requested;
         if (requested == null)
