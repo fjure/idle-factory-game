@@ -669,6 +669,39 @@ namespace IdleFactory.Tests.PlayMode
             AssertShellLayout(rig, $"{screen} @{percent}% pin hints");
         }
 
+        /// <summary>The phones of the suite and the usual 1080 pixel wide Android phone, where the owner saw the overlaps.</summary>
+        public static IEnumerable<ShellScreen> PhonesAndPixel() => ShellScreens.Phones().Append(new ShellScreen("phone-portrait 411x914", 411, 914, 0, 24, 0, 16, FactoryHudLayout.CompactPortrait));
+
+        /// <summary>F007 (owner 2026-12-22): at large text nothing in the strip lies on anything else, and on a usual phone the strip stays one row.</summary>
+        [UnityTest]
+        public IEnumerator F5_AtLargeTextNoPartOfTheStripLiesOnAnother(
+            [ValueSource(nameof(PhonesAndPixel))] ShellScreen screen, [Values(120, 150, 200)] int percent)
+        {
+            yield return Open(screen, percent);
+            var shell = rig.Shell;
+            shell.CashButton.Q<Label>("cash-value").text = "4.00 T";
+            shell.StoreButton.Q<Label>("store-value").text = "100%";
+            yield return ShellRig.Settle();
+            foreach (var host in new VisualElement[] { shell.CashButton, shell.StoreButton })
+            {
+                var parts = host.Query<Label>().ToList().Cast<VisualElement>().Append(shell.PinHintOf(host)).Append(host.Q(host.name + "-icon")).Where(e => IsDisplayed(e)).ToArray();
+                Assert.That(parts.Length, Is.EqualTo(host == shell.CashButton ? 4 : 3), "name, value and corner glyph, and the icon of the Cash (a phone hides the one of the Store)");
+                for (var a = 0; a < parts.Length; a++)
+                {
+                    AssertWithin(host.worldBound, parts[a].worldBound, $"{screen} @{percent}% {parts[a].name}");
+                    for (var b = a + 1; b < parts.Length; b++)
+                    {
+                        Assert.That(Intersects(parts[a].worldBound, parts[b].worldBound), Is.False, $"{screen} @{percent}%: {parts[a].name} {parts[a].worldBound} and {parts[b].name} {parts[b].worldBound}");
+                    }
+                }
+            }
+
+            if (screen.Width >= 411)
+            {
+                Assert.That(shell.SettingsButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the gear stands in the row of the values");
+            }
+        }
+
         [UnityTest]
         public IEnumerator F6_TheWarningIconOfADestructiveConfirmSitsOnTheConfirmButton(
             [ValueSource(nameof(Screens))] ShellScreen screen, [ValueSource(nameof(TextScales))] int percent)

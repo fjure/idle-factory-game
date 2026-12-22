@@ -299,7 +299,9 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var area = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds;
                 var sign = area.center;
-                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + MachineIndicatorView.SignPlace(area.extents.x) + new Vector2(0f, area.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad, location " + (slot + 1));
+                var place = F007R3BlobMachineAdapter.WorksOnTheRightRim(grid.Visuals[slot].MachineKey) ? MachineIndicatorView.LeftSignPlace(area.extents.x) : MachineIndicatorView.SignPlace(area.extents.x);
+
+                Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + place + new Vector2(0f, area.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad of its type, location " + (slot + 1));
                 Check("upgrade glyph " + (slot + 1), bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot));
             }
 
@@ -309,7 +311,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [UnityTest]
-        public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width)
+        public IEnumerator ASignOpensItsOwnMachineAndCoversNoOther([Values(0, 1, 2, 3)] int typeShift, [Values(1080, 1536)] int width, [Values(false, true)] bool cardOpen)
         {
             yield return ScreenShape.Set(width, width == 1080 ? 2400 : 2048);
             // The signs have a size in points, so the test needs the pixel density of the device: a phone and a tablet, as in the acceptance pictures.
@@ -324,6 +326,19 @@ namespace IdleFactory.Tests.PlayMode.F007
             var bootstrap = run.Bootstrap;
             var grid = bootstrap.SlotGrid;
             var signs = bootstrap.LookViews.IndicatorView;
+            if (cardOpen)
+            {
+                // The card takes the lower part of the screen, so the site is shown smaller and the signs stand closer together.
+                var before = bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.up).y - bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.zero).y;
+                bootstrap.ShellPresenter.OpenSlot(1);
+                for (var i = 0; i < 60; i++)
+                {
+                    yield return null;
+                }
+
+                Assert.That(bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.up).y - bootstrap.FactoryCamera.WorldToScreenPoint(Vector3.zero).y, Is.LessThanOrEqualTo(before + 0.01f), "the open card never enlarges the site");
+            }
+
             Assert.That(bootstrap.ShellPresenter.SignView, Is.SameAs(signs), "the game's own tap handler knows the signs");
             var wrong = new List<string>();
             var checkedSigns = 0;
@@ -346,6 +361,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     }
 
                     signs.RefreshScale();
+                    CheckDistances(grid, signs, level, wrong);
                     for (var slot = 0; slot < 12; slot++)
                     {
                         foreach (var sign in new[] { signs.IndicatorRendererOf(slot), signs.UpgradeRendererOf(slot) })
@@ -382,6 +398,91 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(checkedSigns, Is.EqualTo(4 * 12 * 3), "problem and upgrade sign, then the upgrade sign alone, on every location at every stage");
             Assert.That(wrong, Is.Empty, wrong.Count + ": " + string.Join("\n", wrong.Distinct().Take(12)));
         }
+
+        // Signs of different machines keep at least 10 points apart, and no sign lies on the fire door or the ladle of a Smelter.
+        private static void CheckDistances(SlotGridView grid, MachineIndicatorView signs, int level, List<string> wrong)
+        {
+            const float LeastPoints = 10f;
+            var shown = Enumerable.Range(0, 12).SelectMany(slot => new[] { signs.IndicatorRendererOf(slot), signs.UpgradeRendererOf(slot) }.Where(r => r.enabled).Select(r => (Slot: slot, Area: r.bounds))).ToArray();
+            foreach (var a in shown)
+            {
+                foreach (var b in shown.Where(b => b.Slot > a.Slot))
+                {
+                    var gap = Mathf.Max(Mathf.Abs(a.Area.center.x - b.Area.center.x) - a.Area.extents.x - b.Area.extents.x, Mathf.Abs(a.Area.center.y - b.Area.center.y) - a.Area.extents.y - b.Area.extents.y);
+                    var points = gap / a.Area.size.x * IndicatorGlyphs.TargetPoints;
+                    if (points < LeastPoints)
+                    {
+                        wrong.Add("the signs of " + (a.Slot + 1) + " and " + (b.Slot + 1) + " stand " + points.ToString("F1") + " points apart, level " + level);
+                    }
+                }
+
+                if (!F007R3BlobMachineAdapter.WorksOnTheRightRim(grid.Visuals[a.Slot].MachineKey))
+                {
+                    continue;
+                }
+
+                var parts = grid.R3BlobAdapter.BoundViewOf(a.Slot).GetComponentsInChildren<MeshRenderer>().Where(r => r.name.EndsWith("_Door") || r.name.EndsWith("_Crucible")).ToArray();
+                Assert.That(parts.Length, Is.EqualTo(2), "a Smelter has a fire door and a ladle");
+                foreach (var part in parts)
+                {
+                    if (Mathf.Abs(part.bounds.center.x - a.Area.center.x) < part.bounds.extents.x + a.Area.extents.x && Mathf.Abs(part.bounds.center.y - a.Area.center.y) < part.bounds.extents.y + a.Area.extents.y)
+                    {
+                        wrong.Add("a sign of " + (a.Slot + 1) + " lies on " + part.name + ", level " + level);
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ALockedLocationShowsItsLevelOnThePadUntilItOpens()
+        {
+            yield return ScreenShape.Set(1080, 2400);
+            for (var i = 0; i < 20; i++)
+            {
+                yield return null;
+            }
+
+            var bootstrap = run.Bootstrap;
+            var grid = bootstrap.SlotGrid;
+            var catalog = bootstrap.ActiveSpriteCatalog;
+            var target = new RenderTexture(1080, 2400, 24, RenderTextureFormat.ARGB32);
+            var image = new Texture2D(1080, 2400, TextureFormat.RGB24, false);
+            var visuals = grid.Visuals.ToArray();
+            var locked = visuals.Where(v => v.Condition == SlotCondition.Locked).ToArray();
+            Assert.That(locked.Length, Is.GreaterThan(4), "a new factory has locked locations");
+            foreach (var visual in locked)
+            {
+                var label = grid.RendererOf(visual.Index, SlotGridView.SlotRendererRole.Label);
+                Assert.That(catalog.TryGetEntry(PresentationSpriteCatalog.LockLabelKeyPrefix + visual.UnlockLevel, out var entry), Is.True);
+                Assert.That(label.enabled && label.sprite == entry.Sprite, Is.True, "location " + (visual.Index + 1) + " names factory level " + visual.UnlockLevel);
+                var pad = grid.Layout.PlateCentreOf(new BuildingLocationId(visual.Index));
+                Assert.That(Vector2.Distance(label.bounds.center, pad), Is.LessThan(0.6f), "on its own pad");
+
+                // The pad is a 3D model: the label must be drawn in front of it, with nearly as many pixels as without any pad.
+                var counts = new int[2];
+                for (var pads = 0; pads < 2; pads++)
+                {
+                    grid.R3BlobAdapter.transform.localScale = pads == 0 ? Vector3.zero : Vector3.one;
+                    var with = Frame(bootstrap.FactoryCamera, target, image);
+                    label.enabled = false;
+                    counts[pads] = Difference(with, Frame(bootstrap.FactoryCamera, target, image));
+                    label.enabled = true;
+                }
+
+                Assert.That(counts[0], Is.GreaterThan(100), "the label is in the picture");
+                Assert.That(counts[1], Is.GreaterThan(counts[0] * 0.7f), "the pad does not hide the label of location " + (visual.Index + 1));
+            }
+
+            var opened = locked[0].Index;
+            grid.Render(visuals.Select(v => v.Index == opened ? new SlotVisual(opened, SlotCondition.Empty, SlotGridModel.SlotEmptyKey, null, null, "Empty", false, false, false, 0, "Slot " + (opened + 1)) : v).ToArray());
+            Assert.That(grid.RendererOf(opened, SlotGridView.SlotRendererRole.Label).sprite, Is.Not.EqualTo(LockSprite(catalog, locked[0].UnlockLevel)), "an open location no longer shows the lock");
+            Assert.That(grid.RendererOf(locked[1].Index, SlotGridView.SlotRendererRole.Label).sprite, Is.EqualTo(LockSprite(catalog, locked[1].UnlockLevel)), "the others keep theirs");
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(image);
+        }
+
+        private static Sprite LockSprite(PresentationSpriteCatalog catalog, int level) =>
+            catalog.TryGetEntry(PresentationSpriteCatalog.LockLabelKeyPrefix + level, out var entry) ? entry.Sprite : null;
 
         [UnityTest]
         public IEnumerator AProblemSignStaysForAMomentSoItNeverBlinks()

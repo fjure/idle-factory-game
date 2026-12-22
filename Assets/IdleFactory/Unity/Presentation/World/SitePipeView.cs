@@ -30,7 +30,8 @@ namespace IdleFactory.Unity.Presentation
         private const float DrainBelowDepot = 5.3f;
         private const float DrainHalfWidth = 0.17f;
         private const float DrainStep = 0.36f;
-        private const float BayBelowDepot = 2.75f;
+        private const float BayBelowDepot = 2.35f;
+        private const float BayLeftOfDepot = 2.05f; // clear of the Mine button, which stands in the lower right corner of every screen
         private const float BayHalf = 1.05f;
         private const float LaneLine = 0.09f;
         private const float PaintDepth = -0.01f;
@@ -53,6 +54,9 @@ namespace IdleFactory.Unity.Presentation
         public int ShownBranches { get; private set; }
         public int ShownMains { get; private set; }
         public Renderer Renderer => meshRenderer;
+
+        /// <summary>The four corners of the painted loading bay on the floor.</summary>
+        public Vector2[] BayCorners { get; } = new Vector2[4];
 
         /// <param name="elevationDegrees">The view elevation of the machines, so the light falls on the pipes as on the machines.</param>
         /// <param name="padPlane">The rotation of the building pads, so the painted bay is turned as they are.</param>
@@ -142,13 +146,17 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
 
-            var bay = new Vector2(plan.Depot.x - 0.2f, plan.Depot.y - BayBelowDepot);
+            var bay = new Vector2(plan.Depot.x - BayLeftOfDepot, plan.Depot.y - BayBelowDepot);
             var right = padRight * BayHalf;
             var forward = padForward * BayHalf;
             AddPaint(bay - right - forward, bay + right - forward); // a closed outline: loose corners would read as arrows
             AddPaint(bay - right + forward, bay + right + forward);
             AddPaint(bay - right - forward, bay - right + forward);
             AddPaint(bay + right - forward, bay + right + forward);
+            BayCorners[0] = bay - right - forward;
+            BayCorners[1] = bay + right - forward;
+            BayCorners[2] = bay + right + forward;
+            BayCorners[3] = bay - right + forward;
 
             for (var i = -1; i <= 1; i++)
             {

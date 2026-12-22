@@ -8,7 +8,7 @@ cue colour of their state with the glyph in `ink_0`; the upgrade chevron (R1, T6
 glyph (T656, decision condition 3) is a crate filled to the lid with no arrow, so it cannot be mistaken for the chevron.
 
 Screen size (FR-029, decision condition 1): the manifest records the on-screen size of each sprite in points, 24 for every plate
-(the chevron too since the final look: its light rim, not its size, sets it apart). The engine holds that size fixed against zoom (`MachineIndicatorView`); the sprite art is authored once at 26 art px.
+(the chevron too: same size and glyph contrast as every plate, but a thin muted rim, so it stays calm; owner 2026-12-22). The engine holds that size fixed against zoom (`MachineIndicatorView`); the sprite art is authored once at 26 art px.
 
 Pure functions of (palette, source): no randomness, no clock, no absolute paths, so a rerun is byte-identical. The size rules (UX-1) are
 the plate size (a plated glyph of at least 24 pt at `n_min` on every class: 26 art px is 26.0 pt on the 2.0 px/pt classes and 29.7 pt on
@@ -31,7 +31,7 @@ from . import pixel_pass as pp
 from .color import contrast_ratio, luma, simulate_cvd
 from .palette import PALETTE_V1_PATH, Palette, load_palette
 
-SCRIPT_VERSION = "f007-final-1"
+SCRIPT_VERSION = "f007-final-2"
 ART_BIBLE = "F004-PAB v1.1.0 (shapes); F007 prototype brief placeholder"
 BRIEF = ("F007-T611/T656 indicator glyph family (specs/007-stylized-industrial-visual-reboot/research.md R10; reviews/direction-brief.md 6.2; "
          "mockups/r1/README.md)")
@@ -44,7 +44,8 @@ MIN_STROKE_PX = 2          # UX-1: strokes of at least 2 art px
 MIN_CONTRAST = 3.0         # UX-3: glyph against plate
 TARGET_POINTS = 24.0       # FR-029, decision condition 1: the plated glyph is 24 pt on screen at every zoom and class
 UPGRADE_SIZE_RATIO = 1.0   # the chevron plate is as large as a state plate: the 24 pt floor holds for it too (FR-029, final look)
-RIM_PX = 2                 # the light rim of the chevron plate inside the ink outline, so it stands out from dark steel and from the floor
+RIM_PX = 1                 # the thin muted rim of the chevron plate inside the ink outline: it parts the plate from dark steel without shining (owner 2026-12-22: calmer)
+RIM_ID = "plate_2"
 DIRECTIONS = ("normal", "grayscale", "protanopia", "deuteranopia", "tritanopia")
 
 # F007 sprite key -> (state, plate fill colour id, glyph name, glyph scale about the plate centre, glyph colour id). The five state rows keep the F004
@@ -119,12 +120,12 @@ def build_sprite(key: str, palette: Palette) -> Image.Image:
     """The finished 26 x 26 RGBA sprite: plate, glyph (in its glyph colour), 1 px `ink_0` outline."""
     sprite = raw_sprite(key, palette)
     if key == UPGRADE_KEY:
-        _paint_rim(sprite, palette.rgb(SPECS[key][4]))
+        _paint_rim(sprite, palette.rgb(RIM_ID))
     return pp.add_outline(sprite, palette.rgb(INK_ID))
 
 
 def _paint_rim(sprite: Image.Image, colour) -> None:
-    """Paints the outer `RIM_PX` rings of the plate in the light glyph colour."""
+    """Paints the outer `RIM_PX` rings of the plate in `colour`."""
     plate = plate_mask()
     solid = lambda x, y: 0 <= x < INNER and 0 <= y < INNER and plate[y][x]
     for y in range(INNER):

@@ -574,6 +574,27 @@ namespace IdleFactory.Tests.PlayMode.F007
                     }
                 }
 
+                // The painted loading bay lies in the open: no button or bar of the interface covers it.
+                var shellRoot = run.Bootstrap.RunShell.Root;
+                var bay = run.Bootstrap.SiteView.Pipes.BayCorners.Select(c => UnityEngine.UIElements.RuntimePanelUtils.CameraTransformWorldToPanel(shellRoot.panel, new Vector3(c.x, c.y, 0f), camera)).ToArray();
+                var bayArea = Rect.MinMaxRect(bay.Min(p => p.x), bay.Min(p => p.y), bay.Max(p => p.x), bay.Max(p => p.y));
+                Assert.That(bayArea.width, Is.GreaterThan(20f), "the bay is painted");
+                var world = UnityEngine.UIElements.UQueryExtensions.Q(shellRoot, "world-column").worldBound;
+                if (bayArea.yMin < world.yMin || bayArea.yMax > world.yMax || bayArea.xMin < world.xMin || bayArea.xMax > world.xMax)
+                {
+                    outside.Add(size + ": the loading bay " + bayArea + " leaves the world view " + world);
+                }
+
+                var mine = UnityEngine.UIElements.UQueryExtensions.Q(shellRoot, "factory-ore-vein");
+                Assert.That(mine.resolvedStyle.display, Is.EqualTo(UnityEngine.UIElements.DisplayStyle.Flex), "the Mine button is on show");
+                foreach (var control in new[] { mine, UnityEngine.UIElements.UQueryExtensions.Q(shellRoot, "zoom-column") })
+                {
+                    if (control.resolvedStyle.display != UnityEngine.UIElements.DisplayStyle.None && control.worldBound.Overlaps(bayArea))
+                    {
+                        outside.Add(size + ": " + control.name + " " + control.worldBound + " covers the loading bay " + bayArea);
+                    }
+                }
+
                 var floors = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude).Where(r => r.enabled && r.sprite != null && r.sprite.name.Contains("env-floor")).ToArray();
                 Assert.That(floors.Length, Is.GreaterThan(1));
                 foreach (var a in floors)
@@ -605,6 +626,35 @@ namespace IdleFactory.Tests.PlayMode.F007
                     Assert.That(site.Pipes.Renderer.bounds.min.z, Is.GreaterThan(animator.transform.position.z), "the lines lie behind " + animator.name + " and never cover it");
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator TheDepotComesToRestAndGoesOnFromThere()
+        {
+            var place = Adapter.DepotView.transform.position;
+            Adapter.ShowDepot(place, 1, true);
+            Advance(10f, false);
+            var first = Pose(Adapter.DepotView);
+            Advance(10.7f, false);
+            Assert.That(Pose(Adapter.DepotView).Zip(first, Quaternion.Angle).Max(), Is.GreaterThan(1f), "the depot works while a machine runs");
+            Adapter.ShowDepot(place, 1, false);
+            var time = 10.7f;
+            for (var i = 0; i < 60; i++)
+            {
+                time += 1f / 60f;
+                Advance(time, false);
+            }
+
+            var stopped = Pose(Adapter.DepotView);
+            Advance(time + 5f, false);
+            Assert.That(Pose(Adapter.DepotView).Zip(stopped, Quaternion.Angle).Max(), Is.LessThan(0.001f), "nothing moves on a stopped depot");
+            Adapter.ShowDepot(place, 1, true);
+            time += 5f + 1f / 60f;
+            Advance(time, false);
+            Assert.That(Pose(Adapter.DepotView).Zip(stopped, Quaternion.Angle).Max(), Is.LessThan(3.5f), "it starts from where it stood");
+            Advance(time + 1.3f, false);
+            Assert.That(Pose(Adapter.DepotView).Zip(stopped, Quaternion.Angle).Max(), Is.GreaterThan(1f), "and works again");
+            yield return null;
         }
 
         [Test]

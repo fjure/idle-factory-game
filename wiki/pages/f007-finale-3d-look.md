@@ -30,3 +30,6 @@ Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md).
 - Deck chunks need a small overlap and opaque tile edges, or hairlines show once the joints are gone. (S075)
 - `run_tests` over MCP can lose a full EditMode run to a domain reload; use `scripts/test-unity.ps1` for full suites. (S075)
 - `taskkill` without `/F` does not close a Unity editor; a leftover editor makes a CLI run fail on the project lock. (S075)
+- Tests in this assembly play the phone: another window in front suspends the run, and the HUD says "The factory is not available right now". A windowed picture or measuring session uses `LifecyclePlatform.Override(false)`. Pin the density with `ScreenShape.ApplyDensity`: the shell measures the PC again every now and then and shrinks signs and buttons. (S075)
+- In a windowed editor the frame counters can include the game view: triangles and material switches double. Compare the triangle count before believing a jump, or measure without a window. (S075)
+- The full Play Mode suite takes about 17 minutes on this PC; `scripts/test-unity.ps1` stops at 900 s unless `-TimeoutSeconds 3000` is given. (S075)

@@ -12,7 +12,7 @@ Workload: 12 machines, all at level 50, three of each type, all producing, depot
 | Triangles in view | at most 150,000 | 12 x the largest stage plus pads and depot as the standard camera draws them (second detail level; all near models together would be about 241,000) | Editor: 119,819 mixed types, 130,276 with 12 Miners |
 | Draw calls / SetPass calls | at most 200 / 50 | R1 SetPass limit kept; one draw per material and mesh part | Editor: 163 / 42 |
 | Shared materials of the machines | at most 17, none created at runtime | one per stage and pad | Editor: 11 in this workload, constant over 3,600 frames |
-| World-art texture memory | **at most 16 MB** (M2 figure; the older plan value was 8 MB) | 16 stages x one 1024 colour and one 512 mask at ASTC 6x6, plus pads, depot, site | Computed about 13 MB. **The owner decides about 8 or 16 MB**: 8 MB needs 512 colour textures, which look visibly softer at the closest zoom |
+| World-art texture memory | **at most 16 MB** (M2 figure; the older plan value was 8 MB) | 16 stages x one 1024 colour and one 512 mask at ASTC 6x6, plus pads, depot, site | Computed about 13 MB. The owner accepted 16 MB on 2026-12-22, **subject to the device measurement**. 8 MB needs 512 colour textures, which look visibly softer at the closest zoom |
 | Process memory, phone | at most +20 MB over the F006 look | `performance-r1.md` | Open |
 | Memory per frame (managed) | no growth above the F006 look by more than 10 % | `performance-r1.md` | Editor heap 77.0 to 78.9 MB over 3,600 frames with mixed types, 76.0 to 75.4 MB with 12 Miners; editor code included |
 | Release APK | at most 150 MB in all; at most +10 MB over the F006 release | F004 budget; `performance-r1.md` | See `finale-evidence.md` |

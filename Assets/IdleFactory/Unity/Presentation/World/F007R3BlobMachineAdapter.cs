@@ -377,6 +377,9 @@ namespace IdleFactory.Unity.Presentation
             return model;
         }
 
+        /// <summary>True when the machine works on the right rim of its pad, where signs stand: the Smelter pours into a ladle there. Its signs take the left rim instead.</summary>
+        public static bool WorksOnTheRightRim(string machineId) => string.Equals(NormalizeFamily(machineId), "smelter", StringComparison.Ordinal);
+
         public bool HasFamily(string machineId)
         {
             EnsureInitialized();

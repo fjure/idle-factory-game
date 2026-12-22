@@ -967,6 +967,7 @@
     flex-shrink: 0;
 }
 
+/* The name of a value stays above it, so the strip keeps to one line on a usual phone, and the corner glyph of a value gets room of its own beside the large digits. */
 .run-text-scale--120 .run-stat,
 .run-text-scale--130 .run-stat,
 .run-text-scale--140 .run-stat,
@@ -977,31 +978,7 @@
 .run-text-scale--190 .run-stat,
 .run-text-scale--200 .run-stat {
     flex-shrink: 0;
-}
-
-.run-text-scale--120 .run-stat__body,
-.run-text-scale--130 .run-stat__body,
-.run-text-scale--140 .run-stat__body,
-.run-text-scale--150 .run-stat__body,
-.run-text-scale--160 .run-stat__body,
-.run-text-scale--170 .run-stat__body,
-.run-text-scale--180 .run-stat__body,
-.run-text-scale--190 .run-stat__body,
-.run-text-scale--200 .run-stat__body {
-    flex-direction: row;
-    align-items: center;
-}
-
-.run-text-scale--120 .run-stat__caption,
-.run-text-scale--130 .run-stat__caption,
-.run-text-scale--140 .run-stat__caption,
-.run-text-scale--150 .run-stat__caption,
-.run-text-scale--160 .run-stat__caption,
-.run-text-scale--170 .run-stat__caption,
-.run-text-scale--180 .run-stat__caption,
-.run-text-scale--190 .run-stat__caption,
-.run-text-scale--200 .run-stat__caption {
-    margin-right: 4px;
+    padding-right: 11px;
 }
 
 .run-text-scale--120 .run-overdrive__body,

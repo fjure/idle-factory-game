@@ -23,12 +23,15 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         private RunSceneRun run;
         private string root;
+        private IDisposable lifecycle;
 
         private F007R3BlobMachineAdapter Adapter => run.Bootstrap.SlotGrid.R3BlobAdapter;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            // Another window in front of the editor must not suspend the game under test; the suspension test asks for the phone's behaviour itself.
+            lifecycle = IdleFactory.Unity.Bootstrap.LifecyclePlatform.Override(false);
             root = RunSceneRun.NewRoot();
             yield return Launch(new RunSceneClock());
         }
@@ -39,6 +42,17 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return run.Stop();
             RunSceneRun.DeleteRoot(root);
             SpriteMaterialPolicy.Explicit = null;
+            lifecycle?.Dispose();
+            lifecycle = null;
+        }
+
+        // The same content with a sale of the factory that is allowed early.
+        private static byte[] EarlyPrestigeContent()
+        {
+            var text = Encoding.UTF8.GetString(RichContent());
+            var early = new Regex("(\"threshold\"\\s*:\\s*\\{\\s*\"base\"\\s*:\\s*)\\d+").Replace(text, "${1}100000", 1);
+            Assert.That(early, Is.Not.EqualTo(text));
+            return Encoding.UTF8.GetBytes(early);
         }
 
         private static byte[] RichContent()
@@ -50,10 +64,10 @@ namespace IdleFactory.Tests.PlayMode.F007
             return Encoding.UTF8.GetBytes(text);
         }
 
-        private IEnumerator Launch(RunSceneClock clock)
+        private IEnumerator Launch(RunSceneClock clock, Func<byte[]> content = null)
         {
             run = new RunSceneRun(root, clock);
-            yield return run.Start(RichContent);
+            yield return run.Start(content ?? RichContent);
             yield return Frames(6);
             Assert.That(run.Bootstrap.IsInitialized, Is.True, run.Bootstrap.InitializationError);
         }
@@ -78,7 +92,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             for (var slot = 0; slot < 12; slot++)
             {
                 var built = commands.Build(slot, Types[(slot + slot / 4) % 4]);
-                Assert.That(built.IsSuccess, Is.True, "location " + (slot + 1));
+                Assert.That(built.IsSuccess, Is.True, "location " + (slot + 1) + " " + built.ReasonCode + ", cash " + run.Bootstrap.RunSession.State.Cash);
                 for (var level = 1; level < levelOf(slot); level++)
                 {
                     Assert.That(commands.Upgrade(built.Value.InstanceId).IsSuccess, Is.True, "location " + (slot + 1) + " level " + level);
@@ -147,6 +161,89 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return Frames(30);
             Assert.That(Shown(), Is.EqualTo(before), "the same machines at the same stage");
             Assert.That(Adapter.ActiveCount, Is.EqualTo(12), "and no second one anywhere");
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator AfterAPrestigeNoMachineAndNoSignOfTheOldFactoryStays()
+        {
+            yield return run.Stop();
+            RunSceneRun.DeleteRoot(root);
+            root = RunSceneRun.NewRoot();
+            yield return Launch(new RunSceneClock(), EarlyPrestigeContent);
+            Build(slot => Levels[slot % 4]);
+            yield return Frames(120);
+            var signs = run.Bootstrap.LookViews.IndicatorView;
+            bool AnySign(int slot) => signs.IndicatorRendererOf(slot).enabled || signs.UpgradeRendererOf(slot).enabled;
+            Assert.That(Adapter.ActiveCount, Is.EqualTo(12));
+            Assert.That(Enumerable.Range(0, 12).Count(AnySign), Is.GreaterThan(0), "the old factory has signs to lose");
+
+            var commands = run.Bootstrap.RunCommands;
+            var confirmed = commands.ConfirmPrestige();
+            Assert.That(confirmed.IsSuccess, Is.True, confirmed.ReasonCode);
+            var promoted = commands.PromotePrestige();
+            Assert.That(promoted.IsSuccess, Is.True, promoted.ReasonCode);
+            yield return Frames(120);
+            Assert.That(run.Bootstrap.RunSession.State.RunNumber, Is.EqualTo(2));
+            Assert.That(Adapter.ActiveCount, Is.Zero, "no machine of the old factory stands there");
+            Assert.That(Enumerable.Range(0, 12).Where(AnySign), Is.Empty, "and none of its signs");
+
+            commands = run.Bootstrap.RunCommands;
+            var built = commands.Build(0, "machine.smelter");
+            Assert.That(built.IsSuccess, Is.True, built.ReasonCode);
+            yield return Frames(120);
+            Assert.That(Shown()[0], Does.Not.Match("_s[1-3]"), "the first machine of the new factory starts at its first stage");
+            Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "a Smelter without ore says so");
+            Assert.That(Enumerable.Range(1, 11).Where(AnySign), Is.Empty, "and only it has a sign");
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator ASuspendedGameComesBackWithTheSameMachinesWithoutAJump()
+        {
+            using (IdleFactory.Unity.Bootstrap.LifecyclePlatform.Override(true))
+            {
+                var bootstrap = run.Bootstrap;
+                bootstrap.RuntimeHost.SendMessage("OnApplicationFocus", true);
+                bootstrap.RunLifecycle.NotifyFocusChanged(true);
+                Build(slot => Levels[slot % 4]);
+                yield return Frames(120);
+                var before = Shown();
+                var instances = Enumerable.Range(0, 12).Select(Adapter.BoundViewOf).ToArray();
+                var worker = Enumerable.Range(0, 12).First(slot => bootstrap.SlotGrid.Visuals[slot].MachineKey == "F003-MACHINE-MINER" && bootstrap.SlotGrid.Visuals[slot].BadgeKey == SlotGridModel.BadgeRunningKey);
+                Quaternion[] PoseOf(int slot) => Adapter.BoundViewOf(slot).GetComponentsInChildren<Transform>(true).Select(t => t.localRotation).ToArray();
+                float Turned(Quaternion[] a, Quaternion[] b) => a.Zip(b, Quaternion.Angle).Max();
+                var running = PoseOf(worker);
+                yield return Frames(10);
+                Assert.That(Turned(PoseOf(worker), running), Is.GreaterThan(0.05f), "it works before");
+
+                // What the phone sends when the player leaves the app: focus lost, then paused; every component of the scene hears it.
+                void Send(string message, bool value)
+                {
+                    foreach (var part in bootstrap.gameObject.scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<MonoBehaviour>()).Where(c => c != null).Select(c => c.gameObject).Distinct())
+                    {
+                        part.SendMessage(message, value, SendMessageOptions.DontRequireReceiver);
+                    }
+                }
+
+                Send("OnApplicationFocus", false);
+                Send("OnApplicationPause", true);
+                var left = PoseOf(worker);
+                var active = run.Clock.CumulativeActiveSeconds;
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.That(Turned(PoseOf(worker), left), Is.LessThan(0.001f), "nothing moves while the game is away");
+                run.Clock.UtcNow = run.Clock.UtcNow.AddMinutes(30);
+                run.Clock.CumulativeActiveSeconds = active;
+                Send("OnApplicationPause", false);
+                Send("OnApplicationFocus", true);
+                yield return null;
+                Assert.That(Turned(PoseOf(worker), left), Is.LessThan(12f), "it goes on from where it stood instead of jumping by the time away");
+                yield return Frames(120);
+                Assert.That(Shown(), Is.EqualTo(before), "the same machines at the same stage");
+                Assert.That(Enumerable.Range(0, 12).Select(Adapter.BoundViewOf), Is.EqualTo(instances), "and the very same models");
+                Assert.That(Adapter.ActiveCount, Is.EqualTo(12));
+                Assert.That(bootstrap.RunSession.IsLifecycleBlocked, Is.False, "the game runs again");
+            }
         }
     }
 }

@@ -43,15 +43,22 @@ Round 4 of the architecture and the tests lens also covers the change of the flo
 
 **SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, D7 of the UX lens is provisional because no clip shows a stopped machine among running ones, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
 
+## Owner points of 2026-12-22, worked in after round 6
+
+| Point | Change | Proof |
+|---|---|---|
+| Calmer upgrade sign | The bright frame is gone: a thin muted rim (`plate_2`), only the arrow is bright. Size, tap area and arrow contrast (5.8:1) unchanged | `test_the_chevron_is_calm_and_as_legible_as_before` |
+| Ladle hidden by the warning | The Smelter's signs stand on its left rim; ladle and fire door are free at every stage, phone and tablet | `ASignOpensItsOwnMachineAndCoversNoOther`, part `CheckDistances` |
+| Distance of signs | Left signs stand further in and higher; at least 10 pt instead of about 6, with the card open and closed | same test |
+| Overlaps at 200 % text | The name of a value stays above it, the corner glyph has its own room, the strip stays one row at 411 pt | `F5_AtLargeTextNoPartOfTheStripLiesOnAnother` |
+| Loading bay on tablets | The bay lies left of the depot, clear of the Mine button and the bars in all four screen shapes | `EveryMachineAtLevel50AndTheDepotStandInsideTheViewAtEveryScreenShape` |
+| Four missing tests | Signs after a prestige, suspension and return, stop of the depot, lock labels | `AfterAPrestigeNoMachineAndNoSignOfTheOldFactoryStays`, `ASuspendedGameComesBackWithTheSameMachinesWithoutAJump`, `TheDepotComesToRestAndGoesOnFromThere`, `ALockedLocationShowsItsLevelOnThePadUntilItOpens` |
+
 ## Open findings, none of high severity
 
-- Tests that are still missing: signs after a prestige, a resume from a real suspension with the 3D machines, the stop of the depot, the lock labels. 200 % text is proven by pictures only.
-- The information icons in the head line touch the numbers at 200 % text size, and the settings gear moves to a row of its own.
-- On a phone the warning sign still covers the lower part of the Smelter's ladle at levels 25 and 50; the art lens also sees the fire door partly covered, the UX lens sees it clear.
+- With a warning and an upgrade at once, the chevron of a Smelter lies over part of its body and feed tray.
 - Near-white steel grades slightly above full white, so the brightest highlights can clip.
-- The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner decides.
-- With the machine card open, a red sign and the neighbour's chevron stand about 6 points apart.
+- The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner accepted the turn on 2026-12-22.
 - The crates of the depot stand mostly behind its hall.
-- The loading bay is cut by the Mine button on tablets.
 - The superseded look-C machine models stay in the project, because the look profile refers to them. They are not drawn.
 - The floor shader's soft wear costs one sine pair per pixel; its price on the phone is not measured.

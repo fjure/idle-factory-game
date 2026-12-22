@@ -287,3 +287,29 @@ Source: the owner brief "F007-X3 – Premium Industrial Art Direction & Portrait
 - Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward; the superseded requirements are documented explicitly.
 
 Consequence (workstream W3, this session): `spec.md` Session 2026-12-17, FR-011b and "Superseded requirements"; FR-011a, the mobile-landscape capture class, the 640 × 360 class and its T665 Q4 exception are superseded. In `tasks.md`, T693, T697, T682, T687 and T667 now use the portrait classes emuP, tabP and phoneP-card. The new story T700 (WU70) removes the auto-rotation setting, the landscape code branches and the landscape tests. In the Gate A page, the landscape framing F1L is withdrawn. Art Bible v1 stays frozen; v2 (T667) drops its landscape rules.
+
+## Owner feedback on the finale: basic direction accepted, ten points before the final acceptance (2026-12-22)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die visuelle Grundrichtung von F007 gefällt mir und wird grundsätzlich akzeptiert. Behalte Variante C, die aktuelle Farbwelt, die diagonale Maschinenausrichtung und die gebündelten Kupferleitungen bei. Die abweichende Drehung der Montagemaschine akzeptiere ich. Das Texturbudget von 16 MB ist vorbehaltlich der Gerätemessung in Ordnung. Bitte vor der finalen Abnahme noch folgende Punkte bearbeiten:
+>
+> 1. Upgrade-Symbole optisch beruhigen, ohne die nachgewiesene Lesbarkeit und Touch-Fläche zu verschlechtern.
+> 2. Überdeckung der Gießpfanne durch das Warnsymbol beheben.
+> 3. Symbolabstände bei geöffneter Maschinenkarte verbessern.
+> 4. Überlappungen bei 200 % Schriftgröße beseitigen.
+> 5. Überdeckung der Ladefläche auf Tablets korrigieren.
+> 6. Die vier bekannten automatisierten Testlücken schließen.
+> 7. Vollständige Testergebnisse und Release-Build-Nachweise ergänzen.
+> 8. Die HTML-Abnahme vollständig fertigstellen und sämtliche Platzhalter ersetzen.
+> 9. Die Pixel-Messung vorbereiten und dafür meine Freigabe abwarten.
+> 10. Anschließend den finalen Stand erneut unabhängig prüfen lassen.
+>
+> Keine weitere grundlegende Überarbeitung der Maschinenmodelle. Keine Erweiterung des vereinbarten Featureumfangs. Die finale Abnahme und der Merge bleiben offen.
+
+What this decides:
+
+- Accepted in principle: the visual direction. Kept: Variant C (row pitch 3.6), the colours, the diagonal machine orientation, the bundled copper lines.
+- Accepted: the different turn of the Assembler (a quarter turn against the reference, for a silhouette apart from the Press).
+- Accepted subject to the device measurement: the 16 MB texture budget (`budget-set-v2.md`). Without that measurement it is not final.
+- Not decided, still with the owner: the final visual acceptance, the time slot for the Pixel measurement, the merge of PR #914, the human ratings, and the signatures under T669.
