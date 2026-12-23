@@ -1,6 +1,6 @@
 # Evidence of the finalisation (T706, PR 914)
 
-Date 2026-12-23. Code under test: `c4e77980`. Every number names where it was taken. The phone figures are in `performance-final.md`. Agent reviews are in `finale-reviews.md`, editor figures in `f007-final-figures.txt`, moved test ids in `rebaseline-map.md`, the owner's page is `F007-Finale-Abnahme.html`.
+Date 2026-12-23. Code under test: `8202e3b6`. Every number names where it was taken. The phone figures are in `performance-final.md`. Agent reviews are in `finale-reviews.md`, editor figures in `f007-final-figures.txt`, moved test ids in `rebaseline-map.md`, the owner's page is `F007-Finale-Abnahme.html`.
 
 ## Status words
 
@@ -15,16 +15,25 @@ Date 2026-12-23. Code under test: `c4e77980`. Every number names where it was ta
 
 ## Tests
 
-All on `c4e77980`, Unity 6000.6.0f1, Windows workstation, 2026-12-23 04:01 to 04:38:
+All on `8202e3b6`, Unity 6000.6.0f1, Windows workstation, 2026-12-23 16:23 to 17:13:
 
 | Suite | Result |
 |---|---|
 | Edit Mode | 3655 of 3655 passed |
-| Play Mode | 2865 passed, 0 failed, 16 skipped (the explicit capture tests) |
-| Windows test player (`StandalonePlayer`) | 118 of 118 passed |
+| Play Mode | 2944 passed, 0 failed, 32 skipped (all of them explicit capture tests) |
+| Windows test player (`StandalonePlayer`) | 120 of 120 passed |
 | Art pipeline | 886 passed |
 
-The runner reports exit 1 for Play Mode because the explicit capture tests count as skipped; no test failed.
+The runner reports exit 1 for Play Mode because the explicit capture tests count as skipped.
+
+**Earlier runs of the same day on `aa76581d` that were not green:**
+
+- Edit Mode, 3654 of 3655: `W001MeasuresWarmedCoreAdvanceAndZeroManagedAllocations` saw one allocation in one sample. This feature does not change that code; the repeated full suite passed.
+- Play Mode directly after an Android build, 3 failures. **One of them was a real fault of this feature.** `TheLampLightOnTheFloorHasNoStepAcrossAChunkBoundary` (26.5, limit 3) led to hard, jagged patches in the floor with the shaders of the Android target. The cause was the cheaper wave of `a203ff7a` in half precision. Fixed in `ffa4286c`; `TheBareFloorHasNoHardEdges` is new (Android target: 48.7 before, 7.5 after, limit 10; Windows target 2.9, limit 6). The phone pictures taken with the old formula show no patches.
+- The other two: `TheSkyHasNoLineAtTheTileJoinsAndTheZenithBandJoin` fails with Android textures with exactly this value (2.50, `docs/agents/workstation-pitfalls.md`). `FlushThroughTheRealFileLayerStaysInTheAllocationAndMillisecondBudget` measures a disk write (183 ms once, limit 25) and passed in the repeated suite.
+- Repeated full Play Mode suite with the Windows target: 2943 passed, 0 failed, 32 skipped.
+
+**Known limit:** with the Android target active the lamp test still reads 7.9 (limit 3), from a thin seam between two floor tiles. On the phone pictures that seam is below 2 of 255 steps on average and was there before this change.
 
 The capture tests of `F007AcceptanceCaptureTests` are explicit: they write the pictures of the owner's page and are skipped in the suites. The runner's default limit of 900 seconds is too short for the full Play Mode suite on this PC (about 17 minutes); it was run with `-TimeoutSeconds 3000`.
 
@@ -32,7 +41,9 @@ The capture tests of `F007AcceptanceCaptureTests` are explicit: they write the p
 
 ## Release build
 
-`check-release-build.ps1 -RequireVariantCount` on the release APK of `c4e77980` (`BuildAndroidArm64Release`): PASS, 0 findings. Size 53,175,374 bytes (50.7 MB; limit 150 MB). Shader variants 374 GLES3 and 370 Vulkan, limit 490 per API. SHA-256 `f2069774131114cee842d9d90c6fac6d6fac870ea6006bd379dae946cd9b142d`.
+`check-release-build.ps1 -RequireVariantCount` on the release APK of `8202e3b6` (`BuildAndroidArm64Release`): PASS, 0 findings. Size 51,706,298 bytes (limit 150 MB). Shader variants 370 GLES3 and 366 Vulkan, limit 490 per API; the stored figures were lowered from 374 and 370 because the shadow variants of `F007Baked` are gone. SHA-256 `9853c00576afe77e666f6b2a81b18575655363f1bd8f7dfe0944b745726a1c64`.
+
+Two measuring builds for the next phone session are ready: `idle-factory-f007-pixel4.apk` (this state) and `idle-factory-main-pixel.apk` (branch `claude/f007-t700-portrait`, F006 look without the 3D machines) as the clean memory baseline.
 
 ## Phone measurement
 

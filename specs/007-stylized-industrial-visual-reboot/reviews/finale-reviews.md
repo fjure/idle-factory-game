@@ -94,6 +94,8 @@ Two fresh agents, read-only. Their verdicts are agent evidence and replace no hu
 
 Second check on `aa76581d`: Test/QA and Architecture **PASS**, UI/UX (test page) **PASS**. The shipped code is the same as in `a203ff7a`; only three test files changed.
 
+**After that check** a red test run led to a real fault: jagged patches in the floor with the shaders of the Android target, caused by the half-precision wave of `a203ff7a`. Fixed in `ffa4286c` and `8202e3b6` with a new test (`finale-evidence.md`). Test/QA and Architecture on the fix: **PASS**; its three medium points (phone figures need a caveat, the test needs its own Android limit, the exact cause is not proven) are done. It found no similar calculation in the other shipped F007 shaders (by reading), and no patches in the phone pictures.
+
 Known limits of the page: the signs are visible in the films, so part 1 measures sign and motion together. In part 2 the answer is given after the three seconds, not within them. The reason of a standstill (material, full, off) is read from the sign the game shows; working or standing comes from the game's own state. The result table shows the states over all colours together; the copied text has every single answer, two pictures per state and filter. No scene of part 2 has a full store, because then nearly every machine stops; that sign is asked in part 4. The rates of F006 for SC-008 are compared by hand.
 
 Closed on 2026-12-23: the run with 12 Smelters (steam and glow cost about 0.03 ms), the store that read 0 % with crates on the bay (now "<1%"), and the cost of the floor shader (measured and lowered).

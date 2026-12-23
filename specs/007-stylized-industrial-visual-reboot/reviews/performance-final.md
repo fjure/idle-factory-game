@@ -4,7 +4,7 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2
 
 **Power supply:** all final runs (60 s pairs, ten minutes, power, many Smelters) ran on battery. The "before" pairs and the first switch-off runs ran on the charger. The GPU time does not depend on it as far as the runs show, but before and after differ in this point.
 
-**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" (`idle-factory-f007-pixel2.apk`, built 12:28 from the working tree, SHA-256 `24ef27c7f2a5d383896d72114e539545914d46d9121f3bfd211f9494bf2bdf10`) adds the three savings of section 2. Later changes are not in it: the models without tangents and the text of the header (commit `a203ff7a` and after). A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
+**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" (`idle-factory-f007-pixel2.apk`, built 12:28 from the working tree, SHA-256 `24ef27c7f2a5d383896d72114e539545914d46d9121f3bfd211f9494bf2bdf10`) adds the three savings of section 2. Later changes are not in it: the models without tangents and the text of the header (commit `a203ff7a` and after), and the floor formula in full precision (`ffa4286c`, section 2). A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
 
 **Scene:** checkpoint W005-L (12 machines at levels 52 to 59, all at the last stage), 30 s warm-up, then a fixed camera path of 10 s at each of three zoom levels. Scripts: `scripts/f007-t632/w007d-run.ps1`, `summarize-run.py`, `gpu-per-frame.py`, `gpu-by-variant.py`, `power-rails.py`. Raw data: `test-results/pixel-20261223/` (not in the repository); the tables are in `performance-final/`.
 
@@ -12,7 +12,7 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2
 
 | Item | Limit | F007-C, final | Verdict |
 |---|---|---|---|
-| GPU mean | goal 3.5 ms, acceptable 4.5 ms | 3.28 / 3.29 ms (60 s), 3.27 ms (10 min) | **goal reached** |
+| GPU mean | goal 3.5 ms, acceptable 4.5 ms | 3.28 / 3.29 ms (60 s), 3.27 ms (10 min) | **goal reached by the measured build**; the floor formula changed afterwards, one short run has to confirm it |
 | GPU p99 | 6 ms | per frame 3.65 / 3.59 / 3.62 ms; in the 16.7 ms slices of R1 4.89 / 6.45 / 6.00 ms (ten minutes: 6.003) | **met per frame, not met by the R1 method in 2 of 3 runs**. The method was changed after the measurement; the owner has to accept it (section 3) |
 | Frame rate | 60 Hz, p95 and p99 at most 17 ms | 60.0 per second, p95 at most 16.75 ms, p99 at most 16.83 ms in every minute | met |
 | Intervals of 33 ms or more | at most 3 per 3,500 frames | 0 in both 60 s runs, 1 in ten minutes by the game's timer (2 by the display's) | met |
@@ -43,7 +43,7 @@ The first run gave a GPU mean of 3.89 and 3.91 ms, above the goal of 3.5 ms. The
 So steam and glow are not the cause. Three pieces of work that nobody sees were:
 
 1. **A hidden layer.** The ground was drawn over the full screen and then covered by the floor. It is now left out under the floor (`SiteEnvironmentView.DrawGroundAroundFloor`).
-2. **Six sines per floor pixel** for the soft wear. A cheap wave gives the same picture (largest difference 0.03 of one brightness step of 255).
+2. **Six sines per floor pixel** for the soft wear. A cheap wave gives the same picture (largest difference 0.03 of one brightness step of 255). **Changed after the measurement:** the measured build computed this wave in half precision. That drew hard, jagged patches in the editor with the shaders of the Android target; the phone pictures show none. It is now computed in full precision (`ffa4286c`). What that costs on the phone is not measured. The whole lit floor costs 0.74 ms with the real sines, so the mean stays far below 4.5 ms in any case; whether it stays below 3.5 ms needs the next phone run.
 3. **An empty shadow map** read by every machine pixel, although this look has no realtime shadows. The unused shader variants are gone.
 
 No effect, model, texture or resolution was reduced. Pictures of the phone before and after differ only in moving parts, signs and numbers.
