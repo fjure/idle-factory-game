@@ -313,3 +313,15 @@ What this decides:
 - Accepted: the different turn of the Assembler (a quarter turn against the reference, for a silhouette apart from the Press).
 - Accepted subject to the device measurement: the 16 MB texture budget (`budget-set-v2.md`). Without that measurement it is not final.
 - Not decided, still with the owner: the final visual acceptance, the time slot for the Pixel measurement, the merge of PR #914, the human ratings, and the signatures under T669.
+## Owner order: finish F007 with the additions that still make sense (2026-12-23)
+
+Source: the owner's message in the finalization session (PR #914), after the agent had listed what it still considered worth doing. Verbatim:
+
+> Nein, f008 arbeite ich morgen weiter aus. Was ich von dir brauche ist, dass du f007 komplett abschließt. Inklusive deiner noch sinnvollen Ergänzungen. Arbeite dafür bis heute früh 10 Uhr weiter. Wenn token Limit erreicht wird, warte den refresh ab und arbeite dann weiter. Ich wünsche dir viel Erfolg und freue mich auf dein Ergebnis morgen. Nur Pixel Tests bitte nicht machen . Im Idealfall gast du eine HTML Seite am Ende für mich, die ich analog wie alle anderen reviewen kann.
+
+What this decides:
+
+- The agent's own additions belong to F007. The agent reads them as the five it had listed (T707-T711 in `tasks.md`): Press signs clear of its parts, more space between two warnings, a moment when a machine reaches its next stage, sparing steam and glow, a livelier depot with goods on the loading bay. They widen the scope that the message of 2026-12-22 had closed, and nothing else does. Each one is its own commit, so the owner can reject it alone.
+- Not part of it: calmer warnings for a material shortage and every change of the interface. They wait for F008, which the owner works out.
+- No run on the Pixel phone.
+- Not decided by it, still with the owner: the final visual acceptance (now with the additions), the Pixel measurement, the human ratings, the signatures under T669, the merge of PR #914.

@@ -181,6 +181,7 @@ The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). 
 - **Stays in F007**: the 3D depot in the production scene, the bundled copper production lines, animation phase offsets and a full stop on standstill, all four stages of all four machine types.
 - **Moved out of F007**: see "Deferred from F007 (owner, 2026-12-22)" below. FR-027c is deferred with it; every other binding requirement stays.
 - The final visual acceptance, the human ratings, the Pixel measurement and the merge stay with the owner.
+- **Additions of 2026-12-23** (owner: "Inklusive deiner noch sinnvollen Ergänzungen", `reviews/owner-checkpoints.md`): Press signs clear of its parts (T707), space between two warnings (T708), the moment of a new stage (T709), sparing steam and glow of the Smelter (T710), goods on the loading bay and at the depot by fill step (T711). They change no rule, no number and no save. Each is one commit and can be rejected alone.
 
 ### Agent-decided defaults (finalisation, 2026-12-22)
 
@@ -189,9 +190,13 @@ The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). 
 | Every location carries the 3D ground pad, also without a machine; the build-here mark lies on it | Flat plates between 3D pads looked like two games, and low levels looked empty |
 | Machines and pads turn 152° and tilt 38° | The angle of the approved picture: the front corner of the pad left of the middle, the fire door and the ladle at the front right. An earlier 208° was its mirror image (art review, 2026-12-22) |
 | The Assembler stands a quarter turn on its pad | At the plain angle its arch shared 75 % of its outline with the Press; SC-003 allows 70 %. All 16 combinations of turns were computed; this one leaves the other three types exactly as in the approved picture |
-| Problem sign and upgrade chevron stand on the right rim of the pad, both 24 pt, and grow upward from a fixed lower edge; with both at once the chevron takes the left rim. The Smelter pours on its right rim, so its signs stand on the left, the chevron on top (owner 2026-12-22). Signs of different machines keep at least 10 pt (6 pt on the smallest phone, 360 pt wide). The chevron plate has a thin muted rim, only its arrow is bright. A tap on a sign opens its machine | On the machine they hid the fire door and the ladle; lower down they covered the machine of the next row. The full 24 pt for the chevron is the R1.1 target of T692, after two reviews failed the 0.78 size. It is larger than the "small, calm" mark of the earlier owner note, so the owner sees it in the final acceptance |
+| Problem sign and upgrade chevron stand on the right rim of the pad, both 24 pt, and grow upward from a fixed lower edge; with both at once the chevron takes the left rim. The Smelter pours on its right rim, so its signs stand on the left, the chevron on top (owner 2026-12-22). A Press has parts on both front corners from level 10 on, so its signs stand on the left too, higher, before the column of its frame (T707). Signs of different machines keep at least 10 pt (6 pt on the smallest phone, 360 pt wide). The chevron plate has a thin muted rim, only its arrow is bright. A tap on a sign opens its machine | On the machine they hid the fire door and the ladle; lower down they covered the machine of the next row. The full 24 pt for the chevron is the R1.1 target of T692, after two reviews failed the 0.78 size. It is larger than the "small, calm" mark of the earlier owner note, so the owner sees it in the final acceptance |
 | A problem sign stays 1 second after its problem ended | A machine that waits for a moment in every cycle must not make its sign blink. Motion and lamps still follow the machine at once |
 | On a tall phone the group stands closer to the middle of the picture and the yard in front is a third of a row deep | The first framing left a wide empty floor below the machines (UX review, D4) |
+| Steam and glow only on the Smelter, and only while it works: four thin puffs per chimney, a soft light at the fire door and the ladle | It is the machine with a fire; steam on every machine would make the site restless and cost fill rate |
+| Steam, glow and the dust of a new stage are one mesh with one small shader and no texture; at most 128 soft quads | One draw for the whole site and no texture memory, because the GPU time of the phone is the open risk |
+| A new stage: the machine swells by at most 9 % and settles, light dust and a warm light, 0.9 seconds; nothing on load, on a new factory or under reduced motion | Long enough to be seen, short enough not to disturb several upgrades in a row |
+| Crates in muted wood with brass bands, two pallets that always lie on the bay; the painted stripes inside the bay are gone | The bay looked like an empty marking; the wood is duller than the copper lines, so the lines stay the strongest warm colour |
 | The deck has no joints or grid lines | The approved picture has none, and an upright grid ran against the turned pads (UX review) |
 | A tap may wander 8 points (platform touch slop) before it counts as a drag | 12 pixels are under 5 points on a 420 dpi phone, so real taps turned into drags |
 | The ground carries a drain, one closed, worn loading bay before the depot and wide soft wear | A plain repeated tile looked empty in front of the machines (art review) |
@@ -638,7 +643,7 @@ Not implemented and not accepted in F007. Each item needs its own feature or an 
 |---|---|---|
 | Finish tiers after prestige (extended cosmetic prestige surfaces) | FR-027c; T676-T679 "finish tier" parts | Deferred. The one-cell site patch of tier 1 from the prototype stays in the game; no further tier art exists |
 | Additional purely decorative surroundings | T679 beyond the existing wall, tank, gantry, vein and rail | Deferred |
-| Elaborate extra particle effects | T680 beyond the existing completion ring and state cues | Deferred |
+| Elaborate extra particle effects | T680 beyond the existing completion ring and state cues, and beyond T709 and T710 (owner, 2026-12-23) | Deferred |
 | Further optional looks and variants | R1.1 variants A, C, D; owner ideas A, D, G | Deferred |
 | Additional purely decorative animation | T680, owner idea F | Deferred |
 
