@@ -417,6 +417,41 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(grid.GetComponentsInChildren<LampPool>(true).Length, Is.EqualTo(1));
         }
 
+        // T685: the wide soft patches of the bare floor are soft. A wave computed with too little precision drew hard, jagged patches (about 17 of 255 from one pixel to the next) with the shaders of the
+        // Android target. Two pixels next to each other differ only by the slow wave and the fine grain of the art.
+        [UnityTest]
+        public IEnumerator TheBareFloorHasNoHardEdges()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            site.SetStage(0);
+            grid.SetProjectedPixelsPerCell(60f);
+            var deck = layout.DeckBounds;
+            var (camera, target) = ProbeCamera(deck.center, 7.2f);
+            yield return null;
+            var shot = ReadTarget(camera, target);
+            var from = camera.WorldToScreenPoint(new Vector3(deck.min.x, deck.min.y, 0f));
+            var to = camera.WorldToScreenPoint(new Vector3(deck.max.x, deck.max.y, 0f));
+            var pixels = shot.GetPixels32();
+            float Lum(int x, int y) { var c = pixels[y * shot.width + x]; return 0.299f * c.r + 0.587f * c.g + 0.114f * c.b; }
+            var worst = 0f;
+            var where = string.Empty;
+            var count = 0;
+            for (var y = Mathf.Max(4, Mathf.CeilToInt(from.y) + 4); y < Mathf.Min(shot.height - 4, Mathf.FloorToInt(to.y) - 4); y++)
+            {
+                for (var x = Mathf.Max(4, Mathf.CeilToInt(from.x) + 4); x < Mathf.Min(shot.width - 4, Mathf.FloorToInt(to.x) - 4); x++)
+                {
+                    count++;
+                    var step = Mathf.Max(Mathf.Abs(Lum(x, y) - Lum(x + 1, y)), Mathf.Abs(Lum(x, y) - Lum(x, y + 1)));
+                    if (step > worst) { worst = step; where = x + "," + y; }
+                }
+            }
+
+            Debug.Log("T685-MEASURE floor: " + count + " pixels, max step between neighbours " + worst.ToString("F2") + " at " + where);
+            Assert.That(count, Is.GreaterThan(50000), "the probe looks at the floor");
+            Assert.That(worst, Is.LessThanOrEqualTo(6f), "no hard edge in the bare floor at " + where);
+        }
+
         // M2: the lamp light on the floor is continuous across every chunk boundary. The lit world and the same world with every chunk forced to the key variant are rendered; their difference is the lamp
         // light alone (the machines and the rest cancel), and it must not step across a chunk edge.
         [UnityTest]
