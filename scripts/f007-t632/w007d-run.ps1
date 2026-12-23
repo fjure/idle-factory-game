@@ -54,6 +54,7 @@ $driveLocal = Join-Path $PSScriptRoot 'w007d-drive.sh'
 $perfCfg = @'
 buffers { size_kb: 65536 fill_policy: DISCARD }
 data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "power/gpu_frequency" ftrace_events: "power/gpu_work_period" ftrace_events: "gpu_mem/gpu_mem_total" } } }
+data_sources { config { name: "android.power" android_power_config { battery_poll_ms: 1000 battery_counters: BATTERY_COUNTER_CAPACITY_PERCENT battery_counters: BATTERY_COUNTER_CURRENT battery_counters: BATTERY_COUNTER_VOLTAGE collect_power_rails: true } } }
 duration_ms: __MS__
 '@
 
@@ -170,6 +171,13 @@ function Stop-Perfetto($h) {
 }
 function Dump-Stats([string] $Name) { (AdbText shell dumpsys SurfaceFlinger --timestats -dump) | Set-Content -Encoding utf8 (Join-Path $OutDir "$Name-timestats.txt") }
 function Dump-Pss([string] $Name) { (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$Name-meminfo.txt") }
+function Get-MemoryLine {
+    # Light per-minute reading (T664): resident pages of the app and the GPU driver's total for it. "dumpsys meminfo" walks the whole process and would itself cause a long frame inside the sample.
+    $id = Get-AppPid
+    $rss = if ((AdbText shell run-as $Package cat "/proc/$id/statm") -match '^\d+ (\d+)') { [long]$Matches[1] * $pageKb } else { '?' }
+    $gpu = if ((AdbText shell dumpsys gpu --gpumem) -match "(?m)^Proc $id total: (\d+)") { [math]::Round([long]$Matches[1] / 1024) } else { '?' }
+    "rss_kb=$rss gpu_mem_kb=$gpu"
+}
 function Save-Shot([string] $Name) { Adb shell screencap -p /sdcard/t632-shot.png | Out-Null; Adb pull /sdcard/t632-shot.png (Join-Path $OutDir "$Name.png") | Out-Null; Adb shell rm /sdcard/t632-shot.png | Out-Null }
 function Dismiss-Welcome([string] $Name) {
     Start-Sleep -Seconds 4
@@ -269,6 +277,7 @@ try {
         # The in-app driver sends no input, so the screen would time out in the long runs (observed 2026-12-09: 30 to 56 s app pauses in the sustained series). Stay awake while on AC power.
         if ($InApp) { Adb shell svc power stayon true | Out-Null; Adb shell settings put system screen_off_timeout 1800000 | Out-Null }
     }
+    $pageKb = [int](AdbText shell getconf PAGE_SIZE).Trim() / 1024
     $uid = ''
     $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
     if ($uidMatch.Success) { $uid = $uidMatch.Groups[1].Value }
@@ -337,6 +346,7 @@ try {
                 Start-Sleep -Seconds ($WarmupSeconds - 7)
                 }
                 Wake
+                Log $name "memory at the start: $(Get-MemoryLine)"
                 Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                 $h = Start-Perfetto $name ($SustainedMinutes * 60)
                 $t0 = Get-Date
@@ -346,6 +356,7 @@ try {
                         Log $name "t=$([math]::Round(((Get-Date) - $t0).TotalSeconds))s $(Get-StateLine)"
                     }
                     Dump-Stats ("$name-min{0:D2}" -f $m)
+                    Log $name "memory after minute ${m}: $(Get-MemoryLine)"
                     Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                     Wake
                 }

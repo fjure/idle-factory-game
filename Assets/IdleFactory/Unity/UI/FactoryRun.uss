@@ -1229,6 +1229,23 @@
     padding: 0;
 }
 
+.run-attention__text {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* At large text "+N" stands under the count, as the caption of a value stands over it, so the strip of a usual phone keeps one row with "<1%" and with two digits (F007). */
+.run-text-scale--150.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--160.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--170.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--180.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--190.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--200.factory-hud--compact-portrait .run-attention__text {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 /* The ready state of Overdrive is distinct (T537): the filled accent border and the "Ready" caption in bold, besides the icon. */
 .run-overdrive--ready {
     border-left-color: var(--accent);

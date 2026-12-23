@@ -29,9 +29,8 @@ Shader "IdleFactory/F007/Baked"
             #pragma target 3.0
             #pragma vertex F007BakedVert
             #pragma fragment Frag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // No shadow variants: this look has no realtime shadows (contact shadows are baked), and with the keyword on every pixel would read an empty shadow map (T685).
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #include "F007BakedCommon.hlsl"
 
             half4 Frag(F007BakedVaryings input) : SV_Target

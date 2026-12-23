@@ -78,6 +78,14 @@ Shader "IdleFactory/F007/CLitFloor"
                 return output;
             }
 
+            // sin(x) to within 0.002, without the sine unit: the floor fills the screen, so six real sines per pixel were a measurable share of the frame on a phone (T685).
+            half Wave(float x)
+            {
+                half t = (half)(frac(x * 0.15915494) * 2.0 - 1.0);
+                half y = -4.0h * t * (1.0h - abs(t));
+                return y * (0.775h + 0.225h * abs(y));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
@@ -87,8 +95,8 @@ Shader "IdleFactory/F007/CLitFloor"
 
                 // Wide soft patches in world space, so the bare deck does not show the period of its tile.
                 float2 p = input.positionWS.xy;
-                float wear = sin(p.x * 0.83 + 1.7 * sin(p.y * 0.47 + 0.6)) * sin(p.y * 0.71 + 1.9 * sin(p.x * 0.39)) + 0.6 * sin(p.x * 1.61 + p.y * 1.13 + 2.3 * sin(p.y * 0.87 - p.x * 0.29));
-                texel.rgb *= 1.0h + _Wear * (half)wear;
+                half wear = Wave(p.x * 0.83 + 1.7 * Wave(p.y * 0.47 + 0.6)) * Wave(p.y * 0.71 + 1.9 * Wave(p.x * 0.39)) + 0.6h * Wave(p.x * 1.61 + p.y * 1.13 + 2.3 * Wave(p.y * 0.87 - p.x * 0.29));
+                texel.rgb *= 1.0h + _Wear * wear;
 
                 Light mainLight = GetMainLight();
                 half3 lit = mainLight.color * saturate(dot(normal, mainLight.direction));

@@ -672,15 +672,20 @@ namespace IdleFactory.Tests.PlayMode
         /// <summary>The phones of the suite and the usual 1080 pixel wide Android phone, where the owner saw the overlaps.</summary>
         public static IEnumerable<ShellScreen> PhonesAndPixel() => ShellScreens.Phones().Append(new ShellScreen("phone-portrait 411x914", 411, 914, 0, 24, 0, 16, FactoryHudLayout.CompactPortrait));
 
-        /// <summary>F007 (owner 2026-12-22): at large text nothing in the strip lies on anything else, and on a usual phone the strip stays one row.</summary>
+        /// <summary>F007 (owner 2026-12-22, 2026-12-23): at large text nothing in the strip lies on anything else, and on a usual phone the strip stays one row, also with "&lt;1%" and beside a shortage.</summary>
         [UnityTest]
         public IEnumerator F5_AtLargeTextNoPartOfTheStripLiesOnAnother(
-            [ValueSource(nameof(PhonesAndPixel))] ShellScreen screen, [Values(120, 150, 200)] int percent)
+            [ValueSource(nameof(PhonesAndPixel))] ShellScreen screen, [Values(120, 150, 200)] int percent, [Values("<1%", "88%", "100%")] string value, [Values(false, true)] bool shortage)
         {
             yield return Open(screen, percent);
             var shell = rig.Shell;
             shell.CashButton.Q<Label>("cash-value").text = "4.00 T";
-            shell.StoreButton.Q<Label>("store-value").text = "100%";
+            shell.StoreButton.Q<Label>("store-value").text = value;
+            if (shortage)
+            {
+                shell.SetProductionAttention(new AttentionStrip(AttentionKind.Shortage, "resource.iron-ore", 3, 1, new BuildingLocationId(3)), "Short on Iron Ore", "F003-UI-ICON-WARNING");
+            }
+
             yield return ShellRig.Settle();
             foreach (var host in new VisualElement[] { shell.CashButton, shell.StoreButton })
             {
@@ -698,10 +703,12 @@ namespace IdleFactory.Tests.PlayMode
 
             Assert.That(Intersects(shell.CashButton.worldBound, shell.StoreButton.worldBound), Is.False, $"{screen} @{percent}%: Cash and Store");
             Assert.That(Intersects(shell.StoreButton.worldBound, shell.SettingsButton.worldBound), Is.False, $"{screen} @{percent}%: Store and the gear");
-            if (screen.Width >= 411)
+            // One case has no room at 411 pt: "100%" beside a shortage at the largest text. The gear then stands in a second row, and the checks above still hold.
+            var tooWide = shortage && percent == 200 && value == "100%";
+            if (screen.Width >= 411 && !tooWide)
             {
                 Assert.That(shell.StoreButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the Store stands in the row of the Cash");
-                Assert.That(shell.SettingsButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the gear stands in the row of the values");
+                Assert.That(shell.SettingsButton.worldBound.yMin, Is.LessThan(shell.CashButton.worldBound.yMax), $"{screen} @{percent}%: the gear stands in the row of the values; strip " + string.Join(", ", shell.CashButton.parent.Children().Where(e => IsDisplayed(e)).Select(e => e.name + " " + e.worldBound)));
             }
         }
 

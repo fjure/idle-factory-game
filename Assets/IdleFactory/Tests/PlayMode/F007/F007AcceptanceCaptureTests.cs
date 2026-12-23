@@ -278,6 +278,122 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(saved, Is.GreaterThan(200), "pictures in 10 seconds");
         }
 
+        /// <summary>
+        /// The material of the human tests on machine states (SC-008, SC-009): four factories, each as a film of six seconds and a still, with what every machine really did in that time. The answer key is
+        /// the game's own state, not the sign.
+        /// </summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator K_StateTrial([Values("supplied", "short", "stopped", "full")] string scene)
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var types = scene switch
+            {
+                "supplied" => new[] { 0, 1, 0, 2, 0, 0, 1, 0, 2, 0, 0, 3 },
+                "short" => new[] { 1, 0, 2, 3, 0, 1, 3, 2, 2, 3, 1, 0 },
+                "stopped" => new[] { 3, 0, 1, 0, 3, 0, 1, 3, 0, 0, 1, 3 }, // no Press, so no Assembler ever gets a plate
+                _ => new[] { 0, 2, 0, 1, 2, 0, 0, 0, 1, 2, 0, 0 },
+            };
+            yield return Fill(12, slot => types[slot] == 0 ? 50 : scene == "supplied" ? 30 : 25, slot => types[slot]);
+            var commands = run.Bootstrap.RunCommands;
+            var machines = run.Bootstrap.RunSession.State.Machines;
+            var off = scene switch { "stopped" => new[] { 5, 10 }, "full" => new[] { 3, 8 }, "supplied" => new[] { 6 }, _ => Array.Empty<int>() };
+            foreach (var slot in off)
+            {
+                Assert.That(commands.SetActive(machines[slot].InstanceId, false).IsSuccess, Is.True);
+            }
+
+            yield return Frames(scene == "full" ? 900 : 300);
+            AsDevice();
+            yield return Frames(30);
+            var folder = Path.Combine(Folder, "trial-" + scene);
+            Directory.CreateDirectory(folder);
+            var signs = run.Bootstrap.LookViews.IndicatorView;
+            var grid = run.Bootstrap.SlotGrid;
+            var works = new int[12];
+            var signed = new int[12];
+            var both = new int[12];
+            var shown = new string[12];
+            var region = new Rect(0f, 560f, 1080f, 1460f);
+            var target = new Texture2D(1080, 1460, TextureFormat.RGB24, false);
+            const int Length = 360;
+            for (var frame = 0; frame < Length; frame++)
+            {
+                yield return Frames(1);
+                yield return new WaitForEndOfFrame();
+                for (var slot = 0; slot < 12; slot++)
+                {
+                    var working = grid.Visuals[slot].BadgeKey == SlotGridModel.BadgeRunningKey;
+                    var key = signs.IndicatorKeyOf(slot);
+                    works[slot] += working ? 1 : 0;
+                    signed[slot] += key != null ? 1 : 0;
+                    both[slot] += working && key != null ? 1 : 0;
+                    shown[slot] = key ?? shown[slot];
+                }
+
+                if (frame % 2 == 0)
+                {
+                    target.ReadPixels(region, 0, 0, false);
+                    File.WriteAllBytes(Path.Combine(folder, "f" + (frame / 2).ToString("000") + ".jpg"), target.EncodeToJPG(85));
+                }
+            }
+
+            UnityEngine.Object.Destroy(target);
+            var camera = Camera.main;
+            var key2 = new StringBuilder("slot;type;level;works %;sign %;works under a sign %;sign;x;y;scale\n");
+            for (var slot = 0; slot < 12; slot++)
+            {
+                var pad = grid.transform.TransformPoint(grid.Layout.PlateCentreOf(new BuildingLocationId(slot)));
+                var at = camera.WorldToScreenPoint(pad);
+                var unit = camera.WorldToScreenPoint(pad + Vector3.right).x - at.x;
+                key2.AppendLine(FormattableString.Invariant(
+                    $"{slot};{machines[slot].MachineId};{machines[slot].Level};{100 * works[slot] / Length};{100 * signed[slot] / Length};{100 * both[slot] / Length};{shown[slot]};{at.x:0};{Screen.height - at.y:0};{unit:0.0}"));
+            }
+
+            File.WriteAllText(Path.Combine(folder, "key.csv"), key2.ToString());
+            yield return Shot("trial-" + scene);
+        }
+
+        /// <summary>A store that holds something, but less than one percent: the number beside the crates (owner 2026-12-23).</summary>
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator L_StoreBelowOnePercent()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            yield return Fill(1, _ => 1, _ => 0);
+            Assert.That(run.Bootstrap.RunSession.State.Inventory.Total, Is.InRange(1, 159));
+            yield return Shot("store-below-one");
+            yield return Shot("store-below-one-large-text", 2f);
+        }
+
+        /// <summary>The smallest phone (360 points wide) with a machine card open, at normal and at the largest text size.</summary>
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator M_SmallestPhoneWithCard()
+        {
+            yield return Resolution(720, 1280);
+            yield return Start(true);
+            var mixed = new[] { 1, 10, 25, 50 };
+            yield return Fill(12, slot => mixed[(slot + slot / 4) % 4]);
+            run.Bootstrap.ShellPresenter.OpenSlot(4);
+            foreach (var scale in new[] { 1f, 2f })
+            {
+                for (var i = 0; i < 90; i++)
+                {
+                    ScreenShape.ApplyDensity(run.Bootstrap.RunShell, 320f);
+                    run.Bootstrap.RunShell.ApplyTextScale(scale);
+                    yield return Frames(1);
+                }
+
+                yield return new WaitForEndOfFrame();
+                var picture = ScreenCapture.CaptureScreenshotAsTexture();
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(Folder, scale > 1f ? "small-phone-card-large-text.png" : "small-phone-card.png"), picture.EncodeToPNG());
+                UnityEngine.Object.Destroy(picture);
+            }
+        }
+
         /// <summary>The moment a machine reaches its next build-out stage, as pictures of the live game: every type goes from level 9, 24 or 49 to the next stage by the player's own command.</summary>
         [UnityTest]
         [Timeout(300000)]

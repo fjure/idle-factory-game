@@ -1,0 +1,68 @@
+# variants-set
+window 1	all	mean 3.91	p95 5.43	p99 7.02
+window 2	-Vapour	mean 3.91	p95 5.43	p99 7.24
+window 3	-CLitFloor	mean 3.09	p95 3.87	p99 4.81
+window 4	-Baked	mean 3.27	p95 3.85	p99 4.58
+window 5	far	mean 3.91	p95 4.63	p99 5.53
+window 6	-Blob	mean 3.87	p95 5.27	p99 6.84
+window 7	-PoolDecal	mean 3.89	p95 5.64	p99 7.39
+window 8	-	mean 1.33	p95 1.54	p99 2.06
+window 9	all	mean 3.91	p95 4.74	p99 5.83
+window 10	-Vapour	mean 3.82	p95 5.41	p99 7.08
+window 11	-CLitFloor	mean 3.25	p95 4.01	p99 4.90
+window 12	-Baked	mean 3.28	p95 4.00	p99 4.85
+window 13	far	mean 3.93	p95 4.78	p99 5.52
+window 14	-Blob	mean 3.91	p95 4.72	p99 5.73
+window 15	-PoolDecal	mean 3.94	p95 4.90	p99 5.72
+window 16	-	mean 1.34	p95 1.53	p99 1.99
+
+all	n=2	mean 3.91	p95 5.09	p99 6.43	spread of the means 0.00
+-Vapour	n=2	mean 3.86	p95 5.42	p99 7.16	spread of the means 0.10
+-CLitFloor	n=2	mean 3.17	p95 3.94	p99 4.85	spread of the means 0.15
+-Baked	n=2	mean 3.27	p95 3.92	p99 4.72	spread of the means 0.01
+far	n=2	mean 3.92	p95 4.70	p99 5.52	spread of the means 0.02
+-Blob	n=2	mean 3.89	p95 5.00	p99 6.28	spread of the means 0.04
+-PoolDecal	n=2	mean 3.91	p95 5.27	p99 6.55	spread of the means 0.04
+-	n=2	mean 1.34	p95 1.53	p99 2.02	spread of the means 0.01
+# v2-parts
+window 1	all	mean 3.27	p95 4.54	p99 5.76
+window 2	-Vapour	mean 3.29	p95 3.97	p99 4.78
+window 3	-CLitFloor	mean 2.88	p95 3.44	p99 4.19
+window 4	-Baked	mean 2.04	p95 2.93	p99 4.12
+window 5	-@WorldDeck	mean 3.10	p95 4.78	p99 6.12
+window 6	-@WorldBase	mean 2.81	p95 4.09	p99 5.45
+window 7	-@Overlay	mean 3.25	p95 4.78	p99 6.34
+window 8	-@WorldLinks	mean 3.28	p95 4.83	p99 6.30
+window 9	-@Default	mean 1.99	p95 2.74	p99 4.11
+window 10	-	mean 1.36	p95 1.66	p99 2.82
+
+all	n=1	mean 3.27	p95 4.54	p99 5.76	spread of the means 0.00
+-Vapour	n=1	mean 3.29	p95 3.97	p99 4.78	spread of the means 0.00
+-CLitFloor	n=1	mean 2.88	p95 3.44	p99 4.19	spread of the means 0.00
+-Baked	n=1	mean 2.04	p95 2.93	p99 4.12	spread of the means 0.00
+-@WorldDeck	n=1	mean 3.10	p95 4.78	p99 6.12	spread of the means 0.00
+-@WorldBase	n=1	mean 2.81	p95 4.09	p99 5.45	spread of the means 0.00
+-@Overlay	n=1	mean 3.25	p95 4.78	p99 6.34	spread of the means 0.00
+-@WorldLinks	n=1	mean 3.28	p95 4.83	p99 6.30	spread of the means 0.00
+-@Default	n=1	mean 1.99	p95 2.74	p99 4.11	spread of the means 0.00
+-	n=1	mean 1.36	p95 1.66	p99 2.82	spread of the means 0.00
+# v2-set-6-6
+window 1	all	mean 3.27	p95 5.34	p99 6.50
+window 2	-Vapour	mean 3.22	p95 4.62	p99 6.19
+window 3	all	mean 3.26	p95 5.22	p99 6.28
+window 4	-Vapour	mean 3.23	p95 5.13	p99 6.28
+window 5	all	mean 3.26	p95 4.88	p99 6.12
+window 6	-Vapour	mean 3.23	p95 5.28	p99 6.29
+
+all	n=3	mean 3.26	p95 5.15	p99 6.30	spread of the means 0.01
+-Vapour	n=3	mean 3.23	p95 5.01	p99 6.26	spread of the means 0.01
+# v2-set-12-small
+window 1	all	mean 3.05	p95 3.54	p99 4.32
+window 2	-Vapour	mean 3.04	p95 3.83	p99 4.88
+window 3	all	mean 3.09	p95 3.84	p99 4.73
+window 4	-Vapour	mean 3.03	p95 3.93	p99 4.91
+window 5	all	mean 3.01	p95 3.63	p99 4.63
+window 6	-Vapour	mean 3.01	p95 3.38	p99 4.13
+
+all	n=3	mean 3.05	p95 3.67	p99 4.56	spread of the means 0.09
+-Vapour	n=3	mean 3.03	p95 3.72	p99 4.64	spread of the means 0.03

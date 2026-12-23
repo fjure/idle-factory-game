@@ -244,6 +244,12 @@ namespace IdleFactory.Unity.Presentation
                     continue;
                 }
 
+                if (litFloor != null && element.Kind == SiteElementKind.Ground && element.Tiled)
+                {
+                    count = DrawGroundAroundFloor(element, entry, count);
+                    continue;
+                }
+
                 var renderer = Renderer(count++);
                 renderer.sharedMaterial = SpriteMaterialPolicy.Explicit != null ? SpriteMaterialPolicy.Explicit : slotMaterial;
                 renderer.sprite = entry.Sprite;
@@ -470,6 +476,51 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
 
+            return count;
+        }
+
+        /// <summary>
+        /// Leaves the ground out where the opaque floor hides it: under the floor it was a second full-screen layer that nobody sees (T685, measured on the phone). The four strips start on the tile grid of the
+        /// whole ground, so their picture is the same as before; where they overlap they show the same pixels.
+        /// </summary>
+        private int DrawGroundAroundFloor(SiteElement element, PresentationSpriteEntry entry, int count)
+        {
+            const float UnderFloor = 0.1f;
+            var ground = element.Rect;
+            var hole = ground;
+            foreach (var other in plan.Elements)
+            {
+                if (other.Kind == SiteElementKind.Floor)
+                {
+                    hole = Rect.MinMaxRect(other.Rect.xMin + UnderFloor, other.Rect.yMin + UnderFloor, other.Rect.xMax - UnderFloor, other.Rect.yMax - UnderFloor);
+                }
+            }
+
+            var tileWidth = element.Art.Width;
+            var tileHeight = element.Art.Height;
+            // The last grid line at or before a coordinate; the small step keeps a line that lies exactly on the coordinate.
+            float LineX(float x) => ground.xMin + Mathf.Floor((x - ground.xMin) / tileWidth + 0.001f) * tileWidth;
+            float LineY(float y) => ground.yMin + Mathf.Floor((y - ground.yMin) / tileHeight + 0.001f) * tileHeight;
+            count = DrawGroundStrip(element, entry, count, Rect.MinMaxRect(ground.xMin, ground.yMin, ground.xMax, hole.yMin));
+            count = DrawGroundStrip(element, entry, count, Rect.MinMaxRect(ground.xMin, LineY(hole.yMin), hole.xMin, hole.yMax));
+            count = DrawGroundStrip(element, entry, count, Rect.MinMaxRect(LineX(hole.xMax), LineY(hole.yMin), ground.xMax, hole.yMax));
+            return DrawGroundStrip(element, entry, count, Rect.MinMaxRect(ground.xMin, LineY(hole.yMax), ground.xMax, ground.yMax));
+        }
+
+        private int DrawGroundStrip(SiteElement element, PresentationSpriteEntry entry, int count, Rect rect)
+        {
+            var renderer = Renderer(count++);
+            renderer.sharedMaterial = SpriteMaterialPolicy.Explicit != null ? SpriteMaterialPolicy.Explicit : slotMaterial;
+            renderer.sprite = entry.Sprite;
+            renderer.flipX = false;
+            renderer.sortingLayerID = SortingLayer.NameToID(element.SortingLayer);
+            renderer.sortingOrder = element.Order;
+            renderer.transform.localPosition = new Vector3(rect.xMin + element.Art.PivotX * rect.width, rect.yMin + element.Art.PivotY * rect.height, 0f);
+            renderer.transform.localScale = Vector3.one;
+            renderer.drawMode = SpriteDrawMode.Tiled;
+            renderer.tileMode = SpriteTileMode.Continuous;
+            renderer.size = rect.size;
+            renderer.enabled = true;
             return count;
         }
 

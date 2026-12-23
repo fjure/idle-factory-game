@@ -70,13 +70,15 @@ The minor findings of the last rounds changed three things after `6def855f`: the
 - The glow of a working Smelter colours its fire door and ladle: the dark iron looks brown.
 - At 200 % text the open card of a machine hides the loading bay. The steps "much" and "full" of the depot differ by one crate on the bay.
 - `check-release-build.ps1` still compares the Windows player with the shader figures of T615; that check will differ until the player is measured again. The APK figures are measured.
-- A phone run with 12 Smelters, the worst case for steam and glow, has no checkpoint yet.
 - The upper sign of a Press stands over the gap behind its pad and can look loose there.
-- The bay shows two crates as soon as anything is stored, also while the header still rounds to 0 %.
 - The parts of the Press that the sign test protects are rectangles measured from a picture; a changed Press model needs them measured again.
 - With a warning and an upgrade at once, the chevron of a Smelter lies over part of its side tank. Fire door, ladle (both tested) and feed tray (judged on pictures) are free.
 - On the smallest phone (360 pt wide) signs of different machines keep 6 pt, not 10.
 - Near-white steel grades slightly above full white, so the brightest highlights can clip.
 - The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner accepted the turn on 2026-12-22.
 - The superseded look-C machine models stay in the project, because the look profile refers to them. They are not drawn.
-- The floor shader's soft wear costs one sine pair per pixel; its price on the phone is not measured.
+- With a card open and 200 % text, some machines offer less than an unbroken 44 pt square on a phone of 411 pt, and on the smallest phone the card covers part of the last row. Dragging and zooming, which work with an open card, give every machine the full square (`WithACardOpenAndTheLargestTextEveryMachineAndEveryButtonAnswersATouch`).
+- The process memory on the phone is about 36 to 44 MB above F006, limit 20 MB (`performance-final.md`, section 6).
+- A machine in short supply looks like a stopped one (`finale-evidence.md`, "Can players tell which machines produce?").
+
+Closed on 2026-12-23: the run with 12 Smelters (steam and glow cost about 0.04 ms), the store that read 0 % with crates on the bay (now "<1%"), and the cost of the floor shader (measured and lowered).

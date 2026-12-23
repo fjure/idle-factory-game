@@ -145,6 +145,50 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(site.DrawnCount, Is.EqualTo(0), "a look that does not own the site draws none of it");
         }
 
+        /// <summary>T685: the ground is left out under the opaque floor. No point beside the floor may lose its ground, the picture of the tiles must not shift, and next to nothing may stay hidden under the floor.</summary>
+        [Test]
+        public void TheGroundIsDrawnEverywhereBesideTheLitFloorAndNotUnderIt([Values(2, 3)] int columns)
+        {
+            var site = NewSite(NewLayeredGrid(DenseLayout(columns)));
+            var material = new Material(Shader.Find("Sprites/Default"));
+            rig.Owned.Add(material);
+            site.UseLitFloor(new LitFloorChunks(material, material));
+            site.Configure(SiteCatalog(), SiteArtSet.C);
+            var ground = site.Plan.Of(SiteElementKind.Ground).Single();
+            var floor = site.Plan.Of(SiteElementKind.Floor).Single().Rect;
+            var strips = site.Renderers.Where(r => r.enabled && r.sprite.name == SiteArtSet.C.Ground.Key)
+                .Select(r => new Rect((Vector2)r.transform.localPosition - r.size * 0.5f, r.size)).ToArray();
+            Assert.That(strips, Has.Length.EqualTo(4));
+            foreach (var strip in strips)
+            {
+                var column = (strip.xMin - ground.Rect.xMin) / ground.Art.Width;
+                var row = (strip.yMin - ground.Rect.yMin) / ground.Art.Height;
+                Assert.That(column, Is.EqualTo(Mathf.Round(column)).Within(0.001f), "a strip starts on the tile grid of the ground");
+                Assert.That(row, Is.EqualTo(Mathf.Round(row)).Within(0.001f), "a strip starts on the tile grid of the ground");
+            }
+
+            var under = 0;
+            var hidden = 0;
+            for (var x = ground.Rect.xMin + 0.01f; x < ground.Rect.xMax; x += 0.11f)
+            {
+                for (var y = ground.Rect.yMin + 0.01f; y < ground.Rect.yMax; y += 0.11f)
+                {
+                    var point = new Vector2(x, y);
+                    var drawn = strips.Any(s => s.Contains(point));
+                    if (!floor.Contains(point))
+                    {
+                        Assert.That(drawn, Is.True, $"no ground at {point}, beside the floor {floor}");
+                        continue;
+                    }
+
+                    under++;
+                    hidden += drawn ? 1 : 0;
+                }
+            }
+
+            Assert.That(hidden, Is.LessThan(under * 0.25f), "ground that the floor hides");
+        }
+
         // ---------------------------------------------------------------------------------------------- stopped machines
 
         [Test]

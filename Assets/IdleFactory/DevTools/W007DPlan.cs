@@ -31,6 +31,12 @@ namespace IdleFactory.DevTools
         /// <summary>T664: a non-empty <c>prof=&lt;file&gt;</c> records a binary profiler log of the sample window to that file (allocation attribution). Empty (default) records nothing.</summary>
         public string ProfilerLogPath { get; private set; } = string.Empty;
 
+        /// <summary>
+        /// T685: a comma-separated <c>variants=</c> list, one entry per window in turn, to find what costs GPU time inside one session: <c>all</c> draws everything, <c>-Name</c> leaves out every renderer whose
+        /// shader name ends with that name (for example <c>-Vapour</c>), <c>-@Name</c> every renderer on that sorting layer or whose object name starts with it, <c>far</c> draws every machine with its far model. Empty (default) changes nothing.
+        /// </summary>
+        public string[] Variants { get; private set; } = Array.Empty<string>();
+
         /// <summary>Parses <c>key=value</c> tokens separated by whitespace; unknown keys and malformed values keep the default.</summary>
         public static W007DOptions Parse(string text)
         {
@@ -78,6 +84,9 @@ namespace IdleFactory.DevTools
                         break;
                     case "prof":
                         options.ProfilerLogPath = value;
+                        break;
+                    case "variants":
+                        options.Variants = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                         break;
                     case "cam":
                         options.DriveCamera = value != "0";

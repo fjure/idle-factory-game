@@ -943,11 +943,19 @@ namespace IdleFactory.Unity.UI
             storeCapacity = capacity;
             var percent = StorePercent(used, capacity);
             var full = capacity > 0 && used >= capacity;
-            storeValue.text = full ? "FULL" : percent.ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
-            storeBarFill.style.width = new Length(percent, LengthUnit.Percent);
-            StoreButton.tooltip = "Store " + (full ? "full" : percent.ToString(System.Globalization.CultureInfo.InvariantCulture) + " percent used");
+            var almostEmpty = percent == 0 && used > 0 && capacity > 0;
+            storeValue.text = full ? "FULL" : StorePercentText(used, capacity);
+            storeBarFill.style.width = new Length(almostEmpty ? 1 : percent, LengthUnit.Percent);
+            StoreButton.tooltip = "Store " + (full ? "full" : (almostEmpty ? "less than 1" : percent.ToString(System.Globalization.CultureInfo.InvariantCulture)) + " percent used");
             StoreButton.EnableInClassList("run-stat--full", full);
             RefreshDetailFor(StoreButton);
+        }
+
+        /// <summary>The used share of the store as text. A store that holds anything never reads "0%", because the depot shows its crates from the first unit on (owner 2026-12-23).</summary>
+        public static string StorePercentText(long used, long capacity)
+        {
+            var percent = StorePercent(used, capacity);
+            return percent == 0 && used > 0 && capacity > 0 ? "<1%" : percent.ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
         }
 
         private static int StorePercent(long used, long capacity)
@@ -2980,7 +2988,7 @@ namespace IdleFactory.Unity.UI
             AttachExactValue(CashButton, () => "Cash: " + QuantityFormatter.FormatExact(cash));
             AttachExactValue(StoreButton, () => storeCapacity > 0
                 ? "Store: " + QuantityFormatter.FormatExact(storeUsed) + " of " + QuantityFormatter.FormatExact(storeCapacity) +
-                  " units (" + StorePercent(storeUsed, storeCapacity) + "%)"
+                  " units (" + StorePercentText(storeUsed, storeCapacity) + ")"
                 : "Store: no capacity");
             registry.Changed += OnRegistryChanged;
             BindHub();

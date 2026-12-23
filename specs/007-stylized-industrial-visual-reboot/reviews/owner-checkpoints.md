@@ -325,3 +325,109 @@ What this decides:
 - Not part of it: calmer warnings for a material shortage and every change of the interface. They wait for F008, which the owner works out.
 - No run on the Pixel phone.
 - Not decided by it, still with the owner: the final visual acceptance (now with the additions), the Pixel measurement, the human ratings, the signatures under T669, the merge of PR #914.
+
+## Owner acceptance in principle and seven last points; phone measurement released (2026-12-23)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die visuelle Umsetzung von F007 gefällt mir inzwischen sehr gut.
+> Die grundsätzliche visuelle Richtung und alle fünf Ergänzungen
+> können beibehalten werden.
+>
+> Keine weitere grundlegende Überarbeitung der Maschinenmodelle,
+> der Perspektive oder der Fabrikumgebung.
+>
+> Vor dem Abschluss bitte noch folgende Punkte bearbeiten:
+>
+> 1. Prüfe die Verständlichkeit der Produktionszustände.
+>
+> Im Video zum Stufenwechsel sind insbesondere zwischen
+> 1,8 und 2,8 Sekunden Schmelzöfen sichtbar, die gleichzeitig
+> glühen, dampfen und eine rote Warnung anzeigen.
+>
+> Prüfe das Zusammenspiel aus tatsächlichem Produktionszustand,
+> Animation und bewusst verzögerter Warnungsanzeige.
+>
+> Dokumentiere, ob Spieler eindeutig erkennen können, welche
+> Maschinen produzieren und welche tatsächlich stillstehen.
+> Führe dafür den vorgesehenen Schnelltest durch beziehungsweise
+> bereite ihn zur unabhängigen menschlichen Bewertung vor.
+>
+> 2. Vermeide die widersprüchliche Anzeige eines belegten Lagers
+> mit sichtbaren Kisten und gleichzeitig 0 % Füllstand.
+> Bei positivem Füllstand unter einem Prozent bitte <1 % anzeigen,
+> sofern dies mit den bestehenden UI-Vorgaben vereinbar ist.
+>
+> 3. Korrigiere im Abnahmedokument die Beschreibung der visuellen
+> Mindestbewertung entsprechend der verbindlichen Spezifikation.
+> Alle acht Dimensionen müssen die geforderte Mindestbewertung
+> erreichen.
+>
+> 4. Untersuche bei der Pixel-Messung insbesondere die GPU-Zeit,
+> Frame Times, Speicherallokationen, Wärmeentwicklung und
+> Langzeitstabilität.
+>
+> Falls die GPU-Grenze überschritten wird, führe reproduzierbare
+> Vergleichsmessungen mit und ohne Dampf und Glut durch.
+> Entferne die Effekte nicht vorsorglich.
+> Optimiere zuerst die tatsächlich gemessenen Engpässe.
+>
+> 5. Prüfe die vollständige Touch-Bedienbarkeit mit geöffneter
+> Maschinenkarte und bei maximaler Schriftgröße.
+>
+> 6. Schließe die vorgesehenen unabhängigen Endbewertungen,
+> Erkennbarkeitstests und den Farbsehtest entsprechend der
+> Spezifikation ab. Menschliche Bewertungen dürfen nicht durch
+> Agentenbewertungen ersetzt werden.
+>
+> 7. Aktualisiere anschließend die Abnahmedokumentation mit den
+> tatsächlichen Ergebnissen und einer eindeutigen Merge-Empfehlung.
+>
+> Die weitergehende Überarbeitung der Benutzeroberfläche,
+> der Warnungsgestaltung und zusätzliche dekorative Elemente
+> bleiben für F008 beziehungsweise spätere Features vorgesehen.
+>
+> Keine weitere Scope-Erweiterung innerhalb von F007.
+>
+> Die Freigabe zur Messung auf meinem Pixel und die endgültige
+> Merge-Freigabe erfolgen separat.
+>
+> Den Pixeltest kansnt du starten. Port [port]
+
+What this decides:
+
+- The look and all five additions (T707-T711) stay. No further basic rework of machines, perspective or environment.
+- The measurement on the owner's phone is released (last line). The merge is not.
+- Human ratings stay open until people gave them. Agents may only prepare them.
+- Interface, warning design and further decoration wait for F008.
+
+## Owner decision: graded GPU limit, power and heat (2026-12-23, during the phone measurement)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die GPU-Grenze von 3,5 ms bleibt unser bevorzugtes Performanceziel.
+>
+> Überprüfe zunächst die bisherigen Messwerte. Im ursprünglichen performance-r1.md sind die 3,82 ms als P95 dokumentiert. Der GPU-Mittelwert beträgt dort 2,98 ms. Korrigiere gegebenenfalls die darauf basierenden Aussagen im Abnahmedokument und im Leistungsbudget.
+>
+> Für die finale Bewertung gilt:
+>
+> - GPU-Mittelwert bis 3,5 ms: Ziel erreicht.
+> - Zwischen 3,5 und 4,5 ms: akzeptabel, sofern alle übrigen Performance- und Qualitätsziele erreicht werden.
+> - Über 4,5 ms: Ursachen untersuchen und nach Möglichkeit optimieren.
+>
+> Die bestehenden Anforderungen an stabile 60 FPS, Frame Pacing, Speicherverbrauch und thermische Stabilität bleiben erhalten.
+>
+> Beurteile zusätzlich die Leistungsaufnahme und Wärmeentwicklung bei längerer Spielzeit.
+>
+> Entferne keine visuellen Features ausschließlich aufgrund einer geringfügigen Überschreitung des GPU-Zielwerts.
+>
+> Bei notwendigen Optimierungen haben technische Verbesserungen Vorrang vor einer Reduzierung der visuellen Qualität.
+>
+> Dokumentiere die Anpassung des Performancebudgets und die tatsächlichen Messergebnisse transparent.
+
+What this decides:
+
+- The GPU mean on the phone has three grades (`budget-set-v2.md`). The message names the mean only; the p99 limit of 6 ms is not mentioned and stays as it was.
+- Between 3.5 and 4.5 ms the result counts as acceptable only when every other limit holds.
+- Power and heat over a longer session are part of the assessment. No limit for power was set; the F006 look on the same phone is the comparison.
+- No visual feature goes because of a small excess.

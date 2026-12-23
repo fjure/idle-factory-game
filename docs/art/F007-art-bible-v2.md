@@ -260,7 +260,7 @@ Triangles (near / far model, from the export records):
 
 The ground plate adds 2,540 triangles to every machine and has no far model in the prefab.
 
-Known limits until T672: at most 3.5 ms GPU on the Pixel [OA, OC T665]. *X* DOD-08 records an owner exception of 4.0 ms for 12 machines on that phone, measured 3.82 ms. That run used stage-0 machines in a test scene. **No measurement exists with stage 1 to 3 machines.**
+GPU on the Pixel, mean: up to 3.5 ms goal reached, 3.5 to 4.5 ms acceptable if every other limit holds, above that investigate [OA, OC 2026-12-23]. This replaces the exception of 4.0 ms in *X* DOD-08. Measured on 2026-12-23 with 12 machines of the last stage: 3.28 / 3.29 ms (`reviews/performance-final.md`).
 
 ## 10. Production route
 

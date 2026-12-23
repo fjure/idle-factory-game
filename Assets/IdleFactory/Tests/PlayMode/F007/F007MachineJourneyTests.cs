@@ -6,9 +6,11 @@ using System.Text;
 using System.Text.RegularExpressions;
 using IdleFactory.Unity.Presentation;
 using IdleFactory.Unity.Presentation.Look;
+using IdleFactory.Unity.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace IdleFactory.Tests.PlayMode.F007
 {
@@ -252,6 +254,143 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong.Distinct().Take(12)));
+        }
+
+        /// <summary>
+        /// Every machine and every button stays usable by touch while a machine card is open and the text has its largest size: the machine at each location has an unbroken square of 44 points that no part of the
+        /// interface and no other machine covers, and a tap there opens that machine; the buttons of the card are what a tap on them reaches. The view keeps the whole factory in the picture while a card is open,
+        /// so on a phone the card can cover a machine or the square can be smaller at first. Then the player drags and zooms, which works with an open card, and the full square is asked for after that. The report
+        /// names both sizes.
+        /// </summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator WithACardOpenAndTheLargestTextEveryMachineAndEveryButtonAnswersATouch([Values(1080, 720, 1536)] int width)
+        {
+            yield return ScreenShape.Set(width, width == 1080 ? 2400 : width == 720 ? 1280 : 2048);
+            var dpi = width == 1080 ? 420f : width == 720 ? 320f : 264f;
+            var bootstrap = run.Bootstrap;
+            var shell = bootstrap.RunShell;
+            ScreenShape.ApplyDensity(shell, dpi);
+            Build(slot => Levels[(slot + slot / 4) % 4]);
+            IEnumerator Settle()
+            {
+                for (var i = 0; i < 60; i++)
+                {
+                    shell.ApplyTextScale(2f);
+                    yield return Frames(1);
+                }
+            }
+
+            yield return Settle();
+            Assert.That(bootstrap.ShellPresenter.OpenSlot(0), Is.True);
+            yield return Settle();
+            Assert.That(shell.TextScalePercent, Is.EqualTo(200));
+            var wrong = new System.Collections.Generic.List<string>();
+            var report = new StringBuilder(width + " wide, 200 % text, card open, largest free square in points:");
+            var camera = Camera.main;
+            var panel = shell.Root.panel;
+            var documentRoot = UnityEngine.Object.FindFirstObjectByType<UIDocument>().rootVisualElement;
+            Assert.That(documentRoot.panel, Is.SameAs(panel), "the one interface of the game");
+            // The game's own rule for a press on the interface (RuntimePanelHitTest), without its search for other documents.
+            bool OverUi(Vector2 screen)
+            {
+                var picked = panel.Pick(RuntimePanelUtils.ScreenToPanel(panel, new Vector2(screen.x, Screen.height - screen.y)));
+                return picked != null && picked != documentRoot;
+            }
+
+            var pixelsPerPoint = dpi / 160f;
+            var step = Mathf.Max(2, Mathf.RoundToInt(2f * pixelsPerPoint));
+            var view = UnityEngine.Object.FindFirstObjectByType<FactoryCameraController>();
+
+            // The largest free square of one location in points, and its middle on the screen.
+            float Measure(int slot, out Vector2 centre)
+            {
+                // What a finger can reach of this machine: the screen points that the interface leaves free and that the game gives to this location.
+                var pad = camera.WorldToScreenPoint(bootstrap.SlotGrid.transform.TransformPoint(bootstrap.SlotGrid.Layout.PlateCentreOf(new BuildingLocationId(slot))));
+                // The largest square without a gap, found row by row: a point extends the squares that end left of it, below it and diagonally before it.
+                var best = 0;
+                centre = Vector2.zero;
+                var before = new int[Screen.width / step + 2];
+                var reach = 60f * pixelsPerPoint;
+                for (var y = Mathf.Max(0f, pad.y - reach); y < Mathf.Min(Screen.height, pad.y + 2f * reach); y += step)
+                {
+                    var row = new int[before.Length];
+                    var column = 0;
+                    for (var x = Mathf.Max(0f, pad.x - reach); x < Mathf.Min(Screen.width, pad.x + reach); x += step)
+                    {
+                        column++;
+                        var world = (Vector2)camera.ScreenToWorldPoint(new Vector3(x, y, -camera.transform.position.z));
+                        if (WorldTapResolver.Resolve(bootstrap.SlotGrid.Layout, bootstrap.ShellPresenter.MarkerView, world, out var hit, Adapter, bootstrap.LookViews.IndicatorView) == WorldTapSource.None || hit.Value != slot
+                            || OverUi(new Vector2(x, y)))
+                        {
+                            continue;
+                        }
+
+                        row[column] = 1 + Mathf.Min(row[column - 1], Mathf.Min(before[column], before[column - 1]));
+                        if (row[column] > best)
+                        {
+                            best = row[column];
+                            centre = new Vector2(x - (best - 1) * step * 0.5f, y - (best - 1) * step * 0.5f);
+                        }
+                    }
+
+                    before = row;
+                }
+
+                return best * step / pixelsPerPoint;
+            }
+
+            Vector2 PadOf(int slot) => camera.WorldToScreenPoint(bootstrap.SlotGrid.transform.TransformPoint(bootstrap.SlotGrid.Layout.PlateCentreOf(new BuildingLocationId(slot))));
+            for (var slot = 0; slot < 12; slot++)
+            {
+                // Back to the whole factory, as the view stands after a card was opened.
+                for (var i = 0; i < 8; i++)
+                {
+                    view.ZoomAtScreenPosition(-1f, new Vector2(Screen.width, Screen.height) * 0.5f);
+                }
+
+                yield return Frames(30);
+                Assert.That(shell.IsCardOpen, Is.True, "the card is open before the tap on location " + (slot + 1));
+                var size = Measure(slot, out var centre);
+                report.Append(FormattableString.Invariant($" {slot + 1}: {size:0}"));
+                // The player's own gestures: spread two fingers on the machine, then drag it to the middle of the part the interface leaves free; closer again while the machine is still small.
+                for (var closer = 1; closer <= 3 && size < 44f; closer++)
+                {
+                    view.ZoomAtScreenPosition(1f, PadOf(slot));
+                    yield return Frames(30);
+                    var freeRows = Enumerable.Range(0, 64).Select(i => new Vector2(Screen.width * 0.4f, Screen.height * (i + 0.5f) / 64f)).Where(p => !OverUi(p)).ToArray();
+                    view.PanByScreenDelta(new Vector2(Screen.width * 0.4f, freeRows.Average(p => p.y)) - PadOf(slot));
+                    yield return Frames(30);
+                    size = Measure(slot, out centre);
+                    report.Append(FormattableString.Invariant($" (closer {closer}: {size:0})"));
+                }
+
+                if (size < 44f)
+                {
+                    wrong.Add(FormattableString.Invariant($"location {slot + 1}: the largest free square is {size:0} points"));
+                    continue;
+                }
+
+                var tap = (Vector2)camera.ScreenToWorldPoint(new Vector3(centre.x, centre.y, -camera.transform.position.z));
+                bootstrap.ShellPresenter.HandleWorldTap(tap);
+                yield return Settle();
+                if (shell.SelectedSlot != slot)
+                {
+                    wrong.Add("a tap on location " + (slot + 1) + " opened " + (shell.SelectedSlot + 1));
+                }
+
+                foreach (var button in new[] { "machine-card-upgrade", "machine-card-details", "machine-card-close" }.Select(name => documentRoot.Q<Button>(name)))
+                {
+                    var bounds = button.worldBound;
+                    if (panel.Pick(bounds.center) != button || bounds.width < 44f || bounds.height < 44f)
+                    {
+                        wrong.Add(FormattableString.Invariant($"card of {slot + 1}: {button.name} {bounds.width:0} x {bounds.height:0} or covered"));
+                    }
+                }
+            }
+
+            TestContext.WriteLine(report);
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong) + "\n" + report);
         }
 
         [UnityTest]
