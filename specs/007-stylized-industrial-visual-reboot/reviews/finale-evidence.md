@@ -45,4 +45,4 @@ The owner ruled out phone tests for the night of 2026-12-23. Needs the owner's w
 
 ## Knowledge gate
 
-`scripts/check-after-implement-hooks.ps1` passes 5 of 6 checks. The sixth, checkboxes against GitHub Issues, fails on purpose: T660 and T664 belong to closed story Issues, but each has a part that was never done (named in `tasks.md`), so they stay unticked. They come up again with the feature close (T688).
+`scripts/check-after-implement-hooks.ps1` passes 5 of 6 checks. The sixth, checkboxes against GitHub Issues, fails on purpose: T660 and T664 belong to closed story Issues but stay unticked, as `tasks.md` explains. The missing part of T660 (3D machines stand still under reduced motion) is in this PR and tested; it is ticked after the merge. The missing part of T664 (phone memory per minute) needs the phone measurement.
