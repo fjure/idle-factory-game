@@ -59,7 +59,7 @@ Many working Smelters, after the savings, with and without steam in turn (30 s e
 | Factory | With steam and glow | Without | Difference |
 |---|---|---|---|
 | 6 Miners and 6 Smelters, levels 52 to 59; in one part 6 machines stood because the store was full | 3.26 ms | 3.23 ms | 0.03 ms |
-| 12 Smelters of level 9, all producing for the first 90 s, which are the ones counted; then the ore was used up | 3.07 ms | 3.03 ms | 0.04 ms |
+| 12 Smelters of level 9, all producing for the first 90 s, which are the ones counted; then the ore was used up | 3.07 ms | 3.04 ms | 0.03 ms |
 
 Twelve Smelters of level 50 cannot keep producing in the game: they burn a full store in seconds. A first attempt with level 30 stood still during the run and is not used.
 
