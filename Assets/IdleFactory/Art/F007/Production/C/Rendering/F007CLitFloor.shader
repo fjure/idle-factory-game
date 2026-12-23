@@ -78,7 +78,7 @@ Shader "IdleFactory/F007/CLitFloor"
                 return output;
             }
 
-            // sin(x) to within 0.002, without the sine unit: the floor fills the screen, so six real sines per pixel were a measurable share of the frame on a phone (T685). In full precision: with half the patches got hard, jagged edges on a GPU that really uses 16 bits.
+            // sin(x) to within 0.002, without the sine unit: the floor fills the screen, so six real sines per pixel were a measurable share of the frame on a phone (T685). In full precision: with half the patches got hard, jagged edges in the shaders of the Android target on a desktop GPU (the exact cause is not known).
             float Wave(float x)
             {
                 float t = frac(x * 0.15915494) * 2.0 - 1.0;
