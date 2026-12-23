@@ -56,6 +56,7 @@ namespace IdleFactory.Unity.Presentation
         private MeshMachineView meshDepot;
         private string meshDepotKey;
         private bool meshProblemLogged;
+        private F007R3BlobMachineAdapter r3BlobAdapter;
 
         private Grid grid;
         private Tilemap tilemap;
@@ -149,6 +150,31 @@ namespace IdleFactory.Unity.Presentation
 
         /// <summary>The mesh view that draws the depot now, or null.</summary>
         public MeshMachineView MeshDepot => meshWorld != null && meshDepot != null && meshDepot.IsConfigured && shownDepotKey != null ? meshDepot : null;
+
+        /// <summary>
+        /// The 3D depot of the shipped look: the machine adapter draws it, and the superseded fill meshes of look C stay unbuilt. Null for a look without the adapter.
+        /// </summary>
+        public void UseR3BlobMachines(F007R3BlobMachineAdapter adapter)
+        {
+            var next = adapter != null && adapter.DrawsDepot ? adapter : null;
+            if (ReferenceEquals(next, r3BlobAdapter))
+            {
+                return;
+            }
+
+            if (r3BlobAdapter != null)
+            {
+                r3BlobAdapter.HideDepot();
+            }
+
+            r3BlobAdapter = next;
+            shownDepotKey = null;
+            if (next != null && meshDepot != null)
+            {
+                meshDepot.SetVisible(false);
+                meshWorld?.SetDepotLamp(null);
+            }
+        }
 
         /// <summary>The mesh machine key of a depot fill state (the four <see cref="MeshMachineCatalog"/> depot keys).</summary>
         public static string MeshKeyOf(DepotFillState fill)
@@ -334,6 +360,13 @@ namespace IdleFactory.Unity.Presentation
         {
             if (model == null) throw new ArgumentNullException(nameof(model));
             Refresh();
+            if (r3BlobAdapter != null && layout != null && depotRenderer != null)
+            {
+                depotRenderer.enabled = false;
+                r3BlobAdapter.ShowDepot(transform.TransformPoint(layout.PlateCentreAt(layout.DepotCell)), (int)model.Fill, AnyRunning(model));
+                return;
+            }
+
             if (depotOnly)
             {
                 if (grid != null && layout != null)
@@ -392,6 +425,20 @@ namespace IdleFactory.Unity.Presentation
             }
 
             PresentDepot(model.Fill);
+        }
+
+        // The depot works while anything is delivered.
+        private static bool AnyRunning(DepotLinkModel model)
+        {
+            for (var i = 0; i < model.LocationCount; i++)
+            {
+                if (model.BranchOf(i) == BranchState.Running)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void ClearLinks()
@@ -500,6 +547,12 @@ namespace IdleFactory.Unity.Presentation
 
             meshDepot.SetVisible(true);
             meshDepot.Place(layout.PlateCentreAt(layout.DepotCell), layout.FrontRowPlateY, layout.SortKeyOfCell(layout.DepotCell));
+            // Keep the 3D depot mesh in front of the z=0 F007-C site floor sprite plane so it renders cleanly at the end of the conduit.
+            if (meshDepot.ModelRoot != null)
+            {
+                var p = meshDepot.ModelRoot.position;
+                meshDepot.ModelRoot.position = new Vector3(p.x, p.y, -2.4f);
+            }
             meshWorld.SetDepotLamp(meshDepot);
         }
 

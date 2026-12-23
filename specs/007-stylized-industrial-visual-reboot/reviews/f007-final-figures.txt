@@ -1,0 +1,21 @@
+F007 finale, Unity editor on the Windows workstation (not a device measurement), 2026-12-23, code after the review repairs of the additions: written by F007AcceptanceCaptureTests G_Figures and H_FiguresOfTheOtherStates.
+Against the run before the additions of 2026-12-23 (commit 6def855f): draw calls 161 instead of 162, SetPass 43 instead of 42, triangles 120,070 instead of 119,819. Steam and glow add one draw and the pallets another; the upgrade signs that no longer blink beside a held warning take some away. Editor memory differs as well: about 261 instead of 212 KB allocated per frame, and 734 instead of 710 MB in all. The runs came from different editor sessions, the rise also shows with 12 Miners, which have no steam, and its cause was not examined; F007MachineWorldTests proves that the steam mesh itself allocates nothing. The editor says nothing about the GPU time of the phone; phone figures are open.
+
+3 of each type, level 50, 1080x2400
+start: enabled renderers 196 (mesh 121, sprite 72), shared materials 12, objects: material 149, mesh 169, texture 1232, game object 965, managed heap 83,1 MB, allocated 734,1 MB
+mean of 3600 frames: draw calls 161, batches 0, SetPass 43, triangles 120070, vertices 130585
+Main thread ms: median 16,67, p95 17,17, p99 18,56, max 37,82 (3600 frames)
+GC allocated bytes/frame (editor code included): median 261151, p95 279251, p99 289909, max 686599 (3600 frames)
+after 3600 frames: enabled renderers 192 (mesh 121, sprite 68), shared materials 12, objects: material 149, mesh 169, texture 1232, game object 965, managed heap 80,5 MB, allocated 734,3 MB
+
+12 miners, level 50, 1080x2400
+start: enabled renderers 192 (mesh 121, sprite 68), shared materials 8, objects: material 149, mesh 169, texture 1232, game object 965, managed heap 78,6 MB, allocated 734,2 MB
+mean of 3600 frames: draw calls 159, batches 0, SetPass 19, triangles 130650, vertices 142941
+Main thread ms: median 16,67, p95 17,13, p99 18, max 21,17 (3600 frames)
+GC allocated bytes/frame (editor code included): median 261151, p95 279133, p99 288124, max 724849 (3600 frames)
+after 3600 frames: enabled renderers 192 (mesh 122, sprite 67), shared materials 8, objects: material 149, mesh 169, texture 1233, game object 965, managed heap 75,7 MB, allocated 734,2 MB
+
+empty site, pads only: draw calls 67, SetPass 24, triangles 49688, main thread median 16,67 ms, p95 17,14 ms
+11 machines at level 50 without input, stopped: draw calls 150, SetPass 27, triangles 111790, main thread median 16,68 ms, p95 17,09 ms
+the same with the build card open, dimmed: draw calls 160, SetPass 36, triangles 117626, main thread median 16,66 ms, p95 17,1 ms
+

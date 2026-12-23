@@ -52,7 +52,7 @@ namespace IdleFactory.Tests.PlayMode.F006
 
         private IEnumerator StartRun()
         {
-            run = new RunSceneRun(root, clock);
+            run = new RunSceneRun(root, clock).WithF006Look();
             yield return run.Start(ContentWithCash);
             yield return null;
             yield return null;

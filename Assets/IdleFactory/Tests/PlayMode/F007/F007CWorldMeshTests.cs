@@ -227,9 +227,46 @@ namespace IdleFactory.Tests.PlayMode.F007
                 site.SetStage(stage);
                 site.SetFinishTier(tier);
                 yield return null;
+                // The floor chunks alone are fitted to the deck. Together they cover it without a gap: each reaches a little under its neighbours (never more than LargestOverlap), so no hairline shows.
+                const float LargestOverlap = 0.04f;
+                profile.SpriteCatalog.TryGetEntry(profile.SiteArt.Floor.Key, out var floorEntry);
+                var floor = site.Plan.Of(SiteElementKind.Floor).Single().Rect;
+                var chunks = site.Renderers.Where(r => r.enabled && r.sprite == floorEntry.Sprite).ToArray();
+                Assert.That(chunks, Is.Not.Empty);
+                var boxes = chunks.Select(r => (Centre: (Vector2)r.transform.localPosition, Size: new Vector2(r.size.x * r.transform.localScale.x, r.size.y * r.transform.localScale.y))).ToArray();
+                Assert.That(boxes.Select(b => (Mathf.RoundToInt(b.Centre.x * 100f), Mathf.RoundToInt(b.Centre.y * 100f))).Distinct().Count(), Is.EqualTo(boxes.Length), "no chunk is drawn twice");
+                foreach (var axis in new[] { 0, 1 })
+                {
+                    var lines = boxes.GroupBy(b => Mathf.RoundToInt(b.Centre[axis] * 100f)).OrderBy(g => g.Key).ToArray();
+                    Assert.That(lines.Select(g => g.Count()).Distinct().Count(), Is.EqualTo(1), "the chunks form a full grid, axis " + axis);
+                    Assert.That(lines.All(g => g.Max(b => b.Size[axis]) - g.Min(b => b.Size[axis]) < 1e-3f), Is.True, "chunks of one line are equally wide, axis " + axis);
+                    var edge = floor.min[axis];
+                    var leastOverlap = -1e-3f;
+                    foreach (var line in lines)
+                    {
+                        var low = line.First().Centre[axis] - line.First().Size[axis] * 0.5f;
+                        Assert.That(edge - low, Is.InRange(leastOverlap, LargestOverlap), "no gap and no wide overlap at stage " + stage + ", axis " + axis + ", " + edge);
+                        edge = low + line.First().Size[axis];
+                        leastOverlap = 0.02f; // between two chunks the overlap is what hides the hairline
+                    }
+
+                    Assert.That(edge - floor.max[axis], Is.InRange(-1e-3f, LargestOverlap), "the last chunk ends on the deck edge at stage " + stage + ", axis " + axis);
+                }
+
+                foreach (var chunk in chunks)
+                {
+                    Assert.That(Vector3.Distance(chunk.transform.localScale, chunks[0].transform.localScale), Is.LessThan(0.02f), "one factor for all chunks, apart from the overlap");
+                    Assert.That(chunk.transform.localScale.x, Is.EqualTo(1f).Within(0.12f));
+                    Assert.That(chunk.transform.localScale.y, Is.EqualTo(1f).Within(0.12f));
+                }
+
                 foreach (var r in site.Renderers)
                 {
-                    Assert.That(r.transform.localScale, Is.EqualTo(Vector3.one), r.name + " at stage " + stage + " tier " + tier);
+                    if (!chunks.Contains(r))
+                    {
+                        Assert.That(r.transform.localScale, Is.EqualTo(Vector3.one), r.name + " at stage " + stage + " tier " + tier);
+                    }
+
                     if (r.enabled)
                     {
                         seen.Add(r.drawMode);
@@ -380,6 +417,47 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(grid.GetComponentsInChildren<LampPool>(true).Length, Is.EqualTo(1));
         }
 
+        // T685: the wide soft patches of the bare floor are soft. A wave computed in half drew hard, jagged patches (49 of 255 from one pixel to the next) with the shaders of the
+        // Android target, and none with those of the Windows target. Two pixels next to each other differ only by the slow wave and the fine grain of the art.
+        [UnityTest]
+        public IEnumerator TheBareFloorHasNoHardEdges()
+        {
+            var site = NewSite();
+            views.Apply(profile, profile.SpriteCatalog);
+            site.SetStage(0);
+            grid.SetProjectedPixelsPerCell(60f);
+            var deck = layout.DeckBounds;
+            var (camera, target) = ProbeCamera(deck.center, 7.2f);
+            yield return null;
+            var shot = ReadTarget(camera, target);
+            var from = camera.WorldToScreenPoint(new Vector3(deck.min.x, deck.min.y, 0f));
+            var to = camera.WorldToScreenPoint(new Vector3(deck.max.x, deck.max.y, 0f));
+            var pixels = shot.GetPixels32();
+            float Lum(int x, int y) { var c = pixels[y * shot.width + x]; return 0.299f * c.r + 0.587f * c.g + 0.114f * c.b; }
+            var worst = 0f;
+            var where = string.Empty;
+            var count = 0;
+            for (var y = Mathf.Max(4, Mathf.CeilToInt(from.y) + 4); y < Mathf.Min(shot.height - 4, Mathf.FloorToInt(to.y) - 4); y++)
+            {
+                for (var x = Mathf.Max(4, Mathf.CeilToInt(from.x) + 4); x < Mathf.Min(shot.width - 4, Mathf.FloorToInt(to.x) - 4); x++)
+                {
+                    count++;
+                    var step = Mathf.Max(Mathf.Abs(Lum(x, y) - Lum(x + 1, y)), Mathf.Abs(Lum(x, y) - Lum(x, y + 1)));
+                    if (step > worst) { worst = step; where = x + "," + y; }
+                }
+            }
+
+            Debug.Log("T685-MEASURE floor: " + count + " pixels, max step between neighbours " + worst.ToString("F2") + " at " + where);
+            Assert.That(count, Is.GreaterThan(50000), "the probe looks at the floor");
+            // Measured: 2.9 with the Windows target. The Android target has its own limit, because its compressed tiles show a thin seam (7.5) that is older than the wave.
+#if UNITY_ANDROID
+            const float Limit = 10f;
+#else
+            const float Limit = 6f;
+#endif
+            Assert.That(worst, Is.LessThanOrEqualTo(Limit), "no hard edge in the bare floor at " + where);
+        }
+
         // M2: the lamp light on the floor is continuous across every chunk boundary. The lit world and the same world with every chunk forced to the key variant are rendered; their difference is the lamp
         // light alone (the machines and the rest cancel), and it must not step across a chunk edge.
         [UnityTest]
@@ -519,10 +597,16 @@ namespace IdleFactory.Tests.PlayMode.F007
         [Test]
         public void ARendererThatCannotBeAppliedDrawsNoMeshesAndLogsTheCodedError()
         {
+            // PD-R1: the shipped C look needs no applier in a release build; a prototype that names the Universal renderer still does.
             LookRendererHook.Applier = null;
+            var prototype = UnityEngine.Object.Instantiate(profile);
+            rig.Owned.Add(prototype);
+            var serialized = new SerializedObject(prototype);
+            serialized.FindProperty("isPrototype").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
             using (var captured = new CapturedLog())
             {
-                views.Apply(profile, profile.SpriteCatalog);
+                views.Apply(prototype, profile.SpriteCatalog);
                 Assert.That(captured.Errors.Any(e => e.Contains(LookRendererHook.UnavailableCode)), Is.True);
             }
 

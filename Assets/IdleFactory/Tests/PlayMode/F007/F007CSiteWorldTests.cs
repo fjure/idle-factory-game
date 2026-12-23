@@ -52,7 +52,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var entries = new List<PresentationSpriteEntry>();
             var requirements = new List<PresentationSpriteRequirement>();
             var index = 0;
-            foreach (var art in SiteArtSet.C.AllArt.Concat(new[] { SiteOverlayArt.Trunk, SiteOverlayArt.BuildHere }))
+            foreach (var art in SiteArtSet.C.AllArt.Concat(new[] { SiteOverlayArt.BuildHere }))
             {
                 var texture = new Texture2D(art.WidthPixels, art.HeightPixels, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Bilinear, name = art.Key };
                 var pixels = new Color32[art.WidthPixels * art.HeightPixels];
@@ -143,6 +143,50 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(machineOrder, Is.GreaterThanOrEqualTo(0));
             site.Clear();
             Assert.That(site.DrawnCount, Is.EqualTo(0), "a look that does not own the site draws none of it");
+        }
+
+        /// <summary>T685: the ground is left out under the opaque floor. No point beside the floor may lose its ground, the picture of the tiles must not shift, and next to nothing may stay hidden under the floor.</summary>
+        [Test]
+        public void TheGroundIsDrawnEverywhereBesideTheLitFloorAndNotUnderIt([Values(2, 3)] int columns)
+        {
+            var site = NewSite(NewLayeredGrid(DenseLayout(columns)));
+            var material = new Material(Shader.Find("Sprites/Default"));
+            rig.Owned.Add(material);
+            site.UseLitFloor(new LitFloorChunks(material, material));
+            site.Configure(SiteCatalog(), SiteArtSet.C);
+            var ground = site.Plan.Of(SiteElementKind.Ground).Single();
+            var floor = site.Plan.Of(SiteElementKind.Floor).Single().Rect;
+            var strips = site.Renderers.Where(r => r.enabled && r.sprite.name == SiteArtSet.C.Ground.Key)
+                .Select(r => new Rect((Vector2)r.transform.localPosition - r.size * 0.5f, r.size)).ToArray();
+            Assert.That(strips, Has.Length.EqualTo(4));
+            foreach (var strip in strips)
+            {
+                var column = (strip.xMin - ground.Rect.xMin) / ground.Art.Width;
+                var row = (strip.yMin - ground.Rect.yMin) / ground.Art.Height;
+                Assert.That(column, Is.EqualTo(Mathf.Round(column)).Within(0.001f), "a strip starts on the tile grid of the ground");
+                Assert.That(row, Is.EqualTo(Mathf.Round(row)).Within(0.001f), "a strip starts on the tile grid of the ground");
+            }
+
+            var under = 0;
+            var hidden = 0;
+            for (var x = ground.Rect.xMin + 0.01f; x < ground.Rect.xMax; x += 0.11f)
+            {
+                for (var y = ground.Rect.yMin + 0.01f; y < ground.Rect.yMax; y += 0.11f)
+                {
+                    var point = new Vector2(x, y);
+                    var drawn = strips.Any(s => s.Contains(point));
+                    if (!floor.Contains(point))
+                    {
+                        Assert.That(drawn, Is.True, $"no ground at {point}, beside the floor {floor}");
+                        continue;
+                    }
+
+                    under++;
+                    hidden += drawn ? 1 : 0;
+                }
+            }
+
+            Assert.That(hidden, Is.LessThan(under * 0.25f), "ground that the floor hides");
         }
 
         // ---------------------------------------------------------------------------------------------- stopped machines
@@ -341,86 +385,86 @@ namespace IdleFactory.Tests.PlayMode.F007
             return visuals;
         }
 
-        [Test]
-        public void EveryOccupiedLocationShowsOneTrunkThatEndsAtTheDepotUnderTheMachinesAndNothingTakesATap()
+        private SitePipeView NewPipes()
         {
-            var layout = DenseLayout();
-            var grid = NewLayeredGrid(layout);
-            var site = NewSite(grid);
-            Assert.That(site.TrunkPlan, Is.Not.Null, "the C set draws trunks");
-            Assert.That(site.TrunkPlan.Trunks.Count, Is.EqualTo(12), "the plan holds one trunk per location, whatever their state");
-            grid.Render(Mixed());
-            Assert.That(site.ShownTrunkCount, Is.EqualTo(7), "one trunk per occupied location");
-            var links = SortingLayer.GetLayerValueFromName(DepotLinkView.LinksSortingLayer);
-            var deckLayer = SortingLayer.GetLayerValueFromName(SiteEnvironmentPlan.DeckLayer);
-            for (var i = 0; i < 12; i++)
-            {
-                var occupied = i < 7;
-                Assert.That(site.IsTrunkShown(i), Is.EqualTo(occupied), "location " + i);
-                var trunk = site.TrunkPlan.Trunks[i];
-                var segments = Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(i, s)).Where(r => r != null).ToList();
-                Assert.That(segments.Count(r => r.enabled), Is.EqualTo(occupied ? trunk.SegmentCount : 0), "location " + i);
-                Assert.That(layout.DepotRect.Contains(trunk.End), Is.True, "the trunk of location " + i + " ends inside the depot");
-                Assert.That(trunk.Start, Is.EqualTo(layout.PlateCentreOf(new BuildingLocationId(i))), "and starts under its own machine");
-                foreach (var renderer in segments.Where(r => r.enabled))
-                {
-                    Assert.That(renderer.GetComponent<Collider2D>(), Is.Null, "a trunk never takes a tap");
-                    Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.LessThan(links), "under the plates, the machines and the depot");
-                    Assert.That(SortingLayer.GetLayerValueFromID(renderer.sortingLayerID), Is.EqualTo(deckLayer));
-                    Assert.That(renderer.sortingOrder, Is.InRange(SiteEnvironmentView.TrunkOrder, SiteEnvironmentView.TrunkOrder + 12 * 3 - 1), "inside the trunk band");
-                    Assert.That(renderer.transform.localScale.y, Is.EqualTo(SiteTrunkPlan.LineScale), "the line is drawn at the thickness of the plan");
-                }
-            }
+            var host = new GameObject("f007c-pipes");
+            rig.Owned.Add(host);
+            var pipes = host.AddComponent<SitePipeView>();
+            pipes.Configure(null, 38f, Quaternion.identity);
+            return pipes;
+        }
 
-            // every trunk segment has its own (layer, order) pair, so overlapping segments never tie in the draw order
-            var pairs = Enumerable.Range(0, 12).SelectMany(l => Enumerable.Range(0, 3).Select(s => site.TrunkSegmentRenderer(l, s))).Where(r => r != null && r.enabled)
-                .Select(r => (r.sortingLayerID, r.sortingOrder)).ToList();
-            Assert.That(pairs.Count, Is.GreaterThan(7), "the shown trunks have segments");
-            Assert.That(pairs.Distinct().Count(), Is.EqualTo(pairs.Count), "no two trunk renderers share a sorting layer and order");
-
-            // a machine built later gets its trunk; the layout of the plan does not move
-            var before = site.TrunkPlan;
-            var built = Mixed();
-            built[7] = new SlotVisual(7, SlotCondition.Occupied, SlotGridModel.SlotOccupiedKey, DeckTestRig.MinerKey, SlotGridModel.BadgeKeyOf(MachineVisualState.Running), "Running", false, false, false, 0, "Slot 8");
-            grid.Render(built);
-            Assert.That(site.ShownTrunkCount, Is.EqualTo(8));
-            Assert.That(site.TrunkPlan, Is.SameAs(before));
+        [TestCase(0, 0)]
+        [TestCase(1, 1)]
+        [TestCase(6, 1)]
+        [TestCase(7, 2)]
+        [TestCase(12, 2)]
+        public void TheProductionLinesShowOneBranchPerMachineAndOnlyTheMainsThatAreFed(int machines, int mains)
+        {
+            var plan = SitePipePlan.Build(DenseLayout());
+            var pipes = NewPipes();
+            pipes.Show(plan, location => location < machines);
+            Assert.That(pipes.ShownBranches, Is.EqualTo(machines), "one branch per occupied location");
+            Assert.That(pipes.ShownMains, Is.EqualTo(mains), "a main line without a machine is not drawn");
+            Assert.That(pipes.Renderer.enabled, Is.EqualTo(machines > 0), "a site without machines shows no line");
+            Assert.That(pipes.GetComponentsInChildren<Collider>(), Is.Empty, "a line never takes a tap");
+            Assert.That(pipes.GetComponentsInChildren<Renderer>().Length, Is.EqualTo(1), "all lines are one renderer");
         }
 
         [Test]
-        public void TheTraceTestAnswersNoForEveryPairOfMachinesAndNoTrunkRunsParallelToACosmeticRun()
+        public void EveryFaceOfTheProductionLinesLooksAtTheCamera()
+        {
+            var pipes = NewPipes();
+            pipes.Show(SitePipePlan.Build(DenseLayout()), _ => true);
+            var mesh = pipes.GetComponent<MeshFilter>().sharedMesh;
+            var v = mesh.vertices;
+            var t = mesh.triangles;
+            for (var i = 0; i < t.Length; i += 3)
+            {
+                Assert.That(Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]).z, Is.LessThanOrEqualTo(1e-6f), "triangle " + i / 3);
+            }
+        }
+
+        [Test]
+        public void NoProductionLineLeadsFromOneMachineToAnotherAndNoTwoMainLinesCross()
         {
             foreach (var columns in new[] { 3, 4 })
             {
                 var layout = DenseLayout(columns);
-                var plan = SiteTrunkPlan.Build(layout);
-                for (var a = 0; a < 12; a++)
+                var plan = SitePipePlan.Build(layout);
+                Assert.That(plan.Mains.Count, Is.EqualTo(2), "2 to 3 main lines (owner decision), " + columns + " columns");
+                for (var a = 0; a < plan.Mains.Count; a++)
                 {
-                    for (var b = 0; b < 12; b++)
+                    var main = plan.Mains[a];
+                    Assert.That(Mathf.Abs(main.TurnX - plan.Depot.x), Is.LessThan(layout.DepotRect.width * 0.5f), "main " + a + " ends under the depot");
+                    for (var b = a + 1; b < plan.Mains.Count; b++)
                     {
-                        Assert.That(plan.CanTrace(a, b), Is.False, "machine " + a + " to machine " + b + " at " + columns + " columns (FR-024)");
+                        // The line that starts farther from the depot turns down outside the nearer one: only then do the two corners nest.
+                        var other = plan.Mains[b];
+                        var outward = Mathf.Sign(plan.Depot.x - layout.PlateCentreOf(new BuildingLocationId(0)).x);
+                        var aFarther = Mathf.Abs(main.Y - plan.Depot.y) > Mathf.Abs(other.Y - plan.Depot.y);
+                        Assert.That((main.TurnX - other.TurnX) * outward, aFarther ? Is.GreaterThan(0.5f) : Is.LessThan(-0.5f), "mains " + a + " and " + b + " at " + columns + " columns do not cross");
                     }
                 }
 
-                // R1 review (UI/UX F3, Art 3, Architecture 10): no bus. Parallel runs lie side by side at least 0.19 u apart (14 px at the phone fit scale of 72 px per unit, 5.6 px at 640 x 360) in the shipped 3-column layout, and
-                // never closer than 0.13 u with 4 columns (3 rows hold more lanes per gap); no run passes over the plate of another machine, so no line seems to lead from one machine to another.
-                Assert.That(plan.MinParallelSpacing(), Is.GreaterThanOrEqualTo(columns == 3 ? 0.19f : 0.13f), columns + " columns");
                 for (var i = 0; i < 12; i++)
                 {
-                    Assert.That(plan.AvoidsOtherPlates(i), Is.True, "trunk " + i + " stays off the plates of the other locations at " + columns + " columns");
-                    Assert.That(layout.DepotRect.Contains(plan.Trunks[i].End), Is.True, "and ends inside the depot housing");
-                }
-
-                var perChannel = plan.Trunks.GroupBy(t => t.Channel).Select(g => g.Count()).Max();
-                Assert.That(perChannel, Is.LessThanOrEqualTo(columns == 3 ? 4 : 6), "the fullest row gap holds as few lanes as the layout allows");
-
-                for (var stage = 0; stage < WorldCompositionSettings.StageCount; stage++)
-                {
-                    var site = SiteEnvironmentPlan.Build(layout, stage, 1, SiteArtSet.C);
-                    foreach (var trunk in plan.Trunks)
+                    var start = plan.BranchStart(i);
+                    var y = plan.Mains[plan.MainOf(i)].Y;
+                    var centre = layout.PlateCentreOf(new BuildingLocationId(i));
+                    Assert.That(Mathf.Abs(start.x - centre.x), Is.LessThan(1f), "the branch starts under its own machine " + i);
+                    for (var j = 0; j < 12; j++)
                     {
-                        Assert.That(SiteTrunkPlan.ParallelClearance(trunk, site), Is.GreaterThanOrEqualTo(SiteTrunkPlan.MinParallelClearance),
-                            "trunk " + trunk.Location + " stays clear of every parallel cosmetic run at stage " + stage + " (W-01)");
+                        if (j == i)
+                        {
+                            continue;
+                        }
+
+                        var other = layout.PlateCentreOf(new BuildingLocationId(j));
+                        var between = other.y > Mathf.Min(start.y, y) - 0.5f && other.y < Mathf.Max(start.y, y) + 0.5f && Mathf.Abs(other.x - start.x) < 1f;
+                        Assert.That(between, Is.False, "the branch of machine " + i + " passes no other machine (" + j + "), " + columns + " columns (FR-024)");
+                        Assert.That(plan.MainOf(i) == plan.MainOf(j) && Mathf.Abs(plan.BranchStart(j).x - start.x) < 0.5f, Is.False,
+                            "the branches of machines " + i + " and " + j + " never form one straight line (FR-024)");
                     }
                 }
             }
@@ -456,13 +500,13 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(site.IsBuildHereShown(7), Is.False);
             Assert.That(site.ShownBuildHereCount, Is.EqualTo(1));
 
-            // by shape, not colour alone: the mark art is a dashed outline with a plus on the plate canvas (the pixels are checked on the committed PNG by tools/art-pipeline/tests/test_f007_c_trunks_and_marks.py)
+            // by shape, not colour alone: the mark art is a dashed outline with a plus (the pixels are checked on the committed PNG by tools/art-pipeline/tests/test_f007_c_trunks_and_marks.py)
             var art = SiteOverlayArt.BuildHere;
-            Assert.That((art.WidthPixels, art.HeightPixels), Is.EqualTo((240, 136)));
+            Assert.That((art.WidthPixels, art.HeightPixels), Is.EqualTo((190, 190)), "a square that lies on the pad");
         }
 
         [Test]
-        public void ALookThatDrawsNoTrunksShowsNeitherTrunksNorMarks()
+        public void ALookWithoutProductionLinesShowsNeitherLinesNorMarks()
         {
             var layout = DenseLayout();
             var grid = NewLayeredGrid(layout);
@@ -486,8 +530,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             site.Configure(catalog, SiteArtSet.B);
             site.Bind(grid);
             grid.Render(Mixed());
-            Assert.That(site.TrunkPlan, Is.Null);
-            Assert.That(site.ShownTrunkCount, Is.Zero);
+            Assert.That(site.PipePlan, Is.Null);
+            Assert.That(site.Pipes, Is.Null);
             Assert.That(site.ShownBuildHereCount, Is.Zero);
         }
 

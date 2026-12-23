@@ -27,7 +27,7 @@ namespace IdleFactory.Tests.PlayMode.F007
     {
         private const string ProfilePath = "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset";
         private const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
-        private const string ClayPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.mat";
+        private const string ClayPath = "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CClay.mat";
         private const string ReferencePath = "art-source/f007/prototype/C/miner/reference/silhouette-mask.png";
         private const int Width = 540;
         private const int Height = 1205;
@@ -348,7 +348,7 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             foreach (var path in new[]
             {
-                "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader", "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.shader",
+                "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CToon.shader", "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CClay.shader",
             })
             {
                 var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);

@@ -92,7 +92,8 @@ def test_the_rendered_pixels_carry_that_contrast(sprites, pal):
         assert fill in colours, key
         ink = pal.rgb(ind.INK_ID)
         glyph = pal.rgb(ind.SPECS[key][4])
-        assert set(colours) == {fill, glyph, ink}, f"{key}: only the plate fill, the glyph colour and the ink_0 outline are used"
+        rim = {pal.rgb(ind.RIM_ID)} if key == ind.UPGRADE_KEY else set()
+        assert set(colours) == {fill, glyph, ink} | rim, f"{key}: only the plate fill, the glyph colour, the ink_0 outline and the chevron's muted rim are used"
         assert contrast_ratio(glyph, fill) >= ind.MIN_CONTRAST, key
 
 
@@ -115,15 +116,26 @@ def test_the_plate_colours_follow_the_approved_r1_mockup(pal):
     assert ind.luma(pal.rgb("cue_neutral")) > ind.luma(pal.rgb("cue_dim")), "paused is the light plate"
 
 
-def test_the_chevron_is_smaller_and_less_saturated_than_the_problem_plates(pal):
-    """Brief 6.2: problems must win attention. The chevron plate is 0.78 of a state plate on screen and far less saturated than missing input and storage full."""
-    assert ind.screen_points(ind.UPGRADE_KEY) == pytest.approx(ind.TARGET_POINTS * 0.78, abs=0.01)
-    assert ind.screen_points(ind.UPGRADE_KEY) < ind.TARGET_POINTS
+def test_the_chevron_keeps_the_size_floor_and_is_less_saturated_than_the_problem_plates(pal):
+    """Brief 6.2: problems must win attention. The chevron plate is as large as a state plate (24 pt floor) with a thin muted rim, and far less saturated than missing input and storage full."""
+    assert ind.screen_points(ind.UPGRADE_KEY) == pytest.approx(ind.TARGET_POINTS, abs=0.01)
     chevron = ind.saturation(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1]))
     for key in ind.PROBLEM_KEYS:
         problem = ind.saturation(pal.rgb(ind.SPECS[key][1]))
         assert chevron < 0.5 * problem, f"{key}: chevron plate saturation {chevron:.2f} against {problem:.2f}"
     assert all(ind.screen_points(k) == 24.0 for k in ind.STATE_KEYS), "every state plate is 24 pt (FR-029)"
+
+
+def test_the_chevron_is_calm_and_as_legible_as_before(pal):
+    """Owner 2026-12-22: calmer, but no less legible. Only the arrow is bright; the rim is darker than the arrow and still parts the plate from its own fill."""
+    sprite = ind.build_sprite(ind.UPGRADE_KEY, pal)
+    bright = tuple(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][4])) + (255,)
+    drawn = sum(1 for x in range(ind.SIZE) for y in range(ind.SIZE) if sprite.getpixel((x, y)) == bright)
+    arrow = sum(1 for row in ind.glyph_mask(ind.UPGRADE_KEY) for v in row if v)
+    assert drawn == arrow, "nothing but the arrow is drawn in the bright colour"
+    assert contrast_ratio(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][4]), pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1])) >= 5.8, "the arrow keeps the contrast of the reviewed sign"
+    assert ind.luma(pal.rgb(ind.RIM_ID)) < 0.65 * ind.luma(pal.rgb(ind.SPECS[ind.UPGRADE_KEY][4]))
+    assert contrast_ratio(pal.rgb(ind.RIM_ID), pal.rgb(ind.SPECS[ind.UPGRADE_KEY][1])) >= 1.8
 
 
 def test_storage_full_has_no_arrow_and_is_not_the_chevron():

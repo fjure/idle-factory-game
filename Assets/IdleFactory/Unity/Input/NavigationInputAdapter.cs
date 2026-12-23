@@ -116,7 +116,7 @@ namespace IdleFactory.Unity.Input
                 return;
             }
 
-            Interpreter = new NavigationGestureInterpreter(dragThresholdPixels, pinchPixelsPerZoomUnit);
+            Interpreter = new NavigationGestureInterpreter(NavigationGestureInterpreter.DragThresholdFor(dragThresholdPixels, Screen.dpi), pinchPixelsPerZoomUnit);
             Interpreter.IntentRaised += intent => IntentRaised?.Invoke(intent);
         }
 

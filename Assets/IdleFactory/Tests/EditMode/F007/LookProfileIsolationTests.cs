@@ -60,54 +60,58 @@ namespace IdleFactory.Tests.EditMode.F007
 
         private static readonly string[] DirectionCAssets =
         {
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.shader",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CLitFloor.shader",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CMinerToon.mat",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CClay.mat",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorKey.mat",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorLamps.mat",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.albedo.png",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.emissive.png",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-ramp.png",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.blob.png",
-            "Assets/IdleFactory/Art/F007/Prototype/C/Machines/F007CMiner.prefab",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CToon.shader",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CClay.shader",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CLitFloor.shader",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CMinerToon.mat",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CClay.mat",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CSpriteUnlit.mat",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CFloorKey.mat",
+            "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CFloorLamps.mat",
+            "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-miner.fbx",
+            "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-miner.albedo.png",
+            "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-miner.emissive.png",
+            "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-ramp.png",
+            "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-miner.blob.png",
+            "Assets/IdleFactory/Art/F007/Production/C/Machines/F007CMiner.prefab",
             "Assets/IdleFactory/Art/F007/Profiles/F007-C.asset",
             "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset",
             "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset",
         };
 
         [Test]
-        public void NoAssetOfTheAuthoredSceneClosureReachesTheShadersMaterialsMeshesPrefabProfileOrDevPipelineOfDirectionC()
+        public void TheAuthoredSceneReachesTheShippedDirectionCArtAndNeverItsDevPipeline()
         {
             var mainClosure = AssetDatabase.GetDependencies(PlatformBuildCommands.ScenePath, true);
             var profileClosure = AssetDatabase.GetDependencies("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset", true);
             foreach (var path in DirectionCAssets)
             {
                 Assert.That(File.Exists(path), Is.True, path);
-                Assert.That(mainClosure, Does.Not.Contain(path), "the authored scene never reaches " + path);
+                if (path.StartsWith("Assets/IdleFactory/DevTools/", StringComparison.Ordinal))
+                {
+                    Assert.That(mainClosure, Does.Not.Contain(path), "the authored scene never reaches " + path);
+                }
             }
 
-            // Positive control: the closure walk can see C's assets, so the empty intersection above is not vacuous.
+            // Positive control: the closure walk sees the shipped C assets, so the empty DevTools intersection above is not vacuous.
+            Assert.That(mainClosure, Does.Contain("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset"), "the authored scene ships the F007-C look");
             foreach (var path in new[]
             {
-                "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CToon.shader", "Assets/IdleFactory/Art/F007/Prototype/C/Machines/F007CMiner.prefab",
-                "Assets/IdleFactory/Art/F007/Prototype/C/Mesh/f007-c-miner.fbx", "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset",
+                "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CToon.shader", "Assets/IdleFactory/Art/F007/Production/C/Machines/F007CMiner.prefab",
+                "Assets/IdleFactory/Art/F007/Production/C/Mesh/f007-c-miner.fbx", "Assets/IdleFactory/Rendering/IdleFactoryUniversalURP.asset",
             })
             {
                 Assert.That(profileClosure, Does.Contain(path), "the F007-C profile reaches " + path);
             }
 
             var releaseScript = File.ReadAllText("scripts/check-release-build.ps1");
-            foreach (var path in DirectionCAssets.Where(p => !p.Contains("/Art/F007/Prototype/") && !p.Contains("/Art/F007/Profiles/")))
+            foreach (var path in DirectionCAssets.Where(p => p.StartsWith("Assets/IdleFactory/DevTools/", StringComparison.Ordinal)))
             {
                 Assert.That(releaseScript, Does.Contain(path), "check-release-build.ps1 flags " + path + " in a release build");
             }
 
-            Assert.That(releaseScript, Does.Contain("isPrototype"), "the F007-C profile asset is flagged by its GUID (isPrototype: 1), like F007-A and F007-B");
-            Assert.That(releaseScript, Does.Contain("Art/F007/Prototype"), "every Prototype asset (C's shader, materials, meshes, prefab and profile) is flagged by its path");
+            Assert.That(releaseScript, Does.Contain("isPrototype"), "a prototype profile asset (F007-A, F007-B) is flagged by its GUID (isPrototype: 1)");
+            Assert.That(releaseScript, Does.Contain("Art/F007/Prototype"), "every asset left under Prototype is flagged by its path");
         }
 
         [Test]
@@ -149,7 +153,7 @@ namespace IdleFactory.Tests.EditMode.F007
         }
 
         [Test]
-        public void TheShippedDefaultAssetIsF006AndIsNeverAPrototype()
+        public void TheF006AssetStaysTheSceneCatalogLookAndIsNeverAPrototype()
         {
             var asset = AssetDatabase.LoadAssetAtPath<LookProfile>(F006AssetPath);
             Assert.That(asset, Is.Not.Null);

@@ -353,6 +353,16 @@ namespace IdleFactory.Unity.Presentation
                 if (!hasViewBounds)
                 {
                     viewBounds = Union(FitBounds, DepositRect);
+                    if (DepthSelectsOverlap)
+                    {
+                        // The 3D pads reach to the edge of the deck: the whole deck width and the inner half of both side walls stay in view, so the site sits in the middle of the screen.
+                        var deck = DeckBounds;
+                        viewBounds.xMin = Mathf.Min(viewBounds.xMin, deck.xMin - SideWallView);
+                        viewBounds.xMax = Mathf.Max(viewBounds.xMax, deck.xMax + SideWallView);
+                        // Room above the tall back row: the group moves down towards the middle of a tall phone, away from the empty yard.
+                        viewBounds.yMax += BackRowView;
+                    }
+
                     hasViewBounds = true;
                 }
 
@@ -360,6 +370,8 @@ namespace IdleFactory.Unity.Presentation
             }
         }
 
+        private const float SideWallView = 0.45f;
+        private const float BackRowView = 1.8f;
         private Rect viewBounds;
         private bool hasViewBounds;
         private Rect fitBounds;

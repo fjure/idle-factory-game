@@ -13,7 +13,7 @@ namespace IdleFactory.Unity.Presentation
     /// <para>
     /// The glyph is the normative state carrier (UX-2): a static sprite, so reduced motion needs no fallback, and it is not hidden by the marker scale rule.
     /// It is authored at one size (a 26 px plate). Under a look with a fixed screen size (R1, T656: <see cref="UseFixedScreenSize"/>) the view sizes the plate every
-    /// frame so that it shows at 24 pt (the chevron at 0.78 of that) at any camera scale and pixels-per-point; under every other look it scales only with the camera. Sprites come from the active look's catalog under the
+    /// frame so that it shows at 24 pt (the chevron too) at any camera scale and pixels-per-point; under every other look it scales only with the camera. Sprites come from the active look's catalog under the
     /// <see cref="IndicatorGlyphs"/> keys; a catalog without them (the F006 look) draws nothing, so binding the view cannot change the F006 look. The view
     /// expects the same parent transform as the slot grid (the layout coordinates are world coordinates). Renderers are built once per layout size and
     /// every refresh reuses them: no steady-state allocation.
@@ -24,6 +24,57 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>The indicator draws with the state badge of the F006 look: above the machine art of every row and the markers of its own row.</summary>
         public const int BadgeOrderOffset = 3;
 
+        /// <summary>
+        /// Where the lower edge of the sign of a 3D machine stands, relative to the centre of its pad: on the right rim, beside the working parts (ram, bench, drill). The sign grows upward from
+        /// here when the camera is far away, so it never reaches down over the machine of the next row. The upgrade chevron takes the left rim while a state sign shows. A machine that works on its right rim
+        /// (<see cref="F007R3BlobMachineAdapter.WorksOnTheRightRim"/>) has all its signs on the left, the chevron above the state sign; those of a Press stand higher (<see cref="HighStep"/>).
+        /// </summary>
+        public static readonly Vector2 PadSign = new Vector2(0.95f, -0.60f);
+
+        /// <summary>The place of a sign that is large against the machines (a tablet, a small phone): a little inward and up, clear of the tap shapes of the machine beside it and of the one in front.</summary>
+        public static readonly Vector2 LargePadSign = new Vector2(0.88f, -0.52f);
+
+        /// <summary>A sign on the left rim stands this much nearer to its machine, so it keeps its distance from the right sign of the machine beside it.</summary>
+        public const float LeftInset = 0.2f;
+
+        /// <summary>And this much higher, clear of the chimney of a Smelter in the row in front.</summary>
+        public const float LeftLift = 0.28f;
+
+        /// <summary>The chevron above a state sign stands apart from it (y) and further out (x), so the feed tray of the Smelter stays in sight. On the smallest phone the step is still about 4 points high.</summary>
+        public static readonly Vector2 StackStep = new Vector2(-0.42f, 0.18f);
+
+        /// <summary>
+        /// The parts of a Press lie on both front corners of its pad (<see cref="F007R3BlobMachineAdapter.FillsTheFrontOfItsPad"/>): its signs stand this much further out and up than <see cref="LeftSignPlace"/>, before the
+        /// left column of the frame and above the signs of the machine beside it.
+        /// </summary>
+        public static readonly Vector2 HighStep = new Vector2(-0.15f, 1.1f);
+
+        // Half the width of a sign, in world units, at which it stands at PadSign and at LargePadSign; between them it moves evenly.
+        private const float SmallSignHalf = 0.37f;
+        private const float LargeSignHalf = 0.47f;
+
+        /// <summary>The place of the lower edge of a sign of this half width, right of the centre of its pad.</summary>
+        public static Vector2 SignPlace(float half) => Vector2.Lerp(PadSign, LargePadSign, Mathf.InverseLerp(SmallSignHalf, LargeSignHalf, half));
+
+        /// <summary>The place of the lower edge of a sign of this half width on the left rim.</summary>
+        public static Vector2 LeftSignPlace(float half)
+        {
+            var right = SignPlace(half);
+            return new Vector2(LeftInset - right.x, right.y + LeftLift);
+        }
+
+        /// <summary>The place of the lower edge of the first sign of a machine of this type, relative to the centre of its pad.</summary>
+        public static Vector2 PlaceOf(string machineKey, float half) =>
+            F007R3BlobMachineAdapter.FillsTheFrontOfItsPad(machineKey) ? LeftSignPlace(half) + HighStep
+            : F007R3BlobMachineAdapter.WorksOnTheRightRim(machineKey) ? LeftSignPlace(half)
+            : SignPlace(half);
+
+        /// <summary>True when both signs of this type stand on the left rim, one above the other.</summary>
+        public static bool StacksSigns(string machineKey) => F007R3BlobMachineAdapter.FillsTheFrontOfItsPad(machineKey) || F007R3BlobMachineAdapter.WorksOnTheRightRim(machineKey);
+
+        /// <summary>A problem sign of a 3D machine stays this long after its problem ended, so a machine that waits for a moment in every cycle does not make its sign blink.</summary>
+        public const float HoldSeconds = 1f;
+
         private sealed class SlotIndicator
         {
             public SpriteRenderer Indicator;
@@ -33,6 +84,13 @@ namespace IdleFactory.Unity.Presentation
             public Material DefaultMaterial;
             public Vector2 IndicatorCentre;
             public Vector2 UpgradeCentre;
+            public float IndicatorSide = 1f;
+            public float UpgradeSide = 1f;
+            public bool UpgradeStacked;
+            public bool High;
+            public string HeldMachine;
+            public float ProblemUntil;
+            public bool Problem;
         }
 
         private PresentationSpriteCatalog sprites;
@@ -50,6 +108,7 @@ namespace IdleFactory.Unity.Presentation
         private float lastPointsPerUnit = -1f;
         private float indicatorScale = 1f;
         private float upgradeScale = 1f;
+        private float holdEnds = float.PositiveInfinity;
 
         /// <summary>The anchors the view places the glyphs with.</summary>
         public CueAnchors Anchors => anchors;
@@ -112,6 +171,41 @@ namespace IdleFactory.Unity.Presentation
             {
                 RefreshScale();
             }
+
+            if (Time.unscaledTime >= holdEnds && bound != null)
+            {
+                Refresh(bound.Visuals);
+            }
+        }
+
+        /// <summary>
+        /// The location whose shown sign (state plate or chevron) lies under a world point. A sign stands on the rim of its pad, partly beside the machine, and it is the part a player aims at, so it opens its
+        /// own location. The front row wins, as it does in the picture.
+        /// </summary>
+        public bool TryHitSign(Vector2 world, out int slotIndex)
+        {
+            for (var i = slots.Length - 1; i >= 0; i--)
+            {
+                if (Covers(slots[i].Indicator, world) || Covers(slots[i].Upgrade, world))
+                {
+                    slotIndex = i;
+                    return true;
+                }
+            }
+
+            slotIndex = -1;
+            return false;
+        }
+
+        private static bool Covers(SpriteRenderer renderer, Vector2 world)
+        {
+            if (!renderer.enabled)
+            {
+                return false;
+            }
+
+            var bounds = renderer.bounds;
+            return Mathf.Abs(world.x - bounds.center.x) <= bounds.extents.x && Mathf.Abs(world.y - bounds.center.y) <= bounds.extents.y;
         }
 
         /// <summary>
@@ -145,14 +239,55 @@ namespace IdleFactory.Unity.Presentation
             {
                 if (slot.Indicator.enabled)
                 {
-                    Place(slot.Indicator, slot.IndicatorCentre, indicatorScale);
+                    Place(slot.Indicator, Raised(slot.IndicatorCentre, slot.IndicatorSide, indicatorScale, false, slot.High), indicatorScale);
                 }
 
                 if (slot.Upgrade.enabled)
                 {
-                    Place(slot.Upgrade, slot.UpgradeCentre, upgradeScale);
+                    Place(slot.Upgrade, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale, slot.UpgradeStacked, slot.High), upgradeScale);
                 }
             }
+        }
+
+        // The signs of the 3D machines stand on their lower edge on one side of the pad centre (1 right, -1 left), or on top of the sign that stands there; those of every other look are placed by their centre.
+        private Vector2 Raised(Vector2 place, float side, float scale, bool stacked, bool high)
+        {
+            if (bound == null || bound.R3BlobAdapter == null)
+            {
+                return place;
+            }
+
+            var half = scale * IndicatorGlyphs.PlateSizePixels / (float)SlotGridLayout.Density * 0.5f;
+            var sign = side < 0f ? LeftSignPlace(half) : SignPlace(half);
+            // The state sign below is as large as the chevron (IndicatorGlyphs.UpgradeSizeRatio).
+            return place + sign + (high ? HighStep : Vector2.zero) + new Vector2(0f, half) + (stacked ? StackStep + new Vector2(0f, half * 2f) : Vector2.zero);
+        }
+
+        // The sign to show now: the state of the machine, or the problem sign it showed until a moment ago.
+        private string Held(SlotIndicator slot, in SlotVisual visual, string key, string shown)
+        {
+            var now = Time.unscaledTime;
+            if (key != null)
+            {
+                slot.Problem = true;
+                slot.HeldMachine = visual.MachineKey;
+                return key;
+            }
+
+            if (slot.Problem)
+            {
+                slot.Problem = false;
+                slot.ProblemUntil = now;
+            }
+
+            var ends = slot.ProblemUntil + HoldSeconds;
+            if (shown == null || bound.R3BlobAdapter == null || visual.Condition != SlotCondition.Occupied || visual.MachineKey != slot.HeldMachine || now >= ends)
+            {
+                return null;
+            }
+
+            holdEnds = Mathf.Min(holdEnds, ends);
+            return shown;
         }
 
         /// <summary>
@@ -282,9 +417,11 @@ namespace IdleFactory.Unity.Presentation
             }
 
             var layout = bound.Layout;
+            holdEnds = float.PositiveInfinity;
             for (var i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
+                var shown = slot.IndicatorKey;
                 slot.IndicatorKey = null;
                 slot.UpgradeShown = false;
                 if (i >= visuals.Count || i >= layout.LocationCount)
@@ -296,15 +433,33 @@ namespace IdleFactory.Unity.Presentation
 
                 var visual = visuals[i];
                 var pivot = layout.AnchorOf(new BuildingLocationId(i));
-                var key = GlyphKeyFor(visual, cues);
-                slot.IndicatorCentre = pivot + anchors.IndicatorOffset;
-                slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
-                if (Draw(slot.Indicator, key, slot.IndicatorCentre, indicatorScale))
+                var state = GlyphKeyFor(visual, cues);
+                var key = Held(slot, visual, state, shown);
+                // A machine in trouble offers no upgrade (FR-027). While its problem sign is only held, it still counts as in trouble: a chevron that came and went with every short wait would blink beside a steady sign.
+                var heldProblem = state == null && key != null && key != IndicatorGlyphs.PausedKey && key != IndicatorGlyphs.InactiveKey;
+                if (bound.R3BlobAdapter != null)
+                {
+                    var pad = layout.PlateCentreOf(new BuildingLocationId(i));
+                    slot.IndicatorCentre = pad;
+                    slot.UpgradeCentre = pad;
+                    slot.High = F007R3BlobMachineAdapter.FillsTheFrontOfItsPad(visual.MachineKey);
+                    var left = StacksSigns(visual.MachineKey);
+                    slot.IndicatorSide = left ? -1f : 1f;
+                    slot.UpgradeSide = left || key != null ? -1f : 1f;
+                    slot.UpgradeStacked = left && key != null;
+                }
+                else
+                {
+                    slot.IndicatorCentre = pivot + anchors.IndicatorOffset;
+                    slot.UpgradeCentre = pivot + anchors.UpgradeGlyphOffset;
+                }
+
+                if (Draw(slot.Indicator, key, Raised(slot.IndicatorCentre, slot.IndicatorSide, indicatorScale, false, slot.High), indicatorScale))
                 {
                     slot.IndicatorKey = key;
                 }
 
-                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, slot.UpgradeCentre, upgradeScale);
+                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) && !heldProblem ? IndicatorGlyphs.UpgradeKey : null, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale, slot.UpgradeStacked, slot.High), upgradeScale);
             }
         }
 

@@ -5,13 +5,13 @@
       "assetId": "f007-c-env-floor",
       "canvas": [
         280,
-        216
+        346
       ],
       "fps": 1,
       "frames": [
         {
           "file": "pixel/f007-c-env-floor_00.png",
-          "sha256": "56a58e34d32047b5fa901f61de3efd0d10d64266414e218547b1cc443a93e1ad"
+          "sha256": "c7b7739cd3c682f67218ce946e5f244ca09e36923b2fc19e82353c4c097aaa3f"
         }
       ],
       "key": "F007-C-ENV-FLOOR",
@@ -24,11 +24,11 @@
       ],
       "pivotPx": [
         140.0,
-        108.0
+        173.0
       ],
       "ppu": 96,
       "provenanceRef": "provenance.json",
-      "role": "deck field tile, one lattice cell",
+      "role": "deck field tile, one lattice cell, drawn by env_draw_c.floor_tile",
       "route": "render-hd",
       "textureFormat": {
         "android": "ASTC_6x6",
@@ -46,7 +46,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-ground_00.png",
-          "sha256": "525da41750b08f02083fe979aaf1261f6d407e489ebe7fe52e55c6ff6f89ea91"
+          "sha256": "af6113dfbc7825609dcb5a169e7542cf3ba4dcbd30e4ed53fb35b4cd87a9009a"
         }
       ],
       "key": "F007-C-ENV-GROUND",
@@ -81,7 +81,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-site-patch-t1_00.png",
-          "sha256": "397bf30b0206d62369f3ce7d4d812370185098e6332d18324e82bc4332c005d5"
+          "sha256": "aff8e11d5d6340161ad1048204f5b20ec1061c987c83b091154cd3ecb41f6767"
         }
       ],
       "key": "F007-C-ENV-SITE-PATCH-T1",

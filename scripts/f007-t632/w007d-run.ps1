@@ -13,6 +13,10 @@ Phases (-Phase):
   Sustained  one run per look of -SustainedMinutes minutes: per-minute TimeStats windows, state every 30 s, one Perfetto trace (phone).
 The phone protocol settings are set here and restored in a finally block (as in c1-spike-run.ps1). -DeviceClass emulator skips them and Perfetto.
 Run under the unity,emulator,gpu leases (owner issue-828). The lease is not touched here.
+
+Saves: every phase first copies the whole files folder of the app to <OutDir>/save-backup-<time> and stops when the copy is not complete (same number of files and bytes). It writes only to
+the development folder IdleFactory-Dev, never to the player's own folder IdleFactory, and puts the development checkpoints and preferences back at the end. It never uninstalls the app and never
+clears its data. A marker on the device (w007d-open.txt) stops the next run when this one could not put everything back. Install the build with the measuring tools (BuildAndroidArm64DevelopmentGles3DevTools, passed as -Apk; the script compares the installed file with it) with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
 #>
 [CmdletBinding()]
 param(
@@ -20,6 +24,7 @@ param(
     [Parameter(Mandatory)] [string] $Serial,
     [Parameter(Mandatory)] [string] $OutDir,
     [Parameter(Mandatory)] [string] $SetDir,
+    [Parameter(Mandatory)] [string] $Apk,
     [ValidateSet('phone', 'emulator')] [string] $DeviceClass = 'phone',
     [string[]] $Looks = @('F006', 'F007-A', 'F007-B', 'F007-C'),
     [int] $Rounds = 2,
@@ -44,10 +49,12 @@ $filesRoot = "/sdcard/Android/data/$Package/files"
 $root = "$filesRoot/IdleFactory-Dev/IdleFactory"
 $ckDir = "$root/Checkpoints/v2"
 $prefDir = "$root/Preferences"
+$marker = "$filesRoot/w007d-open.txt"
 $driveLocal = Join-Path $PSScriptRoot 'w007d-drive.sh'
 $perfCfg = @'
 buffers { size_kb: 65536 fill_policy: DISCARD }
 data_sources { config { name: "linux.ftrace" ftrace_config { ftrace_events: "power/gpu_frequency" ftrace_events: "power/gpu_work_period" ftrace_events: "gpu_mem/gpu_mem_total" } } }
+data_sources { config { name: "android.power" android_power_config { battery_poll_ms: 1000 battery_counters: BATTERY_COUNTER_CAPACITY_PERCENT battery_counters: BATTERY_COUNTER_CURRENT battery_counters: BATTERY_COUNTER_VOLTAGE collect_power_rails: true } } }
 duration_ms: __MS__
 '@
 
@@ -107,8 +114,8 @@ function Push-State([string] $Look) {
         $wins = if ($Phase -eq 'Sustained') { $SustainedMinutes } else { 1 }
         Adb shell "rm -f $filesRoot/w007d-result.txt; printf 'warmup=$WarmupSeconds window=$win windows=$wins $ExtraOptions' > $filesRoot/w007d.txt" | Out-Null
     }
-    if ($Look -eq 'F006') { Adb shell "rm -f $prefDir/look-profile-dev.txt" | Out-Null }
-    else { Adb shell "printf '$Look' > $prefDir/look-profile-dev.txt" | Out-Null }
+    # Every look by its name. Without the file the game starts its shipped default, which is F007-C since PR #914, not F006.
+    Adb shell "printf '$Look' > $prefDir/look-profile-dev.txt" | Out-Null
 }
 function Start-AppWait {
     Adb logcat -c | Out-Null
@@ -164,6 +171,13 @@ function Stop-Perfetto($h) {
 }
 function Dump-Stats([string] $Name) { (AdbText shell dumpsys SurfaceFlinger --timestats -dump) | Set-Content -Encoding utf8 (Join-Path $OutDir "$Name-timestats.txt") }
 function Dump-Pss([string] $Name) { (AdbText shell dumpsys meminfo $Package) | Set-Content -Encoding utf8 (Join-Path $OutDir "$Name-meminfo.txt") }
+function Get-MemoryLine {
+    # Light per-minute reading (T664): resident pages of the app and the GPU driver's total for it. "dumpsys meminfo" walks the whole process and would itself cause a long frame inside the sample.
+    $id = Get-AppPid
+    $rss = if ((AdbText shell run-as $Package cat "/proc/$id/statm") -match '^\d+ (\d+)') { [long]$Matches[1] * $pageKb } else { '?' }
+    $gpu = if ((AdbText shell dumpsys gpu --gpumem) -match "(?m)^Proc $id total: (\d+)") { [math]::Round([long]$Matches[1] / 1024) } else { '?' }
+    "rss_kb=$rss gpu_mem_kb=$gpu"
+}
 function Save-Shot([string] $Name) { Adb shell screencap -p /sdcard/t632-shot.png | Out-Null; Adb pull /sdcard/t632-shot.png (Join-Path $OutDir "$Name.png") | Out-Null; Adb shell rm /sdcard/t632-shot.png | Out-Null }
 function Dismiss-Welcome([string] $Name) {
     Start-Sleep -Seconds 4
@@ -180,6 +194,62 @@ function Stop-Drive($proc) {
     if ($proc -and -not $proc.HasExited) { $null = $proc.WaitForExit(20000); if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
 }
 function Get-LookLogLines { ((AdbText logcat -d -s Unity) -split "`r?`n" | Where-Object { $_ -match 'look|Look|profile|Profile|E Unity|Exception' } | Select-Object -First 20) -join ' || ' }
+
+function Get-DeviceFiles([string] $Path) {
+    # "count bytes" of all files below the folder on the device.
+    ((AdbText shell "if [ -d $Path ]; then find $Path -type f -exec stat -c %s {} + | awk '{n++; s+=`$1} END {print n+0, s+0}'; else echo 0 0; fi").Trim())
+}
+function Get-LocalFiles([string] $Path) {
+    $m = @(Get-ChildItem -LiteralPath $Path -Recurse -File -Force -ErrorAction SilentlyContinue) | Measure-Object -Property Length -Sum
+    "$($m.Count) $([long]$m.Sum)"
+}
+function Backup-Saves {
+    $installed = AdbText shell pm list packages $Package
+    if ($installed -notmatch [regex]::Escape("package:$Package")) { throw "the app $Package is not installed on $Serial" }
+    # Only the development build keeps its saves in IdleFactory-Dev. A release build would play on in the player's own folder.
+    if ((AdbText shell dumpsys package $Package) -notmatch '(?m)^\s*(pkgFlags|flags)=\[[^\]]*\bDEBUGGABLE\b') { throw "the installed app is not the development build; nothing was changed" }
+    if (-not $Apk -or -not (Test-Path -LiteralPath $Apk -PathType Leaf)) { throw "the build '$Apk' does not exist; nothing was changed" }
+    # A development build without the measuring tools would play on the player's save as well, so the installed file must be exactly the build that was meant.
+    $path = [regex]::Match((AdbText shell pm path $Package), 'package:(\S+base\.apk)').Groups[1].Value
+    $onDevice = [regex]::Match((AdbText shell sha256sum $path), '^\s*([0-9a-f]{64})').Groups[1].Value
+    if (-not $path -or $onDevice -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $Apk).Hash.ToLowerInvariant()) { throw "the installed app is not $Apk; nothing was changed" }
+    if ((AdbText shell "ls -d $filesRoot && echo READABLE") -notmatch 'READABLE') { throw "the folder $filesRoot cannot be read (start the app once first); nothing was changed" }
+    Adb shell am force-stop $Package | Out-Null
+    # Left behind by a run that ended before it put the saves and settings back: a second run would take the test state for the original.
+    if ((AdbText shell "[ -e $marker ] && cat $marker") -match 'copy=(.+)') { throw "an earlier run did not put everything back. Put back the development saves from $($Matches[1].Trim()) and the settings in the file phone-settings-original-<phase>.txt beside it, then delete $marker on the device; nothing was changed" }
+    $dir = Join-Path $OutDir ("save-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $device = Get-DeviceFiles $filesRoot
+    if ($device -notmatch '^\d+ \d+$') { throw "the files of $Package cannot be read; nothing was changed ('$device')" }
+    if ($device -ne '0 0') { Adb pull "$filesRoot/." $dir | Out-Null }
+    $local = Get-LocalFiles $dir
+    if ($local -ne $device) { throw "the copy of the saves is not complete (device '$device', copy '$local'); nothing was changed" }
+    Adb shell "printf 'copy=%s' '$((Resolve-Path -LiteralPath $dir).Path.Replace('\', '/'))' > $marker" | Out-Null
+    if ((AdbText shell cat $marker) -notmatch 'copy=') { throw "the marker $marker cannot be written; nothing was changed" }
+    Log 'setup' "saves copied to ${dir}: files and bytes $local"
+    $dir
+}
+function Restore-DevSaves([string] $Backup) {
+    Adb shell am force-stop $Package | Out-Null
+    Adb shell "rm -rf $ckDir $prefDir/look-profile-dev.txt $filesRoot/w007d.txt $filesRoot/w007d-result.txt" | Out-Null
+    $bad = @()
+    foreach ($sub in 'Checkpoints/v1', 'Checkpoints/v2', 'Preferences') {
+        $from = Join-Path $Backup "IdleFactory-Dev/IdleFactory/$sub"
+        if (Test-Path -LiteralPath $from) {
+            Adb shell mkdir -p "$root/$sub" | Out-Null
+            Adb push "$from/." "$root/$sub/" | Out-Null
+            foreach ($file in Get-ChildItem -LiteralPath $from -Recurse -File -Force) {
+                $rel = $file.FullName.Substring((Resolve-Path -LiteralPath $from).Path.Length + 1).Replace('\', '/')
+                if ((AdbText shell stat -c %s "$root/$sub/$rel").Trim() -ne [string]$file.Length) { $bad += "$sub/$rel" }
+            }
+        }
+    }
+    if (Test-Path -LiteralPath (Join-Path $Backup 'w007d.txt')) { Adb push (Join-Path $Backup 'w007d.txt') "$filesRoot/w007d.txt" | Out-Null }
+    if ($bad.Count -gt 0) { Log 'setup' "RESTORE NOT COMPLETE: $($bad -join ', '). The full copy is in $Backup; do not start another run before it is put back"; throw "the development saves were not put back completely; the full copy is in $Backup" }
+    $own = Get-DeviceFiles "$filesRoot/IdleFactory"
+    $kept = Get-LocalFiles (Join-Path $Backup 'IdleFactory')
+    Log 'setup' "development saves put back; the player's own folder: before '$kept', now '$own' -> $(if ($own -eq $kept) { 'unchanged' } else { 'CHANGED, restore it from the copy' })"
+}
 
 $phoneSettings = @(
     @('global', 'low_power', '0'), @('system', 'screen_brightness_mode', '0'), @('system', 'screen_brightness', '128'),
@@ -198,6 +268,7 @@ function Restore-PhoneSettings {
     Save-PhoneSettings "phone-settings-restored-$Phase.txt"
 }
 
+$saves = @(Backup-Saves)[-1]
 try {
     if ($isPhone) {
         Save-PhoneSettings "phone-settings-original-$Phase.txt"
@@ -206,6 +277,7 @@ try {
         # The in-app driver sends no input, so the screen would time out in the long runs (observed 2026-12-09: 30 to 56 s app pauses in the sustained series). Stay awake while on AC power.
         if ($InApp) { Adb shell svc power stayon true | Out-Null; Adb shell settings put system screen_off_timeout 1800000 | Out-Null }
     }
+    $pageKb = [int](AdbText shell getconf PAGE_SIZE).Trim() / 1024
     $uid = ''
     $uidMatch = [regex]::Match((AdbText shell pm list packages -U), [regex]::Escape($Package) + ' uid:(\d+)')
     if ($uidMatch.Success) { $uid = $uidMatch.Groups[1].Value }
@@ -251,7 +323,7 @@ try {
             foreach ($look in $Looks) {
                 for ($i = 1; $i -le $Count; $i++) {
                     Push-State $look
-                    if ($isPhone) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }
+                    if ($isPhone -and -not $CooldownScreenOn) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }
                     Start-Sleep -Seconds 20; Wake; Start-Sleep -Seconds 2
                     $st = Get-StateLine
                     $r = Start-AppWait
@@ -274,6 +346,7 @@ try {
                 Start-Sleep -Seconds ($WarmupSeconds - 7)
                 }
                 Wake
+                Log $name "memory at the start: $(Get-MemoryLine)"
                 Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                 $h = Start-Perfetto $name ($SustainedMinutes * 60)
                 $t0 = Get-Date
@@ -283,6 +356,7 @@ try {
                         Log $name "t=$([math]::Round(((Get-Date) - $t0).TotalSeconds))s $(Get-StateLine)"
                     }
                     Dump-Stats ("$name-min{0:D2}" -f $m)
+                    Log $name "memory after minute ${m}: $(Get-MemoryLine)"
                     Adb shell dumpsys SurfaceFlinger --timestats -clear | Out-Null
                     Wake
                 }
@@ -304,4 +378,6 @@ try {
 finally {
     if ($isPhone -and $InApp) { Adb shell svc power stayon false | Out-Null }
     if ($isPhone -and $originalSettings.Count -gt 0) { Restore-PhoneSettings }
+    Restore-DevSaves $saves
+    Adb shell rm -f $marker | Out-Null
 }

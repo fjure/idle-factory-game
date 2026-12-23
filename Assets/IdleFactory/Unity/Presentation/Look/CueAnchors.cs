@@ -30,8 +30,8 @@ namespace IdleFactory.Unity.Presentation.Look
         /// </summary>
         public const float TargetPoints = 24f;
 
-        /// <summary>The upgrade chevron plate is this fraction of a state plate on screen (approved R1 mockup): smaller and calmer than a problem glyph.</summary>
-        public const float UpgradeSizeRatio = 0.78f;
+        /// <summary>The upgrade chevron plate is this fraction of a state plate on screen: as large, so it keeps the 24 pt floor (FR-029); its muted plate keeps it calmer than a problem glyph.</summary>
+        public const float UpgradeSizeRatio = 1f;
 
         public const string WaitingKey = "F007-IND-WAITING";
         public const string MissingInputKey = "F007-IND-MISSING-INPUT";

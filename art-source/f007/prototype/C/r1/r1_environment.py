@@ -16,8 +16,8 @@ from PIL import Image
 
 #: class -> (anchors t = 0, 0.5, 1 as display RGB, luma at t = 0.5, luma span that maps to t 0 .. 1)
 CLASSES = {
-    # the outer ground: warm dark mauve, kept above the void floor (Y 0.028) at every pixel
-    "ground": ([(52, 41, 58), (64, 51, 68), (82, 65, 80)], 69.0, 36.0),
+    # the outer ground: warm dark earth (owner, 2026-12-22: warmer), kept above the void floor (Y 0.028) at every pixel
+    "ground": ([(57, 45, 48), (69, 55, 56), (87, 71, 68)], 69.0, 36.0),
     # the finish tier 1 patch on the deck: the V2 warm grey-tan of the lit deck (about 118, 112, 113)
     "patch": ([(84, 79, 82), (120, 114, 114), (158, 150, 148)], 95.0, 120.0),
     # the yard wall, kerbs, buttress and corner pilaster: V2's warm brown, lighter than the ground (wall over ground at least 1.3:1)

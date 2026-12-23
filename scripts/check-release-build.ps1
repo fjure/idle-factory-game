@@ -89,13 +89,14 @@ shipped build. Checks:
         Unity -batchmode -quit -projectPath . -executeMethod IdleFactory.Editor.F007BuildReportExport.DumpLatest
     -BuildKind Release (default) fails on:
         - a packed asset under Art/F007/Prototype/ (path), or whose GUID is that of a file under it or of a LookProfile with isPrototype: 1
-        - any UniversalRendererData, and the dev-only second URP asset, its renderer and the C1 spike shaders and materials under DevTools/Rendering (T626)
+        - the dev-only second URP asset, its renderer (the shipped Universal renderer of the factory camera is allowed, PD-R1) and the C1 spike shaders and materials under DevTools/Rendering (T626)
         - the dev-only holder scene Assets/IdleFactory/DevTools/Scenes/F007LookProfiles.unity
         - the dev-only first-machine showcase scene Assets/IdleFactory/DevTools/Scenes/F007FirstMachines.unity (T647), and its LayeredSpriteBlend.shader and F007Layer*.mat materials
         - the prototype path marker or a prototype atlas name (the SpriteAtlas files under Art/F007/Prototype) in the built data files
         - a shader variant count above -ShaderVariantBudget (default 490, the F004 B1 budget; every graphics API the build compiles for is checked
-          on its own) or, for an API named in -ShaderVariantBaseline (default GLES3x=356, Vulkan=352 for the release APK and D3D11=329, D3D12=329 for the Windows player: what the release builds compiled when T615 measured
-          it, the figure that research R07 calls unchanged), a count that differs from the baseline; with -RequireVariantCount a report without a
+          on its own) or, for an API named in -ShaderVariantBaseline (default GLES3x=370, Vulkan=366 for the release APK and D3D11=329, D3D12=329 for the Windows player: what the release builds compiled when T615 measured
+          it, the figure that research R07 calls unchanged; for the APK measured again on 2026-12-23 with the 3D look in it: 14 variants of the five F007 shaders, 2 of the URP sprite shader, 1 each of CameraMotionVectors and
+          StencilDitherMaskSeed made it 374 and 370; the shadow variants of F007Baked, 4 of them, were removed the same day; the Windows figures are still those of T615 and will differ until that player is measured again), a count that differs from the baseline; with -RequireVariantCount a report without a
           count fails too. The counts are the variants that Unity hands to the shader compiler after its own stripping, per snippet vertex stage
           (the F004 B1 method), taken by `ShaderVariantCounter` while F007_SHADER_LOG is set.
     -BuildKind Dev is the positive control: the build must contain the holder scene and the first-machine showcase scene (path or GUID), which proves that the report check can see
@@ -147,7 +148,7 @@ param(
     [ValidateSet('Release', 'Dev')]
     [string]$BuildKind = 'Release',
     [int]$ShaderVariantBudget = 490,
-    [string[]]$ShaderVariantBaseline = @('GLES3x=356', 'Vulkan=352', 'D3D11=329', 'D3D12=329'),
+    [string[]]$ShaderVariantBaseline = @('GLES3x=370', 'Vulkan=366', 'D3D11=329', 'D3D12=329'),
     [switch]$RequireVariantCount
 )
 
@@ -175,7 +176,7 @@ $LayerAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007LayerMultiply.mat'
 )
 # T626: Direction C's dev-only second URP asset and its Universal renderer (the spike and the showcase) and the C1 spike shaders and materials; the C toon, clay and floor shaders,
-# the C materials, the meshes, the prefab and the F007-C profile live under Art/F007/Prototype/C and are flagged by the prototype path marker below.
+# the C materials, the meshes and the prefabs ship with the F007-C look from Art/F007/Production/C (T673); everything left under Art/F007/Prototype is still flagged below.
 $DevPipelineAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset',
     'Assets/IdleFactory/DevTools/Rendering/F007C_UniversalRenderer.asset',
@@ -186,6 +187,8 @@ $DevPipelineAssetPaths = @(
     'Assets/IdleFactory/DevTools/Rendering/F007CSpikeSpriteUnlit.mat'
 )
 $PrototypeArtMarker = 'Art/F007/Prototype'
+# PD-R1: the one Universal renderer a release build may carry (the 3D machines of the shipped look); any other one is a finding.
+$ShippedUniversalRendererPath = 'Assets/IdleFactory/Rendering/IdleFactoryUniversalRenderer.asset'
 $LookProfileScriptGuid = '945444db6036430438ade57dccb5490e'
 
 function Get-MetaGuid {
@@ -267,7 +270,7 @@ function Test-PackedAssetsReport {
         elseif ($item.guid -and $identity.Guids.ContainsKey([string]$item.guid)) {
             Add-Finding 'prototype-guid' ("packed asset {0} ({1}) has the GUID of the prototype asset {2}" -f $path, $item.type, $identity.Guids[[string]$item.guid])
         }
-        if ($item.type -eq 'UniversalRendererData') { Add-Finding 'universal-renderer' ("packed UniversalRendererData: {0}" -f $path) }
+        if ($item.type -eq 'UniversalRendererData' -and $path -ne $ShippedUniversalRendererPath) { Add-Finding 'universal-renderer' ("packed UniversalRendererData: {0}" -f $path) }
     }
     if ($report.variantCount -ge 0) {
         $byPlatform = @{}

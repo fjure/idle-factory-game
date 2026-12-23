@@ -967,6 +967,7 @@
     flex-shrink: 0;
 }
 
+/* The name of a value stays above it, so the strip keeps to one line on a usual phone, and the corner glyph of a value gets room of its own beside the large digits. */
 .run-text-scale--120 .run-stat,
 .run-text-scale--130 .run-stat,
 .run-text-scale--140 .run-stat,
@@ -977,31 +978,7 @@
 .run-text-scale--190 .run-stat,
 .run-text-scale--200 .run-stat {
     flex-shrink: 0;
-}
-
-.run-text-scale--120 .run-stat__body,
-.run-text-scale--130 .run-stat__body,
-.run-text-scale--140 .run-stat__body,
-.run-text-scale--150 .run-stat__body,
-.run-text-scale--160 .run-stat__body,
-.run-text-scale--170 .run-stat__body,
-.run-text-scale--180 .run-stat__body,
-.run-text-scale--190 .run-stat__body,
-.run-text-scale--200 .run-stat__body {
-    flex-direction: row;
-    align-items: center;
-}
-
-.run-text-scale--120 .run-stat__caption,
-.run-text-scale--130 .run-stat__caption,
-.run-text-scale--140 .run-stat__caption,
-.run-text-scale--150 .run-stat__caption,
-.run-text-scale--160 .run-stat__caption,
-.run-text-scale--170 .run-stat__caption,
-.run-text-scale--180 .run-stat__caption,
-.run-text-scale--190 .run-stat__caption,
-.run-text-scale--200 .run-stat__caption {
-    margin-right: 4px;
+    padding-right: 11px;
 }
 
 .run-text-scale--120 .run-overdrive__body,
@@ -1027,19 +1004,6 @@
 .run-text-scale--190 .run-overdrive__body .run-caption,
 .run-text-scale--200 .run-overdrive__body .run-caption {
     margin-right: 4px;
-}
-
-.run-text-scale--120 .run-stat__body--store,
-.run-text-scale--130 .run-stat__body--store,
-.run-text-scale--140 .run-stat__body--store,
-.run-text-scale--150 .run-stat__body--store,
-.run-text-scale--160 .run-stat__body--store,
-.run-text-scale--170 .run-stat__body--store,
-.run-text-scale--180 .run-stat__body--store,
-.run-text-scale--190 .run-stat__body--store,
-.run-text-scale--200 .run-stat__body--store {
-    flex-direction: column;
-    align-items: stretch;
 }
 
 /* From 120 percent the zoom buttons sit side by side so the zoom control stays short. */
@@ -1263,6 +1227,23 @@
     color: var(--text-secondary);
     margin: 0 0 0 3px;
     padding: 0;
+}
+
+.run-attention__text {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* At large text "+N" stands under the count, as the caption of a value stands over it, so the strip of a usual phone keeps one row with "<1%" and with two digits (F007). */
+.run-text-scale--150.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--160.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--170.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--180.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--190.factory-hud--compact-portrait .run-attention__text,
+.run-text-scale--200.factory-hud--compact-portrait .run-attention__text {
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 /* The ready state of Overdrive is distinct (T537): the filled accent border and the "Ready" caption in bold, besides the icon. */

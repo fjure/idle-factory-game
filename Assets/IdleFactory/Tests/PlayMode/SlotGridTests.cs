@@ -371,9 +371,14 @@ namespace IdleFactory.Tests.PlayMode
         // Scene: the world draws the grid, a tap opens the right sheet
         // ---------------------------------------------------------------------------------------------------
 
-        private IEnumerator StartRun()
+        private IEnumerator StartRun(bool f006Look = false)
         {
             run = new RunSceneRun(root, clock);
+            if (f006Look)
+            {
+                run.WithF006Look();
+            }
+
             yield return run.Start();
             yield return null;
             yield return null;
@@ -382,7 +387,7 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator TheSceneComposesTheShellAndDrawsTwelveSlotsFromTheRunReadModel()
         {
-            yield return StartRun();
+            yield return StartRun(f006Look: true);
             var bootstrap = run.Bootstrap;
             Assert.That(bootstrap.IsInitialized, Is.True, bootstrap.InitializationError);
             Assert.That(bootstrap.RunShell, Is.Not.Null);
@@ -495,7 +500,7 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator TheZoomLimitsComeFromTheSettingsAndNotFromLiterals()
         {
-            yield return StartRun();
+            yield return StartRun(f006Look: true);
             var bootstrap = run.Bootstrap;
             var controller = bootstrap.FactoryCamera.GetComponent<FactoryCameraController>();
             var scale = bootstrap.RunShell.Root.panel.scaledPixelsPerPoint;
@@ -538,7 +543,7 @@ namespace IdleFactory.Tests.PlayMode
         [UnityTest]
         public IEnumerator TheFitAllViewShowsTwelveReadableSlotsAtTheStartOfARun()
         {
-            yield return StartRun();
+            yield return StartRun(f006Look: true);
             for (var i = 0; i < 6; i++)
             {
                 yield return null;

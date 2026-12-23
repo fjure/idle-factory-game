@@ -35,9 +35,9 @@ namespace IdleFactory.Tests.PlayMode.F007
     public sealed class F007CLitFloorTests
     {
         private const string PipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
-        private const string KeyMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorKey.mat";
-        private const string LampMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CFloorLamps.mat";
-        private const string UnlitMaterialPath = "Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CSpriteUnlit.mat";
+        private const string KeyMaterialPath = "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CFloorKey.mat";
+        private const string LampMaterialPath = "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CFloorLamps.mat";
+        private const string UnlitMaterialPath = "Assets/IdleFactory/Art/F007/Production/C/Rendering/F007CSpriteUnlit.mat";
         private const float ChunkWidth = 5.8333335f;
         private const float ChunkHeight = 4.5f;
         private const float Range = 3.2f;

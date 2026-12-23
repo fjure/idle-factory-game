@@ -1,0 +1,30 @@
+# frames and slices, before
+run	frames	dropped	p50	p95	p99	ge33	ge50	gpu_mean_ms	gpu_p95_ms	gpu_p99_ms	gpu_busy_pct	pss_kb	graphics_kb	native_kb	gl_mtrack_kb	egl_mtrack_kb
+run01-F006	3493	0	16	16	16	0	0	2.024	3.102	3.978	12.14	517353	172116	37628	51460	51460
+run02-F007-C	3494	0	16	16	16	0	0	3.894	5.808	7.209	23.37	491807	172112	36712	51460	51460
+run03-F006	3495	0	16	16	16	0	0	2.016	2.528	3.201	12.1	498247	172132	41036	51460	51460
+run04-F007-C	3503	0	16	16	16	0	0	3.911	5.72	7.473	23.47	494819	172128	40208	51460	51460
+# after
+run	frames	dropped	p50	p95	p99	ge33	ge50	gpu_mean_ms	gpu_p95_ms	gpu_p99_ms	gpu_busy_pct	pss_kb	graphics_kb	native_kb	gl_mtrack_kb	egl_mtrack_kb
+run01-F006	3494	0	16	16	16	0	0	2.176	3.24	4.171	13.06	485212	171796	40552	51460	51460
+run02-F007-C	3496	0	16	16	16	0	0	3.275	4.039	4.891	19.65	472234	171988	40416	51460	51460
+run03-F006	3491	0	16	16	16	0	0	2.017	2.832	3.94	12.1	474189	171812	40952	51460	51460
+run04-F007-C	3495	0	16	16	16	0	0	3.29	4.789	6.453	19.74	472497	170956	40220	51460	51460
+# ten minutes, per minute
+run	frames	dropped	p50	p95	p99	ge33	ge50	gpu_mean_ms	gpu_p95_ms	gpu_p99_ms	gpu_busy_pct	pss_kb	graphics_kb	native_kb	gl_mtrack_kb	egl_mtrack_kb
+sustained-F006-min01	3535	0	16	16	16	0	0									
+sustained-F006-min02	3529	0	16	16	16	0	0									
+sustained-F006-min03	3524	0	16	16	16	0	0									
+sustained-F006-min04	3525	0	16	16	16	2	0									
+sustained-F006-min05	3535	0	16	16	16	0	0									
+sustained-F006-min06	3538	0	16	16	16	0	0									
+sustained-F007-C-min01	3524	0	16	16	16	0	0									
+sustained-F007-C-min02	3534	0	16	16	16	1	0									
+sustained-F007-C-min03	3533	0	16	16	16	0	0									
+sustained-F007-C-min04	3523	0	16	16	16	0	0									
+sustained-F007-C-min05	3519	0	16	16	16	0	0									
+sustained-F007-C-min06	3526	0	16	16	16	1	0									
+sustained-F007-C-min07	3526	0	16	16	16	0	0									
+sustained-F007-C-min08	3527	0	16	16	16	0	0									
+sustained-F007-C-min09	3522	0	16	16	16	0	0									
+sustained-F007-C-min10	3536	0	16	16	16	0	0									

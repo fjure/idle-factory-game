@@ -328,7 +328,15 @@ Written by the parent after the M3 decision (`reviews/direction-decision.md`: Re
 | FR-003, ARCH-12 (cleanup) | T666, T671, T688 |
 | FR-039 | batch closeout, T688 |
 
-**Pending plan decision PD-R1 (renderer)**: the R1 world camera needs the Universal Renderer (Forward) in the release build (brief §4.1, research R06 ARCH-2). `docs/agents/unity-plugin-skills.md` requires the plan to record the renderer choice. T671 drafts the decision with its evidence (variants per graphics API, passes, the release check, the GLES3 and Vulkan targets). Software Architect (High), Technical Artist, Art Director, Performance Engineer, DevOps and Test/QA review it. The parent records it here before T671 merges. Until then, the shipped URP asset is unchanged.
+**Plan decision PD-R1 (renderer)** (drafted 2026-12-22 for PR #914, valid once the independent review recorded in that PR passes): the release build carries two URP renderers.
+
+- `IdleFactoryURP.asset` keeps the 2D Renderer at index 0, still the default, and adds `IdleFactoryUniversalRenderer.asset` (Universal Renderer, Forward) at index 1. The factory camera of `CoreGameFoundation.unity` selects index 1 and is the only camera that does.
+- Reason: the 3D machines of the shipped F007-C look draw in the `UniversalForward` pass, which the 2D Renderer does not run. Every other camera and all sprite-only tooling stay on the 2D Renderer.
+- Unchanged: Gamma colour space, HDR, MSAA, depth texture, opaque texture and post-processing stay off; every quality level uses `IdleFactoryURP.asset`.
+- `IdleFactoryUniversalURP.asset` holds the same two renderers with index 1 as its default. The F007-C profile names it for tools and tests that create their own camera. The shipped game never switches to it: `LookRendererHook` accepts the shipped profile without a development switch.
+- Alternative rejected: only the Universal Renderer. Every other camera and the sprite-only tools and captured baselines would change with it, for no gain on the phone. The factory camera itself uses index 1 for every look, the F006 fallback included.
+- Guards: `RenderPipelineConfigurationTests` (exactly these two renderers, their order, the camera index), `LookProfileIsolationTests` and `PrototypeReferenceGuardTests` (no DevTools or prototype asset in the shipped scene), `scripts/check-release-build.ps1` (any other Universal renderer in a release build is a finding).
+- Evidence so far: Pixel 11 Pro (GLES3) measurements and the RC10 screenshots described in the F007 closure report on the F007-X branch. Open: the shader variant count per graphics API of the final commit, and a Vulkan run.
 
 **Review roster (M4–M6)**: the mandatory roles of FR-038 per task, as named in each task. Game Systems/Economy runs only if a stage or tier threshold changes, because the M2 review (T612, T646) already covered the thresholds. Security/Privacy stays omitted: no trust boundary or persisted data changes.
 

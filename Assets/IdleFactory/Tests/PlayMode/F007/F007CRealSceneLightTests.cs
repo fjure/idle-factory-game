@@ -38,8 +38,6 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            root = RunSceneRun.NewRoot();
-            run = new RunSceneRun(root, new RunSceneClock());
             profileC = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfileC);
             Assert.That(profileC, Is.Not.Null);
             profileC.SpriteCatalog.UseRequirementTable(profileC.RequirementTable);
@@ -51,6 +49,25 @@ namespace IdleFactory.Tests.PlayMode.F007
                 QualitySettings.renderPipeline = p.WorldRendererAsset as RenderPipelineAsset;
                 return QualitySettings.renderPipeline != null;
             };
+            yield return StartScene(false);
+        }
+
+        // The shipped scene starts with C; the tests that switch to C start it with the F006 look, so the ambient before C is the scene's own.
+        private IEnumerator StartScene(bool f006Look)
+        {
+            if (run != null)
+            {
+                yield return run.Stop();
+                RunSceneRun.DeleteRoot(root);
+            }
+
+            root = RunSceneRun.NewRoot();
+            run = new RunSceneRun(root, new RunSceneClock());
+            if (f006Look)
+            {
+                run.WithF006Look();
+            }
+
             yield return run.Start(RunSceneRun.IronBytes);
             var bootstrap = run.Bootstrap;
             Assert.That(bootstrap.IsInitialized, Is.True, bootstrap.InitializationError);
@@ -111,17 +128,20 @@ namespace IdleFactory.Tests.PlayMode.F007
                 yield return null;
             }
 
-            var view = grid.MeshViewOf(0);
-            Assert.That(view, Is.Not.Null, "a Miner in the real grid draws as a mesh");
+            var adapter = grid.R3BlobAdapter;
+            Assert.That(adapter, Is.Not.Null, "the shipped look draws its machines through the R3-blob adapter");
+            Assert.That(adapter.BoundViewOf(0), Is.Not.Null, "a Miner in the real grid draws as a mesh");
             var machineRenderers = new List<Renderer>();
             for (var slot = 0; slot < 3; slot++)
             {
-                machineRenderers.AddRange(grid.MeshViewOf(slot).GetComponentsInChildren<Renderer>(false));
+                machineRenderers.AddRange(adapter.BoundViewOf(slot).GetComponentsInChildren<Renderer>(false));
             }
 
             var measured = RealSceneLuminance.Measure(bootstrap.FactoryCamera, machineRenderers);
             Debug.Log("T650 machine pixels: n=" + measured.Count + " meanLuminance=" + measured.Mean.ToString("F3") + " p5-p95 spread=" + measured.Spread.ToString("F3"));
-            Assert.That(measured.Count, Is.GreaterThan(RealSceneLuminance.Size * RealSceneLuminance.Size / 50), "the machines cover a visible part of the frame");
+            // 2 percent of the frame at the F006 row pitch; the frame holds the whole site, so the share falls with the wider rows of the owner's variant C while the machines keep their size.
+            var share = 0.02f * SlotGridLayout.PitchY / grid.Layout.CellHeight;
+            Assert.That(measured.Count, Is.GreaterThan(RealSceneLuminance.Size * RealSceneLuminance.Size * share), "the machines cover a visible part of the frame");
             Assert.That(measured.Mean, Is.GreaterThan(0.12f), "the machines are lit, not black (mean luminance " + measured.Mean.ToString("F3") + ")");
             Assert.That(measured.Spread, Is.GreaterThan(0.10f), "light, mid and shade separate on the machines (p5-p95 spread " + measured.Spread.ToString("F3") + ")");
         }
@@ -129,6 +149,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTest]
         public IEnumerator SwitchingCToAToCKeepsExactlyOneKeyLightWhileCIsActiveAndRestoresTheAmbientOfTheLookBeforeIt()
         {
+            yield return StartScene(true);
             var profileA = AssetDatabase.LoadAssetAtPath<LookProfile>(ProfileA);
             Assert.That(profileA, Is.Not.Null);
             profileA.SpriteCatalog.UseRequirementTable(profileA.RequirementTable);
@@ -170,6 +191,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         [UnityTest]
         public IEnumerator TheKeyLightIsDestroyedWithTheMeshWorldWhenTheSceneUnloads()
         {
+            yield return StartScene(true);
             views.Apply(profileC, profileC.SpriteCatalog);
             Assert.That(KeyLightCount(), Is.EqualTo(1));
             yield return run.Stop();

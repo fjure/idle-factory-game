@@ -25,6 +25,8 @@ namespace IdleFactory.Tests.EditMode
         private const string RenderingDirectory = "Assets/IdleFactory/Rendering";
         private const string PipelinePath = RenderingDirectory + "/IdleFactoryURP.asset";
         private const string RendererPath = RenderingDirectory + "/IdleFactory2DRenderer.asset";
+        private const string UniversalRendererPath = RenderingDirectory + "/IdleFactoryUniversalRenderer.asset";
+        private const string UniversalRendererDataType = "UnityEngine.Rendering.Universal.UniversalRendererData";
         private const string GlobalSettingsPath = RenderingDirectory + "/UniversalRenderPipelineGlobalSettings.asset";
         private const string ScenePath = "Assets/IdleFactory/Scenes/CoreGameFoundation.unity";
         private const string UniversalPipelineAssetType = "UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset";
@@ -85,16 +87,20 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void ThePipelineUsesTheProject2DRendererAsItsOnlyAndDefaultRenderer()
+        public void ThePipelineHoldsTheDefault2DRendererAndTheUniversalRendererOfTheShippedLook()
         {
             var serialized = new SerializedObject(LoadPipeline());
             var renderers = serialized.FindProperty("m_RendererDataList");
-            Assert.That(renderers.arraySize, Is.EqualTo(1), "one renderer");
+            Assert.That(renderers.arraySize, Is.EqualTo(2), "PD-R1: the 2D Renderer and the Universal Renderer, no third one");
             var renderer = renderers.GetArrayElementAtIndex(0).objectReferenceValue;
             Assert.That(renderer, Is.Not.Null);
             Assert.That(AssetDatabase.GetAssetPath(renderer), Is.EqualTo(RendererPath));
             Assert.That(renderer.GetType().FullName, Is.EqualTo(Renderer2DDataType), "the 2D Renderer");
             Assert.That(serialized.FindProperty("m_DefaultRendererIndex").intValue, Is.EqualTo(0));
+            var universal = renderers.GetArrayElementAtIndex(1).objectReferenceValue;
+            Assert.That(universal, Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(universal), Is.EqualTo(UniversalRendererPath));
+            Assert.That(universal.GetType().FullName, Is.EqualTo(UniversalRendererDataType), "the Universal Renderer that draws the 3D machines");
         }
 
         [Test]
@@ -135,7 +141,7 @@ namespace IdleFactory.Tests.EditMode
         }
 
         [Test]
-        public void TheFactoryCameraUsesRendererZeroWithPostProcessingOff()
+        public void TheFactoryCameraUsesTheUniversalRendererWithPostProcessingOff()
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
             try
@@ -145,7 +151,7 @@ namespace IdleFactory.Tests.EditMode
                 var data = cameras[0].GetComponent(AdditionalCameraDataType);
                 Assert.That(data, Is.Not.Null, "the camera carries URP additional camera data");
                 var serialized = new SerializedObject(data);
-                Assert.That(serialized.FindProperty("m_RendererIndex").intValue, Is.EqualTo(0), "renderer index 0, the 2D Renderer");
+                Assert.That(serialized.FindProperty("m_RendererIndex").intValue, Is.EqualTo(1), "PD-R1: renderer index 1, the Universal Renderer");
                 Assert.That(serialized.FindProperty("m_RenderPostProcessing").boolValue, Is.False, "post-processing off");
             }
             finally

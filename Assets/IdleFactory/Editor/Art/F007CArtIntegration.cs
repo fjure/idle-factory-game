@@ -12,22 +12,22 @@ namespace IdleFactory.Editor.Art
     /// <summary>
     /// T626 (F007, direction C; FR-008, FR-010, FR-020, FR-021): the reproducible import of the first machine of look C and the <c>F007-C</c> look profile that names it. One run
     /// (1) copies the Miner export (<c>art-source/f007/prototype/C/miner/export</c>: the FBX, the swatch atlas, the emissive mask, the shared ramp and the blob, each hash checked
-    /// against <c>manifest.json</c>) into <c>Art/F007/Prototype/C/Mesh/</c>, where <see cref="F007CMeshImport"/> applies the model and texture rules; (2) creates the materials (the C toon material
-    /// with the ramp, the clay material, the explicit sprite material of finding F1 and the two lit-floor materials) next to the shaders in <c>Art/F007/Prototype/C/Rendering/</c>; (3) builds the
-    /// Miner prefab <c>Art/F007/Prototype/C/Machines/F007CMiner.prefab</c> (the FBX with the toon material and the blob sprite) and (4) the <c>F007-C</c> prototype profile: the mesh set, the
-    /// dev-only second URP asset, the sort-order table (F2), the S3 depth data and the glyph rows of its catalog. The profile fails closed like every other (rule 3).
+    /// against <c>manifest.json</c>) into <c>Art/F007/Production/C/Mesh/</c>, where <see cref="F007CMeshImport"/> applies the model and texture rules; (2) creates the materials (the C toon material
+    /// with the ramp, the clay material, the explicit sprite material of finding F1 and the two lit-floor materials) next to the shaders in <c>Art/F007/Production/C/Rendering/</c>; (3) builds the
+    /// Miner prefab <c>Art/F007/Production/C/Machines/F007CMiner.prefab</c> (the FBX with the toon material and the blob sprite) and (4) the <c>F007-C</c> profile (the shipped look): the mesh set, the
+    /// Universal pipeline asset, the sort-order table (F2), the S3 depth data and the glyph rows of its catalog. The profile fails closed like every other (rule 3).
     /// Batch entry: <c>-executeMethod IdleFactory.Editor.Art.F007CArtIntegration.RunFromCommandLine</c> (optional <c>-f007cSteps import,materials,prefab,profile</c>).
     /// </summary>
     public static class F007CArtIntegration
     {
         public const string SourceRoot = "art-source/f007/prototype/C/miner";
-        public const string CRoot = F007ImportRules.PrototypeRoot + "/C";
+        public const string CRoot = F007ImportRules.ProductionRoot + "/C";
         public const string MeshFolder = CRoot + "/Mesh";
         public const string RenderingFolder = CRoot + "/Rendering";
         public const string MachineFolder = CRoot + "/Machines";
         public const string ProfileFolder = F007ImportRules.ArtRoot + "/Profiles";
         public const string ProfilePath = ProfileFolder + "/F007-C.asset";
-        public const string DevPipelinePath = "Assets/IdleFactory/DevTools/Rendering/F007C_UniversalURP.asset";
+        public const string PipelinePath = "Assets/IdleFactory/Rendering/IdleFactoryUniversalURP.asset";
         public const string Asset = "f007-c-miner";
 
         /// <summary>T628: the pipeline folder of the environment, slot, deposit and effect families of look C (route render-hd at 96 PPU for the 3D pieces, scripted for the rest) and the Unity folder that holds them.</summary>
@@ -227,11 +227,10 @@ namespace IdleFactory.Editor.Art
         public static readonly Color LampLit0 = new Color32(0xff, 0xd3, 0x6b, 0xff);
 
         /// <summary>
-        /// The per-channel gain of the lit deck (<c>_DeckGain</c>): the unlit deck tile is cool blue-grey, and the owner picked V2's warm grey-tan floor under V1's light (R1 remediation, C.md section 20). The
-        /// gain turns the key-and-ambient lit deck into about (118, 112, 113), the colour sampled from the picked mockup (<c>mockups/r1/R1-chosen-phoneP.png</c>): the first R1 build measured the ungained lit deck at
-        /// (100.8, 110.0, 136.8), so the target divided by that is (1.17, 1.02, 0.83). Red above 1 also lets the warm key and the lamp pools read on the deck. <c>F007CR1LookTests</c> records the measured value.
+        /// The per-channel gain of the lit deck (<c>_DeckGain</c>). The deck tile itself carries the warm taupe of the approved stage reference (<c>mockups/m5-stages/stufen-D.jpg</c>, floor about (160, 148, 132)); the gain
+        /// only trims the brightness of the key and ambient light on it. The earlier gain (1.17, 1.02, 0.83) corrected a cool blue-grey tile that no longer exists.
         /// </summary>
-        public static readonly Color DeckGain = new Color(1.17f, 1.02f, 0.83f, 1f);
+        public static readonly Color DeckGain = new Color(0.94f, 0.93f, 0.92f, 1f);
         public const string FloorLampMaterialPath = RenderingFolder + "/F007CFloorLamps.mat";
         public const string PrefabPath = MachineFolder + "/F007CMiner.prefab";
 
@@ -413,8 +412,8 @@ namespace IdleFactory.Editor.Art
                 }
 
                 var atlasFamily = EnvAtlasFamily(family.Source);
-                F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.C, atlasFamily, F007ImportRules.PrototypeRoot, folder);
-                var path = F007SpriteAtlasSettings.AtlasPath(F007Look.C, atlasFamily, F007ImportRules.PrototypeRoot);
+                F007SpriteAtlasSettings.CreateFamilyAtlas(F007Look.C, atlasFamily, F007ImportRules.ProductionRoot, folder);
+                var path = F007SpriteAtlasSettings.AtlasPath(F007Look.C, atlasFamily, F007ImportRules.ProductionRoot);
                 var atlas = AssetDatabase.LoadAssetAtPath<UnityEngine.U2D.SpriteAtlas>(path);
                 if (atlas == null)
                 {
@@ -562,7 +561,7 @@ namespace IdleFactory.Editor.Art
             }
         }
 
-        /// <summary>Builds or updates <see cref="ProfilePath"/>: the F007-C prototype profile (isPrototype, 96 PPU, bilinear, the plated indicator set, the Universal renderer, the mesh set).</summary>
+        /// <summary>Builds or updates <see cref="ProfilePath"/>: the F007-C profile, the shipped look (not a prototype, 96 PPU, bilinear, the plated indicator set, the Universal renderer, the mesh set).</summary>
         public static LookProfile BuildProfile()
         {
             var table = LookProfileRequirementTable.FromRows(Requirements());
@@ -593,15 +592,15 @@ namespace IdleFactory.Editor.Art
                 throw new InvalidOperationException("The F007-C catalog is invalid: " + catalog.Error);
             }
 
-            var built = LookProfile.Create(LookProfile.PrototypeCId, true, catalog, table, Ppu);
+            var built = LookProfile.Create(LookProfile.PrototypeCId, false, catalog, table, Ppu);
             built.ConfigureRendering(LookWorldRenderer.Universal, LookCameraPolicy.Continuous, LookFiltering.Bilinear);
             var bindings = Machines.Select(m => new MeshMachineBinding(m.Key, Load<GameObject>(m.PrefabPath))).ToArray();
             // T628: the bindings are the one store of the mesh set (the legacy prefab array stays empty).
-            built.ConfigureMeshes(null, Load<UnityEngine.Rendering.RenderPipelineAsset>(DevPipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
+            built.ConfigureMeshes(null, Load<UnityEngine.Rendering.RenderPipelineAsset>(PipelinePath), SortOrderTable.ForPrototypeC(), MeshDepthSettings.ForPrototypeC());
             built.ConfigureMeshMachines(bindings);
             built.ConfigureMeshMaterials(Load<Material>(SpriteMaterialPath), Load<Material>(FloorKeyMaterialPath), Load<Material>(FloorLampMaterialPath));
             built.ConfigureUpgradeGlyphCentre(UpgradeGlyphCentreXF006Pixels, UpgradeGlyphCentreYF006Pixels);
-            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = new Vector2(2.9166667f, 2.25f) });
+            built.ConfigureLayoutPitch(new LayoutPitchSettings { pitchWorld = F007SceneWirer.MachineView.RowPitch, depthSelectsOverlap = true });
             var serialized = new SerializedObject(built);
             serialized.FindProperty("indicatorSet").stringValue = LookProfile.PlatedIndicatorSet;
             serialized.FindProperty("indicatorScreenPoints").floatValue = IndicatorGlyphs.TargetPoints;
@@ -649,7 +648,7 @@ namespace IdleFactory.Editor.Art
     }
 
     /// <summary>
-    /// T626: the import rules of the C mesh assets under <c>Art/F007/Prototype/C/Mesh/</c> (brief C sections 3 and 6a). The FBX imports at world scale with no materials, no animation and no read access;
+    /// T626: the import rules of the C mesh assets under <c>Art/F007/Production/C/Mesh/</c> (brief C sections 3 and 6a). The FBX imports at world scale with no materials, no animation and no read access;
     /// the swatch atlas is sRGB with mips and trilinear filtering (ASTC 6x6 on Android, BC7 on Windows), the emissive mask and the shared ramp are linear (the mask ASTC 4x4 and BC7, no mips; the ramp
     /// uncompressed, point filtered), and the blob is a bilinear 48 pixel per unit sprite. <see cref="F007SpriteImportPostprocessor"/> leaves these paths alone.
     /// </summary>

@@ -352,7 +352,7 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: 0
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
@@ -379,6 +379,101 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &1435071976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1435071978}
+  - component: {fileID: 1435071977}
+  m_Layer: 0
+  m_Name: F007 R3-Blob Machine Adapter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1435071977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435071976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39992cad75e7feb4a94e83f61935d578, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.F007R3BlobMachineAdapter
+  minerPrefab: {fileID: 528120655126343186, guid: b9c682ffff68a104eb692ae25099a967, type: 3}
+  smelterPrefab: {fileID: 8510126783193719626, guid: e2becef2e40036d409ff9702f01a013e, type: 3}
+  pressPrefab: {fileID: 4082768077346863016, guid: ba7a0fbf7fd32ec4bae0319ea4cb0620, type: 3}
+  assemblerPrefab: {fileID: 5341417031804055286, guid: 857dab4dc72e8904e8056a6d5fda4a86, type: 3}
+  depotPrefab: {fileID: 1206763624698034692, guid: dc106af43fa27a8428a4fdc9a2fd4ade, type: 3}
+  padPrefab: {fileID: 8113315222430667757, guid: a0054993791f68b468f50e5596a71dce, type: 3}
+  pipeMaterial: {fileID: 2100000, guid: c6ca70c77e28a5a44b54daa51a83c8dc, type: 2}
+  vapourMaterial: {fileID: 2100000, guid: ac386d73f18c5094ca7e1494b38ceef8, type: 2}
+  stagePrefabs:
+  - family: miner
+    stage: 1
+    prefab: {fileID: 7118936614001797833, guid: 3d265b7206e293e4d80991c3a7b09215, type: 3}
+  - family: miner
+    stage: 2
+    prefab: {fileID: 8126496950850253939, guid: 3088000db0cfcaa4a87badf419a6b38e, type: 3}
+  - family: miner
+    stage: 3
+    prefab: {fileID: 2121585841875675196, guid: 82280b52c58cd30498eefe6b8149e7ac, type: 3}
+  - family: smelter
+    stage: 1
+    prefab: {fileID: 1381417965859950722, guid: 91966a6375b78f241a679a1ba10c31da, type: 3}
+  - family: smelter
+    stage: 2
+    prefab: {fileID: 1444910614076093837, guid: e27a0022f0aa98f4caffbb9d02cfa7bc, type: 3}
+  - family: smelter
+    stage: 3
+    prefab: {fileID: 906298125667907426, guid: 4c90dcae6da92d349a7a419112cf8f3d, type: 3}
+  - family: press
+    stage: 1
+    prefab: {fileID: 8948298125987752771, guid: 6e5f4d1a56736f547b738c39403de82e, type: 3}
+  - family: press
+    stage: 2
+    prefab: {fileID: 1286261269372612837, guid: efde316f18fc7cd49b95ba75c911b796, type: 3}
+  - family: press
+    stage: 3
+    prefab: {fileID: 3547408983274687843, guid: 93bcf3e60fb88444fba70eb93f66dce5, type: 3}
+  - family: assembler
+    stage: 1
+    prefab: {fileID: 1267616150680992165, guid: a85d714e54dc8e049ba860dbb5b1c7ef, type: 3}
+  - family: assembler
+    stage: 2
+    prefab: {fileID: 7743529231385503296, guid: 61599cbdf0246384a95f92c35a424246, type: 3}
+  - family: assembler
+    stage: 3
+    prefab: {fileID: 929882068445395470, guid: d5a0c6d04b49b4a45bfcf021dce95d1f, type: 3}
+  stageSettings: {fileID: 11400000, guid: b4dd391a6d1982444bbbc6db9fa7f35d, type: 2}
+  poolRoot: {fileID: 1435071978}
+  machineScale: 0.88
+  zBase: -3.2
+  elevationDegrees: 38
+  yawDegrees: 152
+--- !u!4 &1435071978
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435071976}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1809995876}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1809995874
 GameObject:
   m_ObjectHideFlags: 0
@@ -1564,13 +1659,17 @@ MonoBehaviour:
       placement: 0
     requireRegistryRows: 1
   worldComposition: {fileID: 11400000, guid: c70216016266fbe40b02272f321a860b, type: 2}
-  shippedLookProfile: {fileID: 11400000, guid: 8e4d8f35a6dda9e4f8517983301acde0, type: 2}
+  shippedLookProfile: {fileID: 11400000, guid: 2f82c7c44e168a5449c84ffb346acf66, type: 2}
   runShellTree: {fileID: 9197481963319205126, guid: 83cbf95f57853aa43b4feb0b73683728, type: 3}
   runShellStyles: {fileID: 7433441132597879392, guid: 8686205c67cd0e646ae0642f57a84642, type: 3}
   zoomSettings:
     artPixelsPerCell: 24
     readableCellPoints: 24
     maxScale: 6
+    continuousZoom: 0
+    maxZoom: 2
+    zoomStepFactor: 1.3
+    fitMarginWorld: 0.1
   buildSheetTree: {fileID: 9197481963319205126, guid: da2379f2f01a1d3409478132c90085f3, type: 3}
   buildSheetStyles: {fileID: 7433441132597879392, guid: ef0dd91dda960534e9e8108b08314ae6, type: 3}
   machinePanelTree: {fileID: 9197481963319205126, guid: cdbef9c8a2446ab45b6e74d943c2f476, type: 3}
@@ -1604,6 +1703,7 @@ MonoBehaviour:
   uiDocument: {fileID: 699174530}
   hud: {fileID: 699174528}
   runtimeHost: {fileID: 1809995877}
+  f007R3BlobAdapter: {fileID: 1435071977}
 --- !u!4 &1809995876
 Transform:
   m_ObjectHideFlags: 0
@@ -1620,6 +1720,7 @@ Transform:
   - {fileID: 1095540930}
   - {fileID: 207493188}
   - {fileID: 699174529}
+  - {fileID: 1435071978}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1809995877

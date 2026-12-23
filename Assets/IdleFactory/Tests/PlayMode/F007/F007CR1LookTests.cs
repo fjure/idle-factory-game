@@ -241,7 +241,7 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [UnityTest]
-        public IEnumerator TheDeckSitsInTheWbGroundBandUnderTheWarmKeyAndTheMachinesSeparateFromThePadsByAtLeastOnePointThree()
+        public IEnumerator TheDeckHasTheLightWarmValueOfTheApprovedPictureUnderTheMoodCap()
         {
             var world = Build(3, MachineVisualState.Running, 9);
             for (var i = 0; i < 4; i++)
@@ -257,7 +257,6 @@ namespace IdleFactory.Tests.PlayMode.F007
             var size = Mathf.Max(extent.height * 0.5f, extent.width * 0.5f * height / width) * 1.04f;
             var centre = extent.center;
             var withMachines = Render(width, height, centre, size);
-            var withMachinesPixels = withMachines.GetPixels();
             for (var slot = 0; slot < 9; slot++)
             {
                 world.Grid.MeshViewOf(slot).SetVisible(false);
@@ -267,8 +266,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             var barePixels = bare.GetPixels();
             Save(withMachines, "r1-site-1280x960");
 
-            // The deck field: the first cell's corner of the deck, as the T628 engine capture samples it (a 0.8 x 0.8 unit patch).
-            var deck = world.Site.Plan.Deck;
+            // The deck field: the front left corner of the laid floor, as the T628 engine capture samples it (a 0.8 x 0.8 unit patch).
+            var deck = world.Site.Plan.Of(SiteElementKind.Floor).Single().Rect;
             var camera = new Rect(0, 0, width, height);
             Vector2Int Pixel(float x, float y) => new Vector2Int(Mathf.RoundToInt((x - centre.x) / size * height * 0.5f + width * 0.5f), Mathf.RoundToInt((y - centre.y) / size * height * 0.5f + height * 0.5f));
             var a = Pixel(deck.xMin + 0.4f, deck.yMin + 0.4f);
@@ -295,29 +294,14 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Debug.Log("T655 deck field: RGB " + (deckColour * 255f) + " Y " + deckY.ToString("F4") + " hue " + deckHue.ToString("F1") + " below-void-floor " + belowVoid + "/" + counted);
-            Assert.That(deckY, Is.InRange(0.12f, 0.21f), "the deck field is the V2 warm grey-tan, lighter than the old WB band and under the mood cap 0.30 (Y " + deckY.ToString("F4") + ")");
+            // The floor of the owner's approved picture (mockups/m5-stages/stufen-D.jpg, binding since 2026-12-22) measures Y 0.30 to 0.31; the deck stays as close below it as the mood cap allows.
+            Assert.That(deckY, Is.InRange(0.24f, 0.30f), "the deck field is the light warm taupe of the approved picture, under the mood cap 0.30 (Y " + deckY.ToString("F4") + ")");
             Assert.That(Mathf.Min(deckHue, 360f - deckHue), Is.LessThanOrEqualTo(40f), "and warm: red above blue under the warm key (hue " + deckHue.ToString("F1") + ")");
             Assert.That(deckColour.r, Is.GreaterThan(deckColour.b), "red above blue on the deck");
             Assert.That(deckY, Is.LessThanOrEqualTo(0.30f), "mood cap: no region mean above 0.30 outside the lamps");
             Assert.That(belowVoid / (float)counted, Is.LessThanOrEqualTo(0.005f), "at least 99.5 percent of the deck is at or above the void floor Y 0.028");
 
-            // Machine against pad: the pixels the nine machines (and their blobs) change are the machine pixels; the same pixels without the machines are the pad (and deck) behind them.
-            var machineMask = new bool[barePixels.Length];
-            var machinePixels = 0;
-            for (var i = 0; i < barePixels.Length; i++)
-            {
-                var d = Mathf.Abs(withMachinesPixels[i].r - barePixels[i].r) + Mathf.Abs(withMachinesPixels[i].g - barePixels[i].g) + Mathf.Abs(withMachinesPixels[i].b - barePixels[i].b);
-                machineMask[i] = d > 0.12f;
-                machinePixels += machineMask[i] ? 1 : 0;
-            }
-
-            Assert.That(machinePixels, Is.GreaterThan(width * height / 40), "the machines cover a visible part of the frame");
-            var machineY = Luminance(MeanColour(withMachinesPixels, i => machineMask[i]));
-            var padY = Luminance(MeanColour(barePixels, i => machineMask[i]));
-            var separation = (machineY + 0.05f) / (padY + 0.05f);
-            var rawSeparation = machineY / padY;
-            Debug.Log("T655 machine pixels " + machinePixels + " machine Y " + machineY.ToString("F4") + " pad Y " + padY.ToString("F4") + " separation (Y+0.05) " + separation.ToString("F3") + " raw " + rawSeparation.ToString("F3"));
-            Assert.That(separation, Is.GreaterThanOrEqualTo(1.3f), "machine-to-pad value separation (Y + 0.05 ratio) is at least 1.3");
+            // Machine against pad is measured on the machines the game ships, F007MachineWorldTests.EveryMachineSeparatesFromThePadAndFloorBehindIt: these meshes are superseded.
 
             // The early look for the owner: the whole loop at phone portrait and at 640 x 360, with the machines running.
             for (var slot = 0; slot < 9; slot++)

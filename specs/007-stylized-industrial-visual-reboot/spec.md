@@ -158,6 +158,61 @@ The 640 × 360 / 200 % row above is no longer only an agent default: the owner a
 - **R1.1 acceptance bar** (owner, verbatim list in the checkpoint record): ≥ 4 of 5 in all eight SC-002 dimensions; SC-003 40/40 kept; SC-005 ≥ 8/10 materials; upgrade opportunities recognised in an independent blind test; warnings understood without explanation; deliberate composition at every build-out stage; every supported class and text scale; Pixel targets of 60 FPS, GPU ≤ 3.5 ms in the W007-D scenario, at most one relevant hitch (≥ 50 ms) in 10 minutes, no thermal throttling, no unnecessary memory increase, no usability regression; mechanics and saves stay compatible.
 - **Next owner step**: pick one of three R1.1 mockup variants (A refined R1, B living industrial world, C high-quality industrial miniature world) on `mockups/r1-1/index.html` (T690) before any R1.1 build. The owner's further ideas R1.2+ A–G are proposals only ("Future feature candidates" below).
 
+### Agent-decided defaults (build-out stages of the 3D machines, 2026-12-22)
+
+The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). The rest was decided with the recommended default; the owner may veto any line.
+
+| Default | Reason |
+|---|---|
+| The Press and the Assembler follow the same pattern as the approved Miner and Smelter (`stufen-D-2.jpg`): add-ons from level 10, a new main body from level 25, a deck or tower from level 50 | The approved picture shows only the Miner and the Smelter |
+| The Press grows mainly through taller cylinders; the Assembler keeps its round arch, doubled from level 25, with a cabin and a jib crane from level 50 | In the first in-game picture closed tops hid the work area of the machine in the row behind, and a square frame made the Assembler look like the Press |
+| The silhouette check (SC-003, at most 70 % overlap) compares the machines without the shared ground plate and shadow; with the plate the shipped stage-0 pairs reach 77 % | The plate is identical under every machine, so it says nothing about the type |
+| From level 25 the Smelter has a hot-blast stove instead of the hand bellows | The new main body in the approved picture shows the stove; the bellows would stand inside it |
+| Each stage is one model with one 1024 texture pair, at most 20,000 triangles and a 40 % far model | The budget of the shipped R1 machines |
+| The stage switch is immediate; it has no build-up animation of its own | The upgrade effect already plays at that moment |
+| Warning signs, upgrade glyphs, lock labels, selection frames, attention markers and effects lie in front of every 3D machine | The machines write depth, so a sorting order alone let a machine hide its own warning sign |
+| A tap on the body of a machine selects that machine, not the one behind it (`depthSelectsOverlap`); every location keeps one full row as its tap height | The player taps what they see; the 44 pt rule still holds |
+| While the build card is open, occupied 3D machines are dimmed like the 2D ones were | C-44, FR-032 |
+
+### Session 2026-12-22 (owner, finalisation brief)
+
+- **Row spacing**: variant C of `mockups/m5-stages/reihenabstand.jpg`, tested value 3.6 world units between rows. The machine size stays.
+- **Look**: "Mischung aus B und C" (`mockups/m5-stages/stufen-D.jpg`, `stufen-D-2.jpg`) is binding: machines slightly three-quarter, lighter turquoise green, more neutral cream, copper, brass and metal told apart, lighter shadows, a floor slightly warmer and quieter.
+- **Stays in F007**: the 3D depot in the production scene, the bundled copper production lines, animation phase offsets and a full stop on standstill, all four stages of all four machine types.
+- **Moved out of F007**: see "Deferred from F007 (owner, 2026-12-22)" below. FR-027c is deferred with it; every other binding requirement stays.
+- The final visual acceptance, the human ratings, the Pixel measurement and the merge stay with the owner.
+- **Additions of 2026-12-23** (owner: "Inklusive deiner noch sinnvollen Ergänzungen", `reviews/owner-checkpoints.md`): Press signs clear of its parts (T707), space between two warnings (T708), the moment of a new stage (T709), sparing steam and glow of the Smelter (T710), goods on the loading bay and at the depot by fill step (T711). They change no rule, no number and no save. Each can be rejected alone. Taking one out is a small change with its own tests, not always a bare revert: T707 and T708 share a commit, and the moment of a new stage draws its dust and light with the mesh of the steam.
+
+### Agent-decided defaults (finalisation, 2026-12-22)
+
+| Default | Reason |
+|---|---|
+| Every location carries the 3D ground pad, also without a machine; the build-here mark lies on it | Flat plates between 3D pads looked like two games, and low levels looked empty |
+| The store reads "<1%" while it holds something but less than one percent, and its bar shows a sliver; the spoken name says "less than 1 percent used" | The owner asked for it on 2026-12-23: the bay shows crates from the first unit on, and "0%" beside them is a contradiction |
+| At 150 % text and more the "+N" of the shortage field stands under its number. Known limit: "FULL" beside a shortage at 200 % text still moves the gear to a second row on a phone of 411 pt; making room needs a new header, which is F008 | "<1%" is wider than "0%" and pushed the gear down; every store figure of two digits did so before. No text is left out |
+| The ground is not drawn under the opaque floor, the floor wear uses a cheap wave instead of six sines, and the machine shader has no realtime-shadow variants | Measured on the phone (T685): the GPU limit was exceeded by hidden and wasted work, not by steam or glow. The picture stays the same |
+| Machines and pads turn 152° and tilt 38° | The angle of the approved picture: the front corner of the pad left of the middle, the fire door and the ladle at the front right. An earlier 208° was its mirror image (art review, 2026-12-22) |
+| The Assembler stands a quarter turn on its pad | At the plain angle its arch shared 75 % of its outline with the Press; SC-003 allows 70 %. All 16 combinations of turns were computed; this one leaves the other three types exactly as in the approved picture |
+| Problem sign and upgrade chevron stand on the right rim of the pad, both 24 pt, and grow upward from a fixed lower edge; with both at once the chevron takes the left rim. The Smelter pours on its right rim, so its signs stand on the left, the chevron on top (owner 2026-12-22). A Press has parts on both front corners from level 10 on, so its signs stand on the left too, higher, before the column of its frame (T707). Signs of different machines keep at least 10 pt (6 pt on the smallest phone, 360 pt wide). The chevron plate has a thin muted rim, only its arrow is bright. A tap on a sign opens its machine | On the machine they hid the fire door and the ladle; lower down they covered the machine of the next row. The full 24 pt for the chevron is the R1.1 target of T692, after two reviews failed the 0.78 size. It is larger than the "small, calm" mark of the earlier owner note, so the owner sees it in the final acceptance |
+| A problem sign stays 1 second after its problem ended | A machine that waits for a moment in every cycle must not make its sign blink. Motion and lamps still follow the machine at once |
+| On a tall phone the group stands closer to the middle of the picture and the yard in front is a third of a row deep | The first framing left a wide empty floor below the machines (UX review, D4) |
+| Steam and glow only on the Smelter, and only while it works: four thin puffs per chimney, a soft light at the fire door and the ladle | It is the machine with a fire; steam on every machine would make the site restless and cost fill rate |
+| Steam, glow and the dust of a new stage are one mesh with one small shader and no texture; at most 128 soft quads | One draw for the whole site and no texture memory, because the GPU time of the phone is the open risk |
+| A new stage: the machine swells by at most 9 % and settles, light dust and a warm light, 0.9 seconds; nothing on load, on a new factory or under reduced motion | Long enough to be seen, short enough not to disturb several upgrades in a row |
+| Crates in muted wood with brass bands, two pallets that always lie on the bay; the painted stripes inside the bay are gone | The bay looked like an empty marking; the wood is duller than the copper lines, so the lines stay the strongest warm colour |
+| The deck has no joints or grid lines | The approved picture has none, and an upright grid ran against the turned pads (UX review) |
+| A tap may wander 8 points (platform touch slop) before it counts as a drag | 12 pixels are under 5 points on a 420 dpi phone, so real taps turned into drags |
+| The ground carries a drain, one closed, worn loading bay before the depot and wide soft wear | A plain repeated tile looked empty in front of the machines (art review) |
+| Baked textures ship as ASTC 6x6, colour 1024, masks 512 | Masks carry no detail a phone shows; computed world-art memory falls from about 21 MB to about 13 MB |
+| One main per two rows, three thin pipes per main, one branch per machine, all ending at the depot; a shallow channel under them | "2-3 visible main runs, muted matte copper" (T665 Q2). A branch exists only for a built machine, so no line runs from machine to machine; the shared main is the owner's order of 2026-12-22 (FR-024 as amended) |
+| The baked colours are regraded on import (green lighter and more turquoise, cream more neutral, bright steel cooler and lighter, forged iron warmer, the dark beds and base plates blue-black); the source files stay | Reversible, and one place for all 16 machine textures |
+| A tap is tested against the drawn outline of each machine (a small baked grid), front machines first; free floor falls back to the location cell | Chimneys and wheels rise above their own cell. The rule is measured on the rendered picture for all 12 locations |
+| Identical machines start 7.69 s of clock apart per location; the offset survives a stage change | Stable per location, needs no saved data; a test shows no two of the 12 locations in step |
+| A stopped machine runs out in 0.6 s, holds its pose and switches lamps and glow off; reduced motion does this at once and pins the rest pose | "Clean transitions"; FR-030 |
+| The build card shows the chosen machine as a blue model on the chosen pad | FR-032 of F006 and C-44, now in 3D |
+| The depot shows its fill as one to three groups of crates, not as separate models | The old depot had the same four fill states; crates are the smallest change that keeps the information |
+| The camera frames the factory above the zoom buttons at full width when that is larger | The button column pushed the factory off centre and made it 5 % smaller |
+
 ### Agent-decided defaults (R1.1 mockup round, T689, 2026-12-16)
 
 | Default | Reason |
@@ -464,7 +519,7 @@ The approved assets replace the current ones one family at a time. Every family 
   - an intentional world boundary and background that replace the current black void.
 
   Decorative elements MUST have a plausible industrial purpose and MUST NOT be scattered randomly.
-- **FR-024**: Decorative infrastructure MUST NOT imply physical transport between machines that the simulation does not perform. The current rule stays: machines link only to the depot (World Bible OD-2, F006 FR-013). Cosmetic infrastructure MUST be visually distinguishable from the functional depot trunks. Any change to the no-machine-to-machine-link rule requires a World Bible version and an owner decision. The conformance test for each element is the question "Can this be traced from machine X to machine Y?", and the answer MUST be no. Location grouping never follows the production chain (plan review WD-4).
+- **FR-024**: Decorative infrastructure MUST NOT imply physical transport between machines that the simulation does not perform. The current rule stays: machines link only to the depot (World Bible OD-2, F006 FR-013). Cosmetic infrastructure MUST be visually distinguishable from the functional depot trunks. Any change to the no-machine-to-machine-link rule requires a World Bible version and an owner decision. The conformance test for each element is the question "Can this be traced from machine X to machine Y?", and the answer MUST be no. Amended 2026-12-22 for the bundled production lines the owner ordered ("2–3 bundled copper lines"): machines may share a main run that ends at the depot. A branch joins one machine to the main, never two machines to each other, and nothing on the line shows a flow or a direction. The question is then asked of the branches and of every other element; World Bible v0.4 carries the wording for the owner's sign-off (T669); until then this amendment is **pending**, although the lines are built. Location grouping never follows the production chain (plan review WD-4).
 - **FR-025**: Visual hierarchy MUST keep interactive machinery, the depot, state cues, markers, the selection frame and hit areas above, and unobscured by, decoration. The camera's fit and focus rules MUST keep the selected machine fully visible with panels open.
 - **FR-026**: Machine artwork that overhangs neighbouring locations MUST NOT change which machine a tap selects. It MUST NOT cover another machine's cue or marker, or make a cue read as belonging to another machine.
 - **FR-027**: Machines MUST communicate each of these states: active production, production completion, paused, missing input, full output storage, construction and upgrade. Each state is carried first by the machinery's own behaviour and lighting, and backed by a restrained indicator. The existing badge precedence stays the single source of state, and no second precedence rule is allowed.
@@ -582,6 +637,18 @@ Removed by the owner's portrait-only decision (Session 2026-12-17). They are not
 | Landscape parts of FR-005, FR-022, FR-036 and SC-002 ("on every screen class") | Every screen class included landscape | They now mean the portrait classes emuP, tabP and phoneP-card |
 | Landscape reviews and findings | Landscape clipping, navigation and layout findings (X reviews B5 and M7 landscape parts, X2 B landscape crop), the Gate A landscape framing F1L | none; general responsive-layout and state findings stay |
 | Landscape tests and settings | Auto-rotation in `ProjectSettings` and landscape branches in the shell, HUD, panels, world layout, lattice and composition code and their tests | Removed in T700 |
+
+## Deferred from F007 (owner, 2026-12-22)
+
+Not implemented and not accepted in F007. Each item needs its own feature or an explicit owner decision before work starts.
+
+| Item | Requirement or task it comes from | State |
+|---|---|---|
+| Finish tiers after prestige (extended cosmetic prestige surfaces) | FR-027c; T676-T679 "finish tier" parts | Deferred. The one-cell site patch of tier 1 from the prototype stays in the game; no further tier art exists |
+| Additional purely decorative surroundings | T679 beyond the existing wall, tank, gantry, vein and rail | Deferred |
+| Elaborate extra particle effects | T680 beyond the existing completion ring and state cues, and beyond T709 and T710 (owner, 2026-12-23) | Deferred |
+| Further optional looks and variants | R1.1 variants A, C, D; owner ideas A, D, G | Deferred |
+| Additional purely decorative animation | T680, owner idea F | Deferred |
 
 ## Future feature candidates (documented, not in scope)
 

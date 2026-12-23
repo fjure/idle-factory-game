@@ -102,10 +102,10 @@ namespace IdleFactory.Tests.EditMode.F007
         public void ACommitThatAssignsAPrototypeAssetIsFlaggedToo()
         {
             Commit("QualitySettings.asset", Settings(null), "baseline");
-            Commit("QualitySettings.asset", Settings(GuidOf("Assets/IdleFactory/Art/F007/Prototype/C/Rendering/F007CMinerToon.mat.meta")), "assign-prototype");
+            Commit("QualitySettings.asset", Settings(GuidOf("Assets/IdleFactory/Art/F007/Prototype/A/a-assembler.spriteatlasv2.meta")), "assign-prototype");
             var (code, output) = Check();
             Assert.That(code, Is.EqualTo(1), output);
-            Assert.That(output, Does.Contain("Prototype/C/Rendering/F007CMinerToon.mat"));
+            Assert.That(output, Does.Contain("Prototype/A/a-assembler.spriteatlasv2"));
         }
 
         [Test]

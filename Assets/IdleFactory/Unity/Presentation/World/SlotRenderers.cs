@@ -10,6 +10,7 @@ namespace IdleFactory.Unity.Presentation
     internal sealed class SlotRenderers
     {
         private readonly Transform root;
+        private readonly Transform overlays;
         private readonly SortingGroup bodyGroup;
         private readonly SpriteRenderer plate;
         private readonly SpriteRenderer machine;
@@ -54,6 +55,8 @@ namespace IdleFactory.Unity.Presentation
         private Vector2 platePosition;
         private float yFrontRow;
         private int sortKey;
+        private Quaternion? framePlane;
+        private Vector2 frameOffset;
 
         /// <summary>The tint of an occupied or locked location while the build card is open (C-44): about half brightness.</summary>
         public static readonly Color MutedTint = new Color(0.5f, 0.5f, 0.5f, 1f);
@@ -75,15 +78,29 @@ namespace IdleFactory.Unity.Presentation
             accent = Create(body, "Accent", SlotGridView.AccentOrder, 0);
 
             // Overlays are outside the group, on the overlay layer, so no machine art of any row can cover them.
-            frame = Create(root, "Selection", SlotGridView.FrameOrder, overlayLayerId);
-            label = Create(root, "Label", SlotGridView.OverlayOrder, overlayLayerId);
-            boosted = Create(root, "Boosted", SlotGridView.OverlayOrder + 1, overlayLayerId);
-            overdrive = Create(root, "Overdrive", SlotGridView.OverlayOrder + 2, overlayLayerId);
-            badge = Create(root, "Badge", SlotGridView.OverlayOrder + 3, overlayLayerId);
+            var overlayObject = new GameObject("Overlays");
+            overlayObject.transform.SetParent(root, false);
+            overlays = overlayObject.transform;
+            frame = Create(overlays, "Selection", SlotGridView.FrameOrder, overlayLayerId);
+            label = Create(overlays, "Label", SlotGridView.OverlayOrder, overlayLayerId);
+            boosted = Create(overlays, "Boosted", SlotGridView.OverlayOrder + 1, overlayLayerId);
+            overdrive = Create(overlays, "Overdrive", SlotGridView.OverlayOrder + 2, overlayLayerId);
+            badge = Create(overlays, "Badge", SlotGridView.OverlayOrder + 3, overlayLayerId);
             // FR-027 (T563): the upgrade marker shares the boosted marker's sorting order: the two are never drawn together (a boosted machine keeps its Item marker).
-            upgrade = Create(root, "UpgradeMarker", SlotGridView.OverlayOrder + 1, overlayLayerId);
+            upgrade = Create(overlays, "UpgradeMarker", SlotGridView.OverlayOrder + 1, overlayLayerId);
             all = new[] { plate, machine, accent, frame, label, badge, boosted, overdrive, upgrade };
         }
+
+        /// <summary>Lays the selection frame on the building pad (a look with 3D pads); null keeps it upright on the plate canvas. The offset is the pad surface relative to the plate centre.</summary>
+        public void SetFramePlane(Quaternion? plane, Vector2 offset)
+        {
+            framePlane = plane;
+            frameOffset = offset;
+            frame.transform.localRotation = plane ?? Quaternion.identity;
+        }
+
+        /// <summary>Moves the selection frame, the label, the badges and the markers to a world depth: the 3D machines write depth, so a sorting order alone cannot draw a cue over them.</summary>
+        public void SetOverlayDepth(float z) => overlays.localPosition = new Vector3(0f, 0f, z);
 
         public IReadOnlyList<SpriteRenderer> All => all;
 
@@ -208,7 +225,7 @@ namespace IdleFactory.Unity.Presentation
             badge.sortingOrder = SlotGridView.OverlayOrder + row * 4 + 3;
         }
 
-        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false, bool legacyUpgradeMarker = true)
+        public void Show(SlotVisual visual, PresentationSpriteCatalog catalog, StateCueSet cues, bool highlighted = false, string previewKey = null, bool muted = false, bool legacyUpgradeMarker = true, bool hide2DBody = false)
         {
             var hasRow = cues.TryGetRowForBadgeKey(visual.BadgeKey, out var cueRow);
             var running = hasRow && cueRow.State == MachineVisualState.Running;
@@ -226,8 +243,9 @@ namespace IdleFactory.Unity.Presentation
             plate.color = body;
             machine.color = ghost && machineEntry != null ? new Color(1f, 1f, 1f, SlotGridView.PreviewAlpha) : body;
             machineCanvas = IsCanvas(machineEntry, machine);
-            ShowLayered(catalog, ghost ? null : visual.MachineKey, running, hasRow ? cueRow.State : MachineVisualState.Inactive, body);
-            ShowMesh(ghost ? null : visual.MachineKey, hasRow ? cueRow.State : MachineVisualState.Inactive, visual.Selected);
+            // A machine that the 3D adapter draws never builds its superseded layered or mesh machine.
+            ShowLayered(catalog, ghost || hide2DBody ? null : visual.MachineKey, running, hasRow ? cueRow.State : MachineVisualState.Inactive, body);
+            ShowMesh(ghost || hide2DBody ? null : visual.MachineKey, hasRow ? cueRow.State : MachineVisualState.Inactive, visual.Selected);
             accentEntry = running ? Apply(accent, catalog, StateCueSet.AccentKeyFor(visual.MachineKey)) : Apply(accent, catalog, null);
             accentCanvas = IsCanvas(accentEntry, accent);
             animated = running;
@@ -264,6 +282,20 @@ namespace IdleFactory.Unity.Presentation
             PlaceLayer(accent, accentCanvas);
             PlaceLayer(frame, frameCanvas);
             PlaceLayer(label, labelCanvas);
+            if (framePlane.HasValue)
+            {
+                var centre = platePosition + frameOffset - (Vector2)root.localPosition;
+                frame.transform.localPosition = new Vector3(centre.x, centre.y, 0f);
+                frame.transform.localScale = Vector3.one;
+            }
+
+            if (hide2DBody)
+            {
+                plate.enabled = false;
+                machine.enabled = false;
+                accent.enabled = false;
+                animated = running;
+            }
         }
 
         public void Hide()

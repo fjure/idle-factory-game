@@ -15,7 +15,7 @@ namespace IdleFactory.Editor.Art
     /// T617 and T618 (F007, direction A; FR-008, FR-020, FR-021, FR-027a, FR-027c): the reproducible import of the A machine families and of the T611 indicator glyphs, and the
     /// <c>F007-A</c> look profile that names them. One run (1) copies the frames of every family (<see cref="Families"/>: Miner, Smelter, Press, Assembler, the Miner at build-out
     /// stage 1 and at finish tier 1, and the Depot fill states, each under <c>art-source/f007/prototype/A/&lt;dir&gt;/pixel</c>) into <c>Art/F007/Prototype/A/Machines/&lt;Folder&gt;/</c> with one
-    /// sibling manifest row per frame set, and the six indicator glyphs (<c>art-source/f007/prototype/indicators</c>) into <c>Art/F007/Prototype/Indicators/</c>;
+    /// sibling manifest row per frame set, and the six indicator glyphs (<c>art-source/f007/prototype/indicators</c>) into <c>Art/F007/Production/Indicators/</c>;
     /// <see cref="F007SpriteImportPostprocessor"/> applies PPU 48 and the manifest pivot to a machine, PPU 24 and the centre pivot to the glyphs; (2) creates one Sprite Atlas v2 per
     /// family (one page of at most 1 MiB); (3) builds <c>Art/F007/Profiles/F007-A.asset</c>: a prototype <see cref="LookProfile"/> whose requirement table lists exactly the keys that
     /// exist so far (every key of every manifest, and the six glyphs, all required), so the profile fails closed when one of them is missing or has the wrong size. The sizes, pivots and

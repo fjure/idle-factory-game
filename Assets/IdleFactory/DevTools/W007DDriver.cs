@@ -57,6 +57,7 @@ namespace IdleFactory.DevTools
         private long setPassMax, drawMax, batchMax, triMax, vertMax;
         private double gpuSum, cpuSum;
         private int gpuSamples;
+        private float nextVariantRefresh;
         private float gpuMax;
 
         public static W007DDriver Attach(GameObject host, W007DOptions driverOptions)
@@ -133,6 +134,12 @@ namespace IdleFactory.DevTools
             }
 
 
+            if (options.Variants.Length > 0 && Time.unscaledTime >= nextVariantRefresh)
+            {
+                nextVariantRefresh = Time.unscaledTime + 1f; // a renderer that appears during the window follows within a second
+                ApplyVariant(options.Variants[window % options.Variants.Length]);
+            }
+
             if (skipNextFrame)
             {
                 skipNextFrame = false;
@@ -145,6 +152,11 @@ namespace IdleFactory.DevTools
                 {
                     warmingUp = false;
                     phaseStart = now;
+                    if (options.Variants.Length > 0)
+                    {
+                        EmitInventory();
+                    }
+
                     ResetWindow();
                     if (!string.IsNullOrEmpty(options.ProfilerLogPath))
                     {
@@ -204,6 +216,13 @@ namespace IdleFactory.DevTools
                 }
 
                 EmitWindow(now);
+                if (options.Variants.Length > 0)
+                {
+                    var end = BootNanoseconds();
+                    Emit($"[W007D] variant {options.Variants[(window - 1) % options.Variants.Length]} window {window} boot_ns={end - (long)((now - phaseStart) * 1e9)}..{end}");
+                    nextVariantRefresh = 0f;
+                }
+
                 ResetWindow();
                 phaseStart = now;
                 skipNextFrame = true;
@@ -231,6 +250,58 @@ namespace IdleFactory.DevTools
             if (value > max)
             {
                 max = value;
+            }
+        }
+
+        // The clock of the ftrace events in a Perfetto trace, so a trace of the whole session can be cut into the windows.
+        private static long BootNanoseconds()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            using var clock = new AndroidJavaClass("android.os.SystemClock");
+            return clock.CallStatic<long>("elapsedRealtimeNanos");
+#else
+            return (long)(Time.realtimeSinceStartupAsDouble * 1e9);
+#endif
+        }
+
+        private static void ApplyVariant(string variant)
+        {
+            var hidden = variant.StartsWith("-", StringComparison.Ordinal) ? variant.Substring(1) : null;
+            QualitySettings.maximumLODLevel = variant == "far" ? 1 : 0;
+            var place = hidden != null && hidden.StartsWith("@", StringComparison.Ordinal) ? hidden.Substring(1) : null;
+            foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                var material = renderer.sharedMaterial;
+                renderer.forceRenderingOff = place != null
+                    ? renderer.sortingLayerName == place || renderer.name.StartsWith(place, StringComparison.Ordinal)
+                    : hidden != null && material != null && material.shader.name.EndsWith(hidden, StringComparison.Ordinal);
+            }
+        }
+
+        // What covers the screen: the area of every visible renderer's bounds, summed per layer, shader and name, in shares of the screen.
+        private void EmitInventory()
+        {
+            var camera = Camera.main;
+            var found = new SortedDictionary<string, (int Count, float Area)>(StringComparer.Ordinal);
+            foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                if (camera == null || !renderer.isVisible || renderer.sharedMaterial == null)
+                {
+                    continue;
+                }
+
+                var low = camera.WorldToViewportPoint(renderer.bounds.min);
+                var high = camera.WorldToViewportPoint(renderer.bounds.max);
+                var area = Mathf.Max(0f, Mathf.Clamp01(high.x) - Mathf.Clamp01(low.x)) * Mathf.Max(0f, Mathf.Clamp01(high.y) - Mathf.Clamp01(low.y));
+                var shader = renderer.sharedMaterial.shader.name;
+                var key = $"{renderer.sortingLayerName}\t{shader.Substring(shader.LastIndexOf('/') + 1)}\t{renderer.name.TrimEnd(' ', '(', ')', '-', '_', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9')}";
+                found.TryGetValue(key, out var sum);
+                found[key] = (sum.Count + 1, sum.Area + area);
+            }
+
+            foreach (var entry in found)
+            {
+                Emit($"[W007D] inventory\t{entry.Key}\t{entry.Value.Count}\t{entry.Value.Area:0.000}");
             }
         }
 

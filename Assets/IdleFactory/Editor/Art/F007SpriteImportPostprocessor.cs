@@ -72,11 +72,14 @@ namespace IdleFactory.Editor.Art
         public const string ArtRoot = "Assets/IdleFactory/Art/F007";
         public const string PrototypeRoot = ArtRoot + "/Prototype";
 
+        /// <summary>The shipped F007 art (T673): look C and the indicator glyphs moved here from the prototype folder when F007-C became the shipped look.</summary>
+        public const string ProductionRoot = ArtRoot + "/Production";
+
         /// <summary>
-        /// The look-independent indicator glyphs (T611, R10) live beside the looks, in <c>Prototype/Indicators/</c>. They are authored at their final size on a
+        /// The look-independent indicator glyphs (T611, R10) live beside the looks, in <c>Production/Indicators/</c>. They are authored at their final size on a
         /// 24 px per unit scale (a 26 px plate is 26/24 world units under every look), so they import at <see cref="IndicatorPpu"/> and not at the look's PPU.
         /// </summary>
-        public const string IndicatorRoot = PrototypeRoot + "/Indicators";
+        public const string IndicatorRoot = ProductionRoot + "/Indicators";
 
         /// <summary>Art pixels per world unit of the indicator glyphs (<c>IndicatorGlyphs.PlateSizePixels</c> pixels span 26/24 world units).</summary>
         public const int IndicatorPpu = 24;
@@ -113,18 +116,26 @@ namespace IdleFactory.Editor.Art
         }
 
         /// <summary>
-        /// The look of a governed path: the folder directly under <c>Art/F007/Prototype/</c> (<c>A</c>, <c>B</c> or <c>C</c>). False for any other path,
+        /// The look of a governed path: the folder directly under <c>Art/F007/Prototype/</c> or <c>Art/F007/Production/</c> (<c>A</c>, <c>B</c> or <c>C</c>). False for any other path,
         /// which includes every F004 and F006 asset.
         /// </summary>
         public static bool TryGetLook(string assetPath, out F007Look look)
         {
             look = F007Look.A;
-            if (!IsGovernedPath(assetPath) || !assetPath.StartsWith(PrototypeRoot + "/", StringComparison.Ordinal))
+            if (!IsGovernedPath(assetPath))
             {
                 return false;
             }
 
-            var rest = assetPath.Substring(PrototypeRoot.Length + 1);
+            var root = assetPath.StartsWith(PrototypeRoot + "/", StringComparison.Ordinal) ? PrototypeRoot
+                : assetPath.StartsWith(ProductionRoot + "/", StringComparison.Ordinal) ? ProductionRoot
+                : null;
+            if (root == null)
+            {
+                return false;
+            }
+
+            var rest = assetPath.Substring(root.Length + 1);
             var slash = rest.IndexOf('/');
             return slash > 0 && Enum.TryParse(rest.Substring(0, slash), false, out look) && Enum.IsDefined(typeof(F007Look), look);
         }
@@ -451,7 +462,7 @@ namespace IdleFactory.Editor.Art
         {
             if (!F007ImportRules.IsGovernedPath(assetPath) || F007CMeshImport.IsMeshAsset(assetPath))
             {
-                // The C mesh textures (Prototype/C/Mesh) are not sprites; F007CMeshImport owns them (T626).
+                // The C mesh textures (Production/C/Mesh) are not sprites; F007CMeshImport owns them (T626).
                 return;
             }
 
@@ -464,7 +475,7 @@ namespace IdleFactory.Editor.Art
 
             if (!F007ImportRules.TryGetLook(assetPath, out var look))
             {
-                Debug.LogWarning("F007 import skipped " + assetPath + ": the PNG is not inside a look folder " + F007ImportRules.PrototypeRoot + "/<A|B|C>/.");
+                Debug.LogWarning("F007 import skipped " + assetPath + ": the PNG is not inside a look folder " + F007ImportRules.PrototypeRoot + "/<A|B|C>/ or " + F007ImportRules.ProductionRoot + "/<A|B|C>/.");
                 return;
             }
 

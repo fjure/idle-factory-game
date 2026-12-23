@@ -123,7 +123,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-wall-back_00.png",
-          "sha256": "949f56c4966a73c50b108773400ed3fe59d52ad74990397b826fc50a44b06032"
+          "sha256": "d6a096319ac47780f823f466b7239c5b9d523c11fad599d86425c8deef18225c"
         }
       ],
       "key": "F007-C-ENV-WALL-BACK",
@@ -273,7 +273,7 @@
       "frames": [
         {
           "file": "pixel/f007-c-env-gantry-upright_00.png",
-          "sha256": "c966a04a898175c3f2dfbe859157d849ca078b39caeffc221831d95db5e39e15"
+          "sha256": "484caa0a293dab2db04c903610196a90b8425ecc3e5c369953c24336f9805247"
         }
       ],
       "key": "F007-C-ENV-GANTRY-UPRIGHT",

@@ -84,7 +84,7 @@ namespace IdleFactory.Tests.PlayMode.F006
             }
 
             var root = RunSceneRun.NewRoot();
-            var run = new RunSceneRun(root, new RunSceneClock());
+            var run = new RunSceneRun(root, new RunSceneClock()).WithF006Look();
             yield return run.Start(RunSceneRun.IronBytes, true);
             var bootstrap = run.Bootstrap;
             var catalog = bootstrap.SpriteCatalog;

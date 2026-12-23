@@ -17,27 +17,27 @@
   "outputs": [
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_00.png",
-      "sha256": "7fdec68e3ce7cfd2c8e9b9f3d40d5e9e948a14a55ab53630f570e2b2dc57d284"
+      "sha256": "3ebd25b96db3a82aea90d0b49ae3e83636e501e9eeeb08722c3487e9a25700b7"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_01.png",
-      "sha256": "7522e4bc4373153c97cfc45447380790c1029533d7c115fe2b2761caea28ed3b"
+      "sha256": "11b3b6e54edd7848ebc4d08df6075a67bb378e949e37f0b1dc01cbf4e3496c18"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_02.png",
-      "sha256": "08fea11c80a184fc7cf0623f4db21b712d3def061aeb56e54d99161f2350f1f8"
+      "sha256": "cd1dc40e3e9c859c149b5af7351f1805382dad99ea88f29051760162b9b885b2"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_03.png",
-      "sha256": "7eb947889c13e4bb377e36f6d69bdfccacd77550b25ea66369c00db83f9a80ae"
+      "sha256": "6c0ac483f97060fceb21f0230a0a46dac6977b2d16be03aba81c08dc8d66fd8c"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_04.png",
-      "sha256": "4f67d6ed2e40c4c8113d22fb2f0d516e28820ea454cdd5551de5f2fd56bc3eee"
+      "sha256": "aebc70a7155c801da7a37c5e8d0ed0b18115189e60b8f15667de8b2bcbacb1c5"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-pop_05.png",
-      "sha256": "be6bdabf9a4d8e80bd3a3527a1a64a46be7287446b3cf7f9ed8d0190ad0cb8be"
+      "sha256": "b0cf0816e34b2342f309d8fa31564949db3cc466f380f955c62c27b5b1ef818b"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-glint_00.png",
@@ -137,7 +137,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-highlight_00.png",
-      "sha256": "eb464d45fa9953b72dfe6cfa7806e5ffc67764e11f19911b67b0100a156b1de3"
+      "sha256": "6dcaf6edc445cfdd64531017266f25f63dbc31ec41f951e9f83eb10170e07423"
     },
     {
       "path": "art-source/f007/prototype/C/environment/fx/pixel/f007-c-fx-vein-chip_00.png",
@@ -183,12 +183,12 @@
         96
       ],
       "f007-c-fx-highlight": [
-        272,
-        144
+        344,
+        216
       ],
       "f007-c-fx-pop": [
-        272,
-        144
+        344,
+        216
       ],
       "f007-c-fx-spark": [
         80,
@@ -216,40 +216,7 @@
     ]
   },
   "producedBy": "3D and Render Artist and Technical Artist, MAQA T628 (Claude Sonnet 5.5, Medium tier)",
-  "reviewedBy": {
-    "acceptedDeviations": [
-      "F3: wall face over ground measures about 1.25 on the engine capture, short of the +10 % asked for; accepted",
-      "F6 and F7 accepted as recorded in C.md section 19",
-      "F1: the run camera frames only layout.Bounds (about 41 % of the site height), so the sky, gantry and front kerb are cropped in play for every look; owner decision at M2 and T639 (C.md 19.5)"
-    ],
-    "additionalReviews": [
-      {
-        "commit": "c1a42f59",
-        "date": "2026-12-03",
-        "note": "both conditions (sky seams, run-camera note in A.md and B.md) met in f5def896; WD5 (subtle finish-tier-1 patch) carried as T627 F5",
-        "role": "World Designer",
-        "verdict": "APPROVE_WITH_CONDITIONS"
-      },
-      {
-        "commit": "f5def896",
-        "date": "2026-12-03",
-        "note": "no conditions",
-        "role": "Software Architect",
-        "verdict": "APPROVE"
-      }
-    ],
-    "commit": "f5def896",
-    "conditions": [
-      "Keep the run-camera decision visible in C.md 19.5 for the owner at M2 and T639",
-      "T626 F2, F4 and F6 and T627 F5 and F8 go to the device and the owner",
-      "F8 (depot HIGH against FULL), the T626/T627 items and F11 were not verified by the Art Director"
-    ],
-    "date": "2026-12-03",
-    "evidence": "test-results/t628-shots/ (stage captures, sc007 crops, site-dump.txt, depot fills, chunk-boundary and lamps crops); engine wall over ground 1.266 (Y) and 1.245 (RGB mean), deck over ground 1.819; sky seams and chunk seams measured by tests; findings F1 (capture rig), F2, F4, F5, N1 and F9 resolved",
-    "role": "Art Director (Technical Artist lens)",
-    "scope": "C environment (floor, boundary, infra, background, slots, marks, deposits, fx) as integrated at the site view under F007-C",
-    "verdict": "APPROVE"
-  },
+  "reviewedBy": {},
   "revision": 1,
   "rigVersion": {
     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
@@ -259,11 +226,11 @@
   "sources": [
     {
       "path": "art-source/f007/prototype/C/environment/env_checks_c.py",
-      "sha256": "7c8cf5ac1d438b231635adc4283d74d7ec0729e4fc30c712b9828b3d1d0a1677"
+      "sha256": "b8211b4cad31b45d22f149dd452caea02afb28b12c69311d65ae9d1d105cf4ea"
     },
     {
       "path": "art-source/f007/prototype/C/environment/pipeline_c_environment.py",
-      "sha256": "74ec285ab09e168af8f065d983a23b36c7dbc2dd1c16fb052d0e3eee0f8ba79c"
+      "sha256": "1b0b3a89b20bc55a71fc22db1f4521fbc3c95e8fe71d16cc8b79c878954bd047"
     },
     {
       "path": "tools/art-pipeline/art_pipeline/pixel_pass.py",
@@ -271,7 +238,7 @@
     },
     {
       "path": "art-source/f007/prototype/C/environment/env_draw_c.py",
-      "sha256": "2b77b990fca24403084f4bbfa9cccb96637d939906b0b8540a137f9d6494e26a"
+      "sha256": "f5b2ad3267a3555d3be15e5af07910b087918aa08851020e458c406faf9f4fdc"
     },
     {
       "path": "art-source/f007/prototype/A/environment/env_draw.py",

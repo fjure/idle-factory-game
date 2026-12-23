@@ -287,3 +287,175 @@ Source: the owner brief "F007-X3 – Premium Industrial Art Direction & Portrait
 - Landscape-specific requirements, tasks, tests and acceptance criteria are removed, not carried forward; the superseded requirements are documented explicitly.
 
 Consequence (workstream W3, this session): `spec.md` Session 2026-12-17, FR-011b and "Superseded requirements"; FR-011a, the mobile-landscape capture class, the 640 × 360 class and its T665 Q4 exception are superseded. In `tasks.md`, T693, T697, T682, T687 and T667 now use the portrait classes emuP, tabP and phoneP-card. The new story T700 (WU70) removes the auto-rotation setting, the landscape code branches and the landscape tests. In the Gate A page, the landscape framing F1L is withdrawn. Art Bible v1 stays frozen; v2 (T667) drops its landscape rules.
+
+## Owner feedback on the finale: basic direction accepted, ten points before the final acceptance (2026-12-22)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die visuelle Grundrichtung von F007 gefällt mir und wird grundsätzlich akzeptiert. Behalte Variante C, die aktuelle Farbwelt, die diagonale Maschinenausrichtung und die gebündelten Kupferleitungen bei. Die abweichende Drehung der Montagemaschine akzeptiere ich. Das Texturbudget von 16 MB ist vorbehaltlich der Gerätemessung in Ordnung. Bitte vor der finalen Abnahme noch folgende Punkte bearbeiten:
+>
+> 1. Upgrade-Symbole optisch beruhigen, ohne die nachgewiesene Lesbarkeit und Touch-Fläche zu verschlechtern.
+> 2. Überdeckung der Gießpfanne durch das Warnsymbol beheben.
+> 3. Symbolabstände bei geöffneter Maschinenkarte verbessern.
+> 4. Überlappungen bei 200 % Schriftgröße beseitigen.
+> 5. Überdeckung der Ladefläche auf Tablets korrigieren.
+> 6. Die vier bekannten automatisierten Testlücken schließen.
+> 7. Vollständige Testergebnisse und Release-Build-Nachweise ergänzen.
+> 8. Die HTML-Abnahme vollständig fertigstellen und sämtliche Platzhalter ersetzen.
+> 9. Die Pixel-Messung vorbereiten und dafür meine Freigabe abwarten.
+> 10. Anschließend den finalen Stand erneut unabhängig prüfen lassen.
+>
+> Keine weitere grundlegende Überarbeitung der Maschinenmodelle. Keine Erweiterung des vereinbarten Featureumfangs. Die finale Abnahme und der Merge bleiben offen.
+
+What this decides:
+
+- Accepted in principle: the visual direction. Kept: Variant C (row pitch 3.6), the colours, the diagonal machine orientation, the bundled copper lines.
+- Accepted: the different turn of the Assembler (a quarter turn against the reference, for a silhouette apart from the Press).
+- Accepted subject to the device measurement: the 16 MB texture budget (`budget-set-v2.md`). Without that measurement it is not final.
+- Not decided, still with the owner: the final visual acceptance, the time slot for the Pixel measurement, the merge of PR #914, the human ratings, and the signatures under T669.
+## Owner order: finish F007 with the additions that still make sense (2026-12-23)
+
+Source: the owner's message in the finalization session (PR #914), after the agent had listed what it still considered worth doing. Verbatim:
+
+> Nein, f008 arbeite ich morgen weiter aus. Was ich von dir brauche ist, dass du f007 komplett abschließt. Inklusive deiner noch sinnvollen Ergänzungen. Arbeite dafür bis heute früh 10 Uhr weiter. Wenn token Limit erreicht wird, warte den refresh ab und arbeite dann weiter. Ich wünsche dir viel Erfolg und freue mich auf dein Ergebnis morgen. Nur Pixel Tests bitte nicht machen . Im Idealfall gast du eine HTML Seite am Ende für mich, die ich analog wie alle anderen reviewen kann.
+
+What this decides:
+
+- The agent's own additions belong to F007. The agent reads them as the five it had listed (T707-T711 in `tasks.md`): Press signs clear of its parts, more space between two warnings, a moment when a machine reaches its next stage, sparing steam and glow, a livelier depot with goods on the loading bay. They widen the scope that the message of 2026-12-22 had closed, and nothing else does. The owner can reject each one alone; T707 and T708 share a commit, and T709 uses the mesh of T710, so taking one out is a small change with a test run, not always a bare revert.
+- Not part of it: calmer warnings for a material shortage and every change of the interface. They wait for F008, which the owner works out.
+- No run on the Pixel phone.
+- Not decided by it, still with the owner: the final visual acceptance (now with the additions), the Pixel measurement, the human ratings, the signatures under T669, the merge of PR #914.
+
+## Owner acceptance in principle and seven last points; phone measurement released (2026-12-23)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die visuelle Umsetzung von F007 gefällt mir inzwischen sehr gut.
+> Die grundsätzliche visuelle Richtung und alle fünf Ergänzungen
+> können beibehalten werden.
+>
+> Keine weitere grundlegende Überarbeitung der Maschinenmodelle,
+> der Perspektive oder der Fabrikumgebung.
+>
+> Vor dem Abschluss bitte noch folgende Punkte bearbeiten:
+>
+> 1. Prüfe die Verständlichkeit der Produktionszustände.
+>
+> Im Video zum Stufenwechsel sind insbesondere zwischen
+> 1,8 und 2,8 Sekunden Schmelzöfen sichtbar, die gleichzeitig
+> glühen, dampfen und eine rote Warnung anzeigen.
+>
+> Prüfe das Zusammenspiel aus tatsächlichem Produktionszustand,
+> Animation und bewusst verzögerter Warnungsanzeige.
+>
+> Dokumentiere, ob Spieler eindeutig erkennen können, welche
+> Maschinen produzieren und welche tatsächlich stillstehen.
+> Führe dafür den vorgesehenen Schnelltest durch beziehungsweise
+> bereite ihn zur unabhängigen menschlichen Bewertung vor.
+>
+> 2. Vermeide die widersprüchliche Anzeige eines belegten Lagers
+> mit sichtbaren Kisten und gleichzeitig 0 % Füllstand.
+> Bei positivem Füllstand unter einem Prozent bitte <1 % anzeigen,
+> sofern dies mit den bestehenden UI-Vorgaben vereinbar ist.
+>
+> 3. Korrigiere im Abnahmedokument die Beschreibung der visuellen
+> Mindestbewertung entsprechend der verbindlichen Spezifikation.
+> Alle acht Dimensionen müssen die geforderte Mindestbewertung
+> erreichen.
+>
+> 4. Untersuche bei der Pixel-Messung insbesondere die GPU-Zeit,
+> Frame Times, Speicherallokationen, Wärmeentwicklung und
+> Langzeitstabilität.
+>
+> Falls die GPU-Grenze überschritten wird, führe reproduzierbare
+> Vergleichsmessungen mit und ohne Dampf und Glut durch.
+> Entferne die Effekte nicht vorsorglich.
+> Optimiere zuerst die tatsächlich gemessenen Engpässe.
+>
+> 5. Prüfe die vollständige Touch-Bedienbarkeit mit geöffneter
+> Maschinenkarte und bei maximaler Schriftgröße.
+>
+> 6. Schließe die vorgesehenen unabhängigen Endbewertungen,
+> Erkennbarkeitstests und den Farbsehtest entsprechend der
+> Spezifikation ab. Menschliche Bewertungen dürfen nicht durch
+> Agentenbewertungen ersetzt werden.
+>
+> 7. Aktualisiere anschließend die Abnahmedokumentation mit den
+> tatsächlichen Ergebnissen und einer eindeutigen Merge-Empfehlung.
+>
+> Die weitergehende Überarbeitung der Benutzeroberfläche,
+> der Warnungsgestaltung und zusätzliche dekorative Elemente
+> bleiben für F008 beziehungsweise spätere Features vorgesehen.
+>
+> Keine weitere Scope-Erweiterung innerhalb von F007.
+>
+> Die Freigabe zur Messung auf meinem Pixel und die endgültige
+> Merge-Freigabe erfolgen separat.
+>
+> Den Pixeltest kansnt du starten. Port […]
+
+(The port number was left out by the agent; the rest is word for word.)
+
+What this decides:
+
+- The look and all five additions (T707-T711) stay. No further basic rework of machines, perspective or environment.
+- The measurement on the owner's phone is released (last line). The merge is not.
+- Human ratings stay open until people gave them. Agents may only prepare them.
+- Interface, warning design and further decoration wait for F008.
+
+## Owner decision: graded GPU limit, power and heat (2026-12-23, during the phone measurement)
+
+Source: the owner's message in the finalization session (PR #914). Verbatim:
+
+> Die GPU-Grenze von 3,5 ms bleibt unser bevorzugtes Performanceziel.
+>
+> Überprüfe zunächst die bisherigen Messwerte. Im ursprünglichen performance-r1.md sind die 3,82 ms als P95 dokumentiert. Der GPU-Mittelwert beträgt dort 2,98 ms. Korrigiere gegebenenfalls die darauf basierenden Aussagen im Abnahmedokument und im Leistungsbudget.
+>
+> Für die finale Bewertung gilt:
+>
+> - GPU-Mittelwert bis 3,5 ms: Ziel erreicht.
+> - Zwischen 3,5 und 4,5 ms: akzeptabel, sofern alle übrigen Performance- und Qualitätsziele erreicht werden.
+> - Über 4,5 ms: Ursachen untersuchen und nach Möglichkeit optimieren.
+>
+> Die bestehenden Anforderungen an stabile 60 FPS, Frame Pacing, Speicherverbrauch und thermische Stabilität bleiben erhalten.
+>
+> Beurteile zusätzlich die Leistungsaufnahme und Wärmeentwicklung bei längerer Spielzeit.
+>
+> Entferne keine visuellen Features ausschließlich aufgrund einer geringfügigen Überschreitung des GPU-Zielwerts.
+>
+> Bei notwendigen Optimierungen haben technische Verbesserungen Vorrang vor einer Reduzierung der visuellen Qualität.
+>
+> Dokumentiere die Anpassung des Performancebudgets und die tatsächlichen Messergebnisse transparent.
+
+What this decides:
+
+- The GPU mean on the phone has three grades (`budget-set-v2.md`). The message names the mean only; the p99 limit of 6 ms is not mentioned and stays as it was.
+- Between 3.5 and 4.5 ms the result counts as acceptable only when every other limit holds.
+- Power and heat over a longer session are part of the assessment. No limit for power was set; the F006 look on the same phone is the comparison.
+- No visual feature goes because of a small excess.
+
+## Owner decision: memory budget and release of F007 (2026-12-23, evening)
+
+Source: the owner's message in the finalization session (PR #914), in answer to the second phone report (+51 MB against a limit of 20 MB). Verbatim:
+
+> Als neues vorläufiges Speicherbudget gelten:
+>
+> - Zielwert maximal 40 MB zusätzlicher Prozessspeicher.
+> - Bis 60 MB tolerierbar, sofern technisch nachvollziehbar,
+>   kein fortlaufendes Speicherwachstum besteht und keine
+>   relevanten Nachteile für die unterstützten Geräte entstehen.
+>
+> Dokumentiere verbleibende Unsicherheiten ausdrücklich.
+>
+> Damit kannst du F007 abschließen. Ich gebe die Friegabe
+
+What this decides:
+
+- The memory limit of +20 MB is replaced by a provisional one: goal +40 MB, tolerable up to +60 MB under three conditions (`budget-set-v2.md`; checked in `performance-final.md`, section 10).
+- F007 may be closed. The agent reads this as the separate merge release for PR #914 that the earlier orders reserved.
+
+What it does **not** say, so nothing is claimed:
+
+- The human trials have not taken place. SC-002, SC-008 and SC-009 are not passed; the owner released the feature with this point open and listed.
+- The new way to count the slowest percent of the GPU time was not mentioned.
+- Art Bible v2, World Bible v0.4 and budget set v2 were not named one by one. They stay drafts until the owner signs them (T669); only the memory and GPU limits in the budget are the owner's words.

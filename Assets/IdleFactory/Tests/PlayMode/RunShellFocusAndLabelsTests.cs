@@ -294,6 +294,28 @@ namespace IdleFactory.Tests.PlayMode
             AssertShellLayout(rig, "top strip with captions");
         }
 
+        /// <summary>The depot shows its crates from the first unit on, so the number beside it must not say that the store is empty (owner 2026-12-23).</summary>
+        [UnityTest]
+        public IEnumerator AStoreThatHoldsLessThanOnePercentSaysSoInsteadOfZero(
+            [ValueSource(typeof(MarketPanelTestSupport), nameof(Screens))] ShellScreen screen,
+            [ValueSource(typeof(MarketPanelTestSupport), nameof(Percents))] int percent)
+        {
+            yield return Open(screen, percent);
+            var shell = rig.Shell;
+            var value = shell.StoreButton.Q<Label>("store-value");
+            foreach (var (used, text, name) in new[] { (0L, "0%", "Store 0 percent used"), (1L, "<1%", "Store less than 1 percent used"), (159L, "<1%", "Store less than 1 percent used"), (160L, "1%", "Store 1 percent used") })
+            {
+                shell.SetStore(used, 16_000);
+                yield return ShellRig.Settle();
+                var where = $"{screen} @{percent}%, {used} of 16000";
+                Assert.That(value.text, Is.EqualTo(text), where);
+                Assert.That(shell.StoreButton.tooltip, Is.EqualTo(name), where);
+                Assert.That(shell.StoreButton.Q("store-bar-fill").resolvedStyle.width, used == 0 ? Is.Zero : Is.GreaterThan(0f), where + ": the bar");
+                AssertWithin(shell.StoreButton.worldBound, value.worldBound, where + ": the number stays inside its control");
+                Assert.That(value.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, Is.LessThanOrEqualTo(value.worldBound.width + 1f), where + ": the number is not cut");
+            }
+        }
+
         [UnityTest]
         public IEnumerator TheOverdriveNameAndTheStoreNameFollowEveryStateAndKeepTheAccessibleNameCurrent(
             [ValueSource(typeof(MarketPanelTestSupport), nameof(Percents))] int percent)

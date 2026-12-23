@@ -1,0 +1,807 @@
+[
+ {
+  "name": "assembler_s1",
+  "emissionTint": [
+   1.0,
+   0.8102328930328347,
+   0.3128835935362523
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_assembler_s1_albedo.png": "21824c5c75d37ff18a76e4b8b0c4302082c65866ebbb35efbd12515be3b9b18e",
+   "x4_assembler_s1_normal.png": "3686d029673b71c269989b1687418f109cc46d2a69f574993eeb4b777fef8b4e",
+   "x4_assembler_s1_orm.png": "5471ca8f43ccd9193ff823cb9ad55df7debda1003293f65c4aa062ffc766f7da",
+   "x4_assembler_s1_emission.png": "2f0b9101b7783e1b3fbc3309111782a67a0e5163d6a296dadb07bc77c793d4f5",
+   "x4_assembler_s1_baked.png": "4b5defac24c8a9f1c1f02c131f33b71fd322503f1cebff6166dfefcd1620fdaf",
+   "x4_assembler_s1_mask.png": "6e0e54b1b0aa2b6d2137a8ef828d26dfaf1d9574a207b67d447423f78f41c5b8",
+   "x4_assembler_s1.fbx": "d24c24bb1110532b4eef70ba545c90a6cc471fbe2d1bc8bbc79b3fc650a196c5"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 5724,
+   "lod1": 2286,
+   "parts": {
+    "assembler_s1_ArmPivot": 996,
+    "assembler_s1_Body": 4044,
+    "assembler_s1_Spindle": 684
+   }
+  }
+ },
+ {
+  "name": "assembler_s2",
+  "emissionTint": [
+   1.0,
+   0.8107375526129675,
+   0.3133183041040193
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_assembler_s2_albedo.png": "c2b56468757f064b3ff191b4e9226463cdf6999388a7519677e25026047d26dc",
+   "x4_assembler_s2_normal.png": "7da57a035ee3f33f24e4b736761d9b4614220ff6559e6f39e970bc3710e9e056",
+   "x4_assembler_s2_orm.png": "8257cf11e41e3e88a195c829128243102e5093bdde1dc408150c213f66635691",
+   "x4_assembler_s2_emission.png": "a0ed4c50f5e74ae82e95bcc2b7f22153d6daf567257463da283ed77dd21259e3",
+   "x4_assembler_s2_baked.png": "856729146284aa10a4ac64ef377525e1f251b4dd2e9c693c96f0c2106e74896e",
+   "x4_assembler_s2_mask.png": "30fcab09c6fec7f1827e2aa2d7a25cf19180881aa6d430547121ece524293167",
+   "x4_assembler_s2.fbx": "f724d56b4d8f66af4985c413f6a6d9ad15d1b38e82c44cdfc9020ba9d92de72a"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 7568,
+   "lod1": 3024,
+   "parts": {
+    "assembler_s2_ArmPivot": 996,
+    "assembler_s2_Body": 5888,
+    "assembler_s2_Spindle": 684
+   }
+  }
+ },
+ {
+  "name": "assembler_s3",
+  "emissionTint": [
+   1.0,
+   0.8027427658616381,
+   0.3065170927106685
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_assembler_s3_albedo.png": "c625a2781fed645df57e614febb4d9943fd8948cb75dca16908b274df93e6cd0",
+   "x4_assembler_s3_normal.png": "d6011b1e74e599c81b59dcf4f23c02a1fe1eb669f9df82b0cd66c1d30ad8db9b",
+   "x4_assembler_s3_orm.png": "5ac4ce9b4da81320b8d59f9dad1829d7da98e40022f9c0d13ea4f9c5ab5e0592",
+   "x4_assembler_s3_emission.png": "fc7ac625ba864995c6a58381ada7991d7d54db68c8ac532acd07e2c014058c53",
+   "x4_assembler_s3_baked.png": "c16f80ba9c3607162cfa6f62e050afaf3da4a0f1654c66db4eaca242fd430b68",
+   "x4_assembler_s3_mask.png": "3913d2605b3b370f3e678f2bd828da6f920bc3728d608f855d0feab6d1c38f48",
+   "x4_assembler_s3.fbx": "9698ac90e53bec9ec61b80073b5013ccd065f5b4c5855562176e75d13ecf92b5"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 9752,
+   "lod1": 3898,
+   "parts": {
+    "assembler_s3_ArmPivot": 996,
+    "assembler_s3_Body": 8072,
+    "assembler_s3_Spindle": 684
+   }
+  }
+ },
+ {
+  "name": "miner_s1",
+  "emissionTint": [
+   1.0,
+   0.9803825446394332,
+   0.9288411495981923
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_miner_s1_albedo.png": "acfd94509e3dd78fd103626144c23348eabee226777fb1f125f491070a592540",
+   "x4_miner_s1_normal.png": "3a15375c6e3b9022b0bb8c0992e5feac364a8bcea7c64a27819e028cf4d5da3e",
+   "x4_miner_s1_orm.png": "7728c46a3cf1dc343136c87ea175748591553464c48dfd9bec53e169ef698daa",
+   "x4_miner_s1_emission.png": "5b98357a08086abf456b74b720b8eb30115106c7d1d23bba0226bb0739392d55",
+   "x4_miner_s1_baked.png": "a636567a460b71d248ae657ada1f8b15d30a311d2f43098b2fe787b50e0b13cf",
+   "x4_miner_s1_mask.png": "6cf9353f0283912194b1ff255219a9f05a942a1a2b95165203680dd66922f2a1",
+   "x4_miner_s1.fbx": "c6c6fe65f024c6c30848749a482c278803db01ab1faaaefe2da325cd0cf9753e"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 17580,
+   "lod1": 7030,
+   "parts": {
+    "miner_s1_Body": 14744,
+    "miner_s1_DrillHead": 976,
+    "miner_s1_Wheel": 1860
+   }
+  }
+ },
+ {
+  "name": "miner_s2",
+  "emissionTint": [
+   1.0,
+   0.9588019997070837,
+   0.8505373455777739
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_miner_s2_albedo.png": "21df6952f7eaff1bd3049e033f58934d85252c6976b45bc95ad0e55a7e02e10d",
+   "x4_miner_s2_normal.png": "7717c8834c089d4c818010c0a313fa2c94d03cbb46bb5fcc790afcbd24b21528",
+   "x4_miner_s2_orm.png": "432a223bea56bfd6dc69ffea5fec607b39c0d520b57e741eb723e7dab38b5c84",
+   "x4_miner_s2_emission.png": "626f8bdffa29bb9545cbf84ec9f80361907bf2f686f87017ea5e9109497d53a2",
+   "x4_miner_s2_baked.png": "4d915a8be0d13af45a2ca81b268ff4a5fdf9711d1df1aaa677817ce76cab8924",
+   "x4_miner_s2_mask.png": "4b0081d53451043607a05fd68162baef5215d5102eee43d02593d6793766b781",
+   "x4_miner_s2.fbx": "ed96dec74a50edd5f5464fd17aade148c0a80ce64140da1a428d01de247c00e7"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 14868,
+   "lod1": 5944,
+   "parts": {
+    "miner_s2_Body": 12068,
+    "miner_s2_DrillHead": 976,
+    "miner_s2_Wheel": 1824
+   }
+  }
+ },
+ {
+  "name": "miner_s3",
+  "emissionTint": [
+   1.0,
+   0.958792846161599,
+   0.8505976558389908
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_miner_s3_albedo.png": "1774af04fc68daddd5dc18e9cdfb4a5288d84946f8aa46af35b99d18a1e3df6d",
+   "x4_miner_s3_normal.png": "8d35215707c30f38870529921e44d9ef4d71e0d8aebae305a35b0c3c196d0048",
+   "x4_miner_s3_orm.png": "ed0fa4c0dcef96acd77801ff690e26ce621105f332b456bb4d6a11a6fd63508c",
+   "x4_miner_s3_emission.png": "dd56aea543ac6166a9cbfdebd6a12b2ecda907d98a94d1358adb54e10857b0c6",
+   "x4_miner_s3_baked.png": "05f455d0ba6d7083a2ef105c0dcf12be2dcf3f6a4f075a5c713fc198e742192e",
+   "x4_miner_s3_mask.png": "682a1e56fe6f2b8e9cb0b40cac7b9ce3b1cf01f1bffbd2c7587680322b480113",
+   "x4_miner_s3.fbx": "85699d46ab2508fa1dc5167dac4c0f3263be0dfdf8544ee06de62ac6ec660225"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 16900,
+   "lod1": 6758,
+   "parts": {
+    "miner_s3_Body": 14100,
+    "miner_s3_DrillHead": 976,
+    "miner_s3_Wheel": 1824
+   }
+  }
+ },
+ {
+  "name": "press_s1",
+  "emissionTint": [
+   1.0,
+   0.8637291244005285,
+   0.3584453555702255
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_press_s1_albedo.png": "dabb0e7cde29f0377e4b7346722dd5cb828a72844392981db99fdd5f1c87b332",
+   "x4_press_s1_normal.png": "4d587c1a51aa6a7a3d2a363c5ffadbaaebf340e778cb08cab0190594631486a7",
+   "x4_press_s1_orm.png": "09e89b5b3d8c8a41ad3a1fa2033e5150ace3f3011805eec080246ac3f2935d9e",
+   "x4_press_s1_emission.png": "162afd49d02baab07f7964adac48ec14f46395caecc0c4b0ae9fcf32e3611769",
+   "x4_press_s1_baked.png": "3efaba08da535d04ed7af104793fc2b45f3b940758070e5a4b9612dd4c2f72e1",
+   "x4_press_s1_mask.png": "68206d9203c8dede6e8b4bd04600a58ac5bcb403f4ee3aaee72fb8e966d11155",
+   "x4_press_s1.fbx": "657973c31a3e49bb81699de82e99a407f9226d30c605dc33e51ac936ec619c9e"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 7844,
+   "lod1": 3134,
+   "parts": {
+    "press_s1_Body": 6124,
+    "press_s1_Flywheel": 1424,
+    "press_s1_Ram": 296
+   }
+  }
+ },
+ {
+  "name": "press_s2",
+  "emissionTint": [
+   1.0,
+   0.8637389081665284,
+   0.3584712430123324
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_press_s2_albedo.png": "3a6d138ea096f9390056281d9ac0eed09c973c276b80eab69fb87c82899a689c",
+   "x4_press_s2_normal.png": "90a40e7e6e4f53136c719c876a81528acee5064f1731cfef3cf533034defbbcd",
+   "x4_press_s2_orm.png": "c5e14b0649b54766497aefc22e09c68c1d3741b8a527848f443a0e2037199914",
+   "x4_press_s2_emission.png": "30fa92f4ce5e44c33e66278274785baeb3fff3e01da13c009ce6699d8f878b5c",
+   "x4_press_s2_baked.png": "2f668ac67406018f10b8388a654b4a82230d8f3e3ebddd8f8de7a312760ea58a",
+   "x4_press_s2_mask.png": "5868dfd26fa35d4ab6e9682b2a42895c88741a62ba812f78010df3bf3648e522",
+   "x4_press_s2.fbx": "5efa22d82b0f8c28abdfc2683b3155b7e0f1cfe7dc7e7e22a6291b0c8d1af11d"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 10432,
+   "lod1": 4170,
+   "parts": {
+    "press_s2_Body": 8712,
+    "press_s2_Flywheel": 1424,
+    "press_s2_Ram": 296
+   }
+  }
+ },
+ {
+  "name": "press_s3",
+  "emissionTint": [
+   1.0,
+   0.8615459894502135,
+   0.35660909964321275
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_press_s3_albedo.png": "17794c5fdf5bc65424e7e3788a8e2f811861d8e358b4b775bc462cabdc203664",
+   "x4_press_s3_normal.png": "809e016b734ae79b28cb208e8ce7d87f781fefc94144a0a146e2e64339df99a6",
+   "x4_press_s3_orm.png": "3788938c8a7108b1d87d33e841f167772f7d90395b8ac8722f7d74fef7ebc121",
+   "x4_press_s3_emission.png": "c542da0e7160a80b742b738b5d2fe32b06e4c98da00c4fa3cb7e249be491ee1c",
+   "x4_press_s3_baked.png": "8ad113396c92c8f2e685c42ba7f57bec0a2cc30aea46c3ca9913fe25bfd96b82",
+   "x4_press_s3_mask.png": "926564675cea05587adab2474e0507458f35be7d6ec511b2cfd30de10bd467cd",
+   "x4_press_s3.fbx": "2fdf98d463684ab297ade8bc7a8a20d3937c3048ebbf84be4316dec41cfd0e2f"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 14364,
+   "lod1": 5742,
+   "parts": {
+    "press_s3_Body": 12644,
+    "press_s3_Flywheel": 1424,
+    "press_s3_Ram": 296
+   }
+  }
+ },
+ {
+  "name": "smelter_s1",
+  "emissionTint": [
+   1.0,
+   0.7946334931465641,
+   0.29957857675414856
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_smelter_s1_albedo.png": "b8a3f46541eb0dcbd7324af31e3c362472894a17c25a51a9dd17552de7fb2ae9",
+   "x4_smelter_s1_normal.png": "46e3ad7719fb13cd0471d313ac5a4216990da768a90c830bb37d49e6189c8cdc",
+   "x4_smelter_s1_orm.png": "1db65301848e0a00905fa91093bb9236affeed8c9c72fd311c863be9a92c8d70",
+   "x4_smelter_s1_emission.png": "d0237d2d04a4ce736f8dc23f1c685756c914db7f8fdc4513b66ac6679ffe7e6f",
+   "x4_smelter_s1_baked.png": "94870c640fa5fe98a918d5776a5860e7fcbb6d225493b9adcc8af21218aea780",
+   "x4_smelter_s1_mask.png": "75769edb445f0665024d1bbf47920344b5693db8501031be81c68158b43a883f",
+   "x4_smelter_s1.fbx": "c2e011156b6992fcc22f09025378ab09bf8ec803df2b6e27bde96ecfd03bd093"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 16848,
+   "lod1": 6736,
+   "parts": {
+    "smelter_s1_Bellows": 1228,
+    "smelter_s1_Body": 13780,
+    "smelter_s1_Crucible": 1108,
+    "smelter_s1_Door": 732
+   }
+  }
+ },
+ {
+  "name": "smelter_s2",
+  "emissionTint": [
+   1.0,
+   0.7951684176012622,
+   0.3000446819448236
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_smelter_s2_albedo.png": "07ed621f3b9934dec2e55fadca69d976176d011dd5c9558e263e4569060a6cc8",
+   "x4_smelter_s2_normal.png": "3ac3c334b2774219f4c504dbb7923e0abbfe413706b162c7f43a5fa717da450b",
+   "x4_smelter_s2_orm.png": "d0eb2655b0bfcdd1caf6cd2f6f11d664bb9ea381c458df7c65e3cbb05aebe80e",
+   "x4_smelter_s2_emission.png": "f784831d8fe3a606bd9b9682f508d2470f553279e2881f1591c813d82a15ceb9",
+   "x4_smelter_s2_baked.png": "fa1b672daf7f990e9edbb77bda864a986c8b428a1aefe9c1e325ea41dab8af23",
+   "x4_smelter_s2_mask.png": "d23d6e27443e489f70f6bc62ce0618e996824f88fa6a9e4190dc4db8ca7a1acb",
+   "x4_smelter_s2.fbx": "59ca28c991f8e70c5cd3e987e76d4771cab37b530d4bdeb1afb871e60f897b41"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 12688,
+   "lod1": 5072,
+   "parts": {
+    "smelter_s2_Body": 10848,
+    "smelter_s2_Crucible": 1108,
+    "smelter_s2_Door": 732
+   }
+  }
+ },
+ {
+  "name": "smelter_s3",
+  "emissionTint": [
+   1.0,
+   0.7952206352527673,
+   0.3000918891173568
+  ],
+  "hasEmission": true,
+  "sha256": {
+   "x4_smelter_s3_albedo.png": "2ed10cc16f594cd78546e5dffc1bca605107dd1ad4971dd70947ae4946afed90",
+   "x4_smelter_s3_normal.png": "728756b5c75375b84fd5c0288a596c4b9185269670c3d3a4b4fc01301d755eee",
+   "x4_smelter_s3_orm.png": "34eade008ba60fde985f6bc451d8cc131e12f11dc173898373e265f379e6ce58",
+   "x4_smelter_s3_emission.png": "de3934a91bf5ca36b9c1b4e7cf871fb2b9010c5de409990af707868feabf4463",
+   "x4_smelter_s3_baked.png": "00d6edc358713ee355f886d8e9345bbe7c8a2c7fd392d0d1c96dc533d8ad12e9",
+   "x4_smelter_s3_mask.png": "561a1ce626ff97fb0983d7146d14c7ee326802f13499f68e5a38d2d1c13f1aac",
+   "x4_smelter_s3.fbx": "f3c317f199c2f9354a214d3256874aa52c3ef2ebe4a53e721f6a5fa5cd98d60d"
+  },
+  "params": {
+   "aoStrength": 0.55,
+   "directionalStrength": 0.3,
+   "reliefDirection": [
+    -0.5547,
+    0.8321
+   ],
+   "slopeStrength": 0.18,
+   "emissionThreshold": 0.1,
+   "maskChannels": [
+    "specIntensity",
+    "gloss",
+    "emissionStrength",
+    "ambientOcclusion"
+   ],
+   "maskSize": [
+    1024,
+    1024
+   ]
+  },
+  "blenderVersion": "5.2.1 LTS",
+  "provenance": {
+   "source": "art-source/f007/production/machines/stages_export.py with x4_blender.py of commit 6e5566ab (branch claude/f007-x-holistic-exploration)",
+   "license": "Project-authored procedural geometry and textures; no third-party input.",
+   "brief": "specs/007-stylized-industrial-visual-reboot/mockups/m5-stages/ (stufen-D.jpg approved by the owner 2026-12-22; stufen-D-2.jpg for Press and Assembler)",
+   "transformation": "Cycles bake of the export maps, bake_r1 post-process, FBX export with LOD0 and LOD1 (40 %). The albedo, normal, ORM and emission intermediates are regenerated, not stored.",
+   "toolchain": {
+    "originCommit": "6e5566abc53cc2aa664dabc276afbf2a6aef1f79",
+    "originDir": "specs/007-stylized-industrial-visual-reboot/mockups/<x4|x3|x2|d2>/tools/",
+    "sha256Lf": {
+     "stages_export.py": "a0fb6953b1ede5e2c795e4771fd6da15f365b38ca9a28ed7001bcaef585a54af",
+     "toolchain/x4/tools/x4_blender.py": "490344b9f9b27b27d6a36ec8a51e175a2f9b48823ef4cbdb960a81f053d91d0a",
+     "toolchain/x3/tools/x3_blender.py": "5309eecdaf42f1c7a3e5bf4b7e6c973b04deebefd5f14e024dbe317e583f69b9",
+     "toolchain/x2/tools/x2_blender.py": "ce186456f3b0dd21bd8b9f62303ab9a6e90af04e7d58e29bc4422baceb2df3dd",
+     "toolchain/d2/tools/d2_blender.py": "300e9bab9a34fa070ea922f0d3b97779f4872ee8d8793bd860a67fcfcd906de1"
+    },
+    "exporterAsRunSha256Lf": "1a22a4020614a6b91169727e576d3e0a1b21af10018454ad868728855f3a4334",
+    "note": "Paths are relative to art-source/f007/production/machines/. The toolchain files are unchanged copies. stages_export.py was edited after the export only to resolve the local x4_blender.py by default."
+   }
+  },
+  "triangles": {
+   "lod0": 17400,
+   "lod1": 6958,
+   "parts": {
+    "smelter_s3_Body": 15560,
+    "smelter_s3_Crucible": 1108,
+    "smelter_s3_Door": 732
+   }
+  }
+ }
+]

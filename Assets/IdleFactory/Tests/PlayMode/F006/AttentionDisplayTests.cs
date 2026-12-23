@@ -249,8 +249,9 @@ namespace IdleFactory.Tests.PlayMode.F006
                     continue;
                 }
 
-                Assert.That(child.childCount, Is.Zero, "a marker has no child objects");
-                foreach (var component in child.GetComponents<Component>())
+                Assert.That(child.childCount, Is.EqualTo(1), "a marker has one child object, its plate");
+                Assert.That(child.GetChild(0).name, Is.EqualTo("Plate"));
+                foreach (var component in child.GetComponentsInChildren<Component>(true))
                 {
                     Assert.That(component is Transform || component is SpriteRenderer, Is.True, "unexpected " + component.GetType().Name + " on a marker");
                 }

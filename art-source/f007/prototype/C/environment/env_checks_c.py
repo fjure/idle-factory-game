@@ -20,7 +20,11 @@ MOOD_MIN_SHARE = 0.995
 MOOD_MAX_REGION_MEAN = 0.30
 #: R1 (T655, owner pick "V2, but the lights of V1"): the outer ground is a warm dark mauve instead of the cool WB band (WB 9 deviation, C.md section 20); the void floor and the mood cap stay
 R1_GROUND_Y_BAND = (0.030, 0.075)
-R1_GROUND_HUE_BAND = (260.0, 340.0)
+#: the final look (owner, 2026-12-22, "Boden etwas waermer und ruhiger") moves the ground from mauve to warm earth and the deck to warm stone; the value bands stay. A hue above 360 is the hue minus 360.
+R1_GROUND_HUE_BAND = (340.0, 380.0)
+DECK_ASSETS = ("f007-c-env-floor",)
+DECK_Y_BAND = (0.15, 0.27)
+DECK_HUE_BAND = (20.0, 50.0)
 #: R1: the cosmetic infrastructure may be a warm brown metal, but no bright warm tone (lit tones stay the lamps and cues)
 INFRA_WARM_V_MAX = 0.65
 SEAM_MAX_CONTRAST = 1.15
@@ -125,10 +129,12 @@ def run_checks(family: str, family_dir: Path, regenerate=None) -> dict:
         share = sum(1 for y in ys if y >= MOOD_MIN_Y) / len(ys)
         entry = {"meanY": round(mean_y, 4), "shareAbove": round(share, 4), "hue": round(hue_degrees(_mean_rgb(pixels)), 1)}
         ok = mean_y <= MOOD_MAX_REGION_MEAN
-        if e["assetId"] in GROUND_ASSETS:
+        if e["assetId"] in DECK_ASSETS:
+            ok = ok and DECK_Y_BAND[0] <= mean_y <= DECK_Y_BAND[1] and DECK_HUE_BAND[0] <= entry["hue"] <= DECK_HUE_BAND[1] and share >= MOOD_MIN_SHARE
+        elif e["assetId"] in GROUND_ASSETS:
             ok = ok and MOOD_Y_BAND[0] <= mean_y <= MOOD_Y_BAND[1] and MOOD_HUE_BAND[0] <= entry["hue"] <= MOOD_HUE_BAND[1] and share >= MOOD_MIN_SHARE
         elif e["assetId"] in R1_GROUND_ASSETS:
-            ok = (ok and R1_GROUND_Y_BAND[0] <= mean_y <= R1_GROUND_Y_BAND[1] and R1_GROUND_HUE_BAND[0] <= entry["hue"] <= R1_GROUND_HUE_BAND[1] and share >= MOOD_MIN_SHARE)
+            ok = (ok and R1_GROUND_Y_BAND[0] <= mean_y <= R1_GROUND_Y_BAND[1] and R1_GROUND_HUE_BAND[0] <= (entry["hue"] if entry["hue"] >= 180.0 else entry["hue"] + 360.0) <= R1_GROUND_HUE_BAND[1] and share >= MOOD_MIN_SHARE)
         elif e["assetId"] == "f007-c-env-wall-back":
             ok = ok and share >= 0.97
         entry["ok"] = ok

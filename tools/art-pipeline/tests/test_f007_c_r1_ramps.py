@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[3]
 R1 = REPO / "art-source" / "f007" / "prototype" / "C" / "r1"
 EXPORT = R1 / "export"
 A_PALETTE = REPO / "art-source" / "f007" / "prototype" / "A" / "palette-f007-a.json"
-UNITY_MESH = REPO / "Assets" / "IdleFactory" / "Art" / "F007" / "Prototype" / "C" / "Mesh"
+UNITY_MESH = REPO / "Assets" / "IdleFactory" / "Art" / "F007" / "Production" / "C" / "Mesh"
 SETS = ("base", "miner", "smelter", "assembler")
 
 

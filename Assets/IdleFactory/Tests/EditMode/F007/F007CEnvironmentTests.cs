@@ -44,11 +44,11 @@ namespace IdleFactory.Tests.EditMode.F007
         private static SiteEnvironmentPlan Plan(FactoryWorldLayout layout, int stage, int tier) => SiteEnvironmentPlan.Build(layout, stage, tier, C);
 
         [Test]
-        public void TheProposedPitchIs70By54F006PixelsAndTheProfileOwnsTheSiteThroughTheCFamily()
+        public void TheRowsStandAtTheOwnersVariantCPitchAndTheProfileOwnsTheSiteThroughTheCFamily()
         {
             var pitch = profile.LayoutPitch;
             Assert.That(pitch.PitchWorld.x * SlotGridLayout.Density, Is.EqualTo(70f).Within(1e-2f));
-            Assert.That(pitch.PitchWorld.y * SlotGridLayout.Density, Is.EqualTo(54f).Within(1e-2f));
+            Assert.That(pitch.PitchWorld.y, Is.EqualTo(3.6f).Within(1e-4f), "variant C of mockups/m5-stages/reihenabstand.jpg (owner, 2026-12-22)");
             Assert.That(pitch.Problems(), Is.Empty);
             Assert.That(profile.UsesSiteEnvironment, Is.True);
             Assert.That(profile.EnvironmentFamily, Is.EqualTo(LookProfile.SiteEnvironmentFamilyC));
@@ -245,14 +245,14 @@ namespace IdleFactory.Tests.EditMode.F007
         public void ASiteOwnedCProfileNeverReachesTheF006DeckPitchPathAndTheFrontRowAndSortKeysFollowTheLayout()
         {
             // Carry-over e (T626 F2): the deck view reads the F006 cell size only when the site view does not own the floor (UseSiteEnvironment(true) turns the F006 floor off). The C profile owns the site,
-            // so its pitch is the layout pitch of the profile, never FactoryDeckView.CellSize (here the two are equal: 70 x 54 F006 px).
+            // so its pitch is the layout pitch of the profile, never FactoryDeckView.CellSize.
             Assert.That(profile.UsesSiteEnvironment, Is.True);
             var layout = Layout();
             Assert.That(layout.CellWidth, Is.EqualTo(profile.LayoutPitch.PitchWorld.x).Within(1e-4f));
             Assert.That(layout.CellHeight, Is.EqualTo(profile.LayoutPitch.PitchWorld.y).Within(1e-4f));
-            Assert.That(layout.CellWidth, Is.EqualTo(SlotGridLayout.PitchX).Within(1e-4f), "the proposed C pitch is the F006 lattice pitch: the F006 cell size and the layout pitch agree, so the F2 migration changes no number");
-            Assert.That(layout.CellHeight, Is.EqualTo(SlotGridLayout.PitchY).Within(1e-4f));
-            Assert.That(layout.IsF006Lattice, Is.True);
+            Assert.That(layout.CellWidth, Is.EqualTo(SlotGridLayout.PitchX).Within(1e-4f), "the columns keep the F006 pitch");
+            Assert.That(layout.CellHeight, Is.GreaterThan(SlotGridLayout.PitchY), "the rows stand farther apart than in F006");
+            Assert.That(layout.IsF006Lattice, Is.False);
             for (var i = 0; i < layout.LocationCount; i++)
             {
                 var id = new BuildingLocationId(i);
