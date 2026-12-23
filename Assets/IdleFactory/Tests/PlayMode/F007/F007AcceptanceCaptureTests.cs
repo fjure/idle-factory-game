@@ -280,18 +280,18 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         /// <summary>
         /// The material of the human tests on machine states (SC-008, SC-009): four factories, each as a film of six seconds and a still, with what every machine really did in that time. The answer key is
-        /// the game's own state, not the sign. The nine glance scenes are stills with one to three stopped machines among running ones; their film is left out.
+        /// the game's own state; only the reason of a standstill is read from the sign. The ten glance scenes are stills with one to three stopped machines among running ones; their film is left out.
         /// </summary>
         [UnityTest]
         [Timeout(300000)]
-        public IEnumerator K_StateTrial([Values("supplied", "short", "stopped", "full", "glance-0", "glance-1", "glance-2", "glance-3", "glance-4", "glance-5", "glance-6", "glance-7", "glance-8")] string scene)
+        public IEnumerator K_StateTrial([Values("supplied", "short", "stopped", "full", "glance-0", "glance-1", "glance-2", "glance-3", "glance-4", "glance-5", "glance-6", "glance-7", "glance-8", "glance-9")] string scene)
         {
             var glance = scene.StartsWith("glance-", StringComparison.Ordinal) ? scene[scene.Length - 1] - '0' : -1;
             var random = new System.Random(20261223 + glance);
 
             // Assemblers without any Press never get a plate: they lack material. The others that stop are switched off.
-            var hungry = new[] { 1, 2, 2, 1, 1, 1, 3, 0, 2 };
-            var switchedOff = new[] { 0, 1, 0, 1, 1, 2, 0, 3, 1 };
+            var hungry = new[] { 1, 2, 2, 1, 1, 1, 3, 0, 2, 0 };
+            var switchedOff = new[] { 0, 1, 0, 1, 1, 2, 0, 3, 1, 2 };
             var order = Enumerable.Range(0, 12).OrderBy(_ => random.Next()).ToArray();
             yield return Resolution(1080, 2400);
             yield return Start(true);
@@ -303,7 +303,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 "full" => new[] { 0, 2, 0, 1, 2, 0, 0, 0, 1, 2, 0, 0 },
                 _ => Enumerable.Range(0, 12).Select(slot => Array.IndexOf(order, slot)).Select(rank => rank < hungry[glance] ? 3 : rank < hungry[glance] + 3 ? 1 : 0).ToArray(),
             };
-            yield return Fill(12, slot => types[slot] == 0 ? 50 : scene == "supplied" ? 30 : 25, slot => types[slot]);
+            yield return Fill(12, slot => types[slot] == 0 && (glance < 0 || switchedOff[glance] == 0) ? 50 : scene == "supplied" ? 30 : 25, slot => types[slot]);
             var commands = run.Bootstrap.RunCommands;
             var machines = run.Bootstrap.RunSession.State.Machines;
             var off = scene switch { "stopped" => new[] { 5, 10 }, "full" => new[] { 3, 8 }, "supplied" => new[] { 6 }, "short" => Array.Empty<int>(), _ => order.Skip(hungry[glance] + 2).Take(switchedOff[glance]).ToArray() };
@@ -312,7 +312,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 Assert.That(commands.SetActive(machines[slot].InstanceId, false).IsSuccess, Is.True);
             }
 
-            yield return Frames(scene == "full" ? 900 : 300);
+            yield return Frames(scene == "full" ? 900 : glance < 0 ? 300 : 90);
             AsDevice();
             yield return Frames(30);
             var folder = Path.Combine(Folder, glance < 0 ? "trial-" + scene : scene);
@@ -361,6 +361,20 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             File.WriteAllText(Path.Combine(folder, "key.csv"), key2.ToString());
             yield return Shot(glance < 0 ? "trial-" + scene : scene);
+
+            // The key was measured before the picture. A machine that did the same thing all the time must still do it in the picture, or the key would be wrong.
+            for (var slot = 0; slot < 12; slot++)
+            {
+                if ((works[slot] == 0 || works[slot] == length) && (signed[slot] == 0 || signed[slot] == length))
+                {
+                    Assert.That(grid.Visuals[slot].BadgeKey == SlotGridModel.BadgeRunningKey, Is.EqualTo(works[slot] > 0), "location " + (slot + 1) + " in the picture of " + scene);
+                    Assert.That(signs.IndicatorKeyOf(slot), Is.EqualTo(shown[slot]), "sign of location " + (slot + 1) + " in the picture of " + scene);
+                }
+                else
+                {
+                    Assert.That(glance, Is.LessThan(0), "location " + (slot + 1) + " of " + scene + " changed its state");
+                }
+            }
         }
 
         /// <summary>A store that holds something, but less than one percent: the number beside the crates (owner 2026-12-23).</summary>

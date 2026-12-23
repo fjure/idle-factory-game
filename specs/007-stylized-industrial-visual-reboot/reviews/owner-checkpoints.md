@@ -392,7 +392,9 @@ Source: the owner's message in the finalization session (PR #914). Verbatim:
 > Die Freigabe zur Messung auf meinem Pixel und die endgültige
 > Merge-Freigabe erfolgen separat.
 >
-> Den Pixeltest kansnt du starten. Port [port]
+> Den Pixeltest kansnt du starten. Port […]
+
+(The port number was left out by the agent; the rest is word for word.)
 
 What this decides:
 

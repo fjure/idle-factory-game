@@ -49,7 +49,7 @@ rng.shuffle(shapes)
 reference = {k: uri(Image.open(SRC / f"portrait-{k}-1.png").convert("RGB").resize((300, 300 * Image.open(SRC / f"portrait-{k}-1.png").height // Image.open(SRC / f"portrait-{k}-1.png").width))) for k in TYPES}
 
 # 2 Materials: regions of the dense factory (level-50.png), each on one named material. Check them by eye (OUT.materials.png) whenever that picture is taken again.
-REGIONS = [((455, 705, 24, 40), "steel"), ((695, 642, 24, 24), "steel"), ((946, 1428, 40, 26), "steel"), ((531, 642, 18, 46), "iron"), ((512, 738, 48, 18), "iron"),
+REGIONS = [((455, 705, 24, 40), "steel"), ((695, 642, 24, 24), "steel"), ((339, 787, 13, 20), "steel"), ((531, 642, 18, 46), "iron"), ((512, 738, 48, 18), "iron"),
            ((722, 762, 36, 14), "iron"), ((966, 1108, 34, 52), "copper"), ((610, 896, 60, 26), "copper"), ((932, 1599, 22, 9), "concrete"), ((300, 1660, 110, 110), "concrete")]  # x, y, w, h
 
 
@@ -113,7 +113,7 @@ for key, count in (("works", 4), ("short", 6), ("input", 3), ("full", 2), ("off"
 rng.shuffle(picked)
 # Ten stills with stopped machines among running ones, shown for three seconds each (SC-009). A machine that works in bursts has no right answer in a still picture, so such a scene is refused.
 glance = []
-for file in sorted(SRC.glob("glance-*/key.csv")) + [SRC / "trial-stopped/key.csv"]:
+for file in sorted(SRC.glob("glance-*/key.csv")):
     rows = list(csv.DictReader(open(file, encoding="utf-8"), delimiter=";"))
     assert all(state(r) != "short" for r in rows), file
     shot = Image.open(SRC / f"{file.parent.name}.png").convert("RGB").crop((0, 560, 1080, 1960)).resize((540, 700), Image.LANCZOS)

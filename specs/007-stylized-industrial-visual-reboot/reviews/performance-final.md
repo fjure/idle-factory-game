@@ -4,7 +4,7 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2
 
 **Power supply:** all final runs (60 s pairs, ten minutes, power, many Smelters) ran on battery. The "before" pairs and the first switch-off runs ran on the charger. The GPU time does not depend on it as far as the runs show, but before and after differ in this point.
 
-**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" (`idle-factory-f007-pixel2.apk`, built 12:28 from the working tree) adds the three savings of section 2. Later changes are not in it: the models without tangents and the text of the header (commit `a203ff7a` and after). A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
+**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" (`idle-factory-f007-pixel2.apk`, built 12:28 from the working tree, SHA-256 `24ef27c7f2a5d383896d72114e539545914d46d9121f3bfd211f9494bf2bdf10`) adds the three savings of section 2. Later changes are not in it: the models without tangents and the text of the header (commit `a203ff7a` and after). A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
 
 **Scene:** checkpoint W005-L (12 machines at levels 52 to 59, all at the last stage), 30 s warm-up, then a fixed camera path of 10 s at each of three zoom levels. Scripts: `scripts/f007-t632/w007d-run.ps1`, `summarize-run.py`, `gpu-per-frame.py`, `gpu-by-variant.py`, `power-rails.py`. Raw data: `test-results/pixel-20261223/` (not in the repository); the tables are in `performance-final/`.
 
@@ -58,8 +58,8 @@ Many working Smelters, after the savings, with and without steam in turn (30 s e
 
 | Factory | With steam and glow | Without | Difference |
 |---|---|---|---|
-| 6 Miners and 6 Smelters, levels 52 to 59, all producing without end | 3.26 ms | 3.23 ms | 0.03 ms |
-| 12 Smelters of level 9, all producing (first 90 s, then the ore was used up) | 3.07 ms | 3.03 ms | 0.04 ms |
+| 6 Miners and 6 Smelters, levels 52 to 59; in one part 6 machines stood because the store was full | 3.26 ms | 3.23 ms | 0.03 ms |
+| 12 Smelters of level 9, all producing for the first 90 s, which are the ones counted; then the ore was used up | 3.07 ms | 3.03 ms | 0.04 ms |
 
 Twelve Smelters of level 50 cannot keep producing in the game: they burn a full store in seconds. A first attempt with level 30 stood still during the run and is not used.
 
@@ -76,7 +76,7 @@ Twelve Smelters of level 50 cannot keep producing in the game: they burn a full 
 
 With the R1 method, which is the one the limit was set with, two of the three final runs are over 6 ms (6.45 and 6.003). Per frame all three are far below. The per-frame method was written after these numbers were seen. The reason for it holds without them (a slice can contain two frames, and the F006 look shows the same doubling), but the change is the owner's to accept.
 
-The workload was the running game, so not every machine worked all the time: at the start of the two final 60 s windows 6 and 10 of the 12 machines were running. The runs with Smelters in section 2 had all of them working.
+The workload was the running game, so not every machine worked all the time: at the start of the two final 60 s windows 6 and 10 of the 12 machines were running. In the runs with Smelters in section 2 the machines did not all work to the end either; see there.
 
 ## 4. Frame pacing and memory per frame
 
