@@ -12,17 +12,17 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2
 
 | Item | Limit | F007-C, final | Verdict |
 |---|---|---|---|
-| GPU mean | goal 3.5 ms, acceptable 4.5 ms | 3.28 / 3.29 ms (60 s), 3.27 ms (10 min) | **goal reached by the measured build**; the floor formula changed afterwards, one short run has to confirm it |
-| GPU p99 | 6 ms | per frame 3.65 / 3.59 / 3.62 ms; in the 16.7 ms slices of R1 4.89 / 6.45 / 6.00 ms (ten minutes: 6.003) | **met per frame, not met by the R1 method in 2 of 3 runs**. The method was changed after the measurement; the owner has to accept it (section 3) |
+| GPU mean | goal 3.5 ms, acceptable 4.5 ms | 3.28 / 3.29 ms (60 s), 3.27 ms (10 min); **with the final floor formula 3.19 / 3.26 / 3.16 ms** (section 9) | **goal reached**, confirmed on the final state |
+| GPU p99 | 6 ms | per frame 3.53 to 3.65 ms in all six runs; in the 16.7 ms slices of R1 4.89 / 6.45 / 6.003 (ten minutes) and 4.78 / 6.27 / 5.06 ms (final state) | **met per frame, not met by the R1 method in 3 of 6 runs**. The method was changed after the measurement; the owner has to accept it (section 3) |
 | Frame rate | 60 Hz, p95 and p99 at most 17 ms | 60.0 per second, p95 at most 16.75 ms, p99 at most 16.83 ms in every minute | met |
 | Intervals of 33 ms or more | at most 3 per 3,500 frames | 0 in both 60 s runs, 1 in ten minutes by the game's timer (2 by the display's) | met |
 | Intervals of 50 ms or more | at most 1 in ten minutes | 0 | met |
 | Ten minutes | no drift, no thermal warning, graphics memory +3 MB at most | minute 1 and 10 alike, thermal status 0, graphics memory constant | met |
 | New managed memory per frame | at most 10 % above F006 | equal | met |
-| Process memory | at most +20 MB over F006 | about +36 to +44 MB against the F006 runs of 2026-12-16 | **not met on this comparison**, section 6 |
-| Cold start | at most 5 s | 3.2 to 3.65 s in 8 starts, 5.19 s in one | not judged, section 7 |
+| Process memory | at most +20 MB over F006 | **+51 MB** on the mean of three runs each, single pairs +46 to +57 MB (section 9) | **not met** |
+| Cold start | at most 5 s | 3.22 to 3.67 s in 8 valid starts; F006 3.21 to 3.42 s in 6 (section 9) | met |
 
-The owner needed the phone at 13:30. **Not finished:** the last three minutes of the F006 ten-minute run, the cold-start series and a memory comparison with a build that never loads the new look.
+The owner needed the phone at 13:30. The cold-start series, the clean memory comparison and the GPU check of the final state followed the same evening, 21:40 to 22:08 (**section 9**). Still missing: the last three minutes of the F006 ten-minute run, and a release build.
 
 The owner graded the GPU mean on 2026-12-23: up to 3.5 ms goal reached, 3.5 to 4.5 ms acceptable, above that investigate.
 
@@ -43,7 +43,7 @@ The first run gave a GPU mean of 3.89 and 3.91 ms, above the goal of 3.5 ms. The
 So steam and glow are not the cause. Three pieces of work that nobody sees were:
 
 1. **A hidden layer.** The ground was drawn over the full screen and then covered by the floor. It is now left out under the floor (`SiteEnvironmentView.DrawGroundAroundFloor`).
-2. **Six sines per floor pixel** for the soft wear. A cheap wave gives the same picture (largest difference 0.03 of one brightness step of 255). **Changed after the measurement:** the measured build computed this wave in half precision. That drew hard, jagged patches in the editor with the shaders of the Android target; the phone pictures show none. It is now computed in full precision (`ffa4286c`). What that costs on the phone is not measured. The whole lit floor costs 0.74 ms with the real sines, so the mean stays far below 4.5 ms in any case; whether it stays below 3.5 ms needs the next phone run.
+2. **Six sines per floor pixel** for the soft wear. A cheap wave gives the same picture (largest difference 0.03 of one brightness step of 255). **Changed after the measurement:** the measured build computed this wave in half precision. That drew hard, jagged patches in the editor with the shaders of the Android target; the phone pictures show none. It is now computed in full precision (`ffa4286c`). Measured on the phone afterwards: no extra cost (section 9).
 3. **An empty shadow map** read by every machine pixel, although this look has no realtime shadows. The unused shader variants are gone.
 
 No effect, model, texture or resolution was reduced. Pictures of the phone before and after differ only in moving parts, signs and numbers.
@@ -119,7 +119,7 @@ F006 was stopped by hand after about seven of ten minutes because the owner need
 - In the long F006 run the display power fell from 0.30 to 0.17 W after about one minute although nothing was changed on the phone. The cause is unknown, so that run (0.96 W on average) is **not** used for the comparison.
 - There is no limit for power in the specification. The owner asked for the assessment on 2026-12-23.
 
-## 6. Process memory
+## 6. Process memory (first comparison, replaced by section 9)
 
 | | PSS | Graphics |
 |---|---|---|
@@ -129,14 +129,46 @@ F006 was stopped by hand after about seven of ten minutes because the owner need
 
 The last row is no baseline: this build loads F007-C first and then changes to F006. Against the runs of 2026-12-16 the difference is **about 36 to 44 MB, limit 20 MB**. The builds are a week apart, so this is an indication and not a clean pair. Known parts, from the build report: 13 to 15 MB of textures (16 machine stages at 1024) and 11 MB of 3D models. That explains 24 to 26 MB; **10 to 20 MB are not explained**. The value also varies a lot between runs of the same look: 467 to 475 MB in the final build, 492 to 495 MB in the "before" pairs and 499 MB in the first run after the new installation. The owner accepted 16 MB of texture memory on 2026-12-22.
 
-First saving, without any change of the picture: the models carried tangents that no shader reads. They are no longer imported. The effect on the phone is **not measured yet**.
+First saving, without any change of the picture: the models carried tangents that no shader reads. They are no longer imported. Section 9 shows no effect of it: the graphics memory is the same as before.
 
-## 7. Start time
+## 7. Start time (first session; the series is in section 9)
 
-The planned cold-start series did not run. The starts that every run needs anyway were timed: F007-C 3.34, 3.34, 3.34, 3.65, 3.35, 3.41, 3.2 and 3.3 s, and once 5.19 s (the first F007-C start after a new installation); F006 3.3 to 3.63 s. One F006 start of 69.92 s and one F007-C start without a value are not used, the phone was not ready. A start after an installation is not the case the limit of 5 s describes, but the series must confirm that.
+The planned cold-start series did not run. The starts that every run needs anyway were timed: F007-C 3.34, 3.34, 3.34, 3.65, 3.35, 3.41, 3.2 and 3.3 s, and once 5.19 s (the first F007-C start after a new installation); F006 3.3 to 3.63 s. One F006 start of 69.92 s and one F007-C start without a value are not used, the phone was not ready. A start after an installation is not the case the limit of 5 s describes, and the series in section 9 stays below 3.7 s, also directly after an installation.
 
 ## 8. Two different figures of 3.82 ms
 
 The owner pointed out on 2026-12-23 that `performance-r1.md` lists 3.82 ms as a **p95** (its mean is 2.98 ms; 2.96 in the other run). That is right for that file. The 3.82 ms in the texts of this finalisation came from another run, though: `B-stress-m12`, 12 early 3D machines (`R3-blob`, second detail level) alone in a test scene, reported as a GPU time of 3.82 ms in the closure report of the exploration branch `claude/f007-x-holistic-exploration` (`x5/closure/F007-CLOSURE-REPORT.md`, section 8 and DOD-08). The two numbers are equal by chance.
 
 So "an earlier run with start-stage machines in a test scene gave 3.82 ms" was right. During this session the agent wrongly told the owner that it was a mix-up with the p95. Both are now named with their source. The exception of 4.0 ms in DOD-08 is replaced by the owner's graded limit of 2026-12-23. The final look is measured here; neither older figure is used for the verdict.
+
+## 9. Second session: final state, clean memory comparison, cold starts
+
+2026-12-23, 21:40 to 22:08, released by the owner. Battery 52 to 49 %, no charger, 60 Hz, brightness 128, thermal status 0, skin 29.9 to 30.7 degrees. Same scene and camera path as before; the pause before each run was 30 s instead of 120 s.
+
+**Builds**, installed in turn (new, old, new, old):
+- F007-C: `idle-factory-f007-pixel4.apk`, code `8202e3b6`, SHA-256 `ccdd63642863d40fb0e3e4a5d32682cb996209b1c704c589228de46443d01fad`.
+- F006 baseline: `idle-factory-main-pixel.apk`, branch `claude/f007-t700-portrait` (`34785680`), which has no 3D machines to load, SHA-256 `fa43c267f598be7e3084713451b5a05e6c9e2356e4acea645463607844c56613`.
+
+| 60 s run | GPU mean | p99 per frame | p99 in slices | Frames 33 ms or more / 50 ms or more | PSS | Graphics |
+|---|---|---|---|---|---|---|
+| F007-C 1 | 3.19 ms | 3.57 ms | 4.78 ms | 1 / 0 | 491.8 MB | 172.0 MB |
+| F007-C 2 | 3.26 ms | 3.53 ms | **6.27 ms** | 0 / 0 | 501.7 MB | 171.8 MB |
+| F007-C 3 | 3.16 ms | 3.57 ms | 5.06 ms | 1 / 0 (49.9 ms) | 495.1 MB | 171.7 MB |
+| F006 1 | 2.01 ms | 2.47 ms | 3.83 ms | 0 / 0 | 444.7 MB | 138.8 MB |
+| F006 2 | 2.00 ms | 2.47 ms | 3.92 ms | 0 / 0 | 446.2 MB | 138.8 MB |
+| F006 3 | 1.99 ms | 2.48 ms | 4.32 ms | 1 / 0 | 444.4 MB | 138.8 MB |
+
+- **GPU:** the floor formula in full precision costs nothing measurable; the goal of 3.5 ms holds on the final state.
+- **Memory:** mean 496.2 against 445.1 MB, **+51 MB, limit 20 MB**. The clean pair is worse than the first comparison of 36 to 44 MB. Of it 33 MB are graphics memory (textures and models), about 16 MB lie in the group "private other" and 3 MB in the native heap. The cause of the 16 MB is not known. MB here are 1,000 kB, as in section 6.
+- PSS of F007-C was 472 MB at noon and 492 to 502 MB in the evening with the same graphics memory. PSS counts shared libraries by how many apps use them, so only values of the same session are compared.
+
+**Cold starts** (app stopped before, screen on, start until the first playable picture):
+
+| | Valid starts | Values |
+|---|---|---|
+| F007-C | 8 | 3.67 and 3.50 s directly after an installation; 3.23, 3.28, 3.26, 3.22, 3.28, 3.24 s |
+| F006 | 6 | 3.42 s directly after an installation; 3.30, 3.33, 3.22, 3.38, 3.21 s |
+
+Two more starts are **not used**: one F006 start without a value and one F007-C start of 84.88 s. The event log of the phone shows why: the script puts the screen timeout back between two parts, the screen had switched off, and the app was started behind it (`wm_pause_activity ... sleep`). In the F006 case the game got its window only 151 s later. The 69.92 s of the first session look the same, but its log is gone. The files of the game were still in the cache of the phone, as in `performance-r1.md`; a start after a reboot is not measured.
+
+The phone was put back afterwards: the owner's app, settings and all 14 save files are identical to the copy taken before (checksums).

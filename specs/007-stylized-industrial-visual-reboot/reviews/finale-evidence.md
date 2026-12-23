@@ -9,7 +9,7 @@ Date 2026-12-23. Code under test: `8202e3b6`. Every number names where it was ta
 - **Accepted in principle by the owner** (2026-12-22, verbatim in `owner-checkpoints.md`): the visual direction, Variant C, the colours, the diagonal orientation, the bundled lines, the turn of the Assembler, and 16 MB of texture memory subject to the phone measurement.
 - **Not accepted yet**: the final visual acceptance (T687), which now includes the five additions, the signatures (T669) and the merge.
 - **Accepted in principle** (2026-12-23): the look and all five additions stay; the merge is a separate decision.
-- **Measured on the phone** (2026-12-23, `performance-final.md`): GPU, frame pacing, allocations, ten minutes, heat, power. Not finished: cold-start series, clean memory comparison. The emulator and a release build were not measured, so T685 stays open.
+- **Measured on the phone** (2026-12-23, `performance-final.md`): GPU, frame pacing, allocations, ten minutes, heat, power. The evening session added the final GPU check, the cold starts and the clean memory comparison (+51 MB, limit 20 MB). The emulator and a release build were not measured, so T685 stays open.
 - **Not done by people yet**: ratings, recognition test, state test, colour-vision test (`F007-Test-fuer-Menschen.html` is ready).
 - **Moved out of F007**: the list in `tasks.md`, Phase 6d. None of it is built.
 
@@ -43,7 +43,7 @@ The capture tests of `F007AcceptanceCaptureTests` are explicit: they write the p
 
 `check-release-build.ps1 -RequireVariantCount` on the release APK of `8202e3b6` (`BuildAndroidArm64Release`): PASS, 0 findings. Size 51,706,298 bytes (limit 150 MB). Shader variants 370 GLES3 and 366 Vulkan, limit 490 per API; the stored figures were lowered from 374 and 370 because the shadow variants of `F007Baked` are gone. SHA-256 `9853c00576afe77e666f6b2a81b18575655363f1bd8f7dfe0944b745726a1c64`.
 
-Two measuring builds for the next phone session are ready: `idle-factory-f007-pixel4.apk` (this state) and `idle-factory-main-pixel.apk` (branch `claude/f007-t700-portrait`, F006 look without the 3D machines) as the clean memory baseline.
+Two measuring builds were used in the second phone session (`performance-final.md`, section 9): `idle-factory-f007-pixel4.apk` (this state) and `idle-factory-main-pixel.apk` (branch `claude/f007-t700-portrait`, F006 look without the 3D machines) as the clean memory baseline.
 
 ## Phone measurement
 

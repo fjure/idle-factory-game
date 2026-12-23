@@ -323,7 +323,7 @@ try {
             foreach ($look in $Looks) {
                 for ($i = 1; $i -le $Count; $i++) {
                     Push-State $look
-                    if ($isPhone) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }
+                    if ($isPhone -and -not $CooldownScreenOn) { Adb shell input keyevent KEYCODE_SLEEP | Out-Null }
                     Start-Sleep -Seconds 20; Wake; Start-Sleep -Seconds 2
                     $st = Get-StateLine
                     $r = Start-AppWait

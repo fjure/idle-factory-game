@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 # F007 finale: the 3D look in production (T701-T711)
 
-Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-23: implemented, tested, reviewed by agents; the look and the five additions are accepted in principle, measured on the Pixel 11 Pro with development builds. Open: human trials, cold-start series, clean memory comparison (about +40 MB against a limit of 20), a short GPU check after the last floor change, signatures, merge. (S075)
+Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-23: implemented, tested, reviewed by agents; the look and the five additions are accepted in principle, measured on the Pixel 11 Pro with development builds. Open: human trials, the owner's decision on memory (+51 MB against a limit of 20) and on the p99 method, signatures, merge. (S075)
 
 ## What the game shows now
 - Four 3D machines with four build-out stages (base, 10, 25, 50), a 3D depot and bundled copper mains, on turned ground pads at all 12 locations. Row pitch 3.6, x pitch unchanged. (S075)
@@ -27,7 +27,8 @@ Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md).
 - Textures: colour 1024, mask 512, ASTC 6x6, tested in `F007MachineAssetsTests`. (S075)
 
 ## Phone figures (Pixel 11 Pro, 2026-12-23, `reviews/performance-final.md`)
-- GPU mean 3.28 ms after three savings nobody sees (ground under the floor, six sines per floor pixel, an empty shadow map); 3.9 ms before. Steam and glow cost 0.03 to 0.05 ms. Measure by switching parts off before removing an effect. (S075)
+- GPU mean 3.16 to 3.29 ms after three savings nobody sees (ground under the floor, six sines per floor pixel, an empty shadow map); 3.9 ms before. Steam and glow cost 0.03 to 0.05 ms. Measure by switching parts off before removing an effect. (S075)
+- Process memory is 51 MB above the F006 look, 33 MB of it graphics memory; cold start 3.2 to 3.7 s. Compare PSS only within one session and with a build that never loads the new look: the same look read 472 MB at noon and 496 MB in the evening. A start of a minute or more in `w007d-run.ps1` means that the screen was off (event log: `wm_pause_activity ... sleep`), not that the game was slow. (S075)
 - Owner's graded limit for the GPU mean: 3.5 ms goal, up to 4.5 ms acceptable, above that investigate. (S075)
 - A p99 taken in fixed 16.7 ms slices can count two frames as one; `gpu-per-frame.py` joins work periods into frames. The new method is not accepted by the owner yet, so give both. (S075)
 - More than half of the extra power is the display, because the picture is brighter. (S075)
