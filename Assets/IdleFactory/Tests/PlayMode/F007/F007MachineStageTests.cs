@@ -329,6 +329,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(bootstrap.ShellPresenter.SignView, Is.SameAs(signs), "the game's own tap handler knows the signs");
             var wrong = new List<string>();
             var checkedSigns = 0;
+            var shellRoot = bootstrap.RunShell.Root;
+            var worldView = UnityEngine.UIElements.UQueryExtensions.Q(shellRoot, "world-column").worldBound;
             foreach (var level in new[] { 1, 10, 25, 50 })
             {
                 foreach (var problem in new[] { true, false })
@@ -360,6 +362,15 @@ namespace IdleFactory.Tests.PlayMode.F007
 
                             checkedSigns++;
                             var area = sign.bounds;
+                            foreach (var corner in new[] { area.min, area.max })
+                            {
+                                var place = UnityEngine.UIElements.RuntimePanelUtils.CameraTransformWorldToPanel(shellRoot.panel, corner, bootstrap.FactoryCamera);
+                                if (!worldView.Contains(place))
+                                {
+                                    wrong.Add("the sign of " + (slot + 1) + " leaves the world view " + worldView + " at " + place + ", level " + level);
+                                }
+                            }
+
                             for (var x = -0.9f; x <= 0.91f; x += 0.3f)
                             {
                                 for (var y = -0.9f; y <= 0.91f; y += 0.3f)
@@ -504,13 +515,21 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
                 yield return new WaitForSecondsRealtime(0.1f);
-                grid.Render(new[] { Machine(0, 1, 10) });
+                grid.Render(new[] { Machine(0, 1, 10, upgrade: true) });
                 for (var until = Time.unscaledTime + 0.6f; Time.unscaledTime < until;)
                 {
-                    yield return null;
                     Assert.That(signs.IndicatorRendererOf(0).enabled, Is.True, "no blinking in cycle " + (cycle + 1));
+                    Assert.That(signs.UpgradeRendererOf(0).enabled, Is.False, "and no upgrade sign that comes and goes beside it, cycle " + (cycle + 1));
+                    yield return null;
                 }
             }
+
+            yield return new WaitForSecondsRealtime(MachineIndicatorView.HoldSeconds);
+            Assert.That(signs.IndicatorRendererOf(0).enabled, Is.False);
+            Assert.That(signs.UpgradeRendererOf(0).enabled, Is.True, "a machine that works again offers its upgrade");
+            grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgePausedKey, true) });
+            grid.Render(new[] { Machine(0, 1, 10, upgrade: true) });
+            Assert.That(signs.UpgradeRendererOf(0).enabled, Is.True, "a pause is no problem: its sign and the upgrade stand side by side");
 
             grid.Render(new[] { Machine(0, 1, 10, SlotGridModel.BadgeMissingInputKey) });
             grid.Render(new[] { Machine(0, 2, 10) });

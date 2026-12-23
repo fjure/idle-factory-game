@@ -795,6 +795,12 @@ namespace IdleFactory.Unity.Presentation
             padBindings.Clear();
             HideDepot();
             ShowPreview(null, Vector3.zero);
+            if (vapour != null)
+            {
+                // Nothing advances this adapter any more, so its last steam would stay over the other look.
+                vapour.Begin();
+                vapour.End();
+            }
         }
 
         /// <summary>The machine of a location, or its bare pad.</summary>
@@ -839,8 +845,8 @@ namespace IdleFactory.Unity.Presentation
         // Steam: few, slow and thin puffs that leave a chimney, grow and fade. A quad stands a little in front of the point it belongs to, so the model does not cut it.
         private const int PuffsPerChimney = 4;
         private const float PuffSeconds = 4.4f;
-        private const float PuffRise = 1.15f;
-        private const float PuffDrift = 0.42f;
+        private const float PuffRise = 0.8f;
+        private const float PuffDrift = 0.36f;
         private const float SteamOpacity = 0.6f;
         private const float InFront = 0.35f;
         private static readonly Color SteamColour = new Color(0.93f, 0.91f, 0.88f, 1f);
@@ -861,14 +867,14 @@ namespace IdleFactory.Unity.Presentation
                     var age = Mathf.Repeat((float)(time / PuffSeconds % 1d) + offset + i / (float)PuffsPerChimney, 1f);
                     var opacity = SteamOpacity * activity * Mathf.Min(1f, age * 6f) * (1f - age);
                     var centre = mouth + new Vector3(PuffDrift * age * age, 0.05f + PuffRise * age, -InFront);
-                    vapour.Add(centre, Mathf.Lerp(0.16f, 0.42f, Mathf.Sqrt(age)), Premultiplied(SteamColour, opacity));
+                    vapour.Add(centre, Mathf.Lerp(0.16f, 0.42f, Mathf.Sqrt(age)), Premultiplied(SteamColour * model.Tint, opacity));
                 }
             }
 
             var flicker = reducedMotion ? 1f : 0.86f + 0.09f * Mathf.Sin((float)((time * 0.9d + offset) % 1d) * 2f * Mathf.PI) + 0.05f * Mathf.Sin((float)((time * 2.3d + offset) % 1d) * 2f * Mathf.PI);
             for (var i = 0; i < model.Vents.HotSpotCount; i++)
             {
-                vapour.Add(place.TransformPoint(model.Vents.HotSpot(i)) + new Vector3(0f, 0f, -InFront), i == 0 ? 0.52f : 0.36f, GlowColour * (0.32f * activity * flicker));
+                vapour.Add(place.TransformPoint(model.Vents.HotSpot(i)) + new Vector3(0f, 0f, -InFront), i == 0 ? 0.40f : 0.28f, GlowColour * model.Tint * (0.32f * activity * flicker));
             }
         }
 
@@ -913,7 +919,7 @@ namespace IdleFactory.Unity.Presentation
                 vapour.Add(place.TransformPoint(rim), 0.16f + 0.26f * spread, Premultiplied(DustColour, 0.75f * (1f - age)));
             }
 
-            vapour.Add(place.TransformPoint(new Vector3(0f, 1.3f, 0f)) + new Vector3(0f, 0f, -2f), 1.7f, StageLight * (0.42f * (1f - age) * (1f - age)));
+            vapour.Add(place.TransformPoint(new Vector3(0f, 1.3f, 0f)) + new Vector3(0f, 0f, -2f), 1.7f, StageLight * (0.36f * (1f - age) * (1f - age)));
         }
 
         private static Color Premultiplied(Color colour, float opacity) => new Color(colour.r * opacity, colour.g * opacity, colour.b * opacity, opacity);

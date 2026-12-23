@@ -796,6 +796,31 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [Test]
+        public void SteamAndGlowStepBackWithAMutedSmelterAndVanishWithTheLook()
+        {
+            var vapour = Adapter.Vapour;
+            Grid.Render(Twelve(slot => Machine(slot, 1, 25)));
+            Advance(10f, false);
+            var bright = Enumerable.Range(0, vapour.Shown).Select(vapour.ColourOf).ToArray();
+            for (var slot = 0; slot < 12; slot++)
+            {
+                Adapter.SetSlotTint(slot, new Color(0.5f, 0.5f, 0.5f, 1f));
+            }
+
+            Advance(10f, false);
+            Assert.That(vapour.Shown, Is.EqualTo(bright.Length));
+            for (var i = 0; i < bright.Length; i++)
+            {
+                Assert.That(vapour.ColourOf(i).r, Is.EqualTo(bright[i].r * 0.5f).Within(0.01f), "the build card mutes the steam and the glow like their machine");
+                Assert.That(vapour.ColourOf(i).a, Is.EqualTo(bright[i].a).Within(0.01f));
+            }
+
+            Adapter.ReleaseSlots();
+            Assert.That(vapour.Shown, Is.Zero, "another look finds no steam left behind");
+            Assert.That(vapour.Renderer.enabled, Is.False);
+        }
+
+        [Test]
         public void SteamAndGlowOfTheWholeSiteAreOneDrawBelowEverySignAndAllocateNothing()
         {
             var vapour = Adapter.Vapour;
@@ -820,13 +845,17 @@ namespace IdleFactory.Tests.PlayMode.F007
                 Adapter.AdvanceAll(10d + i * 0.016d, false);
             }
 
-            var before = System.GC.GetAllocatedBytesForCurrentThread();
-            for (var i = 0; i < 500; i++)
+            object kept = null;
+            Assert.That(GcAllocationCounter.Count(() => kept = new object[1024]), Is.GreaterThan(0), "the counter sees an allocation");
+            Assert.That(kept, Is.Not.Null);
+            System.Action frames = () =>
             {
-                Adapter.AdvanceAll(11d + i * 0.016d, false);
-            }
-
-            Assert.That(System.GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+                for (var i = 0; i < 500; i++)
+                {
+                    Adapter.AdvanceAll(11d + i * 0.016d, false);
+                }
+            };
+            Assert.That(GcAllocationCounter.Count(frames), Is.Zero, "500 frames of steam and glow on twelve Smelters");
         }
 
         [UnityTest]

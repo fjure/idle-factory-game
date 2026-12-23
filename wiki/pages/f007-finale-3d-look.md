@@ -1,23 +1,25 @@
 ---
-title: F007 finale, the 3D look in production (T701-T706)
+title: F007 finale, the 3D look in production (T701-T711)
 type: decision
 sources: [S075]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-# F007 finale: the 3D look in production (T701-T706)
+# F007 finale: the 3D look in production (T701-T711)
 
-Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-22: implemented, tested, reviewed by agents; the owner's visual acceptance and the phone measurements are open. (S075)
+Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-23: implemented, tested, reviewed by agents; the owner's visual acceptance and the phone measurements are open. (S075)
 
 ## What the game shows now
 - Four 3D machines with four build-out stages (base, 10, 25, 50), a 3D depot and bundled copper mains, on turned ground pads at all 12 locations. Row pitch 3.6, x pitch unchanged. (S075)
 - Reference: `mockups/m5-stages/stufen-D.jpg`. View 152 degrees, tilt 38. Colours are regraded on import (`F007BakedTextureGrade`), the baked files stay as Blender wrote them. (S075)
 - Mains end at the depot; a branch joins one built machine to a main, never two machines (FR-024 as amended, sign-off pending in T669). (S075)
-- Moved out of F007 by the owner: finish tiers, more decoration, elaborate particles, more variants, more decorative motion. (S075)
+- Five additions ordered on 2026-12-23, the owner can refuse single ones (the stage moment draws with the steam mesh, so removing the steam keeps `F007VapourView`): Press signs at the upper left, 6 pt between two depot warnings, a 0.9 s moment at level 10/25/50, steam and glow on working Smelters, pallets and crates by store fill. (S075)
+- Steam, glow, dust and stage light of the whole site are one mesh with one material and at most 128 quads (`F007VapourView`), colour in the vertices, no texture. A new soft effect goes in there and costs no further draw. (S075)
+- Moved out of F007 by the owner: finish tiers, more decoration, elaborate particles beyond these additions, more variants, more decorative motion, calmer warnings for material shortage and all UI work (F008). (S075)
 
 ## Rules that hold
 - A tap is tested against a small baked outline of the drawn machine, front machines first; signs win over outlines; free floor falls back to the cell. Test on the rendered picture, not on boxes. (S075)
-- Signs stand on the pad rim with a fixed lower edge and grow upward. Centring them made them cover the next row at small zoom. A sign that is large against the machines (tablet, small phone) also moves inward, or it reaches the tap shape of the next pad. A machine that works on its right rim (Smelter: ladle, fire door) has its signs on the left, higher, clear of the chimney in front; signs of different machines keep 10 pt. Only the arrow of the upgrade sign is bright (owner 2026-12-22). (S075)
+- Signs stand on the pad rim with a fixed lower edge and grow upward. Centring them made them cover the next row at small zoom. A sign that is large against the machines (tablet, small phone) also moves inward, or it reaches the tap shape of the next pad. A machine that works on its right rim (Smelter: ladle, fire door) or fills the front of its pad (Press) has its signs on the left, higher; on the Press they stack; signs of different machines keep 10 pt. Only the arrow of the upgrade sign is bright (owner 2026-12-22). (S075)
 - `Screen.SetResolution` does nothing in the editor. A Play Mode test that needs a screen shape uses `ScreenShape.Set` (it proves the size) and `ApplyDeviceProfile` (sign size depends on pixel density), and restores both. (S075)
 - A turning part needs an axis check, not only a "it moves" check: the miner's wheel tumbled round the vertical axis for weeks. `EveryWheelTurnsRoundItsOwnAxle` compares its box at several angles. (S075)
 - A sign's minimum time counts from the end of the problem. Counting from its first appearance still blinks for machines that wait briefly in every cycle. (S075)
@@ -25,6 +27,7 @@ Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md).
 - Textures: colour 1024, mask 512, ASTC 6x6, tested in `F007MachineAssetsTests`. (S075)
 
 ## Pitfalls
+- The release check compares shader variants with a fixed baseline. A new shader raises it: list the new variants by name first, then change the baseline in `scripts/check-release-build.ps1`; the budget of 490 stays. (S075)
 - A clip built from slowly saved screenshots plays at a false speed and fakes flicker. Record real time stamps. (S075)
 - Large-text pictures need the text scale set again in every frame; the system-scale probe resets it. (S075)
 - Deck chunks need a small overlap and opaque tile edges, or hairlines show once the joints are gone. (S075)

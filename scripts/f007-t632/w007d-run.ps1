@@ -200,6 +200,7 @@ function Backup-Saves {
     if ($installed -notmatch [regex]::Escape("package:$Package")) { throw "the app $Package is not installed on $Serial" }
     # Only the development build keeps its saves in IdleFactory-Dev. A release build would play on in the player's own folder.
     if ((AdbText shell dumpsys package $Package) -notmatch '(?m)^\s*(pkgFlags|flags)=\[[^\]]*\bDEBUGGABLE\b') { throw "the installed app is not the development build; nothing was changed" }
+    if (-not $Apk -or -not (Test-Path -LiteralPath $Apk -PathType Leaf)) { throw "the build '$Apk' does not exist; nothing was changed" }
     # A development build without the measuring tools would play on the player's save as well, so the installed file must be exactly the build that was meant.
     $path = [regex]::Match((AdbText shell pm path $Package), 'package:(\S+base\.apk)').Groups[1].Value
     $onDevice = [regex]::Match((AdbText shell sha256sum $path), '^\s*([0-9a-f]{64})').Groups[1].Value

@@ -196,7 +196,7 @@ namespace IdleFactory.Editor
         // The goods of the depot: crates on the free front corner of its pad and on the painted loading bay before it, more with every fill step. Two pallets lie on the bay for good. One small mesh per step.
         private static void AddDepotStock(GameObject root, Material mat)
         {
-            const float OnPad = 0.22f, Small = 0.38f, Large = 0.62f, PalletHeight = 0.12f;
+            const float OnPad = 0.22f, Small = 0.40f, Large = 0.53f, PalletHeight = 0.12f;
             var bay = BayInModelSpace();
             Vector3 Bay(float x, float y, float z) => bay + new Vector3(x, y, z);
             var shade = new CombineInstance { mesh = Boxes((new Vector3(0f, 0.005f, 0f), new Vector3(1.80f, 0.01f, 1.66f), Shade, Shade)), transform = Matrix4x4.Translate(bay) };

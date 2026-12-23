@@ -433,7 +433,10 @@ namespace IdleFactory.Unity.Presentation
 
                 var visual = visuals[i];
                 var pivot = layout.AnchorOf(new BuildingLocationId(i));
-                var key = Held(slot, visual, GlyphKeyFor(visual, cues), shown);
+                var state = GlyphKeyFor(visual, cues);
+                var key = Held(slot, visual, state, shown);
+                // A machine in trouble offers no upgrade (FR-027). While its problem sign is only held, it still counts as in trouble: a chevron that came and went with every short wait would blink beside a steady sign.
+                var heldProblem = state == null && key != null && key != IndicatorGlyphs.PausedKey && key != IndicatorGlyphs.InactiveKey;
                 if (bound.R3BlobAdapter != null)
                 {
                     var pad = layout.PlateCentreOf(new BuildingLocationId(i));
@@ -456,7 +459,7 @@ namespace IdleFactory.Unity.Presentation
                     slot.IndicatorKey = key;
                 }
 
-                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) ? IndicatorGlyphs.UpgradeKey : null, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale, slot.UpgradeStacked, slot.High), upgradeScale);
+                slot.UpgradeShown = Draw(slot.Upgrade, ShowsUpgradeGlyph(visual) && !heldProblem ? IndicatorGlyphs.UpgradeKey : null, Raised(slot.UpgradeCentre, slot.UpgradeSide, upgradeScale, slot.UpgradeStacked, slot.High), upgradeScale);
             }
         }
 

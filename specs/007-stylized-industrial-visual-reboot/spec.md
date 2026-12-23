@@ -181,7 +181,7 @@ The owner approved the look (`mockups/m5-stages/stufen-D.jpg`, "Ja, so bauen"). 
 - **Stays in F007**: the 3D depot in the production scene, the bundled copper production lines, animation phase offsets and a full stop on standstill, all four stages of all four machine types.
 - **Moved out of F007**: see "Deferred from F007 (owner, 2026-12-22)" below. FR-027c is deferred with it; every other binding requirement stays.
 - The final visual acceptance, the human ratings, the Pixel measurement and the merge stay with the owner.
-- **Additions of 2026-12-23** (owner: "Inklusive deiner noch sinnvollen Ergänzungen", `reviews/owner-checkpoints.md`): Press signs clear of its parts (T707), space between two warnings (T708), the moment of a new stage (T709), sparing steam and glow of the Smelter (T710), goods on the loading bay and at the depot by fill step (T711). They change no rule, no number and no save. Each is one commit and can be rejected alone.
+- **Additions of 2026-12-23** (owner: "Inklusive deiner noch sinnvollen Ergänzungen", `reviews/owner-checkpoints.md`): Press signs clear of its parts (T707), space between two warnings (T708), the moment of a new stage (T709), sparing steam and glow of the Smelter (T710), goods on the loading bay and at the depot by fill step (T711). They change no rule, no number and no save. Each can be rejected alone. Taking one out is a small change with its own tests, not always a bare revert: T707 and T708 share a commit, and the moment of a new stage draws its dust and light with the mesh of the steam.
 
 ### Agent-decided defaults (finalisation, 2026-12-22)
 

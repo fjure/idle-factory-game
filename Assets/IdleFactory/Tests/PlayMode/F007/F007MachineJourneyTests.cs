@@ -224,8 +224,8 @@ namespace IdleFactory.Tests.PlayMode.F007
 
             bool HasBoth(int s) => signs.IndicatorRendererOf(s).enabled && signs.UpgradeRendererOf(s).enabled;
             int WithBoth(bool stacked) => Enumerable.Range(0, 12).Count(s => HasBoth(s) && MachineIndicatorView.StacksSigns(bootstrap.SlotGrid.Visuals[s].MachineKey) == stacked);
-            bool Crowded() => WithBoth(true) > 2 && WithBoth(false) > 0;
-            // The case with the most signs: stacked on Smelters and Presses and side by side on an Assembler.
+            bool Crowded() => WithBoth(true) == 6 && WithBoth(false) == 3;
+            // The case with the most signs: stacked on all three Smelters and all three Presses and side by side on all three Assemblers.
             IEnumerator UntilCrowded(string state)
             {
                 for (var i = 0; i < 60 && !Crowded(); i++)
@@ -270,7 +270,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(markers.VisibleMarkerCount, Is.GreaterThanOrEqualTo(2), "two materials run short in the full factory");
             var a = markers.PlateOf(0).bounds;
             var b = markers.PlateOf(1).bounds;
-            var gap = Mathf.Max(Mathf.Abs(a.center.x - b.center.x) - a.size.x, Mathf.Abs(a.center.y - b.center.y) - a.size.y);
+            Assert.That(a.center.x, Is.EqualTo(b.center.x).Within(0.01f), "both hang on the same main line, one above the other");
+            var gap = Mathf.Abs(a.center.y - b.center.y) - a.size.y;
             var signs = run.Bootstrap.LookViews.IndicatorView;
             var sign = Enumerable.Range(0, 12).SelectMany(s => new[] { signs.IndicatorRendererOf(s), signs.UpgradeRendererOf(s) }).First(r => r.enabled).bounds.size.x;
             Assert.That(gap / sign * IndicatorGlyphs.TargetPoints, Is.GreaterThanOrEqualTo(6f), "points between the two plates");

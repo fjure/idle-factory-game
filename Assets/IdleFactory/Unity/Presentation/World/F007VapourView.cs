@@ -103,7 +103,7 @@ namespace IdleFactory.Unity.Presentation
                 const MeshUpdateFlags Unchecked = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
                 mesh.SetVertices(positions, 0, positions.Length, Unchecked);
                 mesh.SetColors(colours, 0, colours.Length, Unchecked);
-                mesh.SetSubMesh(0, new SubMeshDescriptor(0, count * 6), Unchecked);
+                mesh.SetSubMesh(0, new SubMeshDescriptor(0, count * 6) { vertexCount = count * 4 }, Unchecked);
             }
         }
 

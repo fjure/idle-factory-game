@@ -321,7 +321,7 @@ Source: the owner's message in the finalization session (PR #914), after the age
 
 What this decides:
 
-- The agent's own additions belong to F007. The agent reads them as the five it had listed (T707-T711 in `tasks.md`): Press signs clear of its parts, more space between two warnings, a moment when a machine reaches its next stage, sparing steam and glow, a livelier depot with goods on the loading bay. They widen the scope that the message of 2026-12-22 had closed, and nothing else does. Each one is its own commit, so the owner can reject it alone.
+- The agent's own additions belong to F007. The agent reads them as the five it had listed (T707-T711 in `tasks.md`): Press signs clear of its parts, more space between two warnings, a moment when a machine reaches its next stage, sparing steam and glow, a livelier depot with goods on the loading bay. They widen the scope that the message of 2026-12-22 had closed, and nothing else does. The owner can reject each one alone; T707 and T708 share a commit, and T709 uses the mesh of T710, so taking one out is a small change with a test run, not always a bare revert.
 - Not part of it: calmer warnings for a material shortage and every change of the interface. They wait for F008, which the owner works out.
 - No run on the Pixel phone.
 - Not decided by it, still with the owner: the final visual acceptance (now with the additions), the Pixel measurement, the human ratings, the signatures under T669, the merge of PR #914.
