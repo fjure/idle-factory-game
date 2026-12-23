@@ -80,7 +80,7 @@ The minor findings of the last rounds changed three things after `6def855f`: the
 - With a card open and 200 % text, all twelve machines offer slightly less than an unbroken 44 pt square on a phone at first, and on the smallest phone the card covers part of the last row. Dragging and zooming, which work with an open card, give every machine the full square (`WithACardOpenAndTheLargestTextEveryMachineAndEveryButtonAnswersATouch`). Measured, first view and after one zoom step: 411 pt phone 40 to 44 pt, then 51 to 59; 360 pt phone 18 to 38 pt, then 46 to 50; tablet 47 to 55 pt at once.
 - "FULL" beside a shortage at 200 % text moves the gear to a second row on a phone of 411 pt; on smaller phones other values do so too. Nothing overlaps. Left to F008.
 - The slowest percent of the GPU time is over 6 ms by the R1 method in two of three runs; the per-frame method needs the owner's consent (`performance-final.md`, section 3).
-- The process memory on the phone is 51 MB above F006, limit 20 MB (`performance-final.md`, section 9).
+- The process memory on the phone is 51 MB above F006: above the goal of 40 MB, inside the tolerable 60 MB of the owner's provisional budget; about 18 MB are unexplained and weaker phones are not measured (`performance-final.md`, section 10).
 - A machine in short supply looks like a stopped one (`finale-evidence.md`, "Can players tell which machines produce?").
 
 ## Round on the owner's seven points (`a203ff7a`, 2026-12-23)

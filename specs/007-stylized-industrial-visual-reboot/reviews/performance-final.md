@@ -19,7 +19,7 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2
 | Intervals of 50 ms or more | at most 1 in ten minutes | 0 | met |
 | Ten minutes | no drift, no thermal warning, graphics memory +3 MB at most | minute 1 and 10 alike, thermal status 0, graphics memory constant | met |
 | New managed memory per frame | at most 10 % above F006 | equal | met |
-| Process memory | at most +20 MB over F006 | **+51 MB** on the mean of three runs each, single pairs +46 to +57 MB (section 9) | **not met** |
+| Process memory | at most +20 MB over F006 | **+51 MB** on the mean of three runs each, single pairs +46 to +57 MB (section 9) | old limit **not met**; the owner's provisional budget of 2026-12-23 (goal +40, tolerable to +60 MB): **tolerable**, section 10 |
 | Cold start | at most 5 s | 3.22 to 3.67 s in 8 valid starts; F006 3.21 to 3.42 s in 6 (section 9) | met |
 
 The owner needed the phone at 13:30. The cold-start series, the clean memory comparison and the GPU check of the final state followed the same evening, 21:40 to 22:08 (**section 9**). Still missing: the last three minutes of the F006 ten-minute run, and a release build.
@@ -159,7 +159,7 @@ So "an earlier run with start-stage machines in a test scene gave 3.82 ms" was r
 | F006 3 | 1.99 ms | 2.48 ms | 4.32 ms | 1 / 0 | 444.4 MB | 138.8 MB |
 
 - **GPU:** the floor formula in full precision costs nothing measurable; the goal of 3.5 ms holds on the final state.
-- **Memory:** mean 496.2 against 445.1 MB, **+51 MB, limit 20 MB**. The clean pair is worse than the first comparison of 36 to 44 MB. Of it 33 MB are graphics memory (textures and models), about 16 MB lie in the group "private other" and 3 MB in the native heap. The cause of the 16 MB is not known. MB here are 1,000 kB, as in section 6.
+- **Memory:** mean 496.2 against 445.1 MB, **+51 MB, limit 20 MB**. The clean pair is worse than the first comparison of 36 to 44 MB. Of it 33 MB are graphics memory (textures and models), about 16 MB lie in the group "private other" and 3 MB in the native heap. The cause of these is not known (section 10). MB here are 1,000 kB, as in section 6.
 - PSS of F007-C was 472 MB at noon and 492 to 502 MB in the evening with the same graphics memory. PSS counts shared libraries by how many apps use them, so only values of the same session are compared.
 
 **Cold starts** (app stopped before, screen on, start until the first playable picture):
@@ -172,3 +172,21 @@ So "an earlier run with start-stage machines in a test scene gave 3.82 ms" was r
 Two more starts are **not used**: one F006 start without a value and one F007-C start of 84.88 s. The event log of the phone shows why: the script puts the screen timeout back between two parts, the screen had switched off, and the app was started behind it (`wm_pause_activity ... sleep`). In the F006 case the game got its window only 151 s later. The 69.92 s of the first session look the same, but its log is gone. The files of the game were still in the cache of the phone, as in `performance-r1.md`; a start after a reboot is not measured.
 
 The phone was put back afterwards: the owner's app, settings and all 14 save files are identical to the copy taken before (checksums).
+
+## 10. Verdict on memory under the owner's provisional budget
+
+The owner set on 2026-12-23: goal at most +40 MB, up to +60 MB tolerable under three conditions (`owner-checkpoints.md`). **+51 MB misses the goal and lies in the tolerable range** (single pairs +46 to +57 MB).
+
+| Condition | Finding | Met |
+|---|---|---|
+| Technically explainable | 33 MB of 51 are graphics memory for the textures and models of the 3D look. About 18 MB are not explained | for about two thirds |
+| No continuous growth | Ten minutes: graphics memory constant at 172.0 MB, resident memory from 413.9 to 408.9 MB | yes, for ten minutes |
+| No relevant drawback for the supported devices | Pixel 11 Pro: 60 frames per second, no thermal warning, cold start below 3.7 s | on this phone; **others not measured** |
+
+**Remaining uncertainties:**
+
+1. About 18 MB (16 MB "private other", 3 MB native heap, small differences elsewhere) have no proven cause. The models and textures are not kept readable, and the game code keeps only two small meshes in memory itself, so an obvious double copy is ruled out. Memory of the engine or the graphics driver is likely, not shown. A memory snapshot on the phone would tell.
+2. The game allows Android 8 and later. Only one strong phone was measured. On a phone with little memory the system could end the game in the background sooner.
+3. Growth is excluded for ten minutes on one unchanged factory, not for hours, for building and upgrading, or for repeated switching between apps.
+4. All values come from development builds. A release build should need less; it was not measured.
+5. PSS varies by about 10 MB between runs of the same build, and by more between sessions.

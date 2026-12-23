@@ -9,7 +9,7 @@ Date 2026-12-23. Code under test: `8202e3b6`. Every number names where it was ta
 - **Accepted in principle by the owner** (2026-12-22, verbatim in `owner-checkpoints.md`): the visual direction, Variant C, the colours, the diagonal orientation, the bundled lines, the turn of the Assembler, and 16 MB of texture memory subject to the phone measurement.
 - **Not accepted yet**: the final visual acceptance (T687), which now includes the five additions, the signatures (T669) and the merge.
 - **Accepted in principle** (2026-12-23): the look and all five additions stay; the merge is a separate decision.
-- **Measured on the phone** (2026-12-23, `performance-final.md`): GPU, frame pacing, allocations, ten minutes, heat, power. The evening session added the final GPU check, the cold starts and the clean memory comparison (+51 MB, limit 20 MB). The emulator and a release build were not measured, so T685 stays open.
+- **Measured on the phone** (2026-12-23, `performance-final.md`): GPU, frame pacing, allocations, ten minutes, heat, power. The evening session added the final GPU check, the cold starts and the clean memory comparison (+51 MB: above the goal of 40, inside the tolerable 60 of the owner's provisional budget). The emulator and a release build were not measured, so T685 stays open.
 - **Not done by people yet**: ratings, recognition test, state test, colour-vision test (`F007-Test-fuer-Menschen.html` is ready).
 - **Moved out of F007**: the list in `tasks.md`, Phase 6d. None of it is built.
 

@@ -433,3 +433,29 @@ What this decides:
 - Between 3.5 and 4.5 ms the result counts as acceptable only when every other limit holds.
 - Power and heat over a longer session are part of the assessment. No limit for power was set; the F006 look on the same phone is the comparison.
 - No visual feature goes because of a small excess.
+
+## Owner decision: memory budget and release of F007 (2026-12-23, evening)
+
+Source: the owner's message in the finalization session (PR #914), in answer to the second phone report (+51 MB against a limit of 20 MB). Verbatim:
+
+> Als neues vorläufiges Speicherbudget gelten:
+>
+> - Zielwert maximal 40 MB zusätzlicher Prozessspeicher.
+> - Bis 60 MB tolerierbar, sofern technisch nachvollziehbar,
+>   kein fortlaufendes Speicherwachstum besteht und keine
+>   relevanten Nachteile für die unterstützten Geräte entstehen.
+>
+> Dokumentiere verbleibende Unsicherheiten ausdrücklich.
+>
+> Damit kannst du F007 abschließen. Ich gebe die Friegabe
+
+What this decides:
+
+- The memory limit of +20 MB is replaced by a provisional one: goal +40 MB, tolerable up to +60 MB under three conditions (`budget-set-v2.md`; checked in `performance-final.md`, section 10).
+- F007 may be closed. The agent reads this as the separate merge release for PR #914 that the earlier orders reserved.
+
+What it does **not** say, so nothing is claimed:
+
+- The human trials have not taken place. SC-002, SC-008 and SC-009 are not passed; the owner released the feature with this point open and listed.
+- The new way to count the slowest percent of the GPU time was not mentioned.
+- Art Bible v2, World Bible v0.4 and budget set v2 were not named one by one. They stay drafts until the owner signs them (T669); only the memory and GPU limits in the budget are the owner's words.
