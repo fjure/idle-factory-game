@@ -16,7 +16,7 @@ Run under the unity,emulator,gpu leases (owner issue-828). The lease is not touc
 
 Saves: every phase first copies the whole files folder of the app to <OutDir>/save-backup-<time> and stops when the copy is not complete (same number of files and bytes). It writes only to
 the development folder IdleFactory-Dev, never to the player's own folder IdleFactory, and puts the development checkpoints and preferences back at the end. It never uninstalls the app and never
-clears its data. A marker on the device (w007d-open.txt) stops the next run when this one could not put everything back. Install the build with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
+clears its data. A marker on the device (w007d-open.txt) stops the next run when this one could not put everything back. Install the build with the measuring tools (BuildAndroidArm64DevelopmentGles3DevTools, passed as -Apk; the script compares the installed file with it) with "adb install -r" only; when that fails because of another signature, stop: an uninstall would delete the saves.
 #>
 [CmdletBinding()]
 param(
@@ -24,6 +24,7 @@ param(
     [Parameter(Mandatory)] [string] $Serial,
     [Parameter(Mandatory)] [string] $OutDir,
     [Parameter(Mandatory)] [string] $SetDir,
+    [Parameter(Mandatory)] [string] $Apk,
     [ValidateSet('phone', 'emulator')] [string] $DeviceClass = 'phone',
     [string[]] $Looks = @('F006', 'F007-A', 'F007-B', 'F007-C'),
     [int] $Rounds = 2,
@@ -199,10 +200,14 @@ function Backup-Saves {
     if ($installed -notmatch [regex]::Escape("package:$Package")) { throw "the app $Package is not installed on $Serial" }
     # Only the development build keeps its saves in IdleFactory-Dev. A release build would play on in the player's own folder.
     if ((AdbText shell dumpsys package $Package) -notmatch '(?m)^\s*(pkgFlags|flags)=\[[^\]]*\bDEBUGGABLE\b') { throw "the installed app is not the development build; nothing was changed" }
+    # A development build without the measuring tools would play on the player's save as well, so the installed file must be exactly the build that was meant.
+    $path = [regex]::Match((AdbText shell pm path $Package), 'package:(\S+base\.apk)').Groups[1].Value
+    $onDevice = [regex]::Match((AdbText shell sha256sum $path), '^\s*([0-9a-f]{64})').Groups[1].Value
+    if (-not $path -or $onDevice -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $Apk).Hash.ToLowerInvariant()) { throw "the installed app is not $Apk; nothing was changed" }
     if ((AdbText shell "ls -d $filesRoot && echo READABLE") -notmatch 'READABLE') { throw "the folder $filesRoot cannot be read (start the app once first); nothing was changed" }
     Adb shell am force-stop $Package | Out-Null
     # Left behind by a run that ended before it put the saves and settings back: a second run would take the test state for the original.
-    if ((AdbText shell "[ -e $marker ] && cat $marker") -match 'copy=(.+)') { throw "an earlier run did not put everything back. Restore from $($Matches[1].Trim()) first, then delete $marker on the device; nothing was changed" }
+    if ((AdbText shell "[ -e $marker ] && cat $marker") -match 'copy=(.+)') { throw "an earlier run did not put everything back. Put back the development saves from $($Matches[1].Trim()) and the settings in the file phone-settings-original-<phase>.txt beside it, then delete $marker on the device; nothing was changed" }
     $dir = Join-Path $OutDir ("save-backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $device = Get-DeviceFiles $filesRoot
@@ -211,6 +216,7 @@ function Backup-Saves {
     $local = Get-LocalFiles $dir
     if ($local -ne $device) { throw "the copy of the saves is not complete (device '$device', copy '$local'); nothing was changed" }
     Adb shell "printf 'copy=%s' '$((Resolve-Path -LiteralPath $dir).Path.Replace('\', '/'))' > $marker" | Out-Null
+    if ((AdbText shell cat $marker) -notmatch 'copy=') { throw "the marker $marker cannot be written; nothing was changed" }
     Log 'setup' "saves copied to ${dir}: files and bytes $local"
     $dir
 }
