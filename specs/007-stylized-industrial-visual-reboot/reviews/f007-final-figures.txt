@@ -1,20 +1,21 @@
-F007 finale, Unity editor on the Windows workstation (not a device measurement), 2026-12-23, code of commit 6def855f: written by F007AcceptanceCaptureTests G_Figures and H_FiguresOfTheOtherStates.
-This run is noisier than the one of 2026-12-22 (p95 17.9 instead of 17.1 ms, p99 up to 20.3 instead of 18.4 ms, single long frames). The scene is the same (draws, triangles); the cause was not examined, the workstation was in use. It says nothing about the phone. The sign step changed by 0.06 units afterwards, which adds nothing to draw. Phone figures are open.
+F007 finale, Unity editor on the Windows workstation (not a device measurement), 2026-12-23, code of commit d164fa0e: written by F007AcceptanceCaptureTests G_Figures and H_FiguresOfTheOtherStates.
+Against the run before the additions of 2026-12-23 (commit 6def855f): draw calls 164 instead of 162, SetPass 43 instead of 42, triangles 120,076 instead of 119,819. Steam and glow are one of the added renderers, the pallets and crates the others. The editor says nothing about the GPU time of the phone; phone figures are open.
 
 3 of each type, level 50, 1080x2400
-start: enabled renderers 197 (mesh 119, sprite 75), shared materials 11, objects: material 169, mesh 166, texture 1315, game object 1037, managed heap 81,1 MB, allocated 709,9 MB
-mean of 3600 frames: draw calls 162, batches 0, SetPass 42, triangles 119819, vertices 130083
-Main thread ms: median 16,66, p95 17,9, p99 19,74, max 52,61 (3600 frames)
-GC allocated bytes/frame (editor code included): median 211612, p95 261151, p99 273632, max 713572 (3600 frames)
-after 3600 frames: enabled renderers 194 (mesh 119, sprite 72), shared materials 11, objects: material 169, mesh 166, texture 1315, game object 1037, managed heap 80,6 MB, allocated 710,4 MB
+start: enabled renderers 199 (mesh 121, sprite 75), shared materials 12, objects: material 148, mesh 169, texture 1234, game object 843, managed heap 83,9 MB, allocated 863,2 MB
+mean of 3600 frames: draw calls 164, batches 0, SetPass 43, triangles 120076, vertices 130526
+Main thread ms: median 16,67, p95 17,23, p99 18,76, max 56,64 (3600 frames)
+GC allocated bytes/frame (editor code included): median 252160, p95 279173, p99 288242, max 787490 (3600 frames)
+after 3600 frames: enabled renderers 196 (mesh 121, sprite 72), shared materials 12, objects: material 148, mesh 169, texture 1234, game object 843, managed heap 83,1 MB, allocated 863,7 MB
 
 12 miners, level 50, 1080x2400
-start: enabled renderers 191 (mesh 120, sprite 68), shared materials 8, objects: material 169, mesh 166, texture 1315, game object 1037, managed heap 75,1 MB, allocated 709,9 MB
-mean of 3600 frames: draw calls 158, batches 0, SetPass 19, triangles 130275, vertices 142191
-Main thread ms: median 16,67, p95 17,93, p99 20,25, max 683,39 (3600 frames)
-GC allocated bytes/frame (editor code included): median 216196, p95 261151, p99 270142, max 645367 (3600 frames)
-after 3600 frames: enabled renderers 191 (mesh 121, sprite 67), shared materials 8, objects: material 169, mesh 166, texture 1315, game object 1037, managed heap 79,7 MB, allocated 710,7 MB
+start: enabled renderers 192 (mesh 121, sprite 68), shared materials 8, objects: material 148, mesh 169, texture 1234, game object 843, managed heap 78,0 MB, allocated 863,3 MB
+mean of 3600 frames: draw calls 159, batches 0, SetPass 19, triangles 130648, vertices 142939
+Main thread ms: median 16,67, p95 17,17, p99 18,02, max 22,35 (3600 frames)
+GC allocated bytes/frame (editor code included): median 252195, p95 279116, p99 279221, max 688885 (3600 frames)
+after 3600 frames: enabled renderers 192 (mesh 122, sprite 67), shared materials 8, objects: material 148, mesh 169, texture 1235, game object 843, managed heap 77,3 MB, allocated 863,6 MB
 
-empty site, pads only: draw calls 66, SetPass 23, triangles 49562, main thread median 16,68 ms, p95 17,5 ms
-11 machines at level 50 without input, stopped: draw calls 149, SetPass 26, triangles 111664, main thread median 16,66 ms, p95 17,68 ms
-the same with the build card open, dimmed: draw calls 159, SetPass 34, triangles 117500, main thread median 16,68 ms, p95 17,56 ms
+empty site, pads only: draw calls 67, SetPass 24, triangles 49688, main thread median 16,66 ms, p95 17,13 ms
+11 machines at level 50 without input, stopped: draw calls 150, SetPass 27, triangles 111790, main thread median 16,67 ms, p95 17,19 ms
+the same with the build card open, dimmed: draw calls 160, SetPass 34, triangles 117626, main thread median 16,65 ms, p95 17,18 ms
+
