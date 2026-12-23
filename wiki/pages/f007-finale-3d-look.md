@@ -7,7 +7,7 @@ updated: 2026-12-23
 
 # F007 finale: the 3D look in production (T701-T711)
 
-Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-23: implemented, tested, reviewed by agents; the owner's visual acceptance and the phone measurements are open. (S075)
+Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md). PR 914; state 2026-12-23: implemented, tested, reviewed by agents; the look and the five additions are accepted in principle, measured on the Pixel 11 Pro with development builds. Open: human trials, cold-start series, clean memory comparison (about +40 MB against a limit of 20), a short GPU check after the last floor change, signatures, merge. (S075)
 
 ## What the game shows now
 - Four 3D machines with four build-out stages (base, 10, 25, 50), a 3D depot and bundled copper mains, on turned ground pads at all 12 locations. Row pitch 3.6, x pitch unchanged. (S075)
@@ -26,7 +26,15 @@ Follows [batch 10 direction decision](./f007-batch-10-m3-direction-decision.md).
 - Identical machines start 7.69 s of clock apart per location, without saved data. (S075)
 - Textures: colour 1024, mask 512, ASTC 6x6, tested in `F007MachineAssetsTests`. (S075)
 
+## Phone figures (Pixel 11 Pro, 2026-12-23, `reviews/performance-final.md`)
+- GPU mean 3.28 ms after three savings nobody sees (ground under the floor, six sines per floor pixel, an empty shadow map); 3.9 ms before. Steam and glow cost 0.03 to 0.05 ms. Measure by switching parts off before removing an effect. (S075)
+- Owner's graded limit for the GPU mean: 3.5 ms goal, up to 4.5 ms acceptable, above that investigate. (S075)
+- A p99 taken in fixed 16.7 ms slices can count two frames as one; `gpu-per-frame.py` joins work periods into frames. The new method is not accepted by the owner yet, so give both. (S075)
+- More than half of the extra power is the display, because the picture is brighter. (S075)
+
 ## Pitfalls
+- A calculation in `half` can look right on Windows and on the Pixel and still draw hard, jagged patches with the shaders of the Android target in the editor (floor wave, fixed with `float`). Run render tests once with `-buildTarget Android` after a shader change and look at the picture. (S075)
+- A picture test for people needs its answer key checked against the picture itself, not against a list written at another moment: three keys were wrong because the store filled up in between. (S075)
 - The release check compares shader variants with a fixed baseline. A new shader raises it: list the new variants by name first, then change the baseline in `scripts/check-release-build.ps1`; the budget of 490 stays. (S075)
 - A clip built from slowly saved screenshots plays at a false speed and fakes flicker. Record real time stamps. (S075)
 - Large-text pictures need the text scale set again in every frame; the system-scale probe resets it. (S075)

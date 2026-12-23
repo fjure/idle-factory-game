@@ -1,5 +1,7 @@
 # Wiki Lint Report - 2026-12-23 (after the ingest of the F007 additions)
 
+Later the same day `f007-finale-3d-look.md` got the phone figures and two pitfalls (S075). No page, link or source ID was added, so the mechanical checks below still hold.
+
 Scope: pass after the F007 finalisation ingest (S075, S064 re-ingested; `f007-finale-3d-look.md` updated). Corpus: 157 pages, 75 sources. Config: `stale_after_days` 90, `auto_fix` index-and-links.
 
 Mechanical checks, by script: index drift 0 (each page listed once, no dead index line); dead links 0; unknown source IDs 0; frontmatter complete on every page; unresolved conflict markers 0; pages without an inbound page link 0.
