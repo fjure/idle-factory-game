@@ -1,4 +1,4 @@
-# Independent reviews of the finalisation (T701-T706, PR 914)
+# Independent reviews of the finalisation (T701-T711, PR 914)
 
 Five separate read-only model agents, 2026-12-22 and 23. None of them wrote code, art or documents of this phase. They are not a human acceptance: the owner's visual word is T687, the documents are T669.
 
@@ -7,10 +7,20 @@ Five separate read-only model agents, 2026-12-22 and 23. None of them wrote code
 | Unity architecture, code, regressions | 6: `85615d75`, `292884f3`, `65c2f8f2`, `a9f46e08`, `2e343edb`, `6def855f` | PASS for the code |
 | Art direction and world against `stufen-D.jpg`, `stufen-D-2.jpg` | 8: up to `525ee0f7`, then `2e343edb`, `6def855f` | PASS |
 | Mobile UX, touch, readability (also the answering agent of trial round 1) | 8: up to `525ee0f7`, then `2e343edb`, `6def855f` | PASS |
-| Performance and resources | 4: `85615d75`, `292884f3`, `2e343edb` (FAIL for the phone procedure), `6def855f` | PASS for code and documents; the phone procedure PASS only after a dry run |
+| Performance and resources | 4: `85615d75`, `292884f3`, `2e343edb` (FAIL for the phone procedure), `6def855f` | PASS for code and documents; the dry run of the phone procedure it asked for ran on the emulator on 2026-12-23 (`finale-evidence.md`) |
 | Tests, spec coverage, acceptance criteria | 6: `85615d75`, `292884f3`, `d9dd2970`, `a9f46e08`, `2e343edb` (FAIL, one serious finding), `6def855f` | PASS |
 
 The minor findings of the last rounds changed three things after `6def855f`: the gap between the two signs of a Smelter grew from 0.12 to 0.18 units (it was calculated as 2.75 points on the smallest phone, 3 are asked for), the card test now demands a Smelter and three other machines with both signs, and the phone script checks the build, the reading of the folder and the return of the saves.
+
+## Round of 2026-12-23 on the five additions (`dfbb798d`) and the check of the repairs (`c4e77980`)
+
+| Lens | Verdict on `dfbb798d` | What was found | Repair | Verdict on `c4e77980` |
+|---|---|---|---|---|
+| Architecture | FAIL, 2 serious | The last steam stayed over another look after a switch; the promise that each addition is one commit was not true. Minor: steam and glow ignored the dimming of the build mode | `ReleaseSlots` clears the mesh; the promise is corrected; both follow the tint of the machine. Test: `SteamAndGlowStepBackWithAMutedSmelterAndVanishWithTheLook` | PASS |
+| Art | PASS, keep all five | Minor: puffs over the machine behind, glow coloured the iron, crates of the bay larger than those of the depot | Lower and shorter plume, smaller glow, crate sizes closer together | PASS |
+| Mobile UX | FAIL, 1 serious, older than the additions | The upgrade sign blinked beside a steady warning when a machine waited for a moment in every cycle | No upgrade sign while a problem sign is held; `AProblemSignStaysForAMomentSoItNeverBlinks` covers it | PASS |
+| Performance | PASS | The hash check of the phone script failed open with a wrong path; figures in two documents were old | Both repaired | PASS |
+| Tests, spec | FAIL, 2 serious | The proof of "allocates nothing" used a counter that always gives 0 in the editor; the new shader baseline had no report behind it yet. Minor: weaker count in the card test, warnings not tied to one main line, no check of signs against the edge of the world view | `GcAllocationCounter` with a positive control; the release build measured 374 and 370, exactly the baseline; three stricter checks | PASS |
 
 ## Findings of high severity and what became of them
 
@@ -31,18 +41,18 @@ The minor findings of the last rounds changed three things after `6def855f`: the
 
 ## Rubric (anchors 2.0.0), last scores
 
-| Dimension | Art lens (`6def855f`) | UX lens (`6def855f`) | Mean |
+| Dimension | Art lens (`c4e77980`) | UX lens (`c4e77980`) | Mean |
 |---|---|---|---|
-| D1 silhouettes | 4 | 4 | 4.0 |
+| D1 silhouettes | 5 | 4 | 4.5 |
 | D2 materials | 4 | 4 | 4.0 |
 | D3 environment | 4 | 4 | 4.0 |
 | D4 composition | 4 | 4 | 4.0 |
 | D5 density | 4 | 4 | 4.0 |
 | D6 state readability | 4 | 4 | 4.0 |
-| D7 animation | 4 | 4, provisional | 4.0 |
-| D8 consistency | 4 | 4 | 4.0 |
+| D7 animation | 4 | 4 | 4.0 |
+| D8 consistency | 5 | 4 | 4.5 |
 
-**SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, D7 of the UX lens is provisional because no clip shows the site with a card open (the clip now shows a stopped machine among running ones), the art lens lowered D1 from 5 to 4 because signs can hide the level 10 parts of a machine on a phone, and SC-002 wants separate fresh sessions on the release build. The UX lens gave 3 to D2, D3 and D4 one round before and said itself that part of the rise corrects its own reading of the scale. T684 stays open.
+**SC-002 is not claimed.** Both reviewers had seen earlier rounds and knew the changes, and SC-002 wants separate fresh sessions on the release build. The art lens raised D1 and D8 to 5 because the signs no longer hide the level 10 parts of a Press; its table for D7 notes that it could not confirm the phases of every machine loop. The UX lens gave 3 to D2, D3 and D4 one round before `6def855f` and said itself that part of the rise corrects its own earlier reading.
 
 ## Owner points of 2026-12-22, worked in after round 6
 
@@ -57,12 +67,16 @@ The minor findings of the last rounds changed three things after `6def855f`: the
 
 ## Open findings, none of high severity
 
-- On a phone, a warning and an upgrade together hide most of the copper bottle and the brass sheets of a level 10 Press, the parts that mark this level.
+- The glow of a working Smelter colours its fire door and ladle: the dark iron looks brown.
+- At 200 % text the open card of a machine hides the loading bay. The steps "much" and "full" of the depot differ by one crate on the bay.
+- `check-release-build.ps1` still compares the Windows player with the shader figures of T615; that check will differ until the player is measured again. The APK figures are measured.
+- A phone run with 12 Smelters, the worst case for steam and glow, has no checkpoint yet.
+- The upper sign of a Press stands over the gap behind its pad and can look loose there.
+- The bay shows two crates as soon as anything is stored, also while the header still rounds to 0 %.
+- The parts of the Press that the sign test protects are rectangles measured from a picture; a changed Press model needs them measured again.
 - With a warning and an upgrade at once, the chevron of a Smelter lies over part of its side tank. Fire door, ladle (both tested) and feed tray (judged on pictures) are free.
 - On the smallest phone (360 pt wide) signs of different machines keep 6 pt, not 10.
-- No clip shows the site with an open card.
 - Near-white steel grades slightly above full white, so the brightest highlights can clip.
 - The Assembler's front legs cover part of its work area at levels 25 and 50. The quarter turn keeps its outline apart from the Press (SC-003 allows 0.70, `stage-iou.txt`). The owner accepted the turn on 2026-12-22.
-- The crates of the depot stand mostly behind its hall.
 - The superseded look-C machine models stay in the project, because the look profile refers to them. They are not drawn.
 - The floor shader's soft wear costs one sine pair per pixel; its price on the phone is not measured.
