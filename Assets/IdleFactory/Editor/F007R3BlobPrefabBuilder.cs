@@ -78,11 +78,11 @@ namespace IdleFactory.Editor
         public const string PipeMaterialPath = MaterialsDir + "/F007_pipes.mat";
         public const string PadPrefabPath = PrefabsDir + "/F007_pad.prefab";
 
-        /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3; the second row is the worn floor paint of the yard. Read by <see cref="SitePipeView"/>.</summary>
+        /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3; the second row is the worn floor paint of the yard, then light wood, dark wood and brass of the goods. Read by <see cref="SitePipeView"/>.</summary>
         public static readonly Color32[] PipePalette =
         {
             new Color32(142, 85, 55, 255), new Color32(105, 71, 54, 255), new Color32(70, 69, 74, 255), new Color32(88, 81, 74, 255),
-            new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255), new Color32(172, 158, 130, 255),
+            new Color32(172, 158, 130, 255), new Color32(152, 120, 86, 255), new Color32(104, 80, 60, 255), new Color32(172, 134, 68, 255),
         };
 
         // Specular, gloss, emission, ambient occlusion per texel: a dull metal, no glow.
@@ -152,63 +152,93 @@ namespace IdleFactory.Editor
             }
         }
 
-        // The crates of the depot: three steps on the free front corner of its pad, cut from the crate texture of the hall. One small mesh per step.
+        // The goods of the depot: crates on the free front corner of its pad and on the painted loading bay before it, more with every fill step. Two pallets lie on the bay for good. One small mesh per step.
         private static void AddDepotStock(GameObject root, Material mat)
         {
-            var steps = new GameObject[3];
-            var places = new[]
+            const float OnPad = 0.22f, Small = 0.38f, Large = 0.62f, PalletHeight = 0.12f;
+            var bay = BayInModelSpace();
+            Vector3 Bay(float x, float y, float z) => bay + new Vector3(x, y, z);
+            var shade = new CombineInstance { mesh = Boxes((new Vector3(0f, 0.005f, 0f), new Vector3(1.80f, 0.01f, 1.66f), Shade, Shade)), transform = Matrix4x4.Translate(bay) };
+            var pallets = new[] { shade, PalletAt(Bay(-0.42f, 0f, 0f)), PalletAt(Bay(0.42f, 0f, 0f)) };
+            var steps = new[]
             {
-                new[] { new Vector3(-0.96f, 0.22f, 1.00f) },
-                new[] { new Vector3(-0.58f, 0.22f, 1.04f), new Vector3(-0.92f, 0.52f, 1.00f) },
-                new[] { new Vector3(-0.20f, 0.22f, 1.04f), new Vector3(-0.56f, 0.52f, 1.02f), new Vector3(-0.80f, 0.82f, 1.00f) },
+                new[] { CrateAt(new Vector3(-0.98f, OnPad, 1.00f), Small, 3f), CrateAt(Bay(-0.42f, PalletHeight, 0.36f), Large, 4f), CrateAt(Bay(-0.44f, PalletHeight, -0.34f), Large, -3f) },
+                new[] { CrateAt(new Vector3(-0.56f, OnPad, 1.04f), Small, -6f), CrateAt(Bay(0.42f, PalletHeight, 0.35f), Large, -5f), CrateAt(Bay(0.40f, PalletHeight, -0.35f), Large, 2f) },
+                new[] { CrateAt(new Vector3(-0.80f, OnPad + Small, 1.01f), Small, 9f), CrateAt(Bay(-0.42f, PalletHeight + Large, 0.02f), Large, 10f), CrateAt(Bay(0.40f, PalletHeight + Large, 0.06f), Large, -8f) },
             };
-            for (var step = 0; step < steps.Length; step++)
+            AddStockMesh(root, mat, "Bay_Pallets", $"{ArtRoot}/depot/f007_depot_pallets.asset", pallets);
+            root.AddComponent<F007DepotStock>().SetSteps(steps.Select((parts, i) =>
             {
-                var combine = places[step].Select((place, i) => new CombineInstance
-                {
-                    mesh = CrateMesh(),
-                    transform = Matrix4x4.TRS(place + Vector3.up * 0.15f, Quaternion.Euler(0f, 8f * (i - step), 0f), Vector3.one * 0.30f),
-                }).ToArray();
-                var mesh = new Mesh { name = "depot_stock_" + (step + 1) };
-                mesh.CombineMeshes(combine, true, true);
-                var path = $"{ArtRoot}/depot/f007_depot_stock_{step + 1}.asset";
-                var stored = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                if (stored == null)
-                {
-                    AssetDatabase.CreateAsset(mesh, path);
-                    stored = mesh;
-                }
-                else
-                {
-                    EditorUtility.CopySerialized(mesh, stored);
-                }
-
-                var go = new GameObject("Stock_" + (step + 1));
-                go.transform.SetParent(root.transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = stored;
-                go.AddComponent<MeshRenderer>();
-                ApplyMaterial(go, mat);
+                var go = AddStockMesh(root, mat, "Stock_" + (i + 1), $"{ArtRoot}/depot/f007_depot_stock_{i + 1}.asset", parts);
                 go.SetActive(false);
-                steps[step] = go;
-            }
-
-            root.AddComponent<F007DepotStock>().SetSteps(steps);
+                return go;
+            }).ToArray());
         }
 
-        // A cube whose faces all show one copper texel and whose edges are bevelled by a smaller top: enough at the size of a crate in play. The pipes palette colours it.
-        private static Mesh CrateMesh()
+        // The middle of the painted bay in the space of the depot model: the point of the floor that the view of the machines shows there.
+        private static Vector3 BayInModelSpace()
         {
-            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            var mesh = UnityEngine.Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
-            UnityEngine.Object.DestroyImmediate(cube);
-            var normals = mesh.normals;
-            var uv = new Vector2[normals.Length];
-            for (var i = 0; i < uv.Length; i++)
+            var seen = SitePipeView.BayFromDepot / F007SceneWirer.MachineView.Scale;
+            var turned = new Vector3(seen.x, 0f, seen.y / Mathf.Sin(F007SceneWirer.MachineView.ElevationDegrees * Mathf.Deg2Rad));
+            return Quaternion.AngleAxis(-F007SceneWirer.MachineView.YawDegrees, Vector3.up) * turned;
+        }
+
+        private static GameObject AddStockMesh(GameObject root, Material mat, string name, string path, CombineInstance[] parts)
+        {
+            var mesh = new Mesh { name = Path.GetFileNameWithoutExtension(path) };
+            mesh.CombineMeshes(parts, true, true);
+            var stored = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (stored == null)
             {
-                uv[i] = new Vector2(Mathf.Abs(normals[i].y) > 0.5f ? 0.125f : 0.375f, 0.5f);
+                AssetDatabase.CreateAsset(mesh, path);
+                stored = mesh;
+            }
+            else
+            {
+                EditorUtility.CopySerialized(mesh, stored);
             }
 
-            mesh.uv = uv;
+            var go = new GameObject(name);
+            go.transform.SetParent(root.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = stored;
+            go.AddComponent<MeshRenderer>();
+            ApplyMaterial(go, mat);
+            return go;
+        }
+
+        // The colours of the goods in the upper half of the pipes palette: light wood, dark wood, brass; 1 and up means the lower half: the dark ground under the pallets.
+        private const float LightWood = 0.375f, DarkWood = 0.625f, Brass = 0.875f, Shade = 1.875f;
+
+        private static CombineInstance CrateAt(Vector3 foot, float size, float turn) => new CombineInstance
+        {
+            mesh = Boxes((Vector3.zero, Vector3.one, LightWood, DarkWood), (new Vector3(-0.27f, 0f, 0f), new Vector3(0.10f, 1.04f, 1.04f), Brass, Brass), (new Vector3(0.27f, 0f, 0f), new Vector3(0.10f, 1.04f, 1.04f), Brass, Brass)),
+            transform = Matrix4x4.TRS(foot + Vector3.up * size * 0.5f, Quaternion.Euler(0f, turn, 0f), Vector3.one * size),
+        };
+
+        private static CombineInstance PalletAt(Vector3 foot) => new CombineInstance
+        {
+            mesh = Boxes(
+                (new Vector3(-0.26f, 0.08f, 0f), new Vector3(0.20f, 0.06f, 1.44f), LightWood, DarkWood),
+                (new Vector3(0f, 0.08f, 0f), new Vector3(0.20f, 0.06f, 1.44f), LightWood, DarkWood),
+                (new Vector3(0.26f, 0.08f, 0f), new Vector3(0.20f, 0.06f, 1.44f), LightWood, DarkWood),
+                (new Vector3(0f, 0.03f, -0.60f), new Vector3(0.72f, 0.06f, 0.14f), DarkWood, DarkWood),
+                (new Vector3(0f, 0.03f, 0.60f), new Vector3(0.72f, 0.06f, 0.14f), DarkWood, DarkWood)),
+            transform = Matrix4x4.Translate(foot),
+        };
+
+        // Plain boxes in one mesh; the top of a box shows one texel of the palette, its sides another.
+        private static Mesh Boxes(params (Vector3 Centre, Vector3 Size, float Top, float Side)[] boxes)
+        {
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var unit = cube.GetComponent<MeshFilter>().sharedMesh;
+            UnityEngine.Object.DestroyImmediate(cube);
+            var mesh = new Mesh();
+            mesh.CombineMeshes(boxes.Select(b =>
+            {
+                var part = UnityEngine.Object.Instantiate(unit);
+                part.uv = part.normals.Select(n => Mathf.Abs(n.y) > 0.5f ? b.Top : b.Side).Select(c => new Vector2(c % 1f, c < 1f ? 0.75f : 0.25f)).ToArray();
+                return new CombineInstance { mesh = part, transform = Matrix4x4.TRS(b.Centre, Quaternion.identity, b.Size) };
+            }).ToArray(), true, true);
             return mesh;
         }
 

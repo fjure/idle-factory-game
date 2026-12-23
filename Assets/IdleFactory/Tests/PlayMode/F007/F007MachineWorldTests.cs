@@ -668,7 +668,37 @@ namespace IdleFactory.Tests.PlayMode.F007
                 Adapter.ShowDepot(place, fill, true);
                 Assert.That(stock.Shown, Is.EqualTo(fill));
                 Assert.That(stock.GetComponentsInChildren<MeshRenderer>().Count(r => r.name.StartsWith("Stock_")), Is.EqualTo(fill));
+                Assert.That(stock.GetComponentsInChildren<MeshRenderer>().Count(r => r.name == "Bay_Pallets"), Is.EqualTo(1), "the pallets lie on the bay for good");
             }
+        }
+
+        [Test]
+        public void TheGoodsOfTheDepotStandInsideThePaintedBay()
+        {
+            var depot = Adapter.DepotView;
+            var bay = run.Bootstrap.SiteView.Pipes.BayCorners;
+            Adapter.ShowDepot(depot.transform.position, 3, true);
+            var onBay = 0;
+            foreach (var part in depot.GetComponentsInChildren<MeshFilter>().Where(f => f.name.StartsWith("Stock_") || f.name == "Bay_Pallets"))
+            {
+                // The lowest points of every box: where it touches the ground.
+                foreach (var vertex in part.sharedMesh.vertices.Where(v => v.y < 0.13f))
+                {
+                    var foot = new Vector3(vertex.x, 0f, vertex.z);
+                    var seen = (Vector2)part.transform.TransformPoint(foot);
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var side = bay[(i + 1) % 4] - bay[i];
+                        var turn = side.x * (seen.y - bay[i].y) - side.y * (seen.x - bay[i].x);
+                        var other = side.x * (bay[(i + 2) % 4].y - bay[i].y) - side.y * (bay[(i + 2) % 4].x - bay[i].x);
+                        Assert.That(turn * Mathf.Sign(other), Is.GreaterThan(0f), part.name + " leaves the painted bay at " + seen);
+                    }
+
+                    onBay++;
+                }
+            }
+
+            Assert.That(onBay, Is.GreaterThan(100), "pallets and crates stand on the bay");
         }
 
         [UnityTest]

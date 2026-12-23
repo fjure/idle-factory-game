@@ -318,6 +318,11 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             Portrait(camera, (Vector3)bootstrap.SlotGrid.Layout.PlateCentreAt(bootstrap.SlotGrid.Layout.DepotCell) + new Vector3(0f, 0.7f, 0f), "depot");
+            for (var fill = 0; fill <= 3; fill++)
+            {
+                adapter.ShowDepot(adapter.DepotView.transform.position, fill, true);
+                Portrait(camera, (Vector3)bootstrap.SlotGrid.Layout.PlateCentreAt(bootstrap.SlotGrid.Layout.DepotCell) + new Vector3(-0.9f, -0.75f, 0f), "depot-fill-" + fill, 3.4f);
+            }
         }
 
         /// <summary>
@@ -413,7 +418,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                 + $"managed heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576d:0.0} MB, allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576d:0.0} MB");
         }
 
-        private static void Portrait(Camera camera, Vector3 centre, string name)
+        private static void Portrait(Camera camera, Vector3 centre, string name, float half = 2.6f)
         {
             const int Size = 640;
             var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -422,7 +427,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             var active = RenderTexture.active;
             camera.transform.position = new Vector3(centre.x, centre.y, position.z);
             camera.targetTexture = target;
-            camera.orthographicSize = 2.6f;
+            camera.orthographicSize = half;
             camera.Render();
             RenderTexture.active = target;
             var image = new Texture2D(Size, Size, TextureFormat.RGB24, false);

@@ -32,7 +32,6 @@ namespace IdleFactory.Unity.Presentation
         private const float DrainStep = 0.36f;
         private const float BayBelowDepot = 2.35f;
         private const float BayLeftOfDepot = 2.05f; // clear of the Mine button, which stands in the lower right corner of every screen
-        private const float BayHalf = 1.05f;
         private const float LaneLine = 0.09f;
         private const float PaintDepth = -0.01f;
 
@@ -49,6 +48,12 @@ namespace IdleFactory.Unity.Presentation
         private Vector3 floorDepth = Vector3.up;
         private Vector2 padRight = Vector2.right;
         private Vector2 padForward = Vector2.up;
+
+        /// <summary>Half the side of the painted loading bay, along the sides of the pads.</summary>
+        public const float BayHalf = 1.05f;
+
+        /// <summary>The middle of the painted loading bay, seen from the centre of the depot's pad. The goods of the depot model stand there.</summary>
+        public static Vector2 BayFromDepot => new Vector2(-BayLeftOfDepot, -BayBelowDepot);
 
         public SitePipePlan Plan => plan;
         public int ShownBranches { get; private set; }
@@ -146,7 +151,7 @@ namespace IdleFactory.Unity.Presentation
                 }
             }
 
-            var bay = new Vector2(plan.Depot.x - BayLeftOfDepot, plan.Depot.y - BayBelowDepot);
+            var bay = plan.Depot + BayFromDepot;
             var right = padRight * BayHalf;
             var forward = padForward * BayHalf;
             AddPaint(bay - right - forward, bay + right - forward); // a closed outline: loose corners would read as arrows
@@ -157,11 +162,6 @@ namespace IdleFactory.Unity.Presentation
             BayCorners[1] = bay + right - forward;
             BayCorners[2] = bay + right + forward;
             BayCorners[3] = bay - right + forward;
-
-            for (var i = -1; i <= 1; i++)
-            {
-                AddPaint(bay + padRight * (0.42f * i - 0.3f) - padForward * 0.35f, bay + padRight * (0.42f * i + 0.3f) + padForward * 0.35f);
-            }
         }
 
         private void AddPaint(Vector2 from, Vector2 to)
