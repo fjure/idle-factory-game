@@ -213,8 +213,9 @@ namespace IdleFactory.Tests.PlayMode.F007
         /// <summary>Two seconds of the running factory in twelve pictures: the evidence of the motion for a reviewer who cannot run the game.</summary>
         [UnityTest]
         [Timeout(300000)]
-        public IEnumerator F_MotionClip([Values(false, true)] bool reducedMotion)
+        public IEnumerator F_MotionClip([Values("motion", "motion-reduced", "motion-card")] string clip)
         {
+            var reducedMotion = clip == "motion-reduced";
             // Ten seconds of the running site at 30 pictures a second in real time (rubric D7), with the moment of every picture and every sign that changed.
             yield return Resolution(1080, 2400);
             yield return Start(true);
@@ -230,14 +231,21 @@ namespace IdleFactory.Tests.PlayMode.F007
             }
 
             AsDevice();
+            if (clip == "motion-card")
+            {
+                Assert.That(run.Bootstrap.ShellPresenter.OpenSlot(4), Is.True);
+                yield return Frames(60);
+                Assert.That(run.Bootstrap.RunShell.IsCardOpen, Is.True);
+            }
+
             yield return Frames(20);
-            var folder = Path.Combine(Folder, reducedMotion ? "motion-reduced" : "motion");
+            var folder = Path.Combine(Folder, clip);
             Directory.CreateDirectory(folder);
             var log = new StringBuilder();
             var signs = run.Bootstrap.LookViews.IndicatorView;
             var shown = new string[12];
-            var region = new Rect(0f, 620f, 1080f, 1400f);
-            var target = new Texture2D(1080, 1400, TextureFormat.RGB24, false);
+            var region = new Rect(0f, 560f, 1080f, 1460f);
+            var target = new Texture2D(1080, 1460, TextureFormat.RGB24, false);
             var start = Time.realtimeSinceStartupAsDouble;
             var saved = 0;
             while (Time.realtimeSinceStartupAsDouble - start < 10d)
@@ -268,6 +276,40 @@ namespace IdleFactory.Tests.PlayMode.F007
             UnityEngine.Object.Destroy(target);
             File.WriteAllText(Path.Combine(folder, "clip.txt"), log.ToString());
             Assert.That(saved, Is.GreaterThan(200), "pictures in 10 seconds");
+        }
+
+        /// <summary>The moment a machine reaches its next build-out stage, as pictures of the live game: every type goes from level 9, 24 or 49 to the next stage by the player's own command.</summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator J_StageMoment()
+        {
+            yield return Resolution(1080, 2400);
+            yield return Start(true);
+            var below = new[] { 9, 24, 49 };
+            yield return Fill(12, slot => below[slot / 4]);
+            AsDevice();
+            yield return Frames(20);
+            var folder = Path.Combine(Folder, "stage-moment");
+            Directory.CreateDirectory(folder);
+            var target = new Texture2D(1080, 1460, TextureFormat.RGB24, false);
+            foreach (var slot in new[] { 0, 5, 10, 7 })
+            {
+                var machine = run.Bootstrap.RunSession.State.Machines[slot];
+                Assert.That(run.Bootstrap.RunCommands.Upgrade(machine.InstanceId).IsSuccess, Is.True);
+                var saved = 0;
+                for (var i = 0; i < 72; i++)
+                {
+                    yield return Frames(1);
+                    yield return new WaitForEndOfFrame();
+                    if (i % 2 == 0)
+                    {
+                        target.ReadPixels(new Rect(0f, 560f, 1080f, 1460f), 0, 0, false);
+                        File.WriteAllBytes(Path.Combine(folder, slot.ToString("00") + "-" + saved++.ToString("00") + ".jpg"), target.EncodeToJPG(85));
+                    }
+                }
+            }
+
+            UnityEngine.Object.Destroy(target);
         }
 
         /// <summary>Every type at every stage alone and large on the real deck of the running game: the pictures of the acceptance report and of the recognition test.</summary>

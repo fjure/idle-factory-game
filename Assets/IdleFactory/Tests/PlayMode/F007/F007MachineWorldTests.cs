@@ -738,6 +738,52 @@ namespace IdleFactory.Tests.PlayMode.F007
         }
 
         [Test]
+        public void ANewStageShowsItselfForAMomentAndLeavesTheMachineAsItWas([Values(0, 1, 2, 3)] int type, [Values(9, 24, 49)] int below)
+        {
+            var vapour = Adapter.Vapour;
+            Grid.Render(Twelve(slot => Machine(slot, type, below, false)));
+            Advance(10f, false);
+            Assert.That(vapour.Shown, Is.Zero, "nothing happens when a factory is loaded or a machine is built");
+            var scale = Adapter.BoundViewOf(4).transform.localScale;
+            Grid.Render(Twelve(slot => Machine(slot, type, slot == 4 ? below + 1 : below, false)));
+            Advance(10.02f, false);
+            Assert.That(vapour.Shown, Is.GreaterThan(5), "dust and light around the machine that grew");
+            var pad = Grid.Layout.PlateCentreOf(new BuildingLocationId(4));
+            Assert.That(Enumerable.Range(0, vapour.Shown).Max(i => Vector2.Distance(vapour.CentreOf(i), pad)), Is.LessThan(2f), "and around no other");
+            Advance(10.2f, false);
+            Assert.That(Adapter.BoundViewOf(4).transform.localScale.x, Is.InRange(scale.x * 1.03f, scale.x * 1.1f), "it swells a little");
+            Assert.That(Adapter.BoundViewOf(3).transform.localScale, Is.EqualTo(scale));
+            Grid.Render(Twelve(slot => Machine(slot, type, slot == 4 ? below + 1 : below, false)));
+            Assert.That(Adapter.BoundViewOf(4).transform.localScale.x, Is.GreaterThan(scale.x * 1.03f), "a render in between does not make it jump");
+            Advance(10.02f + F007R3BlobMachineAdapter.StageMomentSeconds + 0.01f, false);
+            Assert.That(Adapter.BoundViewOf(4).transform.localScale, Is.EqualTo(scale), "back at its size");
+            Assert.That(vapour.Shown, Is.Zero);
+
+            // A lower level (a new factory) and another level of the same stage are no such moment.
+            Grid.Render(Twelve(slot => Machine(slot, type, slot == 4 ? below + 2 : 1, false)));
+            Advance(12f, false);
+            Assert.That(vapour.Shown, Is.Zero);
+        }
+
+        [Test]
+        public void UnderReducedMotionANewStageIsSimplyThere()
+        {
+            Grid.Render(Twelve(slot => Machine(slot, 2, 9, false)));
+            Advance(10f, true);
+            var scale = Adapter.BoundViewOf(4).transform.localScale;
+            Grid.Render(Twelve(slot => Machine(slot, 2, 10, false)));
+            for (var t = 10.02f; t < 11f; t += 0.1f)
+            {
+                Advance(t, true);
+                Assert.That(Adapter.Vapour.Shown, Is.Zero);
+                Assert.That(Adapter.BoundViewOf(4).transform.localScale, Is.EqualTo(scale));
+            }
+
+            Advance(11.1f, false);
+            Assert.That(Adapter.Vapour.Shown, Is.Zero, "nor does it come later, when motion is allowed again");
+        }
+
+        [Test]
         public void ReducedMotionKeepsTheGlowStillAndLetsNoSteamRise()
         {
             var vapour = Adapter.Vapour;

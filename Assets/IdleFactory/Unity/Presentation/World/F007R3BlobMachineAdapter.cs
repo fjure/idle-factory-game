@@ -85,6 +85,10 @@ namespace IdleFactory.Unity.Presentation
             public Color Tint = Color.white;
             public Color BaseTint = Color.white;
             public float Glow = 1f;
+            public int Stage;
+            public bool StageReached;
+            public double StageSince = double.NaN;
+            public float Swell = 1f;
         }
 
         private readonly Dictionary<GameObject, Model> models = new Dictionary<GameObject, Model>();
@@ -465,6 +469,9 @@ namespace IdleFactory.Unity.Presentation
             }
 
             SetLook(model, Color.white, 1f);
+            model.StageReached = false;
+            model.StageSince = double.NaN;
+            model.Swell = 1f;
             pools[model.Key].Return(instance);
         }
 
@@ -543,17 +550,19 @@ namespace IdleFactory.Unity.Presentation
                         if (previous.Animator != null && model.Animator != null && SameFamily(previous.Key, family))
                         {
                             model.Animator.ContinueFrom(previous.Animator);
+                            model.StageReached = stages.StageFor(v.MachineLevel) > previous.Stage;
                         }
 
                         Release(previous.Go);
                     }
 
+                    model.Stage = stages.StageFor(v.MachineLevel);
                     slotBindings[v.Index] = model;
                     staleSlotsScratch.Remove(v.Index);
                 }
 
                 model.Go.transform.SetPositionAndRotation(pos, dimRot);
-                model.Go.transform.localScale = scale;
+                model.Go.transform.localScale = scale * model.Swell;
                 model.Running = running;
             }
 
@@ -809,6 +818,11 @@ namespace IdleFactory.Unity.Presentation
                 {
                     model.Animator.Advance(timeSeconds, model.Running, reducedMotion);
                     SetLook(model, model.Tint, model.Animator.Activity);
+                    if (model.StageReached || !double.IsNaN(model.StageSince))
+                    {
+                        ShowNewStage(model, timeSeconds, reducedMotion);
+                    }
+
                     if (vapour != null && model.Vents != null && model.Animator.Activity > 0f)
                     {
                         AddSteam(model, timeSeconds, reducedMotion);
@@ -856,6 +870,50 @@ namespace IdleFactory.Unity.Presentation
             {
                 vapour.Add(place.TransformPoint(model.Vents.HotSpot(i)) + new Vector3(0f, 0f, -InFront), i == 0 ? 0.52f : 0.36f, GlowColour * (0.32f * activity * flicker));
             }
+        }
+
+        /// <summary>How long a machine shows that it reached its next build-out stage.</summary>
+        public const float StageMomentSeconds = 0.9f;
+
+        private const int DustPuffs = 10;
+        private static readonly Color DustColour = new Color(0.86f, 0.81f, 0.74f, 1f);
+        private static readonly Color StageLight = new Color(1f, 0.74f, 0.34f, 0f);
+
+        // The new stage swells up once and settles, dust leaves its pad on every side and a warm light goes over it. Reduced motion shows the new model alone.
+        private void ShowNewStage(Model model, double time, bool reducedMotion)
+        {
+            if (model.StageReached)
+            {
+                model.StageReached = false;
+                model.StageSince = time;
+            }
+
+            var age = (float)(time - model.StageSince) / StageMomentSeconds;
+            var over = reducedMotion || age < 0f || age >= 1f;
+            model.Swell = over ? 1f : 1f + 0.09f * Mathf.Sin(age * 2f * Mathf.PI) * (1f - age);
+            model.Go.transform.localScale = Vector3.one * (machineScale * model.Swell);
+            if (over)
+            {
+                model.StageSince = double.NaN;
+                return;
+            }
+
+            if (vapour == null)
+            {
+                return;
+            }
+
+            var place = model.Go.transform;
+            var spread = 1f - (1f - age) * (1f - age);
+            for (var i = 0; i < DustPuffs; i++)
+            {
+                var turn = (i + 0.5f) / DustPuffs * 2f * Mathf.PI;
+                var rim = new Vector3(Mathf.Cos(turn), 0.12f, Mathf.Sin(turn)) * (1.15f + 0.65f * spread);
+                rim.y = 0.12f + 0.25f * spread;
+                vapour.Add(place.TransformPoint(rim), 0.16f + 0.26f * spread, Premultiplied(DustColour, 0.75f * (1f - age)));
+            }
+
+            vapour.Add(place.TransformPoint(new Vector3(0f, 1.3f, 0f)) + new Vector3(0f, 0f, -2f), 1.7f, StageLight * (0.42f * (1f - age) * (1f - age)));
         }
 
         private static Color Premultiplied(Color colour, float opacity) => new Color(colour.r * opacity, colour.g * opacity, colour.b * opacity, opacity);
