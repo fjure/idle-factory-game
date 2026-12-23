@@ -48,16 +48,16 @@ for kind in TYPES:
 rng.shuffle(shapes)
 reference = {k: uri(Image.open(SRC / f"portrait-{k}-1.png").convert("RGB").resize((300, 300 * Image.open(SRC / f"portrait-{k}-1.png").height // Image.open(SRC / f"portrait-{k}-1.png").width))) for k in TYPES}
 
-# 2 Materials: the prompts of the last agent round, cut again from the current picture of the same scene.
-REGIONS = [((455, 680, 24, 34), "steel"), ((727, 572, 20, 18), "steel"), ((302, 765, 16, 10), "steel"), ((502, 1013, 16, 10), "steel"), ((533, 580, 14, 30), "iron"),
-           ((733, 822, 14, 28), "iron"), ((528, 654, 30, 22), "iron"), ((722, 912, 40, 28), "iron"), ((385, 743, 20, 16), "copper"), ((590, 990, 20, 16), "copper")]  # x, y, w, h in level-50.png
+# 2 Materials: regions of the dense factory (level-50.png), each on one named material. Check them by eye (OUT.materials.png) whenever that picture is taken again.
+REGIONS = [((455, 705, 24, 40), "steel"), ((695, 642, 24, 24), "steel"), ((946, 1428, 40, 26), "steel"), ((531, 642, 18, 46), "iron"), ((512, 738, 48, 18), "iron"),
+           ((722, 762, 36, 14), "iron"), ((966, 1108, 34, 52), "copper"), ((610, 896, 60, 26), "copper"), ((932, 1599, 22, 9), "concrete"), ((300, 1660, 110, 110), "concrete")]  # x, y, w, h
 
 
 def material(box):
     x, y, w, h = box
     frame = Image.open(SRC / "level-50.png").convert("RGB")
     k = min(500 // w, 500 // h)
-    sheet = Image.new("RGB", (1100, 900), (128, 128, 128))
+    sheet = Image.new("RGB", (1100, 890), (128, 128, 128))
     sheet.paste(frame.crop((x, y, x + w, y + h)).resize((w * k, h * k), Image.NEAREST), (20, 20))
     d = ImageDraw.Draw(frame)
     d.rectangle((x - 5, y - 5, x + w + 4, y + h + 4), outline=(0, 0, 0), width=2)
@@ -67,6 +67,10 @@ def material(box):
 
 
 materials = [{"img": uri(material(b)), "key": k} for b, k in REGIONS]
+check = Image.new("RGB", (5 * 440, 2 * 380))
+for n, (b, k) in enumerate(REGIONS):
+    check.paste(material(b).resize((430, 348)), (n % 5 * 440, n // 5 * 380)); ImageDraw.Draw(check).text((n % 5 * 440 + 4, n // 5 * 380 + 355), k, fill="yellow")
+check.save(OUT.with_suffix(".materials.png"))
 rng.shuffle(materials)
 
 # 3 and 4: what every machine of the four factories really did.
@@ -107,16 +111,18 @@ for key, count in (("works", 4), ("short", 6), ("input", 3), ("full", 2), ("off"
     pool = [q for q in questions if q["key"] == key]
     picked += rng.sample(pool, min(count, len(pool)))
 rng.shuffle(picked)
+# Ten stills with stopped machines among running ones, shown for three seconds each (SC-009). A machine that works in bursts has no right answer in a still picture, so such a scene is refused.
 glance = []
-for name, rows in scenes.items():
-    if name == "short": continue  # a machine that works in bursts has no right answer in a still picture
-    shot = Image.open(SRC / f"trial-{name}.png").convert("RGB").crop((0, 560, 1080, 1960)).resize((540, 700), Image.LANCZOS)
-    for flip in range(1):
-        glance.append({"img": uri(shot), "stopped": [int(r["slot"]) for r in rows if state(r) in ("input", "full", "off")], "skip": [int(r["slot"]) for r in rows if state(r) == "short"],
-                       "spots": [[float(r["x"]) / 1080 * 100, (float(r["y"]) - 560) / 1400 * 100, float(r["scale"]) / 1080 * 100] for r in rows]})
+for file in sorted(SRC.glob("glance-*/key.csv")) + [SRC / "trial-stopped/key.csv"]:
+    rows = list(csv.DictReader(open(file, encoding="utf-8"), delimiter=";"))
+    assert all(state(r) != "short" for r in rows), file
+    shot = Image.open(SRC / f"{file.parent.name}.png").convert("RGB").crop((0, 560, 1080, 1960)).resize((540, 700), Image.LANCZOS)
+    glance.append({"img": uri(shot), "stopped": {int(r["slot"]): state(r) for r in rows if state(r) in ("input", "full", "off")},
+                   "spots": [[float(r["x"]) / 1080 * 100, (float(r["y"]) - 560) / 1400 * 100, float(r["scale"]) / 1080 * 100] for r in rows]})
+assert len(glance) == 10, len(glance)
 
 data = dict(types=TYPES, reference=reference, shapes=shapes, materials=materials, states=states, films=films, moving=picked, glance=glance,
-            overview=[uri(Image.open(SRC / f).convert("RGB").resize((420, 420 * Image.open(SRC / f).height // Image.open(SRC / f).width), Image.LANCZOS)) for f in ("start.png", "mixed.png", "level-50.png", "level-50-1080x1920.png", "level-50-1536x2048.png", "large-text-card.png")])
+            overview=[uri(Image.open(SRC / f).convert("RGB").resize((540, 540 * Image.open(SRC / f).height // Image.open(SRC / f).width), Image.LANCZOS)) for f in ("start.png", "mixed.png", "level-50.png", "level-50-1080x1920.png", "level-50-1536x2048.png", "small-phone-card.png", "large-text-card.png")])
 html = (Path(__file__).parent / "page.html").read_text("utf-8").replace("/*DATA*/null", json.dumps(data))
 OUT.write_text(html, "utf-8", newline="\n")
 print(f"{OUT}: {OUT.stat().st_size / 1e6:.1f} MB, {len(shapes)} shapes, {len(materials)} materials, {len(states)} states, {len(picked)} films, {len(glance)} glances", {k: len(v) for k, v in pools.items()})

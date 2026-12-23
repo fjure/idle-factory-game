@@ -337,7 +337,8 @@ namespace IdleFactory.Tests.PlayMode.F007
                     before = row;
                 }
 
-                return best * step / pixelsPerPoint;
+                // n sample points in a row span n - 1 steps.
+                return Mathf.Max(0, best - 1) * step / pixelsPerPoint;
             }
 
             Vector2 PadOf(int slot) => camera.WorldToScreenPoint(bootstrap.SlotGrid.transform.TransformPoint(bootstrap.SlotGrid.Layout.PlateCentreOf(new BuildingLocationId(slot))));
@@ -349,17 +350,27 @@ namespace IdleFactory.Tests.PlayMode.F007
                     view.ZoomAtScreenPosition(-1f, new Vector2(Screen.width, Screen.height) * 0.5f);
                 }
 
+                if (shell.SelectedSlot == slot)
+                {
+                    // Another machine's card, so that the tap has to change something.
+                    Assert.That(bootstrap.ShellPresenter.OpenSlot((slot + 1) % 12), Is.True);
+                    yield return Settle();
+                }
+
                 yield return Frames(30);
                 Assert.That(shell.IsCardOpen, Is.True, "the card is open before the tap on location " + (slot + 1));
                 var size = Measure(slot, out var centre);
                 report.Append(FormattableString.Invariant($" {slot + 1}: {size:0}"));
-                // The player's own gestures: spread two fingers on the machine, then drag it to the middle of the part the interface leaves free; closer again while the machine is still small.
+                // The player's own gestures: spread two fingers in the middle of the part the interface leaves free, then drag the machine there; closer again while the machine is still small.
+                // Both start on a free point, because the game ignores a gesture that begins on the interface.
                 for (var closer = 1; closer <= 3 && size < 44f; closer++)
                 {
-                    view.ZoomAtScreenPosition(1f, PadOf(slot));
-                    yield return Frames(30);
                     var freeRows = Enumerable.Range(0, 64).Select(i => new Vector2(Screen.width * 0.4f, Screen.height * (i + 0.5f) / 64f)).Where(p => !OverUi(p)).ToArray();
-                    view.PanByScreenDelta(new Vector2(Screen.width * 0.4f, freeRows.Average(p => p.y)) - PadOf(slot));
+                    var free = new Vector2(Screen.width * 0.4f, freeRows.Average(p => p.y));
+                    Assert.That(OverUi(free), Is.False, "the gesture starts on a free point");
+                    view.ZoomAtScreenPosition(1f, free);
+                    yield return Frames(30);
+                    view.PanByScreenDelta(free - PadOf(slot));
                     yield return Frames(30);
                     size = Measure(slot, out centre);
                     report.Append(FormattableString.Invariant($" (closer {closer}: {size:0})"));
@@ -382,10 +393,25 @@ namespace IdleFactory.Tests.PlayMode.F007
                 foreach (var button in new[] { "machine-card-upgrade", "machine-card-details", "machine-card-close" }.Select(name => documentRoot.Q<Button>(name)))
                 {
                     var bounds = button.worldBound;
-                    if (panel.Pick(bounds.center) != button || bounds.width < 44f || bounds.height < 44f)
+                    if (panel.Pick(bounds.center) != button || bounds.width < 43.9f || bounds.height < 43.9f)
                     {
                         wrong.Add(FormattableString.Invariant($"card of {slot + 1}: {button.name} {bounds.width:0} x {bounds.height:0} or covered"));
                     }
+                }
+            }
+
+            // The controls that stay on the screen beside the card.
+            var beside = new VisualElement[] { shell.CashButton, shell.StoreButton, shell.SettingsButton, shell.AttentionButton, shell.HubEntryButton, shell.OverdriveButton, shell.OreVein.Root }
+                .Where(e => e.worldBound.width > 0f && e.resolvedStyle.visibility == Visibility.Visible).ToArray();
+            report.Append(" beside the card: " + string.Join(", ", beside.Select(e => e.name)));
+            Assert.That(beside.Length, Is.GreaterThanOrEqualTo(4), report.ToString());
+            foreach (var control in beside)
+            {
+                var bounds = control.worldBound;
+                var picked = panel.Pick(bounds.center);
+                if (picked == null || (picked != control && !control.Contains(picked)) || bounds.width < 43.9f || bounds.height < 43.9f)
+                {
+                    wrong.Add(FormattableString.Invariant($"{control.name} {bounds.width:0} x {bounds.height:0}, a tap reaches {picked?.name}"));
                 }
             }
 

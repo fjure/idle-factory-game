@@ -280,12 +280,19 @@ namespace IdleFactory.Tests.PlayMode.F007
 
         /// <summary>
         /// The material of the human tests on machine states (SC-008, SC-009): four factories, each as a film of six seconds and a still, with what every machine really did in that time. The answer key is
-        /// the game's own state, not the sign.
+        /// the game's own state, not the sign. The nine glance scenes are stills with one to three stopped machines among running ones; their film is left out.
         /// </summary>
         [UnityTest]
         [Timeout(300000)]
-        public IEnumerator K_StateTrial([Values("supplied", "short", "stopped", "full")] string scene)
+        public IEnumerator K_StateTrial([Values("supplied", "short", "stopped", "full", "glance-0", "glance-1", "glance-2", "glance-3", "glance-4", "glance-5", "glance-6", "glance-7", "glance-8")] string scene)
         {
+            var glance = scene.StartsWith("glance-", StringComparison.Ordinal) ? scene[scene.Length - 1] - '0' : -1;
+            var random = new System.Random(20261223 + glance);
+
+            // Assemblers without any Press never get a plate: they lack material. The others that stop are switched off.
+            var hungry = new[] { 1, 2, 2, 1, 1, 1, 3, 0, 2 };
+            var switchedOff = new[] { 0, 1, 0, 1, 1, 2, 0, 3, 1 };
+            var order = Enumerable.Range(0, 12).OrderBy(_ => random.Next()).ToArray();
             yield return Resolution(1080, 2400);
             yield return Start(true);
             var types = scene switch
@@ -293,12 +300,13 @@ namespace IdleFactory.Tests.PlayMode.F007
                 "supplied" => new[] { 0, 1, 0, 2, 0, 0, 1, 0, 2, 0, 0, 3 },
                 "short" => new[] { 1, 0, 2, 3, 0, 1, 3, 2, 2, 3, 1, 0 },
                 "stopped" => new[] { 3, 0, 1, 0, 3, 0, 1, 3, 0, 0, 1, 3 }, // no Press, so no Assembler ever gets a plate
-                _ => new[] { 0, 2, 0, 1, 2, 0, 0, 0, 1, 2, 0, 0 },
+                "full" => new[] { 0, 2, 0, 1, 2, 0, 0, 0, 1, 2, 0, 0 },
+                _ => Enumerable.Range(0, 12).Select(slot => Array.IndexOf(order, slot)).Select(rank => rank < hungry[glance] ? 3 : rank < hungry[glance] + 3 ? 1 : 0).ToArray(),
             };
             yield return Fill(12, slot => types[slot] == 0 ? 50 : scene == "supplied" ? 30 : 25, slot => types[slot]);
             var commands = run.Bootstrap.RunCommands;
             var machines = run.Bootstrap.RunSession.State.Machines;
-            var off = scene switch { "stopped" => new[] { 5, 10 }, "full" => new[] { 3, 8 }, "supplied" => new[] { 6 }, _ => Array.Empty<int>() };
+            var off = scene switch { "stopped" => new[] { 5, 10 }, "full" => new[] { 3, 8 }, "supplied" => new[] { 6 }, "short" => Array.Empty<int>(), _ => order.Skip(hungry[glance] + 2).Take(switchedOff[glance]).ToArray() };
             foreach (var slot in off)
             {
                 Assert.That(commands.SetActive(machines[slot].InstanceId, false).IsSuccess, Is.True);
@@ -307,7 +315,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             yield return Frames(scene == "full" ? 900 : 300);
             AsDevice();
             yield return Frames(30);
-            var folder = Path.Combine(Folder, "trial-" + scene);
+            var folder = Path.Combine(Folder, glance < 0 ? "trial-" + scene : scene);
             Directory.CreateDirectory(folder);
             var signs = run.Bootstrap.LookViews.IndicatorView;
             var grid = run.Bootstrap.SlotGrid;
@@ -317,8 +325,8 @@ namespace IdleFactory.Tests.PlayMode.F007
             var shown = new string[12];
             var region = new Rect(0f, 560f, 1080f, 1460f);
             var target = new Texture2D(1080, 1460, TextureFormat.RGB24, false);
-            const int Length = 360;
-            for (var frame = 0; frame < Length; frame++)
+            var length = glance < 0 ? 360 : 60;
+            for (var frame = 0; frame < length; frame++)
             {
                 yield return Frames(1);
                 yield return new WaitForEndOfFrame();
@@ -332,7 +340,7 @@ namespace IdleFactory.Tests.PlayMode.F007
                     shown[slot] = key ?? shown[slot];
                 }
 
-                if (frame % 2 == 0)
+                if (glance < 0 && frame % 2 == 0)
                 {
                     target.ReadPixels(region, 0, 0, false);
                     File.WriteAllBytes(Path.Combine(folder, "f" + (frame / 2).ToString("000") + ".jpg"), target.EncodeToJPG(85));
@@ -348,11 +356,11 @@ namespace IdleFactory.Tests.PlayMode.F007
                 var at = camera.WorldToScreenPoint(pad);
                 var unit = camera.WorldToScreenPoint(pad + Vector3.right).x - at.x;
                 key2.AppendLine(FormattableString.Invariant(
-                    $"{slot};{machines[slot].MachineId};{machines[slot].Level};{100 * works[slot] / Length};{100 * signed[slot] / Length};{100 * both[slot] / Length};{shown[slot]};{at.x:0};{Screen.height - at.y:0};{unit:0.0}"));
+                    $"{slot};{machines[slot].MachineId};{machines[slot].Level};{100 * works[slot] / length};{100 * signed[slot] / length};{100 * both[slot] / length};{shown[slot]};{at.x:0};{Screen.height - at.y:0};{unit:0.0}"));
             }
 
             File.WriteAllText(Path.Combine(folder, "key.csv"), key2.ToString());
-            yield return Shot("trial-" + scene);
+            yield return Shot(glance < 0 ? "trial-" + scene : scene);
         }
 
         /// <summary>A store that holds something, but less than one percent: the number beside the crates (owner 2026-12-23).</summary>

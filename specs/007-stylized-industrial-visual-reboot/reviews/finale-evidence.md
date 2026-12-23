@@ -36,7 +36,7 @@ The capture tests of `F007AcceptanceCaptureTests` are explicit: they write the p
 
 ## Phone measurement
 
-Run on 2026-12-23 on the owner's Pixel 11 Pro after the owner's release; results, limits and what is missing are in `performance-final.md`. The player's own folder was compared file by file with the copy made before: unchanged. The owner's app (rc10) and all phone settings were put back.
+Run on 2026-12-23 on the owner's Pixel 11 Pro after the owner's release; results, limits and what is missing are in `performance-final.md`. The player's own folder was compared file by file with the copy made before: unchanged. The owner's app (rc10) and all phone settings were put back; for the long run this was done by hand because it was stopped early, so there is no script file for it.
 
 To repeat it: `scripts/f007-t632/make-w005l-set.ps1 -OutDir <set>`, then `scripts/f007-t632/w007d-run.ps1 -Phase Abab|Sustained|ColdLoad -Serial <ip:port> -OutDir <dir> -SetDir <set> -Apk <measuring build> -Looks F006,F007-C -Rounds 2 -InApp`. Install with `adb install -r` only; `scripts/f007-t604/phone-run.ps1` must not be used on the owner's phone, it deletes the player's save. The comparison build starts F007-C first, so its F006 memory is no baseline.
 

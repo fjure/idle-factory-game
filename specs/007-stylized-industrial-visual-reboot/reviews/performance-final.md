@@ -1,8 +1,10 @@
 # Performance on the phone, final look (T685, PR 914)
 
-Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off, on AC power), 2026-12-23, 11:43 to 13:31. The owner released the measurement (`owner-checkpoints.md`, 2026-12-23). Everything below is **measured on the device** unless it says otherwise.
+Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off), 2026-12-23, 11:43 to 13:31. The owner released the measurement (`owner-checkpoints.md`, 2026-12-23). Everything below is **measured on the device** unless it says otherwise.
 
-**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" adds the three savings of section 2. A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
+**Power supply:** all final runs (60 s pairs, ten minutes, power, many Smelters) ran on battery. The "before" pairs and the first switch-off runs ran on the charger. The GPU time does not depend on it as far as the runs show, but before and after differ in this point.
+
+**Build:** development builds with the measuring tools (`BuildAndroidArm64DevelopmentGles3DevTools`, no profiler connection). "Before" is `c4e77980`, the state of the owner's page of 2026-12-23. "After" (`idle-factory-f007-pixel2.apk`, built 12:28 from the working tree) adds the three savings of section 2. Later changes are not in it: the models without tangents and the text of the header (commit `a203ff7a` and after). A release build does less work on the processor; it was not measured, because it would play on the owner's own save.
 
 **Scene:** checkpoint W005-L (12 machines at levels 52 to 59, all at the last stage), 30 s warm-up, then a fixed camera path of 10 s at each of three zoom levels. Scripts: `scripts/f007-t632/w007d-run.ps1`, `summarize-run.py`, `gpu-per-frame.py`, `gpu-by-variant.py`, `power-rails.py`. Raw data: `test-results/pixel-20261223/` (not in the repository); the tables are in `performance-final/`.
 
@@ -11,14 +13,14 @@ Pixel 11 Pro (Android, 60 Hz fixed, brightness 128 of 255, battery saver off, on
 | Item | Limit | F007-C, final | Verdict |
 |---|---|---|---|
 | GPU mean | goal 3.5 ms, acceptable 4.5 ms | 3.28 / 3.29 ms (60 s), 3.27 ms (10 min) | **goal reached** |
-| GPU p99 | 6 ms | per frame 3.65 / 3.59 / 3.62 ms; in the old 16.7 ms slices 4.89 / 6.45 ms | met per frame; the old way of counting gives one run above (section 3) |
+| GPU p99 | 6 ms | per frame 3.65 / 3.59 / 3.62 ms; in the 16.7 ms slices of R1 4.89 / 6.45 / 6.00 ms (ten minutes: 6.003) | **met per frame, not met by the R1 method in 2 of 3 runs**. The method was changed after the measurement; the owner has to accept it (section 3) |
 | Frame rate | 60 Hz, p95 and p99 at most 17 ms | 60.0 per second, p95 at most 16.75 ms, p99 at most 16.83 ms in every minute | met |
 | Intervals of 33 ms or more | at most 3 per 3,500 frames | 0 in both 60 s runs, 1 in ten minutes by the game's timer (2 by the display's) | met |
 | Intervals of 50 ms or more | at most 1 in ten minutes | 0 | met |
 | Ten minutes | no drift, no thermal warning, graphics memory +3 MB at most | minute 1 and 10 alike, thermal status 0, graphics memory constant | met |
 | New managed memory per frame | at most 10 % above F006 | equal | met |
 | Process memory | at most +20 MB over F006 | about +36 to +44 MB against the F006 runs of 2026-12-16 | **not met on this comparison**, section 6 |
-| Cold start | at most 5 s | 3.2 to 3.65 s in 7 starts, 5.19 s in one | not judged, section 7 |
+| Cold start | at most 5 s | 3.2 to 3.65 s in 8 starts, 5.19 s in one | not judged, section 7 |
 
 The owner needed the phone at 13:30. **Not finished:** the last three minutes of the F006 ten-minute run, the cold-start series and a memory comparison with a build that never loads the new look.
 
@@ -46,6 +48,8 @@ So steam and glow are not the cause. Three pieces of work that nobody sees were:
 
 No effect, model, texture or resolution was reduced. Pictures of the phone before and after differ only in moving parts, signs and numbers.
 
+F006 below is from the session of "before"; in the session of "after" it was 2.18 / 2.02 ms.
+
 | | F006 look | Before | After |
 |---|---|---|---|
 | GPU mean, two runs | 2.02 / 2.02 ms | 3.89 / 3.91 ms | **3.28 / 3.29 ms** |
@@ -67,9 +71,12 @@ Twelve Smelters of level 50 cannot keep producing in the game: they burn a full 
 |---|---|---|---|
 | Before, F007-C | 3.89 / 3.91 ms | 7.21 / 7.47 ms | 4.31 / 4.26 ms |
 | After, F007-C | 3.28 / 3.29 ms | 4.89 / 6.45 ms | 3.65 / 3.59 ms |
+| After, F007-C, ten minutes | 3.27 ms | 6.003 ms | 3.62 ms |
 | F006 | 2.18 / 2.02 ms | 4.17 / 3.94 ms | 2.68 / 2.48 ms |
 
-With the old method one of the two final runs is over 6 ms (6.45). Per frame both are far below.
+With the R1 method, which is the one the limit was set with, two of the three final runs are over 6 ms (6.45 and 6.003). Per frame all three are far below. The per-frame method was written after these numbers were seen. The reason for it holds without them (a slice can contain two frames, and the F006 look shows the same doubling), but the change is the owner's to accept.
+
+The workload was the running game, so not every machine worked all the time: at the start of the two final 60 s windows 6 and 10 of the 12 machines were running. The runs with Smelters in section 2 had all of them working.
 
 ## 4. Frame pacing and memory per frame
 
@@ -95,7 +102,7 @@ F007-C ran the full ten minutes on battery (75 %, screen on, 60 Hz):
 | Resident memory of the game | 414.9 MB | 408.3 MB | 408.9 MB |
 
 - 36,005 GPU frames in 599.9 s, mean 3.27 ms, p99 3.62 ms per frame. The longest frame was 33.2 ms, once, in minute 2.
-- Thermal status 0 all the time. Skin 31.4 to 31.7 degrees, battery 28.9 to 29.7 degrees, chip 31.5 to 32.5 degrees.
+- Thermal status 0 all the time. Skin 31.4 to 31.5 degrees, battery 28.9 to 29.3 degrees, chip 31.5 to 32.5 degrees.
 
 F006 was stopped by hand after about seven of ten minutes because the owner needed the phone: GPU mean 2.14 ms, p99 2.67 ms per frame, 2 intervals of 33 ms or more, thermal status 0, skin 31.2 to 31.9 degrees.
 
@@ -120,13 +127,13 @@ F006 was stopped by hand after about seven of ten minutes because the owner need
 | F007-C, final, 2026-12-23 | 472 MB in both runs | 171.0 to 172.0 MB |
 | F006 in the same build as F007-C, 2026-12-23 | 474 to 485 MB | 171.8 MB |
 
-The last row is no baseline: this build loads F007-C first and then changes to F006. Against the runs of 2026-12-16 the difference is **about 36 to 44 MB, limit 20 MB**. The builds are a week apart, so this is an indication and not a clean pair. Known parts, from the build report: 13 to 15 MB of textures (16 machine stages at 1024) and 11 MB of 3D models. The owner accepted 16 MB of texture memory on 2026-12-22.
+The last row is no baseline: this build loads F007-C first and then changes to F006. Against the runs of 2026-12-16 the difference is **about 36 to 44 MB, limit 20 MB**. The builds are a week apart, so this is an indication and not a clean pair. Known parts, from the build report: 13 to 15 MB of textures (16 machine stages at 1024) and 11 MB of 3D models. That explains 24 to 26 MB; **10 to 20 MB are not explained**. The value also varies a lot between runs of the same look: 467 to 475 MB in the final build, 492 to 495 MB in the "before" pairs and 499 MB in the first run after the new installation. The owner accepted 16 MB of texture memory on 2026-12-22.
 
 First saving, without any change of the picture: the models carried tangents that no shader reads. They are no longer imported. The effect on the phone is **not measured yet**.
 
 ## 7. Start time
 
-The planned cold-start series did not run. The starts that every run needs anyway were timed: F007-C 3.34, 3.34, 3.34, 3.65, 3.35, 3.2 and 3.3 s, and once 5.19 s (the first F007-C start after a new installation); F006 3.3 to 3.63 s. One F006 start of 69.92 s and one without a value are not used, the phone was not ready. A start after an installation is not the case the limit of 5 s describes, but the series must confirm that.
+The planned cold-start series did not run. The starts that every run needs anyway were timed: F007-C 3.34, 3.34, 3.34, 3.65, 3.35, 3.41, 3.2 and 3.3 s, and once 5.19 s (the first F007-C start after a new installation); F006 3.3 to 3.63 s. One F006 start of 69.92 s and one F007-C start without a value are not used, the phone was not ready. A start after an installation is not the case the limit of 5 s describes, but the series must confirm that.
 
 ## 8. Two different figures of 3.82 ms
 
