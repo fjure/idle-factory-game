@@ -39,7 +39,7 @@ namespace IdleFactory.Unity.Presentation
         private float pointsPerCell = 48f;
         // The dark plate under each icon (a look whose catalog carries it); the icon alone is lost on a light floor.
         private const float PlateScale = 1.2f;
-        private const float SecondMarkerRise = 1.15f;
+        private const float SecondMarkerRise = 1.45f;
         private SpriteRenderer[] plates;
         private Func<SitePipePlan> pipePlan;
         private SlotGridView bound;

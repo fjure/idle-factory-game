@@ -380,6 +380,9 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>True when the machine works on the right rim of its pad, where signs stand: the Smelter pours into a ladle there. Its signs take the left rim instead.</summary>
         public static bool WorksOnTheRightRim(string machineId) => string.Equals(NormalizeFamily(machineId), "smelter", StringComparison.Ordinal);
 
+        /// <summary>True when parts of the machine lie on both front corners of its pad: the bottle and the sheets of a Press from level 10 on. Its signs stand higher then, beside the frame.</summary>
+        public static bool FillsTheFrontOfItsPad(string machineId) => string.Equals(NormalizeFamily(machineId), "press", StringComparison.Ordinal);
+
         public bool HasFamily(string machineId)
         {
             EnsureInitialized();

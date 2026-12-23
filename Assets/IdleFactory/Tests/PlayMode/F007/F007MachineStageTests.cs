@@ -299,7 +299,7 @@ namespace IdleFactory.Tests.PlayMode.F007
             {
                 var area = bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot).bounds;
                 var sign = area.center;
-                var place = F007R3BlobMachineAdapter.WorksOnTheRightRim(grid.Visuals[slot].MachineKey) ? MachineIndicatorView.LeftSignPlace(area.extents.x) : MachineIndicatorView.SignPlace(area.extents.x);
+                var place = MachineIndicatorView.PlaceOf(grid.Visuals[slot].MachineKey, area.extents.x);
 
                 Assert.That(Vector2.Distance(sign, grid.Layout.PlateCentreOf(new BuildingLocationId(slot)) + place + new Vector2(0f, area.extents.y)), Is.LessThan(0.03f), "the sign stands at the same place of every pad of its type, location " + (slot + 1));
                 Check("upgrade glyph " + (slot + 1), bootstrap.LookViews.IndicatorView.UpgradeRendererOf(slot));
@@ -386,7 +386,10 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(wrong, Is.Empty, wrong.Count + ": " + string.Join("\n", wrong.Distinct().Take(12)));
         }
 
-        // Signs of different machines keep apart, the two signs of one machine do not touch, and no sign lies on the fire door or the ladle of a Smelter.
+        // Where the bottle (left) and the sheets (right) of a Press from level 10 on are drawn, relative to the centre of its pad: measured in portrait-press-10.png.
+        private static readonly Rect[] PartsOfAPress = { Rect.MinMaxRect(-0.53f, -0.38f, -0.23f, 0.26f), Rect.MinMaxRect(0.64f, -0.06f, 1.08f, 0.17f) };
+
+        // Signs of different machines keep apart, the two signs of one machine do not touch, and no sign lies on the fire door or the ladle of a Smelter or on the bottle or the sheets of a Press.
         internal static void CheckDistances(SlotGridView grid, MachineIndicatorView signs, string state, float leastPoints, List<string> wrong)
         {
             const float LeastPointsOfOneMachine = 3f;
@@ -400,6 +403,15 @@ namespace IdleFactory.Tests.PlayMode.F007
                     if (points < (a.Slot == b.Slot ? LeastPointsOfOneMachine : leastPoints))
                     {
                         wrong.Add("the signs of " + (a.Slot + 1) + " and " + (b.Slot + 1) + " stand " + points.ToString("F1") + " points apart, " + state);
+                    }
+                }
+
+                if (F007R3BlobMachineAdapter.FillsTheFrontOfItsPad(grid.Visuals[a.Slot].MachineKey))
+                {
+                    var pad = grid.Layout.PlateCentreOf(new BuildingLocationId(a.Slot));
+                    if (PartsOfAPress.Any(p => new Rect(p.position + pad, p.size).Overlaps(Rect.MinMaxRect(a.Area.min.x, a.Area.min.y, a.Area.max.x, a.Area.max.y))))
+                    {
+                        wrong.Add("a sign of " + (a.Slot + 1) + " lies on the bottle or the sheets of its Press, " + state);
                     }
                 }
 
