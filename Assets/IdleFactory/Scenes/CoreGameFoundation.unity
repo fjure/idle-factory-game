@@ -415,6 +415,7 @@ MonoBehaviour:
   depotPrefab: {fileID: 1206763624698034692, guid: dc106af43fa27a8428a4fdc9a2fd4ade, type: 3}
   padPrefab: {fileID: 8113315222430667757, guid: a0054993791f68b468f50e5596a71dce, type: 3}
   pipeMaterial: {fileID: 2100000, guid: c6ca70c77e28a5a44b54daa51a83c8dc, type: 2}
+  vapourMaterial: {fileID: 2100000, guid: ac386d73f18c5094ca7e1494b38ceef8, type: 2}
   stagePrefabs:
   - family: miner
     stage: 1

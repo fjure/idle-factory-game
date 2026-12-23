@@ -44,6 +44,8 @@ namespace IdleFactory.Unity.Presentation
         [SerializeField] private GameObject padPrefab;
         [Tooltip("The material of the production lines on the floor.")]
         [SerializeField] private Material pipeMaterial;
+        [Tooltip("The material of steam and glow; without it the machines work without both.")]
+        [SerializeField] private Material vapourMaterial;
         [Tooltip("The build-out stages 1 to 3 of the machines (FR-027a). A stage without a prefab shows the next lower one.")]
         [SerializeField] private StagePrefab[] stagePrefabs = Array.Empty<StagePrefab>();
         [Tooltip("The level thresholds of the stages; without the asset the default 10, 25 and 50 apply.")]
@@ -76,6 +78,7 @@ namespace IdleFactory.Unity.Presentation
             public GameObject Go;
             public F007MachineAnimator Animator;
             public F007TapSilhouette Silhouette;
+            public F007MachineVents Vents;
             public Renderer[] Renderers;
             public float Emission;
             public bool Running;
@@ -96,6 +99,7 @@ namespace IdleFactory.Unity.Presentation
         private float frontRowY;
         private float backRowY;
         private MaterialPropertyBlock lookBlock;
+        private F007VapourView vapour;
         private readonly List<int> staleSlotsScratch = new List<int>(16);
 
         private bool initialized;
@@ -116,6 +120,9 @@ namespace IdleFactory.Unity.Presentation
         }
 
         public Material PipeMaterial => pipeMaterial;
+
+        /// <summary>The steam and the glow of the machines, or null before the first frame and in a look without them.</summary>
+        public F007VapourView Vapour => vapour;
         public float ElevationDegrees => elevationDegrees;
 
         /// <summary>The point on the pad surface above a plate centre, at the depth of that pad: a mark there lies on the pad and a machine in front of it covers it.</summary>
@@ -166,6 +173,20 @@ namespace IdleFactory.Unity.Presentation
                 }
 
                 ownedKeyLight = null;
+            }
+
+            if (vapour != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(vapour.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(vapour.gameObject);
+                }
+
+                vapour = null;
             }
 
             slotBindings.Clear();
@@ -246,6 +267,14 @@ namespace IdleFactory.Unity.Presentation
             RegisterPool(PadKey, padPrefab, root);
             RegisterStages(root);
             EnsureKeyLight(root);
+            if (vapourMaterial != null)
+            {
+                vapour = new GameObject("Steam and glow").AddComponent<F007VapourView>();
+                vapour.transform.SetParent(root, false);
+                vapour.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                vapour.Configure(vapourMaterial);
+            }
+
             initialized = true;
         }
 
@@ -363,6 +392,7 @@ namespace IdleFactory.Unity.Presentation
                 Go = go,
                 Animator = go.GetComponent<F007MachineAnimator>(),
                 Silhouette = go.GetComponent<F007TapSilhouette>(),
+                Vents = go.GetComponent<F007MachineVents>(),
                 Renderers = go.GetComponentsInChildren<Renderer>(true),
             };
             foreach (var part in model.Renderers)
@@ -767,6 +797,11 @@ namespace IdleFactory.Unity.Presentation
         /// <summary>Moves every shown machine to a presentation time. The time is a double, so a session of many hours still moves in even steps.</summary>
         public void AdvanceAll(double timeSeconds, bool reducedMotion)
         {
+            if (vapour != null)
+            {
+                vapour.Begin();
+            }
+
             for (var i = 0; i < active.Count; i++)
             {
                 var model = active[i];
@@ -774,9 +809,56 @@ namespace IdleFactory.Unity.Presentation
                 {
                     model.Animator.Advance(timeSeconds, model.Running, reducedMotion);
                     SetLook(model, model.Tint, model.Animator.Activity);
+                    if (vapour != null && model.Vents != null && model.Animator.Activity > 0f)
+                    {
+                        AddSteam(model, timeSeconds, reducedMotion);
+                    }
                 }
             }
+
+            if (vapour != null)
+            {
+                vapour.End();
+            }
         }
+
+        // Steam: few, slow and thin puffs that leave a chimney, grow and fade. A quad stands a little in front of the point it belongs to, so the model does not cut it.
+        private const int PuffsPerChimney = 4;
+        private const float PuffSeconds = 4.4f;
+        private const float PuffRise = 1.15f;
+        private const float PuffDrift = 0.42f;
+        private const float SteamOpacity = 0.6f;
+        private const float InFront = 0.35f;
+        private static readonly Color SteamColour = new Color(0.93f, 0.91f, 0.88f, 1f);
+        private static readonly Color GlowColour = new Color(1f, 0.46f, 0.12f, 0f);
+
+        // The working machine alone steams and glows; both come and go with its speed. Under reduced motion no steam rises and the glow stands still.
+        private void AddSteam(Model model, double time, bool reducedMotion)
+        {
+            var place = model.Go.transform;
+            var activity = model.Animator.Activity;
+            // Machines side by side must not steam in step: their places differ by more than a puff.
+            var offset = place.position.x * 0.37f + place.position.y * 0.61f;
+            if (!reducedMotion)
+            {
+                var mouth = place.TransformPoint(model.Vents.Chimney);
+                for (var i = 0; i < PuffsPerChimney; i++)
+                {
+                    var age = Mathf.Repeat((float)(time / PuffSeconds % 1d) + offset + i / (float)PuffsPerChimney, 1f);
+                    var opacity = SteamOpacity * activity * Mathf.Min(1f, age * 6f) * (1f - age);
+                    var centre = mouth + new Vector3(PuffDrift * age * age, 0.05f + PuffRise * age, -InFront);
+                    vapour.Add(centre, Mathf.Lerp(0.16f, 0.42f, Mathf.Sqrt(age)), Premultiplied(SteamColour, opacity));
+                }
+            }
+
+            var flicker = reducedMotion ? 1f : 0.86f + 0.09f * Mathf.Sin((float)((time * 0.9d + offset) % 1d) * 2f * Mathf.PI) + 0.05f * Mathf.Sin((float)((time * 2.3d + offset) % 1d) * 2f * Mathf.PI);
+            for (var i = 0; i < model.Vents.HotSpotCount; i++)
+            {
+                vapour.Add(place.TransformPoint(model.Vents.HotSpot(i)) + new Vector3(0f, 0f, -InFront), i == 0 ? 0.52f : 0.36f, GlowColour * (0.32f * activity * flicker));
+            }
+        }
+
+        private static Color Premultiplied(Color colour, float opacity) => new Color(colour.r * opacity, colour.g * opacity, colour.b * opacity, opacity);
 
         public VisualPoolStats TotalStats()
         {

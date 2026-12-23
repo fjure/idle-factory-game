@@ -701,6 +701,88 @@ namespace IdleFactory.Tests.PlayMode.F007
             Assert.That(onBay, Is.GreaterThan(100), "pallets and crates stand on the bay");
         }
 
+        // ---------------------------------------------------------------------------------------------- steam and glow
+
+        [Test]
+        public void OnlyAWorkingSmelterSteamsAndGlows()
+        {
+            const int Puffs = 4;
+            const int Glows = 2;
+            var vapour = Adapter.Vapour;
+            Grid.Render(Twelve(slot => Machine(slot, slot == 5 ? 1 : slot % 2 == 0 ? 0 : 2 + slot % 4 / 2, 50)));
+            Advance(10f, false);
+            Assert.That(vapour.Shown, Is.EqualTo(Puffs + Glows), "one Smelter among twelve machines");
+            var smelter = Adapter.BoundViewOf(5).transform;
+            var mouth = smelter.TransformPoint(smelter.GetComponent<F007MachineVents>().Chimney);
+            for (var i = 0; i < Puffs; i++)
+            {
+                Assert.That(vapour.CentreOf(i).y, Is.GreaterThan(mouth.y), "steam rises above the chimney");
+                Assert.That(Mathf.Abs(vapour.CentreOf(i).x - mouth.x), Is.LessThan(0.6f));
+                Assert.That(vapour.ColourOf(i).a, Is.InRange(0f, 0.6f), "thin enough to see the site through it");
+            }
+
+            for (var i = Puffs; i < Puffs + Glows; i++)
+            {
+                Assert.That(vapour.ColourOf(i).a, Is.Zero, "a glow only adds light");
+                Assert.That(vapour.ColourOf(i).r, Is.GreaterThan(0.2f));
+            }
+
+            Grid.Render(Twelve(slot => Machine(slot, slot == 5 ? 1 : 0, 50, slot != 5)));
+            for (var t = 10f; t < 11.5f; t += 0.05f)
+            {
+                Advance(t, false);
+            }
+
+            Assert.That(vapour.Shown, Is.Zero, "a stopped Smelter is cold");
+            Assert.That(vapour.Renderer.enabled, Is.False, "and nothing is drawn for it");
+        }
+
+        [Test]
+        public void ReducedMotionKeepsTheGlowStillAndLetsNoSteamRise()
+        {
+            var vapour = Adapter.Vapour;
+            Grid.Render(Twelve(slot => Machine(slot, 1, 25)));
+            Advance(10f, true);
+            Assert.That(vapour.Shown, Is.EqualTo(12 * 2), "two glows of every Smelter and no steam");
+            var before = Enumerable.Range(0, vapour.Shown).Select(i => (vapour.CentreOf(i), vapour.ColourOf(i))).ToArray();
+            Advance(11.3f, true);
+            Assert.That(Enumerable.Range(0, vapour.Shown).Select(i => (vapour.CentreOf(i), vapour.ColourOf(i))), Is.EqualTo(before), "nothing moves or flickers");
+        }
+
+        [Test]
+        public void SteamAndGlowOfTheWholeSiteAreOneDrawBelowEverySignAndAllocateNothing()
+        {
+            var vapour = Adapter.Vapour;
+            Grid.Render(Twelve(slot => Machine(slot, 1, 50)));
+            Advance(10f, false);
+            Assert.That(vapour.Shown, Is.EqualTo(12 * 6));
+            Assert.That(vapour.Shown, Is.LessThan(F007VapourView.MaxQuads));
+            Assert.That(vapour.GetComponentsInChildren<Renderer>().Length, Is.EqualTo(1));
+            Assert.That(vapour.Renderer.sharedMaterials.Length, Is.EqualTo(1));
+            var indicators = run.Bootstrap.LookViews.IndicatorView;
+            for (var slot = 0; slot < 12; slot++)
+            {
+                foreach (var sign in new[] { indicators.IndicatorRendererOf(slot), indicators.UpgradeRendererOf(slot) })
+                {
+                    Assert.That(sign.sortingLayerID, Is.EqualTo(vapour.Renderer.sortingLayerID));
+                    Assert.That(sign.sortingOrder, Is.GreaterThan(vapour.Renderer.sortingOrder), "steam never veils a sign");
+                }
+            }
+
+            for (var i = 0; i < 50; i++)
+            {
+                Adapter.AdvanceAll(10d + i * 0.016d, false);
+            }
+
+            var before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (var i = 0; i < 500; i++)
+            {
+                Adapter.AdvanceAll(11d + i * 0.016d, false);
+            }
+
+            Assert.That(System.GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+        }
+
         [UnityTest]
         public IEnumerator AFullSiteDrawsNoSupersededModelAndNoMaterialCopy()
         {

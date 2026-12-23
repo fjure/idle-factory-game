@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 4017719679703305726}
   - component: {fileID: 394022520059022212}
   - component: {fileID: 6132980285326970254}
+  - component: {fileID: 6423585727926103144}
   m_Layer: 0
   m_Name: F007_smelter_s3
   m_TagString: Untagged
@@ -224,6 +225,22 @@ MonoBehaviour:
   width: 42
   height: 58
   bits: 000000000000000700000000fe00000000fc1f000000f8ff030000e0ff7f0000c0ffff0f0080ffffff0100ffffff3f00feffffff03fcffffff0ff8ffffff3ff0ffffffffc0ffffffff83ffffffff0fffffffff3ffefffffffff8ffffffffe1ffffffff00ffffffff00f8ffffff01e0ffffff0380ffffff0f00feffff7f00f8ffffff01e0ffffff0780ffffff1f00feffff7f00f8ffffff01e0ffffff0780ffffff1f00feffff7f00f8ffffff00e0ffffff0180ffffff0300fcffff0700f0ffff0700801ffe1f000000f07f00000000ff01000000fc07000000f01f000000c07f00000000ff00000000fc00000000f003000000c00f000000803f00000000fe00000000f003000000e00f000000807f00000000ff01000000f807000000e00f000000001f00000000000000000000000000y
+--- !u!114 &6423585727926103144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 906298125667907426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7cf590e274049b249a7030c016a01823, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: IdleFactory.Unity::IdleFactory.Unity.Presentation.F007MachineVents
+  chimney: {x: 0.000000029802322, y: 4.629999, z: -0.0000005364418}
+  hotSpots:
+  - {x: 0.06842373, y: 0.665, z: 1.0871401}
+  - {x: -1, y: 0.34721944, z: 0.8360666}
 --- !u!1001 &4361099624470371895
 PrefabInstance:
   m_ObjectHideFlags: 0

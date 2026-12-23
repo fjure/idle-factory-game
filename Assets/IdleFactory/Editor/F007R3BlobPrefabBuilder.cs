@@ -52,6 +52,7 @@ namespace IdleFactory.Editor
 
             BuildPadPrefab(plinthFbx, plinthMat);
             CreateOrUpdatePipeMaterial(bakedShader);
+            CreateVapourMaterial();
 
             foreach (var family in Families)
             {
@@ -76,6 +77,7 @@ namespace IdleFactory.Editor
         }
 
         public const string PipeMaterialPath = MaterialsDir + "/F007_pipes.mat";
+        public const string VapourMaterialPath = MaterialsDir + "/F007_vapour.mat";
         public const string PadPrefabPath = PrefabsDir + "/F007_pad.prefab";
 
         /// <summary>The four colours of the production lines: muted copper, darker bronze, steel clamps and the shallow channel in the deck. Texel 0 to 3; the second row is the worn floor paint of the yard, then light wood, dark wood and brass of the goods. Read by <see cref="SitePipeView"/>.</summary>
@@ -91,6 +93,16 @@ namespace IdleFactory.Editor
             new Color32(70, 80, 0, 255), new Color32(60, 80, 0, 255), new Color32(70, 80, 0, 255), new Color32(0, 0, 0, 230),
             new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255), new Color32(0, 0, 0, 255),
         };
+
+        // Steam and glow need no texture and no setting: the vertices carry both colour and shape.
+        private static void CreateVapourMaterial()
+        {
+            var shader = Shader.Find("IdleFactory/F007/Vapour") ?? throw new InvalidOperationException("Missing production shader IdleFactory/F007/Vapour.");
+            if (AssetDatabase.LoadAssetAtPath<Material>(VapourMaterialPath) == null)
+            {
+                AssetDatabase.CreateAsset(new Material(shader), VapourMaterialPath);
+            }
+        }
 
         private static void CreateOrUpdatePipeMaterial(Shader shader)
         {
@@ -150,6 +162,35 @@ namespace IdleFactory.Editor
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        // The Smelter steams from its chimney, the highest part of its body, and glows at the fire door and in the ladle.
+        private static void AddVents(GameObject root)
+        {
+            MeshFilter Part(string token) => root.transform.Find("Model").GetComponentsInChildren<MeshFilter>(true).Single(f => f.name.EndsWith("_" + token, StringComparison.Ordinal));
+            var body = Part("Body");
+            var toRoot = root.transform.worldToLocalMatrix * body.transform.localToWorldMatrix;
+            Vector3[] points;
+            using (var data = MeshUtility.AcquireReadOnlyMeshData(body.sharedMesh))
+            {
+                var vertices = new global::Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, global::Unity.Collections.Allocator.Temp);
+                data[0].GetVertices(vertices);
+                points = vertices.ToArray().Select(v => toRoot.MultiplyPoint3x4(v)).ToArray();
+                vertices.Dispose();
+            }
+
+            var top = points.Max(p => p.y);
+            var rim = new Bounds();
+            var first = true;
+            foreach (var p in points.Where(p => p.y > top - 0.12f))
+            {
+                if (first) rim = new Bounds(p, Vector3.zero);
+                else rim.Encapsulate(p);
+                first = false;
+            }
+
+            Vector3 Middle(MeshFilter part) => root.transform.InverseTransformPoint(part.transform.TransformPoint(part.sharedMesh.bounds.center));
+            root.AddComponent<F007MachineVents>().Set(new Vector3(rim.center.x, top, rim.center.z), new[] { Middle(Part("Door")), Middle(Part("Crucible")) });
         }
 
         // The goods of the depot: crates on the free front corner of its pad and on the painted loading bay before it, more with every fill step. Two pallets lie on the bay for good. One small mesh per step.
@@ -495,6 +536,11 @@ namespace IdleFactory.Editor
                 animator.SetMovers(BuildMovers(family, model.transform));
 
                 BakeSilhouette(root);
+                if (family == "smelter")
+                {
+                    AddVents(root);
+                }
+
                 if (family == "depot")
                 {
                     AddDepotStock(root, AssetDatabase.LoadAssetAtPath<Material>(PipeMaterialPath));

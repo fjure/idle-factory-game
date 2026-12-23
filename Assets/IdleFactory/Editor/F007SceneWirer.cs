@@ -66,6 +66,7 @@ namespace IdleFactory.Editor
             adapterSo.FindProperty("depotPrefab").objectReferenceValue = depot;
             adapterSo.FindProperty("padPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(F007R3BlobPrefabBuilder.PadPrefabPath);
             adapterSo.FindProperty("pipeMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(F007R3BlobPrefabBuilder.PipeMaterialPath);
+            adapterSo.FindProperty("vapourMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(F007R3BlobPrefabBuilder.VapourMaterialPath);
             // The fully built machines are the tallest meshes; the camera keeps this height free above an open card.
             var profile = AssetDatabase.LoadAssetAtPath<LookProfile>("Assets/IdleFactory/Art/F007/Profiles/F007-C.asset");
             var profileSo = new SerializedObject(profile);
